@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Spielkern ohne Godot (Leitplanken L2-L4): Bauteile, Raster, Pruefungen, Spielstand. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Uprise.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Daten\materials.json" LogicalName="Daten/materials.json" />
+  </ItemGroup>
+
+</Project>

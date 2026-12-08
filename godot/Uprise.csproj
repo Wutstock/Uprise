@@ -1,0 +1,15 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+
+  <!-- Godot-Teil: nur Darstellung und Eingabe. Die Spielregeln liegen im Kern (src/Uprise.Core). -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>Uprise</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\src\Uprise.Core\Uprise.Core.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -8,8 +8,17 @@ Ein Spielprojekt mit **Godot 4** und **C#**.
 
 | Ordner | Inhalt |
 |---|---|
-| `godot/` | Das Godot-Projekt (Szenen, Skripte, Grafiken) |
-| `docs/` | Notizen, Stand und offene Punkte zum Projekt |
+| `godot/` | Das Godot-Projekt: Darstellung, Kamera, Leisten (`godot/Darstellung/`) |
+| `src/Uprise.Core/` | Der Spielkern ohne Godot: Bauteile, Raster, Prüfungen, Spielstand, Materialwerte |
+| `tests/Uprise.Core.Tests/` | Automatische Prüfungen des Kerns |
+| `docs/` | Baupläne, Prüfprotokolle, Notizen |
+
+## Starten und prüfen
+
+- **Spielen:** Doppelklick auf `Sandkasten_starten.cmd` (baut das Spiel und startet Godot 4.7.2 aus `F:\Godot\`).
+- **Prüfen:** `pruefen.cmd` führt alle Kern-Tests und eine automatische Eingabeprobe im Spiel aus. Am Ende steht `PRUEFUNG OK`.
+
+Aktueller Stand: **Stufe 0.1 Bau-Sandkasten**, siehe `docs/Bauplan_Stufe_0_1.md`.
 
 ## Konzept und Designreferenz
 

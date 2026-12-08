@@ -1,0 +1,31 @@
+{
+  "quelle": "Zahlenpaket v0.2, Abschnitte 3.1 und 3.2 (Startwerte, Feinabstimmung im Test). Preise je Meter Seitenansicht; Gewichte Stuetze/Traeger je Meter, Decke/Wand je m2 (mal 6 m Tiefe). null = Kombination nicht erlaubt.",
+  "materialien": [
+    {
+      "id": "holz", "name": "Holz", "farbe": "#8A5A2B",
+      "preis":   { "stuetze": 6,  "traeger": 6,  "decke": 8,  "wand": 5 },
+      "gewicht": { "stuetze": 20, "traeger": 20, "decke": 80, "wand": 40 },
+      "bauzeitStundenJeMeter": 0.5, "aushaertenTage": 0
+    },
+    {
+      "id": "mauerwerk", "name": "Mauerwerk", "farbe": "#A4472F",
+      "preis":   { "stuetze": 20,  "traeger": null, "decke": null, "wand": 18 },
+      "gewicht": { "stuetze": 400, "traeger": null, "decke": null, "wand": 400 },
+      "bauzeitStundenJeMeter": 1.5, "aushaertenTage": 0,
+      "hinweis": "Mauerwerk traegt nur Druck (von oben nach unten): keine Traeger und keine Decken."
+    },
+    {
+      "id": "stahl", "name": "Stahl", "farbe": "#5F7486",
+      "preis":   { "stuetze": 45, "traeger": 45, "decke": 50,  "wand": null },
+      "gewicht": { "stuetze": 60, "traeger": 60, "decke": 150, "wand": null },
+      "bauzeitStundenJeMeter": 2, "aushaertenTage": 0,
+      "hinweis": "Stahl gibt es nicht als Wand."
+    },
+    {
+      "id": "stahlbeton", "name": "Stahlbeton", "farbe": "#A9A9A3",
+      "preis":   { "stuetze": 35,  "traeger": 35,  "decke": 40,  "wand": 38 },
+      "gewicht": { "stuetze": 250, "traeger": 250, "decke": 450, "wand": 380 },
+      "bauzeitStundenJeMeter": 3, "aushaertenTage": 2
+    }
+  ]
+}

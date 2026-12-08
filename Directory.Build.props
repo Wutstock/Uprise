@@ -1,0 +1,10 @@
+<Project>
+  <!-- Gemeinsame Einstellungen fuer Kern, Tests und Godot-Projekt: 0 Warnungen. -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+</Project>

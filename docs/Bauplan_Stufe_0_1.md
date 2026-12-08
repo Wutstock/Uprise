@@ -1,7 +1,7 @@
 # Bauplan Stufe 0.1 – Bau-Sandkasten
 
-**Fassung:** 0.2 · **Datum:** 08.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit) ✅, siehe Abschnitt 10
-**Status:** 🟡 Entwurf, wartet auf Normans Freigabe. **Es wird noch nichts programmiert**, bis Norman freigibt.
+**Fassung:** 0.3 · **Datum:** 08.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit) ✅, siehe Abschnitt 10
+**Status:** ✅ freigegeben von Norman am 08.12.2026 („Beides ja“: Plan, F1 und F2 wie vorgeschlagen). Umsetzung läuft.
 **Grundlage:** Designreferenz v0.19 (Abschnitte 0, 1.5, 1.8, 3.1, 3.2, 5.7, 12, 13, 14), `Zahlenpaket_v0_2.md` (Abschnitte 2, 3.1, 3.2), `Foto-Checkliste.md`, Rollenakte Felix v2.
 
 **Statuszeichen:** ✅ erledigt · 🟡 halboffen · 🔴 offen · ⏸ zurückgestellt · ⚪ nicht mehr benötigt
@@ -93,7 +93,7 @@ Laut Roadmap gehört die echte Statik (Kräfte, Durchbiegung, Belastungsansicht)
 - Ein Bauteil, das **in der Luft hängt** (z. B. ein Träger ohne Stütze), wird **rot** markiert. Es fällt nicht herunter; es ist nur ein Hinweis.
 - Gewicht, Spannweite und Material spielen dabei **noch keine Rolle**. Ein 30 m langer Holzträger auf zwei Stützen gilt in 0.1 als „steht“, obwohl er in 0.2 durchbrechen würde.
 
-**Zur Entscheidung → Frage F1.**
+**Entschieden ✅** (Norman 08.12.2026, F1): ja, einfache Verbindungsprüfung in 0.1.
 
 ---
 
@@ -101,7 +101,7 @@ Laut Roadmap gehört die echte Statik (Kräfte, Durchbiegung, Belastungsansicht)
 
 Die richtige Pixelgrafik (Stilgrundlage Probe v2, Designreferenz 1.5) braucht Zeit je Bauteil und Material. Für 0.1 schlage ich **einfache, aber stimmige Bauteile** vor: klare Farben je Material in Anlehnung an die Probe v2 (Holz warmbraun mit Maserungsstreifen, Mauerwerk rot mit Fugen, Stahl blaugrau, Stahlbeton hellgrau), dunkle Kontur, keine Verläufe. Daran sieht man Maßstab und Lesbarkeit gut; die Detailgrafik folgt später.
 
-**Zur Entscheidung → Frage F2.**
+**Entschieden ✅** (Norman 08.12.2026, F2): ja, einfache Bauteile in Materialfarben mit Kontur.
 
 ---
 
@@ -141,9 +141,9 @@ Diesen Abschnitt muss Norman nicht lesen.
 
 - **Engine:** Godot 4.7.2 .NET (liegt unter `F:\Godot\`), C#, .NET-SDK vorhanden. Projekt im Ordner `godot/` des Repos.
 - **Aufteilung nach Leitplanken L2–L4, L8, L9:**
-  - `godot/src/Core/` – reines C# **ohne Godot**: `Bauteil` (eindeutige ID, Art, Material-ID, Start- und Endpunkt in **Metern**), `Bauwerk` (Hinzufügen, Entfernen, Überlappungsprüfung, Abfragen), `Raster` (Einrasten 1 m / 0,25 m), `Materialkatalog` (liest `materials.json`), `Verbindungspruefung` (Graph aus Bauteilen, Suche ab Bodenlinie), `Befehle` für Rückgängig/Wiederholen, `Spielstand` (Speichern/Laden).
-  - `godot/src/Darstellung/` – Godot-Knoten: Kamera, Raster-Zeichnung, Bauteil-Zeichnung, Eingabe, Leisten und Infofenster. Umrechnung Meter → Pixel nur hier (`PIXELS_PER_METER = 32`).
-  - `godot/data/materials.json` – Werte aus Zahlenpaket 3.1/3.2.
+  - `src/Uprise.Core/` – reines C# **ohne Godot** (eigenes Projekt, damit die Tests ohne Godot laufen): `Bauteil` (eindeutige ID, Art, Material-ID, Start- und Endpunkt in **Metern**), `Bauwerk` (Hinzufügen, Entfernen, Überlappungsprüfung, Abfragen), `Raster` (Einrasten 1 m / 0,25 m), `Materialkatalog` (liest `materials.json`), `Verbindungspruefung` (Graph aus Bauteilen, Suche ab Bodenlinie), `Befehle` für Rückgängig/Wiederholen, `Spielstand` (Speichern/Laden).
+  - `godot/Darstellung/` – Godot-Knoten: Kamera, Raster-Zeichnung, Bauteil-Zeichnung, Eingabe, Leisten und Infofenster. Umrechnung Meter → Pixel nur hier (`PIXELS_PER_METER = 32`).
+  - `src/Uprise.Core/Daten/materials.json` – Werte aus Zahlenpaket 3.1/3.2, im Kern eingebettet, damit Spiel und Tests dieselben Zahlen nutzen.
   - `tests/Uprise.Core.Tests/` – xUnit-Tests für den Kern, laufen mit `dotnet test` ohne Godot.
 - **Koordinaten:** intern in Metern als Vielfache von 0,25 m (ganzzahlig in Viertelmetern gespeichert, damit es keine Rundungsfehler gibt).
 - **Verbindung:** Zwei Bauteile sind verbunden, wenn der Endpunkt des einen auf dem anderen liegt. Geerdet ist, was die Bodenlinie berührt. Die Prüfung läuft nach jeder Änderung neu; sie ist Vorstufe, nicht Teil des späteren Statik-Kerns (0.2).
@@ -185,8 +185,8 @@ Werden an die Pflege von `OFFEN.md` und `Foto-Checkliste.md` gegeben, nicht hier
 
 | # | Frage | Vorschlag |
 |---|---|---|
-| F1 | Soll 0.1 schon zeigen, ob etwas **in der Luft hängt**, oder soll „Hält es?“ ganz bis 0.2 warten? | **Ja, einfache Verbindungsprüfung in 0.1** (rot = hängt in der Luft). Die echte Prüfung mit Gewicht und Material kommt direkt danach in 0.2. |
-| F2 | Wie sollen die Bauteile in 0.1 aussehen? | **Einfache Bauteile in Materialfarben der Probe v2**, mit Kontur. Die richtige Pixelgrafik kommt später, damit 0.1 schnell spielbar ist. |
+| F1 | Soll 0.1 schon zeigen, ob etwas **in der Luft hängt**, oder soll „Hält es?“ ganz bis 0.2 warten? | **Ja, einfache Verbindungsprüfung in 0.1** (rot = hängt in der Luft). Die echte Prüfung mit Gewicht und Material kommt direkt danach in 0.2. ✅ Norman 08.12.2026: ja |
+| F2 | Wie sollen die Bauteile in 0.1 aussehen? | **Einfache Bauteile in Materialfarben der Probe v2**, mit Kontur. Die richtige Pixelgrafik kommt später, damit 0.1 schnell spielbar ist. ✅ Norman 08.12.2026: ja |
 
 ---
 
@@ -196,3 +196,4 @@ Werden an die Pflege von `OFFEN.md` und `Foto-Checkliste.md` gegeben, nicht hier
 |---|---|---|
 | 0.1 | 08.12.2026 | Erste Fassung (Felix) |
 | 0.2 | 08.12.2026 | Prüfung Emre E-1 bis E-8 eingearbeitet |
+| 0.3 | 08.12.2026 | Freigabe Norman („Beides ja“), F1/F2 entschieden; Kern als eigenes Projekt unter `src/`, Materialdatei im Kern |
