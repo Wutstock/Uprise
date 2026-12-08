@@ -1,0 +1,30 @@
+# Godot 4
+.godot/
+.import/
+export.cfg
+export_credentials.cfg
+*.translation
+android/
+
+# .NET / C#
+bin/
+obj/
+*.user
+*.suo
+*.rsuser
+.mono/
+mono_crash.*.json
+data_*/
+
+# Editoren
+.vs/
+.vscode/
+.idea/
+
+# Sonstiges
+*.tmp
+Thumbs.db
+desktop.ini
+
+# Arbeitsablage der KI-Sitzungen - Zwischenstaende, keine Quelle.
+Claude outputs/
