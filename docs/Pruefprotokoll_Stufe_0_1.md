@@ -80,3 +80,47 @@ Stehen als Fotobitten in der Foto-Checkliste (OF-012). Kurzfassung:
 
 **Ergebnis Emre:** Stufe 0.1 erfüllt die Abnahmepunkte 1 bis 4 des Bauplans (Abschnitt 8). Punkt 5 (Normans Urteil zum Raster) steht aus.
 **Gegengesehen Felix:** Prüfungen nachvollzogen, Befunde P-01 bis P-03 und P-07 im Code umgesetzt.
+
+---
+
+# Runde 2 – nach Normans Test (08.12.2026)
+
+**Geprüfter Stand:** Bauplan v0.4, Abschnitt 13 (Auflager-Regel, Fangen, Hilfslinien, Träger/Decke). **Rolle:** Emre · **Gegengesehen:** Felix
+
+## R2.1 Abgleich mit Normans Bildern
+
+| Auf Normans Bild | Vorher | Jetzt |
+|---|---|---|
+| Innere Stützen, die unten auf nichts stehen und nur Träger kreuzen | „Zustand: steht“ | lassen sich **nicht setzen**; aus alten Spielständen geladen: rot schraffiert, „hängt in der Luft“ |
+| Träger, der auf nur einer Stütze liegt | ließ sich setzen | wird abgelehnt: „liegt bisher nur auf einer Stütze“ |
+| Träger zwischen zwei durchlaufenden Stützen (Riegel) | steht | steht weiter (zwei Auflager) |
+| Stützen und Träger von Hand genau ausrichten | nur Raster | Fangen an Enden und auf Teilen, gelbe Hilfslinien, Fadenkreuz |
+| Träger und Decke sehen gleich aus | gleich dick | Träger schmal (0,2 m), Decke dicker (0,3 m) mit hellem Belag; Erklärung am Knopf |
+
+## R2.2 Automatische Prüfungen
+
+| Was | Ergebnis |
+|---|---|
+| Kern-Tests (neu: Auflager-Regel 11, Fangen 6) | ✅ 49 von 49 |
+| Eingabeprobe im Spiel | ✅ 14 von 14 |
+
+Neue Bedienschritte der Eingabeprobe: zweite Stütze richtet sich per Hilfslinie auf 3 m aus · Träger fängt an beiden Stützenköpfen, obwohl die Maus daneben ist · Träger in der Luft wird abgelehnt · tragende Stütze lässt sich nicht abreißen · neue Stütze fängt auf einem Träger und steht.
+
+## R2.3 Bilder
+
+| Bild | Was man sieht |
+|---|---|
+| ![](Pruefprotokoll_Stufe_0_1/04_Runde2_Beispiel.png) | Beispielbau: Holzmotel mit Dachstuhl (Träger mit 1 m Überstand), Decken mit hellem Belag, Stahl-/Stahlbetonrahmen |
+| ![](Pruefprotokoll_Stufe_0_1/05_Runde2_Traeger_aufziehen.png) | Ein Träger wird gerade aufgezogen (rechts unten): Fangquadrat am Stützenkopf, Fadenkreuz, grüne Auflager-Dreiecke, Hinweis mit Länge und Preis |
+| ![](Pruefprotokoll_Stufe_0_1/06_Runde2_Fangen_Nahaufnahme.png) | Dasselbe vergrößert |
+
+## R2.4 Befunde
+
+| # | Befund | Erledigt |
+|---|---|---|
+| ⚠️ P-08 | Normans eigener Bau war nicht gespeichert; ich konnte ihn nicht nachladen. Abgleich deshalb über die Bilder und einen nachgebauten Fall im Test „Kreuzen allein trägt nicht“. | ✅ |
+| ⚠️ P-09 | Bauplan Abschnitt 5 ist überholt; als ⚪ markiert, Text bleibt stehen (nichts wird gelöscht). | ✅ |
+| ⚠️ P-10 | Reihenfolge beim Bauen ist jetzt vorgegeben: von unten nach oben (erst Stützen, dann Träger). Das ist gewollt, muss Norman aber wissen. | ✅ im Bericht an Norman |
+| ⚠️ P-11 | F3 (Abriss-Sperre) und F4 (Kragarm 1 m) sind mit dem Vorschlag umgesetzt und lassen sich ändern, falls Norman anders entscheidet. | 🟡 wartet auf Norman |
+
+**Ergebnis Emre:** verständlich und gegen Normans Bilder abgeglichen. Normans Prüfung von Hand steht aus (Fotobitten).

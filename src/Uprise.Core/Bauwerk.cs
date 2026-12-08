@@ -33,7 +33,8 @@ public sealed class Bauwerk
         (a.X < b.X || (a.X == b.X && a.Y <= b.Y)) ? (a, b) : (b, a);
 
     /// <summary>Darf ein Bauteil so gesetzt werden?</summary>
-    public Pruefergebnis Pruefe(BauteilArt art, string materialId, Punkt a, Punkt b, int? ohneId = null)
+    /// <param name="auflagerPruefen">Auch pruefen, ob das Teil aufliegt (beim Bauen ja; beim Laden und Rueckgaengig nein).</param>
+    public Pruefergebnis Pruefe(BauteilArt art, string materialId, Punkt a, Punkt b, bool auflagerPruefen = true)
     {
         if (!Katalog.Gibt(materialId))
             return Pruefergebnis.Nein($"Unbekanntes Material „{materialId}“.");
@@ -56,9 +57,15 @@ public sealed class Bauwerk
         var neu = new Bauteil(0, art, materialId, start, ende);
         foreach (var vorhanden in _bauteile.Values)
         {
-            if (vorhanden.Id == ohneId) continue;
             if (Ueberlappt(neu, vorhanden))
                 return Pruefergebnis.Nein($"Überlappt mit {Bauteil.ArtName(vorhanden.Art)} Nr. {vorhanden.Id}.");
+        }
+        if (auflagerPruefen)
+        {
+            var liste = _bauteile.Values.ToList();
+            var stehend = Tragpruefung.StehendeBauteile(liste);
+            if (!Tragpruefung.Steht(neu, liste, stehend, out var grund))
+                return Pruefergebnis.Nein("Hängt in der Luft: " + grund);
         }
         return Pruefergebnis.Ja;
     }
@@ -79,7 +86,7 @@ public sealed class Bauwerk
     /// <summary>Setzt ein Bauteil mit seiner bisherigen ID wieder ein (Rueckgaengig, Laden).</summary>
     public void Einsetzen(Bauteil bauteil)
     {
-        var pruefung = Pruefe(bauteil.Art, bauteil.MaterialId, bauteil.Start, bauteil.Ende);
+        var pruefung = Pruefe(bauteil.Art, bauteil.MaterialId, bauteil.Start, bauteil.Ende, auflagerPruefen: false);
         if (!pruefung.Erlaubt)
             throw new InvalidOperationException($"Bauteil Nr. {bauteil.Id} passt nicht: {pruefung.Grund}");
         if (_bauteile.ContainsKey(bauteil.Id))
@@ -87,6 +94,17 @@ public sealed class Bauwerk
         _bauteile.Add(bauteil.Id, bauteil);
         NaechsteId = Math.Max(NaechsteId, bauteil.Id + 1);
         Geaendert?.Invoke();
+    }
+
+    /// <summary>Darf das Teil abgerissen werden? Nein, solange andere Teile nur darauf aufliegen (Frage F3, Vorschlag).</summary>
+    public Pruefergebnis PruefeAbriss(int id)
+    {
+        if (!_bauteile.ContainsKey(id)) return Pruefergebnis.Nein("Dieses Bauteil gibt es nicht.");
+        var getragen = Tragpruefung.GetragenVon(id, _bauteile.Values.ToList());
+        if (getragen.Count == 0) return Pruefergebnis.Ja;
+        string liste = string.Join(", ", getragen.Take(4).Select(b => $"{Bauteil.ArtName(b.Art)} Nr. {b.Id}"))
+            + (getragen.Count > 4 ? $" und {getragen.Count - 4} weitere" : "");
+        return Pruefergebnis.Nein($"Trägt noch {liste}. Erst diese abreißen.");
     }
 
     public bool Entfernen(int id)

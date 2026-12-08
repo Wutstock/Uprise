@@ -11,11 +11,14 @@ public class VerlaufTests
         var bw = NeuesBauwerk();
         var v = new Verlauf(bw);
         var a = v.Setzen(BauteilArt.Stuetze, "holz", M(0, 0), M(0, 3), out _)!;
+        v.Setzen(BauteilArt.Stuetze, "holz", M(5, 0), M(5, 3), out _);
         var b = v.Setzen(BauteilArt.Traeger, "stahl", M(0, 3), M(5, 3), out _)!;
         var vorher = Spielstand.Speichern(bw);
 
-        Assert.True(v.Loeschen(a.Id));
-        Assert.Equal(1, bw.Anzahl);
+        Assert.False(v.Loeschen(a.Id, out var grund)); // traegt den Traeger
+        Assert.Contains("Träger Nr. 3", grund);
+        Assert.True(v.Loeschen(b.Id, out _));
+        Assert.Equal(2, bw.Anzahl);
         Assert.True(v.Zurueck());
         Assert.Equal(vorher, Spielstand.Speichern(bw));
 

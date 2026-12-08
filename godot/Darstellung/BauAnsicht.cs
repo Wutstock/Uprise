@@ -29,8 +29,15 @@ public partial class BauAnsicht : Node2D
     public Bauteil? Vorschau { get; set; }
     public bool VorschauErlaubt { get; set; }
 
-    /// <summary>Eingerasteter Punkt unter der Maus beim Bauen.</summary>
-    public Punkt? Fangpunkt { get; set; }
+    /// <summary>Eingerasteter Punkt unter der Maus beim Bauen, mit Hilfslinien.</summary>
+    public Fangergebnis? Fang { get; set; }
+
+    /// <summary>Auflager (X in Viertelmetern) unter dem Traeger/der Decke, die gerade aufgezogen wird.</summary>
+    public IReadOnlyCollection<int>? Auflager { get; set; }
+
+    private static readonly Color Hilfslinienfarbe = new(1f, 0.85f, 0.3f, 0.75f);
+    private static readonly Color AuflagerFarbe = new("7ee07a");
+    private static readonly Color Fadenkreuz = new(1, 1, 1, 0.45f);
 
     public override void _Draw()
     {
@@ -46,12 +53,51 @@ public partial class BauAnsicht : Node2D
         {
             ZeichneBauteil(Vorschau, VorschauErlaubt ? null : Haengend, 0.6f);
         }
-        if (Fangpunkt is { } fp)
+        if (Vorschau is { IstSenkrecht: false } v && Auflager is { } auflager)
         {
-            var p = Mass.ZuPixel(fp);
-            float r = 5 / Kamera.Faktor;
-            DrawLine(p + new Vector2(-r, 0), p + new Vector2(r, 0), AuswahlFarbe, -1);
-            DrawLine(p + new Vector2(0, -r), p + new Vector2(0, r), AuswahlFarbe, -1);
+            // Kleine gruene Dreiecke dort, wo der Traeger aufliegt.
+            float g = 8 / Kamera.Faktor;
+            foreach (int ax in auflager)
+            {
+                var p = Mass.ZuPixel(new Punkt(ax, v.Start.Y)) + new Vector2(0, Flaeche(v).Size.Y / 2);
+                var dreieck = new[] { p, p + new Vector2(-g, g * 1.4f), p + new Vector2(g, g * 1.4f) };
+                DrawColoredPolygon(dreieck, AuflagerFarbe);
+                DrawPolyline(new[] { dreieck[0], dreieck[1], dreieck[2], dreieck[0] }, Kontur, 1 / Kamera.Faktor);
+            }
+        }
+        if (Fang is { } fang) ZeichneFang(fang, sicht);
+    }
+
+    private void ZeichneFang(Fangergebnis fang, Rect2 sicht)
+    {
+        float k = Kamera!.Faktor;
+        // Hilfslinien: gestrichelt ueber den ganzen Bildschirm, durch den Endpunkt des Bezugsteils.
+        foreach (var h in fang.Hilfslinien)
+        {
+            var bezug = Mass.ZuPixel(h.Bezug);
+            if (h.Senkrecht)
+                DrawDashedLine(new Vector2(bezug.X, sicht.Position.Y), new Vector2(bezug.X, sicht.End.Y), Hilfslinienfarbe, 1 / k, 6 / k);
+            else
+                DrawDashedLine(new Vector2(sicht.Position.X, bezug.Y), new Vector2(sicht.End.X, bezug.Y), Hilfslinienfarbe, 1 / k, 6 / k);
+            DrawCircle(bezug, 3 / k, Hilfslinienfarbe);
+        }
+        var p = Mass.ZuPixel(fang.Punkt);
+        // Fadenkreuz durch den Fangpunkt ueber den ganzen Bildschirm (zarte Hilfslinien zum Ausrichten).
+        DrawDashedLine(new Vector2(sicht.Position.X, p.Y), new Vector2(sicht.End.X, p.Y), Fadenkreuz, 1 / k, 4 / k);
+        DrawDashedLine(new Vector2(p.X, sicht.Position.Y), new Vector2(p.X, Math.Min(sicht.End.Y, 0)), Fadenkreuz, 1 / k, 4 / k);
+        float r = 6 / k;
+        switch (fang.Art)
+        {
+            case FangArt.Endpunkt: // Quadrat: genau am Ende eines Teils
+                DrawRect(new Rect2(p - new Vector2(r, r), new Vector2(2 * r, 2 * r)), AuswahlFarbe, false, 2 / k);
+                break;
+            case FangArt.AufBauteil: // Raute: auf einem Teil
+                DrawPolyline(new[] { p + new Vector2(0, -r), p + new Vector2(r, 0), p + new Vector2(0, r), p + new Vector2(-r, 0), p + new Vector2(0, -r) }, AuswahlFarbe, 2 / k);
+                break;
+            default: // Kreuz: Raster oder Hilfslinie
+                DrawLine(p + new Vector2(-r, 0), p + new Vector2(r, 0), AuswahlFarbe, 1 / k);
+                DrawLine(p + new Vector2(0, -r), p + new Vector2(0, r), AuswahlFarbe, 1 / k);
+                break;
         }
     }
 
@@ -114,10 +160,18 @@ public partial class BauAnsicht : Node2D
         }
     }
 
-    /// <summary>Rechteck eines Bauteils in Pixeln: 0,25 m dick, mittig auf seiner Linie.</summary>
+    /// <summary>Dicke im Bild: Stuetze und Traeger 0,2 m (Balken), Wand 0,25 m, Decke 0,3 m (Platte).</summary>
+    public static float DickeMeter(BauteilArt art) => art switch
+    {
+        BauteilArt.Decke => 0.3f,
+        BauteilArt.Wand => 0.25f,
+        _ => 0.2f,
+    };
+
+    /// <summary>Rechteck eines Bauteils in Pixeln, mittig auf seiner Linie.</summary>
     public static Rect2 Flaeche(Bauteil b)
     {
-        float d = Mass.BauteilDickeMeter * Mass.PixelJeMeter;
+        float d = DickeMeter(b.Art) * Mass.PixelJeMeter;
         var a = Mass.ZuPixel(b.Start);
         var e = Mass.ZuPixel(b.Ende);
         return b.IstSenkrecht
@@ -133,6 +187,12 @@ public partial class BauAnsicht : Node2D
         var r = Flaeche(b);
         DrawRect(r, grund);
         ZeichneMuster(b, r, grund);
+        if (b.Art == BauteilArt.Decke)
+        {
+            // Decke/Boden: heller Belag oben (darauf steht man), dunklere Unterseite – so unterscheidet sie sich vom Traeger.
+            DrawRect(new Rect2(r.Position, new Vector2(r.Size.X, 3)), new Color("d9c7a0") with { A = deckkraft });
+            DrawRect(new Rect2(r.Position.X, r.End.Y - 2, r.Size.X, 2), grund.Darkened(0.35f));
+        }
         if (warnFarbe is { } warn)
         {
             // Haengt in der Luft: rot schraffiert mit kraeftigem Rand (anders als jedes Material).
@@ -146,7 +206,7 @@ public partial class BauAnsicht : Node2D
 
     private void ZeichneSchraffur(Bauteil b, Rect2 r, Color farbe)
     {
-        float d = Mass.BauteilDickeMeter * Mass.PixelJeMeter;
+        float d = DickeMeter(b.Art) * Mass.PixelJeMeter;
         if (b.IstSenkrecht)
             for (float y = r.Position.Y; y + d <= r.End.Y; y += d)
                 DrawLine(new Vector2(r.Position.X, y + d), new Vector2(r.End.X, y), farbe, -1);

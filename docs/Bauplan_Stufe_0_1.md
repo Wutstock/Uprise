@@ -1,6 +1,6 @@
 # Bauplan Stufe 0.1 – Bau-Sandkasten
 
-**Fassung:** 0.3 · **Datum:** 08.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit) ✅, siehe Abschnitt 10
+**Fassung:** 0.4 · **Datum:** 08.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit) ✅, siehe Abschnitt 10
 **Status:** ✅ freigegeben von Norman am 08.12.2026 („Beides ja“: Plan, F1 und F2 wie vorgeschlagen). Umsetzung läuft.
 **Grundlage:** Designreferenz v0.19 (Abschnitte 0, 1.5, 1.8, 3.1, 3.2, 5.7, 12, 13, 14), `Zahlenpaket_v0_2.md` (Abschnitte 2, 3.1, 3.2), `Foto-Checkliste.md`, Rollenakte Felix v2.
 
@@ -86,6 +86,8 @@ Gewichte ebenfalls aus 3.1 (Decke und Wand je m², mal 6 m Tiefe gerechnet). Die
 ---
 
 ## 5. „Hält es oder nicht?“ in Stufe 0.1
+
+> ⚪ **Überholt durch Abschnitt 13.1** (Auflager-Regel, 08.12.2026). Text bleibt stehen.
 
 Laut Roadmap gehört die echte Statik (Kräfte, Durchbiegung, Belastungsansicht) in **Stufe 0.2**. Damit der Sandkasten trotzdem schon eine erste Antwort gibt, schlage ich für 0.1 eine **einfache Verbindungsprüfung** vor:
 
@@ -190,6 +192,69 @@ Werden an die Pflege von `OFFEN.md` und `Foto-Checkliste.md` gegeben, nicht hier
 
 ---
 
+## 13. Nachtrag nach Normans Test (08.12.2026)
+
+**Normans Rückmeldung** (mit 4 Bildern): „wir brauchen beim Bauen auf jeden Fall Hilfslinien und ein Snappen zu bestehenden Teilen“ · „Die Schrift war an sich gut lesbar“ · „es darf nicht passieren, dass Balken, Träger etc. frei in der Luft hängen“ · „was ist der Unterschied zwischen Träger und Decke bzw. wann verwende ich es“.
+
+**Abgleich der Bilder:** Auf den Bildern standen innere Stützen, die unten auf nichts stehen, sondern nur Träger kreuzen. Die Regel aus Abschnitt 5 („verbunden, wenn sie sich berühren oder kreuzen“) war zu großzügig; diese Stützen galten als „steht“. Außerdem ließ sich ein hängendes Teil überhaupt erst setzen.
+
+### 13.1 Neue Regel: Auflager statt Verbindung (ersetzt Abschnitt 5)
+
+Einfach gesagt: **Alles muss auf etwas liegen.**
+
+| Bauteil | steht, wenn … |
+|---|---|
+| Stütze, Wand | ihr **unteres Ende** auf dem Boden steht oder auf einem Träger bzw. einer Decke, die selbst steht |
+| Träger, Decke | sie auf dem Boden liegen oder auf **mindestens zwei** stehenden Stützen oder Wänden. Die Stützen dürfen oben am Träger enden oder durch ihn hindurchlaufen. Über die äußerste Stütze darf ein Ende **höchstens 1 m hinausragen** (Frage F4) |
+
+- **Nur Kreuzen trägt nicht.** Eine Stütze, die einen Träger kreuzt, aber unten auf nichts steht, hängt.
+- **Hängende Teile lassen sich nicht mehr setzen.** Die Vorschau wird rot und sagt, warum (z. B. „liegt bisher nur auf einer Stütze“).
+- **Abreißen tragender Teile wird verweigert**, solange etwas nur darauf liegt: „Trägt noch Träger Nr. 9 … Erst diese abreißen.“ (Frage F3)
+- Ältere Spielstände mit hängenden Teilen werden trotzdem geladen; die Teile sind rot schraffiert.
+- Gewicht, Spannweite und Material zählen weiterhin nicht. Das kommt mit der Statik in Stufe 0.2.
+
+### 13.2 Fangen und Hilfslinien
+
+Beim Bauen springt der Mauszeiger, in dieser Reihenfolge:
+
+1. **an das Ende eines Teils** (gelbes Quadrat), z. B. an den Kopf einer Stütze,
+2. **auf ein Teil** (gelbe Raute), z. B. eine neue Stütze genau auf einen Träger,
+3. **auf eine Hilfslinie** (gelb gestrichelt) durch das Ende eines anderen Teils, z. B. damit alle Stützen gleich hoch werden,
+4. sonst aufs Raster.
+
+Dazu ein zartes **Fadenkreuz** über den ganzen Bildschirm und beim Aufziehen eines Trägers **grüne Dreiecke** dort, wo er aufliegt. Der Fangbereich ist 12 Bildschirmpixel, egal wie weit gezoomt ist. Wände bleiben auf dem 1-m-Raster.
+
+### 13.3 Träger oder Decke – was ist der Unterschied?
+
+| | **Träger** | **Decke/Boden** |
+|---|---|---|
+| Was es ist | ein **Balken**: schmal, trägt Last und leitet sie zu den Stützen | eine **Fläche**, auf der man steht, über die ganze Gebäudetiefe (6 m) |
+| Wann man es nimmt | um weite Abstände zwischen Stützen zu überbrücken, als Unterzug unter einer Decke, als Sturz über Öffnungen | als Fußboden eines Stockwerks und als Decke des Stockwerks darunter. **Räume brauchen ab Stufe 0.4 eine Decke darunter** (Designreferenz 3.1) |
+| Gewicht und Preis | leicht, je Meter (Holz 6 €/m, 20 kg/m) | schwer, weil 6 m tief (Holz 8 €/m, 480 kg je Meter) |
+| Im Bild | schmaler Balken (0,2 m) | dickere Platte (0,3 m) mit hellem Belag oben |
+
+In der Seitenansicht sehen beide wie ein waagerechter Strich aus, darum waren sie schwer zu unterscheiden. Jetzt sind sie anders gezeichnet, und die Knöpfe erklären es beim Darüberfahren. Ab Stufe 0.2 zeigt die Statik den Unterschied auch: Eine Decke ohne Träger darunter kann nur kurze Abstände überbrücken.
+
+### 13.4 Prüfung Leyla (Spielregel)
+
+Die Auflager-Regel ist eine Spielregel; Felix schlägt vor, Leyla prüft (Vier-Augen).
+
+| # | Befund | Erledigt |
+|---|---|---|
+| ⚠️ L-01 | Regel passt zu Designreferenz 3.1 („Ein Raum braucht eine tragende Decke darunter“) und 5.6 („Fundament muss mitwachsen“): Lasten müssen einen Weg nach unten haben. | ✅ |
+| ⚠️ L-02 | Kragarm 1 m ist ein Startwert. Echte Auskragungen (Balkon, Vordach) hängen von Material und Statik ab und kommen in 0.2; bis dahin genügt eine feste Grenze. Frage an Norman: F4. | 🟡 F4 |
+| ⚠️ L-03 | Abriss-Sperre statt Einsturz: In 0.1 gibt es noch keinen Einsturz (kommt in 0.3). Die Sperre verhindert, dass der Bau in einen Zustand gerät, den 0.1 nicht darstellen kann. Frage an Norman: F3. | 🟡 F3 |
+| ⚠️ L-04 | Eine Decke direkt auf Stützen (ohne Träger) ist erlaubt. Real gibt es das (Flachdecke); die Spannweite begrenzt später die Statik. | ✅ |
+
+### 13.5 Fragen an Norman
+
+| # | Frage | Vorschlag |
+|---|---|---|
+| F3 | Was passiert, wenn man eine Stütze abreißen will, auf der noch etwas liegt? | **Abriss wird verweigert**, mit Hinweis, was noch darauf liegt („erst diese abreißen“). Ab Stufe 0.3 könnte stattdessen der Teil darüber einstürzen. |
+| F4 | Wie weit darf ein Träger oder eine Decke über die letzte Stütze hinausragen (Balkon, Vordach)? | **Bis 1 m**. Längere Auskragungen erst mit der Statik in 0.2, dann je nach Material. |
+
+---
+
 ## Änderungsverlauf
 
 | Fassung | Datum | Änderung |
@@ -197,3 +262,4 @@ Werden an die Pflege von `OFFEN.md` und `Foto-Checkliste.md` gegeben, nicht hier
 | 0.1 | 08.12.2026 | Erste Fassung (Felix) |
 | 0.2 | 08.12.2026 | Prüfung Emre E-1 bis E-8 eingearbeitet |
 | 0.3 | 08.12.2026 | Freigabe Norman („Beides ja“), F1/F2 entschieden; Kern als eigenes Projekt unter `src/`, Materialdatei im Kern |
+| 0.4 | 08.12.2026 | Nachtrag nach Normans Test (Abschnitt 13): Auflager-Regel ersetzt Verbindungsprüfung, Fangen und Hilfslinien, Träger/Decke erklärt und anders gezeichnet; Prüfung Leyla; Fragen F3, F4 |

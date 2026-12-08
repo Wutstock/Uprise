@@ -68,10 +68,10 @@ public partial class Oberflaeche : CanvasLayer
         foreach (var (wz, name, tipp) in new[]
         {
             (Werkzeug.Auswahl, "Auswahl", "Bauteil anklicken und ansehen"),
-            (Werkzeug.Stuetze, "Stütze", "Senkrecht, rastet auf 25 cm ein"),
-            (Werkzeug.Traeger, "Träger", "Waagerecht, rastet auf 25 cm ein"),
-            (Werkzeug.Decke, "Decke/Boden", "Waagerecht, springt bevorzugt auf die Stockwerkslinien"),
-            (Werkzeug.Wand, "Wand", "Senkrecht, rastet auf 1 m ein"),
+            (Werkzeug.Stuetze, "Stütze", "Senkrecht. Steht auf dem Boden oder auf einem Träger bzw. einer Decke. Rastet auf 25 cm ein."),
+            (Werkzeug.Traeger, "Träger", "Träger = Balken (schmal). Trägt Last und leitet sie zu den Stützen.\nLiegt auf mindestens zwei Stützen oder Wänden. Rastet auf 25 cm ein."),
+            (Werkzeug.Decke, "Decke/Boden", "Decke/Boden = die Fläche, auf der man steht, über die ganze Gebäudetiefe (6 m).\nLiegt auf Trägern, Stützen oder Wänden; Räume brauchen später eine Decke darunter.\nSpringt bevorzugt auf die Stockwerkslinien."),
+            (Werkzeug.Wand, "Wand", "Senkrecht, trennt Räume und kann tragen. Rastet auf 1 m ein."),
             (Werkzeug.Abriss, "Abriss", "Bauteil anklicken und abreißen"),
         })
         {
@@ -100,7 +100,7 @@ public partial class Oberflaeche : CanvasLayer
 
         var hilfe = new Label
         {
-            Text = "Linksklick ziehen = bauen · Mausrad = Zoom · mittlere Maustaste / WASD / Pfeile = Ansicht verschieben · Entf = löschen · Strg+Z / Strg+Y · Esc = abbrechen",
+            Text = "Linksklick ziehen = bauen (fängt an Enden und Kanten, gelbe Hilfslinien) · Mausrad = Zoom · mittlere Maustaste / WASD / Pfeile = Ansicht verschieben · Entf = löschen · Strg+Z / Strg+Y · Esc = abbrechen",
         };
         hilfe.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.6f));
         hilfe.AddThemeFontSizeOverride("font_size", 13);

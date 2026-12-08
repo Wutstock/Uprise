@@ -21,13 +21,33 @@ public static class Probefoto
         }
         if (pfad is null) return;
         if (args.Contains("--beispiel")) BeispielBauen(szene, verlauf);
+        string? laden = args.FirstOrDefault(a => a.StartsWith("--laden="))?["--laden=".Length..];
+        if (laden is not null) Spielstand.Laden(szene.Bauwerk, File.ReadAllText(laden));
         string? zoom = args.FirstOrDefault(a => a.StartsWith("--zoom="))?["--zoom=".Length..];
         if (int.TryParse(zoom, out int richtung))
         {
             var ziel = szene.GetViewport().GetVisibleRect().Size / 2;
             kamera.ZoomUm(richtung, ziel);
         }
-        _ = Aufnehmen(szene, pfad);
+        _ = args.Contains("--ziehbild") ? ZiehenUndAufnehmen(szene, verlauf, pfad) : Aufnehmen(szene, pfad);
+    }
+
+    /// <summary>Zeigt einen Traeger mitten im Aufziehen: Fangquadrat, Hilfslinie, Auflager-Dreiecke, Hinweis.</summary>
+    private static async Task ZiehenUndAufnehmen(Hauptszene szene, Verlauf v, string pfad)
+    {
+        v.Setzen(BauteilArt.Stuetze, "holz", Punkt.AusMetern(30, 0), Punkt.AusMetern(30, 3), out _);
+        v.Setzen(BauteilArt.Stuetze, "holz", Punkt.AusMetern(36, 0), Punkt.AusMetern(36, 3), out _);
+        for (int i = 0; i < 3; i++) await szene.ToSignal(szene.GetTree(), SceneTree.SignalName.ProcessFrame);
+        void Senden(InputEvent e) => szene.GetViewport().PushInput(e);
+        var traeger = szene.Ui.KnopfMitte(Werkzeug.Traeger);
+        Senden(new InputEventMouseButton { Position = traeger, ButtonIndex = MouseButton.Left, Pressed = true });
+        Senden(new InputEventMouseButton { Position = traeger, ButtonIndex = MouseButton.Left, Pressed = false });
+        var a = szene.ZuBildschirm(30.15, 3.1);
+        var b = szene.ZuBildschirm(35.85, 3.15);
+        Senden(new InputEventMouseMotion { Position = a });
+        Senden(new InputEventMouseButton { Position = a, ButtonIndex = MouseButton.Left, Pressed = true });
+        Senden(new InputEventMouseMotion { Position = b, ButtonMask = MouseButtonMask.Left });
+        await Aufnehmen(szene, pfad);
     }
 
     private static async Task EingabeprobeUndEnde(Hauptszene szene, string? pfad)
@@ -48,7 +68,7 @@ public static class Probefoto
         szene.GetTree().Quit();
     }
 
-    /// <summary>Kleines Holzmotel mit zwei Stockwerken, ein Stahlteil, ein frei haengender Traeger.</summary>
+    /// <summary>Kleines Holzmotel mit zwei Stockwerken und Dachstuhl, dazu ein Stahl-/Stahlbetonrahmen.</summary>
     private static void BeispielBauen(Hauptszene szene, Verlauf v)
     {
         Punkt M(double x, double y) => Punkt.AusMetern(x, y);
@@ -64,7 +84,9 @@ public static class Probefoto
         S(BauteilArt.Stuetze, "stahl", M(20, 0), M(20, 9));
         S(BauteilArt.Stuetze, "stahlbeton", M(26, 0), M(26, 9));
         S(BauteilArt.Traeger, "stahl", M(20, 9), M(26, 9));
-        S(BauteilArt.Traeger, "holz", M(30, 4.5), M(34, 4.5)); // haengt in der Luft
+        S(BauteilArt.Stuetze, "holz", M(8, 6), M(8, 8.5));   // steht auf der Decke
+        S(BauteilArt.Stuetze, "holz", M(14, 6), M(14, 8.5));
+        S(BauteilArt.Traeger, "holz", M(7, 8.5), M(15, 8.5)); // Kragarm 1 m links und rechts
         szene.Auswaehlen(11);
     }
 }

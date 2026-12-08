@@ -18,20 +18,24 @@ public static class Eingabeprobe
         s.SpeicherDatei = "user://saves/eingabeprobe.json";
         await Bild(s, 3);
 
-        // 1. Stuetze aufziehen (Standardwerkzeug), Ende knapp neben 3 m -> rastet auf 3 m.
+        // 1. Zwei Stuetzen aufziehen (Standardwerkzeug), Ende knapp neben 3 m -> rastet auf 3 m.
         await Ziehen(s, (4, 0), (4.1, 3.05));
         Pruefe("Stütze gesetzt", s.Bauwerk.Anzahl == 1 && s.Bauwerk.Finde(1) is { Art: BauteilArt.Stuetze } st
             && st.Start == Punkt.AusMetern(4, 0) && st.Ende == Punkt.AusMetern(4, 3));
+        // Zweite Stuetze: Hilfslinie richtet den Kopf auf 3 m aus, obwohl die Maus bei 2,9 m ist.
+        await Ziehen(s, (9, 0), (9, 2.9));
+        Pruefe("zweite Stütze per Hilfslinie auf 3 m", s.Bauwerk.Finde(2) is { } st2 && st2.Ende == Punkt.AusMetern(9, 3));
 
-        // 2. Traeger ueber Knopf waehlen und an die Stuetze haengen.
+        // 2. Traeger ueber Knopf waehlen; Maus nur ungefaehr an die Stuetzenkoepfe -> faengt genau.
         await Klick(s, s.Ui.KnopfMitte(Werkzeug.Traeger));
-        await Ziehen(s, (4, 3), (9, 3.2));
-        Pruefe("Träger gesetzt und steht", s.Bauwerk.Finde(2) is { Art: BauteilArt.Traeger }
-            && Verbindungspruefung.HaengendeBauteile(s.Bauwerk.Bauteile).Count == 0);
+        await Ziehen(s, (4.2, 3.1), (8.85, 2.9));
+        Pruefe("Träger fängt an beiden Stützenköpfen und steht", s.Bauwerk.Finde(3) is { Art: BauteilArt.Traeger } t
+            && t.Start == Punkt.AusMetern(4, 3) && t.Ende == Punkt.AusMetern(9, 3)
+            && Tragpruefung.HaengendeBauteile(s.Bauwerk.Bauteile).Count == 0);
 
-        // 3. Freier Traeger in der Luft.
+        // 3. Traeger frei in der Luft wird gar nicht erst gesetzt.
         await Ziehen(s, (12, 6), (15, 6));
-        Pruefe("freier Träger hängt", Verbindungspruefung.HaengendeBauteile(s.Bauwerk.Bauteile).SetEquals(new[] { 3 }));
+        Pruefe("freier Träger wird abgelehnt", s.Bauwerk.Anzahl == 3);
 
         // 4. Strg+Z und Strg+Y.
         await Taste(s, Key.Z, strg: true);
@@ -42,14 +46,16 @@ public static class Eingabeprobe
         // 5. Mauerwerk ist fuer Traeger gesperrt.
         Pruefe("Mauerwerk für Träger gesperrt", s.Ui.MaterialGesperrt("mauerwerk") && !s.Ui.MaterialGesperrt("holz"));
 
-        // 6. Speichern, Stuetze auswaehlen und mit Entf loeschen -> Traeger haengt.
+        // 6. Speichern; tragende Stuetze laesst sich nicht abreissen, der Traeger schon.
         await Taste(s, Key.S, strg: true);
         await Klick(s, s.Ui.KnopfMitte(Werkzeug.Auswahl));
         await Klick(s, s.ZuBildschirm(4.05, 1.5));
         Pruefe("Stütze ausgewählt", s.AuswahlId == 1);
         await Taste(s, Key.Delete);
-        Pruefe("Entf löscht, Träger hängt nun",
-            s.Bauwerk.Finde(1) is null && Verbindungspruefung.HaengendeBauteile(s.Bauwerk.Bauteile).Contains(2));
+        Pruefe("tragende Stütze bleibt stehen", s.Bauwerk.Finde(1) is not null);
+        await Klick(s, s.ZuBildschirm(6.5, 3.05));
+        await Taste(s, Key.Delete);
+        Pruefe("Träger mit Entf abgerissen", s.Bauwerk.Finde(3) is null);
 
         // 7. Laden stellt den gespeicherten Stand her.
         string gespeichert = File.ReadAllText(ProjectSettings.GlobalizePath(s.SpeicherDatei));
@@ -57,17 +63,24 @@ public static class Eingabeprobe
         await Klick(s, ladenKnopf.GetGlobalRect().GetCenter());
         Pruefe("Laden ergibt gespeicherten Bau", Spielstand.Speichern(s.Bauwerk) == gespeichert && s.Bauwerk.Anzahl == 3);
 
-        // 8. Wand aus Mauerwerk: Werkzeug und Material ueber Knoepfe, rastet auf 1 m.
+        // 8. Stuetze auf dem Traeger: Start faengt auf dem Traeger.
+        await Klick(s, s.Ui.KnopfMitte(Werkzeug.Stuetze));
+        await Ziehen(s, (6.6, 3.2), (6.6, 6));
+        Pruefe("Stütze steht auf dem Träger", s.Bauwerk.Bauteile.Any(b => b.Art == BauteilArt.Stuetze
+            && b.Start == Punkt.AusMetern(6.5, 3) && b.Ende == Punkt.AusMetern(6.5, 6))
+            && Tragpruefung.HaengendeBauteile(s.Bauwerk.Bauteile).Count == 0);
+
+        // 9. Wand aus Mauerwerk: Werkzeug und Material ueber Knoepfe, rastet auf 1 m.
         await Klick(s, s.Ui.KnopfMitte(Werkzeug.Wand));
         await Klick(s, s.Ui.KnopfMitte("mauerwerk"));
         await Ziehen(s, (20.3, 0), (20.3, 3.4));
         Pruefe("Mauerwerkswand auf 1-m-Raster", s.Bauwerk.Bauteile.Any(b => b.Art == BauteilArt.Wand && b.MaterialId == "mauerwerk"
             && b.Start == Punkt.AusMetern(20, 0) && b.Ende == Punkt.AusMetern(20, 3)));
 
-        // 9. Abriss-Werkzeug.
+        // 10. Abriss-Werkzeug.
         await Klick(s, s.Ui.KnopfMitte(Werkzeug.Abriss));
         int vorher = s.Bauwerk.Anzahl;
-        await Klick(s, s.ZuBildschirm(13, 6));
+        await Klick(s, s.ZuBildschirm(20, 1.5));
         Pruefe("Abriss-Werkzeug entfernt", s.Bauwerk.Anzahl == vorher - 1);
 
         GD.Print(_fehler == 0 ? "PRUEFUNG OK" : $"PRUEFUNG FEHLER: {_fehler}");

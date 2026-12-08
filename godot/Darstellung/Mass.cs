@@ -9,8 +9,6 @@ public static class Mass
 {
     public const float PixelJeMeter = 32f;
 
-    /// <summary>Dicke eines Bauteils im Bild: 0,25 m.</summary>
-    public const float BauteilDickeMeter = 0.25f;
 
     public static readonly CultureInfo Deutsch = CultureInfo.GetCultureInfo("de-DE");
 

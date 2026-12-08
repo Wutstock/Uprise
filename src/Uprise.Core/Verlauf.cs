@@ -25,10 +25,12 @@ public sealed class Verlauf
     }
 
     /// <summary>Loescht ein Bauteil und merkt sich den Schritt.</summary>
-    public bool Loeschen(int id)
+    public bool Loeschen(int id, out string? grund)
     {
+        var pruefung = _bauwerk.PruefeAbriss(id);
+        grund = pruefung.Grund;
         var bauteil = _bauwerk.Finde(id);
-        if (bauteil is null || !_bauwerk.Entfernen(id)) return false;
+        if (!pruefung.Erlaubt || bauteil is null || !_bauwerk.Entfernen(id)) return false;
         Merken(new Schritt(bauteil, false));
         return true;
     }

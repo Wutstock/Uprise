@@ -13,6 +13,9 @@ public partial class Hauptszene : Node2D
     internal string SpeicherDatei { get; set; } = "user://saves/sandkasten.json";
     private const double AuswahlAbstandMeter = 0.4;
 
+    /// <summary>Fangbereich: 12 Bildschirmpixel, unabhaengig vom Zoom.</summary>
+    private double FangRadius => 12.0 / (Mass.PixelJeMeter * _kamera.Faktor);
+
     private Materialkatalog _katalog = null!;
     private Bauwerk _bauwerk = null!;
     private Verlauf _verlauf = null!;
@@ -137,7 +140,7 @@ public partial class Hauptszene : Node2D
         var (x, y) = MausMeter();
         if (ArtVon(_werkzeug) is { } art)
         {
-            _ziehStart = Raster.Einrasten(x, y, art);
+            _ziehStart = Fangen.Start(_bauwerk, art, x, y, FangRadius).Punkt;
             MausBewegt(_mausBildschirm);
             return;
         }
@@ -155,7 +158,7 @@ public partial class Hauptszene : Node2D
     {
         if (_ziehStart is not { } start || ArtVon(_werkzeug) is not { } art) return;
         var (x, y) = MausMeter();
-        var ende = Raster.Endpunkt(start, x, y, art);
+        var ende = Fangen.Ende(_bauwerk, art, start, x, y, FangRadius).Punkt;
         _ziehStart = null;
         _ansicht.Vorschau = null;
         if (start == ende)
@@ -173,7 +176,8 @@ public partial class Hauptszene : Node2D
         var art = ArtVon(_werkzeug);
         if (art is null)
         {
-            _ansicht.Fangpunkt = null;
+            _ansicht.Fang = null;
+            _ansicht.Auflager = null;
             _ui.CursorHinweis(null, bildschirm, true);
             _ansicht.QueueRedraw();
             return;
@@ -181,8 +185,10 @@ public partial class Hauptszene : Node2D
         var (x, y) = MausMeter();
         if (_ziehStart is { } start)
         {
-            var ende = Raster.Endpunkt(start, x, y, art.Value);
-            _ansicht.Fangpunkt = ende;
+            var fang = Fangen.Ende(_bauwerk, art.Value, start, x, y, FangRadius);
+            var ende = fang.Punkt;
+            _ansicht.Fang = fang;
+            _ansicht.Auflager = null;
             if (start == ende)
             {
                 _ansicht.Vorschau = null;
@@ -195,6 +201,11 @@ public partial class Hauptszene : Node2D
                 var pruefung = _bauwerk.Pruefe(art.Value, _material, start, ende);
                 _ansicht.Vorschau = vorschau;
                 _ansicht.VorschauErlaubt = pruefung.Erlaubt;
+                if (!vorschau.IstSenkrecht)
+                {
+                    var liste = _bauwerk.Bauteile.ToList();
+                    _ansicht.Auflager = Tragpruefung.Auflager(vorschau, liste, Tragpruefung.StehendeBauteile(liste));
+                }
                 _ui.CursorHinweis(pruefung.Erlaubt
                     ? $"{Mass.Meter(vorschau.LaengeMeter)} · {Mass.Kurz(_katalog.Berechne(vorschau))}"
                     : pruefung.Grund, bildschirm, pruefung.Erlaubt);
@@ -202,7 +213,8 @@ public partial class Hauptszene : Node2D
         }
         else
         {
-            _ansicht.Fangpunkt = Raster.Einrasten(x, y, art.Value);
+            _ansicht.Fang = Fangen.Start(_bauwerk, art.Value, x, y, FangRadius);
+            _ansicht.Auflager = null;
             _ui.CursorHinweis(null, bildschirm, true);
         }
         _ansicht.QueueRedraw();
@@ -234,6 +246,7 @@ public partial class Hauptszene : Node2D
             case Key.Escape:
                 _ziehStart = null;
                 _ansicht.Vorschau = null;
+                _ansicht.Auflager = null;
                 _ansicht.AuswahlId = null;
                 _ui.CursorHinweis(null, Vector2.Zero, true);
                 Aktualisieren();
@@ -252,7 +265,7 @@ public partial class Hauptszene : Node2D
     private void Abreissen(int id)
     {
         if (_ansicht.AuswahlId == id) _ansicht.AuswahlId = null;
-        _verlauf.Loeschen(id);
+        if (!_verlauf.Loeschen(id, out var grund)) _ui.Meldung(grund ?? "Geht nicht.", fehler: true);
     }
 
     private void Speichern()
@@ -298,7 +311,7 @@ public partial class Hauptszene : Node2D
 
     private void Aktualisieren()
     {
-        var haengend = Verbindungspruefung.HaengendeBauteile(_bauwerk.Bauteile);
+        var haengend = Tragpruefung.HaengendeBauteile(_bauwerk.Bauteile);
         _ansicht.HaengendeIds = haengend;
         if (_ansicht.AuswahlId is { } id && _bauwerk.Finde(id) is null) _ansicht.AuswahlId = null;
         var auswahl = _ansicht.AuswahlId is { } a ? _bauwerk.Finde(a) : null;

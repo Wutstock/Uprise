@@ -10,9 +10,10 @@ public class BauwerkTests
     {
         var bw = NeuesBauwerk();
         var a = bw.Setze(BauteilArt.Stuetze, "holz", M(2, 3), M(2, 0));
+        bw.Setze(BauteilArt.Stuetze, "holz", M(5, 0), M(5, 3));
         var b = bw.Setze(BauteilArt.Traeger, "holz", M(5, 3), M(2, 3));
         Assert.Equal(1, a.Id);
-        Assert.Equal(2, b.Id);
+        Assert.Equal(3, b.Id);
         Assert.Equal(M(2, 0), a.Start);
         Assert.Equal(M(2, 3), b.Start);
         Assert.Equal(3, b.LaengeMeter);
@@ -22,18 +23,20 @@ public class BauwerkTests
     public void Ueberlappung_ist_verboten_Beruehren_erlaubt()
     {
         var bw = NeuesBauwerk();
-        bw.Setze(BauteilArt.Traeger, "holz", M(0, 3), M(4, 3));
-        Assert.Null(bw.Hinzufuegen(BauteilArt.Decke, "holz", M(3, 3), M(6, 3), out var grund));
+        bw.Setze(BauteilArt.Traeger, "holz", M(0, 0), M(4, 0));
+        Assert.Null(bw.Hinzufuegen(BauteilArt.Decke, "holz", M(3, 0), M(6, 0), out var grund));
         Assert.Contains("Überlappt", grund);
-        Assert.NotNull(bw.Hinzufuegen(BauteilArt.Traeger, "holz", M(4, 3), M(6, 3), out _));
+        Assert.NotNull(bw.Hinzufuegen(BauteilArt.Traeger, "holz", M(4, 0), M(6, 0), out _));
     }
 
     [Fact]
     public void Kreuzen_ist_erlaubt()
     {
         var bw = NeuesBauwerk();
+        bw.Setze(BauteilArt.Stuetze, "holz", M(0, 0), M(0, 3));
         bw.Setze(BauteilArt.Stuetze, "holz", M(2, 0), M(2, 6));
-        Assert.NotNull(bw.Hinzufuegen(BauteilArt.Traeger, "holz", M(0, 3), M(4, 3), out _));
+        Assert.NotNull(bw.Hinzufuegen(BauteilArt.Traeger, "holz", M(0, 3), M(3, 3), out var grund));
+        Assert.Null(grund);
     }
 
     [Fact]
