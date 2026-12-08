@@ -45,7 +45,8 @@ public partial class BauAnsicht : Node2D
         var sicht = SichtbarerBereich();
         ZeichneUmgebung(sicht);
         ZeichneRaster(sicht);
-        foreach (var b in Bauwerk.Bauteile)
+        // Decken zuletzt, damit Stuetzen darunter hinter der Deckenplatte verschwinden.
+        foreach (var b in Bauwerk.Bauteile.OrderBy(t => t.Art == BauteilArt.Decke ? 1 : 0))
             ZeichneBauteil(b, HaengendeIds.Contains(b.Id) ? Haengend : null, 1f);
         if (AuswahlId is { } id && Bauwerk.Finde(id) is { } auswahl)
             DrawRect(Flaeche(auswahl).Grow(2 / Kamera.Faktor), AuswahlFarbe, false, 2 / Kamera.Faktor);
@@ -160,10 +161,15 @@ public partial class BauAnsicht : Node2D
         }
     }
 
-    /// <summary>Dicke im Bild: Stuetze und Traeger 0,2 m (Balken), Wand 0,25 m, Decke 0,3 m (Platte).</summary>
+    /// <summary>
+    /// Dicke im Bild: Stuetze und Traeger 0,2 m (Balken), Wand 0,25 m, Decke/Boden 0,5 m mit Zwischenboden fuer die
+    /// Grundversorgung (Norman 08.12.2026). Die Decke haengt von der Stockwerkslinie nach unten: Oberkante = Fussboden.
+    /// </summary>
+    public const float DeckeDickeMeter = 0.5f;
+
     public static float DickeMeter(BauteilArt art) => art switch
     {
-        BauteilArt.Decke => 0.3f,
+        BauteilArt.Decke => DeckeDickeMeter,
         BauteilArt.Wand => 0.25f,
         _ => 0.2f,
     };
@@ -174,8 +180,9 @@ public partial class BauAnsicht : Node2D
         float d = DickeMeter(b.Art) * Mass.PixelJeMeter;
         var a = Mass.ZuPixel(b.Start);
         var e = Mass.ZuPixel(b.Ende);
-        return b.IstSenkrecht
-            ? new Rect2(a.X - d / 2, e.Y, d, a.Y - e.Y)
+        if (b.IstSenkrecht) return new Rect2(a.X - d / 2, e.Y, d, a.Y - e.Y);
+        return b.Art == BauteilArt.Decke
+            ? new Rect2(a.X, a.Y, e.X - a.X, d)
             : new Rect2(a.X, a.Y - d / 2, e.X - a.X, d);
     }
 
@@ -186,13 +193,8 @@ public partial class BauAnsicht : Node2D
         var grund = new Color(material.Farbe) with { A = deckkraft };
         var r = Flaeche(b);
         DrawRect(r, grund);
-        ZeichneMuster(b, r, grund);
-        if (b.Art == BauteilArt.Decke)
-        {
-            // Decke/Boden: heller Belag oben (darauf steht man), dunklere Unterseite – so unterscheidet sie sich vom Traeger.
-            DrawRect(new Rect2(r.Position, new Vector2(r.Size.X, 3)), new Color("d9c7a0") with { A = deckkraft });
-            DrawRect(new Rect2(r.Position.X, r.End.Y - 2, r.Size.X, 2), grund.Darkened(0.35f));
-        }
+        if (b.Art == BauteilArt.Decke) ZeichneDeckenaufbau(r, grund, deckkraft);
+        else ZeichneMuster(b, r, grund);
         if (warnFarbe is { } warn)
         {
             // Haengt in der Luft: rot schraffiert mit kraeftigem Rand (anders als jedes Material).
@@ -202,6 +204,24 @@ public partial class BauAnsicht : Node2D
             return;
         }
         DrawRect(r, Kontur with { A = deckkraft }, false, -1);
+    }
+
+    /// <summary>
+    /// Decke/Boden von oben nach unten: heller Belag, tragende Platte (0,15 m), Zwischenboden fuer Leitungen (0,25 m,
+    /// dunkel mit Balkenlage), Deckenverkleidung (0,1 m).
+    /// </summary>
+    private void ZeichneDeckenaufbau(Rect2 r, Color grund, float deckkraft)
+    {
+        float m = Mass.PixelJeMeter;
+        float platte = 0.15f * m, zwischen = 0.25f * m;
+        DrawRect(new Rect2(r.Position, new Vector2(r.Size.X, 3)), new Color("d9c7a0") with { A = deckkraft });
+        var hohlraum = new Rect2(r.Position.X, r.Position.Y + platte, r.Size.X, zwischen);
+        DrawRect(hohlraum, new Color("2b2622") with { A = 0.85f * deckkraft });
+        // Kleine Balkenlage im Zwischenboden alle 1 m – dazwischen ist Platz fuer Leitungen (Stufe 0.5).
+        for (float x = r.Position.X + m / 2; x < r.End.X - 2; x += m)
+            DrawRect(new Rect2(x - 2, hohlraum.Position.Y, 4, hohlraum.Size.Y), grund.Darkened(0.2f));
+        DrawLine(new Vector2(r.Position.X, hohlraum.Position.Y), new Vector2(r.End.X, hohlraum.Position.Y), grund.Darkened(0.4f), -1);
+        DrawLine(new Vector2(r.Position.X, hohlraum.End.Y), new Vector2(r.End.X, hohlraum.End.Y), grund.Darkened(0.4f), -1);
     }
 
     private void ZeichneSchraffur(Bauteil b, Rect2 r, Color farbe)

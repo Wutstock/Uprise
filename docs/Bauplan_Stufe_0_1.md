@@ -1,6 +1,6 @@
 # Bauplan Stufe 0.1 – Bau-Sandkasten
 
-**Fassung:** 0.4 · **Datum:** 08.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit) ✅, siehe Abschnitt 10
+**Fassung:** 0.5 · **Datum:** 08.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit) ✅, siehe Abschnitt 10
 **Status:** ✅ freigegeben von Norman am 08.12.2026 („Beides ja“: Plan, F1 und F2 wie vorgeschlagen). Umsetzung läuft.
 **Grundlage:** Designreferenz v0.19 (Abschnitte 0, 1.5, 1.8, 3.1, 3.2, 5.7, 12, 13, 14), `Zahlenpaket_v0_2.md` (Abschnitte 2, 3.1, 3.2), `Foto-Checkliste.md`, Rollenakte Felix v2.
 
@@ -242,16 +242,29 @@ Die Auflager-Regel ist eine Spielregel; Felix schlägt vor, Leyla prüft (Vier-A
 | # | Befund | Erledigt |
 |---|---|---|
 | ⚠️ L-01 | Regel passt zu Designreferenz 3.1 („Ein Raum braucht eine tragende Decke darunter“) und 5.6 („Fundament muss mitwachsen“): Lasten müssen einen Weg nach unten haben. | ✅ |
-| ⚠️ L-02 | Kragarm 1 m ist ein Startwert. Echte Auskragungen (Balkon, Vordach) hängen von Material und Statik ab und kommen in 0.2; bis dahin genügt eine feste Grenze. Frage an Norman: F4. | 🟡 F4 |
-| ⚠️ L-03 | Abriss-Sperre statt Einsturz: In 0.1 gibt es noch keinen Einsturz (kommt in 0.3). Die Sperre verhindert, dass der Bau in einen Zustand gerät, den 0.1 nicht darstellen kann. Frage an Norman: F3. | 🟡 F3 |
+| ⚠️ L-02 | Kragarm 1 m ist ein Startwert. Echte Auskragungen (Balkon, Vordach) hängen von Material und Statik ab und kommen in 0.2; bis dahin genügt eine feste Grenze. Frage an Norman: F4. | ✅ F4 ja |
+| ⚠️ L-03 | Abriss-Sperre statt Einsturz: In 0.1 gibt es noch keinen Einsturz (kommt in 0.3). Die Sperre verhindert, dass der Bau in einen Zustand gerät, den 0.1 nicht darstellen kann. Frage an Norman: F3. | ✅ F3 ja |
 | ⚠️ L-04 | Eine Decke direkt auf Stützen (ohne Träger) ist erlaubt. Real gibt es das (Flachdecke); die Spannweite begrenzt später die Statik. | ✅ |
 
 ### 13.5 Fragen an Norman
 
 | # | Frage | Vorschlag |
 |---|---|---|
-| F3 | Was passiert, wenn man eine Stütze abreißen will, auf der noch etwas liegt? | **Abriss wird verweigert**, mit Hinweis, was noch darauf liegt („erst diese abreißen“). Ab Stufe 0.3 könnte stattdessen der Teil darüber einstürzen. |
-| F4 | Wie weit darf ein Träger oder eine Decke über die letzte Stütze hinausragen (Balkon, Vordach)? | **Bis 1 m**. Längere Auskragungen erst mit der Statik in 0.2, dann je nach Material. |
+| F3 | Was passiert, wenn man eine Stütze abreißen will, auf der noch etwas liegt? | **Abriss wird verweigert**, mit Hinweis, was noch darauf liegt („erst diese abreißen“). Ab Stufe 0.3 könnte stattdessen der Teil darüber einstürzen. ✅ Norman 08.12.2026: ja |
+| F4 | Wie weit darf ein Träger oder eine Decke über die letzte Stütze hinausragen (Balkon, Vordach)? | **Bis 1 m**. Längere Auskragungen erst mit der Statik in 0.2, dann je nach Material. ✅ Norman 08.12.2026: ja |
+
+### 13.6 Dickere Decke mit Zwischenboden (Norman 08.12.2026)
+
+Norman: „Der Boden sollte dann etwas dicker sein, damit ich wie einen Zwischenboden habe, in dem die Grundversorgung verlegt werden kann.“
+
+| Was | Umsetzung |
+|---|---|
+| Dicke | **0,5 m** (vorher 0,3 m im Bild). Aufbau von oben: Belag, tragende Platte 0,15 m, **Zwischenboden 0,25 m** (dunkel, mit Balkenlage alle 1 m), Verkleidung 0,1 m |
+| Lage | Die **Oberkante ist der Fußboden** und liegt auf der Stockwerkslinie; die Decke hängt nach unten. Das Stockwerk bleibt 3 m (Raster unverändert), die **lichte Raumhöhe ist 2,5 m** |
+| Leitungen | Kommen mit Stufe 0.5. Der Zwischenboden nimmt die Grundversorgung auf (Designreferenz 4.4: normale Decken nehmen wenige dünne Leitungen auf). Für viele oder dicke Leitungen bleibt die **noch dickere Zwischendecke** aus 4.4 (Stufe 0.5) |
+| Werte | Preis und Gewicht bleiben wie im Zahlenpaket (der Zwischenboden ist größtenteils hohl). Leyla prüft das mit OF-048 |
+
+**Prüfung Leyla:** ⚠️ L-05 passt zu Designreferenz 3.2 („Deckenstärke materialabhängig; Zwischendecken dicker“) und 4.4. Der Wert 0,5 m gilt vorerst für alle Materialien; materialabhängige Dicken kommen mit der Statik (0.2). 🟡 Vorschlag für die nächste Fassung der Designreferenz: 3.2 um „Decke 0,5 m mit Zwischenboden, lichte Höhe 2,5 m“ ergänzen.
 
 ---
 
@@ -262,4 +275,5 @@ Die Auflager-Regel ist eine Spielregel; Felix schlägt vor, Leyla prüft (Vier-A
 | 0.1 | 08.12.2026 | Erste Fassung (Felix) |
 | 0.2 | 08.12.2026 | Prüfung Emre E-1 bis E-8 eingearbeitet |
 | 0.3 | 08.12.2026 | Freigabe Norman („Beides ja“), F1/F2 entschieden; Kern als eigenes Projekt unter `src/`, Materialdatei im Kern |
+| 0.5 | 08.12.2026 | F3, F4 von Norman bestätigt; Decke 0,5 m mit Zwischenboden (13.6) |
 | 0.4 | 08.12.2026 | Nachtrag nach Normans Test (Abschnitt 13): Auflager-Regel ersetzt Verbindungsprüfung, Fangen und Hilfslinien, Träger/Decke erklärt und anders gezeichnet; Prüfung Leyla; Fragen F3, F4 |

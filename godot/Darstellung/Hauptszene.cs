@@ -144,7 +144,7 @@ public partial class Hauptszene : Node2D
             MausBewegt(_mausBildschirm);
             return;
         }
-        var getroffen = _bauwerk.AmPunkt(x, y, AuswahlAbstandMeter);
+        var getroffen = TrifftBild() ?? _bauwerk.AmPunkt(x, y, AuswahlAbstandMeter);
         if (_werkzeug == Werkzeug.Abriss)
         {
             if (getroffen is not null) Abreissen(getroffen.Id);
@@ -152,6 +152,14 @@ public partial class Hauptszene : Node2D
         }
         _ansicht.AuswahlId = getroffen?.Id;
         Aktualisieren();
+    }
+
+    /// <summary>Bauteil, dessen gezeichnete Flaeche unter der Maus liegt (z. B. die untere Haelfte einer dicken Decke).</summary>
+    private Bauteil? TrifftBild()
+    {
+        var welt = GetCanvasTransform().AffineInverse() * _mausBildschirm;
+        float rand = 3 / _kamera.Faktor;
+        return _bauwerk.Bauteile.LastOrDefault(b => BauAnsicht.Flaeche(b).Grow(rand).HasPoint(welt));
     }
 
     private void LinksLosgelassen()

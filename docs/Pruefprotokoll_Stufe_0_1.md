@@ -124,3 +124,13 @@ Neue Bedienschritte der Eingabeprobe: zweite Stütze richtet sich per Hilfslinie
 | ⚠️ P-11 | F3 (Abriss-Sperre) und F4 (Kragarm 1 m) sind mit dem Vorschlag umgesetzt und lassen sich ändern, falls Norman anders entscheidet. | 🟡 wartet auf Norman |
 
 **Ergebnis Emre:** verständlich und gegen Normans Bilder abgeglichen. Normans Prüfung von Hand steht aus (Fotobitten).
+
+## R2.5 Nachtrag: Decke mit Zwischenboden (08.12.2026)
+
+| Was | Ergebnis |
+|---|---|
+| Decke 0,5 m, Oberkante auf der Stockwerkslinie, Zwischenboden sichtbar | ✅ ![](Pruefprotokoll_Stufe_0_1/07_Decke_mit_Zwischenboden.png) |
+| Auswahl trifft auch die untere Hälfte der dicken Decke | ✅ (Auswahl nach gezeichneter Fläche) |
+| Kern-Tests / Eingabeprobe | ✅ 49 / ✅ 14 |
+| ⚠️ P-12 | Die Decke auf dem Boden (Bodenplatte) ragt im Bild 0,5 m in die Erde. Passt als Bild; Fundamente kommen in 0.3. | ✅ |
+| ⚠️ P-11 | F3 und F4 von Norman bestätigt, Umsetzung bleibt wie sie ist. | ✅ |
