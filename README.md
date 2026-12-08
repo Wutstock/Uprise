@@ -18,7 +18,9 @@ Ein Spielprojekt mit **Godot 4** und **C#**.
 - **Spielen:** Doppelklick auf `Sandkasten_starten.cmd` (baut das Spiel und startet Godot 4.7.2 aus `F:\Godot\`).
 - **Prüfen:** `pruefen.cmd` führt alle Kern-Tests und eine automatische Eingabeprobe im Spiel aus. Am Ende steht `PRUEFUNG OK`.
 
-Aktueller Stand: **Stufe 0.1 Bau-Sandkasten**, siehe `docs/Bauplan_Stufe_0_1.md`.
+Aktueller Stand: **Stufe 0.2 Tragwerk** (echte Statik), siehe `docs/Bauplan_Stufe_0_2.md` und
+`docs/Pruefprotokoll_Stufe_0_2.md`. Im Spiel: Taste **T** = Statik-Ansicht, **V** = Verformung, Werkzeug
+„Testlast“ und oben „Beispiel laden …“. Stufe 0.1: `docs/Bauplan_Stufe_0_1.md`.
 
 ## Konzept und Designreferenz
 

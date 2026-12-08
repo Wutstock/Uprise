@@ -29,6 +29,16 @@ public static class Mass
         ? kg.ToString("#,##0", Deutsch) + " kg"
         : (kg / 1000).ToString("#,##0.0", Deutsch) + " t";
 
+    public static string Tonnen(double t) => t < 10
+        ? t.ToString("0.0", Deutsch) + " t"
+        : t.ToString("#,##0", Deutsch) + " t";
+
+    public static string Prozent(double anteil) => (anteil * 100).ToString("#,##0", Deutsch) + " %";
+
+    public static string Zentimeter(double m) => m < 0.001
+        ? "unter 1 mm"
+        : m < 0.01 ? (m * 1000).ToString("0", Deutsch) + " mm" : (m * 100).ToString("0.0", Deutsch) + " cm";
+
     public static string Bauzeit(double stunden, double aushaertenTage)
     {
         string text = stunden < 24

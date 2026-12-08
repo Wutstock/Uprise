@@ -4,7 +4,8 @@ using Uprise.Core;
 namespace Uprise.Darstellung;
 
 /// <summary>
-/// Pruefhilfe fuer das Team (nicht fuer Spieler): Mit "-- --probefoto=PFAD [--zoom=STUFE] [--beispiel]"
+/// Pruefhilfe fuer das Team (nicht fuer Spieler): Mit "-- --probefoto=PFAD [--zoom=STUFE] [--beispiel]
+/// [--beispielbau=NR] [--statik] [--verformung] [--auswahl=ID]"
 /// baut das Spiel ein Beispiel auf, speichert ein Bildschirmfoto und beendet sich. So lassen sich Ansicht und
 /// Raster ohne Klicken pruefen.
 /// </summary>
@@ -23,6 +24,12 @@ public static class Probefoto
         if (args.Contains("--beispiel")) BeispielBauen(szene, verlauf);
         string? laden = args.FirstOrDefault(a => a.StartsWith("--laden="))?["--laden=".Length..];
         if (laden is not null) Spielstand.Laden(szene.Bauwerk, File.ReadAllText(laden));
+        string? beispielbau = args.FirstOrDefault(a => a.StartsWith("--beispielbau="))?["--beispielbau=".Length..];
+        if (int.TryParse(beispielbau, out int nummer)) szene.BeispielLaden(nummer);
+        if (args.Contains("--statik")) szene.StatikZeigen(true);
+        if (args.Contains("--verformung")) szene.VerformungZeigen(true);
+        string? auswahl = args.FirstOrDefault(a => a.StartsWith("--auswahl="))?["--auswahl=".Length..];
+        if (int.TryParse(auswahl, out int id)) szene.Auswaehlen(id);
         string? zoom = args.FirstOrDefault(a => a.StartsWith("--zoom="))?["--zoom=".Length..];
         if (int.TryParse(zoom, out int richtung))
         {

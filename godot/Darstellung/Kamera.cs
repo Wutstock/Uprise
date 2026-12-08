@@ -36,6 +36,22 @@ public partial class Kamera : Camera2D
         Begrenzen();
     }
 
+    /// <summary>Zeigt einen Weltbereich (Pixel) ganz: groesste Zoomstufe, bei der er zwischen die Leisten passt.</summary>
+    public void Zeige(Rect2 welt)
+    {
+        var sicht = GetViewportRect().Size - new Vector2(80, 260);
+        int stufe = 0;
+        for (int i = Stufen.Length - 1; i >= 0; i--)
+        {
+            if (welt.Size.X * Stufen[i] <= sicht.X && welt.Size.Y * Stufen[i] <= sicht.Y) { stufe = i; break; }
+        }
+        _stufe = Math.Min(stufe, 2); // nicht naeher als 100 %
+        Zoom = new Vector2(Faktor, Faktor);
+        // Der Bau sitzt etwas tiefer als die Bildmitte: oben ist Platz fuer die Legende, unten sieht man nur wenig Erde.
+        Position = welt.GetCenter() + new Vector2(0, -60 / Faktor);
+        Begrenzen();
+    }
+
     public void Verschieben(Vector2 bildschirmPixel)
     {
         Position += bildschirmPixel / Faktor;

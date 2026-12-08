@@ -47,7 +47,13 @@ public partial class BauAnsicht : Node2D
         ZeichneRaster(sicht);
         // Decken zuletzt, damit Stuetzen darunter hinter der Deckenplatte verschwinden.
         foreach (var b in Bauwerk.Bauteile.OrderBy(t => t.Art == BauteilArt.Decke ? 1 : 0))
-            ZeichneBauteil(b, HaengendeIds.Contains(b.Id) ? Haengend : null, 1f);
+        {
+            if (StatikAnsicht) ZeichneStatikTeil(b);
+            else ZeichneBauteil(b, HaengendeIds.Contains(b.Id) ? Haengend : null, 1f);
+        }
+        if (VerformungZeigen) ZeichneVerformung();
+        if (StatikAnsicht) ZeichneBodenkraefte();
+        ZeichneTestlasten();
         if (AuswahlId is { } id && Bauwerk.Finde(id) is { } auswahl)
             DrawRect(Flaeche(auswahl).Grow(2 / Kamera.Faktor), AuswahlFarbe, false, 2 / Kamera.Faktor);
         if (Vorschau is not null)

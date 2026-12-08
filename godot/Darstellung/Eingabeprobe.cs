@@ -83,6 +83,34 @@ public static class Eingabeprobe
         await Klick(s, s.ZuBildschirm(20, 1.5));
         Pruefe("Abriss-Werkzeug entfernt", s.Bauwerk.Anzahl == vorher - 1);
 
+        // ---- Stufe 0.2: Statik ----
+        // 11. Taste T schaltet die Statik-Ansicht ein; jedes stehende Teil hat ein Ergebnis.
+        await Taste(s, Key.T);
+        Pruefe("T schaltet Statik ein", s.StatikAn && s.Bauwerk.Statik.Berechnet
+            && s.Bauwerk.Bauteile.All(b => s.Bauwerk.Statik.Fuer(b.Id) is not null));
+
+        // 12. Testlast 5 t ueber den Knopf waehlen und auf den Traeger klicken: Auslastung steigt.
+        double ohneLast = s.Bauwerk.Statik.Fuer(3)!.Auslastung;
+        await Klick(s, s.Ui.LastKnopfMitte(5));
+        await Klick(s, s.ZuBildschirm(5.05, 3.1));
+        Pruefe("Testlast liegt auf dem Träger", s.Bauwerk.Testlasten.SingleOrDefault() is { Tonnen: 5 } last
+            && last.Ort == Punkt.AusMetern(5, 3));
+        Pruefe("Auslastung des Trägers steigt", s.Bauwerk.Statik.Fuer(3)!.Auslastung > ohneLast);
+
+        // 13. Klick auf die Sandsaecke nimmt sie wieder weg.
+        await Klick(s, s.ZuBildschirm(5, 3.4));
+        Pruefe("Testlast weggenommen", !s.Bauwerk.Testlasten.Any());
+
+        // 14. V zeigt die Verformung, Statik-Knopf schaltet die Ansicht wieder aus.
+        await Taste(s, Key.V);
+        Pruefe("V schaltet Verformung ein", s.VerformungAn);
+        await Klick(s, s.Ui.StatikKnopfMitte);
+        Pruefe("Statik-Knopf schaltet aus", !s.StatikAn);
+
+        // 15. Beispielbau mit ueberlasteter Stuetze.
+        s.BeispielLaden(5);
+        Pruefe("Beispiel 6 zeigt Überlastung", s.StatikAn && s.Bauwerk.Statik.Teile.Values.Any(t => t.Auslastung > 1));
+
         GD.Print(_fehler == 0 ? "PRUEFUNG OK" : $"PRUEFUNG FEHLER: {_fehler}");
     }
 

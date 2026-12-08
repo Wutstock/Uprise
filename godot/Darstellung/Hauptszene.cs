@@ -1,10 +1,11 @@
 using Godot;
 using Uprise.Core;
+using Uprise.Core.Statik;
 
 namespace Uprise.Darstellung;
 
 /// <summary>
-/// Stufe 0.1 Bau-Sandkasten: verbindet Kern (Bauwerk, Verlauf, Pruefung, Spielstand) mit Kamera, Ansicht und Leisten.
+/// Bau-Sandkasten (Stufe 0.1) mit Statik-Ansicht (Stufe 0.2): verbindet Kern (Bauwerk, Verlauf, Pruefung, Spielstand) mit Kamera, Ansicht und Leisten.
 /// Steuerung nach Designreferenz 1.8: Linksklick fuehrt aus, Mausrad zoomt, Rechtsklick bleibt frei (Kontextmenue spaeter, OF-029).
 /// </summary>
 public partial class Hauptszene : Node2D
@@ -28,6 +29,11 @@ public partial class Hauptszene : Node2D
     private Punkt? _ziehStart;
     private bool _mitteGedrueckt;
     private Vector2 _mausBildschirm;
+    private double _lastTonnen = 1;
+
+    /// <summary>Vorschau-Rechnung beim Ziehen nur, solange eine Rechnung schneller ist als das (sonst ruckelt es).</summary>
+    private const double VorschauBudgetMs = 30;
+    private (Bauteil Teil, string? Text)? _vorschauStatik;
 
     public override void _Ready()
     {
@@ -50,12 +56,17 @@ public partial class Hauptszene : Node2D
         _ui.SpeichernGedrueckt += Speichern;
         _ui.LadenGedrueckt += Laden;
         _ui.AbreissenGedrueckt += AuswahlAbreissen;
+        _ui.StatikUmgeschaltet += an => StatikZeigen(an);
+        _ui.VerformungUmgeschaltet += an => VerformungZeigen(an);
+        _ui.BeispielGewaehlt += BeispielLaden;
+        _ui.LastGewaehlt += t => { _lastTonnen = t; WaehleWerkzeug(Werkzeug.Testlast); };
+        _ui.WaehleLast(_lastTonnen);
 
         WaehleWerkzeug(Werkzeug.Stuetze);
         _ui.WaehleMaterial(_material);
         _ui.ZeigeZoom(_kamera.Faktor);
         Aktualisieren();
-        _ui.Meldung("Willkommen im Bau-Sandkasten. 1 Kästchen = 1 m, ein Stockwerk = 3 Kästchen.");
+        _ui.Meldung("Willkommen im Bau-Sandkasten. 1 Kästchen = 1 m, ein Stockwerk = 3 Kästchen. Neu: Statik (T).");
 
         Probefoto.StartenFallsGewuenscht(this, _verlauf, _kamera);
     }
@@ -78,7 +89,7 @@ public partial class Hauptszene : Node2D
         _ansicht.Vorschau = null;
         _ui.WaehleWerkzeug(wz);
         var art = ArtVon(wz);
-        _ui.MaterialienFuer(art, _katalog);
+        _ui.MaterialienFuer(art, _katalog, wz == Werkzeug.Testlast);
         if (art is { } a && !_katalog.Erlaubt(a, _material))
         {
             var ersatz = _katalog.Alle.First(m => m.Erlaubt(a));
@@ -135,6 +146,10 @@ public partial class Hauptszene : Node2D
 
     internal int? AuswahlId => _ansicht.AuswahlId;
 
+    internal bool StatikAn => _ansicht.StatikAnsicht;
+
+    internal bool VerformungAn => _ansicht.VerformungZeigen;
+
     private void LinksGedrueckt()
     {
         var (x, y) = MausMeter();
@@ -142,6 +157,11 @@ public partial class Hauptszene : Node2D
         {
             _ziehStart = Fangen.Start(_bauwerk, art, x, y, FangRadius).Punkt;
             MausBewegt(_mausBildschirm);
+            return;
+        }
+        if (_werkzeug == Werkzeug.Testlast)
+        {
+            TestlastKlick(x, y);
             return;
         }
         var getroffen = TrifftBild() ?? _bauwerk.AmPunkt(x, y, AuswahlAbstandMeter);
@@ -182,6 +202,15 @@ public partial class Hauptszene : Node2D
     private void MausBewegt(Vector2 bildschirm)
     {
         var art = ArtVon(_werkzeug);
+        if (_werkzeug == Werkzeug.Testlast)
+        {
+            var (lx, ly) = MausMeter();
+            _ansicht.Fang = Fangen.Start(_bauwerk, BauteilArt.Traeger, lx, ly, FangRadius);
+            _ansicht.Auflager = null;
+            _ui.CursorHinweis($"Sandsäcke {Mass.Tonnen(_lastTonnen)}", bildschirm, true);
+            _ansicht.QueueRedraw();
+            return;
+        }
         if (art is null)
         {
             _ansicht.Fang = null;
@@ -215,7 +244,7 @@ public partial class Hauptszene : Node2D
                     _ansicht.Auflager = Tragpruefung.Auflager(vorschau, liste, Tragpruefung.StehendeBauteile(liste));
                 }
                 _ui.CursorHinweis(pruefung.Erlaubt
-                    ? $"{Mass.Meter(vorschau.LaengeMeter)} · {Mass.Kurz(_katalog.Berechne(vorschau))}"
+                    ? $"{Mass.Meter(vorschau.LaengeMeter)} · {Mass.Kurz(_katalog.Berechne(vorschau))}" + VorschauAuslastung(vorschau)
                     : pruefung.Grund, bildschirm, pruefung.Erlaubt);
             }
         }
@@ -251,6 +280,12 @@ public partial class Hauptszene : Node2D
             case Key.Delete:
                 AuswahlAbreissen();
                 break;
+            case Key.T:
+                StatikZeigen(!_ansicht.StatikAnsicht);
+                break;
+            case Key.V:
+                VerformungZeigen(!_ansicht.VerformungZeigen);
+                break;
             case Key.Escape:
                 _ziehStart = null;
                 _ansicht.Vorschau = null;
@@ -260,6 +295,83 @@ public partial class Hauptszene : Node2D
                 Aktualisieren();
                 break;
         }
+    }
+
+    // ---------- Statik (Stufe 0.2) ----------
+
+    internal void StatikZeigen(bool an)
+    {
+        _ansicht.StatikAnsicht = an;
+        _ui.SetzeStatik(an);
+        Aktualisieren();
+    }
+
+    internal void VerformungZeigen(bool an)
+    {
+        _ansicht.VerformungZeigen = an;
+        _ui.SetzeVerformung(an);
+        Aktualisieren();
+    }
+
+    /// <summary>Voraussichtliche Auslastung des Teils, das gerade aufgezogen wird (Bauplan 0.2, Abschnitt 2, Punkt 4).</summary>
+    private string VorschauAuslastung(Bauteil vorschau)
+    {
+        if (_vorschauStatik is { } alt && alt.Teil == vorschau) return alt.Text ?? "";
+        string? text = null;
+        if (_bauwerk.Statik.RechenzeitMs <= VorschauBudgetMs)
+        {
+            var neu = vorschau with { Id = _bauwerk.NaechsteId };
+            var liste = _bauwerk.Bauteile.Append(neu).ToList();
+            var ergebnis = Statikrechnung.Berechne(liste, _bauwerk.Testlasten.ToList(), _katalog);
+            if (ergebnis.Fuer(neu.Id) is { AufDemBoden: false } e)
+                text = $"\nAuslastung etwa {Mass.Prozent(e.Auslastung)}" + (e.Auslastung > 1 ? " ⚠ überlastet" : "");
+        }
+        _vorschauStatik = (vorschau, text);
+        return text ?? "";
+    }
+
+    private void TestlastKlick(double x, double y)
+    {
+        var vorhanden = _bauwerk.TestlastAm(x, y, 0.6);
+        if (vorhanden is not null)
+        {
+            _bauwerk.TestlastEntfernen(vorhanden.Id);
+            _ui.Meldung($"Sandsäcke ({Mass.Tonnen(vorhanden.Tonnen)}) weggenommen.");
+            return;
+        }
+        var ort = Fangen.Start(_bauwerk, BauteilArt.Traeger, x, y, FangRadius).Punkt;
+        if (_bauwerk.TestlastSetzen(ort, _lastTonnen, out var grund) is null)
+            _ui.Meldung(grund ?? "Geht hier nicht.", fehler: true);
+        else if (!_ansicht.StatikAnsicht)
+            StatikZeigen(true);
+    }
+
+    internal void BeispielLaden(int nummer)
+    {
+        var beispiel = Beispielbauten.Alle[nummer];
+        try
+        {
+            Beispielbauten.Laden(_bauwerk, beispiel);
+        }
+        catch (InvalidOperationException ex)
+        {
+            _ui.Meldung("Beispiel ging nicht: " + ex.Message, fehler: true);
+            return;
+        }
+        _verlauf.Leeren();
+        _ansicht.AuswahlId = null;
+        StatikZeigen(true);
+        ZeigeGanzenBau();
+        _ui.Meldung(beispiel.Erklaerung);
+    }
+
+    private void ZeigeGanzenBau()
+    {
+        if (_bauwerk.Anzahl == 0) return;
+        var rahmen = _bauwerk.Bauteile.Select(BauAnsicht.Flaeche).Aggregate((a, b) => a.Merge(b));
+        // Platz fuer Sandsaecke oben und Pfeile unten.
+        rahmen = rahmen.GrowIndividual(Mass.PixelJeMeter, 2 * Mass.PixelJeMeter, Mass.PixelJeMeter, 2 * Mass.PixelJeMeter);
+        _kamera.Zeige(rahmen);
     }
 
     // ---------- Aktionen ----------
@@ -323,8 +435,14 @@ public partial class Hauptszene : Node2D
         _ansicht.HaengendeIds = haengend;
         if (_ansicht.AuswahlId is { } id && _bauwerk.Finde(id) is null) _ansicht.AuswahlId = null;
         var auswahl = _ansicht.AuswahlId is { } a ? _bauwerk.Finde(a) : null;
-        _ui.ZeigeInfo(auswahl, _katalog, auswahl is not null && haengend.Contains(auswahl.Id));
-        _ui.ZeigeSumme(_bauwerk.Anzahl, _bauwerk.Summe(), haengend.Count);
+        var statik = _bauwerk.Statik;
+        _ansicht.Statik = statik;
+        _vorschauStatik = null;
+        _ui.ZeigeInfo(auswahl, _katalog, auswahl is not null && haengend.Contains(auswahl.Id),
+            auswahl is null ? null : statik.Fuer(auswahl.Id));
+        _ui.ZeigeSumme(_bauwerk.Anzahl, _bauwerk.Summe(), haengend.Count, statik);
+        _ui.ZeigeLegende(_ansicht.StatikAnsicht, _ansicht.VerformungZeigen, _ansicht.Ueberhoehung, statik);
+        if (!statik.Berechnet) _ui.Meldung(statik.Fehler!, fehler: true);
         _ansicht.QueueRedraw();
     }
 

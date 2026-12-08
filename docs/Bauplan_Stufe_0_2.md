@@ -1,7 +1,7 @@
 # Bauplan Stufe 0.2 – Tragwerk (echte Statik)
 
-**Fassung:** 0.2 · **Datum:** 08.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 11 und 12
-**Status:** 🟡 F1 und F2 von Norman am 08.12.2026 entschieden („F1 und F2 ja“); Freigabe des ganzen Plans steht noch aus. Programmiert wird erst danach.
+**Fassung:** 0.3 · **Datum:** 08.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 11 und 12
+**Status:** ✅ freigegeben von Norman am 08.12.2026 („F1 und F2 ja“, „Ja ist freigegeben“). Umgesetzt, maschinell geprüft (`docs/Pruefprotokoll_Stufe_0_2.md`); 🟡 Normans Test von Hand steht aus.
 **Grundlage:** Designreferenz v0.21 (Abschnitte 3.1, 3.2, 4.4, 5.2 bis 5.8, 13, 14), `Zahlenpaket_v0_2.md` (Abschnitte 3.1, 3.3, 3.4, 4), Bauplan Stufe 0.1 (Fassung 0.5), Rollenakte Felix v2.
 
 **Statuszeichen:** ✅ erledigt · 🟡 halboffen · 🔴 offen · ⏸ zurückgestellt · ⚪ nicht mehr benötigt
@@ -94,7 +94,7 @@ Jeder Prüffall wird als **automatischer Test** gebaut, der gegen eine Handrechn
 | 8 | Asymmetrischer Turm | Die stärker belastete Seite ist stärker ausgelastet; Bau lehnt in der Verformungsansicht zur schweren Seite | 🔴 geplant |
 | 9 | Über eine Chunk-Grenze | Last läuft ohne Sprung über die Grenze | ⏸ kommt, wenn die Welt in Chunks geteilt wird; in 0.2 rechnet ein Stück |
 | 10 | Pause / 4-fache Geschwindigkeit | Ergebnis unabhängig vom Tempo | ⏸ kommt mit der Spielzeit |
-| 11 | **Neu:** Zielspannweiten | Träger ohne Stütze in der Mitte erreicht mit Nutzlast knapp 100 %: Holz bei etwa 5 m, Stahlbeton bei etwa 10 m, Stahl bei etwa 12 m (Zahlenpaket 3.1) | 🔴 geplant |
+| 11 | **Neu:** Zielspannweiten | Decke ohne Stütze in der Mitte erreicht mit Nutzlast knapp 100 %: Holz bei etwa 5 m, Stahlbeton bei etwa 10 m, Stahl bei etwa 12 m (Zahlenpaket 3.1) | 🔴 geplant |
 | 12 | **Neu:** Zielstockwerke | Einfacher Turm aus einem Material erreicht etwa: Holz 3 bis 4, Mauerwerk 5 bis 6, Stahlbeton 15 bis 20, Stahl über 25 Stockwerke | 🔴 geplant |
 | 13 | **Neu:** Mauerwerk unter Zug | Risszeichen erscheint, keine Abstürze | 🔴 geplant |
 | 14 | **Neu:** Rechenfehler | Ein Bau, den die Rechnung nicht lösen kann, gibt eine Meldung statt eines Absturzes (Leitplanke L8) | 🔴 geplant |
@@ -235,9 +235,49 @@ Bisher gilt: höchstens 1 m über die letzte Stütze hinaus.
 
 ---
 
+## 15. Umsetzung (08.12.2026)
+
+### 15.1 Was gebaut ist
+
+- **Rechenkern** in `src/Uprise.Core/Statik/`: Stabwerk aus dem Bau, Profil-Löser mit Umsortierung, Auslastung je Teil, Bodenkräfte, Verformungslinie, Fehlerschutz (L8). Keine Godot-Teile darin.
+- **Testlasten** im Bauwerk und im Spielstand (Format bleibt 1, neue Liste ist freiwillig).
+- **Überstand nach Statik (F2):** Bis 1 m wird nicht nachgerechnet. Darüber wird das neue Teil probehalber gerechnet und abgelehnt, wenn es über 100 % käme („Der Überstand von 3 m hält nicht …“).
+- **Spiel:** Knöpfe „Statik (T)“ und „Verformung (V)“, Legende, Werkzeug „Testlast“ mit 0,5 t / 1 t / 5 t, Auslastung im Infofenster und beim Ziehen, Pfeile mit Tonnen am Boden, zehn Beispielbauten in der Liste „Beispiel laden …“.
+
+### 15.2 Entscheidungen im Team (Schritt 7, gegengeprüft von Leyla)
+
+| # | Entscheidung | Warum |
+|---|---|---|
+| T-01 | **Decken und Träger liegen auf Mauerwerk gelenkig auf**, sonst sind alle Anschlüsse biegesteif. | Mauerwerk nimmt kaum Biegung auf; biegesteif gerechnet rissen die oberen Mauerwerkswände eines ganz normalen Turms. |
+| T-02 | **Mauerwerk reißt**, wenn es gezogen wird oder die Kraft weiter als ein Sechstel der Dicke aus der Mitte wandert (Kernregel). | Fachlich übliche Regel; ersetzt die Biegezahl 0 aus Zahlenpaket 3.1. |
+| T-03 | **Zug und Druck auf derselben Skala:** Index 100 = 300 kN. | Bezug war offen (Bauplan Abschnitt 14). |
+| T-04 | **Testlast auch auf einem Stützenkopf.** | Für Prüffall 1 und 6 nötig, sonst braucht man einen Hilfsträger. |
+| T-05 | **Prüffall 11 gilt für die Decke**, nicht für den Träger. | Nur Decken tragen die Gästelast (F1); ein Träger allein trägt nur sich selbst. |
+| T-06 | **Testlasten sind nicht im Rückgängig.** | Klein gehalten; man nimmt sie per Klick weg (P2-06). |
+
+### 15.3 Abgleich der Zahlen (Vorschlag für OF-048, Leyla)
+
+Damit die Zielwerte aus Zahlenpaket 3.1 herauskommen, wurden diese Startwerte gegenüber den Indizes angepasst. Sie stehen in `materials.json`:
+
+| Wert | Index laut Zahlenpaket | Jetzt | Grund |
+|---|---|---|---|
+| Druck Stahlbeton | 1000 (3.000 kN) | 600 (1.800 kN) | Mit 1000 wurde der Stahlbetonturm 31 Stockwerke hoch, Ziel 15 bis 20 |
+| Biegung Stahl- und Stahlbetonstütze | 500 bzw. 350 | 170 kNm bzw. 225 kNm | Sonst wären die Stützen der größten Spannweite überlastet, obwohl die Decke hält |
+| Biegung Decken | – | Holz 52, Stahl 265, Stahlbeton 335 kNm | Aus den Zielspannweiten 5 m, 12 m, 10 m |
+| Knicken (L₀) | – | Holz und Mauerwerk 6 m, Stahl 10 m, Stahlbeton 15 m | Holz 3 bis 4 und Mauerwerk 5 bis 6 Stockwerke |
+
+**Hinweis Leyla:** Stahl schafft über 40 Stockwerke, das Baugelände ist aber nur 60 m (20 Stockwerke) hoch. Ob das Gelände für Stahlbauten höher werden soll, ist eine Frage für später.
+
+### 15.4 Leistung (OF-038)
+
+Gemessen auf Normans PC, 10.000 Teile, volle Neuberechnung: **64 ms** (breiter Bau, 20 Stockwerke) bis **99 ms** (sehr hoher, schmaler Turm, ungünstigster Fall). Ziel „unter 100 ms“ erreicht. Die Vorschau beim Ziehen rechnet nur, solange eine Rechnung unter 30 ms bleibt.
+
+---
+
 ## Änderungsverlauf
 
 | Fassung | Datum | Änderung |
 |---|---|---|
+| 0.3 | 08.12.2026 | Freigabe; Abschnitt 15 Umsetzung, Team-Entscheidungen T-01 bis T-06, Zahlenabgleich, Leistung. |
 | 0.2 | 08.12.2026 | F1 und F2 von Norman entschieden (beide wie vorgeschlagen). |
 | 0.1 | 08.12.2026 | Erste Fassung von Felix; geprüft von Emre (E-01 bis E-06) und Leyla (L-01 bis L-05). |
