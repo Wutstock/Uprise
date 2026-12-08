@@ -224,6 +224,26 @@ public class StatikTests
     }
 
     [Fact]
+    public void AufMauerwerk_liegtDerTraegerGelenkig_WieImLehrbuch()
+    {
+        // Einfeldtraeger: am Auflager kein Moment, in der Mitte P·L/4 + w·L²/8, Durchbiegung P·L³/48EI + 5wL⁴/384EI.
+        var bau = new Bau();
+        bau.Stuetze("mauerwerk", 0, 0, 3);
+        bau.Stuetze("mauerwerk", 6, 0, 3);
+        var t = bau.Traeger("stahl", 0, 6, 3);
+        bau.Last(3, 3, 2);
+        var e = bau.Rechne();
+
+        double p = 2 * G, l = 6, w = Gewicht(BauteilArt.Traeger, "stahl");
+        double ei = Katalog["stahl"].EModulGPa * 1e6 * Katalog["stahl"].QuerschnittFuer(BauteilArt.Traeger)!.TraegheitM4;
+        Nah(0, e.Schnitt(t.Id, 0)!.Value.M, absolut: 1e-6);
+        Nah(0, e.Schnitt(t.Id, 6)!.Value.M, absolut: 1e-6);
+        Nah(p * l / 4 + w * l * l / 8, e.Schnitt(t.Id, 3)!.Value.M);
+        Nah(p * l * l * l / (48 * ei) + 5 * w * Math.Pow(l, 4) / (384 * ei), e.Fuer(t.Id)!.DurchbiegungM);
+        Assert.All(e.Teile.Values, x => Assert.False(x.Riss));
+    }
+
+    [Fact]
     public void HaengendeTeileUndBodenTeile_WerdenNichtGerechnet()
     {
         var bau = new Bau();

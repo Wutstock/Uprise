@@ -132,7 +132,7 @@
           "dickeM": 0.2,
           "druckKN": 2400,
           "zugKN": 1800,
-          "biegungKNm": 125,
+          "biegungKNm": 170,
           "knicklaengeM": 10
         },
         "traeger": {
@@ -141,7 +141,7 @@
           "dickeM": 0.2,
           "druckKN": 2400,
           "zugKN": 1800,
-          "biegungKNm": 200,
+          "biegungKNm": 250,
           "knicklaengeM": 10
         },
         "decke": {
@@ -183,7 +183,7 @@
           "dickeM": 0.32,
           "druckKN": 1800,
           "zugKN": 600,
-          "biegungKNm": 87.5,
+          "biegungKNm": 225,
           "knicklaengeM": 15
         },
         "traeger": {
@@ -192,7 +192,7 @@
           "dickeM": 0.32,
           "druckKN": 1800,
           "zugKN": 600,
-          "biegungKNm": 140,
+          "biegungKNm": 250,
           "knicklaengeM": 15
         },
         "decke": {
@@ -210,11 +210,11 @@
           "dickeM": 0.16,
           "druckKN": 1800,
           "zugKN": 600,
-          "biegungKNm": 87.5,
+          "biegungKNm": 225,
           "knicklaengeM": 15
         }
       }
     }
   ],
-  "quelleStatik": "Bauplan 0.2, Schritt 2 (Startwerte, Abgleich Schritt 7). Druck/Zug: Index aus Zahlenpaket 3.1, 100 = 300 kN. Biegung: Index 100 = 25 kNm (Stuetze, Wand) bzw. 40 kNm (Traeger); Decke aus den Zielspannweiten (Holz 5 m, Stahlbeton 10 m, Stahl 12 m). Biegung 0 = nur Druck (Mauerwerk): Kernregel, Moment hoechstens Druckkraft mal Dicke/6, sonst Riss. Flaeche und Traegheit gelten fuer die ganze Gebaeudetiefe von 6 m (Decke, Wand) bzw. ein Teil (Stuetze, Traeger). Knicklaenge L0: Drucktragkraft mal 1/(1+(L/L0)^2)."
+  "quelleStatik": "Bauplan 0.2, Schritte 2 und 7 (Startwerte nach Abgleich mit den Zielwerten aus Zahlenpaket 3.1). Druck/Zug: Index aus Zahlenpaket 3.1, 100 = 300 kN; Stahlbeton-Druck auf 1800 kN gesenkt (Ziel 15-20 Stockwerke). Biegung Holz: Index 100 = 25 kNm (Stuetze, Wand) bzw. 40 kNm (Traeger). Biegung Stahl/Stahlbeton und Decken aus den Zielspannweiten (Holz 5 m, Stahlbeton 10 m, Stahl 12 m), damit auch die Stuetzen eines solchen Rahmens halten. Biegung 0 = nur Druck (Mauerwerk): Kernregel, Moment hoechstens Druckkraft mal Dicke/6, sonst Riss. Flaeche und Traegheit gelten fuer die ganze Gebaeudetiefe von 6 m (Decke, Wand) bzw. ein Teil (Stuetze, Traeger). Knicklaenge L0: Drucktragkraft mal 1/(1+(L/L0)^2)."
 }

@@ -102,15 +102,17 @@ public sealed class Bauwerk
             $"Der Überstand von {meter:0.##} m hält nicht{auslastung}. Kürzer bauen oder eine Stütze darunter setzen.");
     }
 
-    /// <summary>Eine Testlast darf auf jedem stehenden Traeger und jeder stehenden Decke ueber dem Boden stehen.</summary>
+    /// <summary>Eine Testlast darf auf jedem stehenden Traeger, jeder stehenden Decke ueber dem Boden und auf jedem Stuetzenkopf stehen.</summary>
     public Pruefergebnis PruefeTestlast(Punkt ort, double tonnen)
     {
         if (tonnen <= 0) return Pruefergebnis.Nein("Die Testlast braucht ein Gewicht.");
         if (_testlasten.Values.Any(t => t.Ort == ort)) return Pruefergebnis.Nein("Hier steht schon eine Testlast.");
         var liste = _bauteile.Values.ToList();
         var stehend = Tragpruefung.StehendeBauteile(liste);
-        bool getragen = liste.Any(b => !b.IstSenkrecht && b.Start.Y > 0 && stehend.Contains(b.Id) && b.Enthaelt(ort));
-        return getragen ? Pruefergebnis.Ja : Pruefergebnis.Nein("Testlasten kommen auf einen Träger oder eine Decke.");
+        bool getragen = liste.Any(b => stehend.Contains(b.Id) && (b.IstSenkrecht
+            ? b.Ende == ort
+            : b.Start.Y > 0 && b.Enthaelt(ort)));
+        return getragen ? Pruefergebnis.Ja : Pruefergebnis.Nein("Testlasten kommen auf einen Träger, eine Decke oder einen Stützenkopf.");
     }
 
     public Testlast? TestlastSetzen(Punkt ort, double tonnen, out string? grund)

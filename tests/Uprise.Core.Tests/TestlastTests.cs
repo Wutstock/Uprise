@@ -25,6 +25,35 @@ public class TestlastTests
         Assert.Null(bw.TestlastSetzen(M(2, 5), 1, out var luft));
         Assert.Contains("Träger", luft);
         Assert.Null(bw.TestlastSetzen(M(10, 0), 1, out _)); // Boden
+        Assert.Null(bw.TestlastSetzen(M(0, 1.5), 1, out _)); // mitten an der Stuetze
+    }
+
+    [Fact]
+    public void Testlast_auf_dem_Stuetzenkopf()
+    {
+        var bw = NeuesBauwerk();
+        bw.Setze(BauteilArt.Stuetze, "holz", M(0, 0), M(0, 3));
+        Assert.NotNull(bw.TestlastSetzen(M(0, 3), 1, out _));
+        Assert.Equal(1 * 9.81 + 3 * 20 * 9.81 / 1000, bw.Statik.Bodenkraefte.Sum(b => b.KN), 6);
+    }
+
+    [Fact]
+    public void Alle_Beispielbauten_lassen_sich_bauen_und_rechnen()
+    {
+        foreach (var beispiel in Uprise.Core.Statik.Beispielbauten.Alle)
+        {
+            var bw = NeuesBauwerk();
+            Uprise.Core.Statik.Beispielbauten.Laden(bw, beispiel);
+            Assert.True(bw.Statik.Berechnet, beispiel.Name);
+            Assert.Empty(Tragpruefung.HaengendeBauteile(bw.Bauteile));
+            double max = bw.Statik.Teile.Values.Max(t => t.Auslastung);
+            bool riss = bw.Statik.Teile.Values.Any(t => t.Riss);
+            if (beispiel.Name.StartsWith("6 ")) Assert.True(max > 1, beispiel.Name);
+            else Assert.True(max <= 1, $"{beispiel.Name}: " + string.Join("; ", bw.Statik.Teile.Values
+                .Where(t => t.Auslastung > 1).Select(t => $"{bw.Finde(t.Id)!.Art} {bw.Finde(t.Id)!.MaterialId} {t.Auslastung:P0} N={t.NormalkraftKN:0} M={t.MomentKNm:0}")));
+            Assert.True(beispiel.Name.StartsWith("13 ") == riss, $"{beispiel.Name}: Riss " + string.Join("; ", bw.Statik.Teile.Values
+                .Where(t => t.Riss).Select(t => $"{bw.Finde(t.Id)} N={t.NormalkraftKN:0.0} M={t.MomentKNm:0.0}")));
+        }
     }
 
     [Fact]

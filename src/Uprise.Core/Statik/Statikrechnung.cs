@@ -51,6 +51,8 @@ public static class Statikrechnung
         public required double X1, Y1, C, S, L, E, Q_kN; // Q_kN: Last je Meter nach unten
         public double[] Kraefte = new double[6]; // Endkraefte lokal
         public double Px, Py; // Last je Meter lokal
+        public bool Gelenk1, Gelenk2; // Ende liegt gelenkig auf (kein Moment), z. B. auf Mauerwerk
+        public bool HatGelenk => Gelenk1 || Gelenk2;
     }
 
     private static Statikergebnis Rechne(IReadOnlyList<Bauteil> bauteile, IReadOnlyList<Testlast> testlasten,
@@ -121,6 +123,12 @@ public static class Statikrechnung
                 lastpunkte.Add((t.Ort, t.Tonnen * Erdbeschleunigung));
         }
 
+        // Decken und Traeger liegen auf Mauerwerk gelenkig auf (Bauplan 0.2, Schritt 7): Mauerwerk nimmt kein Biegemoment auf.
+        var mauerPunkte = new HashSet<Punkt>();
+        foreach (var b in aktiv)
+            if (b.IstSenkrecht && katalog.Gibt(b.MaterialId) && katalog[b.MaterialId].QuerschnittFuer(b.Art) is { BiegungKNm: 0 })
+                mauerPunkte.UnionWith(punkte[b.Id]);
+
         // 2. Knoten und Staebe.
         var knoten = new Dictionary<Punkt, int>();
         var knotenOrt = new List<Punkt>();
@@ -162,6 +170,11 @@ public static class Statikrechnung
                 };
                 stab.Px = -stab.S * last;
                 stab.Py = -stab.C * last;
+                if (!b.IstSenkrecht)
+                {
+                    stab.Gelenk1 = a == b.Start && mauerPunkte.Contains(a);
+                    stab.Gelenk2 = e == b.Ende && mauerPunkte.Contains(e);
+                }
                 staebe.Add(stab);
                 eigene.Add(stab);
             }
@@ -205,11 +218,20 @@ public static class Statikrechnung
         var rechts = new double[fg];
         var kg = new double[6, 6];
         var peq = new double[6];
+        var gelenk = new Gelenkmatrizen();
         for (int si = 0; si < staebe.Count; si++)
         {
             var s = staebe[si];
-            GlobaleSteifigkeit(s, kg);
-            AequivalenteLasten(s, peq, global: true);
+            if (s.HatGelenk)
+            {
+                gelenk.Berechne(s);
+                gelenk.Global(s, kg, peq);
+            }
+            else
+            {
+                GlobaleSteifigkeit(s, kg);
+                AequivalenteLasten(s, peq, global: true);
+            }
             var f = stabFg[si];
             for (int a = 0; a < 6; a++)
             {
@@ -257,13 +279,21 @@ public static class Statikrechnung
             lokal[3] = s.C * verschiebung[3] + s.S * verschiebung[4];
             lokal[4] = -s.S * verschiebung[3] + s.C * verschiebung[4];
             lokal[5] = verschiebung[5];
-            LokaleSteifigkeit(s, kl);
-            AequivalenteLasten(s, peq, global: false);
-            for (int a = 0; a < 6; a++)
+            if (s.HatGelenk)
             {
-                double summe = 0;
-                for (int b = 0; b < 6; b++) summe += kl[a, b] * lokal[b];
-                s.Kraefte[a] = summe - peq[a];
+                gelenk.Berechne(s);
+                gelenk.Endkraefte(lokal, s.Kraefte); // setzt auch die Drehung am Gelenk
+            }
+            else
+            {
+                LokaleSteifigkeit(s, kl);
+                AequivalenteLasten(s, peq, global: false);
+                for (int a = 0; a < 6; a++)
+                {
+                    double summe = 0;
+                    for (int b = 0; b < 6; b++) summe += kl[a, b] * lokal[b];
+                    s.Kraefte[a] = summe - peq[a];
+                }
             }
             // Reaktionen an festen Knoten: senkrechte Komponente der Endkraefte in Weltrichtung.
             if (fest[s.K1]) Addiere(reaktion, s.K1, s.S * s.Kraefte[0] + s.C * s.Kraefte[1]);
@@ -402,6 +432,97 @@ public static class Statikrechnung
         k[2, 1] = c; k[2, 2] = d; k[2, 4] = -c; k[2, 5] = e;
         k[4, 1] = -b; k[4, 2] = -c; k[4, 4] = b; k[4, 5] = -c;
         k[5, 1] = c; k[5, 2] = e; k[5, 4] = -c; k[5, 5] = d;
+    }
+
+    /// <summary>
+    /// Stab mit Gelenk an einem oder beiden Enden: Die Drehung dort wird aus der Steifigkeit herausgerechnet
+    /// (statische Kondensation). So entsteht am Gelenk kein Moment.
+    /// </summary>
+    private sealed class Gelenkmatrizen
+    {
+        private readonly double[,] _k = new double[6, 6];
+        private readonly double[] _f0 = new double[6]; // Festeinspannkraefte (lokal)
+        private readonly double[] _zeile2 = new double[6], _zeile5 = new double[6];
+        private double _f02, _f05;
+        private bool _g1, _g2;
+
+        public void Berechne(Stab s)
+        {
+            LokaleSteifigkeit(s, _k);
+            var peq = new double[6];
+            AequivalenteLasten(s, peq, global: false);
+            for (int i = 0; i < 6; i++) _f0[i] = -peq[i];
+            _g1 = s.Gelenk1;
+            _g2 = s.Gelenk2;
+            if (_g1) Verdichte(2, _zeile2, out _f02);
+            if (_g2) Verdichte(5, _zeile5, out _f05);
+        }
+
+        private void Verdichte(int r, double[] zeile, out double f0r)
+        {
+            double krr = _k[r, r];
+            for (int j = 0; j < 6; j++) zeile[j] = _k[r, j];
+            f0r = _f0[r];
+            for (int i = 0; i < 6; i++)
+            {
+                if (i == r) continue;
+                double faktor = _k[i, r] / krr;
+                for (int j = 0; j < 6; j++)
+                    if (j != r) _k[i, j] -= faktor * zeile[j];
+                _f0[i] -= faktor * f0r;
+            }
+            for (int j = 0; j < 6; j++) { _k[r, j] = 0; _k[j, r] = 0; }
+            _f0[r] = 0;
+        }
+
+        /// <summary>Steifigkeit und Ersatzlasten in Weltrichtung.</summary>
+        public void Global(Stab s, double[,] kg, double[] peq)
+        {
+            // kg = Tᵀ k T blockweise; R = [c s 0; -s c 0; 0 0 1]
+            double c = s.C, sn = s.S;
+            double R(int a, int b) => (a % 3, b % 3) switch
+            {
+                (0, 0) => c, (0, 1) => sn, (1, 0) => -sn, (1, 1) => c, (2, 2) => 1, _ => 0,
+            };
+            for (int i = 0; i < 6; i++)
+                for (int j = 0; j < 6; j++)
+                {
+                    double summe = 0;
+                    int bi = i / 3 * 3, bj = j / 3 * 3;
+                    for (int a = bi; a < bi + 3; a++)
+                        for (int b = bj; b < bj + 3; b++)
+                            summe += R(a, i) * _k[a, b] * R(b, j);
+                    kg[i, j] = summe;
+                }
+            for (int o = 0; o < 6; o += 3)
+            {
+                double u = -_f0[o], v = -_f0[o + 1];
+                peq[o] = c * u - sn * v;
+                peq[o + 1] = sn * u + c * v;
+                peq[o + 2] = -_f0[o + 2];
+            }
+        }
+
+        /// <summary>Endkraefte lokal; ersetzt in <paramref name="lokal"/> die Drehung am Gelenk durch die des Stabs.</summary>
+        public void Endkraefte(double[] lokal, double[] kraefte)
+        {
+            for (int a = 0; a < 6; a++)
+            {
+                double summe = _f0[a];
+                for (int b = 0; b < 6; b++) summe += _k[a, b] * lokal[b];
+                kraefte[a] = summe;
+            }
+            // Drehung am Gelenk zurueckrechnen (umgekehrte Reihenfolge der Verdichtung).
+            if (_g2) lokal[5] = Drehung(5, _zeile5, _f05, lokal);
+            if (_g1) lokal[2] = Drehung(2, _zeile2, _f02, lokal);
+        }
+
+        private static double Drehung(int r, double[] zeile, double f0r, double[] lokal)
+        {
+            double summe = f0r;
+            for (int j = 0; j < 6; j++) if (j != r) summe += zeile[j] * lokal[j];
+            return -summe / zeile[r];
+        }
     }
 
     /// <summary>Steifigkeit in Weltrichtung (Tᵀ·k·T) in geschlossener Form, ohne Zwischenspeicher.</summary>
