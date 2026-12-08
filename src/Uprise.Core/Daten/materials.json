@@ -2,30 +2,219 @@
   "quelle": "Zahlenpaket v0.2, Abschnitte 3.1 und 3.2 (Startwerte, Feinabstimmung im Test). Preise je Meter Seitenansicht; Gewichte Stuetze/Traeger je Meter, Decke/Wand je m2 (mal 6 m Tiefe). null = Kombination nicht erlaubt.",
   "materialien": [
     {
-      "id": "holz", "name": "Holz", "farbe": "#8A5A2B",
-      "preis":   { "stuetze": 6,  "traeger": 6,  "decke": 8,  "wand": 5 },
-      "gewicht": { "stuetze": 20, "traeger": 20, "decke": 80, "wand": 40 },
-      "bauzeitStundenJeMeter": 0.5, "aushaertenTage": 0
+      "id": "holz",
+      "name": "Holz",
+      "farbe": "#8A5A2B",
+      "preis": {
+        "stuetze": 6,
+        "traeger": 6,
+        "decke": 8,
+        "wand": 5
+      },
+      "gewicht": {
+        "stuetze": 20,
+        "traeger": 20,
+        "decke": 80,
+        "wand": 40
+      },
+      "bauzeitStundenJeMeter": 0.5,
+      "aushaertenTage": 0,
+      "statik": {
+        "eModulGPa": 11,
+        "dichteKgM3": 500,
+        "stuetze": {
+          "flaecheM2": 0.04,
+          "traegheitM4": 0.000133,
+          "dickeM": 0.2,
+          "druckKN": 300,
+          "zugKN": 240,
+          "biegungKNm": 25,
+          "knicklaengeM": 6
+        },
+        "traeger": {
+          "flaecheM2": 0.04,
+          "traegheitM4": 0.00036,
+          "dickeM": 0.2,
+          "druckKN": 300,
+          "zugKN": 240,
+          "biegungKNm": 40,
+          "knicklaengeM": 6
+        },
+        "decke": {
+          "flaecheM2": 0.96,
+          "traegheitM4": 0.0023,
+          "dickeM": 0.5,
+          "druckKN": 300,
+          "zugKN": 240,
+          "biegungKNm": 52,
+          "knicklaengeM": 6
+        },
+        "wand": {
+          "flaecheM2": 0.48,
+          "traegheitM4": 0.00026,
+          "dickeM": 0.08,
+          "druckKN": 300,
+          "zugKN": 240,
+          "biegungKNm": 25,
+          "knicklaengeM": 6
+        }
+      }
     },
     {
-      "id": "mauerwerk", "name": "Mauerwerk", "farbe": "#A4472F",
-      "preis":   { "stuetze": 20,  "traeger": null, "decke": null, "wand": 18 },
-      "gewicht": { "stuetze": 400, "traeger": null, "decke": null, "wand": 400 },
-      "bauzeitStundenJeMeter": 1.5, "aushaertenTage": 0,
-      "hinweis": "Mauerwerk traegt nur Druck (von oben nach unten): keine Traeger und keine Decken."
+      "id": "mauerwerk",
+      "name": "Mauerwerk",
+      "farbe": "#A4472F",
+      "preis": {
+        "stuetze": 20,
+        "traeger": null,
+        "decke": null,
+        "wand": 18
+      },
+      "gewicht": {
+        "stuetze": 400,
+        "traeger": null,
+        "decke": null,
+        "wand": 400
+      },
+      "bauzeitStundenJeMeter": 1.5,
+      "aushaertenTage": 0,
+      "hinweis": "Mauerwerk traegt nur Druck (von oben nach unten): keine Traeger und keine Decken.",
+      "statik": {
+        "eModulGPa": 5,
+        "dichteKgM3": 1800,
+        "stuetze": {
+          "flaecheM2": 0.22,
+          "traegheitM4": 0.0041,
+          "dickeM": 0.47,
+          "druckKN": 900,
+          "zugKN": 0,
+          "biegungKNm": 0,
+          "knicklaengeM": 6
+        },
+        "traeger": null,
+        "decke": null,
+        "wand": {
+          "flaecheM2": 1.33,
+          "traegheitM4": 0.0053,
+          "dickeM": 0.22,
+          "druckKN": 900,
+          "zugKN": 0,
+          "biegungKNm": 0,
+          "knicklaengeM": 6
+        }
+      }
     },
     {
-      "id": "stahl", "name": "Stahl", "farbe": "#5F7486",
-      "preis":   { "stuetze": 45, "traeger": 45, "decke": 50,  "wand": null },
-      "gewicht": { "stuetze": 60, "traeger": 60, "decke": 150, "wand": null },
-      "bauzeitStundenJeMeter": 2, "aushaertenTage": 0,
-      "hinweis": "Stahl gibt es nicht als Wand."
+      "id": "stahl",
+      "name": "Stahl",
+      "farbe": "#5F7486",
+      "preis": {
+        "stuetze": 45,
+        "traeger": 45,
+        "decke": 50,
+        "wand": null
+      },
+      "gewicht": {
+        "stuetze": 60,
+        "traeger": 60,
+        "decke": 150,
+        "wand": null
+      },
+      "bauzeitStundenJeMeter": 2,
+      "aushaertenTage": 0,
+      "hinweis": "Stahl gibt es nicht als Wand.",
+      "statik": {
+        "eModulGPa": 210,
+        "dichteKgM3": 7850,
+        "stuetze": {
+          "flaecheM2": 0.00764,
+          "traegheitM4": 8e-05,
+          "dickeM": 0.2,
+          "druckKN": 2400,
+          "zugKN": 1800,
+          "biegungKNm": 125,
+          "knicklaengeM": 10
+        },
+        "traeger": {
+          "flaecheM2": 0.00764,
+          "traegheitM4": 0.00012,
+          "dickeM": 0.2,
+          "druckKN": 2400,
+          "zugKN": 1800,
+          "biegungKNm": 200,
+          "knicklaengeM": 10
+        },
+        "decke": {
+          "flaecheM2": 0.115,
+          "traegheitM4": 0.0004,
+          "dickeM": 0.5,
+          "druckKN": 2400,
+          "zugKN": 1800,
+          "biegungKNm": 265,
+          "knicklaengeM": 10
+        },
+        "wand": null
+      }
     },
     {
-      "id": "stahlbeton", "name": "Stahlbeton", "farbe": "#A9A9A3",
-      "preis":   { "stuetze": 35,  "traeger": 35,  "decke": 40,  "wand": 38 },
-      "gewicht": { "stuetze": 250, "traeger": 250, "decke": 450, "wand": 380 },
-      "bauzeitStundenJeMeter": 3, "aushaertenTage": 2
+      "id": "stahlbeton",
+      "name": "Stahlbeton",
+      "farbe": "#A9A9A3",
+      "preis": {
+        "stuetze": 35,
+        "traeger": 35,
+        "decke": 40,
+        "wand": 38
+      },
+      "gewicht": {
+        "stuetze": 250,
+        "traeger": 250,
+        "decke": 450,
+        "wand": 380
+      },
+      "bauzeitStundenJeMeter": 3,
+      "aushaertenTage": 2,
+      "statik": {
+        "eModulGPa": 30,
+        "dichteKgM3": 2400,
+        "stuetze": {
+          "flaecheM2": 0.104,
+          "traegheitM4": 0.00087,
+          "dickeM": 0.32,
+          "druckKN": 1800,
+          "zugKN": 600,
+          "biegungKNm": 87.5,
+          "knicklaengeM": 15
+        },
+        "traeger": {
+          "flaecheM2": 0.104,
+          "traegheitM4": 0.0014,
+          "dickeM": 0.32,
+          "druckKN": 1800,
+          "zugKN": 600,
+          "biegungKNm": 140,
+          "knicklaengeM": 15
+        },
+        "decke": {
+          "flaecheM2": 1.125,
+          "traegheitM4": 0.004,
+          "dickeM": 0.5,
+          "druckKN": 1800,
+          "zugKN": 600,
+          "biegungKNm": 335,
+          "knicklaengeM": 15
+        },
+        "wand": {
+          "flaecheM2": 0.95,
+          "traegheitM4": 0.002,
+          "dickeM": 0.16,
+          "druckKN": 1800,
+          "zugKN": 600,
+          "biegungKNm": 87.5,
+          "knicklaengeM": 15
+        }
+      }
     }
-  ]
+  ],
+  "quelleStatik": "Bauplan 0.2, Schritt 2 (Startwerte, Abgleich Schritt 7). Druck/Zug: Index aus Zahlenpaket 3.1, 100 = 300 kN. Biegung: Index 100 = 25 kNm (Stuetze, Wand) bzw. 40 kNm (Traeger); Decke aus den Zielspannweiten (Holz 5 m, Stahlbeton 10 m, Stahl 12 m). Biegung 0 = nur Druck (Mauerwerk): Kernregel, Moment hoechstens Druckkraft mal Dicke/6, sonst Riss. Flaeche und Traegheit gelten fuer die ganze Gebaeudetiefe von 6 m (Decke, Wand) bzw. ein Teil (Stuetze, Traeger). Knicklaenge L0: Drucktragkraft mal 1/(1+(L/L0)^2)."
 }

@@ -29,7 +29,11 @@ public static class Spielstand
         var dto = new DateiDto
         {
             Format = AktuellesFormat,
-            Stufe = "0.1",
+            Stufe = "0.2",
+            NaechsteLastId = bauwerk.NaechsteLastId,
+            Testlasten = bauwerk.Testlasten.Any()
+                ? bauwerk.Testlasten.Select(t => new TestlastDto { Id = t.Id, X = t.Ort.X, Y = t.Ort.Y, Tonnen = t.Tonnen }).ToList()
+                : null,
             NaechsteId = bauwerk.NaechsteId,
             Bauteile = bauwerk.Bauteile.Select(b => new BauteilDto
             {
@@ -82,8 +86,24 @@ public static class Spielstand
             teile.Add(teil);
         }
 
-        bauwerk.Leeren(Math.Max(dto.NaechsteId, probe.NaechsteId));
+        var lasten = new List<Uprise.Core.Statik.Testlast>();
+        foreach (var t in dto.Testlasten ?? new())
+        {
+            var last = new Uprise.Core.Statik.Testlast(t.Id, new Punkt(t.X, t.Y), t.Tonnen);
+            try
+            {
+                probe.TestlastEinsetzen(last);
+            }
+            catch (InvalidOperationException ex)
+            {
+                throw new SpielstandFehler($"Der Spielstand enthält eine ungültige Testlast: {ex.Message}", ex);
+            }
+            lasten.Add(last);
+        }
+
+        bauwerk.Leeren(Math.Max(dto.NaechsteId, probe.NaechsteId), Math.Max(dto.NaechsteLastId, probe.NaechsteLastId));
         foreach (var teil in teile) bauwerk.Einsetzen(teil);
+        foreach (var last in lasten) bauwerk.TestlastEinsetzen(last);
     }
 
     private sealed class DateiDto
@@ -92,6 +112,19 @@ public static class Spielstand
         public string? Stufe { get; set; }
         public int NaechsteId { get; set; } = 1;
         public List<BauteilDto>? Bauteile { get; set; }
+        public int NaechsteLastId { get; set; } = 1;
+
+        /// <summary>Seit Stufe 0.2, optional: aeltere Spielstaende haben keine Testlasten.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<TestlastDto>? Testlasten { get; set; }
+    }
+
+    private sealed class TestlastDto
+    {
+        public int Id { get; set; }
+        public int X { get; set; }
+        public int Y { get; set; }
+        public double Tonnen { get; set; }
     }
 
     private sealed class BauteilDto

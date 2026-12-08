@@ -1,0 +1,471 @@
+using System.Diagnostics;
+
+namespace Uprise.Core.Statik;
+
+/// <summary>
+/// Ebenes Stabwerk mit 3 Freiheitsgraden je Knoten, K·u = F (Designreferenz 5.2 bis 5.8, Bauplan 0.2).
+/// Nur Rechnung, kein Versagen (Leitplanke L6) und keine Godot-Physik (L4). Einheiten: kN, m, kNm.
+/// </summary>
+public static class Statikrechnung
+{
+    public const double Erdbeschleunigung = 9.81;
+
+    /// <summary>Platzhalter-Nutzlast auf jeder Decke, solange es keine Raeume gibt (F1, Norman 08.12.2026; Zahlenpaket 4: Zimmer).</summary>
+    public const double NutzlastDeckeKgJeM2 = 200;
+
+    /// <summary>Unter dieser Zugkraft (kN) gilt Mauerwerk noch nicht als gerissen (Rechenrauschen).</summary>
+    private const double RissSchwelleKN = 0.5;
+
+    /// <summary>Rechnet den Bau durch. Wirft nie (L8): Fehler stehen im Ergebnis.</summary>
+    public static Statikergebnis Berechne(IReadOnlyList<Bauteil> bauteile, IReadOnlyList<Testlast> testlasten, Materialkatalog katalog)
+    {
+        var uhr = Stopwatch.StartNew();
+        try
+        {
+            return Rechne(bauteile, testlasten, katalog, uhr);
+        }
+        catch (Exception ex)
+        {
+            return Statikergebnis.MitFehler("Die Statik konnte nicht gerechnet werden (" + ex.Message + ").",
+                Array.Empty<int>(), uhr.Elapsed.TotalMilliseconds);
+        }
+    }
+
+    public static Statikergebnis Berechne(IReadOnlyList<Bauteil> bauteile, Materialkatalog katalog) =>
+        Berechne(bauteile, Array.Empty<Testlast>(), katalog);
+
+    /// <summary>Last je Meter (kN/m, nach unten) eines Bauteils aus Eigengewicht und Platzhalter-Nutzlast.</summary>
+    public static double LastJeMeterKN(Bauteil b, Materialkatalog katalog)
+    {
+        double kgJeMeter = katalog.Berechne(b.Art, b.MaterialId, 1.0).GewichtKg;
+        if (b.Art == BauteilArt.Decke && b.Start.Y > 0)
+            kgJeMeter += NutzlastDeckeKgJeM2 * Materialkatalog.GebaeudetiefeMeter;
+        return kgJeMeter * Erdbeschleunigung / 1000.0;
+    }
+
+    private sealed class Stab
+    {
+        public required Bauteil Teil;
+        public required Querschnitt Q;
+        public required int K1, K2;
+        public required double X1, Y1, C, S, L, E, Q_kN; // Q_kN: Last je Meter nach unten
+        public double[] Kraefte = new double[6]; // Endkraefte lokal
+        public double Px, Py; // Last je Meter lokal
+    }
+
+    private static Statikergebnis Rechne(IReadOnlyList<Bauteil> bauteile, IReadOnlyList<Testlast> testlasten,
+        Materialkatalog katalog, Stopwatch uhr)
+    {
+        var stehend = Tragpruefung.StehendeBauteile(bauteile);
+        var teileErgebnis = new Dictionary<int, TeilErgebnis>();
+        var aktiv = new List<Bauteil>();
+        foreach (var b in bauteile)
+        {
+            if (!stehend.Contains(b.Id)) continue;
+            if (!b.IstSenkrecht && b.Start.Y == 0)
+            {
+                teileErgebnis[b.Id] = new TeilErgebnis(b.Id, 0, 0, 0, 0, false, true);
+                continue;
+            }
+            aktiv.Add(b);
+        }
+        if (aktiv.Count == 0)
+            return new Statikergebnis(null, Array.Empty<int>(), teileErgebnis, Array.Empty<Bodenkraft>(),
+                new Dictionary<int, List<Abschnitt>>(), 0, 0, uhr.Elapsed.TotalMilliseconds);
+
+        // 1. Punkte je Bauteil: Endpunkte, Kreuzungen, Testlasten.
+        var waagerecht = new Dictionary<int, List<Bauteil>>(); // je Hoehe, sortiert nach X
+        var senkrecht = new Dictionary<int, List<Bauteil>>(); // je X, sortiert nach Y
+        foreach (var b in aktiv)
+        {
+            var tabelle = b.IstSenkrecht ? senkrecht : waagerecht;
+            int schluessel = b.IstSenkrecht ? b.Start.X : b.Start.Y;
+            if (!tabelle.TryGetValue(schluessel, out var liste)) tabelle[schluessel] = liste = new List<Bauteil>();
+            liste.Add(b);
+        }
+        foreach (var l in waagerecht.Values) l.Sort((a, b) => a.Start.X.CompareTo(b.Start.X));
+        foreach (var l in senkrecht.Values) l.Sort((a, b) => a.Start.Y.CompareTo(b.Start.Y));
+        var hoehen = waagerecht.Keys.OrderBy(y => y).ToArray();
+
+        var punkte = new Dictionary<int, List<Punkt>>();
+        foreach (var b in aktiv) punkte[b.Id] = new List<Punkt>();
+
+        bool Verteile(Punkt p)
+        {
+            bool gefunden = false;
+            if (waagerecht.TryGetValue(p.Y, out var hl)) gefunden |= Anhaengen(hl, p.X, false, p, punkte);
+            if (senkrecht.TryGetValue(p.X, out var vl)) gefunden |= Anhaengen(vl, p.Y, true, p, punkte);
+            return gefunden;
+        }
+
+        foreach (var b in aktiv)
+        {
+            Verteile(b.Start);
+            Verteile(b.Ende);
+        }
+        foreach (var v in aktiv.Where(b => b.IstSenkrecht))
+        {
+            int von = Array.BinarySearch(hoehen, v.Start.Y + 1);
+            if (von < 0) von = ~von;
+            for (int k = von; k < hoehen.Length && hoehen[k] < v.Ende.Y; k++)
+            {
+                var p = new Punkt(v.Start.X, hoehen[k]);
+                if (Anhaengen(waagerecht[hoehen[k]], v.Start.X, false, p, punkte)) punkte[v.Id].Add(p);
+            }
+        }
+        var lastpunkte = new List<(Punkt Ort, double KN)>();
+        foreach (var t in testlasten)
+        {
+            if (t.Ort.Y == 0) continue; // steht auf dem Boden
+            if (Verteile(t.Ort))
+                lastpunkte.Add((t.Ort, t.Tonnen * Erdbeschleunigung));
+        }
+
+        // 2. Knoten und Staebe.
+        var knoten = new Dictionary<Punkt, int>();
+        var knotenOrt = new List<Punkt>();
+        int KnotenVon(Punkt p)
+        {
+            if (!knoten.TryGetValue(p, out int k))
+            {
+                k = knotenOrt.Count;
+                knoten[p] = k;
+                knotenOrt.Add(p);
+            }
+            return k;
+        }
+
+        var staebe = new List<Stab>();
+        var stabeJeTeil = new Dictionary<int, List<Stab>>();
+        foreach (var b in aktiv)
+        {
+            var material = katalog[b.MaterialId];
+            var q = material.QuerschnittFuer(b.Art)
+                ?? throw new InvalidOperationException($"keine Statikwerte für {Bauteil.ArtName(b.Art)} aus {material.Name}");
+            var liste = punkte[b.Id];
+            if (b.IstSenkrecht) liste.Sort((p, q) => p.Y.CompareTo(q.Y));
+            else liste.Sort((p, q) => p.X.CompareTo(q.X));
+            double last = LastJeMeterKN(b, katalog);
+            var eigene = new List<Stab>();
+            for (int i = 0; i + 1 < liste.Count; i++)
+            {
+                var a = liste[i];
+                var e = liste[i + 1];
+                if (a == e) continue; // doppelt gefundener Punkt
+                double dx = e.XMeter - a.XMeter, dy = e.YMeter - a.YMeter;
+                double l = Math.Sqrt(dx * dx + dy * dy);
+                var stab = new Stab
+                {
+                    Teil = b, Q = q, K1 = KnotenVon(a), K2 = KnotenVon(e),
+                    X1 = a.XMeter, Y1 = a.YMeter, C = dx / l, S = dy / l, L = l,
+                    E = material.EModulGPa * 1e6, Q_kN = last,
+                };
+                stab.Px = -stab.S * last;
+                stab.Py = -stab.C * last;
+                staebe.Add(stab);
+                eigene.Add(stab);
+            }
+            stabeJeTeil[b.Id] = eigene;
+        }
+
+        // 3. Freiheitsgrade: Knoten auf dem Boden sind eingespannt. Reihenfolge nach Reverse Cuthill-McKee.
+        int n = knotenOrt.Count;
+        var fest = new bool[n];
+        for (int k = 0; k < n; k++) fest[k] = knotenOrt[k].Y == 0;
+        var nachbarn = new List<int>[n];
+        for (int k = 0; k < n; k++) nachbarn[k] = new List<int>();
+        foreach (var s in staebe)
+        {
+            nachbarn[s.K1].Add(s.K2);
+            nachbarn[s.K2].Add(s.K1);
+        }
+        var reihenfolge = ReverseCuthillMcKee(nachbarn, fest);
+        var nummer = new int[n];
+        Array.Fill(nummer, -1);
+        for (int i = 0; i < reihenfolge.Count; i++) nummer[reihenfolge[i]] = i;
+        int fg = reihenfolge.Count * 3;
+
+        int Fg(int knotenIndex, int richtung) => nummer[knotenIndex] < 0 ? -1 : nummer[knotenIndex] * 3 + richtung;
+
+        var erste = new int[fg];
+        for (int j = 0; j < fg; j++) erste[j] = j;
+        var stabFg = new int[staebe.Count][];
+        for (int si = 0; si < staebe.Count; si++)
+        {
+            var s = staebe[si];
+            var f = new[] { Fg(s.K1, 0), Fg(s.K1, 1), Fg(s.K1, 2), Fg(s.K2, 0), Fg(s.K2, 1), Fg(s.K2, 2) };
+            stabFg[si] = f;
+            int min = int.MaxValue;
+            foreach (int d in f) if (d >= 0) min = Math.Min(min, d);
+            foreach (int d in f) if (d >= 0) erste[d] = Math.Min(erste[d], min);
+        }
+
+        // 4. Steifigkeit und Lasten zusammensetzen.
+        var matrix = new Skyline(erste);
+        var rechts = new double[fg];
+        var kg = new double[6, 6];
+        var peq = new double[6];
+        for (int si = 0; si < staebe.Count; si++)
+        {
+            var s = staebe[si];
+            GlobaleSteifigkeit(s, kg);
+            AequivalenteLasten(s, peq, global: true);
+            var f = stabFg[si];
+            for (int a = 0; a < 6; a++)
+            {
+                if (f[a] < 0) continue;
+                rechts[f[a]] += peq[a];
+                for (int b = a; b < 6; b++)
+                    if (f[b] >= 0) matrix.Addiere(f[a], f[b], kg[a, b]);
+            }
+        }
+        foreach (var (ort, kn) in lastpunkte)
+        {
+            int d = Fg(knoten[ort], 1);
+            if (d >= 0) rechts[d] -= kn;
+        }
+
+        // 5. Loesen.
+        if (fg > 0)
+        {
+            if (!matrix.Zerlege(out int spalte))
+            {
+                int k = reihenfolge[spalte / 3];
+                var betroffen = staebe.Where(s => s.K1 == k || s.K2 == k).Select(s => s.Teil.Id).Distinct().ToList();
+                return Statikergebnis.MitFehler(
+                    "Dieser Bau ist beweglich und lässt sich nicht berechnen. Er braucht mehr Halt.",
+                    betroffen, uhr.Elapsed.TotalMilliseconds);
+            }
+            matrix.Loese(rechts);
+        }
+
+        // 6. Auswertung je Stab, dann je Bauteil.
+        var verschiebung = new double[6];
+        var lokal = new double[6];
+        var kl = new double[6, 6];
+        var reaktion = new Dictionary<int, double>();
+        var abschnitte = new Dictionary<int, List<Abschnitt>>();
+        for (int si = 0; si < staebe.Count; si++)
+        {
+            var s = staebe[si];
+            var f = stabFg[si];
+            for (int a = 0; a < 6; a++) verschiebung[a] = f[a] >= 0 ? rechts[f[a]] : 0;
+            // lokal = T · global
+            lokal[0] = s.C * verschiebung[0] + s.S * verschiebung[1];
+            lokal[1] = -s.S * verschiebung[0] + s.C * verschiebung[1];
+            lokal[2] = verschiebung[2];
+            lokal[3] = s.C * verschiebung[3] + s.S * verschiebung[4];
+            lokal[4] = -s.S * verschiebung[3] + s.C * verschiebung[4];
+            lokal[5] = verschiebung[5];
+            LokaleSteifigkeit(s, kl);
+            AequivalenteLasten(s, peq, global: false);
+            for (int a = 0; a < 6; a++)
+            {
+                double summe = 0;
+                for (int b = 0; b < 6; b++) summe += kl[a, b] * lokal[b];
+                s.Kraefte[a] = summe - peq[a];
+            }
+            // Reaktionen an festen Knoten: senkrechte Komponente der Endkraefte in Weltrichtung.
+            if (fest[s.K1]) Addiere(reaktion, s.K1, s.S * s.Kraefte[0] + s.C * s.Kraefte[1]);
+            if (fest[s.K2]) Addiere(reaktion, s.K2, s.S * s.Kraefte[3] + s.C * s.Kraefte[4]);
+
+            if (!abschnitte.TryGetValue(s.Teil.Id, out var liste)) abschnitte[s.Teil.Id] = liste = new List<Abschnitt>();
+            liste.Add(new Abschnitt(s.X1, s.Y1, s.C, s.S, s.L, s.E * s.Q.TraegheitM4,
+                lokal[0], lokal[1], lokal[2], lokal[3], lokal[4], lokal[5], s.Px, s.Py,
+                s.Kraefte[0], s.Kraefte[1], s.Kraefte[2]));
+        }
+
+        foreach (var (id, eigene) in stabeJeTeil)
+            teileErgebnis[id] = Werte(eigene, abschnitte.GetValueOrDefault(id));
+
+        var bodenkraefte = reaktion
+            .Select(kv => new Bodenkraft(knotenOrt[kv.Key], kv.Value))
+            .OrderBy(b => b.Ort.X)
+            .ToList();
+
+        return new Statikergebnis(null, Array.Empty<int>(), teileErgebnis, bodenkraefte, abschnitte,
+            n, staebe.Count, uhr.Elapsed.TotalMilliseconds);
+    }
+
+    /// <summary>Index des ersten Teils auf der Linie, dessen Ende die Stelle erreicht (Teile ueberlappen nicht).</summary>
+    private static int ErsterTreffer(List<Bauteil> liste, int stelle, bool senkrecht)
+    {
+        int lo = 0, hi = liste.Count - 1, erstes = liste.Count;
+        while (lo <= hi)
+        {
+            int mitte = (lo + hi) / 2;
+            int bis = senkrecht ? liste[mitte].Ende.Y : liste[mitte].Ende.X;
+            if (bis >= stelle) { erstes = mitte; hi = mitte - 1; }
+            else lo = mitte + 1;
+        }
+        return erstes;
+    }
+
+    /// <summary>Haengt den Punkt an alle Teile der Linie, die ihn enthalten (hoechstens zwei). Gibt an, ob eines dabei war.</summary>
+    private static bool Anhaengen(List<Bauteil> liste, int stelle, bool senkrecht, Punkt p, Dictionary<int, List<Punkt>> punkte)
+    {
+        bool gefunden = false;
+        for (int i = ErsterTreffer(liste, stelle, senkrecht); i < liste.Count; i++)
+        {
+            var t = liste[i];
+            if ((senkrecht ? t.Start.Y : t.Start.X) > stelle) break;
+            punkte[t.Id].Add(p);
+            gefunden = true;
+        }
+        return gefunden;
+    }
+
+    private static void Addiere(Dictionary<int, double> tabelle, int schluessel, double wert) =>
+        tabelle[schluessel] = tabelle.GetValueOrDefault(schluessel) + wert;
+
+    /// <summary>Auslastung, Kraefte und Durchbiegung eines Bauteils aus seinen Staeben.</summary>
+    private static TeilErgebnis Werte(List<Stab> eigene, List<Abschnitt>? abschnitte)
+    {
+        var teil = eigene[0].Teil;
+        double auslastung = 0, normal = 0, moment = 0;
+        bool riss = false;
+        Span<double> stellen = stackalloc double[6];
+        foreach (var s in eigene)
+        {
+            var q = s.Q;
+            double knick = 1.0 / (1.0 + Math.Pow(s.L / q.KnicklaengeM, 2));
+            double druckTragkraft = q.DruckKN * knick;
+            // Stellen: 0, L/4, L/2, 3L/4, L und der Scheitel der Momentenlinie.
+            int anzahl = 0;
+            for (int k = 0; k <= 4; k++) stellen[anzahl++] = s.L * k / 4;
+            if (Math.Abs(s.Py) > 1e-12)
+            {
+                double scheitel = -s.Kraefte[1] / s.Py;
+                if (scheitel > 0 && scheitel < s.L) stellen[anzahl++] = scheitel;
+            }
+            for (int i = 0; i < anzahl; i++)
+            {
+                double x = stellen[i];
+                double nx = -s.Kraefte[0] - s.Px * x; // Zug positiv
+                double mx = Math.Abs(-s.Kraefte[2] + s.Kraefte[1] * x + s.Py * x * x / 2);
+                if (Math.Abs(nx) > Math.Abs(normal)) normal = nx;
+                moment = Math.Max(moment, mx);
+
+                double anteilN;
+                if (nx < 0) anteilN = -nx / druckTragkraft;
+                else if (q.ZugKN > 0) anteilN = nx / q.ZugKN;
+                else
+                {
+                    anteilN = 0;
+                    if (nx > RissSchwelleKN) riss = true;
+                }
+
+                double anteilM;
+                if (q.BiegungKNm > 0) anteilM = mx / q.BiegungKNm;
+                else
+                {
+                    // Kernregel: Ohne Zugfestigkeit darf die Kraft hoechstens um Dicke/6 aus der Mitte wandern.
+                    anteilM = 0;
+                    double erlaubt = Math.Max(0, -nx) * q.DickeM / 6;
+                    if (mx > erlaubt + RissSchwelleKN) riss = true;
+                }
+                auslastung = Math.Max(auslastung, anteilN + anteilM);
+            }
+        }
+
+        double durchbiegung = 0;
+        if (abschnitte is { Count: > 0 })
+        {
+            var erster = abschnitte[0];
+            var letzter = abschnitte[^1];
+            var (_, v0) = erster.Verschiebung(0);
+            var (_, vn) = letzter.Verschiebung(letzter.L);
+            double gesamt = abschnitte.Sum(a => a.L);
+            double weg = 0;
+            foreach (var a in abschnitte)
+            {
+                for (int k = 0; k <= 8; k++)
+                {
+                    double x = a.L * k / 8;
+                    var (_, v) = a.Verschiebung(x);
+                    double sehne = v0 + (vn - v0) * (weg + x) / gesamt;
+                    durchbiegung = Math.Max(durchbiegung, Math.Abs(v - sehne));
+                }
+                weg += a.L;
+            }
+        }
+        return new TeilErgebnis(teil.Id, auslastung, normal, moment, durchbiegung, riss, false);
+    }
+
+    private static void LokaleSteifigkeit(Stab s, double[,] k)
+    {
+        double l = s.L, ea = s.E * s.Q.FlaecheM2, ei = s.E * s.Q.TraegheitM4;
+        double a = ea / l, b = 12 * ei / (l * l * l), c = 6 * ei / (l * l), d = 4 * ei / l, e = 2 * ei / l;
+        Array.Clear(k);
+        k[0, 0] = a; k[0, 3] = -a; k[3, 0] = -a; k[3, 3] = a;
+        k[1, 1] = b; k[1, 2] = c; k[1, 4] = -b; k[1, 5] = c;
+        k[2, 1] = c; k[2, 2] = d; k[2, 4] = -c; k[2, 5] = e;
+        k[4, 1] = -b; k[4, 2] = -c; k[4, 4] = b; k[4, 5] = -c;
+        k[5, 1] = c; k[5, 2] = e; k[5, 4] = -c; k[5, 5] = d;
+    }
+
+    /// <summary>Steifigkeit in Weltrichtung (Tᵀ·k·T) in geschlossener Form, ohne Zwischenspeicher.</summary>
+    private static void GlobaleSteifigkeit(Stab s, double[,] kg)
+    {
+        double l = s.L, ea = s.E * s.Q.FlaecheM2, ei = s.E * s.Q.TraegheitM4;
+        double x = ea / l, y1 = 12 * ei / (l * l * l), y2 = 6 * ei / (l * l), y3 = 4 * ei / l, y4 = 2 * ei / l;
+        double c = s.C, sn = s.S;
+        double k11 = x * c * c + y1 * sn * sn, k12 = (x - y1) * c * sn, k22 = x * sn * sn + y1 * c * c;
+        double k13 = -y2 * sn, k23 = y2 * c;
+        double[] zeile0 = { k11, k12, k13, -k11, -k12, k13 };
+        double[] zeile1 = { k12, k22, k23, -k12, -k22, k23 };
+        double[] zeile2 = { k13, k23, y3, -k13, -k23, y4 };
+        double[] zeile3 = { -k11, -k12, -k13, k11, k12, -k13 };
+        double[] zeile4 = { -k12, -k22, -k23, k12, k22, -k23 };
+        double[] zeile5 = { k13, k23, y4, -k13, -k23, y3 };
+        var zeilen = new[] { zeile0, zeile1, zeile2, zeile3, zeile4, zeile5 };
+        for (int i = 0; i < 6; i++)
+            for (int j = 0; j < 6; j++)
+                kg[i, j] = zeilen[i][j];
+    }
+
+    /// <summary>Ersatzlasten der gleichmaessigen Last an den Stabenden (lokal oder in Weltrichtung).</summary>
+    private static void AequivalenteLasten(Stab s, double[] p, bool global)
+    {
+        double l = s.L;
+        p[0] = s.Px * l / 2; p[1] = s.Py * l / 2; p[2] = s.Py * l * l / 12;
+        p[3] = s.Px * l / 2; p[4] = s.Py * l / 2; p[5] = -s.Py * l * l / 12;
+        if (!global) return;
+        for (int o = 0; o < 6; o += 3)
+        {
+            double u = p[o], v = p[o + 1];
+            p[o] = s.C * u - s.S * v;
+            p[o + 1] = s.S * u + s.C * v;
+        }
+    }
+
+    /// <summary>Reverse Cuthill-McKee ueber die freien Knoten; feste Knoten bekommen keine Nummer.</summary>
+    private static List<int> ReverseCuthillMcKee(List<int>[] nachbarn, bool[] fest)
+    {
+        int n = nachbarn.Length;
+        var grad = new int[n];
+        for (int k = 0; k < n; k++) grad[k] = nachbarn[k].Count(x => !fest[x]);
+        var besucht = new bool[n];
+        var ergebnis = new List<int>(n);
+        var starts = Enumerable.Range(0, n).Where(k => !fest[k]).OrderBy(k => grad[k]).ToList();
+        var schlange = new Queue<int>();
+        foreach (int start in starts)
+        {
+            if (besucht[start]) continue;
+            besucht[start] = true;
+            schlange.Enqueue(start);
+            while (schlange.Count > 0)
+            {
+                int k = schlange.Dequeue();
+                ergebnis.Add(k);
+                foreach (int x in nachbarn[k].Where(x => !fest[x] && !besucht[x]).Distinct().OrderBy(x => grad[x]))
+                {
+                    besucht[x] = true;
+                    schlange.Enqueue(x);
+                }
+            }
+        }
+        ergebnis.Reverse();
+        return ergebnis;
+    }
+}

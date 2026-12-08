@@ -47,13 +47,23 @@ public class TragTests
     }
 
     [Fact]
-    public void Kragarm_bis_1m_erlaubt_darueber_nicht()
+    public void Ueberstand_haengt_von_der_Statik_ab()
     {
-        var bw = ZweiStuetzen();
-        Assert.NotNull(bw.Hinzufuegen(BauteilArt.Decke, "holz", M(-0, 3), M(7, 3), out _));
-        var bw2 = ZweiStuetzen();
-        Assert.Null(bw2.Hinzufuegen(BauteilArt.Decke, "holz", M(0, 3), M(7.25, 3), out var grund));
-        Assert.Contains("hinaus", grund);
+        // F2 (Norman 08.12.2026): Ueberstand so lang, wie die Rechnung ihn haelt.
+        Bauwerk Holz()
+        {
+            var b = new Bauwerk(Materialkatalog.Standard());
+            b.Setze(BauteilArt.Stuetze, "holz", M(0, 0), M(0, 3));
+            b.Setze(BauteilArt.Stuetze, "holz", M(4, 0), M(4, 3));
+            return b;
+        }
+        Assert.NotNull(Holz().Hinzufuegen(BauteilArt.Decke, "holz", M(0, 3), M(5.25, 3), out _));   // 1,25 m Holz haelt
+        Assert.Null(Holz().Hinzufuegen(BauteilArt.Decke, "holz", M(0, 3), M(7, 3), out var grund)); // 3 m Holz nicht
+        Assert.Contains("Überstand", grund);
+        var bw3 = new Bauwerk(Materialkatalog.Standard());
+        bw3.Setze(BauteilArt.Stuetze, "stahl", M(0, 0), M(0, 3));
+        bw3.Setze(BauteilArt.Stuetze, "stahl", M(6, 0), M(6, 3));
+        Assert.NotNull(bw3.Hinzufuegen(BauteilArt.Decke, "stahl", M(0, 3), M(9, 3), out _));     // 3 m Stahl haelt
     }
 
     [Fact]

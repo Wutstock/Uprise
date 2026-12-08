@@ -16,8 +16,29 @@ public sealed class Material
     public double AushaertenTage { get; init; }
     public string? Hinweis { get; init; }
 
+    /// <summary>Elastizitaetsmodul in GPa (Designreferenz 5.8).</summary>
+    public double EModulGPa { get; init; }
+
+    /// <summary>Statische Werte je Bauteilart; null, wenn es die Kombination nicht gibt (Bauplan 0.2, Schritt 2).</summary>
+    public IReadOnlyDictionary<BauteilArt, Querschnitt?> Querschnitte { get; init; } = new Dictionary<BauteilArt, Querschnitt?>();
+
+    public Querschnitt? QuerschnittFuer(BauteilArt art) => Querschnitte.GetValueOrDefault(art);
+
     public bool Erlaubt(BauteilArt art) => Preis.TryGetValue(art, out var p) && p is not null;
 }
+
+/// <summary>
+/// Statische Werte eines Bauteils aus einem Material. Flaeche und Traegheit gelten fuer die ganze Gebaeudetiefe (Decke, Wand)
+/// bzw. fuer ein Teil (Stuetze, Traeger). Tragkraefte in kN bzw. kNm. Biegung 0 heisst: nur Druck (Mauerwerk, Kernregel).
+/// </summary>
+public sealed record Querschnitt(
+    double FlaecheM2,
+    double TraegheitM4,
+    double DickeM,
+    double DruckKN,
+    double ZugKN,
+    double BiegungKNm,
+    double KnicklaengeM);
 
 /// <summary>Kennzahlen eines Bauteils oder einer Summe, nur zur Anzeige.</summary>
 public readonly record struct Kennzahlen(double PreisEuro, double GewichtKg, double BauzeitStunden, double AushaertenTage)
@@ -68,12 +89,15 @@ public sealed class Materialkatalog
     public Kennzahlen Berechne(Bauteil b) => Berechne(b.Art, b.MaterialId, b.LaengeMeter);
 
     /// <summary>Der eingebaute Katalog aus Daten/materials.json.</summary>
-    public static Materialkatalog Standard()
+    public static Materialkatalog Standard() => AusJson(StandardJson());
+
+    /// <summary>Der Inhalt der eingebauten Materialdatei.</summary>
+    public static string StandardJson()
     {
         using var strom = Assembly.GetExecutingAssembly().GetManifestResourceStream("Daten/materials.json")
             ?? throw new InvalidOperationException("materials.json fehlt im Kern.");
         using var leser = new StreamReader(strom);
-        return AusJson(leser.ReadToEnd());
+        return leser.ReadToEnd();
     }
 
     public static Materialkatalog AusJson(string json)
@@ -90,6 +114,8 @@ public sealed class Materialkatalog
             BauzeitStundenJeMeter = d.BauzeitStundenJeMeter,
             AushaertenTage = d.AushaertenTage,
             Hinweis = d.Hinweis,
+            EModulGPa = d.Statik?.EModulGPa ?? 0,
+            Querschnitte = d.Statik?.Zuordnung() ?? new Dictionary<BauteilArt, Querschnitt?>(),
         }).ToList();
         return new Materialkatalog(liste);
     }
@@ -109,6 +135,25 @@ public sealed class Materialkatalog
         public double BauzeitStundenJeMeter { get; set; }
         public double AushaertenTage { get; set; }
         public string? Hinweis { get; set; }
+        public StatikDto? Statik { get; set; }
+    }
+
+    private sealed class StatikDto
+    {
+        public double EModulGPa { get; set; }
+        public double DichteKgM3 { get; set; }
+        [JsonPropertyName("stuetze")] public Querschnitt? Stuetze { get; set; }
+        [JsonPropertyName("traeger")] public Querschnitt? Traeger { get; set; }
+        [JsonPropertyName("decke")] public Querschnitt? Decke { get; set; }
+        [JsonPropertyName("wand")] public Querschnitt? Wand { get; set; }
+
+        public IReadOnlyDictionary<BauteilArt, Querschnitt?> Zuordnung() => new Dictionary<BauteilArt, Querschnitt?>
+        {
+            [BauteilArt.Stuetze] = Stuetze,
+            [BauteilArt.Traeger] = Traeger,
+            [BauteilArt.Decke] = Decke,
+            [BauteilArt.Wand] = Wand,
+        };
     }
 
     private sealed class WerteDto

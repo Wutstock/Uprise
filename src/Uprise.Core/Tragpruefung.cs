@@ -2,17 +2,18 @@ namespace Uprise.Core;
 
 /// <summary>
 /// Auflager-Regel (Norman 08.12.2026: „es darf nicht passieren, dass Balken, Träger etc. frei in der Luft hängen“).
-/// Noch keine Kraefte (die kommen in Stufe 0.2), nur: liegt jedes Teil richtig auf?
+/// Sagt nur, ob jedes Teil richtig aufliegt; wie gut es haelt, rechnet die Statik (Stufe 0.2).
 /// <list type="bullet">
 /// <item>Stuetze und Wand stehen mit ihrem <b>unteren Ende</b> auf dem Boden oder auf einem stehenden Traeger bzw. einer Decke.</item>
 /// <item>Traeger und Decke liegen auf dem Boden oder auf <b>mindestens zwei</b> stehenden Stuetzen/Waenden, die unter ihnen
-///   enden oder durch sie hindurchlaufen. Ueber das aeusserste Auflager darf ein Ende hoechstens <see cref="KragarmMeter"/> hinausragen.</item>
+///   enden oder durch sie hindurchlaufen. Ein Ueberstand ueber das aeusserste Auflager ist bis <see cref="KragarmMeter"/> immer erlaubt;
+///   laenger nur, wenn die Statik ihn haelt (F2, Norman 08.12.2026; geprueft in <see cref="Bauwerk.Pruefe"/>).</item>
 /// </list>
 /// Nur Kreuzen ohne Auflager (z. B. eine Stuetze, die unten auf nichts steht) traegt nicht.
 /// </summary>
 public static class Tragpruefung
 {
-    /// <summary>Wie weit ein Traeger/eine Decke ueber das letzte Auflager hinausragen darf (Vorschlag, Frage F4).</summary>
+    /// <summary>Bis zu diesem Ueberstand wird nicht nachgerechnet (F4); darueber entscheidet die Statik (F2, Bauplan 0.2).</summary>
     public const double KragarmMeter = 1.0;
 
     public static int KragarmViertel => (int)Math.Round(KragarmMeter * Punkt.ViertelJeMeter);
@@ -25,22 +26,61 @@ public static class Tragpruefung
         return liste.Where(b => !stehend.Contains(b.Id)).Select(b => b.Id).ToHashSet();
     }
 
-    /// <summary>Stehende Teile, schrittweise vom Boden nach oben ermittelt.</summary>
+    /// <summary>
+    /// Stehende Teile, vom Boden nach oben ermittelt. Ein senkrechtes Teil haengt nur von waagerechten Teilen auf seiner
+    /// Fusshoehe ab, ein waagerechtes nur von senkrechten, die tiefer beginnen. Darum reicht ein Durchgang nach Hoehe:
+    /// je Hoehe erst die waagerechten, dann die senkrechten Teile.
+    /// </summary>
     public static HashSet<int> StehendeBauteile(IReadOnlyList<Bauteil> liste)
     {
         var stehend = new HashSet<int>();
-        bool geaendert = true;
-        while (geaendert)
+        // Stehende senkrechte Teile je X, und stehende waagerechte je Hoehe (fuer schnelle Suche).
+        var senkrechtJeX = new SortedDictionary<int, List<Bauteil>>();
+        var waagerechtJeY = new Dictionary<int, List<Bauteil>>();
+        var ordnung = liste.ToArray();
+        var hoehen = new int[ordnung.Length];
+        for (int i = 0; i < ordnung.Length; i++) hoehen[i] = ordnung[i].Start.Y * 2 + (ordnung[i].IstSenkrecht ? 1 : 0);
+        Array.Sort(hoehen, ordnung); // je Hoehe erst waagerecht (gerade), dann senkrecht (ungerade)
+        foreach (var b in ordnung)
         {
-            geaendert = false;
-            foreach (var b in liste)
+            int y = b.Start.Y;
+            if (!b.IstSenkrecht)
             {
-                if (stehend.Contains(b.Id) || !Steht(b, liste, stehend, out _)) continue;
+                if (y != 0 && ZaehleAuflager(b, senkrechtJeX, 2) < 2) continue;
                 stehend.Add(b.Id);
-                geaendert = true;
+                if (!waagerechtJeY.TryGetValue(y, out var l)) waagerechtJeY[y] = l = new List<Bauteil>();
+                l.Add(b);
+            }
+            else
+            {
+                if (y != 0 && !(waagerechtJeY.TryGetValue(y, out var l) && l.Exists(h => h.Enthaelt(b.Start)))) continue;
+                stehend.Add(b.Id);
+                if (!senkrechtJeX.TryGetValue(b.Start.X, out var s)) senkrechtJeX[b.Start.X] = s = new List<Bauteil>();
+                s.Add(b);
             }
         }
         return stehend;
+    }
+
+    private static int ZaehleAuflager(Bauteil h, SortedDictionary<int, List<Bauteil>> senkrechtJeX, int genug)
+    {
+        int anzahl = 0;
+        foreach (var (x, liste) in senkrechtJeX)
+        {
+            if (x < h.Start.X) continue;
+            if (x > h.Ende.X) break;
+            // Die Liste ist nach Fusshoehe sortiert (Durchgang von unten nach oben) und Teile ueberlappen nicht:
+            // nur das letzte Teil, das unterhalb beginnt, kann bis zum Traeger reichen.
+            int lo = 0, hi = liste.Count - 1, treffer = -1;
+            while (lo <= hi)
+            {
+                int mitte = (lo + hi) / 2;
+                if (liste[mitte].Start.Y < h.Start.Y) { treffer = mitte; lo = mitte + 1; }
+                else hi = mitte - 1;
+            }
+            if (treffer >= 0 && liste[treffer].Ende.Y >= h.Start.Y && ++anzahl >= genug) return anzahl;
+        }
+        return anzahl;
     }
 
     /// <summary>Steht das Teil auf den bereits stehenden Teilen? Grund in Alltagssprache, wenn nicht.</summary>
@@ -62,13 +102,6 @@ public static class Tragpruefung
                 + (auflager.Count == 1 ? " (bisher nur auf einer)." : ".");
             return false;
         }
-        int links = auflager.Min() - b.Start.X;
-        int rechts = b.Ende.X - auflager.Max();
-        if (links > KragarmViertel || rechts > KragarmViertel)
-        {
-            grund = $"{ArtMitArtikel(b.Art)} ragt mehr als {KragarmMeter:0.#} m über die letzte Stütze hinaus.";
-            return false;
-        }
         return true;
     }
 
@@ -85,6 +118,15 @@ public static class Tragpruefung
             if (imBereich && reichtHin) xs.Add(v.Start.X);
         }
         return xs;
+    }
+
+    /// <summary>Groesster Ueberstand (Viertelmeter) eines waagerechten Teils ueber sein aeusserstes Auflager.</summary>
+    public static int UeberstandViertel(Bauteil h, IReadOnlyList<Bauteil> liste, IReadOnlySet<int> stehend)
+    {
+        if (h.IstSenkrecht || h.Start.Y == 0) return 0;
+        var auflager = Auflager(h, liste, stehend);
+        if (auflager.Count == 0) return h.LaengeViertel;
+        return Math.Max(auflager.Min() - h.Start.X, h.Ende.X - auflager.Max());
     }
 
     /// <summary>Bauteile, die nur noch wegen dieses Teils stehen (fuer den Abriss).</summary>

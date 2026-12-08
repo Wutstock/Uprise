@@ -1,3 +1,5 @@
+using Uprise.Core.Statik;
+
 namespace Uprise.Core;
 
 /// <summary>Ergebnis einer Pruefung: erlaubt, oder mit Grund in Alltagssprache.</summary>
@@ -12,7 +14,14 @@ public sealed class Bauwerk
 {
     private readonly SortedDictionary<int, Bauteil> _bauteile = new();
 
-    public Bauwerk(Materialkatalog katalog) => Katalog = katalog;
+    private readonly SortedDictionary<int, Testlast> _testlasten = new();
+    private Statikergebnis? _statik;
+
+    public Bauwerk(Materialkatalog katalog)
+    {
+        Katalog = katalog;
+        Geaendert += () => _statik = null;
+    }
 
     public Materialkatalog Katalog { get; }
 
@@ -25,6 +34,14 @@ public sealed class Bauwerk
 
     /// <summary>Wird nach jeder Aenderung ausgeloest.</summary>
     public event Action? Geaendert;
+
+    /// <summary>Sandsaecke zum Ausprobieren (Bauplan 0.2, Abschnitt 2, Punkt 7).</summary>
+    public IEnumerable<Testlast> Testlasten => _testlasten.Values;
+
+    public int NaechsteLastId { get; private set; } = 1;
+
+    /// <summary>Ergebnis der Statik fuer den aktuellen Stand; wird nach jeder Aenderung neu gerechnet (Bauplan 0.2, Abschnitt 10).</summary>
+    public Statikergebnis Statik => _statik ??= Statikrechnung.Berechne(_bauteile.Values.ToList(), _testlasten.Values.ToList(), Katalog);
 
     public Bauteil? Finde(int id) => _bauteile.GetValueOrDefault(id);
 
@@ -66,9 +83,72 @@ public sealed class Bauwerk
             var stehend = Tragpruefung.StehendeBauteile(liste);
             if (!Tragpruefung.Steht(neu, liste, stehend, out var grund))
                 return Pruefergebnis.Nein("Hängt in der Luft: " + grund);
+            int ueberstand = Tragpruefung.UeberstandViertel(neu, liste, stehend);
+            if (ueberstand > Tragpruefung.KragarmViertel)
+                return PruefeUeberstand(neu with { Id = NaechsteId }, liste, ueberstand / (double)Punkt.ViertelJeMeter);
         }
         return Pruefergebnis.Ja;
     }
+
+    /// <summary>Laengerer Ueberstand: erlaubt, solange die Statik ihn haelt (F2, Norman 08.12.2026).</summary>
+    private Pruefergebnis PruefeUeberstand(Bauteil neu, List<Bauteil> liste, double meter)
+    {
+        liste.Add(neu);
+        var ergebnis = Statikrechnung.Berechne(liste, _testlasten.Values.ToList(), Katalog);
+        var teil = ergebnis.Fuer(neu.Id);
+        if (teil is not null && teil.Auslastung <= 1.0) return Pruefergebnis.Ja;
+        string auslastung = teil is null ? "" : $" (Auslastung {teil.Auslastung * 100:0} %)";
+        return Pruefergebnis.Nein(
+            $"Der Überstand von {meter:0.##} m hält nicht{auslastung}. Kürzer bauen oder eine Stütze darunter setzen.");
+    }
+
+    /// <summary>Eine Testlast darf auf jedem stehenden Traeger und jeder stehenden Decke ueber dem Boden stehen.</summary>
+    public Pruefergebnis PruefeTestlast(Punkt ort, double tonnen)
+    {
+        if (tonnen <= 0) return Pruefergebnis.Nein("Die Testlast braucht ein Gewicht.");
+        if (_testlasten.Values.Any(t => t.Ort == ort)) return Pruefergebnis.Nein("Hier steht schon eine Testlast.");
+        var liste = _bauteile.Values.ToList();
+        var stehend = Tragpruefung.StehendeBauteile(liste);
+        bool getragen = liste.Any(b => !b.IstSenkrecht && b.Start.Y > 0 && stehend.Contains(b.Id) && b.Enthaelt(ort));
+        return getragen ? Pruefergebnis.Ja : Pruefergebnis.Nein("Testlasten kommen auf einen Träger oder eine Decke.");
+    }
+
+    public Testlast? TestlastSetzen(Punkt ort, double tonnen, out string? grund)
+    {
+        var pruefung = PruefeTestlast(ort, tonnen);
+        grund = pruefung.Grund;
+        if (!pruefung.Erlaubt) return null;
+        var last = new Testlast(NaechsteLastId++, ort, tonnen);
+        _testlasten.Add(last.Id, last);
+        Geaendert?.Invoke();
+        return last;
+    }
+
+    /// <summary>Setzt eine Testlast mit ihrer ID wieder ein (Laden); ohne Pruefung, ob sie getragen wird.</summary>
+    public void TestlastEinsetzen(Testlast last)
+    {
+        if (_testlasten.ContainsKey(last.Id)) throw new InvalidOperationException($"Testlast Nr. {last.Id} gibt es schon.");
+        if (last.Tonnen <= 0) throw new InvalidOperationException($"Testlast Nr. {last.Id} hat kein Gewicht.");
+        _testlasten.Add(last.Id, last);
+        NaechsteLastId = Math.Max(NaechsteLastId, last.Id + 1);
+        Geaendert?.Invoke();
+    }
+
+    public bool TestlastEntfernen(int id)
+    {
+        if (!_testlasten.Remove(id)) return false;
+        Geaendert?.Invoke();
+        return true;
+    }
+
+    /// <summary>Die Testlast am naechsten zum Punkt (Meter), hoechstens im Abstand.</summary>
+    public Testlast? TestlastAm(double xMeter, double yMeter, double maxAbstandMeter) =>
+        _testlasten.Values
+            .Select(t => (t, d: Math.Sqrt(Math.Pow(t.Ort.XMeter - xMeter, 2) + Math.Pow(t.Ort.YMeter + 0.5 - yMeter, 2))))
+            .Where(x => x.d <= maxAbstandMeter)
+            .OrderBy(x => x.d)
+            .Select(x => x.t)
+            .FirstOrDefault();
 
     /// <summary>Setzt ein neues Bauteil. Gibt null zurueck, wenn es nicht erlaubt ist.</summary>
     public Bauteil? Hinzufuegen(BauteilArt art, string materialId, Punkt a, Punkt b, out string? grund)
@@ -115,10 +195,12 @@ public sealed class Bauwerk
     }
 
     /// <summary>Leert das Bauwerk; die ID-Zaehlung beginnt neu (nur beim Laden).</summary>
-    public void Leeren(int naechsteId = 1)
+    public void Leeren(int naechsteId = 1, int naechsteLastId = 1)
     {
         _bauteile.Clear();
+        _testlasten.Clear();
         NaechsteId = naechsteId;
+        NaechsteLastId = naechsteLastId;
         Geaendert?.Invoke();
     }
 
