@@ -1,7 +1,7 @@
 # Bauplan Stufe 0.2 – Tragwerk (echte Statik)
 
-**Fassung:** 0.1 · **Datum:** 08.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 11 und 12
-**Status:** 🔴 wartet auf Normans Freigabe. Programmiert wird erst danach.
+**Fassung:** 0.2 · **Datum:** 08.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 11 und 12
+**Status:** 🟡 F1 und F2 von Norman am 08.12.2026 entschieden („F1 und F2 ja“); Freigabe des ganzen Plans steht noch aus. Programmiert wird erst danach.
 **Grundlage:** Designreferenz v0.21 (Abschnitte 3.1, 3.2, 4.4, 5.2 bis 5.8, 13, 14), `Zahlenpaket_v0_2.md` (Abschnitte 3.1, 3.3, 3.4, 4), Bauplan Stufe 0.1 (Fassung 0.5), Rollenakte Felix v2.
 
 **Statuszeichen:** ✅ erledigt · 🟡 halboffen · 🔴 offen · ⏸ zurückgestellt · ⚪ nicht mehr benötigt
@@ -214,10 +214,12 @@ Nach jedem fertigen Schritt wird committet und hochgeladen.
 **F1 – Welche Last tragen die Decken, solange es noch keine Räume gibt?**
 Ohne Räume läge auf einer Decke nur ihr eigenes Gewicht; dann hielte fast alles und die Statik wäre langweilig.
 **Vorschlag:** Jede Decke trägt vorläufig die **Zimmerlast** aus dem Zahlenpaket (200 kg je m², also 1,2 t je Meter Deckenbreite), als wären überall Gäste und Möbel. Sobald es Räume gibt, ersetzt die echte Last je Raumart den Platzhalter. Zusätzlich gibt es das Testlast-Werkzeug.
+**Entscheidung ✅** (Norman 08.12.2026): wie vorgeschlagen.
 
 **F2 – Wie lang darf ein Überstand ab 0.2 sein?**
 Bisher gilt: höchstens 1 m über die letzte Stütze hinaus.
 **Vorschlag:** Die 1-m-Grenze fällt weg. Ein Überstand ist so lang erlaubt, wie die **Rechnung ihn hält (Auslastung unter 100 %)**. Ein Stahlträger kann dann deutlich weiter auskragen als einer aus Holz. Längere Überstände, die überlastet wären, lassen sich wie hängende Teile nicht setzen.
+**Entscheidung ✅** (Norman 08.12.2026): wie vorgeschlagen.
 
 ---
 
@@ -237,4 +239,5 @@ Bisher gilt: höchstens 1 m über die letzte Stütze hinaus.
 
 | Fassung | Datum | Änderung |
 |---|---|---|
+| 0.2 | 08.12.2026 | F1 und F2 von Norman entschieden (beide wie vorgeschlagen). |
 | 0.1 | 08.12.2026 | Erste Fassung von Felix; geprüft von Emre (E-01 bis E-06) und Leyla (L-01 bis L-05). |
