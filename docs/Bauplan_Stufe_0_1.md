@@ -146,7 +146,7 @@ Diesen Abschnitt muss Norman nicht lesen.
   - `src/Uprise.Core/Daten/materials.json` – Werte aus Zahlenpaket 3.1/3.2, im Kern eingebettet, damit Spiel und Tests dieselben Zahlen nutzen.
   - `tests/Uprise.Core.Tests/` – xUnit-Tests für den Kern, laufen mit `dotnet test` ohne Godot.
 - **Koordinaten:** intern in Metern als Vielfache von 0,25 m (ganzzahlig in Viertelmetern gespeichert, damit es keine Rundungsfehler gibt).
-- **Verbindung:** Zwei Bauteile sind verbunden, wenn der Endpunkt des einen auf dem anderen liegt. Geerdet ist, was die Bodenlinie berührt. Die Prüfung läuft nach jeder Änderung neu; sie ist Vorstufe, nicht Teil des späteren Statik-Kerns (0.2).
+- **Verbindung:** Zwei Bauteile sind verbunden, wenn sie sich berühren oder kreuzen (bei der Umsetzung erweitert: ein Träger, der durch eine Stütze läuft, zählt als verbunden; Prüfprotokoll P-01). Geerdet ist, was die Bodenlinie berührt. Die Prüfung läuft nach jeder Änderung neu; sie ist Vorstufe, nicht Teil des späteren Statik-Kerns (0.2).
 - **Spielstand:** JSON-Datei im Benutzerordner (`user://saves/`), mit **Versionsnummer** des Formats (Vorgabe allgemeine Akte), Bauteile mit ID, Art, Material, Punkten. Spätere Stufen ergänzen Felder über eine Migration.
 - **Fehlerfestigkeit (L8):** Ein kaputter Spielstand führt zu einer Meldung, nicht zum Absturz.
 - **Nicht in 0.1:** Chunks (L5), Statik-Solver, Zeitsteuerung, Wirtschaft.
