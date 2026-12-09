@@ -1,6 +1,6 @@
 # Bauplan Stufe 0.4 – Das Motel
 
-**Fassung:** 1.6 · **Datum:** 09.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 17 und 18
+**Fassung:** 1.7 · **Datum:** 09.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 17 und 18
 **Status:** ✅ freigegeben (Norman 09.12.2026: F1 ja, F2 ja). Früher: 🟡 Entwurf zur Freigabe. Norman hat am 09.12.2026 Stufe 0.4 freigegeben, „Bauplan zuerst“. Gebaut wird erst, wenn die zwei Fragen in Abschnitt 19 beantwortet sind; den **Umbau (Teil A)** beginnen wir schon vorher, weil er für Spieler nichts ändert.
 **Grundlage:** Designreferenz v0.24 (Abschnitte 1.2, 1.6, 1.7, 2.3, 3.1, 3.3, 3.8, 7.3, 7.4, 8.1–8.7, 9, 10, 13; Leitplanke L12), `Zahlenpaket_v0_3.md` (Abschnitte 3.2, 3.3, 4, 6–12), `UI-Konzept_v0_4.md` (freigegeben, OF-029 ✅), `docs/Code-Richtlinie.md`, `docs/Code-Pruefung_Stufe_0_3.md`.
 
@@ -411,8 +411,14 @@ Alle Werte stehen in `Daten/raumarten.json`, nicht im Code. **Raumhöhe** fest 3
 - **H-A6** Das Raum-Tragwerk nimmt das unten gewählte Material, wenn es Stützen und Decken kann und erforscht ist. Ein eigener Material-Schalter im Raumfenster kommt mit dem Umbau der Hauptleiste.
 - **H-A7** Tipps spricht Erwin, der Hausmeister; Wortlaut in `Daten/tipps.json` (Leyla prüft den Ton). Was schon gesehen wurde, merkt sich das Spiel für den Spieler, nicht im Spielstand. Kasse „knapp“ ab unter 500 €.
 - **H-A8** Reihenfolge der dringendsten Probleme: Einsturzgefahr, Minus, kaputter Raum, unerreichbarer Raum, weitergezogene Gäste, Zimmer ohne Bad, Abnutzung unter 40 %. Jede Art höchstens einmal.
+- **H-A9** Stützen im Raumfenster werden mit Knöpfen verschoben (◀ ▶ in 1-m-Schritten, ✕ weglassen, „+ Stütze“ in die größte Lücke, „Standard“), nicht mit der Maus in der Szene gezogen. Mindestens 2 Stützen; die Decke läuft immer über die ganze Breite, ob ein Überstand hält, rechnet die Statik. Ziehen mit der Maus kann mit der Grafik nachkommen (Emre).
+- **H-A10** Ansichten in 0.4: Normal, Statik, Geld (nur im Motel). Der Knopf „Ansicht ▾“ oben ersetzt die Knöpfe „Statik (T)“ und „Geld-Ansicht“. T antippen springt zuerst zur Statik. „Verformung (V)“ bleibt als eigener Knopf.
 
-**Noch nicht drin (Reste von Teil H):** Stützen in der Raum-Vorschau verschieben (7.3 Punkt 3) · Ansichten-Menü mit T halten (D-A7, Nachtrag Teil A) · Hauptleiste unten umbauen, Karte-Knopf dorthin (G-A3) · Infofenster anheften · Testlast-Knopf im Motel ausblenden · Bilder und Pixelgrafik (Grafik).
+**Nachtrag 09.12.2026 (Felix):** Nach dem UI-Konzept 3.3 zeigen die Warnzeichen in der Raum-Vorschau **keine Zahlen**, nur die Stelle („⚠ Hohe Belastung: Decke/Boden“). Die zuerst gebaute Prozentanzeige ist wieder entfernt. Die Bauteil-Vorschau (Stütze, Träger …) zeigt nach „Statik-Grundlagen“ weiter Prozent, wie die Statik-Ansicht.
+
+**Reste von Teil H, nachgezogen am 09.12.2026:** ✅ Stützen im Raumfenster verschieben (7.3 Punkt 3, H-A9) · ✅ Ansichten-Auswahl mit T antippen/halten und Knopf „Ansicht ▾“ (D-A7, Nachtrag Teil A, H-A10) · ✅ Testlast nur im Sandkasten.
+
+**Noch nicht drin:** Hauptleiste unten umbauen, Karte-Knopf dorthin (G-A3) · Infofenster anheften · Bilder und Pixelgrafik (Grafik).
 
 ---
 
@@ -506,3 +512,4 @@ Dazu wird die **Eingabeprobe** um jeden neuen Bedienschritt erweitert (Raum baue
 | 1.4 | 09.12.2026 | Teil F fertig (Abschnitt 12a); Annahmen F-A1 bis F-A6 zur Gegenprüfung |
 | 1.5 | 09.12.2026 | Teil G fertig (Abschnitt 13a); Annahmen G-A1 bis G-A3 zur Gegenprüfung |
 | 1.6 | 09.12.2026 | Teil H Hauptumfang fertig (Abschnitt 14a); Prüffall 46 gemessen; Annahmen H-A1 bis H-A8 zur Gegenprüfung; Reste aufgelistet |
+| 1.7 | 09.12.2026 | Teil-H-Reste: Stützen verschieben, Ansichten-Auswahl, Testlast nur im Sandkasten; Annahmen H-A9, H-A10; Warnzeichen ohne Zahlen nach UI-Konzept 3.3 |
