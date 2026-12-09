@@ -28,3 +28,4 @@ desktop.ini
 
 # Arbeitsablage der KI-Sitzungen - Zwischenstaende, keine Quelle.
 Claude outputs/
+__pycache__/

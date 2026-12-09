@@ -11,6 +11,7 @@ public partial class Pausemenue : Menue
     public event Action? LadenGedrueckt;
     public event Action? HauptmenueGedrueckt;
     public event Action? TippsGedrueckt;
+    public event Action? GroesseGedrueckt;
 
     public Pausemenue() : base(T("Pause"), 0.35f)
     {
@@ -18,6 +19,7 @@ public partial class Pausemenue : Menue
         Eintrag(T("Speichern"), T("Spiel speichern (Strg+S)"), () => SpeichernGedrueckt?.Invoke());
         Laden = Eintrag(T("Laden"), T("Gespeicherten Stand laden"), () => LadenGedrueckt?.Invoke());
         Tipps = Eintrag(T("Tipps vom Hausmeister: an"), T("Tipp-Kärtchen ein- oder ausschalten"), () => TippsGedrueckt?.Invoke());
+        Groesse = Eintrag(T("Oberflächengröße: {0} %", 100), T("Größer oder kleiner: Schrift, Knöpfe und Bild. Wächst schon von selbst mit dem Bildschirm mit (bei 4K doppelt so groß)."), () => GroesseGedrueckt?.Invoke());
         Hauptmenue = Eintrag(T("Hauptmenü"), T("Zurück ins Hauptmenü. Nicht gespeicherter Fortschritt geht verloren."), () => HauptmenueGedrueckt?.Invoke());
     }
 
@@ -28,6 +30,10 @@ public partial class Pausemenue : Menue
     public void TippsAnzeigen(bool an) => Tipps.Text = an ? T("Tipps vom Hausmeister: an") : T("Tipps vom Hausmeister: aus");
 
     internal Button Hauptmenue { get; }
+
+    internal Button Groesse { get; }
+
+    public void GroesseAnzeigen(string text) => Groesse.Text = text;
 
     internal Button Laden { get; }
 }

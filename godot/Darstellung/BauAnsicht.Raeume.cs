@@ -25,6 +25,9 @@ public partial class BauAnsicht
 
     public int? RaumAuswahlId { get; set; }
 
+    /// <summary>Griffe links und rechts am Rahmen zeigen: „Raum einrichten“ ist offen, die Breite laesst sich noch ziehen (T-14).</summary>
+    public bool RaumGriffe { get; set; }
+
     /// <summary>Raeume, die dem gerade gezogenen Rahmen im Weg stehen: rot markiert (Norman 09.12.2026, T-15).</summary>
     public IReadOnlyCollection<int> ImWeg { get; set; } = Array.Empty<int>();
 
@@ -114,6 +117,14 @@ public partial class BauAnsicht
         DrawRect(f, farbe with { A = 0.18f });
         DrawRect(f, farbe, false, 2 / Kamera!.Faktor);
         Text(f.GetCenter(), T("{0} m", rr.BisM - rr.VonM), 14, Colors.White);
+        if (!RaumGriffe) return;
+        float k = Kamera.Faktor;
+        foreach (float x in new[] { f.Position.X, f.End.X })
+        {
+            var griff = new Rect2(x - 4 / k, f.GetCenter().Y - f.Size.Y * 0.2f, 8 / k, f.Size.Y * 0.4f);
+            DrawRect(griff, Colors.White);
+            DrawRect(griff, new Color(0.1f, 0.1f, 0.1f), false, 1.5f / k);
+        }
     }
 
     private void GestricheltUmranden(Rect2 f, Color farbe)

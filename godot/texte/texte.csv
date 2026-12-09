@@ -309,6 +309,7 @@ Gewicht zusammen: {0};
 ";
 Gleichen Raum daneben bauen;
 Grau = liegt auf dem Boden oder im Boden (Fundament) · Zickzack = Riss im Mauerwerk;
+Größer oder kleiner: Schrift, Knöpfe und Bild. Wächst schon von selbst mit dem Bildschirm mit (bei 4K doppelt so groß).;
 Hauptmenü;
 Herbst;
 Heute {0} Gäste weitergezogen, meist wegen: {1}.;
@@ -392,6 +393,7 @@ Normal;
 Normale Geschwindigkeit (Taste 1): 2 Spielminuten je Sekunde;
 "Nur im Sandkasten: deckt alle Bodenschichten auf.
 Im Spiel sieht man den Boden nur dort, wo man eine Probebohrung gemacht hat.";
+Oberflächengröße: {0} %;
 Optionen;
 Pacht;
 "Parkplatz
@@ -420,6 +422,7 @@ Rahmen ziehen und eine Treppe bauen. Ab dem 1. Stock braucht jedes Stockwerk ein
 Rahmen ziehen und einen Flur bauen: günstiger Durchgang, schon ab 1 m breit. Füllt Lücken zwischen Räumen und Treppe.;
 Rahmen ziehen: Raum bauen;
 Rahmen ziehen: {0} bauen;
+Rand ziehen: Breite ändern;
 Raum;
 Raum Nr. {0} gibt es schon.;
 Raum einrichten: {0} m breit, {1};

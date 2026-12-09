@@ -280,6 +280,20 @@ public static class Eingabeprobe
             s.Ui.Raumfenster.Visible && s.RaumRahmen is { Stockwerk: 1, Ok: true });
         await Taste(s, Key.Escape);
         Pruefe("Esc räumt auch den Rahmen weg", s.RaumRahmen is null && !s.Ui.Raumfenster.Visible);
+        // T-14 (Norman 09.12.2026): Nach dem Ziehen lassen sich die Raender des Rahmens noch mit Griffen anpassen.
+        // Bild nach rechts schieben, damit das Fenster „Raum einrichten“ (oben links) die Raender nicht verdeckt.
+        var kameraT14 = s.Kamera.Position;
+        s.Kamera.Position -= new Vector2(700, 0);
+        await Bild(s);
+        await Ziehen(s, (9, 4), (12, 4));
+        await Ziehen(s, (12, 4), (13, 4));
+        Pruefe("rechten Rand des offenen Rahmens gezogen: 9–13 m, Fenster bleibt offen (T-14)",
+            s.Ui.Raumfenster.Visible && s.RaumRahmen is { VonM: 9, BisM: 13, Stockwerk: 1 });
+        await Ziehen(s, (9, 4.2), (10, 5.9));
+        Pruefe("linken Rand gezogen: 10–13 m, Stockwerk bleibt", s.Ui.Raumfenster.Visible && s.RaumRahmen is { VonM: 10, BisM: 13, Stockwerk: 1 });
+        await Taste(s, Key.Escape);
+        s.Kamera.Position = kameraT14;
+        await Bild(s);
         await Ziehen(s, (1, 4), (5, 4));
         await Klick(s, s.Ui.Raumfenster.StuetzeDazuMitte);
         Pruefe("„+ Stütze“ rechnet das Angebot mit einer Mittelstütze neu", s.Ui.Raumfenster.Visible
