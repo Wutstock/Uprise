@@ -40,7 +40,7 @@ public partial class Hauptszene : Node2D
     public override void _Ready()
     {
         _katalog = Materialkatalog.Standard();
-        _welt = new Spielwelt(new Bauwerk(_katalog, Regelwerk.Standard()), Startwerte.Standard());
+        _welt = new Spielwelt(new Bauwerk(_katalog, Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
         _bauwerk = _welt.Bauwerk;
         _verlauf = new Verlauf(_bauwerk);
         _zeit = _welt.Zeit; // startet in Pause, damit man sich einen Ueberblick verschafft (Norman 09.12.2026, A1)

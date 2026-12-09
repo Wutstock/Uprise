@@ -18,6 +18,9 @@ public sealed class Startwerte
     public Moorlinse Moorlinse { get; init; } = new(17, 3, 5, 1, 3);
     public int MotelLinksM { get; init; } = 1;
     public string MotelMaterial { get; init; } = "holz";
+
+    /// <summary>Zustand der Raeume des Startmotels (Zahlenpaket 7.1: 60 %).</summary>
+    public double MotelZustand { get; init; } = 0.6;
     public IReadOnlyList<Startraum> Raeume { get; init; } = Array.Empty<Startraum>();
 
     /// <summary>Breite des Motels = Summe der Raeume.</summary>
@@ -45,6 +48,7 @@ public sealed class Startwerte
             Moorlinse = new Moorlinse(l.AbM, l.BreiteMinM, l.BreiteMaxM, l.DickeMinM, l.DickeMaxM),
             MotelLinksM = m.LinksM,
             MotelMaterial = m.Material,
+            MotelZustand = m.Zustand,
             Raeume = (m.Raeume ?? new()).Select(r => new Startraum(r.Art, r.BreiteM, r.Kaputt)).ToList(),
         };
     }
@@ -75,6 +79,7 @@ public sealed class Startwerte
     {
         public int LinksM { get; set; } = 1;
         public string Material { get; set; } = "holz";
+        public double Zustand { get; set; } = 0.6;
         public List<RaumDto>? Raeume { get; set; }
     }
 

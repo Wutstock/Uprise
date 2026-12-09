@@ -8,6 +8,7 @@
   "motel": {
     "linksM": 1,
     "material": "holz",
+    "zustand": 0.6,
     "raeume": [
       { "art": "rezeption", "breiteM": 3 },
       { "art": "zimmer_einfach", "breiteM": 3 },

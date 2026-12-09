@@ -17,6 +17,7 @@ public sealed class Bauwerk
     private readonly SortedDictionary<int, Bauteil> _bauteile = new();
 
     private readonly SortedDictionary<int, Testlast> _testlasten = new();
+    private IReadOnlyList<Testlast> _nutzlasten = Array.Empty<Testlast>();
     private Statikergebnis? _statik;
 
     private readonly Dictionary<int, double> _schaden = new();
@@ -84,8 +85,27 @@ public sealed class Bauwerk
     public int NaechsteLastId { get; private set; } = 1;
 
     /// <summary>Ergebnis der Statik fuer den aktuellen Stand; wird nach jeder Aenderung neu gerechnet (Bauplan 0.2, Abschnitt 10).</summary>
-    public Statikergebnis Statik => _statik ??= Statikrechnung.Berechne(_bauteile.Values.ToList(), _testlasten.Values.ToList(), Katalog,
-        Setzungen.Funktion(_bauteile.Values));
+    public Statikergebnis Statik => _statik ??= Statikrechnung.Berechne(_bauteile.Values.ToList(), AlleLasten(), Katalog,
+        Setzungen.Funktion(_bauteile.Values), PauschaleNutzlast);
+
+    /// <summary>true im Sandkasten: jede Decke traegt pauschal 200 kg/m². Im Motel bringen die Raeume ihre Last mit.</summary>
+    public bool PauschaleNutzlast { get; private set; } = true;
+
+    /// <summary>Lasten der Raeume (Punktlasten, Id negativ). Setzt der <see cref="Welt.Raumplan"/> nach jeder Aenderung.</summary>
+    public IReadOnlyList<Testlast> Nutzlasten => _nutzlasten;
+
+    public void NutzlastenSetzen(bool pauschal, IReadOnlyList<Testlast> lasten)
+    {
+        PauschaleNutzlast = pauschal;
+        _nutzlasten = lasten;
+        Geaendert?.Invoke();
+    }
+
+    /// <summary>Statik fuer eine gedachte Liste von Bauteilen mit allen Lasten dieses Baus (Vorschau, Raum-Popup).</summary>
+    public Statikergebnis StatikMit(IReadOnlyList<Bauteil> liste) =>
+        Statikrechnung.Berechne(liste, AlleLasten(), Katalog, Setzungen.Funktion(liste), PauschaleNutzlast);
+
+    private List<Testlast> AlleLasten() => _testlasten.Values.Concat(_nutzlasten).ToList();
 
     public Bauteil? Finde(int id) => _bauteile.GetValueOrDefault(id);
 
@@ -148,7 +168,7 @@ public sealed class Bauwerk
     private Pruefergebnis PruefeUeberstand(Bauteil neu, List<Bauteil> liste, double meter)
     {
         liste.Add(neu);
-        var ergebnis = Statikrechnung.Berechne(liste, _testlasten.Values.ToList(), Katalog, Setzungen.Funktion(liste));
+        var ergebnis = Statikrechnung.Berechne(liste, AlleLasten(), Katalog, Setzungen.Funktion(liste), PauschaleNutzlast);
         var teil = ergebnis.Fuer(neu.Id);
         if (teil is not null && teil.Auslastung <= 1.0) return Pruefergebnis.Ja;
         string auslastung = teil is null ? "" : T(" (Auslastung {0:0} %)", teil.Auslastung * 100);

@@ -28,18 +28,22 @@ public static class Spielstand
     };
 
     /// <summary>Ein ganzes Spiel speichern (Stufe 0.4): Bau, Grundstueck, Uhr und Spielart.</summary>
-    public static string Speichern(Spielwelt welt) => Speichern(welt.Bauwerk, welt.Art);
+    public static string Speichern(Spielwelt welt) => Speichern(welt.Bauwerk, welt.Art, welt.Raumplan);
 
     /// <summary>Spiel laden; bei einem Fehler bleibt alles unveraendert. Staende ohne Spielart sind Sandkasten.</summary>
-    public static void Laden(Spielwelt welt, string json) => welt.Geladen(Laden(welt.Bauwerk, json));
+    public static void Laden(Spielwelt welt, string json) => welt.Geladen(Laden(welt.Bauwerk, json, welt.Raumplan));
 
-    public static string Speichern(Bauwerk bauwerk, Spielart art = Spielart.Sandkasten)
+    public static string Speichern(Bauwerk bauwerk, Spielart art = Spielart.Sandkasten, Raumplan? raeume = null)
     {
         var dto = new DateiDto
         {
             Format = AktuellesFormat,
             Stufe = art == Spielart.Motel ? "0.4" : "0.3",
             Spielart = art == Spielart.Motel ? art : null,
+            NaechsteRaumId = raeume is { Anzahl: > 0 } ? raeume.NaechsteId : null,
+            Raeume = raeume is { Anzahl: > 0 }
+                ? raeume.Raeume.Select(r => new RaumDto { Id = r.Id, Art = r.ArtId, Von = r.VonM, Bis = r.BisM, Stockwerk = r.Stockwerk, Zustand = r.Zustand, Kaputt = r.Kaputt }).ToList()
+                : null,
             Spielminuten = bauwerk.Spielminuten,
             Boden = new BodenDto
             {
@@ -82,7 +86,7 @@ public static class Spielstand
 
     /// <summary>Ersetzt den Inhalt des Bauwerks durch den Spielstand und gibt die Spielart zurueck.
     /// Bei einem Fehler bleibt das Bauwerk unveraendert.</summary>
-    public static Spielart Laden(Bauwerk bauwerk, string json)
+    public static Spielart Laden(Bauwerk bauwerk, string json, Raumplan? raeume = null)
     {
         DateiDto? dto;
         try
@@ -160,12 +164,30 @@ public static class Spielstand
         foreach (var t in dto.Truemmer ?? new())
             bauwerk.Grundstueck.TruemmerEinsetzen(new Truemmer(t.Id, t.Von, t.Bis, t.Material ?? "", t.Tonnen));
         bauwerk.Spielminuten = Math.Max(0, dto.Spielminuten ?? bauwerk.Regeln.StartStunde * 60);
+        if (raeume is not null)
+        {
+            raeume.Leeren(dto.NaechsteRaumId ?? 1);
+            foreach (var r in dto.Raeume ?? new())
+                if (raeume.Katalog.Gibt(r.Art ?? ""))
+                    raeume.Einsetzen(new Raum(r.Id, r.Art!, r.Von, r.Bis, r.Stockwerk, Math.Clamp(r.Zustand, 0, 1), r.Kaputt));
+        }
         bauwerk.Grundstueck.SetzungGeaendert();
         return dto.Spielart ?? Spielart.Sandkasten;
     }
 
     private static string PruefeArt(string? art, Regelwerk regeln) =>
         art is not null && regeln.GibtBodenart(art) ? art : throw new ArgumentException(T("Bodenart „{0}“ gibt es nicht.", art));
+
+    private sealed class RaumDto
+    {
+        public int Id { get; set; }
+        public string? Art { get; set; }
+        public int Von { get; set; }
+        public int Bis { get; set; }
+        public int Stockwerk { get; set; }
+        public double Zustand { get; set; } = 1;
+        public bool Kaputt { get; set; }
+    }
 
     private sealed class DateiDto
     {
@@ -175,6 +197,12 @@ public static class Spielstand
         /// <summary>Seit Stufe 0.4; fehlt im Sandkasten und in aelteren Staenden.</summary>
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public Spielart? Spielart { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public int? NaechsteRaumId { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<RaumDto>? Raeume { get; set; }
         public int NaechsteId { get; set; } = 1;
         public List<BauteilDto>? Bauteile { get; set; }
         public int NaechsteLastId { get; set; } = 1;

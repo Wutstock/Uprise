@@ -1,0 +1,158 @@
+using Uprise.Core.Statik;
+using static Uprise.Core.Texte.Sprache;
+
+namespace Uprise.Core.Welt;
+
+/// <summary>
+/// Alle Raeume des Gebaeudes und ihre Regeln (Bauplan 0.4, Abschnitt 7.2): Mindestbreite, keine Ueberlappung,
+/// tragende Decke darunter, Fenster fuer Komfortzimmer, Treppen fuer hoehere Stockwerke. Gibt die Nutzlast der Raeume
+/// als Punktlasten an das <see cref="Bauwerk"/> weiter, damit die Statik sie traegt.
+/// </summary>
+public sealed class Raumplan
+{
+    private readonly Bauwerk _bw;
+    private readonly SortedDictionary<int, Raum> _raeume = new();
+    private bool _pauschal = true;
+
+    public Raumplan(Bauwerk bauwerk, Raumkatalog katalog)
+    {
+        _bw = bauwerk;
+        Katalog = katalog;
+    }
+
+    public Raumkatalog Katalog { get; }
+
+    public IEnumerable<Raum> Raeume => _raeume.Values;
+
+    public int Anzahl => _raeume.Count;
+
+    public int NaechsteId { get; private set; } = 1;
+
+    public event Action? Geaendert;
+
+    public Raum? Finde(int id) => _raeume.GetValueOrDefault(id);
+
+    /// <summary>Raum an einem Punkt (Meter), wenn dort einer ist.</summary>
+    public Raum? RaumAm(double xMeter, double yMeter)
+    {
+        int stockwerk = (int)Math.Floor(yMeter / Katalog.RaumhoeheM);
+        return _raeume.Values.FirstOrDefault(r => r.Stockwerk == stockwerk && xMeter >= r.VonM && xMeter < r.BisM);
+    }
+
+    /// <summary>Sandkasten: pauschale Deckenlast wie in Stufe 0.3. Motel: die Raeume bringen ihre Last mit.</summary>
+    public void PauschalSetzen(bool pauschal)
+    {
+        _pauschal = pauschal;
+        LastenWeitergeben();
+    }
+
+    public Pruefergebnis Pruefe(string artId, int vonM, int bisM, int stockwerk)
+    {
+        if (!Katalog.Gibt(artId)) return Pruefergebnis.Nein(T("Diese Raumart gibt es nicht."));
+        var art = Katalog[artId];
+        if (bisM - vonM < art.MinBreiteM)
+            return Pruefergebnis.Nein(T("{0} braucht mindestens {1} m Breite.", art.Name, art.MinBreiteM));
+        if (vonM < 0 || bisM > _bw.Grundstueck.BreiteMeter || stockwerk < 0
+            || (stockwerk + 1) * Katalog.RaumhoeheM > Raster.BaugelaendeHoeheMeter)
+            return Pruefergebnis.Nein(T("Außerhalb des Baugeländes."));
+        if (_raeume.Values.FirstOrDefault(r => r.Ueberlappt(vonM, bisM, stockwerk)) is { } da)
+            return Pruefergebnis.Nein(T("Hier ist schon ein Raum ({0}).", Katalog[da.ArtId].Name));
+        if (stockwerk > 0 && !DeckeTraegt(vonM, bisM, stockwerk * Katalog.RaumhoeheM))
+            return Pruefergebnis.Nein(T("Darunter fehlt eine Decke, auf der der Raum stehen kann."));
+        if (art.BrauchtFenster && !Fensterplatz(vonM, bisM, stockwerk, ohne: null))
+            return Pruefergebnis.Nein(T("{0} braucht ein Fenster: an die linke oder rechte Gebäudekante bauen.", art.Name));
+        return Pruefergebnis.Ja;
+    }
+
+    /// <summary>Neuer Raum; null mit Grund, wenn er nicht passt.</summary>
+    public Raum? Einrichten(string artId, int vonM, int bisM, int stockwerk, out string? grund)
+    {
+        var p = Pruefe(artId, vonM, bisM, stockwerk);
+        grund = p.Grund;
+        if (!p.Erlaubt) return null;
+        var raum = new Raum(NaechsteId++, artId, vonM, bisM, stockwerk);
+        _raeume.Add(raum.Id, raum);
+        LastenWeitergeben();
+        return raum;
+    }
+
+    /// <summary>Setzt einen Raum mit seiner ID wieder ein (Laden, Startmotel), ohne die Regeln zu pruefen.</summary>
+    public void Einsetzen(Raum raum)
+    {
+        if (!Katalog.Gibt(raum.ArtId)) throw new InvalidOperationException(T("Raumart „{0}“ gibt es nicht.", raum.ArtId));
+        if (_raeume.ContainsKey(raum.Id)) throw new InvalidOperationException(T("Raum Nr. {0} gibt es schon.", raum.Id));
+        _raeume.Add(raum.Id, raum);
+        NaechsteId = Math.Max(NaechsteId, raum.Id + 1);
+        LastenWeitergeben();
+    }
+
+    /// <summary>Reisst einen Raum ab; das Tragwerk bleibt. Gibt die Erstattung in Euro zurueck (Annahme A4), -1 = gibt es nicht.</summary>
+    public double Abreissen(int id)
+    {
+        if (!_raeume.Remove(id, out var raum)) return -1;
+        LastenWeitergeben();
+        return Kosten(raum.ArtId) * Katalog.AbrissErstattung;
+    }
+
+    /// <summary>Zustand oder „kaputt“ aendern (Alterung, Reparatur).</summary>
+    public void Aendern(Raum raum)
+    {
+        if (!_raeume.ContainsKey(raum.Id)) return;
+        _raeume[raum.Id] = raum;
+        Geaendert?.Invoke();
+    }
+
+    public void Leeren(int naechsteId = 1)
+    {
+        _raeume.Clear();
+        NaechsteId = naechsteId;
+        LastenWeitergeben();
+    }
+
+    /// <summary>Ausbaupreis eines Raums dieser Art (ohne Tragwerk).</summary>
+    public double Kosten(string artId) => Katalog[artId].AusbauEuro + Katalog[artId].FensterEuro;
+
+    /// <summary>Ein Raum oben ist nur erreichbar, wenn auf jedem Stockwerk darunter eine Treppe steht.</summary>
+    public bool Erreichbar(Raum raum) =>
+        Enumerable.Range(0, raum.Stockwerk).All(k => _raeume.Values.Any(r => r.Stockwerk == k && Katalog[r.ArtId].IstTreppe));
+
+    /// <summary>Hat der Raum eine freie Seite fuer ein Fenster (kein Nachbarraum links oder rechts)?</summary>
+    public bool HatFenster(Raum raum) => Fensterplatz(raum.VonM, raum.BisM, raum.Stockwerk, raum.Id);
+
+    /// <summary>Steht der Raum noch auf einer Decke (oder im Erdgeschoss)?</summary>
+    public bool Getragen(Raum raum) => raum.Stockwerk == 0 || DeckeTraegt(raum.VonM, raum.BisM, raum.BodenM(Katalog.RaumhoeheM));
+
+    private bool Fensterplatz(int vonM, int bisM, int stockwerk, int? ohne) =>
+        !_raeume.Values.Any(r => r.Id != ohne && r.Stockwerk == stockwerk && r.BisM == vonM)
+        || !_raeume.Values.Any(r => r.Id != ohne && r.Stockwerk == stockwerk && r.VonM == bisM);
+
+    /// <summary>Decken auf dieser Hoehe decken die ganze Strecke ab.</summary>
+    private bool DeckeTraegt(int vonM, int bisM, int hoeheM)
+    {
+        int y = hoeheM * Punkt.ViertelJeMeter;
+        int bis = vonM * Punkt.ViertelJeMeter, ziel = bisM * Punkt.ViertelJeMeter;
+        foreach (var d in _bw.Bauteile.Where(b => b.Art == BauteilArt.Decke && b.Start.Y == y).OrderBy(b => Math.Min(b.Start.X, b.Ende.X)))
+        {
+            int a = Math.Min(d.Start.X, d.Ende.X), e = Math.Max(d.Start.X, d.Ende.X);
+            if (a > bis) break;
+            bis = Math.Max(bis, e);
+        }
+        return bis >= ziel;
+    }
+
+    /// <summary>Nutzlast je Meter Raum als Punktlast in der Mitte des Meters (Gebaeudetiefe 6 m).</summary>
+    private void LastenWeitergeben()
+    {
+        var lasten = new List<Testlast>();
+        if (!_pauschal)
+            foreach (var r in _raeume.Values.Where(r => r.Stockwerk > 0))
+            {
+                double tonnen = Katalog[r.ArtId].NutzlastKgM2 * Materialkatalog.GebaeudetiefeMeter / 1000;
+                int y = r.BodenM(Katalog.RaumhoeheM) * Punkt.ViertelJeMeter;
+                for (int m = r.VonM; m < r.BisM; m++)
+                    lasten.Add(new Testlast(-(r.Id * 1000 + m), new Punkt(m * Punkt.ViertelJeMeter + 2, y), tonnen));
+            }
+        _bw.NutzlastenSetzen(_pauschal, lasten);
+        Geaendert?.Invoke();
+    }
+}

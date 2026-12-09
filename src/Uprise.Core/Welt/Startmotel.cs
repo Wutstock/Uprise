@@ -34,6 +34,17 @@ public static class Startmotel
         Setzen(bw, BauteilArt.Decke, s.MotelMaterial, new Punkt(x, hoehe), new Punkt(rechts, hoehe));
     }
 
+    /// <summary>Richtet die Raeume des Startmotels im Erdgeschoss ein (Zustand 60 %, ein Zimmer kaputt).</summary>
+    public static void RaeumeEinrichten(Raumplan plan, Startwerte s)
+    {
+        int x = s.MotelLinksM;
+        foreach (var r in s.Raeume)
+        {
+            plan.Einsetzen(new Raum(plan.NaechsteId, r.Art, x, x + r.BreiteM, 0, s.MotelZustand, r.Kaputt));
+            x += r.BreiteM;
+        }
+    }
+
     /// <summary>Raumgrenzen in Viertelmetern, von der linken bis zur rechten Aussenkante.</summary>
     public static IEnumerable<int> Kanten(Startwerte s)
     {

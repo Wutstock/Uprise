@@ -20,13 +20,15 @@ public static class Statikrechnung
     /// <summary>Rechnet den Bau durch. Wirft nie (L8): Fehler stehen im Ergebnis.</summary>
     /// <param name="setzung">Wie weit der Boden an jeder Stelle (X in Viertelmetern) eingesunken ist, in Metern nach unten
     /// (Stufe 0.3). null = nichts eingesunken, die Fusspunkte sind fest wie in Stufe 0.2.</param>
+    /// <param name="pauschaleNutzlast">true = jede Decke traegt 200 kg/m² (Sandkasten); false = die Raeume bringen ihre Last
+    /// als Punktlasten mit (Motel, Bauplan 0.4 Abschnitt 7.2).</param>
     public static Statikergebnis Berechne(IReadOnlyList<Bauteil> bauteile, IReadOnlyList<Testlast> testlasten, Materialkatalog katalog,
-        Func<int, double>? setzung = null)
+        Func<int, double>? setzung = null, bool pauschaleNutzlast = true)
     {
         var uhr = Stopwatch.StartNew();
         try
         {
-            return Rechne(bauteile, testlasten, katalog, setzung, uhr);
+            return Rechne(bauteile, testlasten, katalog, setzung, pauschaleNutzlast, uhr);
         }
         catch (Exception ex)
         {
@@ -39,18 +41,18 @@ public static class Statikrechnung
         Berechne(bauteile, Array.Empty<Testlast>(), katalog);
 
     /// <summary>Last je Meter (kN/m, nach unten) eines Bauteils aus Eigengewicht und Platzhalter-Nutzlast.</summary>
-    public static double LastJeMeterKN(Bauteil b, Materialkatalog katalog)
+    public static double LastJeMeterKN(Bauteil b, Materialkatalog katalog, bool pauschaleNutzlast = true)
     {
         double kgJeMeter = katalog.Berechne(b.Art, b.MaterialId, 1.0).GewichtKg;
-        if (b.Art == BauteilArt.Decke && b.Start.Y > 0)
+        if (pauschaleNutzlast && b.Art == BauteilArt.Decke && b.Start.Y > 0)
             kgJeMeter += NutzlastDeckeKgJeM2 * Materialkatalog.GebaeudetiefeMeter;
         return kgJeMeter * Erdbeschleunigung / 1000.0;
     }
 
     private static Statikergebnis Rechne(IReadOnlyList<Bauteil> bauteile, IReadOnlyList<Testlast> testlasten,
-        Materialkatalog katalog, Func<int, double>? setzung, Stopwatch uhr)
+        Materialkatalog katalog, Func<int, double>? setzung, bool pauschaleNutzlast, Stopwatch uhr)
     {
-        var werk = Stabwerk.Aufbauen(bauteile, testlasten, katalog);
+        var werk = Stabwerk.Aufbauen(bauteile, testlasten, katalog, pauschaleNutzlast);
         if (werk.Aktiv.Count == 0)
             return new Statikergebnis(null, Array.Empty<int>(), werk.Feststehend, Array.Empty<Bodenkraft>(),
                 new Dictionary<int, List<Abschnitt>>(), 0, 0, uhr.Elapsed.TotalMilliseconds);

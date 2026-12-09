@@ -12,16 +12,20 @@ public sealed class Spielwelt
 {
     private readonly Startwerte _start;
 
-    public Spielwelt(Bauwerk bauwerk, Startwerte start)
+    public Spielwelt(Bauwerk bauwerk, Startwerte start, Raumkatalog raumarten)
     {
         Bauwerk = bauwerk;
         _start = start;
+        Raumplan = new Raumplan(bauwerk, raumarten);
         Zeit = new Zeitlauf(bauwerk);
         Kalendersystem = new Kalendersystem(bauwerk);
         Zeit.Anmelden(Kalendersystem);
     }
 
     public Bauwerk Bauwerk { get; }
+
+    /// <summary>Die Raeume im Gebaeude (Bauplan 0.4, Abschnitt 7).</summary>
+    public Raumplan Raumplan { get; }
 
     public Zeitlauf Zeit { get; }
 
@@ -43,6 +47,7 @@ public sealed class Spielwelt
         Leeren();
         Bauwerk.Grundstueck.BodenSetzen(Startmotel.Grundstueck(_start, startzahl));
         Startmotel.Bauen(Bauwerk, _start);
+        Startmotel.RaeumeEinrichten(Raumplan, _start);
         Beginnen(Spielart.Motel);
     }
 
@@ -60,12 +65,14 @@ public sealed class Spielwelt
     private void Leeren()
     {
         Bauwerk.Leeren(1, 1, 1);
+        Raumplan.Leeren();
         Bauwerk.Spielminuten = Bauwerk.Regeln.StartStunde * 60;
     }
 
     private void Beginnen(Spielart art)
     {
         Art = art;
+        Raumplan.PauschalSetzen(art == Spielart.Sandkasten);
         Zeit.Zuruecksetzen();
         Zeit.SetzeTempo(0);
         Zeit.NachAenderung();

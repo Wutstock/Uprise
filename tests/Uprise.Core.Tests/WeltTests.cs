@@ -8,7 +8,7 @@ namespace Uprise.Core.Tests;
 public class WeltTests
 {
     private static Spielwelt NeueWelt() =>
-        new(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard());
+        new(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
 
     [Theory]
     [InlineData(0, Jahreszeit.Fruehling, 1, 1, "Frühling · Tag 1/7 · 00:00")]

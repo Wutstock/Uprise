@@ -125,7 +125,7 @@ internal sealed class Bauwerkzeug : IWerkzeug
         {
             var neu = vorschau with { Id = _k.Bauwerk.NaechsteId };
             var liste = _k.Bauwerk.Bauteile.Append(neu).ToList();
-            var ergebnis = Statikrechnung.Berechne(liste, _k.Bauwerk.Testlasten.ToList(), _k.Katalog, _k.Bauwerk.Setzungen.Funktion(liste));
+            var ergebnis = _k.Bauwerk.StatikMit(liste);
             if (ergebnis.Fuer(neu.Id) is { AufDemBoden: false } e)
                 text = T("\nAuslastung etwa {0}", Mass.Prozent(e.Auslastung)) + (e.Auslastung > 1 ? T(" ⚠ überlastet") : "");
         }

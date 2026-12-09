@@ -32,14 +32,15 @@ internal sealed class Stabwerk
     private Stabwerk() { }
 
     /// <summary>Baut das Modell. Wirft, wenn ein Material keine Statikwerte hat (wird in <see cref="Statikrechnung"/> abgefangen).</summary>
-    public static Stabwerk Aufbauen(IReadOnlyList<Bauteil> bauteile, IReadOnlyList<Testlast> testlasten, Materialkatalog katalog)
+    public static Stabwerk Aufbauen(IReadOnlyList<Bauteil> bauteile, IReadOnlyList<Testlast> testlasten, Materialkatalog katalog,
+        bool pauschaleNutzlast = true)
     {
         var w = new Stabwerk();
         w.Aussortieren(bauteile);
         if (w.Aktiv.Count == 0) return w;
         w.LinienBilden();
         w.PunkteVerteilen(testlasten);
-        w.StaebeBilden(katalog);
+        w.StaebeBilden(katalog, pauschaleNutzlast);
         w.Fest = w.KnotenOrt.Select(p => p.Y == 0).ToArray();
         return w;
     }
@@ -140,7 +141,7 @@ internal sealed class Stabwerk
     /// Staebe zwischen aufeinanderfolgenden Punkten. Decken und Traeger liegen auf Mauerwerk gelenkig auf
     /// (Bauplan 0.2, Schritt 7): Mauerwerk nimmt kein Biegemoment auf.
     /// </summary>
-    private void StaebeBilden(Materialkatalog katalog)
+    private void StaebeBilden(Materialkatalog katalog, bool pauschaleNutzlast)
     {
         var mauerPunkte = new HashSet<Punkt>();
         foreach (var b in Aktiv)
@@ -155,7 +156,7 @@ internal sealed class Stabwerk
             var liste = _punkte[b.Id];
             if (b.IstSenkrecht) liste.Sort((p, r) => p.Y.CompareTo(r.Y));
             else liste.Sort((p, r) => p.X.CompareTo(r.X));
-            double last = Statikrechnung.LastJeMeterKN(b, katalog);
+            double last = Statikrechnung.LastJeMeterKN(b, katalog, pauschaleNutzlast);
             var eigene = new List<Stab>();
             for (int i = 0; i + 1 < liste.Count; i++)
             {
