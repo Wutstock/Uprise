@@ -97,6 +97,8 @@ public partial class Oberflaeche : CanvasLayer
     public event Action<string, double>? PreisGewuenscht { add => _verwaltung.Preise.PreisGewuenscht += value; remove => _verwaltung.Preise.PreisGewuenscht -= value; }
     public event Action<int>? TruppsGewuenscht { add => _verwaltung.Dienstleister.TruppsGewuenscht += value; remove => _verwaltung.Dienstleister.TruppsGewuenscht -= value; }
     public event Action<string, bool>? ForschungGewuenscht { add => _forschung.Gewuenscht += value; remove => _forschung.Gewuenscht -= value; }
+    public event Action<string, int>? ForschungVerschieben { add => _forschung.Verschieben += value; remove => _forschung.Verschieben -= value; }
+    public event Action<int, int>? BauVerschieben { add => _baustellen.Verschieben += value; remove => _baustellen.Verschieben -= value; }
 
     /// <summary>Bausteine einhaengen; die Reihenfolge bestimmt, was oben liegt.</summary>
     public void Aufbauen(Materialkatalog katalog)

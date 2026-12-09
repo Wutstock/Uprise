@@ -154,6 +154,11 @@ public partial class Hauptszene : Node2D
         _welt.Raumplan.Geaendert += Aktualisieren;
         _welt.Baufirma.Geaendert += () => { _ui.ZeigeBaustellen(_welt.Baufirma, _welt.Art); _ansicht.QueueRedraw(); };
         _ui.BauAbbrechen += AuftragAbbrechen;
+        _ui.BauVerschieben += (id, platz) =>
+        {
+            if (!_welt.Baufirma.Verschieben(id, platz, out var grund)) _ui.Meldung(grund ?? T("Geht nicht."), fehler: true);
+            Aktualisieren();
+        };
         _ui.WerkzeugGewaehlt += WaehleWerkzeug;
         _ui.Leiste.RaumartGewaehlt += WaehleRaumart;
         _ui.MaterialGewaehlt += id => { _kontext.Material = id; _ui.WaehleMaterial(id); };

@@ -83,6 +83,30 @@ public sealed class Forschungsabteilung
         return true;
     }
 
+    /// <summary>
+    /// Reihenfolge der Warteschlange aendern (Norman 09.12.2026, T-46). Punkte und Uebung bleiben beim Projekt; was ein
+    /// anderes Projekt der Schlange voraussetzt, bleibt davor.
+    /// </summary>
+    public bool Verschieben(string id, int platz, out string? grund)
+    {
+        grund = null;
+        if (!_schlange.Contains(id)) return false;
+        var neu = _schlange.Where(x => x != id).ToList();
+        neu.Insert(Math.Clamp(platz, 0, neu.Count), id);
+        for (int i = 0; i < neu.Count; i++)
+        {
+            var p = Regeln.Finde(neu[i])!;
+            var spaeter = p.Voraussetzungen.FirstOrDefault(v => neu.IndexOf(v) > i);
+            if (spaeter is null) continue;
+            grund = T("Geht nicht: {0} braucht zuerst {1}.", p.Name, Regeln.Finde(spaeter)?.Name ?? spaeter);
+            return false;
+        }
+        _schlange.Clear();
+        _schlange.AddRange(neu);
+        Geaendert?.Invoke();
+        return true;
+    }
+
     /// <summary>Aus der Warteschlange nehmen. Das Geld kommt voll zurück, die Punkte bleiben erhalten (Annahme F-A4).
     /// Was eine noch eingereihte Forschung voraussetzt, fliegt mit raus.</summary>
     public bool Abbrechen(string id)

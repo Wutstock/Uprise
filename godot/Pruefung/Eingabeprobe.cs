@@ -358,6 +358,17 @@ public static class Eingabeprobe
         await WerkzeugKlick(s, Werkzeug.Stuetze);
         await Ziehen(s, (27, 0), (27, 3));
         int auftrag = s.Welt.Baufirma.Auftraege.Single().Id;
+        // T-46: zweiten Auftrag weiter weg, per Ziehen nach vorn, dann wieder weg.
+        var zweite = s.Welt.Baufirma.Teil(BauteilArt.Stuetze, "holz", Punkt.AusMetern(30, 0), Punkt.AusMetern(30, 3), out var zweiteGrund);
+        s.ZeigeBaustellen();
+        if (zweite is not null)
+        {
+            int zweiterAuftrag = s.Welt.Baufirma.Auftraege[1].Id;
+            s.Ui.Baustellen.Ziehen(1, 0);
+            Pruefe("Baustellenliste: Auftrag per Ziehen nach vorn (T-46)", s.Welt.Baufirma.Auftraege[0].Id == zweiterAuftrag);
+            s.Welt.Baufirma.Abbrechen(zweiterAuftrag);
+        }
+        else Pruefe("zweite Stütze für den Zieh-Test beauftragt: " + zweiteGrund, false);
         s.ZeigeBaustellen();
         await Bild(s, 2);
         await Klick(s, s.Ui.Baustellen.AbbrechenMitte(auftrag));
@@ -536,6 +547,15 @@ public static class Eingabeprobe
         await Klick(s, s.Ui.Forschung.KnopfMitte("statik"));
         Pruefe("R öffnet die Forschung, „Einreihen“ startet Statik-Grundlagen", s.Ui.Forschung.Visible
             && s.Welt.Forschung.Schlange.Contains("statik") && s.Ui.Forschung.ZeilenText("statik").Contains("läuft"));
+        if (s.Welt.Forschung.Einreihen("buchhaltung1", out _))
+        {
+            s.Ui.Forschung.Auffrischen();
+            s.Ui.Forschung.Ziehen(1, 0);
+            Pruefe("Forschung: Warteschlange per Ziehen umsortiert (T-46)", s.Welt.Forschung.Schlange[0] == "buchhaltung1");
+            s.Welt.Forschung.Abbrechen("buchhaltung1");
+            s.Ui.Forschung.Auffrischen();
+        }
+        else Pruefe("Buchhaltung 1 für den Zieh-Test eingereiht", false);
         await Taste(s, Key.Escape);
         Pruefe("Esc schließt die Forschung", !s.Ui.Forschung.Visible && !s.Ui.Pausemenue.Visible);
         s.ZeitVorspulen(24 * 6);

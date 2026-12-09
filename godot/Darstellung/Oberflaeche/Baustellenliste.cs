@@ -7,17 +7,21 @@ namespace Uprise.Darstellung;
 
 /// <summary>
 /// Liste der Bauauftraege der Baufirma unten links (Bauplan 0.4, Abschnitt 8): was gebaut wird, wie weit, wie lange noch,
-/// mit „✕“ zum Abbrechen. Nur im Motel und nur, wenn etwas gebaut wird.
+/// mit „✕“ zum Abbrechen und Griff „⠿“ zum Umsortieren (T-46). Nur im Motel und nur, wenn etwas gebaut wird.
 /// </summary>
 public partial class Baustellenliste : PanelContainer
 {
     private readonly VBoxContainer _zeilen = new();
     private readonly Dictionary<int, Label> _texte = new();
     private readonly Dictionary<int, Button> _abbrechen = new();
+    private readonly List<Ziehzeile> _ziehzeilen = new();
+    private List<int> _ids = new();
     private string _kennung = "";
     private readonly Label _kopf;
 
     public event Action<int>? Abbrechen;
+    /// <summary>Auftrag (Id) an einen neuen Platz ziehen.</summary>
+    public event Action<int, int>? Verschieben;
 
     public Baustellenliste()
     {
@@ -57,10 +61,14 @@ public partial class Baustellenliste : PanelContainer
         foreach (var k in _zeilen.GetChildren()) k.QueueFree();
         _texte.Clear();
         _abbrechen.Clear();
+        _ziehzeilen.Clear();
+        _ids = firma.Auftraege.Select(a => a.Id).ToList();
         foreach (var a in firma.Auftraege)
         {
             int id = a.Id;
-            var zeile = Zeile(6);
+            var zeile = new Ziehzeile { Liste = "baustellen", Platz = _ziehzeilen.Count, Vorschau = a.Titel };
+            zeile.Abgelegt += (von, nach) => Verschieben?.Invoke(_ids[von], nach);
+            _ziehzeilen.Add(zeile);
             var text = new Label { SizeFlagsHorizontal = SizeFlags.ExpandFill };
             var knopf = Knopf("✕", T("Bau abbrechen: Nicht Gebautes gibt es voll zurück, schon Gebautes zur Hälfte. Was steht, bleibt stehen."),
                 () => Abbrechen?.Invoke(id));
@@ -71,6 +79,9 @@ public partial class Baustellenliste : PanelContainer
             _abbrechen[id] = knopf;
         }
     }
+
+    /// <summary>Eingabeprobe: Zeile <paramref name="von"/> auf Platz <paramref name="nach"/> legen.</summary>
+    internal void Ziehen(int von, int nach) => _ziehzeilen[nach].Ablegen(von);
 
     internal Vector2 AbbrechenMitte(int auftragId) => _abbrechen[auftragId].GetGlobalRect().GetCenter();
 }

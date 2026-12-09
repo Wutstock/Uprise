@@ -14,11 +14,16 @@ public partial class Forschungsfenster : Control
 {
     private readonly Label _rate = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly VBoxContainer _liste = new();
+    /// <summary>Warteschlange zum Umsortieren per Ziehen (T-46).</summary>
+    private readonly VBoxContainer _schlange = new();
+    private readonly List<Ziehzeile> _ziehzeilen = new();
     private readonly Dictionary<string, Button> _knoepfe = new();
     private Spielwelt? _welt;
 
     /// <summary>Einreihen (true) oder abbrechen (false).</summary>
     public event Action<string, bool>? Gewuenscht;
+    /// <summary>Projekt (Id) an einen neuen Platz der Warteschlange ziehen.</summary>
+    public event Action<string, int>? Verschieben;
 
     public Forschungsfenster()
     {
@@ -44,6 +49,7 @@ public partial class Forschungsfenster : Control
         kopf.AddChild(Knopf("✕", T("Schließen (R oder Esc)"), Schliessen));
         spalte.AddChild(kopf);
         spalte.AddChild(_rate);
+        spalte.AddChild(_schlange);
         spalte.AddChild(new HSeparator());
         _liste.AddThemeConstantOverride("separation", 6);
         spalte.AddChild(_liste);
@@ -74,7 +80,34 @@ public partial class Forschungsfenster : Control
         }
         _knoepfe.Clear();
         foreach (var p in w.Forschung.Regeln.Projekte) _liste.AddChild(ProjektZeile(w, p));
+        SchlangeZeigen(w);
     }
+
+    /// <summary>Warteschlange oben, jede Zeile mit Griff „⠿“; die erste laeuft.</summary>
+    private void SchlangeZeigen(Spielwelt w)
+    {
+        foreach (var c in _schlange.GetChildren())
+        {
+            _schlange.RemoveChild(c);
+            c.QueueFree();
+        }
+        _ziehzeilen.Clear();
+        var ids = w.Forschung.Schlange.ToList();
+        if (ids.Count == 0) return;
+        _schlange.AddChild(new Label { Text = ids.Count > 1 ? T("Warteschlange (zum Umsortieren ziehen):") : T("Warteschlange:") });
+        for (int i = 0; i < ids.Count; i++)
+        {
+            var p = w.Forschung.Regeln.Finde(ids[i])!;
+            var zeile = new Ziehzeile { Liste = "forschung", Platz = i, Vorschau = p.Name };
+            zeile.AddChild(new Label { Text = T("{0}. {1}", i + 1, Stand(w, p)), MouseFilter = MouseFilterEnum.Pass });
+            zeile.Abgelegt += (von, nach) => Verschieben?.Invoke(ids[von], nach);
+            _ziehzeilen.Add(zeile);
+            _schlange.AddChild(zeile);
+        }
+    }
+
+    /// <summary>Eingabeprobe: Zeile <paramref name="von"/> der Warteschlange auf Platz <paramref name="nach"/> legen.</summary>
+    internal void Ziehen(int von, int nach) => _ziehzeilen[nach].Ablegen(von);
 
     internal Vector2 KnopfMitte(string id) => _knoepfe[id].GetGlobalRect().GetCenter();
 

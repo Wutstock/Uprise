@@ -22,6 +22,11 @@ internal sealed class Personalsteuerung
         ui.EinstellenGewuenscht += Einstellen;
         ui.EntlassenGewuenscht += Entlassen;
         ui.ForschungGewuenscht += Forschen;
+        ui.ForschungVerschieben += (id, platz) =>
+        {
+            if (!welt.Forschung.Verschieben(id, platz, out var grund)) ui.Meldung(grund ?? T("Geht nicht."), fehler: true);
+            Auffrischen();
+        };
         ui.PreisGewuenscht += (art, euro) =>
         {
             if (!welt.PreisSetzen(art, euro, out var grund)) ui.Meldung(grund ?? T("Geht nicht."), fehler: true);
