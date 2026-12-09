@@ -23,6 +23,13 @@ internal sealed class Raumwerkzeug : IWerkzeug
     private string? _nurArt;
     /// <summary>Startpunkt des Rahmens: Meter waagrecht (gerundet) und Hoehe in Metern.</summary>
     private (int X, double Y)? _start;
+    /// <summary>Rahmen, fuer den „Raum einrichten“ gerade offen ist: seine Raender lassen sich noch ziehen (T-14).</summary>
+    private (int Von, int Bis, int Stockwerk, string? NurArt)? _offen;
+    /// <summary>Beim Ziehen an einem Rand bleibt das Stockwerk fest.</summary>
+    private int? _festesStockwerk;
+
+    /// <summary>Wie nah (in Metern) die Maus am Rand sein muss, um ihn zu greifen.</summary>
+    private const double Greifweite = 0.45;
 
     /// <param name="art">Werkzeug in der Leiste (Raum, Treppe, Flur).</param>
     /// <param name="nurArt">Nur diese Raumart anbieten (Treppe oder Flur in der Gruppe Wege).</param>
@@ -53,13 +60,45 @@ internal sealed class Raumwerkzeug : IWerkzeug
     public void Gedrueckt(Mauspunkt p)
     {
         var (x, y) = p.Meter;
-        _start = ((int)Math.Round(x), y);
+        // Rand des offenen Rahmens gegriffen: der andere Rand bleibt stehen (Norman 09.12.2026, T-14).
+        if (Griff(p) is { } fest && _offen is { } o)
+        {
+            _start = (fest, (o.Stockwerk + 0.5) * Plan.Katalog.RaumhoeheM);
+            _festesStockwerk = o.Stockwerk;
+        }
+        else
+        {
+            _start = ((int)Math.Round(x), y);
+            _festesStockwerk = null;
+        }
         Bewegt(p);
     }
+
+    /// <summary>Liegt die Maus auf dem linken oder rechten Rand des offenen Rahmens? Dann der Rand, der stehen bleibt.</summary>
+    private int? Griff(Mauspunkt p)
+    {
+        if (_offen is not { } o || _start is not null) return null;
+        var (x, y) = p.Meter;
+        double h = Plan.Katalog.RaumhoeheM;
+        if (y < o.Stockwerk * h || y > (o.Stockwerk + 1) * h) return null;
+        if (Math.Abs(x - o.Von) <= Greifweite) return o.Bis;
+        if (Math.Abs(x - o.Bis) <= Greifweite) return o.Von;
+        return null;
+    }
+
+    /// <summary>Fuer die Eingabeprobe: ist gerade ein Rahmen mit Griffen offen?</summary>
+    internal bool GriffeOffen => _offen is not null;
 
     public void Bewegt(Mauspunkt p)
     {
         _k.OhneFang();
+        bool amRand = Griff(p) is not null;
+        Godot.Input.SetDefaultCursorShape(amRand || _festesStockwerk is not null ? Godot.Input.CursorShape.Hsize : Godot.Input.CursorShape.Arrow);
+        if (amRand)
+        {
+            _k.Ui.CursorHinweis(T("Rand ziehen: Breite ändern"), p.Bildschirm, true);
+            return;
+        }
         if (_start is not { } s)
         {
             _k.Ui.CursorHinweis(_nurArt is null ? T("Rahmen ziehen: Raum bauen") : T("Rahmen ziehen: {0} bauen", Plan.Katalog[_nurArt].Name),
@@ -68,7 +107,7 @@ internal sealed class Raumwerkzeug : IWerkzeug
             return;
         }
         var (von, bis) = Strecke(s.X, p);
-        int stockwerk = Stockwerk(s.Y, p);
+        int stockwerk = _festesStockwerk ?? Stockwerk(s.Y, p);
         string? grund = bis - von < 1 ? null : Grund(von, bis, stockwerk);
         _k.Ansicht.RaumRahmen = (von, bis, stockwerk, grund is null);
         _k.Ansicht.ImWeg = bis - von < 1 ? Array.Empty<int>() : Plan.Ueberlappende(von, bis, stockwerk).Select(r => r.Id).ToList();
@@ -81,9 +120,14 @@ internal sealed class Raumwerkzeug : IWerkzeug
     {
         if (_start is not { } s) return;
         var (von, bis) = Strecke(s.X, p);
-        int stockwerk = Stockwerk(s.Y, p);
+        int stockwerk = _festesStockwerk ?? Stockwerk(s.Y, p);
+        var vorher = _offen;
         Abbrechen();
-        if (bis - von < 1) return;
+        if (bis - von < 1)
+        {
+            if (vorher is { } v) Anbieten(v.Von, v.Bis, v.Stockwerk, v.NurArt); // Rand zu weit gezogen: alter Rahmen bleibt
+            return;
+        }
         // War der Rahmen rot, gibt es nichts einzurichten: Grund melden statt eines Fensters ohne Bauen (T-03).
         if (Grund(von, bis, stockwerk) is { } grund)
         {
@@ -107,16 +151,24 @@ internal sealed class Raumwerkzeug : IWerkzeug
         _k.Ansicht.EngstellenZeigen = _k.Welt.StatikWarnzeichen;
         _k.Ui.RaumAnbieten(Plan, angebote, Bauen, () =>
         {
+            _offen = null;
+            _k.Ansicht.RaumGriffe = false;
             _k.Ansicht.RaumRahmen = null;
             _k.Ansicht.RaumAngebot = null;
             _k.Ansicht.QueueRedraw();
         }, _k.Welt.StatikWarnzeichen, _k.Katalog[Material].Name,
             neu => Anbieten(von, bis, stockwerk, nurArt, neu)); // neu gerechnet nach jedem Klick (UI-Konzept 3.3, F-03)
+        _offen = (von, bis, stockwerk, nurArt);
+        _k.Ansicht.RaumGriffe = true;
     }
 
     public void Abbrechen()
     {
         _start = null;
+        _offen = null;
+        _festesStockwerk = null;
+        _k.Ansicht.RaumGriffe = false;
+        Godot.Input.SetDefaultCursorShape(Godot.Input.CursorShape.Arrow);
         _k.Ansicht.RaumRahmen = null;
         _k.Ansicht.ImWeg = Array.Empty<int>();
         _k.Ansicht.QueueRedraw();
@@ -124,6 +176,8 @@ internal sealed class Raumwerkzeug : IWerkzeug
 
     private void Bauen(Raumangebot angebot)
     {
+        _offen = null;
+        _k.Ansicht.RaumGriffe = false;
         _k.Ansicht.RaumRahmen = null;
         _k.Ansicht.RaumAngebot = null;
         var raum = _k.Raumbau.Bauen(angebot, out var grund);
