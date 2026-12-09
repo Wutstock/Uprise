@@ -12,6 +12,9 @@ public sealed class Kostensaetze
     public double StromWasserJeRaumUndTag { get; init; } = 1;
     public double StromWasserJeBelegterNacht { get; init; } = 2;
     public double Probebohrung { get; init; } = 150;
+
+    /// <summary>Zweiten Bautrupp dazumieten (Zahlenpaket N3, Bauplan 0.4 Abschnitt 8).</summary>
+    public double ZweiterBautruppJeTag { get; init; } = 40;
     public double KreditMehrJeRufstern { get; init; } = 1000;
     public int KreditAbRufsterne { get; init; } = 2;
 

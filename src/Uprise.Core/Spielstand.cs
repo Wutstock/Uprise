@@ -72,7 +72,9 @@ public static class Spielstand
                 (g.Plan ?? new()).Where(a => klassen.Contains(a.Klasse ?? "")).Select(a => new Ankunft(a.Minute, a.Klasse!, a.Art)),
                 g.NaechsteId, g.CheckinsHeute, g.Weitergezogen ?? new(),
                 (g.Belegung ?? new()).Select(b => new Belegungstag(b.Tag, b.Belegt, b.Zimmer)));
+            welt.Gaeste.Markt.PreiseSetzen(g.Preise ?? new());
         }
+        welt.Baufirma.TruppsSetzen(geld?.Bautrupps ?? 1);
         if (dto.Personal is { } p)
         {
             var rollen = welt.Personal.Regeln.Rollen.Select(r => r.Id).ToHashSet();
@@ -246,11 +248,13 @@ public static class Spielstand
         public bool Pleite { get; set; }
         public bool OhnePleite { get; set; }
         public List<BuchungDto>? Buchungen { get; set; }
+        public int Bautrupps { get; set; } = 1;
         public List<BerichtDto>? Berichte { get; set; }
 
         public static GeldDto Von(Spielwelt w) => new()
         {
             Grad = w.Schwierigkeit.Id,
+            Bautrupps = w.Baufirma.Trupps,
             Kontostand = w.Kasse.Kontostand,
             Schuld = w.Kredit.Schuld,
             TageImMinus = w.Pleite.TageImMinus,
@@ -315,8 +319,13 @@ public static class Spielstand
         public Dictionary<string, int>? Weitergezogen { get; set; }
         public List<BelegungDto>? Belegung { get; set; }
 
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public Dictionary<string, double>? Preise { get; set; }
+
         public static GaesteDto Von(Spielwelt w) => new()
         {
+            Preise = w.Gaeste.Markt.Preise.Count == 0 ? null
+                : w.Gaeste.Markt.Preise.OrderBy(p => p.Key, StringComparer.Ordinal).ToDictionary(p => p.Key, p => p.Value),
             Bewertung = w.Bewertung.Bewertung,
             Ruf = w.Bewertung.Ruf,
             Haltestelle = w.Aussenanlagen.HaltestelleStufe,

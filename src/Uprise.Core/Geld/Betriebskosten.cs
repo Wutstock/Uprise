@@ -32,6 +32,9 @@ public sealed class Betriebskosten
     /// <summary>Wer Lohn bekommt (das Team der Personalabteilung).</summary>
     public IReadOnlyList<Belegschaft.Mitarbeiter> Personal { get; set; } = Array.Empty<Belegschaft.Mitarbeiter>();
 
+    /// <summary>Wie viele Bautrupps gemietet sind (ab dem zweiten kostet jeder am Tag).</summary>
+    public Func<int> Bautrupps { get; set; } = () => 1;
+
     /// <summary>Anteil, um den die externe Wartung billiger wird (Hausmeister: 30 %, Zahlenpaket 10).</summary>
     public Func<double> Wartungsrabatt { get; set; } = () => 0;
 
@@ -65,6 +68,7 @@ public sealed class Betriebskosten
         double rabatt = Wartungsrabatt();
         foreach (var k in Personal) yield return (Buchungsgruppe.Personal, T("Lohn {0}", k.Name), k.LohnJeTag * f, null);
         yield return (Buchungsgruppe.Betrieb, T("Pacht"), Saetze.PachtJeTag * f, null);
+        for (int i = 1; i < Bautrupps(); i++) yield return (Buchungsgruppe.Dienstleister, T("Zweiter Bautrupp"), Saetze.ZweiterBautruppJeTag * f, null);
         foreach (var r in _plan.Raeume.Where(r => !r.ImBau))
         {
             yield return (Buchungsgruppe.Dienstleister, T("Wartung"), Saetze.WartungJeRaumUndTag * f * (1 - rabatt), r.Id);

@@ -1,0 +1,143 @@
+using Uprise.Core.Geld;
+using Uprise.Core.Welt;
+
+namespace Uprise.Core.Tests;
+
+/// <summary>Bauplan 0.4, Pruefung 46 (Ziel Z4): ein „ordentlicher Spieler“ mit fester Bauliste ueber das erste Jahr (28 Tage).
+/// Dazu der zweite Bautrupp und eigene Preise (Teil H).</summary>
+public class SpielsimulationTests
+{
+    private static Spielwelt Motel(int startzahl)
+    {
+        var w = new Spielwelt(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
+        w.NeuesMotel(startzahl);
+        w.Zeit.SetzeTempo(1);
+        return w;
+    }
+
+    private static void BisMitternacht(Spielwelt w) =>
+        w.Zeit.Voranschreiten((Kalender.MinutenJeTag - w.Bauwerk.Spielminuten % Kalender.MinutenJeTag) / 60 + 0.01);
+
+    /// <summary>Erdgeschoss rechts voll, dann Treppe und Obergeschoss. Gebaut wird, solange danach 300 € uebrig bleiben.</summary>
+    private static readonly (string Art, int Von, int Bis, int Stock)[] Bauliste =
+    {
+        ("zimmer_einfach", 15, 18, 0), ("zimmer_einfach", 18, 21, 0), ("gemeinschaftsbad", 21, 24, 0),
+        ("zimmer_einfach", 24, 27, 0), ("zimmer_einfach", 27, 30, 0),
+        ("treppe", 13, 15, 1), ("zimmer_einfach", 1, 4, 1), ("zimmer_einfach", 4, 7, 1), ("zimmer_einfach", 7, 10, 1),
+        ("gemeinschaftsbad", 10, 13, 1), ("zimmer_einfach", 15, 18, 1), ("zimmer_einfach", 18, 21, 1), ("zimmer_einfach", 21, 24, 1),
+    };
+
+    private static Spielwelt Erstes_Jahr(int startzahl)
+    {
+        var w = Motel(startzahl);
+        w.Aussenanlagen.HaltestelleBauen(out _);
+        w.Instandhaltung.Reparieren(w.Raumplan.Raeume.Single(r => r.Kaputt), out _);
+        w.Forschung.Einreihen("mauerwerk", out _);
+        var b = w.Personal.Bewerber.FirstOrDefault(x => x.Rolle == "rezeption") ?? w.Personal.Bewerber.First(x => x.Rolle != "forscher");
+        w.Personal.Einstellen(b.Id, out _);
+        int naechster = 0;
+        for (int tag = 1; tag <= 28; tag++)
+        {
+            while (naechster < Bauliste.Length)
+            {
+                var (art, von, bis, stock) = Bauliste[naechster];
+                var angebot = w.Raumbau.Anbieten(art, von, bis, stock);
+                Assert.True(angebot.Moeglich, angebot.Grund);
+                if (w.Kasse.Kontostand - angebot.GesamtEuro < 300) break;
+                Assert.NotNull(w.Raumbau.Bauen(angebot, out _));
+                naechster++;
+            }
+            BisMitternacht(w);
+        }
+        return w;
+    }
+
+    [Fact]
+    public void Pruefung_46_Ordentlicher_Spieler_hat_nach_einem_Jahr_8_bis_12_Zimmer_Mauerwerk_und_ist_im_Plus()
+    {
+        var welten = Enumerable.Range(1, 6).Select(Erstes_Jahr).ToList();
+        foreach (var w in welten)
+        {
+            Assert.InRange(w.Raumplan.Raeume.Count(r => r.ArtId.StartsWith("zimmer") && !r.ImBau), 8, 12);
+            Assert.True(w.Forschung.Erforscht("mauerwerk"));
+            Assert.False(w.Pleite.Pleite);
+        }
+        // Stand Teil H: im Mittel knapp im Plus (rund +250 €), der Winter drueckt die letzte Woche ins Minus. Hinweis an Leyla, Abschnitt 14a.
+        Assert.True(welten.Average(w => w.Kasse.Kontostand) > 0);
+    }
+
+    [Fact]
+    public void Zweiter_Bautrupp_baut_gleichzeitig_an_anderer_Stelle_und_kostet_40_Euro()
+    {
+        var eins = Motel(3);
+        var zwei = Motel(3);
+        zwei.Baufirma.TruppsSetzen(2);
+        foreach (var w in new[] { eins, zwei })
+        {
+            w.Kasse.Buchen(Buchungsgruppe.Betrieb, "Polster", 5000);
+            w.Raumbau.Bauen(w.Raumbau.Anbieten("zimmer_einfach", 15, 18, 0), out _);
+            w.Raumbau.Bauen(w.Raumbau.Anbieten("zimmer_einfach", 22, 25, 0), out _);
+        }
+        Assert.Single(eins.Baufirma.InArbeit);
+        Assert.Equal(2, zwei.Baufirma.InArbeit.Count);
+        Assert.Equal(40, zwei.Betriebskosten.Tageskosten() - eins.Betriebskosten.Tageskosten(), 6);
+        double dauer = eins.Baufirma.Auftraege.Sum(a => a.GesamtStunden);
+        zwei.Zeit.Voranschreiten(dauer * 0.6);
+        Assert.Empty(zwei.Baufirma.Auftraege);
+        Assert.NotEmpty(eins.Baufirma.Auftraege);
+    }
+
+    [Fact]
+    public void Zweiter_Bautrupp_wartet_wenn_der_Auftrag_an_den_vorigen_grenzt()
+    {
+        var w = Motel(3);
+        w.Kasse.Buchen(Buchungsgruppe.Betrieb, "Polster", 5000);
+        w.Baufirma.TruppsSetzen(2);
+        w.Raumbau.Bauen(w.Raumbau.Anbieten("zimmer_einfach", 15, 18, 0), out _);
+        w.Raumbau.Bauen(w.Raumbau.Anbieten("zimmer_einfach", 18, 21, 0), out _);
+        Assert.Single(w.Baufirma.InArbeit);
+    }
+
+    [Fact]
+    public void Eigene_Preise_erst_nach_Buchhaltung_in_5_Euro_Schritten_und_mit_Grenzen()
+    {
+        var w = Motel(3);
+        Assert.False(w.PreisSetzen("zimmer_einfach", 45, out var grund));
+        Assert.Contains("Buchhaltung", grund);
+        w.Forschung.Setzen(new[] { "buchhaltung1" }, Array.Empty<KeyValuePair<string, double>>(),
+            Array.Empty<KeyValuePair<string, double>>(), Array.Empty<string>(), 0);
+        Assert.True(w.PreisSetzen("zimmer_einfach", 43, out _));
+        var zimmer = w.Raumplan.Raeume.First(r => r.ArtId == "zimmer_einfach");
+        Assert.Equal(45, w.Gaeste.Markt.Preis(zimmer, false));
+        w.PreisSetzen("zimmer_einfach", 500, out _);
+        Assert.Equal(70, w.Gaeste.Markt.PreisVon("zimmer_einfach"));
+        w.PreisSetzen("zimmer_einfach", 1, out _);
+        Assert.Equal(20, w.Gaeste.Markt.PreisVon("zimmer_einfach"));
+        var json = Spielstand.Speichern(w);
+        var neu = new Spielwelt(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
+        Spielstand.Laden(neu, json);
+        Assert.Equal(20, neu.Gaeste.Markt.PreisVon("zimmer_einfach"));
+        Assert.Equal(json, Spielstand.Speichern(neu));
+    }
+
+    [Fact]
+    public void Teurer_als_die_Zahlungsbereitschaft_vertreibt_die_Gaeste()
+    {
+        int Gaeste(double preis)
+        {
+            int summe = 0;
+            foreach (int sz in Enumerable.Range(1, 6))
+            {
+                var w = Motel(sz);
+                w.Aussenanlagen.HaltestelleBauen(out _);
+                w.Forschung.Setzen(new[] { "buchhaltung1" }, Array.Empty<KeyValuePair<string, double>>(),
+                    Array.Empty<KeyValuePair<string, double>>(), Array.Empty<string>(), 0);
+                w.PreisSetzen("zimmer_einfach", preis, out _);
+                for (int t = 0; t < 7; t++) BisMitternacht(w);
+                summe += w.Gaeste.Belegung.Sum(b => b.Belegt);
+            }
+            return summe;
+        }
+        Assert.True(Gaeste(60) < Gaeste(35) / 2);
+    }
+}

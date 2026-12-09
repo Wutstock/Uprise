@@ -45,6 +45,7 @@ public sealed class Spielwelt
         Berichte.Gaeste = Gaeste;
         Verlauf = new Verlauf(bauwerk);
         Baufirma = new Baufirma(bauwerk, Raumplan, Verlauf, Kasse);
+        Betriebskosten.Bautrupps = () => Baufirma.Trupps;
         Raumbau = new Raumbau(bauwerk, Raumplan, Baufirma);
         Zeit = new Zeitlauf(bauwerk);
         Kalendersystem = new Kalendersystem(bauwerk);
@@ -68,6 +69,19 @@ public sealed class Spielwelt
 
     /// <summary>Forschungspunkte am Tag: Grundforschung aller plus Forscher im Planungsbuero.</summary>
     public double Forschungsrate => Personal.Grundforschung + Personal.Bueroforschung(Forscherplaetze);
+
+    /// <summary>Eigene Zimmerpreise gibt es nach der Forschung „Buchhaltung 1“ (Zahlenpaket 11).</summary>
+    public bool PreiseEinstellbar => Art == Spielart.Motel && Forschung.Erforscht("buchhaltung1");
+
+    /// <summary>Preis einer Zimmerart setzen; false mit Grund, wenn es noch nicht geht.</summary>
+    public bool PreisSetzen(string art, double euro, out string? grund)
+    {
+        grund = PreiseEinstellbar ? null : Texte.Sprache.T("Eigene Preise gibt es nach der Forschung „Buchhaltung 1“.");
+        if (grund is not null) return false;
+        Gaeste.Markt.PreisSetzen(art, euro);
+        Gaeste.PreiseGeaendert();
+        return true;
+    }
 
     /// <summary>Darf dieses Material fuer dieses Bauteil gebaut werden? Im Motel erst nach der Forschung (Annahme F-A1:
     /// Fundamente aus Stein gehen immer, sonst waere die Moorlinse am Anfang nicht zu bebauen).</summary>
@@ -249,6 +263,7 @@ public sealed class Spielwelt
         Personal.Leeren();
         Forschung.Leeren();
         Gaeste.Leeren();
+        Gaeste.Markt.PreiseSetzen(Array.Empty<KeyValuePair<string, double>>());
         Bewertung.Leeren();
         Aussenanlagen.Setzen(0, 0, false);
         Bauwerk.Spielminuten = Bauwerk.Regeln.StartStunde * 60;

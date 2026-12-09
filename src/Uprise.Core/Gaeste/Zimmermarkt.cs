@@ -15,8 +15,12 @@ public sealed record Zimmerangebot(Raum Raum, double Preis, double Bereitschaft,
 /// </summary>
 public sealed class Zimmermarkt
 {
+    /// <summary>Eigener Preis: zwischen der Haelfte und dem Doppelten des Grundpreises, in 5-€-Schritten (Annahme H-A3).</summary>
+    public const double PreisMin = 0.5, PreisMax = 2.0, PreisSchritt = 5;
+
     private readonly Raumplan _plan;
     private readonly Gaesteregeln _regeln;
+    private readonly Dictionary<string, double> _preise = new();
 
     public Zimmermarkt(Raumplan plan, Gaesteregeln regeln)
     {
@@ -54,7 +58,30 @@ public sealed class Zimmermarkt
     public double Preis(Raum r, bool mangelhaft)
     {
         double grund = _regeln.ZimmerVon(r.ArtId)!.Grundpreis;
-        return Math.Round(mangelhaft ? grund * _regeln.TiefstpreisAnteil : grund * Groessenfaktor(r), 2);
+        return Math.Round(mangelhaft ? grund * _regeln.TiefstpreisAnteil : PreisVon(r.ArtId) * Groessenfaktor(r), 2);
+    }
+
+    /// <summary>Preis je Nacht fuer ein Zimmer dieser Art in Mindestbreite: eigener Preis oder Grundpreis.</summary>
+    public double PreisVon(string art) => _preise.TryGetValue(art, out var p) ? p : _regeln.ZimmerVon(art)?.Grundpreis ?? 0;
+
+    /// <summary>Eigene Preise (nur abweichende).</summary>
+    public IReadOnlyDictionary<string, double> Preise => _preise;
+
+    /// <summary>Preis setzen (nach „Buchhaltung 1“, das prueft die Spielwelt); wird auf erlaubte Grenzen und 5 € gerundet.</summary>
+    public double PreisSetzen(string art, double euro)
+    {
+        double grund = _regeln.ZimmerVon(art)?.Grundpreis ?? throw new ArgumentException(art);
+        double p = Math.Clamp(Math.Round(euro / PreisSchritt) * PreisSchritt, Math.Ceiling(grund * PreisMin / PreisSchritt) * PreisSchritt,
+            Math.Floor(grund * PreisMax / PreisSchritt) * PreisSchritt);
+        if (Math.Abs(p - grund) < 1e-9) _preise.Remove(art);
+        else _preise[art] = p;
+        return p;
+    }
+
+    public void PreiseSetzen(IEnumerable<KeyValuePair<string, double>> preise)
+    {
+        _preise.Clear();
+        foreach (var p in preise.Where(p => _regeln.ZimmerVon(p.Key) is not null)) PreisSetzen(p.Key, p.Value);
     }
 
     public double Bereitschaft(Raum r, Gaesteklasse klasse, double zahlungsfaktor) =>

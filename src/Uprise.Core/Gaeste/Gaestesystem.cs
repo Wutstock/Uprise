@@ -215,6 +215,9 @@ public sealed class Gaestesystem : ISpielsystem
 
     public void Zuruecksetzen() { }
 
+    /// <summary>Nach einer Preisaenderung: Anzeige auffrischen. Wer schon wohnt, zahlt seinen Preis vom Einchecken.</summary>
+    public void PreiseGeaendert() => Geaendert?.Invoke();
+
     // ---------- Gaeste ----------
 
     private void Ankommen(Ankunft a, Kalender k)

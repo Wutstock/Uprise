@@ -5,7 +5,8 @@ using static Uprise.Core.Texte.Sprache;
 namespace Uprise.Core.Welt;
 
 /// <summary>
-/// Die externe Baufirma mit einem Bautrupp (Bauplan 0.4, Abschnitt 8): arbeitet die Bauauftraege nacheinander ab.
+/// Die externe Baufirma (Bauplan 0.4, Abschnitt 8): arbeitet die Bauauftraege der Reihe nach ab. Mit einem zweiten Bautrupp
+/// laeuft der naechste Auftrag gleichzeitig, wenn er nicht an derselben Stelle baut wie ein Auftrag vor ihm (Annahme H-A2).
 /// Ein Teil zaehlt fuer die Statik erst, wenn es fertig ist. Im Sandkasten (<see cref="Sofort"/>) steht alles sofort,
 /// dann mit Rueckgaengig ueber den <see cref="Verlauf"/>.
 /// </summary>
@@ -29,6 +30,43 @@ public sealed class Baufirma : ISpielsystem
         _plan = plan;
         _verlauf = verlauf;
         _kasse = kasse;
+    }
+
+    /// <summary>Wie viele Bautrupps arbeiten (1 oder 2; der zweite kostet am Tag, Zahlenpaket N3).</summary>
+    public int Trupps { get; private set; } = 1;
+
+    public const int HoechstensTrupps = 2;
+
+    public void TruppsSetzen(int anzahl)
+    {
+        Trupps = Math.Clamp(anzahl, 1, HoechstensTrupps);
+        Geaendert?.Invoke();
+    }
+
+    /// <summary>Auftraege, an denen gerade gearbeitet wird: der erste, mit zweitem Trupp auch der naechste, der keinem
+    /// frueheren Auftrag in die Quere kommt (Abstand mindestens 1 m, damit Stuetzen nicht geteilt werden).</summary>
+    public IReadOnlyList<Bauauftrag> InArbeit
+    {
+        get
+        {
+            var aktiv = new List<Bauauftrag>();
+            for (int i = 0; i < _auftraege.Count && aktiv.Count < Trupps; i++)
+            {
+                var (von, bis) = Bereich(_auftraege[i]);
+                bool frei = _auftraege.Take(i).All(f => Bereich(f) is var (v, b) && (bis + 1 <= v || von >= b + 1));
+                if (i == 0 || frei) aktiv.Add(_auftraege[i]);
+                else break;
+            }
+            return aktiv;
+        }
+    }
+
+    /// <summary>Wo ein Auftrag baut (Meter, links bis rechts).</summary>
+    private (double Von, double Bis) Bereich(Bauauftrag a)
+    {
+        var xs = a.Schritte.Where(s => s.Teil is not null).SelectMany(s => new[] { s.Teil!.Start.XMeter, s.Teil.Ende.XMeter }).ToList();
+        if (a.RaumId is { } id && _plan.Finde(id) is { } r) xs.AddRange(new double[] { r.VonM, r.BisM });
+        return xs.Count == 0 ? (0, 0) : (xs.Min(), xs.Max());
     }
 
     /// <summary>Sandkasten: alles steht sofort.</summary>
@@ -127,27 +165,34 @@ public sealed class Baufirma : ISpielsystem
 
     // ---------- Zeit ----------
 
-    public double StundenBisZumNaechstenTermin =>
-        _auftraege.Count == 0 || _auftraege[0].Aktuell is not { } s ? double.PositiveInfinity
-            : Math.Max(0, s.Stunden - _auftraege[0].StundenImSchritt);
+    public double StundenBisZumNaechstenTermin
+    {
+        get
+        {
+            var aktiv = InArbeit;
+            return aktiv.Count == 0 ? double.PositiveInfinity : aktiv.Min(Noetig);
+        }
+    }
+
+    private static double Noetig(Bauauftrag a) => Math.Max(0, a.Aktuell!.Stunden - a.StundenImSchritt);
 
     public void Fortschreiten(double stunden, List<Meldung> meldungen)
     {
         double rest = stunden;
         while (_auftraege.Count > 0 && rest > Genauigkeit)
         {
-            var a = _auftraege[0];
-            var schritt = a.Aktuell!;
-            double noetig = schritt.Stunden - a.StundenImSchritt;
-            if (rest + Genauigkeit < noetig)
+            var aktiv = InArbeit;
+            double schritt = Math.Min(rest, aktiv.Min(Noetig));
+            foreach (var a in aktiv) a.StundenImSchritt += schritt;
+            rest -= schritt;
+            bool etwas = false;
+            foreach (var a in aktiv.Where(a => Noetig(a) <= Genauigkeit))
             {
-                a.StundenImSchritt += rest;
-                break;
+                etwas = true;
+                if (!SchrittAusfuehren(a, meldungen)) _auftraege.Remove(a);
+                else if (a.Fertig) Fertig(a, meldungen);
             }
-            rest -= Math.Max(0, noetig);
-            if (!SchrittAusfuehren(a, meldungen)) _auftraege.Remove(a);
-            else if (a.Fertig) Fertig(a, meldungen);
-            Geaendert?.Invoke();
+            if (etwas) Geaendert?.Invoke();
         }
         // Schritte ohne Dauer (sollte es nicht geben) gleich erledigen.
         while (_auftraege.Count > 0 && _auftraege[0].Aktuell is { Stunden: <= Genauigkeit })
@@ -162,6 +207,7 @@ public sealed class Baufirma : ISpielsystem
     public void Leeren(int naechsteAuftragId = 1, int naechsteGeplanteId = -1)
     {
         _auftraege.Clear();
+        Trupps = 1;
         NaechsteAuftragId = naechsteAuftragId;
         NaechsteGeplanteId = naechsteGeplanteId;
         Geaendert?.Invoke();

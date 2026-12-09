@@ -9,6 +9,7 @@
   "stromWasserJeRaumUndTag": 1,
   "stromWasserJeBelegterNacht": 2,
   "probebohrung": 150,
+  "zweiterBautruppJeTag": 40,
   "kreditMehrJeRufstern": 1000,
   "kreditAbRufsterne": 2
 }
