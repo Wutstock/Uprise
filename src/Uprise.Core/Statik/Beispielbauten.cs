@@ -1,7 +1,10 @@
+using Uprise.Core.Boden;
+
 namespace Uprise.Core.Statik;
 
-/// <summary>Ein fertiger Bau zum Anschauen, passend zu einem Prueffall (Bauplan 0.2, Abschnitt 6).</summary>
-public sealed record Beispielbau(string Name, string Erklaerung, Action<Bauwerk> Bauen);
+/// <summary>Ein fertiger Bau zum Anschauen, passend zu einem Prueffall (Bauplan 0.2 Abschnitt 6, Bauplan 0.3 Abschnitt 7).</summary>
+/// <param name="Boden">Boden des Beispiels; ohne Angabe ueberall Fels (dann sinkt nichts ein).</param>
+public sealed record Beispielbau(string Name, string Erklaerung, Action<Bauwerk> Bauen, Func<Bodenkarte>? Boden = null);
 
 /// <summary>
 /// Beispielbauten fuer die Statik-Ansicht. Alles wird ueber die normalen Bauregeln gesetzt
@@ -21,6 +24,18 @@ public static class Beispielbauten
     private static void Wand(Bauwerk bw, string mat, double x, double y1, double y2) => S(bw, BauteilArt.Wand, mat, x, y1, x, y2);
     private static void Traeger(Bauwerk bw, string mat, double x1, double x2, double y) => S(bw, BauteilArt.Traeger, mat, x1, y, x2, y);
     private static void Decke(Bauwerk bw, string mat, double x1, double x2, double y) => S(bw, BauteilArt.Decke, mat, x1, y, x2, y);
+
+    private static void Fundament(Bauwerk bw, string mat, double x1, double x2, int tiefe)
+    {
+        if (bw.Hinzufuegen(BauteilArt.Fundament, mat, M(x1, 0), M(x2, 0), out var grund, tiefe) is null)
+            throw new InvalidOperationException($"Beispiel-Fundament passt nicht: {grund}");
+    }
+
+    private static readonly Schicht[] MoorUeberLehm = { new("moor", 2), new("lehm", 5), new("fels", Schicht.Endlos) };
+
+    /// <summary>Holzhaus mit zwei Feldern zu 3 m und zwei Stockwerken, ab x.</summary>
+    private static void Holzhaus(Bauwerk bw, double x, int stockwerke = 2) =>
+        Turm(bw, x, stockwerke, "holz", BauteilArt.Stuetze, "holz");
 
     private static void Last(Bauwerk bw, double x, double y, double tonnen)
     {
@@ -92,11 +107,22 @@ public static class Beispielbauten
                 Last(bw, 27, 3, 1);
             }),
         new("6 · Überlastete Stütze",
-            "Eine Holzstütze unter 30 t: Sie wird rot und bekommt ein Warnzeichen. Einstürzen kann sie erst ab Stufe 0.3.",
+            "Eine Holzstütze unter 27 t (etwa 110 %): Sie knarzt, die Warnmeldung kommt, und nach knapp 3 Spielstunden "
+            + "(bei 1× etwa anderthalb Minuten) bricht sie. Nimm vorher die Last weg, dann hält sie.",
             bw =>
             {
                 Stuetze(bw, "holz", 20, 0, 3);
-                Last(bw, 20, 3, 30);
+                Last(bw, 20, 3, 27);
+            }),
+        new("7 · Stütze entfernen",
+            "Drei Holzstützen unter einer Decke. Reiß die mittlere ab (Werkzeug Abriss): Die Decke liegt dann nur noch außen auf, "
+            + "kommt auf etwa 110 %, knarzt und bricht nach ein paar Spielstunden. Strg+Z holt die Stütze zurück.",
+            bw =>
+            {
+                Stuetze(bw, "holz", 20, 0, 3);
+                Stuetze(bw, "holz", 22.75, 0, 3);
+                Stuetze(bw, "holz", 25.5, 0, 3);
+                Decke(bw, "holz", 20, 25.5, 3);
             }),
         new("8 · Ungleich belasteter Bau",
             "Rechts steht ein zweites Stockwerk: Die rechte Seite gibt mehr Gewicht in den Boden.",
@@ -123,10 +149,12 @@ public static class Beispielbauten
             {
                 Turm(bw, 6, 4, "holz", BauteilArt.Stuetze, "holz");
                 Turm(bw, 20, 5, "mauerwerk", BauteilArt.Wand, "holz");
+                Fundament(bw, "stahlbeton", 35.5, 42.5, 1);
                 Turm(bw, 36, 18, "stahlbeton", BauteilArt.Stuetze, "stahlbeton");
             }),
         new("13 · Mauerwerk reißt",
-            "Ein langer Überstand hebelt die linke Mauerwerksstütze nach oben. Mauerwerk hält keinen Zug aus: Risszeichen.",
+            "Ein langer Überstand hebelt die linke Mauerwerksstütze nach oben. Mauerwerk hält keinen Zug aus: Risszeichen. "
+            + "Ab Stufe 0.3 zählt der Riss wie 100 % Überlast: Nach 3 Spielstunden bricht die Stütze, der Träger fällt mit.",
             bw =>
             {
                 Stuetze(bw, "mauerwerk", 20, 0, 3);
@@ -134,12 +162,52 @@ public static class Beispielbauten
                 Traeger(bw, "stahl", 20, 26, 3);
                 Last(bw, 26, 3, 2);
             }),
+        new("17 · Extreme Überlast",
+            "Ein Holzträger mit 5 t Sandsäcken hält gerade noch (etwa 95 %). Stell mit dem Werkzeug Testlast noch 5 t daneben: "
+            + "Über 150 % bricht er sofort, ohne Vorwarnung.",
+            bw =>
+            {
+                Stuetze(bw, "holz", 20, 0, 3);
+                Stuetze(bw, "holz", 24, 0, 3);
+                Traeger(bw, "holz", 20, 24, 3);
+                Last(bw, 22, 3, 5);
+            }),
+        new("21 · Holzhaus auf Moor",
+            "Ein Holzhaus ohne Fundament direkt auf Moor. Die Füße drücken zu stark: Das Haus versinkt jeden Tag ein paar "
+            + "Zentimeter im Moor. Die Last verteilt sich dabei um, darum bleibt es heil. Lass die Zeit mit 4× laufen.",
+            bw => Holzhaus(bw, 20),
+            () => Bodenkarte.Einheitlich("moor")),
+        new("22 · Tiefes Fundament",
+            "Zweimal dasselbe Holzhaus, oben liegen 2 m Moor, darunter Lehm. Links 1 m tiefe Fundamente: Sie stehen noch im Moor "
+            + "und sinken ein. Rechts 3 m tief: Sie reichen in den Lehm, das Haus bleibt, wo es ist. Probebohrung zeigt die Schichten.",
+            bw =>
+            {
+                foreach (double x in new[] { 12.0, 15, 18 }) Fundament(bw, "mauerwerk", x - 0.25, x + 0.25, 1);
+                Holzhaus(bw, 12, 3);
+                foreach (double x in new[] { 36.0, 39, 42 }) Fundament(bw, "mauerwerk", x - 0.25, x + 0.25, 3);
+                Holzhaus(bw, 36, 3);
+            },
+            () => new Bodenkarte(new[] { new Bodenabschnitt(0, Raster.BaugelaendeBreiteMeter, MoorUeberLehm) }, 3)),
+        new("23 · Halb Fels, halb Moor",
+            "Ein Stahlbetonturm mit 10 Stockwerken auf einem durchgehenden Fundament. Links Fels, rechts Moor: Die rechte Seite "
+            + "sinkt ein, der Turm kippt langsam. Erst klemmen die Türen, dann wird es gefährlich, am Ende gibt er nach.",
+            bw =>
+            {
+                Fundament(bw, "stahlbeton", 25.5, 34.5, 1);
+                for (int s = 0; s < 10; s++)
+                {
+                    foreach (double dx in new[] { 0.0, 4, 8 }) Stuetze(bw, "stahlbeton", 26 + dx, 3 * s, 3 * s + 3);
+                    Decke(bw, "stahlbeton", 26, 34, 3 * s + 3);
+                }
+            },
+            () => Bodenkarte.Geteilt(30, new[] { new Schicht("fels", Schicht.Endlos) }, MoorUeberLehm)),
     };
 
     /// <summary>Ersetzt den Bau durch das Beispiel.</summary>
     public static void Laden(Bauwerk bw, Beispielbau beispiel)
     {
         bw.Leeren();
+        bw.BodenSetzen(beispiel.Boden?.Invoke() ?? Bodenkarte.Einheitlich("fels"));
         beispiel.Bauen(bw);
     }
 }
