@@ -1,0 +1,183 @@
+{
+ "quelle": "Erzeugt von werkzeuge/grafik/grafik_zeichnen.py (Emre, Stufe 0.4). Nicht von Hand aendern.",
+ "pixelJeMeter": 32,
+ "raumHoehePx": 80,
+ "varianten": 2,
+ "stufen": [
+  "neu",
+  "gebraucht",
+  "verwittert",
+  "kaputt"
+ ],
+ "stufenAbZustand": {
+  "neu": 0.75,
+  "gebraucht": 0.4,
+  "verwittert": 0.0
+ },
+ "raeume": {
+  "zimmer_einfach": {
+   "datei": "raeume/zimmer_einfach.png",
+   "spaltenX": {
+    "3": 0,
+    "4": 96,
+    "5": 224,
+    "6": 384,
+    "7": 576,
+    "8": 800,
+    "9": 1056,
+    "10": 1344
+   },
+   "wandstueckX": 1664
+  },
+  "zimmer_standard": {
+   "datei": "raeume/zimmer_standard.png",
+   "spaltenX": {
+    "4": 0,
+    "5": 128,
+    "6": 288,
+    "7": 480,
+    "8": 704,
+    "9": 960,
+    "10": 1248
+   },
+   "wandstueckX": 1568
+  },
+  "zimmer_komfort": {
+   "datei": "raeume/zimmer_komfort.png",
+   "spaltenX": {
+    "5": 0,
+    "6": 160,
+    "7": 352,
+    "8": 576,
+    "9": 832,
+    "10": 1120
+   },
+   "wandstueckX": 1440
+  },
+  "rezeption": {
+   "datei": "raeume/rezeption.png",
+   "spaltenX": {
+    "3": 0,
+    "4": 96,
+    "5": 224,
+    "6": 384,
+    "7": 576,
+    "8": 800,
+    "9": 1056,
+    "10": 1344
+   },
+   "wandstueckX": 1664
+  },
+  "treppe": {
+   "datei": "raeume/treppe.png",
+   "spaltenX": {
+    "2": 0,
+    "3": 64,
+    "4": 160,
+    "5": 288,
+    "6": 448,
+    "7": 640,
+    "8": 864,
+    "9": 1120,
+    "10": 1408
+   },
+   "wandstueckX": 1728
+  },
+  "gemeinschaftsbad": {
+   "datei": "raeume/gemeinschaftsbad.png",
+   "spaltenX": {
+    "3": 0,
+    "4": 96,
+    "5": 224,
+    "6": 384,
+    "7": 576,
+    "8": 800,
+    "9": 1056,
+    "10": 1344
+   },
+   "wandstueckX": 1664
+  },
+  "abstellraum": {
+   "datei": "raeume/abstellraum.png",
+   "spaltenX": {
+    "2": 0,
+    "3": 64,
+    "4": 160,
+    "5": 288,
+    "6": 448,
+    "7": 640,
+    "8": 864,
+    "9": 1120,
+    "10": 1408
+   },
+   "wandstueckX": 1728
+  },
+  "imbiss": {
+   "datei": "raeume/imbiss.png",
+   "spaltenX": {
+    "4": 0,
+    "5": 128,
+    "6": 288,
+    "7": 480,
+    "8": 704,
+    "9": 960,
+    "10": 1248
+   },
+   "wandstueckX": 1568
+  },
+  "planungsbuero": {
+   "datei": "raeume/planungsbuero.png",
+   "spaltenX": {
+    "4": 0,
+    "5": 128,
+    "6": 288,
+    "7": 480,
+    "8": 704,
+    "9": 960,
+    "10": 1248
+   },
+   "wandstueckX": 1568
+  }
+ },
+ "gaeste": {
+  "datei": "gaeste.png",
+  "zelleB": 30,
+  "zelleH": 60,
+  "fussX": 14,
+  "jeKlasse": 8,
+  "zeilen": {
+   "rucksack": 0,
+   "standard": 1
+  }
+ },
+ "bauteile": {
+  "holz": {
+   "senkrecht": "kacheln/holz_senkrecht.png",
+   "waagrecht": "kacheln/holz_waagrecht.png",
+   "decke": "kacheln/holz_decke.png",
+   "fundament": "kacheln/holz_fundament.png"
+  },
+  "mauerwerk": {
+   "senkrecht": "kacheln/mauerwerk_senkrecht.png",
+   "waagrecht": "kacheln/mauerwerk_waagrecht.png",
+   "decke": "kacheln/mauerwerk_decke.png",
+   "fundament": "kacheln/mauerwerk_fundament.png"
+  },
+  "stahl": {
+   "senkrecht": "kacheln/stahl_senkrecht.png",
+   "waagrecht": "kacheln/stahl_waagrecht.png",
+   "decke": "kacheln/stahl_decke.png",
+   "fundament": "kacheln/stahl_fundament.png"
+  },
+  "stahlbeton": {
+   "senkrecht": "kacheln/stahlbeton_senkrecht.png",
+   "waagrecht": "kacheln/stahlbeton_waagrecht.png",
+   "decke": "kacheln/stahlbeton_decke.png",
+   "fundament": "kacheln/stahlbeton_fundament.png"
+  }
+ },
+ "geruest": "kacheln/geruest.png",
+ "erde": "kacheln/erde.png",
+ "gras": "kacheln/gras.png",
+ "landschaft": "kacheln/landschaft.png"
+}

@@ -1,6 +1,6 @@
 # Bauplan Stufe 0.4 – Das Motel
 
-**Fassung:** 1.8 · **Datum:** 09.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 17 und 18
+**Fassung:** 1.9 · **Datum:** 09.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 17 und 18
 **Status:** ✅ freigegeben (Norman 09.12.2026: F1 ja, F2 ja). Früher: 🟡 Entwurf zur Freigabe. Norman hat am 09.12.2026 Stufe 0.4 freigegeben, „Bauplan zuerst“. Gebaut wird erst, wenn die zwei Fragen in Abschnitt 19 beantwortet sind; den **Umbau (Teil A)** beginnen wir schon vorher, weil er für Spieler nichts ändert.
 **Grundlage:** Designreferenz v0.24 (Abschnitte 1.2, 1.6, 1.7, 2.3, 3.1, 3.3, 3.8, 7.3, 7.4, 8.1–8.7, 9, 10, 13; Leitplanke L12), `Zahlenpaket_v0_3.md` (Abschnitte 3.2, 3.3, 4, 6–12), `UI-Konzept_v0_4.md` (freigegeben, OF-029 ✅), `docs/Code-Richtlinie.md`, `docs/Code-Pruefung_Stufe_0_3.md`.
 
@@ -58,6 +58,7 @@ Bis 0.3 war Uprise ein **Bau-Sandkasten mit echter Statik**. Ab 0.4 wird daraus 
 | **F Personal und Forschung** | Startteam, Bewerberpool, Hausmeister, Planungsbüro, Forschungsliste | ✅ 09.12.2026, siehe Abschnitt 12a |
 | **G Außenwelt** | Mini-Ebene 2 mit Bushaltestelle und Parkplatz | ✅ 09.12.2026, siehe Abschnitt 13a |
 | **H Rest-UI** | Kontextmenü, Infofenster mit Reitern, Tipp-Kärtchen, Turmübersicht | Stufe 0.4 vollständig · ✅ gebaut 09.12.2026 (ohne Grafik), siehe Abschnitt 14a |
+| **Grafik** (Emre) | Pixelgrafik für Räume, Gäste, Bauteile, Baustelle, Umgebung nach Probe OF-028 | ✅ 09.12.2026, siehe Abschnitt 14b |
 
 Jeder Teil endet mit grünem `pruefen.cmd`, Commit, Push und einem Eintrag im Prüfprotokoll.
 
@@ -425,6 +426,28 @@ Alle Werte stehen in `Daten/raumarten.json`, nicht im Code. **Raumhöhe** fest 3
 
 **Noch nicht drin:** Bilder und Pixelgrafik (Grafik) · Stützen mit der Maus ziehen (H-A9).
 
+### 14b. Stand Grafik (09.12.2026, Emre) ✅
+
+**Was jetzt zu sehen ist:** Das Motel sieht aus wie die freigegebene Probegrafik OF-028 (gleiche Farben, gleiches warmes Licht mit Lampen- und Ofenschein, 1 m = 32 Bildpunkte).
+- **Alle 9 Raumarten** sind eingerichtet: Zimmer Einfach (Einzelbett, Holzofen, Nachttisch), Standard (breiteres Bett, Schrank, Teppich), Komfort (Fenster mit Vorhang, Sessel, zwei Nachttische, große Pflanze), Rezeption (Tresen mit Klingel, Gästebuch, Kasse, Schlüsselbrett, Uhr, Sitzbank, Prospektständer), Treppe, Gemeinschaftsbad (Kabinen, Waschbecken mit Spiegel, Dusche), Abstellraum (Regale, Kisten, Mopp, Farbeimer, Leiter), Imbiss (Theke mit Fritteuse, Menütafel, Kühlschrank, Hocker, Tischchen), Planungsbüro (Zeichentisch mit Bauplan, Aktenschrank, Schreibtisch).
+- **Jede Breite** von der Mindestbreite bis 10 m hat ihr eigenes Bild (breitere Räume bekommen mehr Möbel), darüber wird mit Wand verlängert. **Zwei Einrichtungen** je Raumart, damit nebeneinanderliegende Zimmer nicht gleich aussehen.
+- **Zustand sichtbar** in vier Stufen: neu (ab 75 %), gebraucht (ab 40 %; so sieht das Startmotel aus), verwittert (Flecken, abgelöste Tapete, Spinnweben, Moos, Kakerlake) und kaputt (Loch in der Wand, Eimer unter dem Tropfen, Ofen kalt, Licht aus, Bett eingesackt, Stuhl umgekippt). Die Möbel bleiben dabei an ihrem Platz.
+- **Gäste:** 8 Rucksacktouristen (Rucksack, teils Isomatte, Mütze, kurze Hose) und 8 Standardgäste (Koffer, teils Krawatte), mit dunkler Kontur, damit sie vor jeder Tapete lesbar sind.
+- **Bauteile** je Material mit eigener Oberfläche (Holzmaserung, Ziegel, Stahlprofil mit Nieten, Beton), Decke mit Dielen, Platte, Zwischenboden mit Balken und Verkleidung. **Baustelle:** Rohbau mit Baugerüst und Absperrband statt Streifen. **Umgebung:** Erde mit Steinchen, Grasnarbe, Hügel mit Nadelbäumen hinter dem Motel.
+- **Raumnamen** stehen mit Grafik klein oben im Raum; die Geld-Ansicht färbt das Bild rot oder grün ein.
+
+**Wie es gebaut ist:** Ein Zeichenprogramm (`werkzeuge/grafik/`, Anleitung in `LIESMICH.md`) erzeugt alle Bilder aus den Spieldaten; gleiche Eingabe gibt immer gleiche Bilder. Im Spiel liest `Grafiksatz` das Bildverzeichnis, `BauAnsicht.Grafik` zeichnet damit. Fehlt ein Bild, zeichnet das Spiel den alten Platzhalter. `pruefen.cmd` und `Sandkasten_starten.cmd` lesen neue Bilder automatisch in Godot ein. Der Test `GrafikTests` meldet, wenn eine neue Raumart, Gästeklasse oder ein neues Material noch keine Grafik hat.
+
+**Annahmen (zur Gegenprüfung):** 🟡
+- **Gr-A1** Etwas heller als die Probe (Grundlicht 0,42 statt 0,33), damit man im Spiel Möbel und Gäste gut erkennt. Verwittert und kaputt sind dunkler.
+- **Gr-A2** Welche Einrichtung ein Raum bekommt, entscheidet seine Nummer (gerade/ungerade). Die Zustandsstufen-Schwellen (75 % / 40 %) sind reine Anzeige und stehen im Bildverzeichnis, nicht in den Spielregeln.
+- **Gr-A3** Gäste schauen an der Rezeption nach links, im Zimmer je nach Nummer. Laufwege bleiben ⏸ (E-A5).
+- **Gr-A4** Kein Dach und kein „MOTEL“-Schild in 0.4: Das Dach müsste das Spiel als Bauteil kennen (Statik); kommt mit einer späteren Stufe.
+
+**Noch nicht drin:** ⏸ Bilder in der Hauptleiste und Schloss-Symbol (H-A11), Mitarbeiter als Figuren, Laufanimation, Moos auf Bauteilen, Tag und Nacht. Stützen mit der Maus ziehen (H-A9) bleibt offen.
+
+**Gegenprüfung Felix (Technik) ✅ 09.12.2026:** Code gegen Richtlinie durchgesehen. Darstellung entscheidet keine Spielregel; Grafiksatz hat eine Aufgabe und bekommt alles aus dem Verzeichnis; keine neuen Spielertexte; Platzhalter bleiben als Rückfall. Befund 1: Godot braucht eingelesene Bilder, sonst fehlen sie nach frischem Herunterladen → Einlese-Schritt in beiden Startdateien ergänzt. Befund 2: Zufallszahlen in Möbeln hingen teils vom Zustand ab (Möbel wären beim Altern verrutscht) → behoben, jede Möbelfunktion verbraucht in jedem Zustand gleich viele. Speicherbedarf der Bilder rund 40 MB im Grafikspeicher, für PC unkritisch. `pruefen.cmd`: PRUEFUNG OK (232 Tests).
+
 ---
 
 ## 15. Spielstand
@@ -519,3 +542,4 @@ Dazu wird die **Eingabeprobe** um jeden neuen Bedienschritt erweitert (Raum baue
 | 1.6 | 09.12.2026 | Teil H Hauptumfang fertig (Abschnitt 14a); Prüffall 46 gemessen; Annahmen H-A1 bis H-A8 zur Gegenprüfung; Reste aufgelistet |
 | 1.7 | 09.12.2026 | Teil-H-Reste: Stützen verschieben, Ansichten-Auswahl, Testlast nur im Sandkasten; Annahmen H-A9, H-A10; Warnzeichen ohne Zahlen nach UI-Konzept 3.3 |
 | 1.8 | 09.12.2026 | Hauptleiste nach UI-Konzept, Infofenster anheften; Annahmen H-A11, H-A12. Teil H damit bis auf Grafik vollständig |
+| 1.9 | 09.12.2026 | Grafik (Emre): Pixelgrafik für alle Raumarten, Gäste, Bauteile, Baustelle, Umgebung (Abschnitt 14b); Annahmen Gr-A1 bis Gr-A4; Gegenprüfung Felix |

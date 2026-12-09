@@ -7,4 +7,6 @@ if errorlevel 1 exit /b 1
 cd godot
 dotnet build Uprise.csproj -nologo -v q
 if errorlevel 1 exit /b 1
+rem Neue oder geaenderte Bilder (godot/grafik) einlesen lassen, sonst findet das Spiel sie nicht.
+"F:\Godot\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --headless --path . --import >nul 2>&1
 "F:\Godot\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --path . -- --eingabeprobe

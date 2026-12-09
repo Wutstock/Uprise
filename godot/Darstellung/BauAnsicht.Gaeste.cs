@@ -4,7 +4,7 @@ using Uprise.Core.Gaeste;
 namespace Uprise.Darstellung;
 
 /// <summary>
-/// Gaeste als einfache Pixelfiguren (Bauplan 0.4, Abschnitt 11.2; Platzhalter-Grafik): wer wohnt, steht in seinem Zimmer;
+/// Gaeste als Pixelfiguren (Bauplan 0.4, Abschnitt 11.2; Grafik aus dem Grafiksatz, sonst Platzhalter): wer wohnt, steht in seinem Zimmer;
 /// wer gerade ankommt, steht kurz an der Rezeption. Laufwege kommen spaeter (Annahme E-A5).
 /// </summary>
 public partial class BauAnsicht
@@ -37,7 +37,10 @@ public partial class BauAnsicht
                 versatz = 0.72f;
             }
             else continue;
-            Figur(new Vector2(f.Position.X + f.Size.X * Math.Min(0.9f, versatz), f.End.Y), g.KlasseId == "rucksack" ? Rucksackfarbe : Standardfarbe);
+            var boden = new Vector2(f.Position.X + f.Size.X * Math.Min(0.9f, versatz), f.End.Y);
+            // Am Tresen schauen die Gaeste nach links (zur Rezeption hin), im Zimmer je nach Nummer mal so, mal so.
+            if (!ZeichneGastBild(boden, g.KlasseId, g.Id, amTresen.Contains(g.Id) || g.Id % 2 == 1))
+                Figur(boden, g.KlasseId == "rucksack" ? Rucksackfarbe : Standardfarbe);
         }
     }
 

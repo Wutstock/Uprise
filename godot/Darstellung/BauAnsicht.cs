@@ -130,7 +130,8 @@ public partial class BauAnsicht : Node2D
     {
         // Erde unter der Bodenlinie, mit etwas Grasnarbe und Schichtstreifen.
         float links = sicht.Position.X, rechts = sicht.End.X;
-        if (sicht.End.Y > 0)
+        if (ZeichneUmgebungGrafik(sicht)) { }
+        else if (sicht.End.Y > 0)
         {
             DrawRect(new Rect2(links, 0, rechts - links, sicht.End.Y), Erde);
             for (float y = Mass.PixelJeMeter * 2; y < sicht.End.Y; y += Mass.PixelJeMeter * 3)
@@ -212,9 +213,12 @@ public partial class BauAnsicht : Node2D
         var grund = new Color(material.Farbe) with { A = deckkraft };
         if (Bauwerk.ZustandVon(b.Id) < 0.4) grund = grund.Darkened(0.35f); // Platzhalter fuer Moos und Farbe (OF-041)
         var r = Flaeche(b);
-        DrawRect(r, grund);
-        if (b.Art == BauteilArt.Decke) ZeichneDeckenaufbau(r, grund, deckkraft);
-        else ZeichneMuster(b, r, grund);
+        if (!ZeichneBauteilKachel(b, r, deckkraft, Bauwerk.ZustandVon(b.Id) < 0.4))
+        {
+            DrawRect(r, grund);
+            if (b.Art == BauteilArt.Decke) ZeichneDeckenaufbau(r, grund, deckkraft);
+            else ZeichneMuster(b, r, grund);
+        }
         if (warnFarbe is { } warn)
         {
             // Haengt in der Luft: rot schraffiert mit kraeftigem Rand (anders als jedes Material).

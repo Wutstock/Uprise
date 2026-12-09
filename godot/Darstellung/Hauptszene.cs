@@ -54,7 +54,7 @@ public partial class Hauptszene : Node2D
 
         _kamera = new Kamera();
         AddChild(_kamera);
-        _ansicht = new BauAnsicht { Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Baufirma = _welt.Baufirma, Gaeste = _welt.Gaeste, Kamera = _kamera };
+        _ansicht = new BauAnsicht { Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Baufirma = _welt.Baufirma, Gaeste = _welt.Gaeste, Kamera = _kamera, Grafik = Grafiksatz.Laden() };
         AddChild(_ansicht);
         _ui = new Oberflaeche();
         AddChild(_ui);

@@ -1,0 +1,110 @@
+"""Zeichnet die ganze Spielgrafik von Uprise neu und legt sie unter godot/grafik/ ab.
+
+Aufruf (aus dem Repo-Ordner):   python werkzeuge/grafik/grafik_zeichnen.py [--vorschau=PFAD]
+
+- Liest Raumarten und Gaesteklassen aus src/Uprise.Core/Daten (eine Quelle fuer alle).
+- Schreibt Bildbogen (PNG) und das Verzeichnis godot/grafik/grafik.json, aus dem das Spiel die Ausschnitte liest.
+- Gleiche Eingabe ergibt immer die gleichen Bilder (feste Startzahlen).
+Danach einmal Godot importieren lassen: siehe werkzeuge/grafik/LIESMICH.md.
+"""
+import json
+import os
+import sys
+
+from PIL import Image
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HIER)
+
+import bauteile  # noqa: E402
+import figuren  # noqa: E402
+from pixel import PPM, RAUM_H  # noqa: E402
+from raeume import STUFEN, raum_zeichnen, wandstueck_zeichnen  # noqa: E402
+
+REPO = os.path.normpath(os.path.join(HIER, '..', '..'))
+DATEN = os.path.join(REPO, 'src', 'Uprise.Core', 'Daten')
+ZIEL = os.path.join(REPO, 'godot', 'grafik')
+
+MAX_BREITE_M = 10      # breitere Raeume: Bild fuer 10 m plus Wandstuecke
+VARIANTEN = 2          # je Raumart zwei Einrichtungen; das Spiel waehlt nach Raum-Nummer
+FIGUREN_JE_KLASSE = 8
+# Ab welchem Zustand welche Stufe gezeigt wird (Darstellung, nicht Spielregel; OF-041: Verfall sichtbar machen).
+STUFEN_AB_ZUSTAND = {'neu': 0.75, 'gebraucht': 0.4, 'verwittert': 0.0}
+
+
+def lade(name):
+    with open(os.path.join(DATEN, name), encoding='utf-8') as f:
+        return json.load(f)
+
+
+def raumbogen(art, min_breite):
+    breiten = list(range(min_breite, MAX_BREITE_M + 1))
+    spalten, x = {}, 0
+    for b in breiten:
+        spalten[str(b)] = x
+        x += b * PPM
+    stueck_x = x
+    bogen = Image.new('RGBA', (x + PPM, RAUM_H * VARIANTEN * len(STUFEN)), (0, 0, 0, 0))
+    for v in range(VARIANTEN):
+        for s, stufe in enumerate(STUFEN):
+            y = (v * len(STUFEN) + s) * RAUM_H
+            for b in breiten:
+                bogen.alpha_composite(raum_zeichnen(art, b, v, stufe).img, (spalten[str(b)], y))
+            bogen.alpha_composite(wandstueck_zeichnen(art, v, stufe).img, (stueck_x, y))
+    datei = f'raeume/{art}.png'
+    bogen.save(os.path.join(ZIEL, datei))
+    return {'datei': datei, 'spaltenX': spalten, 'wandstueckX': stueck_x}
+
+
+def kachel(name, bild):
+    img = bild.img if hasattr(bild, 'img') else bild
+    datei = f'kacheln/{name}.png'
+    img.save(os.path.join(ZIEL, datei))
+    return datei
+
+
+def main():
+    os.makedirs(os.path.join(ZIEL, 'raeume'), exist_ok=True)
+    os.makedirs(os.path.join(ZIEL, 'kacheln'), exist_ok=True)
+    raumarten = lade('raumarten.json')['raumarten']
+    klassen = [k['id'] for k in lade('gaeste.json')['klassen']]
+
+    verzeichnis = {
+        'quelle': 'Erzeugt von werkzeuge/grafik/grafik_zeichnen.py (Emre, Stufe 0.4). Nicht von Hand aendern.',
+        'pixelJeMeter': PPM,
+        'raumHoehePx': RAUM_H,
+        'varianten': VARIANTEN,
+        'stufen': STUFEN,
+        'stufenAbZustand': STUFEN_AB_ZUSTAND,
+        'raeume': {},
+        'gaeste': {},
+        'bauteile': {},
+    }
+    for ra in raumarten:
+        print('Raum', ra['id'])
+        verzeichnis['raeume'][ra['id']] = raumbogen(ra['id'], ra['minBreiteM'])
+
+    bogen = figuren.figurenbogen(klassen, FIGUREN_JE_KLASSE, 2026)
+    bogen.save(os.path.join(ZIEL, 'gaeste.png'))
+    verzeichnis['gaeste'] = {'datei': 'gaeste.png', 'zelleB': figuren.ZELLE_B, 'zelleH': figuren.ZELLE_H, 'fussX': figuren.FUSS_X,
+                             'jeKlasse': FIGUREN_JE_KLASSE, 'zeilen': {k: i for i, k in enumerate(klassen)}}
+
+    for mat in bauteile.MATERIAL_RAMPEN:
+        verzeichnis['bauteile'][mat] = {
+            'senkrecht': kachel(f'{mat}_senkrecht', bauteile.senkrecht(mat)),
+            'waagrecht': kachel(f'{mat}_waagrecht', bauteile.waagrecht(mat)),
+            'decke': kachel(f'{mat}_decke', bauteile.decke(mat)),
+            'fundament': kachel(f'{mat}_fundament', bauteile.fundament(mat)),
+        }
+    verzeichnis['geruest'] = kachel('geruest', bauteile.geruest())
+    verzeichnis['erde'] = kachel('erde', bauteile.erde())
+    verzeichnis['gras'] = kachel('gras', bauteile.gras())
+    verzeichnis['landschaft'] = kachel('landschaft', bauteile.landschaft())
+
+    with open(os.path.join(ZIEL, 'grafik.json'), 'w', encoding='utf-8') as f:
+        json.dump(verzeichnis, f, ensure_ascii=False, indent=1)
+    print('fertig:', ZIEL)
+
+
+if __name__ == '__main__':
+    main()

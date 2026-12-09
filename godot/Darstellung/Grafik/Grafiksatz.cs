@@ -1,0 +1,99 @@
+using System.Text.Json;
+using Godot;
+
+namespace Uprise.Darstellung;
+
+/// <summary>Ein Ausschnitt aus einem Bildbogen.</summary>
+public readonly record struct Bildausschnitt(Texture2D Bild, Rect2 Bereich);
+
+/// <summary>
+/// Die gezeichnete Pixelgrafik (Stufe 0.4, Emre): liest das Verzeichnis <c>res://grafik/grafik.json</c>, das
+/// <c>werkzeuge/grafik/grafik_zeichnen.py</c> erzeugt, und liefert die passenden Bildausschnitte. Entscheidet keine
+/// Spielregel: Welche Zustandsstufe gezeigt wird, ist reine Darstellung (Schwellen stehen im Verzeichnis).
+/// Fehlt die Grafik, liefert <see cref="Laden"/> null und die Ansicht zeichnet die alten Platzhalter.
+/// </summary>
+public sealed class Grafiksatz
+{
+    public const string Pfad = "res://grafik/";
+
+    private readonly Verzeichnis _v;
+    private readonly Dictionary<string, Texture2D> _bilder = new();
+
+    private Grafiksatz(Verzeichnis v) => _v = v;
+
+    public int PixelJeMeter => _v.PixelJeMeter;
+
+    public static Grafiksatz? Laden(string verzeichnisDatei = Pfad + "grafik.json")
+    {
+        if (!Godot.FileAccess.FileExists(verzeichnisDatei)) return null;
+        var v = JsonSerializer.Deserialize<Verzeichnis>(Godot.FileAccess.GetFileAsString(verzeichnisDatei),
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        return v is null ? null : new Grafiksatz(v);
+    }
+
+    /// <summary>Zustandsstufe fuer die Anzeige: kaputt, sonst die erste Stufe, deren Schwelle der Zustand erreicht.</summary>
+    public int Stufe(double zustand, bool kaputt)
+    {
+        if (kaputt) return _v.Stufen.IndexOf("kaputt");
+        foreach (string s in _v.Stufen)
+            if (_v.StufenAbZustand.TryGetValue(s, out double ab) && zustand >= ab) return _v.Stufen.IndexOf(s);
+        return _v.Stufen.Count - 1;
+    }
+
+    /// <summary>
+    /// Bild fuer einen Raum: der vorgezeichnete Raum (hoechstens so breit wie vorgezeichnet) und, falls der Raum
+    /// breiter ist, Wandstuecke fuer den Rest. Null, wenn die Raumart (noch) keine Grafik hat.
+    /// </summary>
+    public IReadOnlyList<Bildausschnitt>? Raum(string artId, int breiteM, int variante, int stufe)
+    {
+        if (!_v.Raeume.TryGetValue(artId, out var r) || r.SpaltenX.Count == 0) return null;
+        int maxBreite = r.SpaltenX.Keys.Select(int.Parse).Max();
+        int bildBreite = Math.Min(breiteM, maxBreite);
+        if (!r.SpaltenX.TryGetValue(bildBreite.ToString(), out int x)) return null;
+        var bild = Bild(r.Datei);
+        float h = _v.RaumHoehePx, m = _v.PixelJeMeter;
+        float y = (variante % _v.Varianten * _v.Stufen.Count + stufe) * h;
+        var teile = new List<Bildausschnitt> { new(bild, new Rect2(x, y, bildBreite * m, h)) };
+        for (int i = bildBreite; i < breiteM; i++) teile.Add(new(bild, new Rect2(r.WandstueckX, y, m, h)));
+        return teile;
+    }
+
+    public int Varianten => _v.Varianten;
+
+    /// <summary>Abstand von der linken Zellkante bis zur Mitte zwischen den Fuessen einer Gastfigur (Pixel).</summary>
+    public float GastFussX => _v.Gaeste?.FussX ?? 0;
+
+    /// <summary>Gastfigur (Fuesse an der Unterkante, Blick nach rechts) und wo in der Zelle die Fuesse mittig stehen.</summary>
+    public Bildausschnitt? Gast(string klasseId, int nummer)
+    {
+        var g = _v.Gaeste;
+        if (g is null || !g.Zeilen.TryGetValue(klasseId, out int zeile)) return null;
+        int spalte = Math.Abs(nummer) % g.JeKlasse;
+        return new Bildausschnitt(Bild(g.Datei), new Rect2(spalte * g.ZelleB, zeile * g.ZelleH, g.ZelleB, g.ZelleH));
+    }
+
+    /// <summary>Kachel fuer ein Bauteil: Form ist „senkrecht“, „waagrecht“, „decke“ oder „fundament“.</summary>
+    public Texture2D? Bauteil(string materialId, string form) =>
+        _v.Bauteile.TryGetValue(materialId, out var formen) && formen.TryGetValue(form, out var datei) ? Bild(datei) : null;
+
+    public Texture2D Geruest => Bild(_v.Geruest);
+    public Texture2D Erde => Bild(_v.Erde);
+    public Texture2D Gras => Bild(_v.Gras);
+    public Texture2D Landschaft => Bild(_v.Landschaft);
+
+    private Texture2D Bild(string datei)
+    {
+        if (!_bilder.TryGetValue(datei, out var t))
+            _bilder[datei] = t = GD.Load<Texture2D>(Pfad + datei);
+        return t;
+    }
+
+    private sealed record Verzeichnis(
+        int PixelJeMeter, int RaumHoehePx, int Varianten, List<string> Stufen, Dictionary<string, double> StufenAbZustand,
+        Dictionary<string, Raumbogen> Raeume, Figurenbogen? Gaeste, Dictionary<string, Dictionary<string, string>> Bauteile,
+        string Geruest, string Erde, string Gras, string Landschaft);
+
+    private sealed record Raumbogen(string Datei, Dictionary<string, int> SpaltenX, int WandstueckX);
+
+    private sealed record Figurenbogen(string Datei, int ZelleB, int ZelleH, int FussX, int JeKlasse, Dictionary<string, int> Zeilen);
+}

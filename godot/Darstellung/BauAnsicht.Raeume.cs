@@ -45,17 +45,21 @@ public partial class BauAnsicht
             if (r.Kaputt) farbe = farbe.Lerp(RaumKaputt, 0.6f);
             if (r.ImBau)
             {
-                ZeichneBaustelle(flaeche);
+                if (!ZeichneBaustelleGrafik(flaeche)) ZeichneBaustelle(flaeche);
                 Text(flaeche.GetCenter(), Passend(T("Baustelle: {0}", art.Name), flaeche.Size.X * Kamera!.Faktor - 6, 12), 12, Geruest);
                 continue;
             }
             double? geld = RaumGeld is not null && RaumGeld.TryGetValue(r.Id, out var g) ? g : null;
             if (geld is { } e) farbe = farbe.Lerp(e < 0 ? new Color("b03a2e") : new Color("3a9a4a"), 0.65f);
-            DrawRect(flaeche, farbe with { A = 0.55f });
+            bool bild = ZeichneRaumBild(r, flaeche);
+            if (!bild) DrawRect(flaeche, farbe with { A = 0.55f });
+            else if (geld is not null) DrawRect(flaeche, farbe with { A = 0.5f });
             DrawRect(flaeche, Kontur with { A = 0.5f }, false, 1 / Kamera!.Faktor);
             string name = r.Kaputt ? T("{0} (kaputt)", art.Name) : art.Name;
             float platz = flaeche.Size.X * Kamera.Faktor - 6;
-            Text(flaeche.GetCenter() + new Vector2(0, -6 / Kamera.Faktor), Passend(name, platz, 13), 13, Colors.White);
+            // Mit Grafik steht der Name klein oben im Raum, damit Moebel und Gaeste frei bleiben.
+            if (bild) Text(new Vector2(flaeche.GetCenter().X, flaeche.Position.Y + 14 / Kamera.Faktor), Passend(name, platz, 11), 11, Colors.White);
+            else Text(flaeche.GetCenter() + new Vector2(0, -6 / Kamera.Faktor), Passend(name, platz, 13), 13, Colors.White);
             if (geld is { } euro)
                 Text(flaeche.GetCenter() + new Vector2(0, 12 / Kamera.Faktor),
                     Passend(T("{0} {1}/Tag", euro < 0 ? "▼" : "▲", Mass.EuroVorzeichen(euro)), platz, 12), 12, euro < 0 ? new Color("ffb0a0") : new Color("c8f0c0"));
