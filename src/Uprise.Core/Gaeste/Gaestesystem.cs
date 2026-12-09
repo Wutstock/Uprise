@@ -91,7 +91,9 @@ public sealed class Gaestesystem : ISpielsystem
 
     public event Action? Geaendert;
 
-    private Kalender Jetzt => new(_minuten());
+    /// <summary>Gerundet: Die Uhr steht nach vielen Schritten oft bei 23:59,9999 statt 0:00; ohne Rundung kaemen die Gaeste
+    /// des neuen Tages alle noch „gestern um Mitternacht“ an.</summary>
+    private Kalender Jetzt => new(Math.Round(_minuten(), 4));
 
     // ---------- Rezeption ----------
 

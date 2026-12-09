@@ -226,6 +226,18 @@ public class GaesteTests
     }
 
     [Fact]
+    public void Ueber_Mitternacht_in_einem_Rutsch_kommen_die_Gaeste_zur_richtigen_Uhrzeit()
+    {
+        // Fehler aus der Eingabeprobe: Die Uhr stand nach vielen Schritten bei 23:59,9999; alle Gaeste des neuen Tages
+        // kamen „um Mitternacht“ an und fanden die Rezeption zu.
+        var welt = Motel(99);
+        welt.Aussenanlagen.HaltestelleBauen(out _);
+        welt.Zeit.Voranschreiten(24 * 6);
+        Assert.Contains(welt.Gaeste.Belegung, b => b.Belegt > 0);
+        Assert.Contains(welt.Kasse.Buchungen, b => b.Gruppe == Buchungsgruppe.Zimmer);
+    }
+
+    [Fact]
     public void Gaeste_werden_gespeichert_und_geladen()
     {
         var welt = Motel();
