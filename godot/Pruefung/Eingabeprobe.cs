@@ -443,6 +443,10 @@ public static class Eingabeprobe
         s.AnsichtSetzen(Ansicht.Geld);
         await Bild(s, 2);
         Pruefe("in der Geldansicht zeigt die Karte Geld mit Grund", s.Ui.Kurzinfo.Text.Contains("Im Schnitt am Tag"));
+        s.AnsichtSetzen(Ansicht.Zustand);
+        await Bild(s, 2);
+        Pruefe("Ansicht „Zustand“: Karte nennt den Reparaturpreis (T-21)", s.Ansichten.Aktuell == Ansicht.Zustand
+            && s.Ui.Kurzinfo.Text.Contains("Reparieren kostet"));
         s.AnsichtSetzen(Ansicht.Normal);
         await Klick(s, s.Ui.Leiste.GruppeMitte(Baugruppe.Tragwerk));
         await Bild(s, 2);

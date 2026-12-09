@@ -89,7 +89,11 @@ public partial class Hauptszene : Node2D
             // Solange noch nicht gespielt wird, sitzt die Bodenlinie wieder unten (Vollbild kommt erst nach dem Start).
             if (_ui.Hauptmenue.Visible) _kamera.Startansicht();
         };
-        _ansichten = new Ansichtswahl(_welt, _ui, StatikSchalten, _geld.GeldAnsichtZeigen);
+        _ansichten = new Ansichtswahl(_welt, _ui, StatikSchalten, _geld.GeldAnsichtZeigen, an =>
+        {
+            _ansicht.ZustandAnsicht = an;
+            _ansicht.QueueRedraw();
+        });
         _kurzinfo = new Kurzinfosteuerung(_welt, _kontext, _ui.Kurzinfo, () => _ansichten.Aktuell);
 
         WaehleWerkzeug(Werkzeug.Stuetze);

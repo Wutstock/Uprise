@@ -60,6 +60,7 @@ public partial class BauAnsicht : Node2D
             {
                 ZeichneBauteil(b, HaengendeIds.Contains(b.Id) ? Haengend : null, 1f);
                 ZeichneVorwarnung(b);
+                if (ZustandAnsicht && !b.IstFundament) DrawRect(Flaeche(b), Zustandsfarbe(Bauwerk.ZustandVon(b.Id)) with { A = 0.7f });
             }
             Zuruecksetzen();
         }

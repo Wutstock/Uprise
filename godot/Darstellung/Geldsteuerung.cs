@@ -65,7 +65,7 @@ internal sealed class Geldsteuerung
         {
             int heute = _welt.Kalender.Tag;
             bool vorschau = heute == 1;
-            double bilanz = vorschau ? -_welt.Betriebskosten.Tageskosten() : _welt.Kasse.Tagesbilanz(heute - 1);
+            double bilanz = vorschau ? -_welt.Betriebskosten.Tageskosten() : _welt.Kasse.Betriebsbilanz(heute - 1); // ohne Bau und Forschung (T-24)
             _ui.ZeigeGeld(_welt.Kasse.Kontostand, bilanz, vorschau);
         }
         _ui.Verwaltung.Auffrischen();

@@ -36,8 +36,8 @@ internal sealed class Kurzinfosteuerung
         var (x, y) = p.Meter;
         var teil = _k.TeilImBild(p);
         var raum = teil is null ? _welt.Raumplan.RaumAm(x, y) : null;
-        // In der Statik-Ansicht zaehlen die Bauteile, sonst zuerst der Raum.
-        if (_ansicht() != Ansicht.Statik && teil is not null && _welt.Raumplan.RaumAm(x, y) is { } r) (raum, teil) = (r, null);
+        // In den Ansichten Statik und Zustand zaehlen die Bauteile, sonst zuerst der Raum.
+        if (_ansicht() is not (Ansicht.Statik or Ansicht.Zustand) && teil is not null && _welt.Raumplan.RaumAm(x, y) is { } r) (raum, teil) = (r, null);
         string? ziel = raum is not null ? "r" + raum.Id : teil is not null ? "t" + teil.Id : null;
         _verweilen.Weiter(ziel, sekunden);
         if (!_verweilen.Offen)
@@ -45,7 +45,7 @@ internal sealed class Kurzinfosteuerung
             _karte.Zeigen(p.Bildschirm, _verweilen.Fortschritt, null);
             return;
         }
-        string text = raum is not null ? Kurzinfotexte.Raum(_welt, raum, _ansicht()) : Kurzinfotexte.Bauteil(_welt.Bauwerk, teil!);
+        string text = raum is not null ? Kurzinfotexte.Raum(_welt, raum, _ansicht()) : Kurzinfotexte.Bauteil(_welt, teil!);
         _karte.Zeigen(p.Bildschirm, 1, text);
     }
 }

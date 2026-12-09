@@ -19,16 +19,28 @@ internal static class Kurzinfotexte
         {
             Ansicht.Geld => Geld(w, r),
             Ansicht.Statik => Statik(w.Bauwerk, plan, r),
+            Ansicht.Zustand => ZustandText(w, r),
             _ => Normal(w, r),
         };
         return kopf + "\n" + inhalt;
     }
 
-    public static string Bauteil(Bauwerk bw, Bauteil b)
+    public static string Bauteil(Spielwelt w, Bauteil b)
     {
+        var bw = w.Bauwerk;
         string text = T("{0} aus {1}", Uprise.Core.Bauteil.ArtName(b.Art), bw.Katalog[b.MaterialId].Name);
         if (bw.Statik.Fuer(b.Id) is { AufDemBoden: false } e) text += "\n" + T("Belastet zu {0}", Mass.Prozent(e.Auslastung));
-        return text + "\n" + Infotexte.Zustand(bw.ZustandVon(b.Id));
+        text += "\n" + Infotexte.Zustand(bw.ZustandVon(b.Id));
+        double euro = w.Instandhaltung.ReparaturEuro(b);
+        return euro > 0.5 ? text + "\n" + T("Reparieren kostet {0}", Mass.Euro(euro)) : text;
+    }
+
+    /// <summary>Ansicht „Zustand“ (T-21): wie gut der Raum noch ist und was die Reparatur kostet.</summary>
+    private static string ZustandText(Spielwelt w, Raum r)
+    {
+        string text = Infotexte.Zustand(r.Zustand, tragend: false) + (r.Kaputt ? T(" – kaputt") : "");
+        double euro = w.Instandhaltung.ReparaturEuro(r);
+        return euro > 0.5 ? text + "\n" + T("Reparieren kostet {0} (anklicken → Reparieren)", Mass.Euro(euro)) : text + "\n" + T("Wie neu.");
     }
 
     private static string Normal(Spielwelt w, Raum r)
@@ -61,8 +73,8 @@ internal static class Kurzinfotexte
         if (r.ImBau) return T("Bringt noch nichts: wird gerade gebaut.");
         if (r.Kaputt) return T("Bringt nichts: kaputt, erst reparieren.");
         if (!w.Raumplan.Erreichbar(r)) return T("Bringt nichts: keine Treppe hierher.");
-        if (w.Gaeste.Regeln.ZimmerVon(r.ArtId) is null) return T("Kein Zimmer: kostet nur, hilft aber den Gästen.");
-        if (w.Gaeste.Gaeste.All(g => g.ZimmerId != r.Id)) return T("Bringt gerade nichts: kein Gast.");
+        if (w.Gaeste.Regeln.ZimmerVon(r.ArtId) is null) return T("Kein Zimmer: bringt selbst kein Geld, kostet Wartung und Strom, hilft aber den Gästen.");
+        if (w.Gaeste.Gaeste.All(g => g.ZimmerId != r.Id)) return T("Bringt gerade nichts: kein Gast. Wartung, Reinigung und Strom kosten trotzdem.");
         return w.Gaeste.Markt.MitBad().Contains(r.Id)
             ? T("Bringt Geld: Ein Gast wohnt hier.")
             : T("Bringt wenig: Kein Bad in Reichweite, nur Tiefstpreis.");

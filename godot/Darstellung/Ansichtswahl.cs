@@ -4,8 +4,8 @@ using Uprise.Core.Welt;
 
 namespace Uprise.Darstellung;
 
-/// <summary>Die Ansichten von Stufe 0.4 (UI-Konzept 6): Normal, Statik, Geld (nur im Motel).</summary>
-internal enum Ansicht { Normal, Statik, Geld }
+/// <summary>Die Ansichten von Stufe 0.4 (UI-Konzept 6): Normal, Statik, Geld und Zustand (beide nur im Motel; Zustand: T-21).</summary>
+internal enum Ansicht { Normal, Statik, Geld, Zustand }
 
 /// <summary>
 /// Waehlt die Ansicht (UI-Konzept 6, F-UI-05): T kurz antippen springt zwischen Normal und der zuletzt benutzten Ansicht,
@@ -20,10 +20,12 @@ internal sealed class Ansichtswahl
     private readonly Oberflaeche _ui;
     private readonly Action<bool> _statik;
     private readonly Action<bool> _geld;
+    private readonly Action<bool> _zustand;
     private double? _gehalten;
 
-    public Ansichtswahl(Spielwelt welt, Oberflaeche ui, Action<bool> statik, Action<bool> geld)
+    public Ansichtswahl(Spielwelt welt, Oberflaeche ui, Action<bool> statik, Action<bool> geld, Action<bool> zustand)
     {
+        _zustand = zustand;
         _welt = welt;
         _ui = ui;
         _statik = statik;
@@ -36,12 +38,13 @@ internal sealed class Ansichtswahl
     public Ansicht Zuletzt { get; private set; } = Ansicht.Statik;
 
     public IEnumerable<Ansicht> Verfuegbar =>
-        _welt.Art == Spielart.Motel ? new[] { Ansicht.Normal, Ansicht.Statik, Ansicht.Geld } : new[] { Ansicht.Normal, Ansicht.Statik };
+        _welt.Art == Spielart.Motel ? new[] { Ansicht.Normal, Ansicht.Statik, Ansicht.Geld, Ansicht.Zustand } : new[] { Ansicht.Normal, Ansicht.Statik };
 
     public static string Name(Ansicht a) => a switch
     {
         Ansicht.Statik => T("Statik"),
         Ansicht.Geld => T("Geld"),
+        Ansicht.Zustand => T("Zustand"),
         _ => T("Normal"),
     };
 
@@ -52,6 +55,7 @@ internal sealed class Ansichtswahl
         if (a != Ansicht.Normal) Zuletzt = a;
         _statik(a == Ansicht.Statik);
         _geld(a == Ansicht.Geld);
+        _zustand(a == Ansicht.Zustand);
         _ui.SetzeAnsicht(Name(a));
     }
 
