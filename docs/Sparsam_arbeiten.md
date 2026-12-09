@@ -1,6 +1,6 @@
 # Sparsam arbeiten (Tokens) – Regeln für alle Rollen
 
-**Fassung:** 1.0 · **Datum:** 09.12.2026 · **Auftrag:** Norman 09.12.2026: „beim ganzen Projekt und seinen Abläufen darauf achten, möglichst Tokens zu sparen“
+**Fassung:** 1.1 · **Datum:** 09.12.2026 · **Auftrag:** Norman 09.12.2026: „beim ganzen Projekt und seinen Abläufen darauf achten, möglichst Tokens zu sparen“
 **Ausgearbeitet:** Felix (Technik) · **Gegengeprüft:** Emre (Doku), Leyla (Abläufe) ✅ · gilt zusammen mit `CLAUDE.md` und `docs/Code-Richtlinie.md`
 
 **Kurz für Laien:** Ein „Token“ ist ein Stück Text, den die KI liest oder schreibt. Jedes Lesen einer großen Datei, jeder lange Bericht und jeder erneute Testlauf mit langer Ausgabe kostet Tokens. Weniger Tokens heißt: günstiger, schneller, und die Arbeitssitzung reicht länger.
@@ -30,7 +30,7 @@
 |---|---|
 | S-10 | **Antworten an Norman kurz:** Ergebnis zuerst, dann höchstens eine Liste, dann die Fragerunde (max. 2 Punkte mit Vorschlag). Keine Wiederholung dessen, was schon in der Liste oder Datei steht – stattdessen Verweis. |
 | S-11 | **Listen statt Fließtext**, eine Zeile je Punkt. Begründungen nur, wenn Norman entscheiden muss. |
-| S-12 | **Doku nur ergänzen, nicht neu schreiben:** neue DR-Fassung entsteht durch Einsetzen der Änderung in die alte (Skript), nicht durch Abschreiben. |
+| S-12 | **Eine lebende Datei** (Norman 09.12.2026): Die Designreferenz ist ab jetzt nur noch `Designreferenz.md`; nur die geänderte Stelle bearbeiten und eine Zeile mit Datum ins Änderungsprotokoll. Keine neuen Fassungsdateien; v0.1–v0.29 bleiben als Archiv. Gilt sinngemäß für UI-Konzept und Zahlenpaket. |
 | S-13 | **Commit- und PR-Texte knapp:** was und warum in wenigen Zeilen; Details stehen in der Testrückmeldungs-Liste. |
 | S-14 | **Notizen fürs Projektgedächtnis:** nur Entscheidungen und Fundorte, keine Abschriften. |
 
@@ -40,7 +40,7 @@
 |---|---|
 | S-15 | **Bündeln:** Kleine Änderungen einer Fragerunde in einem Arbeitsgang, einem Prüflauf und einem PR. |
 | S-16 | **Keine Hilfs-Agenten** (Unteraufträge an weitere KI-Sitzungen) ohne ausdrücklichen Wunsch – jeder startet bei null und liest alles neu. |
-| S-17 | **Vorschlag an Norman/Sabine – Modellwahl:** Routinearbeiten (Doku-Abschriften, Listen pflegen, Fotos abhaken) mit einem kleineren, günstigeren Modell (z. B. Sonnet oder Haiku); Konzept, Statik-Code und Fehlersuche mit dem großen Modell. Entscheidung Norman. |
+| S-17 | **Modellwahl** (Norman 09.12.2026): Reine Textpflege (Listen, Protokolle, Umformatieren, Zusammenfassungen) darf ein kleineres, günstigeres Modell übernehmen. Konzept, Balance und Code bleiben beim großen Modell; Code-Routine mit kleinem Modell vorerst nein. |
 | S-18 | **Neue Sitzung statt endloser Sitzung:** Ist eine Stufe fertig, die nächste in einer frischen Sitzung beginnen; der Stand steht in Projektgedächtnis, Liste und DR. |
 
 ## 5. Was bleibt, auch wenn es Tokens kostet
