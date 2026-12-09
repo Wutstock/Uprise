@@ -11,6 +11,7 @@ namespace Uprise.Darstellung;
 public partial class Hauptmenue : Menue
 {
     private readonly Button _weiter;
+    private readonly Button _groesse;
     private readonly OptionButton _grad = new() { CustomMinimumSize = new Vector2(0, 32) };
     private readonly IReadOnlyList<Schwierigkeit> _grade;
 
@@ -18,6 +19,7 @@ public partial class Hauptmenue : Menue
     public event Action? NeuesSpielGedrueckt;
     public event Action? SandkastenGedrueckt;
     public event Action? BeendenGedrueckt;
+    public event Action? GroesseGedrueckt;
 
     public Hauptmenue() : base("Uprise", 0.55f)
     {
@@ -30,6 +32,7 @@ public partial class Hauptmenue : Menue
         Hinzufuegen(_grad);
         NeuesSpiel = Eintrag(T("Neues Spiel"), T("Mit dem alten Holzmotel anfangen: Frühling, Tag 1"), () => NeuesSpielGedrueckt?.Invoke());
         Sandkasten = Eintrag(T("Sandkasten"), T("Frei bauen ohne Geld, mit Beispielbauten zum Ausprobieren der Statik"), () => SandkastenGedrueckt?.Invoke());
+        _groesse = Eintrag(T("Oberflächengröße: {0} %", 100), T("Größer oder kleiner: Schrift, Knöpfe und Bild. Wächst schon von selbst mit dem Bildschirm mit (bei 4K doppelt so groß)."), () => GroesseGedrueckt?.Invoke());
         var optionen = Eintrag(T("Optionen"), T("Kommt mit einer späteren Fassung (Auto-Bremse, Währung)"), () => { });
         optionen.Disabled = true;
         Eintrag(T("Beenden"), T("Spiel beenden"), () => BeendenGedrueckt?.Invoke());
@@ -41,6 +44,8 @@ public partial class Hauptmenue : Menue
     public Schwierigkeit Schwierigkeit => _grade[Math.Max(0, _grad.Selected)];
 
     internal Button Sandkasten { get; }
+
+    public void GroesseAnzeigen(string text) => _groesse.Text = text;
 
     /// <summary>Menue zeigen; „Weiterspielen“ nur, wenn es einen gespeicherten Stand gibt.</summary>
     public void Zeigen(bool spielstandDa)

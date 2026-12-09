@@ -29,6 +29,7 @@ public partial class Hauptszene : Node2D
     private Abrissaktion _abriss = null!;
     private Kontextaktionen _kontextaktionen = null!;
     private Tippsteuerung _tipps = null!;
+    private Oberflaechengroesse _groesse = null!;
     private Ansichtswahl _ansichten = null!;
     private Geldsteuerung _geld = null!;
     private Gaesteanzeige _gaeste = null!;
@@ -80,6 +81,13 @@ public partial class Hauptszene : Node2D
         TastenBelegen();
         _welt.Neubeginn += NachNeuemSpiel;
         _tipps = new Tippsteuerung(_welt, _ui);
+        _groesse = new Oberflaechengroesse(GetWindow(), _ui);
+        _groesse.Geaendert += () =>
+        {
+            _ansicht.QueueRedraw();
+            // Solange noch nicht gespielt wird, sitzt die Bodenlinie wieder unten (Vollbild kommt erst nach dem Start).
+            if (_ui.Hauptmenue.Visible) _kamera.Startansicht();
+        };
         _ansichten = new Ansichtswahl(_welt, _ui, StatikSchalten, _geld.GeldAnsichtZeigen);
 
         WaehleWerkzeug(Werkzeug.Stuetze);
@@ -93,6 +101,7 @@ public partial class Hauptszene : Node2D
         // Spieler starten im Vollbild (Norman, T-01); Pruefhilfen bleiben im Fenster. F11 schaltet um.
         DisplayServer.WindowSetMode(DisplayServer.WindowMode.Fullscreen);
         _ui.Hauptmenue.Zeigen(_datei.Vorhanden);
+        _groesse.Anwenden(); // Oberflaeche waechst mit dem Bildschirm (T-25)
     }
 
     private void WerkzeugeAnlegen()

@@ -22,7 +22,13 @@ public partial class Kamera : Camera2D
     public override void _Ready()
     {
         Zoom = new Vector2(Faktor, Faktor);
-        // Start: Bodenlinie knapp ueber der unteren Leiste, links etwas Rand.
+        Startansicht();
+    }
+
+    /// <summary>Start: Bodenlinie knapp ueber der unteren Leiste, links etwas Rand. Nach dem Einstellen der
+    /// Oberflaechengroesse noch einmal, weil der sichtbare Ausschnitt dann kleiner ist (T-25).</summary>
+    public void Startansicht()
+    {
         var groesse = GetViewportRect().Size;
         Position = new Vector2(groesse.X / 2 - 2 * Mass.PixelJeMeter, -(groesse.Y / 2 - 130));
     }
