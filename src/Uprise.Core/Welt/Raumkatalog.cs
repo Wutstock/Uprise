@@ -37,6 +37,29 @@ public sealed class Raumkatalog
 
     public bool Gibt(string id) => _arten.ContainsKey(id);
 
+    /// <summary>Auswahl „Gästezimmer“ in der Bauleiste: erst Rahmen ziehen, dann Einfach, Standard oder Komfort waehlen
+    /// (Norman 09.12.2026, R5-1, T-38).</summary>
+    public const string Gaestezimmer = "gaestezimmer";
+
+    /// <summary>
+    /// Welche Raumarten eine Auswahl aus der Bauleiste anbietet: null = alle ausser Wegen (Rechtsklick „Raum hier bauen“),
+    /// <see cref="Gaestezimmer"/> = alle Zimmerstufen, sonst genau diese Art.
+    /// </summary>
+    public IReadOnlyList<Raumart> Auswahl(string? wahl) => wahl switch
+    {
+        null => Alle.Where(a => !a.IstWeg).ToList(),
+        Gaestezimmer => Alle.Where(a => a.IstZimmer).ToList(),
+        _ => new[] { this[wahl] },
+    };
+
+    /// <summary>Name einer Auswahl fuer Knoepfe und Hinweise („Gästezimmer“ oder der Name der Raumart).</summary>
+    public string AuswahlName(string wahl) => wahl == Gaestezimmer ? T("Gästezimmer") : this[wahl].Name;
+
+    /// <summary>Knoepfe der Gruppe „Räume“: die Zimmerstufen als ein Eintrag „Gästezimmer“ vorne, dann die uebrigen Raeume
+    /// ohne Wege (Treppe und Flur stehen unter „Wege“).</summary>
+    public IReadOnlyList<string> Bauleiste() =>
+        new[] { Gaestezimmer }.Concat(Alle.Where(a => !a.IstWeg && !a.IstZimmer).Select(a => a.Id)).ToList();
+
     public static Raumkatalog Standard()
     {
         using var strom = Assembly.GetExecutingAssembly().GetManifestResourceStream("Daten/raumarten.json")

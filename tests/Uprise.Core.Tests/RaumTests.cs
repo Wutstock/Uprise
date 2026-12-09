@@ -151,4 +151,20 @@ public class RaumTests
         Assert.Equal(-1, welt.Instandhaltung.Reparieren(danach, out var grund));
         Assert.NotNull(grund);
     }
+
+    [Fact]
+    public void Gaestezimmer_ist_ein_Eintrag_mit_drei_Stufen()
+    {
+        // Norman 09.12.2026 (R5-1, T-38): erst Rahmen ziehen, dann Einfach/Standard/Komfort waehlen.
+        var k = Raumkatalog.Standard();
+        Assert.Equal(new[] { "zimmer_einfach", "zimmer_standard", "zimmer_komfort" }, k.Auswahl(Raumkatalog.Gaestezimmer).Select(a => a.Id));
+        Assert.Equal(new[] { "rezeption" }, k.Auswahl("rezeption").Select(a => a.Id));
+        Assert.DoesNotContain(k.Auswahl(null), a => a.IstWeg);
+        var leiste = k.Bauleiste();
+        Assert.Equal(Raumkatalog.Gaestezimmer, leiste[0]);
+        Assert.DoesNotContain("zimmer_einfach", leiste);
+        Assert.DoesNotContain("treppe", leiste);
+        Assert.Contains("rezeption", leiste);
+        Assert.Equal("Gästezimmer", k.AuswahlName(Raumkatalog.Gaestezimmer));
+    }
 }

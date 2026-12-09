@@ -17,6 +17,7 @@ public partial class Raumfenster : PanelContainer
     private readonly Label _kopf = new();
     private readonly Label _tragwerk = new();
     private readonly Dictionary<string, Button> _knoepfe = new();
+    private readonly Dictionary<string, Label> _gruende = new();
     private Action<Raumangebot>? _gewaehlt;
     private Action? _abgebrochen;
     private readonly VBoxContainer _stuetzen = new();
@@ -31,7 +32,7 @@ public partial class Raumfenster : PanelContainer
         var spalte = new VBoxContainer();
         spalte.AddThemeConstantOverride("separation", 6);
         AddChild(spalte);
-        _kopf.AddThemeFontSizeOverride("font_size", 18);
+        SchriftSetzen(_kopf, 18);
         spalte.AddChild(_kopf);
         spalte.AddChild(_tragwerk);
         spalte.AddChild(_stuetzen);
@@ -60,6 +61,7 @@ public partial class Raumfenster : PanelContainer
         StuetzenZeigen(erstes.Stuetzenplan, baubar ? stuetzenGeaendert : null);
         foreach (var k in _liste.GetChildren()) k.QueueFree();
         _knoepfe.Clear();
+        _gruende.Clear();
         foreach (var a in angebote)
         {
             var art = plan.Katalog[a.ArtId];
@@ -78,6 +80,15 @@ public partial class Raumfenster : PanelContainer
             if (a.Knapp) k.AddThemeColorOverride("font_color", new Color("ffc04a"));
             _knoepfe[a.ArtId] = k;
             _liste.AddChild(k);
+            // Gesperrt: der Grund steht klein direkt darunter, nicht nur im Tipp (Norman 09.12.2026, T-38; Leitplanke L13).
+            if (!a.Moeglich && a.Grund is { } grund && angebote.Count > 1)
+            {
+                var zeile = new Label { Text = "   " + grund, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(360, 0) };
+                SchriftSetzen(zeile, 12);
+                zeile.AddThemeColorOverride("font_color", new Color("b0a89a"));
+                _gruende[a.ArtId] = zeile;
+                _liste.AddChild(zeile);
+            }
         }
         Visible = true;
     }
@@ -148,6 +159,9 @@ public partial class Raumfenster : PanelContainer
     internal bool Gesperrt(string artId) => _knoepfe[artId].Disabled;
 
     internal IEnumerable<string> Arten => _knoepfe.Keys;
+
+    /// <summary>Grund unter einer gesperrten Stufe (leer, wenn sie geht).</summary>
+    internal string GrundText(string artId) => _gruende.TryGetValue(artId, out var l) ? l.Text.Trim() : "";
 
     internal string TragwerkZeile => _tragwerk.Text;
 

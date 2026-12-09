@@ -63,7 +63,7 @@ public partial class Verwaltung : Control
 
         var kopf = Zeile(8);
         var titel = new Label { Text = T("Verwaltung"), SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        titel.AddThemeFontSizeOverride("font_size", 22);
+        SchriftSetzen(titel, 22);
         kopf.AddChild(titel);
         kopf.AddChild(Knopf("✕", T("Schließen (O oder Esc)"), Schliessen));
         spalte.AddChild(kopf);
@@ -142,7 +142,7 @@ public partial class Verwaltung : Control
     {
         int heute = w.Kalender.Tag;
         var t = new System.Text.StringBuilder();
-        t.AppendLine(T("[font_size=20]Kontostand: {0}[/font_size]", Farbig(w.Kasse.Kontostand, Mass.Euro(w.Kasse.Kontostand))));
+        t.AppendLine(T("[font_size={1}]Kontostand: {0}[/font_size]", Farbig(w.Kasse.Kontostand, Mass.Euro(w.Kasse.Kontostand)), Schrift(20)));
         t.AppendLine(T("Kredit: {0} von {1} Rahmen", Mass.Euro(w.Kredit.Schuld), Mass.Euro(w.Kredit.Rahmen)));
         t.AppendLine(T("Bewertung: {0:0.0} Sterne · Ruf: {1:0.0} · Schwierigkeit: {2}", w.Bewertung.Bewertung, w.Ruf, w.Schwierigkeit.Name));
         t.AppendLine(T("Belegt: {0} von {1} Zimmern · heute eingecheckt: {2}", w.Gaeste.Gaeste.Count, w.Gaeste.ZimmerAnzahl, w.Gaeste.CheckinsHeute));
@@ -218,7 +218,7 @@ public partial class Verwaltung : Control
     public static string BerichtText(Bericht b, Bericht? vorher)
     {
         var t = new System.Text.StringBuilder();
-        t.AppendLine(T("[font_size=18]{0}[/font_size]", Titel(b)));
+        t.AppendLine(T("[font_size={1}]{0}[/font_size]", Titel(b), Schrift(18)));
         foreach (var (g, betrag) in b.Summen.Where(s => s.Key != Buchungsgruppe.Finanzierung).OrderByDescending(s => s.Value))
         {
             string vergleich = vorher is null ? "" : T("   [color=#9aa](vorher {0})[/color]", Mass.EuroVorzeichen(vorher.Summen.GetValueOrDefault(g)));

@@ -39,7 +39,7 @@ public partial class Forschungsfenster : Control
         panel.AddChild(spalte);
         var kopf = Zeile(8);
         var titel = new Label { Text = T("Forschung"), SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        titel.AddThemeFontSizeOverride("font_size", 22);
+        SchriftSetzen(titel, 22);
         kopf.AddChild(titel);
         kopf.AddChild(Knopf("✕", T("Schließen (R oder Esc)"), Schliessen));
         spalte.AddChild(kopf);

@@ -47,7 +47,7 @@ public partial class Uhranzeige : PanelContainer
             // Das laufende Tempo deutlich hervorheben (Norman, T-08): groesser, gelbe Schrift, gelber Rahmen.
             var aktiv = new StyleBoxFlat { BgColor = new Color(0.35f, 0.27f, 0.08f), BorderColor = Warngelb, ContentMarginLeft = 6, ContentMarginRight = 6 };
             aktiv.SetBorderWidthAll(2);
-            _tempoKnoepfe[t].AddThemeFontSizeOverride("font_size", 18);
+            SchriftSetzen(_tempoKnoepfe[t], 18);
             _tempoKnoepfe[t].CustomMinimumSize = new Vector2(40, 0); // gleich breit, auch mit dem breiteren Rahmen
             _tempoKnoepfe[t].AddThemeColorOverride("font_pressed_color", Warngelb);
             _tempoKnoepfe[t].AddThemeColorOverride("font_hover_pressed_color", Warngelb);
