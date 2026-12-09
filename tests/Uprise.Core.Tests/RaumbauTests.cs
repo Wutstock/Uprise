@@ -88,6 +88,23 @@ public class RaumbauTests
         var a = bau.Anbieten("abstellraum", 1, 15, 1); // 14 m ohne Zwischenstuetze auf der alten Motel-Decke
         Assert.True(a.Moeglich, a.Grund);
         Assert.True(a.Knapp);
+        // Fuer die Warnzeichen (Teil H): die Engstellen, die schlimmste zuerst, mit Ort.
+        Assert.NotEmpty(a.Stellen);
+        Assert.True(a.Stellen[0].Auslastung > 1);
+        Assert.True(a.Stellen.Zip(a.Stellen.Skip(1)).All(p => p.First.Auslastung >= p.Second.Auslastung));
+        Assert.All(a.Stellen, e => Assert.InRange(e.XMeter, 0, 30));
+    }
+
+    [Fact]
+    public void Warnzeichen_mit_Stelle_im_Motel_erst_nach_Statik_Grundlagen()
+    {
+        var (welt, _, _) = Motel();
+        Assert.False(welt.StatikWarnzeichen);
+        welt.Forschung.Setzen(new[] { "statik" }, Array.Empty<KeyValuePair<string, double>>(),
+            Array.Empty<KeyValuePair<string, double>>(), Array.Empty<string>(), 0);
+        Assert.True(welt.StatikWarnzeichen);
+        welt.Sandkasten();
+        Assert.True(welt.StatikWarnzeichen);
     }
 
     [Fact]

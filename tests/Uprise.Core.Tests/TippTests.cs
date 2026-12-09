@@ -66,3 +66,40 @@ public class TippTests
         Assert.Equal("preise", t.Naechster(w)!.Id);
     }
 }
+
+/// <summary>„3 dringendste Probleme“ in der Uebersicht (Bauplan 0.4, Teil H).</summary>
+public class ProblemlisteTests
+{
+    [Fact]
+    public void Startmotel_kaputtes_Zimmer_steht_oben_mit_Ort()
+    {
+        var w = new Spielwelt(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
+        w.NeuesMotel(3);
+        var p = Problemliste.Dringendste(w);
+        Assert.InRange(p.Count, 1, 3);
+        Assert.Contains("kaputt", p[0].Text);
+        var kaputt = w.Raumplan.Raeume.Single(r => r.Kaputt);
+        Assert.InRange(p[0].XMeter!.Value, kaputt.VonM, kaputt.BisM);
+    }
+
+    [Fact]
+    public void Minus_kommt_vor_dem_kaputten_Zimmer_und_hoechstens_drei()
+    {
+        var w = new Spielwelt(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
+        w.NeuesMotel(3);
+        w.Kasse.Buchen(Geld.Buchungsgruppe.Betrieb, "Test", -3500);
+        w.Raumbau.Bauen(w.Raumbau.Anbieten("zimmer_einfach", 15, 18, 1), out _); // oben ohne Treppe (im Sandkasten sofort, hier Baustelle)
+        var p = Problemliste.Dringendste(w);
+        Assert.Contains("Minus", p[0].Text);
+        Assert.Null(p[0].XMeter);
+        Assert.True(p.Count <= 3);
+    }
+
+    [Fact]
+    public void Im_Sandkasten_nur_Einsturzgefahr()
+    {
+        var w = new Spielwelt(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
+        w.Sandkasten();
+        Assert.Empty(Problemliste.Dringendste(w));
+    }
+}

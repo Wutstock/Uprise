@@ -27,6 +27,11 @@ public partial class Verwaltung : Control
     private readonly Button _tilgen;
     private readonly Button _allesTilgen;
     private Spielwelt? _welt;
+    private readonly VBoxContainer _probleme = new();
+    private readonly List<Button> _sprungKnoepfe = new();
+
+    /// <summary>„Zur Stelle“ bei einem Problem (Meter); die Verwaltung schliesst sich dabei.</summary>
+    public event Action<double, double>? ZurStelle;
 
     /// <summary>Reiter Personal (Teil F).</summary>
     internal Personalseite Personal { get; } = new();
@@ -65,7 +70,9 @@ public partial class Verwaltung : Control
 
         _reiter.SizeFlagsVertical = SizeFlags.ExpandFill;
         spalte.AddChild(_reiter);
-        _reiter.AddChild(Seite(T("Übersicht"), _uebersicht));
+        var uebersicht = Seite(T("Übersicht"), _probleme);
+        uebersicht.AddChild(_uebersicht);
+        _reiter.AddChild(uebersicht);
 
         var finanzen = Seite(T("Finanzen"), _finanzen);
         var kredit = Zeile(6);
@@ -109,6 +116,7 @@ public partial class Verwaltung : Control
     {
         if (!Visible || _welt is null) return;
         _uebersicht.Text = UebersichtText(_welt);
+        ProblemeFuellen(_welt);
         _finanzen.Text = FinanzenText(_welt);
         _aufnehmen.Disabled = _welt.Kredit.Frei < KreditSchritt;
         _tilgen.Disabled = _welt.Kredit.Schuld <= 0;
@@ -150,8 +158,6 @@ public partial class Verwaltung : Control
             double b = w.Kasse.Tagesbilanz(tag);
             t.AppendLine(T("Tag {0}: {1}", tag, Farbig(b, Mass.EuroVorzeichen(b))));
         }
-        t.AppendLine();
-        t.AppendLine(T("[color=#9aa]Die dringendsten Probleme mit Sprung-Knopf kommen mit dem Rest der Oberfläche.[/color]"));
         return t.ToString();
     }
 
@@ -240,6 +246,39 @@ public partial class Verwaltung : Control
         SizeFlagsVertical = SizeFlags.ExpandFill,
         CustomMinimumSize = new Vector2(600, 300),
     };
+
+    /// <summary>Die 3 dringendsten Probleme oben in der Uebersicht, mit „Zur Stelle“, wo es eine gibt.</summary>
+    private void ProblemeFuellen(Spielwelt w)
+    {
+        foreach (var c in _probleme.GetChildren())
+        {
+            _probleme.RemoveChild(c);
+            c.QueueFree();
+        }
+        _sprungKnoepfe.Clear();
+        var liste = Uprise.Core.Hilfe.Problemliste.Dringendste(w);
+        var kopf = new Label { Text = liste.Count == 0 ? T("Keine dringenden Probleme. Weiter so!") : T("Dringendste Probleme:") };
+        kopf.AddThemeColorOverride("font_color", liste.Count == 0 ? Okgruen : Warngelb);
+        _probleme.AddChild(kopf);
+        foreach (var p in liste)
+        {
+            var zeile = Zeile(8);
+            zeile.AddChild(new Label { Text = T("⚠ {0}", p.Text), SizeFlagsHorizontal = SizeFlags.ExpandFill, AutowrapMode = TextServer.AutowrapMode.WordSmart });
+            if (p.XMeter is { } x && p.YMeter is { } y)
+            {
+                var k = Knopf(T("Zur Stelle"), T("Verwaltung schließen und dorthin springen"), () =>
+                {
+                    Schliessen();
+                    ZurStelle?.Invoke(x, y);
+                });
+                zeile.AddChild(k);
+                _sprungKnoepfe.Add(k);
+            }
+            _probleme.AddChild(zeile);
+        }
+    }
+
+    internal IReadOnlyList<Vector2> SprungMitten => _sprungKnoepfe.Select(k => k.GetGlobalRect().GetCenter()).ToList();
 
     private static VBoxContainer Seite(string name, Control inhalt)
     {

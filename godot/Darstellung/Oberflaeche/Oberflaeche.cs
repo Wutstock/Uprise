@@ -52,7 +52,20 @@ public partial class Oberflaeche : CanvasLayer
     public event Action<int>? TempoGewaehlt { add => _uhr.TempoGewaehlt += value; remove => _uhr.TempoGewaehlt -= value; }
     public event Action<bool>? BodenUmgeschaltet { add => _uhr.BodenUmgeschaltet += value; remove => _uhr.BodenUmgeschaltet -= value; }
     public event Action? TruemmerRaeumenGedrueckt { add => _uhr.TruemmerRaeumenGedrueckt += value; remove => _uhr.TruemmerRaeumenGedrueckt -= value; }
-    public event Action<double, double>? ZurStelle { add => _warnung.ZurStelle += value; remove => _warnung.ZurStelle -= value; }
+    /// <summary>„Zur Stelle“ aus der Warnkarte oder aus den Problemen der Verwaltung (Meter).</summary>
+    public event Action<double, double>? ZurStelle
+    {
+        add
+        {
+            _warnung.ZurStelle += value;
+            _verwaltung.ZurStelle += value;
+        }
+        remove
+        {
+            _warnung.ZurStelle -= value;
+            _verwaltung.ZurStelle -= value;
+        }
+    }
     public event Action? AbreissenGedrueckt { add => _info.AbreissenGedrueckt += value; remove => _info.AbreissenGedrueckt -= value; }
     public event Action<int>? BauAbbrechen { add => _baustellen.Abbrechen += value; remove => _baustellen.Abbrechen -= value; }
     public event Action? ReparierenGedrueckt { add => _info.ReparierenGedrueckt += value; remove => _info.ReparierenGedrueckt -= value; }
@@ -163,8 +176,9 @@ public partial class Oberflaeche : CanvasLayer
     public void CursorHinweis(string? text, Vector2 position, bool ok) => _hinweis.Zeigen(text, position, ok);
     public void Warnung(Meldung m, bool gebremst) => _warnung.Zeigen(m, gebremst);
     public void Rueckfrage(string text, Action ja) => _rueckfrage.Fragen(text, ja);
-    public void RaumAnbieten(Raumplan plan, IReadOnlyList<Raumangebot> angebote, Action<Raumangebot> gewaehlt, Action abgebrochen) =>
-        _raumfenster.Anbieten(plan, angebote, gewaehlt, abgebrochen);
+    public void RaumAnbieten(Raumplan plan, IReadOnlyList<Raumangebot> angebote, Action<Raumangebot> gewaehlt, Action abgebrochen,
+        bool mitStelle = true, string material = "Holz") =>
+        _raumfenster.Anbieten(plan, angebote, gewaehlt, abgebrochen, mitStelle, material);
 
     /// <summary>Offenes Raumfenster schliessen (Esc); true, wenn eines offen war.</summary>
     public bool RaumfensterSchliessen()

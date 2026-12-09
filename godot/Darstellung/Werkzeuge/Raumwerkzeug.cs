@@ -67,12 +67,13 @@ internal sealed class Raumwerkzeug : IWerkzeug
         var angebote = Plan.Katalog.Alle.Where(a => nurArt is null || a.Id == nurArt)
             .Select(a => _k.Raumbau.Anbieten(a.Id, von, bis, stockwerk, Material)).ToList();
         _k.Ansicht.RaumAngebot = angebote.FirstOrDefault(a => a.Moeglich);
+        _k.Ansicht.EngstellenZeigen = _k.Welt.StatikWarnzeichen;
         _k.Ui.RaumAnbieten(Plan, angebote, Bauen, () =>
         {
             _k.Ansicht.RaumRahmen = null;
             _k.Ansicht.RaumAngebot = null;
             _k.Ansicht.QueueRedraw();
-        });
+        }, _k.Welt.StatikWarnzeichen, _k.Katalog[Material].Name);
     }
 
     public void Abbrechen()

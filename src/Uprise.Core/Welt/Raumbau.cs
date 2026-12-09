@@ -7,6 +7,9 @@ namespace Uprise.Core.Welt;
 /// Was ein neuer Raum kostet und welches Tragwerk dafuer neu gebaut wird (Bauplan 0.4, Abschnitt 7.3).
 /// <see cref="Grund"/> ist null, wenn er gebaut werden kann.
 /// </summary>
+/// <summary>Ein Teil, das mit dem geplanten Raum ueberlastet waere: wo, was, wie stark.</summary>
+public sealed record Engstelle(int TeilId, BauteilArt Art, double Auslastung, double XMeter, double YMeter);
+
 public sealed record Raumangebot(
     string ArtId,
     int VonM,
@@ -21,8 +24,13 @@ public sealed record Raumangebot(
     double BauzeitStunden,
     double AushaertenTage,
     double GewichtKg,
-    bool Knapp)
+    bool Knapp,
+    IReadOnlyList<Engstelle>? Engstellen = null)
 {
+    /// <summary>Teile, die mit dem fertigen Raum ueber 100 % kaemen, die schlimmsten zuerst (fuer die Warnzeichen nach
+    /// „Statik-Grundlagen“, Bauplan 0.4 Abschnitt 7.3).</summary>
+    public IReadOnlyList<Engstelle> Stellen => Engstellen ?? Array.Empty<Engstelle>();
+
     public bool Moeglich => Grund is null;
 
     public double GesamtEuro => TragwerkEuro + AusbauEuro;
@@ -61,9 +69,10 @@ public sealed class Raumbau
         double voll = VollesTragwerk(vonM, bisM, stockwerk, materialId).Sum(b => _bw.Katalog.Berechne(b).PreisEuro);
         double stunden = (tragwerk.BauzeitStunden + art.AusbauStunden) * Hoehenfaktor(stockwerk);
         double aushaerten = neu.Count == 0 ? 0 : neu.Max(b => _bw.Katalog.Berechne(b).AushaertenTage);
-        bool knapp = grund is null && WirdKnapp(neu, new Raum(_plan.NaechsteId, artId, vonM, bisM, stockwerk));
+        var engstellen = grund is null ? Engstellen(neu, new Raum(_plan.NaechsteId, artId, vonM, bisM, stockwerk)) : null;
+        bool knapp = engstellen is not null && (engstellen.Count > 0 || _letzteRechnungFehlte);
         return new Raumangebot(artId, vonM, bisM, stockwerk, grund, neu, mit, tragwerk.PreisEuro,
-            Math.Max(0, voll - tragwerk.PreisEuro), _plan.Kosten(artId), stunden, aushaerten, tragwerk.GewichtKg, knapp);
+            Math.Max(0, voll - tragwerk.PreisEuro), _plan.Kosten(artId), stunden, aushaerten, tragwerk.GewichtKg, knapp, engstellen);
     }
 
     /// <summary>Gibt den Raum mit seinem Tragwerk der Baufirma (im Sandkasten steht er sofort).</summary>
@@ -140,11 +149,23 @@ public sealed class Raumbau
         yield return Teil(BauteilArt.Decke, materialId, vonM, decke, bisM, decke, leer);
     }
 
-    private bool WirdKnapp(List<Bauteil> neu, Raum raum)
+    private bool _letzteRechnungFehlte;
+
+    /// <summary>Statik mit dem fertigen Raum: welche Teile kaemen ueber 100 %? Laesst sie sich nicht rechnen, gilt es als knapp.</summary>
+    private List<Engstelle> Engstellen(List<Bauteil> neu, Raum raum)
     {
         var liste = _bw.Bauteile.Concat(_firma.GeplanteTeile).Concat(neu).ToList();
         var ergebnis = _bw.StatikMit(liste, _plan.LastenVon(raum));
-        return !ergebnis.Berechnet || ergebnis.Teile.Values.Any(t => t.Auslastung > 1.0);
+        _letzteRechnungFehlte = !ergebnis.Berechnet;
+        if (!ergebnis.Berechnet) return new List<Engstelle>();
+        var nachId = liste.ToDictionary(b => b.Id);
+        return ergebnis.Teile.Where(t => t.Value.Auslastung > 1.0 && nachId.ContainsKey(t.Key))
+            .OrderByDescending(t => t.Value.Auslastung)
+            .Select(t =>
+            {
+                var b = nachId[t.Key];
+                return new Engstelle(b.Id, b.Art, t.Value.Auslastung, (b.Start.XMeter + b.Ende.XMeter) / 2, (b.Start.YMeter + b.Ende.YMeter) / 2);
+            }).ToList();
     }
 
     private Bauteil Teil(BauteilArt art, string materialId, int x1, int y1, int x2, int y2, List<Bauteil> liste) =>

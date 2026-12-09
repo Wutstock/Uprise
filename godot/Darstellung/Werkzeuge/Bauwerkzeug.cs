@@ -131,7 +131,9 @@ internal sealed class Bauwerkzeug : IWerkzeug
             var liste = _k.Bauwerk.Bauteile.Append(neu).ToList();
             var ergebnis = _k.Bauwerk.StatikMit(liste);
             if (ergebnis.Fuer(neu.Id) is { AufDemBoden: false } e)
-                text = T("\nAuslastung etwa {0}", Mass.Prozent(e.Auslastung)) + (e.Auslastung > 1 ? T(" ⚠ überlastet") : "");
+                text = _k.Welt.StatikWarnzeichen
+                    ? T("\nAuslastung etwa {0}", Mass.Prozent(e.Auslastung)) + (e.Auslastung > 1 ? T(" ⚠ überlastet") : "")
+                    : e.Auslastung > 1 ? T("\n⚠ Das wird knapp") : null; // Zahlen erst nach „Statik-Grundlagen“
         }
         _vorschauStatik = (vorschau, grundlage, text);
         return text ?? "";

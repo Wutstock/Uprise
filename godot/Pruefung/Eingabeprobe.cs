@@ -312,6 +312,18 @@ public static class Eingabeprobe
         // 24d. Verwaltung mit O: Kredit aufnehmen; am Ende des Fruehlings kommt der Bericht; Esc schliesst die Verwaltung.
         await Taste(s, Key.O);
         Pruefe("O öffnet die Verwaltung mit dem Kontostand", s.Ui.Verwaltung.Visible && s.Ui.Verwaltung.Text(Verwaltung.UebersichtReiter).Contains("Kontostand"));
+        await Bild(s);
+        var sprung = s.Ui.Verwaltung.SprungMitten;
+        Pruefe("Übersicht zeigt die dringendsten Probleme mit „Zur Stelle“ (Zimmer oben ohne Treppe)", sprung.Count > 0);
+        if (sprung.Count > 0)
+        {
+            s.Kamera.Zentriere(Mass.ZuPixel(28, 20));
+            await Bild(s);
+            var vorSprung = s.Kamera.Position;
+            await Klick(s, sprung[0]);
+            Pruefe("„Zur Stelle“ schließt die Verwaltung und springt hin", !s.Ui.Verwaltung.Visible && s.Kamera.Position != vorSprung);
+            await Taste(s, Key.O);
+        }
         await Taste(s, Key.Escape);
         Pruefe("Esc schließt die Verwaltung, nicht das Pause-Menü", !s.Ui.Verwaltung.Visible && !s.Ui.Pausemenue.Visible);
         await Klick(s, s.Ui.GeldMitte);

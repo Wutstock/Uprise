@@ -21,7 +21,7 @@ Genauere Zahlen gibt es mit der Forschung „Buchhaltung 1“.";
 "
 Ist der Preis höher als das, was ein Gast zahlen will, bucht er seltener; ein Drittel darüber gar nicht mehr.";
 "
-Mauerwerk gibt es nach der Forschung.";
+Material: unten im Baumenü wählen.";
 "
 Mit diesem Raum wäre etwas am Tragwerk überlastet. Bauen geht trotzdem.";
 "
@@ -31,13 +31,20 @@ Unterhalt der Außenanlagen: {0} am Tag.";
 "
 Warteschlange: {0} von {1} Plätzen. Bezahlt wird beim Einreihen; Abbrechen gibt das Geld zurück.";
 "
+Wo genau, zeigt die Forschung „Statik-Grundlagen“ (Taste R).";
+"
 {0} vorhandene Teile mitgenutzt, spart {1}";
 "
+⚠ Das wird knapp";
+"
 ⚠ {0} Forscher ohne Arbeitsplatz: Das Planungsbüro braucht 2 m je Platz.";
+"
+⚠ {0} Nr. {1}: {2}";
    [color=#9aa](vorher {0:0.0})[/color];
    [color=#9aa](vorher {0})[/color];
   (Zeit auf 1× gebremst);
   ⚠ Das wird knapp;
+  ⚠ {0} käme auf {1};
  (30 % günstiger dank Hausmeister);
  (Auslastung {0:0} %);
  (geschätzt);
@@ -161,6 +168,7 @@ Check-in to Skyline;
 Dafür reicht das Geld nicht.;
 Daneben passt kein {0}: {1};
 Darunter fehlt eine Decke, auf der der Raum stehen kann.;
+Das Konto ist im Minus. Noch {0} Tage, dann ist das Motel pleite.;
 Das Motel ist im Minus. Bauaufträge gehen erst wieder mit Geld.;
 Das Tragwerk für diesen Raum hätte keinen Halt.;
 Das neue Teil war zu viel:;
@@ -210,6 +218,7 @@ Doppelt so schnell (Taste 2);
 Draufsicht aufs Grundstück mit Bushaltestelle und Parkplatz (Taste M);
 Drei Holzstützen unter einer Decke. Reiß die mittlere ab (Werkzeug Abriss): Die Decke liegt dann nur noch außen auf, kommt auf etwa 110 %, knarzt und bricht nach ein paar Spielstunden. Strg+Z holt die Stütze zurück.;
 Dreimal derselbe Bau mit 4 m Spannweite: Holz, Stahlbeton, Stahl. Holz ist am stärksten ausgelastet, Stahl am wenigsten.;
+Dringendste Probleme:;
 Eigene Preise gibt es nach der Forschung „Buchhaltung 1“ (Taste R). Bis dahin gilt der Grundpreis.;
 Eigene Preise gibt es nach der Forschung „Buchhaltung 1“.;
 Ein 6 m langer Stahlträger mit 2 t in der Mitte. In der Mitte biegt er sich am stärksten durch.;
@@ -285,6 +294,7 @@ Gleichen Raum daneben bauen;
 Grau = liegt auf dem Boden oder im Boden (Fundament) · Zickzack = Riss im Mauerwerk;
 Hauptmenü;
 Herbst;
+Heute {0} Gäste weitergezogen, meist wegen: {1}.;
 Hier ist schon ein Raum ({0}).;
 Hier ist schon eine Baustelle ({0}).;
 Hier liegen keine Trümmer.;
@@ -309,6 +319,7 @@ Kaum Druck oder Zug;
 Kein Tragwerk gefunden.;
 Keine Bauaufträge.;
 Keine Tipps mehr. Im Pause-Menü (Esc) wieder einschaltbar.;
+Keine dringenden Probleme. Weiter so!;
 Keinen Raum bauen (Esc);
 Klick auf Haltestelle oder Parkplatz zum Bauen · M oder Esc = zurück zum Turm;
 Kommt mit einer späteren Fassung (Auto-Bremse, Währung);
@@ -450,7 +461,7 @@ Tipp-Kärtchen ein- oder ausschalten;
 Tipps aus;
 Tipps vom Hausmeister: an;
 Tipps vom Hausmeister: aus;
-Tragwerk aus Holz neu: {0} ({1}, {2});
+Tragwerk aus {0} neu: {1} ({2}, {3});
 "Tragwerk dieses Raums:
 ";
 Tragwerk: alles schon da;
@@ -471,6 +482,7 @@ Verbrauch;
 Verformung (V);
 Verstanden;
 Verwaltung;
+Verwaltung schließen und dorthin springen;
 Viermal so schnell (Taste 3). Bei einer Warnung geht es auf 1× zurück.;
 Voll ausgebaut;
 "Von {0} bis {1}
@@ -518,7 +530,6 @@ Zweiter Bautrupp;
 [b]Kredit[/b];
 [b]Reinigung[/b] · {0} je belegter Nacht, {1} je Gemeinschaftsraum am Tag;
 [b]Wartung[/b] · {0} je Raum am Tag{1};
-[color=#9aa]Die dringendsten Probleme mit Sprung-Knopf kommen mit dem Rest der Oberfläche.[/color];
 [color=#9aa]Eigenes Reinigungspersonal und eigene Handwerker kommen in einer späteren Stufe.[/color];
 [color=#ff8a7a]Im Minus seit {0} Tagen: noch {1} Tage bis zur Pleite.[/color];
 [color=#ffd27a]Heute weitergezogen: {0} ({1})[/color];
@@ -547,6 +558,7 @@ keine Rezeption;
 links {0}, rechts {1};
 läuft, aber niemand forscht;
 läuft, noch {0:0} Tage;
+neu;
 nicht erreichbar;
 noch unbekannt (Probebohrung machen);
 raumarten.json fehlt im Kern.;
@@ -571,6 +583,7 @@ zu teuer;
 {0} Nr. {1};
 "{0} Nr. {1}
 ";
+{0} Nr. {1} ist überlastet und hält nicht mehr lange.;
 {0} Nächte {1};
 {0} Std.;
 {0} Std. ({1} Tage);
@@ -578,6 +591,7 @@ zu teuer;
 "{0} Tage im Minus: Die Bank übernimmt das Motel.
 Der letzte Bericht steht in der Verwaltung.";
 {0} Trümmerhaufen weggeräumt.;
+{0} Zimmer ohne Bad in der Nähe: nur Tiefstpreis.;
 {0} abgerissen.;
 {0} abreißen? Es gibt {1} zurück. Das Tragwerk bleibt stehen.;
 {0} aus {1} gibt es nicht – Material auf {2} gestellt.;
@@ -589,6 +603,9 @@ Der letzte Bericht steht in der Verwaltung.";
 {0} fehlt im Kern.;
 {0} fängt morgen an. Lohn: {1} am Tag.;
 {0} gebaut ({1} m, {2}).;
+{0} ist abgenutzt ({1:0} %). Bald reparieren.;
+{0} ist kaputt und bringt nichts. Reparieren lohnt sich.;
+{0} ist nicht erreichbar: Es fehlt eine Treppe darunter.;
 {0} m;
 "{0} m breit · {1} · von {2} m bis {3} m
 ";
@@ -636,6 +653,7 @@ Der letzte Bericht steht in der Verwaltung.";
 ";
 "⚠ Steht auf keiner Decke mehr.
 ";
+⚠ {0};
 ✓ {0} · erforscht;
 💡 {0};
 🚌 Haltestelle;

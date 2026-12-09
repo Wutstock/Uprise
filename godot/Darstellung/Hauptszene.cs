@@ -565,7 +565,8 @@ public partial class Hauptszene : Node2D
         var angebote = Angebote(von, bis, stockwerk);
         _ansicht.RaumRahmen = (von, bis, stockwerk, true);
         _ansicht.RaumAngebot = angebote.FirstOrDefault(a => a.Moeglich);
-        _ui.RaumAnbieten(_welt.Raumplan, angebote, _ => { }, () => { });
+        _ansicht.EngstellenZeigen = _welt.StatikWarnzeichen;
+        _ui.RaumAnbieten(_welt.Raumplan, angebote, _ => { }, () => { }, _welt.StatikWarnzeichen);
         _ansicht.QueueRedraw();
     }
 

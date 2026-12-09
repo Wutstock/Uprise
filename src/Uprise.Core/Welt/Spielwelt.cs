@@ -70,6 +70,10 @@ public sealed class Spielwelt
     /// <summary>Forschungspunkte am Tag: Grundforschung aller plus Forscher im Planungsbuero.</summary>
     public double Forschungsrate => Personal.Grundforschung + Personal.Bueroforschung(Forscherplaetze);
 
+    /// <summary>Warnzeichen mit Stelle und Zahlen in der Bau-Vorschau: im Sandkasten immer, im Motel nach „Statik-Grundlagen“
+    /// (Zahlenpaket 11; Bauplan 0.4, 7.3). Vorher nur „⚠ Das wird knapp“.</summary>
+    public bool StatikWarnzeichen => Art != Spielart.Motel || Forschung.Erforscht("statik");
+
     /// <summary>Eigene Zimmerpreise gibt es nach der Forschung „Buchhaltung 1“ (Zahlenpaket 11).</summary>
     public bool PreiseEinstellbar => Art == Spielart.Motel && Forschung.Erforscht("buchhaltung1");
 

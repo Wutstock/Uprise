@@ -37,23 +37,33 @@ public partial class Raumfenster : PanelContainer
         spalte.AddChild(Knopf(T("Abbrechen"), T("Keinen Raum bauen (Esc)"), Schliessen));
     }
 
-    public void Anbieten(Raumplan plan, IReadOnlyList<Raumangebot> angebote, Action<Raumangebot> gewaehlt, Action abgebrochen)
+    /// <summary>Bis zu drei Engstellen: „⚠ Stütze Nr. 4: 128 %“; neue Teile heissen „neu“.</summary>
+    private static string Engstellen(Raumangebot a) => string.Concat(a.Stellen.Take(3).Select(e => T("\n⚠ {0} Nr. {1}: {2}",
+        Uprise.Core.Bauteil.ArtName(e.Art), a.NeueTeile.Any(n => n.Id == e.TeilId) ? T("neu") : e.TeilId.ToString(), Mass.Prozent(e.Auslastung))));
+
+    /// <param name="mitStelle">Nach „Statik-Grundlagen“ (im Sandkasten immer): welches Teil wie stark ueberlastet waere.</param>
+    public void Anbieten(Raumplan plan, IReadOnlyList<Raumangebot> angebote, Action<Raumangebot> gewaehlt, Action abgebrochen, bool mitStelle = true,
+        string material = "Holz")
     {
         _gewaehlt = gewaehlt;
         _abgebrochen = abgebrochen;
         var erstes = angebote[0];
         _kopf.Text = T("Raum einrichten: {0} m breit, {1}", erstes.BisM - erstes.VonM, Infotexte.Stockwerk(erstes.Stockwerk));
-        _tragwerk.Text = TragwerkText(angebote.FirstOrDefault(a => a.Moeglich) ?? erstes);
+        _tragwerk.Text = TragwerkText(angebote.FirstOrDefault(a => a.Moeglich) ?? erstes, material);
         foreach (var k in _liste.GetChildren()) k.QueueFree();
         _knoepfe.Clear();
         foreach (var a in angebote)
         {
             var art = plan.Katalog[a.ArtId];
             string text = T("{0} · {1} · {2}", art.Name, Mass.Euro(a.GesamtEuro), Mass.Bauzeit(a.BauzeitStunden, a.AushaertenTage))
-                + (a.Knapp ? T("  ⚠ Das wird knapp") : "");
+                + (!a.Knapp ? "" : mitStelle && a.Stellen.Count > 0
+                    ? T("  ⚠ {0} käme auf {1}", Uprise.Core.Bauteil.ArtName(a.Stellen[0].Art), Mass.Prozent(a.Stellen[0].Auslastung))
+                    : T("  ⚠ Das wird knapp"));
             string tipp = a.Grund ?? T("Ausbau {0}, Tragwerk {1}. Ab {2} m breit, Last {3:0} kg je m².",
                 Mass.Euro(a.AusbauEuro), Mass.Euro(a.TragwerkEuro), art.MinBreiteM, art.NutzlastKgM2)
-                + (a.Knapp ? T("\nMit diesem Raum wäre etwas am Tragwerk überlastet. Bauen geht trotzdem.") : "");
+                + (a.Knapp ? T("\nMit diesem Raum wäre etwas am Tragwerk überlastet. Bauen geht trotzdem.") : "")
+                + (a.Knapp && mitStelle ? Engstellen(a) : "")
+                + (a.Knapp && !mitStelle ? T("\nWo genau, zeigt die Forschung „Statik-Grundlagen“ (Taste R).") : "");
             var k = Knopf(text, tipp, () => Waehlen(a));
             k.Disabled = !a.Moeglich;
             k.Alignment = HorizontalAlignment.Left;
@@ -64,7 +74,7 @@ public partial class Raumfenster : PanelContainer
         Visible = true;
     }
 
-    private static string TragwerkText(Raumangebot a)
+    private static string TragwerkText(Raumangebot a, string material)
     {
         if (!a.Moeglich) return a.Grund ?? "";
         int stuetzen = a.NeueTeile.Count(t => t.Art == Uprise.Core.BauteilArt.Stuetze);
@@ -75,11 +85,11 @@ public partial class Raumfenster : PanelContainer
             decken == 0 ? null : decken == 1 ? T("1 Decke") : T("{0} Decken", decken),
         }.Where(t => t is not null));
         string neu = a.NeueTeile.Count == 0 ? T("Tragwerk: alles schon da")
-            : T("Tragwerk aus Holz neu: {0} ({1}, {2})", teile, Mass.Euro(a.TragwerkEuro), Mass.Gewicht(a.GewichtKg));
+            : T("Tragwerk aus {0} neu: {1} ({2}, {3})", material, teile, Mass.Euro(a.TragwerkEuro), Mass.Gewicht(a.GewichtKg));
         int n = a.MitgenutzteTeile.Count;
         string mit = n == 0 ? "" : n == 1 ? T("\n1 vorhandenes Teil mitgenutzt, spart {0}", Mass.Euro(a.GespartEuro))
             : T("\n{0} vorhandene Teile mitgenutzt, spart {1}", n, Mass.Euro(a.GespartEuro));
-        return neu + mit + T("\nMauerwerk gibt es nach der Forschung.");
+        return neu + mit + T("\nMaterial: unten im Baumenü wählen.");
     }
 
     public void Schliessen()
