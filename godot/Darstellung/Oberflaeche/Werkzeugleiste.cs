@@ -70,8 +70,16 @@ public partial class Werkzeugleiste : PanelContainer
     /// <summary>Raeume gibt es nur im Motel; Testlasten nur im Sandkasten.</summary>
     public void ZeigeSpielart(Uprise.Core.Welt.Spielart art)
     {
-        _werkzeugKnoepfe[Werkzeug.Raum].Visible = art == Uprise.Core.Welt.Spielart.Motel;
+        bool motel = art == Uprise.Core.Welt.Spielart.Motel;
+        _werkzeugKnoepfe[Werkzeug.Raum].Visible = motel;
+        _werkzeugKnoepfe[Werkzeug.Testlast].Visible = !motel;
+        foreach (var c in _lastTeile) c.Visible = !motel;
     }
+
+    /// <summary>Alles, was zur Testlast-Reihe gehoert (Trenner, Titel, Knoepfe).</summary>
+    private readonly List<Control> _lastTeile = new();
+
+    internal bool TestlastSichtbar => _werkzeugKnoepfe[Werkzeug.Testlast].Visible;
 
     public void WaehleWerkzeug(Werkzeug wz) => _werkzeugKnoepfe[wz].SetPressedNoSignal(true);
     public void WaehleMaterial(string id) => _materialKnoepfe[id].SetPressedNoSignal(true);
@@ -94,10 +102,13 @@ public partial class Werkzeugleiste : PanelContainer
         }
     }
 
-    private void Abschnitt(string titel)
+    private Control[] Abschnitt(string titel)
     {
-        _zeile.AddChild(new VSeparator());
-        _zeile.AddChild(new Label { Text = titel });
+        var trenner = new VSeparator();
+        var label = new Label { Text = titel };
+        _zeile.AddChild(trenner);
+        _zeile.AddChild(label);
+        return new Control[] { trenner, label };
     }
 
     private void MaterialReihe(Materialkatalog katalog)
@@ -118,12 +129,13 @@ public partial class Werkzeugleiste : PanelContainer
 
     private void LastReihe()
     {
-        Abschnitt(T("Testlast:"));
+        _lastTeile.AddRange(Abschnitt(T("Testlast:")));
         var gruppe = new ButtonGroup();
         foreach (double t in Lastgewichte)
         {
             _lastKnoepfe[t] = Gruppenknopf(Mass.Tonnen(t), T("Sandsäcke mit {0}", Mass.Tonnen(t)), gruppe, () => LastGewaehlt?.Invoke(t));
             _zeile.AddChild(_lastKnoepfe[t]);
+            _lastTeile.Add(_lastKnoepfe[t]);
         }
     }
 

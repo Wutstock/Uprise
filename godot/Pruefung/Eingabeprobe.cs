@@ -226,6 +226,7 @@ public static class Eingabeprobe
         await Klick(s, s.Ui.Tipp.AusMitte);
         Pruefe("„Tipps aus“ schaltet sie ab, das Pause-Menü zeigt es", !s.Ui.Tipp.Visible && !s.Tipps.An
             && s.Ui.Pausemenue.Tipps.Text.EndsWith("aus"));
+        Pruefe("Testlast gibt es im Motel nicht (nur im Sandkasten)", !s.Ui.TestlastSichtbar);
         Pruefe("Statusleiste zeigt 2 Sterne und 1 vermietbares Zimmer", s.Ui.GaesteText.StartsWith("★★☆☆☆") && s.Ui.GaesteText.EndsWith("/1 belegt"));
 
         // 24. Hinter 30 m wird nicht gebaut; die Zeit laeuft ueber Mitternacht in Tag 2.

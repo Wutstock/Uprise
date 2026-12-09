@@ -236,6 +236,7 @@ public partial class Hauptszene : Node2D
         MaterialienPruefen();
         _kamera.GelaendeBreiteMeter = _bauwerk.Grundstueck.BreiteMeter;
         if (_welt.Art == Spielart.Motel) BodenZeigen(false);
+        if (_welt.Art == Spielart.Motel && _werkzeugId == Werkzeug.Testlast) WaehleWerkzeug(Werkzeug.Stuetze); // Testlast nur im Sandkasten
         _nachAenderung = true;
         ZeigeUhr();
         Aktualisieren();

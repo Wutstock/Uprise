@@ -39,6 +39,7 @@ public partial class Oberflaeche : CanvasLayer
     internal Tippkarte Tipp { get; } = new();
     private bool _turmGewuenscht;
     internal bool MaterialKnopfSichtbar => _werkzeuge.Visible;
+    internal bool TestlastSichtbar => _werkzeuge.TestlastSichtbar;
 
     public event Action<Werkzeug>? WerkzeugGewaehlt { add => _werkzeuge.WerkzeugGewaehlt += value; remove => _werkzeuge.WerkzeugGewaehlt -= value; }
     public event Action<string>? MaterialGewaehlt { add => _werkzeuge.MaterialGewaehlt += value; remove => _werkzeuge.MaterialGewaehlt -= value; }
