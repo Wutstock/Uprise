@@ -17,28 +17,32 @@ internal sealed class Raumwerkzeug : IWerkzeug
         && _k.Welt.MaterialErforscht(_k.Material, Uprise.Core.BauteilArt.Stuetze) ? _k.Material : "holz";
 
     private readonly Werkzeugkontext _k;
-    private readonly bool _treppe;
+    /// <summary>Fest eingestellte Raumart (Treppe, Flur unter „Wege“); null = Raumart aus der Leiste.</summary>
+    private readonly Werkzeug _art;
+    private readonly bool _fest;
     private string? _nurArt;
     /// <summary>Startpunkt des Rahmens: Meter waagrecht (gerundet) und Hoehe in Metern.</summary>
     private (int X, double Y)? _start;
 
-    /// <param name="nurArt">Nur diese Raumart anbieten (Werkzeug „Treppe“ in der Gruppe Wege).</param>
-    public Raumwerkzeug(Werkzeugkontext kontext, string? nurArt = null)
+    /// <param name="art">Werkzeug in der Leiste (Raum, Treppe, Flur).</param>
+    /// <param name="nurArt">Nur diese Raumart anbieten (Treppe oder Flur in der Gruppe Wege).</param>
+    public Raumwerkzeug(Werkzeugkontext kontext, Werkzeug art = Werkzeug.Raum, string? nurArt = null)
     {
         _k = kontext;
+        _art = art;
         _nurArt = nurArt;
-        _treppe = nurArt == "treppe";
+        _fest = nurArt is not null;
     }
 
-    public Werkzeug Art => _treppe ? Werkzeug.Treppe : Werkzeug.Raum;
+    public Werkzeug Art => _art;
 
-    /// <summary>Gewaehlte Raumart (aus der Leiste); null = im Fenster waehlen. Die Treppe bleibt immer Treppe.</summary>
+    /// <summary>Gewaehlte Raumart (aus der Leiste); null = im Fenster waehlen. Treppe und Flur bleiben, was sie sind.</summary>
     public string? Raumart
     {
         get => _nurArt;
         set
         {
-            if (!_treppe) _nurArt = value;
+            if (!_fest) _nurArt = value;
         }
     }
 
@@ -67,6 +71,7 @@ internal sealed class Raumwerkzeug : IWerkzeug
         int stockwerk = Stockwerk(s.Y, p);
         string? grund = bis - von < 1 ? null : Grund(von, bis, stockwerk);
         _k.Ansicht.RaumRahmen = (von, bis, stockwerk, grund is null);
+        _k.Ansicht.ImWeg = bis - von < 1 ? Array.Empty<int>() : Plan.Ueberlappende(von, bis, stockwerk).Select(r => r.Id).ToList();
         _k.Ui.CursorHinweis(grund is null ? T("{0} m breit, {1}, Tragwerk aus {2}", bis - von, Infotexte.Stockwerk(stockwerk), _k.Katalog[Material].Name)
             : grund, p.Bildschirm, grund is null);
         _k.Ansicht.QueueRedraw();
@@ -93,8 +98,8 @@ internal sealed class Raumwerkzeug : IWerkzeug
     /// nur diese Raumart.</summary>
     public void Anbieten(int von, int bis, int stockwerk, string? nurArt = null, Stuetzenplan? stuetzen = null)
     {
-        // Ohne gewaehlte Art alle Raumarten ausser der Treppe (die steht unter „Wege“, Norman 09.12.2026).
-        var angebote = Plan.Katalog.Alle.Where(a => nurArt is null ? !a.IstTreppe : a.Id == nurArt)
+        // Ohne gewaehlte Art alle Raumarten ausser Treppe und Flur (die stehen unter „Wege“, Norman 09.12.2026).
+        var angebote = Plan.Katalog.Alle.Where(a => nurArt is null ? !a.IstWeg : a.Id == nurArt)
             .Select(a => _k.Raumbau.Anbieten(a.Id, von, bis, stockwerk, Material, stuetzen)).ToList();
         // Gruen nur, wenn hier wirklich etwas gebaut werden kann (T-03).
         _k.Ansicht.RaumRahmen = (von, bis, stockwerk, angebote.Any(a => a.Moeglich));
@@ -113,6 +118,7 @@ internal sealed class Raumwerkzeug : IWerkzeug
     {
         _start = null;
         _k.Ansicht.RaumRahmen = null;
+        _k.Ansicht.ImWeg = Array.Empty<int>();
         _k.Ansicht.QueueRedraw();
     }
 

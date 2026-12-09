@@ -101,7 +101,8 @@ public partial class Hauptszene : Node2D
         {
             new Auswahlwerkzeug(_kontext),
             new Raumwerkzeug(_kontext),
-            new Raumwerkzeug(_kontext, "treppe"),
+            new Raumwerkzeug(_kontext, Werkzeug.Treppe, "treppe"),
+            new Raumwerkzeug(_kontext, Werkzeug.Flur, "flur"),
             new Bauwerkzeug(_kontext, Werkzeug.Stuetze, BauteilArt.Stuetze),
             new Bauwerkzeug(_kontext, Werkzeug.Traeger, BauteilArt.Traeger),
             new Bauwerkzeug(_kontext, Werkzeug.Decke, BauteilArt.Decke),
@@ -265,7 +266,7 @@ public partial class Hauptszene : Node2D
             _ui.Leiste.GruppeSchliessen();
             WaehleWerkzeug(Werkzeug.Auswahl);
         }
-        else if (_werkzeugId is Werkzeug.Raum or Werkzeug.Treppe) WaehleWerkzeug(Werkzeug.Stuetze);
+        else if (_werkzeugId is Werkzeug.Raum or Werkzeug.Treppe or Werkzeug.Flur) WaehleWerkzeug(Werkzeug.Stuetze);
         else _ui.WaehleWerkzeug(_werkzeugId); // Gruppe der Hauptleiste passend zur Spielart
         _nachAenderung = true;
         ZeigeUhr();
@@ -606,6 +607,7 @@ public partial class Hauptszene : Node2D
     internal (int VonM, int BisM, int Stockwerk, bool Ok)? RaumRahmen => _ansicht.RaumRahmen;
     internal int? RaumAuswahl => _ansicht.RaumAuswahlId;
     internal bool HebtHervor => _ansicht.HebtHervor;
+    internal IReadOnlyCollection<int> ImWeg => _ansicht.ImWeg;
 
     /// <summary>Raum in Bildschirmpixeln.</summary>
     internal Rect2 RaumImBild(int id)

@@ -56,14 +56,26 @@ public sealed class Raumplan
         if (vonM < 0 || bisM > _bw.Grundstueck.BreiteMeter || stockwerk < 0
             || (stockwerk + 1) * Katalog.RaumhoeheM > Raster.BaugelaendeHoeheMeter)
             return Pruefergebnis.Nein(T("Außerhalb des Baugeländes."));
-        if (_raeume.Values.FirstOrDefault(r => r.Ueberlappt(vonM, bisM, stockwerk)) is { } da)
-            return Pruefergebnis.Nein(T("Hier ist schon ein Raum ({0}).", Katalog[da.ArtId].Name));
+        var im = Ueberlappende(vonM, bisM, stockwerk);
+        if (im.Count > 0)
+            return Pruefergebnis.Nein(im.Count == 1
+                ? T("Hier steht schon: {0}. Der Raum müsste dafür verkleinert oder abgerissen werden.", Beschreiben(im[0]))
+                : T("Hier stehen schon: {0}. Diese Räume müssten dafür verkleinert oder abgerissen werden.",
+                    string.Join(", ", im.Select(Beschreiben))));
         if (deckePruefen && stockwerk > 0 && !DeckeTraegt(vonM, bisM, stockwerk * Katalog.RaumhoeheM))
             return Pruefergebnis.Nein(T("Darunter fehlt eine Decke, auf der der Raum stehen kann."));
         if (art.BrauchtFenster && !Fensterplatz(vonM, bisM, stockwerk, ohne: null))
             return Pruefergebnis.Nein(T("{0} braucht ein Fenster: an die linke oder rechte Gebäudekante bauen.", art.Name));
         return Pruefergebnis.Ja;
     }
+
+    /// <summary>Raeume, die eine Strecke auf diesem Stockwerk schon belegen, von links nach rechts (Norman 09.12.2026: beim
+    /// Platzieren, z. B. einer Treppe, zeigen, welche Raeume weichen muessten).</summary>
+    public IReadOnlyList<Raum> Ueberlappende(int vonM, int bisM, int stockwerk) =>
+        _raeume.Values.Where(r => r.Ueberlappt(vonM, bisM, stockwerk)).OrderBy(r => r.VonM).ToList();
+
+    /// <summary>„Zimmer Einfach (4–7 m)“.</summary>
+    private string Beschreiben(Raum r) => T("{0} ({1}–{2} m)", Katalog[r.ArtId].Name, r.VonM, r.BisM);
 
     /// <summary>Neuer Raum; null mit Grund, wenn er nicht passt.</summary>
     /// <param name="imBau">Als Baustelle der Baufirma anlegen: Die Decke darunter darf noch fehlen (sie kommt mit dem Auftrag).</param>

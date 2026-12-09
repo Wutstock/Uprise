@@ -367,12 +367,29 @@ def planungsbuero(r):
     r.lichter += m.deckenlampe(r.cv, r.w // 2, 0, rng, an=not r.kaputt)
 
 
+def flur(r):
+    """Flur (Stufe 0.4b): schlichter Durchgang, schon ab 1 m. Bilder an der Wand, mal eine Pflanze, Deckenlampe."""
+    rng = r.rng
+    teile = mit_optionen(r, [], [('bild', 18, 0.9), ('pflanze', 14, 0.7), ('bild2', 18, 0.6), ('garderobe', 16, 0.5)])
+    reihe = r.reihe(teile, [['bild', 'pflanze', 'bild2', 'garderobe'], ['garderobe', 'bild', 'pflanze', 'bild2']])
+    for name in reihe:
+        x = r.pos[name]
+        if name.startswith('bild'):
+            m.bild(r.cv, r.mx(x + 1, 16), 24, rng, schief=r.stufe in ('verwittert', 'kaputt') or None)
+        elif name == 'pflanze':
+            m.topf(r.cv, r.mx(x + 1, 12), r.fy, rng, gross=True, vertrocknet=r.stufe in ('verwittert', 'kaputt'))
+        elif name == 'garderobe':
+            m.garderobe(r.cv, r.mx(x + 1, 14), 20, rng)
+    r.lichter += m.deckenlampe(r.cv, r.w // 2, 0, rng, an=not r.kaputt)
+
+
 EINRICHTUNG = {
     'zimmer_einfach': lambda r: zimmer(r, 0),
     'zimmer_standard': lambda r: zimmer(r, 1),
     'zimmer_komfort': lambda r: zimmer(r, 2),
     'rezeption': rezeption,
     'treppe': treppe,
+    'flur': flur,
     'gemeinschaftsbad': gemeinschaftsbad,
     'abstellraum': abstellraum,
     'imbiss': imbiss,

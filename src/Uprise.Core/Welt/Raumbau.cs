@@ -99,7 +99,7 @@ public sealed class Raumbau
         var neu = new List<Bauteil>();
         var mit = new List<int>();
         int boden = stockwerk * Hoehe, decke = (stockwerk + 1) * Hoehe;
-        if (stockwerk > 0) DeckeErgaenzen(vonM, bisM, boden, materialId, liste, neu, mit);
+        if (stockwerk > 0) DeckeErgaenzen(vonM, bisM, boden, materialId, liste, neu, mit, bruecke: true);
         foreach (int x in stuetzen)
             StuetzeErgaenzen(x, boden, decke, materialId, liste, neu, mit);
         DeckeErgaenzen(vonM, bisM, decke, materialId, liste, neu, mit);
@@ -108,7 +108,8 @@ public sealed class Raumbau
         foreach (var t in neu)
             if (!Tragpruefung.Steht(t, liste, stehend, out _))
                 return (neu, mit, t.Art == BauteilArt.Decke && t.Start.Y == boden * Punkt.ViertelJeMeter
-                    ? T("Darunter fehlt eine Decke, auf der der Raum stehen kann.")
+                    ? T("Der Boden unter dem Raum hätte bei {0} bis {1} m keinen Halt. Tipp: erst eine Stütze darunter bauen oder den Rahmen bis über die nächste Stütze ziehen.",
+                        t.Start.XMeter, t.Ende.XMeter)
                     : T("Das Tragwerk für diesen Raum hätte keinen Halt."));
         return (neu, mit.Distinct().ToList(), null);
     }
@@ -126,8 +127,11 @@ public sealed class Raumbau
         liste.Add(teil);
     }
 
-    /// <summary>Fuellt Luecken in der Deckenlinie zwischen den vorhandenen Decken.</summary>
-    private void DeckeErgaenzen(int vonM, int bisM, int hoeheM, string materialId, List<Bauteil> liste, List<Bauteil> neu, List<int> mit)
+    /// <summary>Fuellt Luecken in der Deckenlinie zwischen den vorhandenen Decken. Mit <paramref name="bruecke"/> (Boden des
+    /// Raums, Norman 09.12.2026, T-16) reicht ein Lueckenstueck ohne zwei Auflager seitlich bis zur naechsten Stuetze darunter,
+    /// solange dort noch keine Decke liegt: So spannt der Boden wie eine Bruecke ueber eine Luecke, z. B. ueber eine Treppe.</summary>
+    private void DeckeErgaenzen(int vonM, int bisM, int hoeheM, string materialId, List<Bauteil> liste, List<Bauteil> neu, List<int> mit,
+        bool bruecke = false)
     {
         int y = hoeheM * Punkt.ViertelJeMeter, pos = vonM * Punkt.ViertelJeMeter, ziel = bisM * Punkt.ViertelJeMeter;
         var decken = liste.Where(b => b.Art == BauteilArt.Decke && b.Start.Y == y && b.Ende.X > pos && b.Start.X < ziel)
@@ -142,10 +146,32 @@ public sealed class Raumbau
 
         void Luecke(int a, int e)
         {
+            if (bruecke) (a, e) = BisZumAuflager(a, e, y, liste);
             var teil = new Bauteil(NaechsteId(liste), BauteilArt.Decke, materialId, new Punkt(a, y), new Punkt(e, y));
             neu.Add(teil);
             liste.Add(teil);
         }
+    }
+
+    /// <summary>Lueckenstueck [a, e] (Viertelmeter) auf Hoehe y so verlaengern, dass es auf zwei Stuetzen liegt; nur in den
+    /// freien Bereich hinein (bis zur naechsten Decke) und nur so weit wie noetig. Findet sich keine Stuetze, bleibt es.</summary>
+    private static (int A, int E) BisZumAuflager(int a, int e, int y, List<Bauteil> liste)
+    {
+        var stuetzen = liste.Where(v => v.IstSenkrecht && !v.IstFundament && v.Start.Y < y && v.Ende.Y >= y).Select(v => v.Start.X).ToList();
+        var decken = liste.Where(b => b.Art == BauteilArt.Decke && b.Start.Y == y).ToList();
+        int linksFrei = decken.Where(d => d.Ende.X <= a).Select(d => d.Ende.X).DefaultIfEmpty(int.MinValue).Max();
+        int rechtsFrei = decken.Where(d => d.Start.X >= e).Select(d => d.Start.X).DefaultIfEmpty(int.MaxValue).Min();
+        int innen = stuetzen.Count(x => x >= a && x <= e);
+        int? links = stuetzen.Where(x => x < a && x >= linksFrei).Select(x => (int?)x).Max();
+        int? rechts = stuetzen.Where(x => x > e && x <= rechtsFrei).Select(x => (int?)x).Min();
+        if (innen >= 2) return (a, e);
+        if (innen == 1)
+        {
+            // Die kuerzere Verlaengerung reicht.
+            if (links is { } l && (rechts is not { } r0 || a - l <= r0 - e)) return (l, e);
+            return rechts is { } r ? (a, r) : (a, e);
+        }
+        return links is { } l2 && rechts is { } r2 ? (l2, r2) : (a, e);
     }
 
     /// <summary>Das ganze Standard-Tragwerk, als gaebe es nichts (fuer „gespart“).</summary>
