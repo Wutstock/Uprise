@@ -4,8 +4,9 @@ using Uprise.Core.Welt;
 namespace Uprise.Darstellung.Werkzeuge;
 
 /// <summary>
-/// Raum bauen (Bauplan 0.4, Abschnitt 7.3; UI-Konzept 3.3): Rahmen auf einem Stockwerk ziehen, Breite am Mauszeiger,
-/// danach waehlt das Fenster „Raum einrichten“ die Raumart. Raumraster 1 m.
+/// Raum bauen (Bauplan 0.4, Abschnitt 7.3; UI-Konzept 3.3): Raumart unten in der Leiste waehlen (Baumodus, Norman
+/// 09.12.2026), dann Rahmen auf einem Stockwerk ziehen, Breite am Mauszeiger; das Fenster „Raum einrichten“ zeigt nur noch
+/// Tragwerk, Stuetzen und Preis. Ohne gewaehlte Art (Rechtsklick „Raum hier bauen“) bietet es alle Arten an. Raumraster 1 m.
 /// </summary>
 internal sealed class Raumwerkzeug : IWerkzeug
 {
@@ -16,7 +17,8 @@ internal sealed class Raumwerkzeug : IWerkzeug
         && _k.Welt.MaterialErforscht(_k.Material, Uprise.Core.BauteilArt.Stuetze) ? _k.Material : "holz";
 
     private readonly Werkzeugkontext _k;
-    private readonly string? _nurArt;
+    private readonly bool _treppe;
+    private string? _nurArt;
     /// <summary>Startpunkt des Rahmens: Meter waagrecht (gerundet) und Hoehe in Metern.</summary>
     private (int X, double Y)? _start;
 
@@ -25,9 +27,20 @@ internal sealed class Raumwerkzeug : IWerkzeug
     {
         _k = kontext;
         _nurArt = nurArt;
+        _treppe = nurArt == "treppe";
     }
 
-    public Werkzeug Art => _nurArt == "treppe" ? Werkzeug.Treppe : Werkzeug.Raum;
+    public Werkzeug Art => _treppe ? Werkzeug.Treppe : Werkzeug.Raum;
+
+    /// <summary>Gewaehlte Raumart (aus der Leiste); null = im Fenster waehlen. Die Treppe bleibt immer Treppe.</summary>
+    public string? Raumart
+    {
+        get => _nurArt;
+        set
+        {
+            if (!_treppe) _nurArt = value;
+        }
+    }
 
     public bool Beschaeftigt => _start is not null;
 
@@ -52,7 +65,7 @@ internal sealed class Raumwerkzeug : IWerkzeug
         }
         var (von, bis) = Strecke(s.X, p);
         int stockwerk = Stockwerk(s.Y, p);
-        string? grund = bis - von < 1 ? null : EinfachsterGrund(von, bis, stockwerk);
+        string? grund = bis - von < 1 ? null : Grund(von, bis, stockwerk);
         _k.Ansicht.RaumRahmen = (von, bis, stockwerk, grund is null);
         _k.Ui.CursorHinweis(grund is null ? T("{0} m breit, {1}, Tragwerk aus {2}", bis - von, Infotexte.Stockwerk(stockwerk), _k.Katalog[Material].Name)
             : grund, p.Bildschirm, grund is null);
@@ -67,7 +80,7 @@ internal sealed class Raumwerkzeug : IWerkzeug
         Abbrechen();
         if (bis - von < 1) return;
         // War der Rahmen rot, gibt es nichts einzurichten: Grund melden statt eines Fensters ohne Bauen (T-03).
-        if (EinfachsterGrund(von, bis, stockwerk) is { } grund)
+        if (Grund(von, bis, stockwerk) is { } grund)
         {
             _k.Ui.CursorHinweis(null, p.Bildschirm, true);
             _k.Ui.Meldung(grund, fehler: true);
@@ -80,7 +93,8 @@ internal sealed class Raumwerkzeug : IWerkzeug
     /// nur diese Raumart.</summary>
     public void Anbieten(int von, int bis, int stockwerk, string? nurArt = null, Stuetzenplan? stuetzen = null)
     {
-        var angebote = Plan.Katalog.Alle.Where(a => nurArt is null || a.Id == nurArt)
+        // Ohne gewaehlte Art alle Raumarten ausser der Treppe (die steht unter „Wege“, Norman 09.12.2026).
+        var angebote = Plan.Katalog.Alle.Where(a => nurArt is null ? !a.IstTreppe : a.Id == nurArt)
             .Select(a => _k.Raumbau.Anbieten(a.Id, von, bis, stockwerk, Material, stuetzen)).ToList();
         // Gruen nur, wenn hier wirklich etwas gebaut werden kann (T-03).
         _k.Ansicht.RaumRahmen = (von, bis, stockwerk, angebote.Any(a => a.Moeglich));
@@ -113,6 +127,14 @@ internal sealed class Raumwerkzeug : IWerkzeug
                 Mass.Euro(angebot.GesamtEuro), Mass.Bauzeit(_k.Baufirma.Auftraege.Sum(a => a.RestStunden), 0)));
         else _k.Ui.Meldung(T("{0} gebaut ({1} m, {2}).", Plan.Katalog[angebot.ArtId].Name, raum.BreiteM, Mass.Euro(angebot.GesamtEuro)));
         _k.Aktualisieren();
+    }
+
+    /// <summary>Grund, warum die gewaehlte Raumart hier nicht geht (auch zu schmal); ohne Art wie <see cref="EinfachsterGrund"/>.</summary>
+    private string? Grund(int von, int bis, int stockwerk)
+    {
+        if (_nurArt is null) return EinfachsterGrund(von, bis, stockwerk);
+        var a = _k.Raumbau.Anbieten(_nurArt, von, bis, stockwerk, Material);
+        return a.Moeglich ? null : a.Grund ?? T("Geht hier nicht.");
     }
 
     /// <summary>Grund, warum hier gar kein Raum passt (Ueberlappung, kein Unterbau, Gelaende); die Breite prueft das Fenster je Art.</summary>

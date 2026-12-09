@@ -59,6 +59,7 @@ public partial class Hauptszene : Node2D
         _ui = new Oberflaeche();
         AddChild(_ui);
         _ui.Aufbauen(_katalog);
+        _ui.Leiste.RaumartenSetzen(_welt.Raumplan.Katalog);
 
         _meldungen = new Meldungszentrale(_ui, _kamera, () => _zeit.Gebremst);
         _meldungen.Gemeldet += () => { ZeigeUhr(); Aktualisieren(); };
@@ -123,6 +124,7 @@ public partial class Hauptszene : Node2D
         _welt.Baufirma.Geaendert += () => { _ui.ZeigeBaustellen(_welt.Baufirma, _welt.Art); _ansicht.QueueRedraw(); };
         _ui.BauAbbrechen += AuftragAbbrechen;
         _ui.WerkzeugGewaehlt += WaehleWerkzeug;
+        _ui.Leiste.RaumartGewaehlt += WaehleRaumart;
         _ui.MaterialGewaehlt += id => { _kontext.Material = id; _ui.WaehleMaterial(id); };
         _ui.SpeichernGedrueckt += Speichern;
         _ui.LadenGedrueckt += () => Laden();
@@ -257,8 +259,13 @@ public partial class Hauptszene : Node2D
         MaterialienPruefen();
         _kamera.GelaendeBreiteMeter = _bauwerk.Grundstueck.BreiteMeter;
         if (_welt.Art == Spielart.Motel) BodenZeigen(false);
-        if (_welt.Art == Spielart.Motel && _werkzeugId == Werkzeug.Testlast
-            || _welt.Art != Spielart.Motel && _werkzeugId is Werkzeug.Raum or Werkzeug.Treppe) WaehleWerkzeug(Werkzeug.Stuetze);
+        if (_welt.Art == Spielart.Motel)
+        {
+            // Im Motel beginnt man ohne offene Baugruppe: Klicken waehlt aus, kein Raster (Baumodus, Norman 09.12.2026).
+            _ui.Leiste.GruppeSchliessen();
+            WaehleWerkzeug(Werkzeug.Auswahl);
+        }
+        else if (_werkzeugId is Werkzeug.Raum or Werkzeug.Treppe) WaehleWerkzeug(Werkzeug.Stuetze);
         else _ui.WaehleWerkzeug(_werkzeugId); // Gruppe der Hauptleiste passend zur Spielart
         _nachAenderung = true;
         ZeigeUhr();
@@ -294,12 +301,21 @@ public partial class Hauptszene : Node2D
         _werkzeug = _werkzeuge[wz];
         _werkzeugId = wz;
         _ui.WaehleWerkzeug(wz);
+        _ansicht.RasterZeigen = wz != Werkzeug.Auswahl;
         MaterialienPruefen();
         _ui.CursorHinweis(null, Vector2.Zero, true);
         _ansicht.QueueRedraw();
     }
 
     private Werkzeug _werkzeugId = Werkzeug.Stuetze;
+
+    /// <summary>Raumart in der Leiste gewaehlt: Werkzeug „Raum“ baut ab jetzt diese Art.</summary>
+    private void WaehleRaumart(string id)
+    {
+        ((Raumwerkzeug)_werkzeuge[Werkzeug.Raum]).Raumart = id;
+        WaehleWerkzeug(Werkzeug.Raum);
+        _ui.Leiste.WaehleRaumart(id);
+    }
 
     /// <summary>Materialknoepfe fuer das aktuelle Werkzeug: was es fuer das Bauteil nicht gibt oder noch nicht erforscht ist,
     /// ist grau; ist das gewaehlte Material gesperrt, springt es auf das erste erlaubte.</summary>
@@ -657,6 +673,8 @@ public partial class Hauptszene : Node2D
     /// <summary>Raumrahmen mit offenem Fenster „Raum einrichten“ zeigen (Probefoto); wie mit dem Werkzeug „Raum“.</summary>
     internal void RaumAnbieten(int von, int bis, int stockwerk) =>
         ((Raumwerkzeug)_werkzeuge[Werkzeug.Raum]).Anbieten(von, bis, stockwerk);
+
+    internal bool RasterAn => _ansicht.RasterZeigen;
 
     /// <summary>Leertaste ohne Taste ausloesen.</summary>
     internal void ZumEreignis() => _meldungen.ZumEreignis();

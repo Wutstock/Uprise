@@ -147,6 +147,8 @@ public partial class Raumfenster : PanelContainer
 
     internal bool Gesperrt(string artId) => _knoepfe[artId].Disabled;
 
+    internal IEnumerable<string> Arten => _knoepfe.Keys;
+
     internal string TragwerkZeile => _tragwerk.Text;
 
     internal Vector2 StuetzeDazuMitte => _dazuKnopf!.GetGlobalRect().GetCenter();
