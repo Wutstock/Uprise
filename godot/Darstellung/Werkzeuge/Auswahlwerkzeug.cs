@@ -17,6 +17,7 @@ internal sealed class Auswahlwerkzeug : IWerkzeug
         var (x, y) = p.Meter;
         var getroffen = _k.TeilImBild(p) ?? _k.Bauwerk.AmPunkt(x, y, AuswahlAbstandMeter);
         _k.Ansicht.AuswahlId = getroffen?.Id;
+        _k.Ansicht.RaumAuswahlId = getroffen is null ? _k.Raeume.RaumAm(x, y)?.Id : null;
         _k.Aktualisieren();
     }
 

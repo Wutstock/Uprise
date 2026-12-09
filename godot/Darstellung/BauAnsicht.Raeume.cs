@@ -1,0 +1,76 @@
+using static Uprise.Core.Texte.Sprache;
+using Godot;
+using Uprise.Core.Welt;
+
+namespace Uprise.Darstellung;
+
+/// <summary>Raeume als farbige Flaechen hinter dem Tragwerk, mit Namen (Bauplan 0.4, Abschnitt 7; Platzhalter-Grafik).</summary>
+public partial class BauAnsicht
+{
+    private static readonly Color RaumKaputt = new("5a2a22");
+    private static readonly Color RaumRahmenOk = new(0.5f, 0.95f, 0.5f, 0.9f);
+    private static readonly Color RaumRahmenNein = new(1f, 0.4f, 0.35f, 0.9f);
+
+    public Raumplan? Raeume { get; set; }
+
+    /// <summary>Rahmen, der gerade fuer einen neuen Raum aufgezogen wird (Meter, Stockwerk).</summary>
+    public (int VonM, int BisM, int Stockwerk, bool Ok)? RaumRahmen { get; set; }
+
+    public int? RaumAuswahlId { get; set; }
+
+    private void ZeichneRaeume()
+    {
+        if (Raeume is null) return;
+        int h = Raeume.Katalog.RaumhoeheM;
+        foreach (var r in Raeume.Raeume)
+        {
+            var art = Raeume.Katalog[r.ArtId];
+            var flaeche = RaumFlaeche(r.VonM, r.BisM, r.Stockwerk, h);
+            var farbe = new Color(art.Farbe);
+            if (r.Zustand < 0.4) farbe = farbe.Darkened(0.35f); // Platzhalter fuer Moos und abblaetternde Farbe (OF-041)
+            if (r.Kaputt) farbe = farbe.Lerp(RaumKaputt, 0.6f);
+            DrawRect(flaeche, farbe with { A = 0.55f });
+            DrawRect(flaeche, Kontur with { A = 0.5f }, false, 1 / Kamera!.Faktor);
+            string name = r.Kaputt ? T("{0} (kaputt)", art.Name) : art.Name;
+            float platz = flaeche.Size.X * Kamera.Faktor - 6;
+            Text(flaeche.GetCenter() + new Vector2(0, -6 / Kamera.Faktor), Passend(name, platz, 13), 13, Colors.White);
+            if (!Raeume.Erreichbar(r))
+                Text(flaeche.GetCenter() + new Vector2(0, 12 / Kamera.Faktor), Passend(T("nicht erreichbar"), platz, 12), 12, new Color("ffb0a0"));
+        }
+    }
+
+    /// <summary>Auswahlrahmen und gezogener Rahmen, ueber dem Tragwerk gezeichnet.</summary>
+    private void ZeichneRaumRahmen()
+    {
+        if (Raeume is not null && RaumAuswahlId is { } id && Raeume.Finde(id) is { } gewaehlt)
+            DrawRect(RaumFlaeche(gewaehlt.VonM, gewaehlt.BisM, gewaehlt.Stockwerk, Raeume.Katalog.RaumhoeheM).Grow(2 / Kamera!.Faktor),
+                AuswahlFarbe, false, 3 / Kamera.Faktor);
+        if (RaumRahmen is not { } rr || Raeume is null) return;
+        var f = RaumFlaeche(rr.VonM, rr.BisM, rr.Stockwerk, Raeume.Katalog.RaumhoeheM);
+        var farbe = rr.Ok ? RaumRahmenOk : RaumRahmenNein;
+        DrawRect(f, farbe with { A = 0.18f });
+        DrawRect(f, farbe, false, 2 / Kamera!.Faktor);
+        Text(f.GetCenter(), T("{0} m", rr.BisM - rr.VonM), 14, Colors.White);
+    }
+
+    /// <summary>Kuerzt einen Namen mit „…“, bis er in die Raumbreite (Bildschirmpixel) passt.</summary>
+    private static string Passend(string text, float breitePx, int groesse)
+    {
+        var schrift = ThemeDB.FallbackFont;
+        if (schrift.GetStringSize(text, HorizontalAlignment.Left, -1, groesse).X <= breitePx) return text;
+        for (int n = text.Length - 1; n > 1; n--)
+        {
+            string kurz = text[..n].TrimEnd() + "…";
+            if (schrift.GetStringSize(kurz, HorizontalAlignment.Left, -1, groesse).X <= breitePx) return kurz;
+        }
+        return "";
+    }
+
+    /// <summary>Raum vom Fussboden bis unter die Decke darueber (die Decke haengt 0,5 m von der Stockwerkslinie).</summary>
+    public static Rect2 RaumFlaeche(int vonM, int bisM, int stockwerk, int raumhoeheM)
+    {
+        var unten = Mass.ZuPixel(vonM, stockwerk * raumhoeheM);
+        var oben = Mass.ZuPixel(bisM, (stockwerk + 1) * raumhoeheM - DeckeDickeMeter);
+        return new Rect2(unten.X, oben.Y, oben.X - unten.X, unten.Y - oben.Y);
+    }
+}

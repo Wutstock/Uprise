@@ -42,6 +42,10 @@ public static class Probefoto
         if (args.Contains("--verformung")) szene.VerformungZeigen(true);
         string? auswahl = args.FirstOrDefault(a => a.StartsWith("--auswahl="))?["--auswahl=".Length..];
         if (int.TryParse(auswahl, out int id)) szene.Auswaehlen(id);
+        string? raum = args.FirstOrDefault(a => a.StartsWith("--raum="))?["--raum=".Length..];
+        if (int.TryParse(raum, out int raumId)) szene.RaumAuswaehlen(raumId);
+        string? anbieten = args.FirstOrDefault(a => a.StartsWith("--raumfenster="))?["--raumfenster=".Length..];
+        if (anbieten?.Split(',').Select(int.Parse).ToArray() is [var rv, var rb, var rs]) szene.RaumAnbieten(rv, rb, rs);
         string? zoom = args.FirstOrDefault(a => a.StartsWith("--zoom="))?["--zoom=".Length..];
         if (int.TryParse(zoom, out int richtung))
         {

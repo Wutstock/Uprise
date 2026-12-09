@@ -14,6 +14,7 @@ public partial class Werkzeugleiste : PanelContainer
     private static readonly (Werkzeug Wz, string Name, string Tipp)[] Werkzeuge =
     {
         (Werkzeug.Auswahl, T("Auswahl"), T("Bauteil anklicken und ansehen")),
+        (Werkzeug.Raum, T("Raum"), T("Rahmen auf einem Stockwerk ziehen, dann die Raumart wählen. Oben braucht ein Raum eine Decke darunter.")),
         (Werkzeug.Stuetze, T("Stütze"), T("Senkrecht. Steht auf dem Boden oder auf einem Träger bzw. einer Decke. Rastet auf 25 cm ein.")),
         (Werkzeug.Traeger, T("Träger"), T("Träger = Balken (schmal). Trägt Last und leitet sie zu den Stützen.\nLiegt auf mindestens zwei Stützen oder Wänden. Rastet auf 25 cm ein.")),
         (Werkzeug.Decke, T("Decke/Boden"), T("Decke/Boden = die Fläche, auf der man steht, über die ganze Gebäudetiefe (6 m).\n0,5 m dick, mit Zwischenboden für die Grundversorgung (Leitungen ab Stufe 0.5).\nLiegt auf Trägern, Stützen oder Wänden; Räume brauchen später eine Decke darunter.\nSpringt bevorzugt auf die Stockwerkslinien; die Oberkante ist der Fußboden.")),
@@ -65,6 +66,12 @@ public partial class Werkzeugleiste : PanelContainer
     internal bool MaterialGesperrt(string materialId) => _materialKnoepfe[materialId].Disabled;
     internal Vector2 LastKnopfMitte(double tonnen) => _lastKnoepfe[tonnen].GetGlobalRect().GetCenter();
     internal Vector2 TiefeKnopfMitte(int tiefe) => _tiefeKnoepfe[tiefe].GetGlobalRect().GetCenter();
+
+    /// <summary>Raeume gibt es nur im Motel; Testlasten nur im Sandkasten.</summary>
+    public void ZeigeSpielart(Uprise.Core.Welt.Spielart art)
+    {
+        _werkzeugKnoepfe[Werkzeug.Raum].Visible = art == Uprise.Core.Welt.Spielart.Motel;
+    }
 
     public void WaehleWerkzeug(Werkzeug wz) => _werkzeugKnoepfe[wz].SetPressedNoSignal(true);
     public void WaehleMaterial(string id) => _materialKnoepfe[id].SetPressedNoSignal(true);

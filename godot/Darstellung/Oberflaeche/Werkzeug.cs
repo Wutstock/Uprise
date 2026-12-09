@@ -4,6 +4,7 @@ namespace Uprise.Darstellung;
 public enum Werkzeug
 {
     Auswahl,
+    Raum,
     Stuetze,
     Traeger,
     Decke,

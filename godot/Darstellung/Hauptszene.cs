@@ -47,7 +47,7 @@ public partial class Hauptszene : Node2D
 
         _kamera = new Kamera();
         AddChild(_kamera);
-        _ansicht = new BauAnsicht { Bauwerk = _bauwerk, Kamera = _kamera };
+        _ansicht = new BauAnsicht { Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Kamera = _kamera };
         AddChild(_ansicht);
         _ui = new Oberflaeche();
         AddChild(_ui);
@@ -57,7 +57,7 @@ public partial class Hauptszene : Node2D
         _meldungen.Gemeldet += () => { ZeigeUhr(); Aktualisieren(); };
         _kontext = new Werkzeugkontext
         {
-            Bauwerk = _bauwerk, Verlauf = _verlauf, Katalog = _katalog, Ansicht = _ansicht, Ui = _ui, Kamera = _kamera,
+            Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Verlauf = _verlauf, Katalog = _katalog, Ansicht = _ansicht, Ui = _ui, Kamera = _kamera,
             Meldungen = _meldungen, Aktualisieren = Aktualisieren, StatikZeigen = StatikZeigen,
         };
         _abriss = new Abrissaktion(_kontext);
@@ -82,6 +82,7 @@ public partial class Hauptszene : Node2D
         IWerkzeug[] alle =
         {
             new Auswahlwerkzeug(_kontext),
+            new Raumwerkzeug(_kontext),
             new Bauwerkzeug(_kontext, Werkzeug.Stuetze, BauteilArt.Stuetze),
             new Bauwerkzeug(_kontext, Werkzeug.Traeger, BauteilArt.Traeger),
             new Bauwerkzeug(_kontext, Werkzeug.Decke, BauteilArt.Decke),
@@ -99,6 +100,7 @@ public partial class Hauptszene : Node2D
     {
         _kamera.Bewegt += () => { _ui.ZeigeZoom(_kamera.Faktor); _ansicht.QueueRedraw(); };
         _bauwerk.Geaendert += Aktualisieren;
+        _welt.Raumplan.Geaendert += Aktualisieren;
         _ui.WerkzeugGewaehlt += WaehleWerkzeug;
         _ui.MaterialGewaehlt += id => { _kontext.Material = id; _ui.WaehleMaterial(id); };
         _ui.SpeichernGedrueckt += Speichern;
@@ -288,7 +290,8 @@ public partial class Hauptszene : Node2D
     /// <summary>Esc: Aufziehen und Auswahl verwerfen; ist nichts zu verwerfen, oeffnet sich das Pause-Menue.</summary>
     private void Abbrechen()
     {
-        if (!_werkzeug.Beschaeftigt && _ansicht.AuswahlId is null)
+        if (_ui.RaumfensterSchliessen()) return;
+        if (!_werkzeug.Beschaeftigt && _ansicht.AuswahlId is null && _ansicht.RaumAuswahlId is null)
         {
             PausemenueOeffnen();
             return;
@@ -296,6 +299,7 @@ public partial class Hauptszene : Node2D
         _werkzeug.Abbrechen();
         _ansicht.Auflager = null;
         _ansicht.AuswahlId = null;
+        _ansicht.RaumAuswahlId = null;
         _ui.CursorHinweis(null, Vector2.Zero, true);
         Aktualisieren();
     }
@@ -394,6 +398,9 @@ public partial class Hauptszene : Node2D
         _ui.ZeigeInfo(auswahl, _katalog, auswahl is not null && haengend.Contains(auswahl.Id), teilStatik,
             auswahl is null ? null : Infotexte.Versagen(_bauwerk, auswahl, teilStatik),
             auswahl is null ? null : Infotexte.Gruendung(_bauwerk, auswahl, _ansicht.BodenZeigen));
+        if (auswahl is null && _ansicht.RaumAuswahlId is { } rid && _welt.Raumplan.Finde(rid) is { } raum)
+            _ui.ZeigeRaum(Infotexte.Raum(_welt.Raumplan, raum));
+        else if (_ansicht.RaumAuswahlId is not null) _ansicht.RaumAuswahlId = null;
         _ui.ZeigeSumme(_bauwerk.Anzahl, _bauwerk.Summe(), haengend.Count, statik, _bauwerk.Grundstueck.Truemmer.Count());
         _ui.ZeigeLegende(_ansicht.StatikAnsicht, _ansicht.VerformungZeigen, _ansicht.Ueberhoehung, statik);
         if (!statik.Berechnet) _ui.Meldung(statik.Fehler!, fehler: true);
@@ -429,6 +436,22 @@ public partial class Hauptszene : Node2D
     {
         _ansicht.AuswahlId = id;
         Aktualisieren();
+    }
+
+    /// <summary>Raum auswaehlen, ohne Maus.</summary>
+    internal void RaumAuswaehlen(int id)
+    {
+        _ansicht.AuswahlId = null;
+        _ansicht.RaumAuswahlId = id;
+        Aktualisieren();
+    }
+
+    /// <summary>Raumrahmen mit offenem Fenster „Raum einrichten“ zeigen (Probefoto).</summary>
+    internal void RaumAnbieten(int von, int bis, int stockwerk)
+    {
+        _ansicht.RaumRahmen = (von, bis, stockwerk, true);
+        _ui.RaumAnbieten(_welt.Raumplan, von, bis, stockwerk, _ => { }, () => { });
+        _ansicht.QueueRedraw();
     }
 
     /// <summary>Leertaste ohne Taste ausloesen.</summary>

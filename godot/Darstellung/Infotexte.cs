@@ -1,5 +1,6 @@
 using static Uprise.Core.Texte.Sprache;
 using Uprise.Core;
+using Uprise.Core.Welt;
 using Uprise.Core.Boden;
 using Uprise.Core.Statik;
 using Uprise.Core.Versagen;
@@ -34,5 +35,20 @@ internal static class Infotexte
         for (int m = g.XVon / 4; m <= (g.XBis - 1) / 4 && !bekannt; m++) bekannt = bauwerk.Boden.IstGebohrt(m);
         if (g.XVon == g.XBis) bekannt = bekannt || bauwerk.Boden.IstGebohrt(g.XVon / 4);
         return Infofenster.GruendungText(g, bekannt, setzung);
+    }
+
+    /// <summary>Infotext zu einem Raum (Bauplan 0.4, Abschnitt 7).</summary>
+    public static string Raum(Raumplan plan, Raum r)
+    {
+        var art = plan.Katalog[r.ArtId];
+        string lage = r.Stockwerk == 0 ? T("Erdgeschoss") : T("Stockwerk {0}", r.Stockwerk);
+        return T("{0} (Raum Nr. {1})\n", art.Name, r.Id)
+            + T("{0} m breit · {1} · von {2} m bis {3} m\n", r.BreiteM, lage, r.VonM, r.BisM)
+            + T("Zustand: {0}", Mass.Prozent(r.Zustand)) + (r.Kaputt ? T(" – kaputt, nicht benutzbar") : "") + "\n"
+            + T("Last auf dem Boden: {0:0} kg je m²\n", art.NutzlastKgM2)
+            + (plan.Erreichbar(r) ? "" : T("⚠ Nicht erreichbar: Es fehlt eine Treppe darunter.\n"))
+            + (art.BrauchtFenster && !plan.HatFenster(r) ? T("⚠ Kein Fenster mehr: Beide Seiten sind zugebaut.\n") : "")
+            + (plan.Getragen(r) ? "" : T("⚠ Steht auf keiner Decke mehr.\n"))
+            + T("Abreißen gibt {0} zurück; das Tragwerk bleibt stehen.", Mass.Euro(plan.Kosten(r.ArtId) * plan.Katalog.AbrissErstattung));
     }
 }

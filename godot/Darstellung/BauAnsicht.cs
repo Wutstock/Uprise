@@ -46,6 +46,7 @@ public partial class BauAnsicht : Node2D
         ZeichneUmgebung(sicht);
         ZeichneBodenschichten(sicht);
         ZeichneRaster(sicht);
+        ZeichneRaeume();
         // Fundamente zuerst (im Boden), Decken zuletzt, damit Stuetzen darunter hinter der Deckenplatte verschwinden.
         foreach (var b in Bauwerk.Bauteile.OrderBy(t => t.IstFundament ? 0 : t.Art == BauteilArt.Decke ? 2 : 1))
         {
@@ -80,6 +81,7 @@ public partial class BauAnsicht : Node2D
                 DrawPolyline(new[] { dreieck[0], dreieck[1], dreieck[2], dreieck[0] }, Kontur, 1 / Kamera.Faktor);
             }
         }
+        ZeichneRaumRahmen();
         if (Fang is { } fang) ZeichneFang(fang, sicht);
     }
 

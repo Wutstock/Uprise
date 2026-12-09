@@ -28,6 +28,7 @@ internal sealed class Abrisswerkzeug : IWerkzeug
             _k.Bauwerk.Grundstueck.TruemmerRaeumen(truemmer.Id);
             _k.Ui.Meldung(T("Trümmerhaufen weggeräumt."));
         }
+        else if (_k.Raeume.RaumAm(x, y) is { } raum) _abriss.RaumAbreissen(raum.Id);
     }
 
     public void Bewegt(Mauspunkt p) => Auswahlwerkzeug.OhneHinweis(_k, p);

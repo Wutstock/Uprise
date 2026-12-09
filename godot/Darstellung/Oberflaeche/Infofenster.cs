@@ -25,6 +25,13 @@ public partial class Infofenster : PanelContainer
         spalte.AddChild(Knopf(T("Abreißen (Entf)"), T("Dieses Bauteil abreißen"), () => AbreissenGedrueckt?.Invoke()));
     }
 
+    /// <summary>Fertiger Text (z. B. zu einem Raum, <see cref="Infotexte.Raum"/>).</summary>
+    public void ZeigeText(string text)
+    {
+        Visible = true;
+        _text.Text = text;
+    }
+
     public void Zeigen(Bauteil? b, Materialkatalog katalog, bool haengt, TeilErgebnis? statik, string? versagen, string? gruendung)
     {
         Visible = b is not null;

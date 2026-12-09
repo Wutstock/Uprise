@@ -9,6 +9,7 @@ namespace Uprise.Darstellung.Werkzeuge;
 internal sealed class Werkzeugkontext
 {
     public required Bauwerk Bauwerk { get; init; }
+    public required Uprise.Core.Welt.Raumplan Raeume { get; init; }
     public required Verlauf Verlauf { get; init; }
     public required Materialkatalog Katalog { get; init; }
     public required BauAnsicht Ansicht { get; init; }

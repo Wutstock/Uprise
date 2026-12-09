@@ -21,6 +21,7 @@ public partial class Oberflaeche : CanvasLayer
     private readonly Legende _legende = new();
     private readonly Meldungszeile _meldung = new();
     private readonly Mauszeigerhinweis _hinweis = new();
+    private readonly Raumfenster _raumfenster = new();
 
     /// <summary>Menues liegen ueber allem; die Hauptszene verbindet ihre Knoepfe direkt.</summary>
     internal Hauptmenue Hauptmenue { get; } = new();
@@ -54,6 +55,7 @@ public partial class Oberflaeche : CanvasLayer
         AddChild(_legende);
         AddChild(_meldung);
         AddChild(_hinweis);
+        AddChild(_raumfenster);
         AddChild(Pausemenue);
         AddChild(Hauptmenue);
     }
@@ -63,6 +65,7 @@ public partial class Oberflaeche : CanvasLayer
     {
         _kopf.ZeigeSpielart(art);
         _uhr.ZeigeSpielart(art);
+        _werkzeuge.ZeigeSpielart(art);
     }
 
     /// <summary>Ist ein Menue offen? Dann gehen Maus und Tasten nicht an den Bau.</summary>
@@ -78,10 +81,23 @@ public partial class Oberflaeche : CanvasLayer
         _legende.Zeigen(statik, verformung, ueberhoehung, ergebnis);
     public void ZeigeInfo(Bauteil? b, Materialkatalog katalog, bool haengt, TeilErgebnis? statik = null,
         string? versagen = null, string? gruendung = null) => _info.Zeigen(b, katalog, haengt, statik, versagen, gruendung);
+    public void ZeigeRaum(string text) => _info.ZeigeText(text);
     public void Meldung(string text, bool fehler = false) => _meldung.Zeigen(text, fehler);
     public void CursorHinweis(string? text, Vector2 position, bool ok) => _hinweis.Zeigen(text, position, ok);
     public void Warnung(Meldung m, bool gebremst) => _warnung.Zeigen(m, gebremst);
     public void Rueckfrage(string text, Action ja) => _rueckfrage.Fragen(text, ja);
+    public void RaumAnbieten(Raumplan plan, int von, int bis, int stockwerk, Action<string> gewaehlt, Action abgebrochen) =>
+        _raumfenster.Anbieten(plan, von, bis, stockwerk, gewaehlt, abgebrochen);
+
+    /// <summary>Offenes Raumfenster schliessen (Esc); true, wenn eines offen war.</summary>
+    public bool RaumfensterSchliessen()
+    {
+        bool offen = _raumfenster.Visible;
+        _raumfenster.Schliessen();
+        return offen;
+    }
+
+    internal Raumfenster Raumfenster => _raumfenster;
 
     // ---------- Knoepfe ohne Signal setzen (Tasten und Kern sind die Quelle) ----------
 

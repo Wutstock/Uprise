@@ -17,7 +17,23 @@ internal sealed class Abrissaktion
     public void Auswahl()
     {
         if (_k.Ansicht.AuswahlId is { } id) Abreissen(id);
+        else if (_k.Ansicht.RaumAuswahlId is { } raum) RaumAbreissen(raum);
         else _k.Ui.Meldung(T("Erst ein Bauteil mit „Auswahl“ anklicken."));
+    }
+
+    /// <summary>Raum abreissen (Bauplan 0.4, 7.2): 30 % zurueck, das Tragwerk bleibt. Fragt vorher.</summary>
+    public void RaumAbreissen(int id)
+    {
+        if (_k.Raeume.Finde(id) is not { } raum) return;
+        var art = _k.Raeume.Katalog[raum.ArtId];
+        double zurueck = _k.Raeume.Kosten(raum.ArtId) * _k.Raeume.Katalog.AbrissErstattung;
+        _k.Ui.Rueckfrage(T("{0} abreißen? Es gibt {1} zurück. Das Tragwerk bleibt stehen.", art.Name, Mass.Euro(zurueck)), () =>
+        {
+            _k.Raeume.Abreissen(id);
+            if (_k.Ansicht.RaumAuswahlId == id) _k.Ansicht.RaumAuswahlId = null;
+            _k.Ui.Meldung(T("{0} abgerissen.", art.Name));
+            _k.Aktualisieren();
+        });
     }
 
     public void Abreissen(int id)
