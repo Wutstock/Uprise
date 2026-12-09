@@ -539,7 +539,7 @@ Zeichnet den Bau verbogen, so wie er unter der Last nachgibt – stark übertrie
 Zeigt, wie stark jedes Teil belastet ist (Taste S).;
 Ziehen zum Bauen;
 Zimmer;
-Zimmer, Rezeption, Bad und mehr: Rahmen ziehen, dann die Raumart wählen;
+Zimmer, Rezeption, Bad und mehr: erst die Raumart wählen, dann den Rahmen ziehen;
 Zinsen für die Jahreszeit;
 Zoom {0:0} %;
 Zu kurz.;
@@ -656,6 +656,7 @@ Der letzte Bericht steht in der Verwaltung.";
 {0}, Jahr {1} (Tag {2}–{3});
 {0}. Stock;
 {0}: Gewinn {1}. Der Bericht liegt in der Verwaltung.;
+{0}: ab {1} m breit, Ausbau {2}. Danach den Rahmen ziehen.;
 {0}: {1};
 "{0}: {1}   [Grundpreis {2}]
 {3}";

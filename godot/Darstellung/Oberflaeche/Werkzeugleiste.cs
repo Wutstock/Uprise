@@ -9,6 +9,8 @@ namespace Uprise.Darstellung;
 /// Hauptleiste unten (UI-Konzept 2 B, 3): oben die Gruppen des Baumenues (Räume, Tragwerk, Wege, Werkzeuge) und rechts die
 /// Knoepfe fuer die anderen Ebenen (Karte, Verwaltung, Forschung); darunter die Eintraege der gewaehlten Gruppe mit Material,
 /// Fundamenttiefe bzw. Testlast; ganz unten die Tastenhilfe. Im Sandkasten nur Tragwerk und Werkzeuge, ohne Ebenen-Knoepfe.
+/// Baumodus (Norman 09.12.2026, R1-2): Gruppe Räume zeigt gleich die Raumarten; erst Art waehlen, dann Rahmen ziehen.
+/// Ein zweiter Klick auf die offene Gruppe schliesst sie: dann ist „Auswahl“ aktiv, ohne Raster.
 /// </summary>
 public partial class Werkzeugleiste : PanelContainer
 {
@@ -32,7 +34,7 @@ public partial class Werkzeugleiste : PanelContainer
 
     private static readonly (Baugruppe Gruppe, string Name, string Tipp)[] Gruppen =
     {
-        (Baugruppe.Raeume, T("Räume"), T("Zimmer, Rezeption, Bad und mehr: Rahmen ziehen, dann die Raumart wählen")),
+        (Baugruppe.Raeume, T("Räume"), T("Zimmer, Rezeption, Bad und mehr: erst die Raumart wählen, dann den Rahmen ziehen")),
         (Baugruppe.Tragwerk, T("Tragwerk"), T("Stützen, Träger, Decken, Wände und Fundamente einzeln bauen")),
         (Baugruppe.Wege, T("Wege"), T("Treppen (Aufzüge kommen später)")),
         (Baugruppe.Werkzeuge, T("Werkzeuge"), T("Auswählen, Probebohrung, Abriss")),
@@ -55,7 +57,11 @@ public partial class Werkzeugleiste : PanelContainer
     private readonly List<Control> _tiefeTeile = new();
     private Label? _hilfe;
     private Button _karte = null!;
-    private Baugruppe _gruppe = Baugruppe.Tragwerk;
+    /// <summary>Offene Gruppe; null = keine offen, dann ist „Auswahl“ aktiv (Baumodus aus).</summary>
+    private Baugruppe? _gruppe = Baugruppe.Tragwerk;
+    private readonly HBoxContainer _raumarten = Zeile(6);
+    private readonly Dictionary<string, Button> _raumartKnoepfe = new();
+    private string? _letzteRaumart;
     private bool _motel;
     private bool _nurEbenen;
 
@@ -74,6 +80,9 @@ public partial class Werkzeugleiste : PanelContainer
     public event Action<double>? LastGewaehlt;
     public event Action<int>? TiefeGewaehlt;
 
+    /// <summary>Raumart in der Gruppe Räume gewaehlt (Id aus dem Raumkatalog).</summary>
+    public event Action<string>? RaumartGewaehlt;
+
     public Werkzeugleiste()
     {
         Gestalten(this);
@@ -88,7 +97,7 @@ public partial class Werkzeugleiste : PanelContainer
         AddChild(spalte);
         spalte.AddChild(_kopf);
         spalte.AddChild(_zeile);
-        var gruppen = new ButtonGroup();
+        var gruppen = new ButtonGroup { AllowUnpress = true };
         foreach (var (g, name, tipp) in Gruppen)
         {
             _gruppenKnoepfe[g] = Gruppenknopf(name, tipp, gruppen, () => GruppeGewaehlt(g));
@@ -102,6 +111,7 @@ public partial class Werkzeugleiste : PanelContainer
         _ebenen.AddChild(Knopf(T("Verwaltung"), T("Finanzen, Berichte, Preise, Personal, Dienstleister (Taste O)"), () => VerwaltungGedrueckt?.Invoke()));
         _ebenen.AddChild(Knopf(T("Forschung"), T("Forschungsliste (Taste R)"), () => ForschungGedrueckt?.Invoke()));
         SetzeKarte(false);
+        _zeile.AddChild(_raumarten);
         var werkzeugGruppe = new ButtonGroup();
         foreach (var (wz, name, tipp) in Werkzeuge)
         {
@@ -116,16 +126,65 @@ public partial class Werkzeugleiste : PanelContainer
         Sichtbarkeit();
     }
 
-    /// <summary>Gruppe oben angeklickt: ihr zuletzt benutztes Werkzeug waehlen (sonst das erste).</summary>
+    /// <summary>Je Raumart (ohne Treppe, die steht unter „Wege“) ein Knopf in der Gruppe Räume.</summary>
+    public void RaumartenSetzen(Uprise.Core.Welt.Raumkatalog katalog)
+    {
+        var gruppe = new ButtonGroup();
+        foreach (var art in katalog.Alle.Where(a => !a.IstTreppe))
+        {
+            string id = art.Id;
+            var k = Gruppenknopf(art.Name, T("{0}: ab {1} m breit, Ausbau {2}. Danach den Rahmen ziehen.", art.Name, art.MinBreiteM,
+                Mass.Euro(art.AusbauEuro + art.FensterEuro)), gruppe, () => RaumartGewaehlt?.Invoke(id));
+            _raumartKnoepfe[id] = k;
+            _raumarten.AddChild(k);
+        }
+        Sichtbarkeit();
+    }
+
+    /// <summary>Gruppe oben angeklickt: ihr zuletzt benutztes Werkzeug waehlen (sonst das erste); bei Räume die zuletzt
+    /// gewaehlte Raumart. War die Gruppe schon offen, schliesst der Klick sie (Baumodus aus).</summary>
     private void GruppeGewaehlt(Baugruppe g)
     {
+        if (g == _gruppe)
+        {
+            GruppeSchliessen();
+            WerkzeugGewaehlt?.Invoke(Werkzeug.Auswahl);
+            return;
+        }
+        if (g == Baugruppe.Raeume && _raumartKnoepfe.Count > 0)
+        {
+            RaumartGewaehlt?.Invoke(_letzteRaumart ?? _raumartKnoepfe.Keys.First());
+            return;
+        }
         var wz = _zuletzt.TryGetValue(g, out var z) ? z : Werkzeuge.Select(w => w.Wz).First(w => GruppeVon(w) == g && Erlaubt(w));
         WerkzeugGewaehlt?.Invoke(wz);
     }
 
+    /// <summary>Keine Gruppe offen: Leiste zeigt nur die Gruppen, „Auswahl“ ist aktiv.</summary>
+    public void GruppeSchliessen()
+    {
+        _gruppe = null;
+        foreach (var k in _gruppenKnoepfe.Values) k.SetPressedNoSignal(false);
+        _werkzeugKnoepfe[Werkzeug.Auswahl].SetPressedNoSignal(true);
+        Sichtbarkeit();
+    }
+
+    /// <summary>Raumart als gewaehlt zeigen (Gruppe Räume offen).</summary>
+    public void WaehleRaumart(string id)
+    {
+        _letzteRaumart = id;
+        if (_raumartKnoepfe.TryGetValue(id, out var k)) k.SetPressedNoSignal(true);
+        _gruppe = Baugruppe.Raeume;
+        Sichtbarkeit();
+    }
+
+    internal bool RaumartSichtbar(string id) => _raumartKnoepfe[id].IsVisibleInTree();
+    internal Vector2 RaumartMitte(string id) => _raumartKnoepfe[id].GetGlobalRect().GetCenter();
+
     private bool Erlaubt(Werkzeug wz) => wz switch
     {
-        Werkzeug.Raum or Werkzeug.Treppe => _motel,
+        Werkzeug.Raum => _motel && _raumartKnoepfe.Count == 0, // sonst stehen die Raumarten selbst in der Leiste
+        Werkzeug.Treppe => _motel,
         Werkzeug.Testlast => !_motel,
         _ => true,
     };
@@ -137,9 +196,10 @@ public partial class Werkzeugleiste : PanelContainer
         foreach (var (g, k) in _gruppenKnoepfe)
         {
             k.Visible = !_nurEbenen && GruppeErlaubt(g);
-            if (g == _gruppe && !k.ButtonPressed) k.SetPressedNoSignal(true);
+            k.SetPressedNoSignal(g == _gruppe);
         }
-        _zeile.Visible = !_nurEbenen;
+        _zeile.Visible = !_nurEbenen && _gruppe is not null;
+        _raumarten.Visible = _gruppe == Baugruppe.Raeume && _motel;
         if (_hilfe is not null) _hilfe.Visible = !_nurEbenen;
         foreach (var (wz, k) in _werkzeugKnoepfe) k.Visible = GruppeVon(wz) == _gruppe && Erlaubt(wz);
         foreach (var c in _materialTeile) c.Visible = _gruppe != Baugruppe.Werkzeuge;
@@ -157,7 +217,7 @@ public partial class Werkzeugleiste : PanelContainer
 
     internal bool BauenSichtbar => Visible && _zeile.Visible;
 
-    internal Baugruppe Gruppe => _gruppe;
+    internal Baugruppe? Gruppe => _gruppe;
 
     internal bool GruppeSichtbar(Baugruppe g) => _gruppenKnoepfe[g].Visible;
 
@@ -183,7 +243,7 @@ public partial class Werkzeugleiste : PanelContainer
     public void ZeigeSpielart(Uprise.Core.Welt.Spielart art)
     {
         _motel = art == Uprise.Core.Welt.Spielart.Motel;
-        if (!GruppeErlaubt(_gruppe)) _gruppe = Baugruppe.Tragwerk;
+        if (_gruppe is { } g && !GruppeErlaubt(g)) _gruppe = Baugruppe.Tragwerk;
         _zuletzt.Clear();
         Sichtbarkeit();
     }
@@ -197,9 +257,15 @@ public partial class Werkzeugleiste : PanelContainer
     /// <summary>Werkzeug gewaehlt (Knopf, Taste oder Rechtsklick-Menue): seine Gruppe kommt nach vorn.</summary>
     public void WaehleWerkzeug(Werkzeug wz)
     {
+        if (wz == Werkzeug.Auswahl && _gruppe is null)
+        {
+            GruppeSchliessen();
+            return;
+        }
         _werkzeugKnoepfe[wz].SetPressedNoSignal(true);
-        _gruppe = GruppeVon(wz);
-        _zuletzt[_gruppe] = wz;
+        var gruppe = GruppeVon(wz);
+        _gruppe = gruppe;
+        _zuletzt[gruppe] = wz;
         Sichtbarkeit();
     }
     public void WaehleMaterial(string id) => _materialKnoepfe[id].SetPressedNoSignal(true);

@@ -223,6 +223,7 @@ public static class Eingabeprobe
         Pruefe("Neues Spiel: Motel auf 30 m mit Startmotel, in Pause, Frühling", !s.Ui.Hauptmenue.Visible
             && s.Welt.Art == Uprise.Core.Welt.Spielart.Motel && s.Bauwerk.Grundstueck.BreiteMeter == 30
             && s.Bauwerk.Anzahl == 7 && s.Zeit.Pausiert && s.Welt.Uhrzeit.StartsWith("Frühling · Tag 1/7"));
+        Pruefe("Motel startet ohne offene Baugruppe: Auswahl, kein Raster (Baumodus)", s.Ui.Leiste.Gruppe is null && !s.RasterAn);
         Pruefe("Statusleiste zeigt 3.000 € und die geschätzten Tageskosten", s.Ui.GeldText.StartsWith("3.000 €") && s.Ui.GeldText.Contains("(geschätzt)"));
         s.Tipps.SetzeAn(true);
         s.Tipps.Jetzt();
@@ -255,11 +256,16 @@ public static class Eingabeprobe
         Pruefe("um Mitternacht sind die laufenden Kosten gebucht", !s.Ui.GeldText.Contains("(geschätzt)") && s.Ui.GeldText.Contains("▼")
             && s.Welt.Kasse.Tagesbilanz(1) < -60);
 
-        // 24a. Raum oben auf der Motel-Decke: Rahmen ziehen, Fenster „Raum einrichten“, Zimmer waehlen. Esc schliesst das Fenster.
-        await WerkzeugKlick(s, Werkzeug.Raum);
+        // 24a. Raum oben auf der Motel-Decke (Baumodus, Norman 09.12.2026): erst Raumart unten waehlen, dann Rahmen ziehen.
+        await RaumartKlick(s, "zimmer_komfort");
+        Pruefe("Gruppe „Räume“ zeigt die Raumarten, ohne Treppe", s.Ui.Leiste.Gruppe == Baugruppe.Raeume
+            && s.Ui.Leiste.RaumartSichtbar("zimmer_einfach") && s.Ui.Leiste.RaumartSichtbar("rezeption") && s.RasterAn);
         await Ziehen(s, (1, 4), (5, 4));
-        Pruefe("Raumrahmen öffnet „Raum einrichten“; Komfort ohne 5 m gesperrt",
-            s.Ui.Raumfenster.Visible && s.Ui.Raumfenster.Gesperrt("zimmer_komfort") && !s.Ui.Raumfenster.Gesperrt("zimmer_einfach"));
+        Pruefe("Komfort mit 4 m ist zu schmal: Rahmen rot, kein Fenster", !s.Ui.Raumfenster.Visible && s.Welt.Raumplan.Anzahl == 5);
+        await RaumartKlick(s, "zimmer_einfach");
+        await Ziehen(s, (1, 4), (5, 4));
+        Pruefe("Rahmen mit gewählter Art öffnet „Raum einrichten“ nur für diese Art",
+            s.Ui.Raumfenster.Visible && !s.Ui.Raumfenster.Gesperrt("zimmer_einfach") && s.Ui.Raumfenster.Arten.SequenceEqual(new[] { "zimmer_einfach" }));
         await Taste(s, Key.Escape);
         Pruefe("Esc schließt „Raum einrichten“ ohne Raum", !s.Ui.Raumfenster.Visible && s.Welt.Raumplan.Anzahl == 5 && !s.Ui.Pausemenue.Visible);
         // Testrückmeldung 0.4 (T-02 bis T-04): Rechtsklick bricht ab, roter Rahmen öffnet nichts, Stockwerk nach Rahmenmitte.
@@ -403,6 +409,10 @@ public static class Eingabeprobe
         await Klick(s, s.Ui.Leiste.GruppeMitte(Baugruppe.Tragwerk));
         Pruefe("Gruppe „Tragwerk“ kehrt zur zuletzt benutzten Stütze zurück", s.Ui.Leiste.WerkzeugSichtbar(Werkzeug.Stuetze)
             && s.Ui.Leiste.Gruppe == Baugruppe.Tragwerk);
+        await Klick(s, s.Ui.Leiste.GruppeMitte(Baugruppe.Tragwerk));
+        Pruefe("zweiter Klick auf die offene Gruppe schließt sie: Auswahl, kein Raster", s.Ui.Leiste.Gruppe is null && !s.RasterAn
+            && !s.Ui.Leiste.WerkzeugSichtbar(Werkzeug.Stuetze));
+        await Klick(s, s.Ui.Leiste.GruppeMitte(Baugruppe.Tragwerk));
         s.Ui.Verwaltung.Oeffnen(s.Welt, Verwaltung.PersonalReiter);
         await Bild(s);
         var bewerber = s.Welt.Personal.Bewerber[0];
@@ -477,6 +487,13 @@ public static class Eingabeprobe
     {
         if (!s.Ui.Leiste.WerkzeugSichtbar(wz)) await Klick(s, s.Ui.Leiste.GruppeMitte(Werkzeugleiste.GruppeVon(wz)));
         await Klick(s, s.Ui.KnopfMitte(wz));
+    }
+
+    /// <summary>Raumart in der Gruppe „Räume“ waehlen: erst die Gruppe, falls sie nicht offen ist.</summary>
+    private static async Task RaumartKlick(Hauptszene s, string art)
+    {
+        if (s.Ui.Leiste.Gruppe != Baugruppe.Raeume) await Klick(s, s.Ui.Leiste.GruppeMitte(Baugruppe.Raeume));
+        await Klick(s, s.Ui.Leiste.RaumartMitte(art));
     }
 
     private static async Task Klick(Hauptszene s, Vector2 punkt)

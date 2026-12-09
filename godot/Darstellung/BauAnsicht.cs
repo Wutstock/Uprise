@@ -25,6 +25,9 @@ public partial class BauAnsicht : Node2D
     public IReadOnlySet<int> HaengendeIds { get; set; } = new HashSet<int>();
     public int? AuswahlId { get; set; }
 
+    /// <summary>Raster nur beim Bauen (Norman 09.12.2026, T-10): mit „Auswahl“ ohne offene Baugruppe ist es aus.</summary>
+    public bool RasterZeigen { get; set; } = true;
+
     /// <summary>Bauteil, das gerade aufgezogen wird (noch nicht gesetzt).</summary>
     public Bauteil? Vorschau { get; set; }
     public bool VorschauErlaubt { get; set; }
@@ -45,7 +48,7 @@ public partial class BauAnsicht : Node2D
         var sicht = SichtbarerBereich();
         ZeichneUmgebung(sicht);
         ZeichneBodenschichten(sicht);
-        ZeichneRaster(sicht);
+        if (RasterZeigen) ZeichneRaster(sicht);
         ZeichneRaeume();
         ZeichneGaeste();
         // Fundamente zuerst (im Boden), Decken zuletzt, damit Stuetzen darunter hinter der Deckenplatte verschwinden.
