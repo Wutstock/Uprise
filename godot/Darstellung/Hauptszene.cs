@@ -37,7 +37,7 @@ public partial class Hauptszene : Node2D
     public override void _Ready()
     {
         _katalog = Materialkatalog.Standard();
-        _bauwerk = new Bauwerk(_katalog);
+        _bauwerk = new Bauwerk(_katalog, Regelwerk.Standard());
         _verlauf = new Verlauf(_bauwerk);
         _zeit = new Zeitlauf(_bauwerk);
         _zeit.SetzeTempo(0); // Start in Pause, damit man sich einen Ueberblick verschafft (Norman 09.12.2026, A1)
@@ -115,7 +115,7 @@ public partial class Hauptszene : Node2D
         _ui.BodenUmgeschaltet += BodenZeigen;
         _ui.TruemmerRaeumenGedrueckt += () =>
         {
-            int n = _bauwerk.AlleTruemmerRaeumen();
+            int n = _bauwerk.Grundstueck.AlleTruemmerRaeumen();
             _ui.Meldung(n == 0 ? "Hier liegen keine Trümmer." : $"{n} Trümmerhaufen weggeräumt.");
         };
         _ui.ZurStelle += (x, y) => _kamera.Zentriere(Mass.ZuPixel(x, y));
@@ -334,7 +334,7 @@ public partial class Hauptszene : Node2D
         _ui.ZeigeInfo(auswahl, _katalog, auswahl is not null && haengend.Contains(auswahl.Id), teilStatik,
             auswahl is null ? null : Infotexte.Versagen(_bauwerk, auswahl, teilStatik),
             auswahl is null ? null : Infotexte.Gruendung(_bauwerk, auswahl, _ansicht.BodenZeigen));
-        _ui.ZeigeSumme(_bauwerk.Anzahl, _bauwerk.Summe(), haengend.Count, statik, _bauwerk.Truemmer.Count());
+        _ui.ZeigeSumme(_bauwerk.Anzahl, _bauwerk.Summe(), haengend.Count, statik, _bauwerk.Grundstueck.Truemmer.Count());
         _ui.ZeigeLegende(_ansicht.StatikAnsicht, _ansicht.VerformungZeigen, _ansicht.Ueberhoehung, statik);
         if (!statik.Berechnet) _ui.Meldung(statik.Fehler!, fehler: true);
         _ansicht.QueueRedraw();

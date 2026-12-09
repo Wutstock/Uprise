@@ -4,7 +4,7 @@ namespace Uprise.Core.Tests;
 
 internal static class Hilfen
 {
-    public static Bauwerk NeuesBauwerk() => new(Materialkatalog.Standard());
+    public static Bauwerk NeuesBauwerk() => new(Materialkatalog.Standard(), Regelwerk.Standard());
 
     /// <summary>Punkt aus Metern.</summary>
     public static Punkt M(double x, double y) => Punkt.AusMetern(x, y);

@@ -207,7 +207,7 @@ public static class Beispielbauten
     public static void Laden(Bauwerk bw, Beispielbau beispiel)
     {
         bw.Leeren();
-        bw.BodenSetzen(beispiel.Boden?.Invoke() ?? Bodenkarte.Einheitlich("fels"));
+        bw.Grundstueck.BodenSetzen(beispiel.Boden?.Invoke() ?? Bodenkarte.Einheitlich("fels"));
         beispiel.Bauen(bw);
     }
 }

@@ -52,7 +52,7 @@ public class TragTests
         // F2 (Norman 08.12.2026): Ueberstand so lang, wie die Rechnung ihn haelt.
         Bauwerk Holz()
         {
-            var b = new Bauwerk(Materialkatalog.Standard());
+            var b = new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard());
             b.Setze(BauteilArt.Stuetze, "holz", M(0, 0), M(0, 3));
             b.Setze(BauteilArt.Stuetze, "holz", M(4, 0), M(4, 3));
             return b;
@@ -60,7 +60,7 @@ public class TragTests
         Assert.NotNull(Holz().Hinzufuegen(BauteilArt.Decke, "holz", M(0, 3), M(5.25, 3), out _));   // 1,25 m Holz haelt
         Assert.Null(Holz().Hinzufuegen(BauteilArt.Decke, "holz", M(0, 3), M(7, 3), out var grund)); // 3 m Holz nicht
         Assert.Contains("Überstand", grund);
-        var bw3 = new Bauwerk(Materialkatalog.Standard());
+        var bw3 = new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard());
         bw3.Setze(BauteilArt.Stuetze, "stahl", M(0, 0), M(0, 3));
         bw3.Setze(BauteilArt.Stuetze, "stahl", M(6, 0), M(6, 3));
         Assert.NotNull(bw3.Hinzufuegen(BauteilArt.Decke, "stahl", M(0, 3), M(9, 3), out _));     // 3 m Stahl haelt

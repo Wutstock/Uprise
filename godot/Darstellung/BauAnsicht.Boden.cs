@@ -149,7 +149,7 @@ public partial class BauAnsicht
     {
         if (Bauwerk is null) return;
         float m = Mass.PixelJeMeter;
-        foreach (var t in Bauwerk.Truemmer)
+        foreach (var t in Bauwerk.Grundstueck.Truemmer)
         {
             var farbe = Bauwerk.Katalog.Gibt(t.MaterialId) ? new Color(Bauwerk.Katalog[t.MaterialId].Farbe) : new Color("777777");
             float x0 = (float)t.XVonM * m, x1 = (float)t.XBisM * m;

@@ -1,0 +1,109 @@
+using Uprise.Core.Boden;
+using Uprise.Core.Versagen;
+
+namespace Uprise.Core;
+
+/// <summary>
+/// Das Grundstueck unter dem Bau: Boden mit Probebohrungen, wie weit er eingesunken ist, und Truemmer, die darauf liegen
+/// (Bauplan 0.3, Abschnitte 4 und 2.8). Getrennt vom Tragwerk (<see cref="Bauwerk"/>), Code-Richtlinie 3.1, Bauplan 0.4 U4.
+/// </summary>
+public sealed class Grundstueck
+{
+    private readonly SortedDictionary<int, Truemmer> _truemmer = new();
+
+    public Grundstueck(Bodenkarte boden) => Boden = boden;
+
+    /// <summary>Wird nach jeder Aenderung ausgeloest (Boden, Einsinken, Truemmer).</summary>
+    public event Action? Geaendert;
+
+    /// <summary>Was unter dem Baugelaende liegt.</summary>
+    public Bodenkarte Boden { get; private set; }
+
+    /// <summary>Wie weit Fundamente und Fuesse eingesunken sind.</summary>
+    public Setzungen Setzungen { get; } = new();
+
+    /// <summary>Truemmer eingestuerzter Teile; behindern nichts, bis sie geraeumt werden.</summary>
+    public IEnumerable<Truemmer> Truemmer => _truemmer.Values;
+
+    /// <summary>Naechste freie Truemmer-ID; IDs werden nie wiederverwendet.</summary>
+    public int NaechsteTruemmerId { get; private set; } = 1;
+
+    /// <summary>Neuer Boden (Laden, Beispielbauten). Setzt das Einsinken zurueck.</summary>
+    public void BodenSetzen(Bodenkarte boden)
+    {
+        Boden = boden;
+        Setzungen.Leeren();
+        Geaendert?.Invoke();
+    }
+
+    /// <summary>Probebohrung an diesem Meter (Bauplan 0.3, 4.6); false, wenn dort schon gebohrt wurde.</summary>
+    public bool Bohren(int meter)
+    {
+        if (!Boden.Bohren(meter)) return false;
+        Geaendert?.Invoke();
+        return true;
+    }
+
+    /// <summary>Nach dem Einsinken: Statik neu rechnen lassen und die Ansicht auffrischen.</summary>
+    public void SetzungGeaendert() => Geaendert?.Invoke();
+
+    /// <summary>Ein eingestuerztes Teil wird zum Truemmerhaufen.</summary>
+    public Truemmer TruemmerAblegen(Bauteil teil, double tonnen)
+    {
+        double von, bis;
+        if (teil.IstSenkrecht)
+        {
+            // Ein senkrechtes Teil kippt um und liegt als Haufen neben seinem Fuss.
+            double breite = Math.Min(3, Math.Max(1, teil.LaengeMeter / 2));
+            von = teil.Start.XMeter - breite / 2;
+            bis = teil.Start.XMeter + breite / 2;
+        }
+        else
+        {
+            von = teil.Start.XMeter;
+            bis = teil.Ende.XMeter;
+        }
+        var t = new Truemmer(NaechsteTruemmerId++, Math.Max(0, von), Math.Min(Raster.BaugelaendeBreiteMeter, bis), teil.MaterialId, tonnen);
+        _truemmer.Add(t.Id, t);
+        Geaendert?.Invoke();
+        return t;
+    }
+
+    /// <summary>Setzt einen Truemmerhaufen mit seiner ID wieder ein (Laden, Rueckgaengig).</summary>
+    public void TruemmerEinsetzen(Truemmer t)
+    {
+        if (_truemmer.ContainsKey(t.Id)) throw new InvalidOperationException($"Trümmer Nr. {t.Id} gibt es schon.");
+        _truemmer.Add(t.Id, t);
+        NaechsteTruemmerId = Math.Max(NaechsteTruemmerId, t.Id + 1);
+        Geaendert?.Invoke();
+    }
+
+    public bool TruemmerRaeumen(int id)
+    {
+        if (!_truemmer.Remove(id)) return false;
+        Geaendert?.Invoke();
+        return true;
+    }
+
+    /// <summary>Raeumt alles weg; gibt zurueck, wie viele Haufen es waren.</summary>
+    public int AlleTruemmerRaeumen()
+    {
+        int anzahl = _truemmer.Count;
+        if (anzahl == 0) return 0;
+        _truemmer.Clear();
+        Geaendert?.Invoke();
+        return anzahl;
+    }
+
+    /// <summary>Der Truemmerhaufen am Punkt (Meter), wenn dort einer liegt.</summary>
+    public Truemmer? TruemmerAm(double xMeter, double yMeter) =>
+        yMeter is < -0.5 or > 1.5 ? null : _truemmer.Values.FirstOrDefault(t => xMeter >= t.XVonM - 0.25 && xMeter <= t.XBisM + 0.25);
+
+    /// <summary>Truemmer und Einsinken zuruecksetzen (Laden); ohne Ereignis, das loest das Bauwerk aus.</summary>
+    internal void Leeren(int naechsteTruemmerId)
+    {
+        _truemmer.Clear();
+        Setzungen.Leeren();
+        NaechsteTruemmerId = naechsteTruemmerId;
+    }
+}

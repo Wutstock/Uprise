@@ -64,8 +64,8 @@ public class BodenTests
         Assert.Equal("fels", k.ArtBei(10, 5, Regeln).Id);
         Assert.Equal("0–2 m Moor · 2–5 m Lehm · ab 5 m Fels", k.Beschreibung(10, Regeln));
         var bw = Mit(k);
-        Assert.True(bw.Bohren(10));
-        Assert.False(bw.Bohren(10));
+        Assert.True(bw.Grundstueck.Bohren(10));
+        Assert.False(bw.Grundstueck.Bohren(10));
         Assert.True(bw.Boden.IstGebohrt(10));
     }
 
@@ -202,7 +202,7 @@ public class BodenTests
         var fuesse = Holzbau(bw, 10, 2);
         bw.Setzungen.SetzeFuss(fuesse[2].Start.X, 0.08);
         bw.Setzungen.SetzeFuss(fuesse[1].Start.X, 0.04);
-        bw.SetzungGeaendert();
+        bw.Grundstueck.SetzungGeaendert();
         var neigung = Assert.Single(bw.Statik.Neigungen);
         Assert.True(neigung.NeigungRad < 0);
         Assert.Equal(Math.Atan(0.08 / 8) * 180 / Math.PI, neigung.Grad, 2);
@@ -215,7 +215,7 @@ public class BodenTests
         var fuesse = Holzbau(bw, 10, 2);
         var vorher = bw.Statik;
         foreach (var f in fuesse) bw.Setzungen.SetzeFuss(f.Start.X, 0.05);
-        bw.SetzungGeaendert();
+        bw.Grundstueck.SetzungGeaendert();
         var nachher = bw.Statik;
         foreach (var t in vorher.Teile.Values)
         {
@@ -234,7 +234,7 @@ public class BodenTests
         var fuesse = Holzbau(bw, 10, 2);
         double theta = 0.01; // Rad, rechte Seite tiefer
         foreach (var f in fuesse) bw.Setzungen.SetzeFuss(f.Start.X, theta * (f.Start.XMeter - 10));
-        bw.SetzungGeaendert();
+        bw.Grundstueck.SetzungGeaendert();
         var e = bw.Statik;
         var oben = bw.Bauteile.Where(b => b.IstSenkrecht).OrderByDescending(b => b.Ende.Y).First();
         var (_, ende) = e.EndVerschiebung(oben.Id)!.Value;
@@ -254,7 +254,7 @@ public class BodenTests
             var t = bw.Setze(BauteilArt.Traeger, "stahl", M(0, 3), M(10, 3));
             double ohne = bw.Statik.Schnitt(t.Id, 5)!.Value.M;
             bw.Setzungen.SetzeFuss(mitte.Start.X, setzung);
-            bw.SetzungGeaendert();
+            bw.Grundstueck.SetzungGeaendert();
             return bw.Statik.Schnitt(t.Id, 5)!.Value.M - ohne;
         }
         double einfach = Zusatz(0.01), doppelt = Zusatz(0.02);
@@ -288,7 +288,7 @@ public class BodenTests
     public void Fall26_Spielstand_behaelt_Boden_Fundamente_Einsinken_Schaden_Truemmer_und_Uhr()
     {
         var bw = Mit(Bodenkarte.Zufall(42, Regeln));
-        bw.Bohren(12);
+        bw.Grundstueck.Bohren(12);
         var f = bw.Hinzufuegen(BauteilArt.Fundament, "mauerwerk", M(9, 0), M(11, 0), out _, 2)!;
         var s = bw.Setze(BauteilArt.Stuetze, "holz", M(10, 0), M(10, 3));
         var frei = bw.Setze(BauteilArt.Stuetze, "holz", M(20, 0), M(20, 3));
@@ -309,7 +309,7 @@ public class BodenTests
         Assert.Equal((0.01, 0.02), neu.Setzungen.Fundament(f.Id));
         Assert.Equal(0.03, neu.Setzungen.Fuss(frei.Start.X));
         Assert.Equal(0.4, neu.SchadenVon(s.Id));
-        Assert.Single(neu.Truemmer);
+        Assert.Single(neu.Grundstueck.Truemmer);
         Assert.Equal("Tag 4 · 01:15", new Zeitlauf(neu).Uhrzeit);
     }
 

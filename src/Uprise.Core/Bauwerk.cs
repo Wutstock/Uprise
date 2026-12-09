@@ -19,14 +19,16 @@ public sealed class Bauwerk
     private Statikergebnis? _statik;
 
     private readonly Dictionary<int, double> _schaden = new();
-    private readonly SortedDictionary<int, Truemmer> _truemmer = new();
 
-    public Bauwerk(Materialkatalog katalog, Regelwerk? regeln = null, Bodenkarte? boden = null)
+    /// <param name="regeln">Regelwerte fuer Versagen, Boden und Zeit; kommen von aussen (Code-Richtlinie 3.1).</param>
+    /// <param name="boden">Ohne Angabe ueberall die beste Bodenart (Fels).</param>
+    public Bauwerk(Materialkatalog katalog, Regelwerk regeln, Bodenkarte? boden = null)
     {
         Katalog = katalog;
-        Regeln = regeln ?? Regelwerk.Standard();
-        Boden = boden ?? Bodenkarte.Einheitlich(Regeln.Bodenarten[^1].Id);
+        Regeln = regeln;
+        Grundstueck = new Grundstueck(boden ?? Bodenkarte.Einheitlich(Regeln.Bodenarten[^1].Id));
         Spielminuten = Regeln.StartStunde * 60;
+        Grundstueck.Geaendert += () => Geaendert?.Invoke();
         Geaendert += () => _statik = null;
     }
 
@@ -35,13 +37,16 @@ public sealed class Bauwerk
     /// <summary>Regelwerte fuer Versagen, Boden und Zeit (Stufe 0.3).</summary>
     public Regelwerk Regeln { get; }
 
-    /// <summary>Was unter dem Baugelaende liegt. Ohne Angabe ueberall die beste Bodenart (Fels).</summary>
-    public Bodenkarte Boden { get; private set; }
+    /// <summary>Boden, Einsinken und Truemmer unter dem Bau.</summary>
+    public Grundstueck Grundstueck { get; }
 
-    /// <summary>Wie weit Fundamente und Fuesse eingesunken sind.</summary>
-    public Setzungen Setzungen { get; } = new();
+    /// <summary>Kurzweg: der Boden des Grundstuecks (traegt die Statik).</summary>
+    public Bodenkarte Boden => Grundstueck.Boden;
 
-    /// <summary>Spielzeit in Minuten seit Tag 1, 00:00 (Bauplan 0.3, Abschnitt 5).</summary>
+    /// <summary>Kurzweg: wie weit Fundamente und Fuesse eingesunken sind (geht in die Statik ein).</summary>
+    public Setzungen Setzungen => Grundstueck.Setzungen;
+
+    /// <summary>Spielzeit in Minuten seit Tag 1, 00:00 (Bauplan 0.3, Abschnitt 5). Zieht mit Teil B in die Spielwelt um.</summary>
     public double Spielminuten { get; set; }
 
     /// <summary>Verbrauchter Anteil der Haltezeit je Teil (0 bis 1, Bauplan 0.3, Abschnitt 3).</summary>
@@ -55,79 +60,8 @@ public sealed class Bauwerk
         else _schaden[id] = anteil;
     }
 
-    /// <summary>Trümmer eingestuerzter Teile; behindern nichts, bis sie geraeumt werden.</summary>
-    public IEnumerable<Truemmer> Truemmer => _truemmer.Values;
-
-    public int NaechsteTruemmerId { get; private set; } = 1;
-
-    public Truemmer TruemmerAblegen(Bauteil teil)
-    {
-        double tonnen = Katalog.Gibt(teil.MaterialId) ? Katalog.Berechne(teil).GewichtKg / 1000 : 0;
-        double von, bis;
-        if (teil.IstSenkrecht)
-        {
-            // Ein senkrechtes Teil kippt um und liegt als Haufen neben seinem Fuss.
-            double breite = Math.Min(3, Math.Max(1, teil.LaengeMeter / 2));
-            von = teil.Start.XMeter - breite / 2;
-            bis = teil.Start.XMeter + breite / 2;
-        }
-        else
-        {
-            von = teil.Start.XMeter;
-            bis = teil.Ende.XMeter;
-        }
-        var t = new Truemmer(NaechsteTruemmerId++, Math.Max(0, von), Math.Min(Raster.BaugelaendeBreiteMeter, bis), teil.MaterialId, tonnen);
-        _truemmer.Add(t.Id, t);
-        Geaendert?.Invoke();
-        return t;
-    }
-
-    public void TruemmerEinsetzen(Truemmer t)
-    {
-        if (_truemmer.ContainsKey(t.Id)) throw new InvalidOperationException($"Trümmer Nr. {t.Id} gibt es schon.");
-        _truemmer.Add(t.Id, t);
-        NaechsteTruemmerId = Math.Max(NaechsteTruemmerId, t.Id + 1);
-        Geaendert?.Invoke();
-    }
-
-    public bool TruemmerRaeumen(int id)
-    {
-        if (!_truemmer.Remove(id)) return false;
-        Geaendert?.Invoke();
-        return true;
-    }
-
-    public int AlleTruemmerRaeumen()
-    {
-        int anzahl = _truemmer.Count;
-        if (anzahl == 0) return 0;
-        _truemmer.Clear();
-        Geaendert?.Invoke();
-        return anzahl;
-    }
-
-    /// <summary>Der Truemmerhaufen am Punkt (Meter), wenn dort einer liegt.</summary>
-    public Truemmer? TruemmerAm(double xMeter, double yMeter) =>
-        yMeter is < -0.5 or > 1.5 ? null : _truemmer.Values.FirstOrDefault(t => xMeter >= t.XVonM - 0.25 && xMeter <= t.XBisM + 0.25);
-
-    /// <summary>Neuer Boden (Laden, Beispielbauten). Setzt das Einsinken zurueck.</summary>
-    public void BodenSetzen(Bodenkarte boden)
-    {
-        Boden = boden;
-        Setzungen.Leeren();
-        Geaendert?.Invoke();
-    }
-
-    /// <summary>Probebohrung an diesem Meter (Bauplan 0.3, 4.6).</summary>
-    public bool Bohren(int meter)
-    {
-        if (!Boden.Bohren(meter)) return false;
-        Geaendert?.Invoke();
-        return true;
-    }
-
-    /// <summary>Nach dem Einsinken: Statik neu rechnen lassen und die Ansicht auffrischen.</summary>
-    public void SetzungGeaendert() => Geaendert?.Invoke();
+    /// <summary>Gewicht eines Teils in Tonnen (fuer Truemmer).</summary>
+    public double GewichtTonnen(Bauteil teil) => Katalog.Gibt(teil.MaterialId) ? Katalog.Berechne(teil).GewichtKg / 1000 : 0;
 
     /// <summary>Bodendruck und Einsinken je Fundament und freiem Fuss fuer den aktuellen Stand.</summary>
     public IReadOnlyList<Gruendung> Gruendungen() =>
@@ -339,11 +273,9 @@ public sealed class Bauwerk
         _bauteile.Clear();
         _testlasten.Clear();
         _schaden.Clear();
-        _truemmer.Clear();
-        Setzungen.Leeren();
+        Grundstueck.Leeren(naechsteTruemmerId);
         NaechsteId = naechsteId;
         NaechsteLastId = naechsteLastId;
-        NaechsteTruemmerId = naechsteTruemmerId;
         Geaendert?.Invoke();
     }
 

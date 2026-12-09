@@ -63,7 +63,7 @@ public class VersagenTests
         }
         Assert.Null(bw.Finde(s.Id));
         Assert.InRange(vergangen, erwartet - 0.1, erwartet + 0.1);
-        Assert.Single(bw.Truemmer);
+        Assert.Single(bw.Grundstueck.Truemmer);
         Assert.Empty(bw.Testlasten); // der Sandsack ist mitgefallen
     }
 
@@ -128,7 +128,7 @@ public class VersagenTests
         Assert.True(v.Zurueck());
         // Wie vorher, nur die ID-Zaehlung laeuft weiter (IDs werden nie wiederverwendet, L2).
         Assert.Equal(vorher.Replace("\"naechsteId\": 3", "\"naechsteId\": 4"), Spielstand.Speichern(bw));
-        Assert.Empty(bw.Truemmer);
+        Assert.Empty(bw.Grundstueck.Truemmer);
     }
 
     [Fact]
@@ -147,7 +147,7 @@ public class VersagenTests
         Assert.Contains(traeger.Id, ids);
         Assert.Contains(oben.Id, ids);
         Assert.Equal(1, bw.Anzahl); // nur die rechte Stuetze steht noch
-        Assert.Equal(3, bw.Truemmer.Count());
+        Assert.Equal(3, bw.Grundstueck.Truemmer.Count());
         Assert.Single(einsturz.Lasten);
     }
 
@@ -189,7 +189,7 @@ public class VersagenTests
         Assert.Equal(2, v.LetzterEinsturz.Teile.Count); // abgerissene Stuetze zaehlt nicht als Einsturz
         Assert.Equal(1, bw.Anzahl);
         Assert.Empty(bw.Testlasten);
-        Assert.Equal(2, bw.Truemmer.Count()); // keine Truemmer fuer das geplant abgerissene Teil
+        Assert.Equal(2, bw.Grundstueck.Truemmer.Count()); // keine Truemmer fuer das geplant abgerissene Teil
 
         Assert.True(v.Zurueck());
         Assert.Equal(vorher, Spielstand.Speichern(bw));

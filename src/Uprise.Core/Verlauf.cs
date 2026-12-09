@@ -90,7 +90,7 @@ public sealed class Verlauf
         if (rueckwaerts)
         {
             // Erst Eingestuerztes zurueck, dann das Gesetzte weg (es kann selbst eingestuerzt sein).
-            foreach (var t in schritt.Truemmer) _bauwerk.TruemmerRaeumen(t.Id);
+            foreach (var t in schritt.Truemmer) _bauwerk.Grundstueck.TruemmerRaeumen(t.Id);
             foreach (var b in schritt.Weg)
                 if (_bauwerk.Finde(b.Id) is null) _bauwerk.Einsetzen(b);
             foreach (var l in schritt.LastenWeg)
@@ -104,7 +104,7 @@ public sealed class Verlauf
             foreach (var l in schritt.LastenWeg) _bauwerk.TestlastEntfernen(l.Id);
             foreach (var b in schritt.Weg) _bauwerk.Entfernen(b.Id);
             foreach (var t in schritt.Truemmer)
-                if (_bauwerk.Truemmer.All(x => x.Id != t.Id)) _bauwerk.TruemmerEinsetzen(t);
+                if (_bauwerk.Grundstueck.Truemmer.All(x => x.Id != t.Id)) _bauwerk.Grundstueck.TruemmerEinsetzen(t);
         }
     }
 }

@@ -30,7 +30,7 @@ public static class Probefoto
         if (args.Contains("--boden")) szene.BodenZeigen(true);
         string? bohren = args.FirstOrDefault(a => a.StartsWith("--bohren="))?["--bohren=".Length..];
         if (bohren is not null)
-            foreach (var m in bohren.Split(',')) if (int.TryParse(m, out int meter)) szene.Bauwerk.Bohren(meter);
+            foreach (var m in bohren.Split(',')) if (int.TryParse(m, out int meter)) szene.Bauwerk.Grundstueck.Bohren(meter);
         string? stunden = args.FirstOrDefault(a => a.StartsWith("--stunden="))?["--stunden=".Length..];
         if (double.TryParse(stunden, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double h))
             szene.ZeitVorspulen(h);

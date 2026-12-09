@@ -18,14 +18,14 @@ public class VerlaufTests
         // Abriss der tragenden Stuetze: der Traeger stuerzt mit ein, alles ist ein Schritt (Bauplan 0.3, A3).
         Assert.True(v.Loeschen(a.Id, out _));
         Assert.Equal(1, bw.Anzahl);
-        Assert.Single(bw.Truemmer);
+        Assert.Single(bw.Grundstueck.Truemmer);
         Assert.Equal(b.Id, Assert.Single(v.LetzterEinsturz.Teile).Id);
         Assert.True(v.Zurueck());
         Assert.Equal(vorher, Spielstand.Speichern(bw));
-        Assert.Empty(bw.Truemmer);
+        Assert.Empty(bw.Grundstueck.Truemmer);
         Assert.True(v.Vor());
         Assert.Equal(1, bw.Anzahl);
-        Assert.Single(bw.Truemmer);
+        Assert.Single(bw.Grundstueck.Truemmer);
         Assert.True(v.Zurueck());
         Assert.Equal(vorher, Spielstand.Speichern(bw));
 

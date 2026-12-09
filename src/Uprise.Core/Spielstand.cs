@@ -48,8 +48,8 @@ public static class Spielstand
                 ? bauwerk.Schaden.Where(kv => bauwerk.Finde(kv.Key) is not null)
                     .OrderBy(kv => kv.Key).Select(kv => new SchadenDto { Id = kv.Key, Anteil = kv.Value }).ToList()
                 : null,
-            Truemmer = bauwerk.Truemmer.Any()
-                ? bauwerk.Truemmer.Select(t => new TruemmerDto { Id = t.Id, Von = t.XVonM, Bis = t.XBisM, Material = t.MaterialId, Tonnen = t.Tonnen }).ToList()
+            Truemmer = bauwerk.Grundstueck.Truemmer.Any()
+                ? bauwerk.Grundstueck.Truemmer.Select(t => new TruemmerDto { Id = t.Id, Von = t.XVonM, Bis = t.XBisM, Material = t.MaterialId, Tonnen = t.Tonnen }).ToList()
                 : null,
             NaechsteLastId = bauwerk.NaechsteLastId,
             Testlasten = bauwerk.Testlasten.Any()
@@ -91,7 +91,7 @@ public static class Spielstand
             throw new SpielstandFehler("Der Spielstand hat keine gültige Formatnummer.");
 
         // Erst in einem Probe-Bauwerk pruefen, dann uebernehmen: so bleibt der alte Bau bei Fehlern erhalten.
-        var probe = new Bauwerk(bauwerk.Katalog);
+        var probe = new Bauwerk(bauwerk.Katalog, bauwerk.Regeln);
         var teile = new List<Bauteil>();
         foreach (var t in dto.Bauteile ?? new())
         {
@@ -139,7 +139,7 @@ public static class Spielstand
         }
 
         bauwerk.Leeren(Math.Max(dto.NaechsteId, probe.NaechsteId), Math.Max(dto.NaechsteLastId, probe.NaechsteLastId));
-        bauwerk.BodenSetzen(boden);
+        bauwerk.Grundstueck.BodenSetzen(boden);
         foreach (var teil in teile) bauwerk.Einsetzen(teil);
         foreach (var last in lasten) bauwerk.TestlastEinsetzen(last);
         foreach (var f in dto.Setzungen?.Fundamente ?? new())
@@ -148,9 +148,9 @@ public static class Spielstand
         foreach (var x in dto.Schaden ?? new())
             if (bauwerk.Finde(x.Id) is not null) bauwerk.SetzeSchaden(x.Id, Math.Clamp(x.Anteil, 0, 0.999));
         foreach (var t in dto.Truemmer ?? new())
-            bauwerk.TruemmerEinsetzen(new Truemmer(t.Id, t.Von, t.Bis, t.Material ?? "", t.Tonnen));
+            bauwerk.Grundstueck.TruemmerEinsetzen(new Truemmer(t.Id, t.Von, t.Bis, t.Material ?? "", t.Tonnen));
         bauwerk.Spielminuten = Math.Max(0, dto.Spielminuten ?? bauwerk.Regeln.StartStunde * 60);
-        bauwerk.SetzungGeaendert();
+        bauwerk.Grundstueck.SetzungGeaendert();
     }
 
     private static string PruefeArt(string? art, Regelwerk regeln) =>

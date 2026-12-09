@@ -163,12 +163,12 @@ public static class Eingabeprobe
         s.Ui.RueckfrageBeantworten(true);
         await Bild(s, 2);
         Pruefe("Abriss nimmt den Träger mit", s.Bauwerk.Anzahl == teile - 2);
-        Pruefe("Trümmer liegen, Meldung „Krach“", s.Bauwerk.Truemmer.Any() && s.Ui.WarnungText.Contains("Krach"));
+        Pruefe("Trümmer liegen, Meldung „Krach“", s.Bauwerk.Grundstueck.Truemmer.Any() && s.Ui.WarnungText.Contains("Krach"));
         await Taste(s, Key.Z, strg: true);
-        Pruefe("Strg+Z holt beides zurück, Trümmer weg", s.Bauwerk.Anzahl == teile && !s.Bauwerk.Truemmer.Any());
+        Pruefe("Strg+Z holt beides zurück, Trümmer weg", s.Bauwerk.Anzahl == teile && !s.Bauwerk.Grundstueck.Truemmer.Any());
         await Taste(s, Key.Y, strg: true);
         await Klick(s, s.ZuBildschirm(62, 0.2));
-        Pruefe("Abriss-Werkzeug räumt Trümmer", !s.Bauwerk.Truemmer.Any());
+        Pruefe("Abriss-Werkzeug räumt Trümmer", !s.Bauwerk.Grundstueck.Truemmer.Any());
 
         // 20. Ueberlastete Stuetze (Beispiel 6) knarzt und bricht nach etwa 2,7 Spielstunden.
         s.BeispielLaden(5);
@@ -178,10 +178,10 @@ public static class Eingabeprobe
         s.ZeitVorspulen(3);
         await Bild(s, 2);
         Pruefe("nach 3 Stunden eingestürzt, Meldung und Bremse", s.Ui.WarnungText.Contains("Krach") && s.Zeit.Tempo == 1
-            && s.Bauwerk.Truemmer.Any());
+            && s.Bauwerk.Grundstueck.Truemmer.Any());
 
         // 21. Leertaste springt zur letzten Meldung (Einsturz der Stuetze aus Beispiel 6).
-        var ziel = s.Bauwerk.Truemmer.First();
+        var ziel = s.Bauwerk.Grundstueck.Truemmer.First();
         s.Kamera.Zentriere(Mass.ZuPixel(ziel.XBisM + 40, 20));
         await Taste(s, Key.Space);
         var mitte = Mass.ZuMeter(s.Kamera.Position);
