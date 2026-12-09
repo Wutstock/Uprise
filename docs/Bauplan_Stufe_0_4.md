@@ -1,6 +1,6 @@
 # Bauplan Stufe 0.4 – Das Motel
 
-**Fassung:** 1.0 · **Datum:** 09.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 17 und 18
+**Fassung:** 1.1 · **Datum:** 09.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 17 und 18
 **Status:** ✅ freigegeben (Norman 09.12.2026: F1 ja, F2 ja). Früher: 🟡 Entwurf zur Freigabe. Norman hat am 09.12.2026 Stufe 0.4 freigegeben, „Bauplan zuerst“. Gebaut wird erst, wenn die zwei Fragen in Abschnitt 19 beantwortet sind; den **Umbau (Teil A)** beginnen wir schon vorher, weil er für Spieler nichts ändert.
 **Grundlage:** Designreferenz v0.24 (Abschnitte 1.2, 1.6, 1.7, 2.3, 3.1, 3.3, 3.8, 7.3, 7.4, 8.1–8.7, 9, 10, 13; Leitplanke L12), `Zahlenpaket_v0_3.md` (Abschnitte 3.2, 3.3, 4, 6–12), `UI-Konzept_v0_4.md` (freigegeben, OF-029 ✅), `docs/Code-Richtlinie.md`, `docs/Code-Pruefung_Stufe_0_3.md`.
 
@@ -52,7 +52,7 @@ Bis 0.3 war Uprise ein **Bau-Sandkasten mit echter Statik**. Ab 0.4 wird daraus 
 |---|---|---|
 | **A Umbau** (U1–U5) | Code nach Richtlinie aufteilen, Sprachdatei, Tastentabelle. Kein neues Verhalten | Sandkasten wie 0.3, alle Prüfungen grün |
 | **B Grundgerüst** | Spielwelt mit Kalender, Startmotel, Grundstück 30 m, Hauptmenü, Pause-Menü, Statusleiste | Startmotel steht, Zeit läuft, Kalender zählt · ✅ 09.12.2026, siehe Abschnitt 5a |
-| **C Räume und Bau** | Raumarten, Raum-bauen-Popup, Baufirma mit Warteschlange, Zustand und Reparatur | Motel ausbauen ohne Gäste |
+| **C Räume und Bau** | Raumarten, Raum-bauen-Popup, Baufirma mit Warteschlange, Zustand und Reparatur | Motel ausbauen ohne Gäste · ✅ 09.12.2026, siehe Abschnitt 9a |
 | **D Geld** | Kasse, laufende Kosten, Kredit, Pleite, Bericht je Jahreszeit, Geld-Ansicht | Motel verliert Geld wie geplant |
 | **E Gäste** | Anreise, Rezeption, Belegung, Zahlungsbereitschaft, Zufriedenheit, Bewertung, Ruf | **erste echte Spielrunde** – Zwischenprüfung durch Norman |
 | **F Personal und Forschung** | Startteam, Bewerberpool, Hausmeister, Planungsbüro, Forschungsliste | |
@@ -185,6 +185,35 @@ Alle Werte stehen in `Daten/raumarten.json`, nicht im Code. **Raumhöhe** fest 3
 - **Hausmeister:** +2 % Zustand am Tag am schlechtesten Raum, senkt die externen Wartungskosten um 30 %.
 - **Sichtbar:** unter 40 % Zustand dunkler gefärbt (Platzhalter für Moos und Farbe, OF-041).
 - **Reinigung extern:** 5 € je belegter Nacht + 3 €/Tag für Gemeinschaftsräume. Sauberkeit ist in 0.4 immer erfüllt (Schmutzfaktor der Gäste wirkt auf die Reinigungskosten).
+
+---
+
+### 9a. Stand Teil C (09.12.2026, Felix) ✅
+
+| Punkt | Stand |
+|---|---|
+| Raumarten | ✅ 9 Raumarten mit Mindestbreite, Ausbaupreis, Ausbauzeit und Nutzlast in `Daten/raumarten.json` |
+| Regeln | ✅ Mindestbreite, keine Überlappung, Decke darunter, Fenster für Komfortzimmer (linke oder rechte Kante frei), Treppe für obere Stockwerke („nicht erreichbar“), Abriss mit 30 % zurück |
+| Raumlast | ✅ Im Motel bringt jeder Raum seine Nutzlast als Last je Meter auf die Decke darunter; die Platzhalter-Last von 200 kg/m² gilt nur noch im Sandkasten |
+| Raum bauen | ✅ Werkzeug „Raum“: Rahmen ziehen, Fenster „Raum einrichten“ mit Preis und Bauzeit je Raumart. Was nicht passt, ist gesperrt und nennt den Grund |
+| Standard-Tragwerk | ✅ fehlende Decke darunter, Stützen an den Ecken und Decke darüber werden mitgebaut; vorhandene und schon beauftragte Teile werden mitgenutzt, das Fenster zeigt die Ersparnis. „⚠ Das wird knapp“, wenn mit dem fertigen Raum etwas über 100 % käme. Bauen bleibt erlaubt |
+| Baufirma | ✅ ein Bautrupp, Aufträge der Reihe nach; Teile erscheinen nacheinander und tragen erst, wenn sie fertig sind. Baustellenliste unten links mit Fortschritt und „✕“ zum Abbrechen (nicht Gebautes voll, Gebautes zur Hälfte zurück). Im Sandkasten alles sofort |
+| Zustand | ✅ Bauteile und Räume 0–100 %, Tragkraft × (0,5 + 0,5 × Zustand), Alterung täglich nach Material (nur im Motel), unter 40 % dunkler. Infofenster zeigt Zustand und den Knopf „Reparieren (Preis)“. Startmotel 60 %, das kaputte Zimmer kostet 90 € |
+| Spielstand | ✅ Räume, Baustellen, Aufträge und Zustand werden gespeichert |
+| Prüfung | 171 Kern-Tests (Prüffälle 31–35), Eingabeprobe um die Schritte 24a–24c erweitert (Raum bauen, Fenster, Reparieren, Baufirma, Abbrechen) |
+
+**Annahmen des Teams in Teil C (bitte gegenprüfen):**
+
+| Nr. | Annahme | Prüft |
+|---|---|---|
+| C-A1 🟡 | Höhenaufschlag „ab dem 3. Stockwerk“ = ab dem dritten Stock über dem Erdgeschoss (+15 % im 3. Stock, +30 % im 4.) | Leyla |
+| C-A2 🟡 | Räume altern wie Holz mit 8 % im Jahr (Abschnitt 9 nennt nur Materialien) | Leyla |
+| C-A3 🟡 | Strg+Z wirkt im Motel nur auf Abriss; Bauaufträge nimmt man über „✕“ in der Baustellenliste zurück | Emre |
+| C-A4 🟡 | Auf einer Baustelle kann man erst weiterbauen, wenn das Teil darunter fertig ist. Ausnahme: Räume nebeneinander teilen geplante Stützen | Emre |
+
+**Noch nicht drin, kommt mit späteren Teilen:** Bezahlen, Erstattung und „im Minus keine neuen Aufträge“ (Teil D) · Bad-Versorgung, Tiefstpreis ohne Bad, Rezeption als Pflicht (Teil E) · zweiter Bautrupp, Hausmeister, Mauerwerk im Raumfenster (Teil F) · Stützen in der Vorschau verschieben, Rechtsklick „Reparieren“ (Teil H) · Gerüst-Grafik statt Streifen (Grafik).
+
+**Hinweis an Leyla (Zahlen) 🔴, Messung zu Abschnitt 6:** Mit Zustand 60 % und echter Raumlast kommt ein zweites Holzstockwerk aus drei Zimmern und einem Bad (je 3 m) auf höchstens 41 % (Eckstütze). Ein einzelner 14 m langer Abstellraum oben überlastet dagegen die neue Dachdecke („⚠ Das wird knapp“). „Knapp“ für ein normales zweites Stockwerk ist es also noch nicht. Vorschlag zur Wahl: dünnere Holzstützen im Startmotel oder Startzustand 40 %.
 
 ---
 
@@ -366,3 +395,4 @@ Dazu wird die **Eingabeprobe** um jeden neuen Bedienschritt erweitert (Raum baue
 |---|---|---|
 | 0.1 | 09.12.2026 | Erste Fassung nach Normans Freigabe von 0.4; Umbau nach Code-Richtlinie als Teil A; Prüfung Emre und Leyla eingearbeitet |
 | 1.0 | 09.12.2026 | Norman: F1 ja (Sandkasten im Hauptmenü), F2 ja (einfache Forschungsliste). Teil A fertig, Teil B beginnt |
+| 1.1 | 09.12.2026 | Teil B und C fertig (Abschnitte 5a und 9a); Annahmen C-A1 bis C-A4 zur Gegenprüfung, Messung zum Startmotel für Leyla |
