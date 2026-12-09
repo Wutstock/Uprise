@@ -596,7 +596,8 @@ public partial class Hauptszene : Node2D
         }
         bool motel = _welt.Art == Spielart.Motel;
         _ui.ZeigeRaum(Infotexte.Raum(_welt.Raumplan, raum) + (motel ? Infotexte.Gaeste(_welt.Gaeste, raum) : ""),
-            Infotexte.RaumBau(_bauwerk, _welt.Raumplan, raum), motel ? Infotexte.RaumGeld(_welt, raum) : null);
+            Infotexte.RaumBau(_bauwerk, _welt.Raumplan, raum), motel ? Infotexte.RaumGeld(_welt, raum) : null,
+            motel ? Infotexte.Zufriedenheit(_welt.Gaeste, raum) : null);
         _ui.ZeigeReparatur(_welt.Instandhaltung.ReparaturEuro(raum));
     }
 

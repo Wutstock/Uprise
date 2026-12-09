@@ -254,4 +254,36 @@ public class GaesteTests
         neu.Zeit.Voranschreiten(30);
         Assert.Equal(welt.Kasse.Kontostand, neu.Kasse.Kontostand, 2);
     }
+
+    [Fact]
+    public void T47_Reiter_Zufriedenheit_zeigt_jedes_Beduerfnis_wichtigstes_zuerst()
+    {
+        var regeln = Gaesteregeln.Standard();
+        var klasse = regeln.Klasse("rucksack");
+        var z = new Zufriedenheit(regeln);
+        var e = z.Erfuellung(new Raum(1, "zimmer_einfach", 0, 3, 0, Zustand: 0.6), 0, 35, 38.5, 0, 0, false);
+        var punkte = Zufriedenheit.Punkte(e, klasse);
+        Assert.Equal(8, punkte.Count);
+        var imSpiel = punkte.Where(p => p.ImSpiel).ToList();
+        Assert.Equal(4, imSpiel.Count);
+        Assert.True(punkte.Take(4).All(p => p.ImSpiel)); // was schon zaehlt, steht oben
+        Assert.Equal(imSpiel.OrderByDescending(p => p.Gewicht).Select(p => p.Name), imSpiel.Select(p => p.Name));
+        Assert.All(punkte.Where(p => !p.ImSpiel), p => Assert.False(p.Fehlt)); // neutral 50, kein Rot
+        var anbindung = punkte.Single(p => p.Name == "Anbindung");
+        Assert.True(anbindung.Fehlt); // ohne Haltestelle
+        var dringend = Zufriedenheit.Dringendstes(punkte);
+        Assert.NotNull(dringend);
+        Assert.True(dringend!.Fehlt);
+        Assert.Null(Zufriedenheit.Dringendstes(punkte.Where(p => !p.Fehlt)));
+    }
+
+    [Fact]
+    public void T47_Freies_Zimmer_zeigt_was_es_bietet_ohne_Preis_Leistung()
+    {
+        var welt = Motel();
+        var zimmer = welt.Gaeste.Markt.Zimmer.First();
+        var punkte = welt.Gaeste.Beduerfnisse(zimmer, null);
+        Assert.DoesNotContain(punkte, p => p.Name == "Preis-Leistung");
+        Assert.Contains(punkte, p => p.Name == "Komfort");
+    }
 }

@@ -26,8 +26,10 @@ public partial class Infofenster : PanelContainer
     private readonly Label _ueberblick = new() { Name = T("Überblick"), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(ReiterBreite, 0) };
     private readonly Label _bau = new() { Name = T("Bau"), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(ReiterBreite, 0) };
     private readonly Label _geld = new() { Name = T("Geld"), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(ReiterBreite, 0) };
+    /// <summary>Rot/gruen je Beduerfnis (T-47), daher BBCode.</summary>
+    private readonly RichTextLabel _zufrieden = new() { Name = T("Zufriedenheit"), BbcodeEnabled = true, FitContent = true, CustomMinimumSize = new Vector2(ReiterBreite, 0) };
 
-    public const int UeberblickReiter = 0, BauReiter = 1, GeldReiter = 2;
+    public const int UeberblickReiter = 0, BauReiter = 1, GeldReiter = 2, ZufriedenReiter = 3;
 
     public event Action? AbreissenGedrueckt;
     public event Action? ReparierenGedrueckt;
@@ -74,6 +76,7 @@ public partial class Infofenster : PanelContainer
         _reiter.AddChild(_ueberblick);
         _reiter.AddChild(_bau);
         _reiter.AddChild(_geld);
+        _reiter.AddChild(_zufrieden);
         spalte.AddChild(_reiter);
         _reparieren = Knopf("", T("Auf 100 % reparieren lassen (1 % Zustand kostet 0,5 % des Baupreises)"), () => ReparierenGedrueckt?.Invoke());
         if (angeheftet) return;
@@ -136,7 +139,9 @@ public partial class Infofenster : PanelContainer
         _ueberblick.Text = quelle._ueberblick.Text;
         _bau.Text = quelle._bau.Text;
         _geld.Text = quelle._geld.Text;
+        _zufrieden.Text = quelle._zufrieden.Text;
         _reiter.SetTabHidden(GeldReiter, quelle._reiter.IsTabHidden(GeldReiter));
+        _reiter.SetTabHidden(ZufriedenReiter, quelle._reiter.IsTabHidden(ZufriedenReiter));
         _reiter.CurrentTab = quelle._reiter.CurrentTab;
         Size = Vector2.Zero;
         Position = quelle.Position;
@@ -163,8 +168,8 @@ public partial class Infofenster : PanelContainer
         _text.Text = text;
     }
 
-    /// <summary>Raum mit Reitern; <paramref name="geld"/> null = Reiter Geld ausblenden.</summary>
-    public void ZeigeRaum(string ueberblick, string bau, string? geld)
+    /// <summary>Raum mit Reitern; <paramref name="geld"/> bzw. <paramref name="zufrieden"/> null = Reiter ausblenden.</summary>
+    public void ZeigeRaum(string ueberblick, string bau, string? geld, string? zufrieden = null)
     {
         Visible = true;
         _text.Visible = false;
@@ -172,13 +177,19 @@ public partial class Infofenster : PanelContainer
         _ueberblick.Text = ueberblick;
         _bau.Text = bau;
         _geld.Text = geld ?? "";
+        _zufrieden.Text = zufrieden ?? "";
         _reiter.SetTabHidden(GeldReiter, geld is null);
-        if (geld is null && _reiter.CurrentTab == GeldReiter) _reiter.CurrentTab = UeberblickReiter;
+        _reiter.SetTabHidden(ZufriedenReiter, zufrieden is null);
+        if ((geld is null && _reiter.CurrentTab == GeldReiter) || (zufrieden is null && _reiter.CurrentTab == ZufriedenReiter))
+            _reiter.CurrentTab = UeberblickReiter;
     }
 
     internal int Reiter { get => _reiter.CurrentTab; set => _reiter.CurrentTab = value; }
 
-    internal string ReiterText(int reiter) => reiter switch { BauReiter => _bau.Text, GeldReiter => _geld.Text, _ => _ueberblick.Text };
+    internal string ReiterText(int reiter) => reiter switch
+    {
+        BauReiter => _bau.Text, GeldReiter => _geld.Text, ZufriedenReiter => _zufrieden.GetParsedText(), _ => _ueberblick.Text,
+    };
 
     internal Vector2 ReiterMitte(int reiter) => _reiter.GetTabBar().GetTabRect(reiter).GetCenter() + _reiter.GetTabBar().GlobalPosition;
 

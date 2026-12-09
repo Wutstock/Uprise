@@ -1,10 +1,18 @@
 using Uprise.Core.Welt;
+using static Uprise.Core.Texte.Sprache;
 
 namespace Uprise.Core.Gaeste;
 
 /// <summary>Was ein Gast bei der Abreise bewertet, je Beduerfnis 0–100 (Zahlenpaket 9.2).</summary>
 public sealed record Erfuellung(double Komfort, double Ruhe, double Anbindung, double Internet, double Soziales, double Freizeit,
     double Gesundheit, double PreisLeistung);
+
+/// <summary>Ein Beduerfnis im Reiter „Zufriedenheit“ (T-47): Wert 0–100, Gewicht der Gaesteklasse, fehlt unter 50;
+/// Id fest (komfort, anbindung …) fuer Tipps; <paramref name="ImSpiel"/> false = steht noch neutral auf 50, weil es erst in einer spaeteren Stufe kommt.</summary>
+public sealed record Beduerfnisstand(string Id, string Name, double Wert, double Gewicht, bool ImSpiel)
+{
+    public bool Fehlt => ImSpiel && Wert < 50;
+}
 
 /// <summary>
 /// Zufriedenheit eines Aufenthalts (Bauplan 0.4, Abschnitt 11.3): gewichteter Durchschnitt nach Gaesteklasse. In 0.4 zaehlen
@@ -42,4 +50,29 @@ public sealed class Zufriedenheit
             + g.Freizeit * e.Freizeit + g.Gesundheit * e.Gesundheit + g.PreisLeistung * e.PreisLeistung) / Math.Max(1, summe);
         return mangelhaft ? Math.Min(wert, _regeln.MangelhaftHoechstens) : wert;
     }
+
+    /// <summary>
+    /// Die Beduerfnisse einzeln fuer den Reiter „Zufriedenheit“ (Norman 09.12.2026, T-47): wichtigste zuerst (Gewicht der
+    /// Gaesteklasse), ohne Klasse in fester Reihenfolge. Ruhe, Internet, Freizeit und Gesundheit kommen erst spaeter.
+    /// </summary>
+    public static IReadOnlyList<Beduerfnisstand> Punkte(Erfuellung e, Gaesteklasse? klasse = null, bool mitPreisLeistung = true)
+    {
+        var g = klasse?.Gewichte;
+        var liste = new List<Beduerfnisstand>
+        {
+            new("komfort", T("Komfort"), e.Komfort, g?.Komfort ?? 0, true),
+            new("anbindung", T("Anbindung"), e.Anbindung, g?.Anbindung ?? 0, true),
+            new("soziales", T("Soziales"), e.Soziales, g?.Soziales ?? 0, true),
+            new("ruhe", T("Ruhe"), e.Ruhe, g?.Ruhe ?? 0, false),
+            new("internet", T("Internet"), e.Internet, g?.Internet ?? 0, false),
+            new("freizeit", T("Freizeit"), e.Freizeit, g?.Freizeit ?? 0, false),
+            new("gesundheit", T("Gesundheit"), e.Gesundheit, g?.Gesundheit ?? 0, false),
+        };
+        if (mitPreisLeistung) liste.Insert(3, new("preisleistung", T("Preis-Leistung"), e.PreisLeistung, g?.PreisLeistung ?? 0, true));
+        return klasse is null ? liste : liste.OrderByDescending(p => p.ImSpiel).ThenByDescending(p => p.Gewicht).ToList();
+    }
+
+    /// <summary>Was dem Gast am meisten fehlt: groesster gewichteter Abstand unter 50 (T-50), sonst null.</summary>
+    public static Beduerfnisstand? Dringendstes(IEnumerable<Beduerfnisstand> punkte) =>
+        punkte.Where(p => p.Fehlt).OrderByDescending(p => Math.Max(p.Gewicht, 1) * (50 - p.Wert)).FirstOrDefault();
 }

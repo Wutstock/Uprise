@@ -197,7 +197,8 @@ public partial class Oberflaeche : CanvasLayer
 
     public void ZeigeReparatur(double? euro) => _info.Reparatur(euro);
     internal Vector2 ReparierenMitte => _info.ReparierenMitte;
-    public void ZeigeRaum(string ueberblick, string bau, string? geld) => _info.ZeigeRaum(ueberblick, bau, geld);
+    public void ZeigeRaum(string ueberblick, string bau, string? geld, string? zufrieden = null) =>
+        _info.ZeigeRaum(ueberblick, bau, geld, zufrieden);
     internal Infofenster Info => _info;
     public void ZeigeBaustellen(Baufirma firma, Spielart art) => _baustellen.Zeigen(firma, art);
 

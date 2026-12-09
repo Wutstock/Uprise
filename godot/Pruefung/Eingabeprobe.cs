@@ -375,6 +375,14 @@ public static class Eingabeprobe
         await Klick(s, s.Ui.Info.ReiterMitte(Infofenster.GeldReiter));
         Pruefe("„Geld“ zeigt Einnahmen und Kosten des Raums", s.Ui.Info.Reiter == Infofenster.GeldReiter
             && s.Ui.Info.ReiterText(Infofenster.GeldReiter).Contains("Einnahmen heute") && s.Ui.Info.ReiterText(Infofenster.GeldReiter).Contains("Reparaturen"));
+        if (s.Welt.Gaeste.Regeln.ZimmerVon(kaputt.ArtId) is not null)
+        {
+            await Klick(s, s.Ui.Info.ReiterMitte(Infofenster.ZufriedenReiter));
+            Pruefe("„Zufriedenheit“ zeigt jedes Bedürfnis mit ✔/✘ (T-47)", s.Ui.Info.Reiter == Infofenster.ZufriedenReiter
+                && s.Ui.Info.ReiterText(Infofenster.ZufriedenReiter).Contains("Komfort")
+                && (s.Ui.Info.ReiterText(Infofenster.ZufriedenReiter).Contains("✔") || s.Ui.Info.ReiterText(Infofenster.ZufriedenReiter).Contains("✘")));
+            await Klick(s, s.Ui.Info.ReiterMitte(Infofenster.GeldReiter));
+        }
         await Klick(s, s.Ui.Info.AnheftenMitte);
         Pruefe("„Anheften“ legt eine Kopie daneben (gleicher Reiter)", s.Ui.Angeheftet.Visible
             && s.Ui.Angeheftet.Reiter == Infofenster.GeldReiter && s.Ui.Angeheftet.Text == s.Ui.Info.Text);
