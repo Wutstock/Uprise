@@ -28,7 +28,7 @@ public partial class Uhranzeige : PanelContainer
         ObenRechts(this, 50);
         var zeile = Zeile(6);
         AddChild(zeile);
-        _geld = Knopf("", T("Kontostand und Bilanz des letzten Tages. Klick öffnet die Verwaltung (Taste O)."), () => GeldGedrueckt?.Invoke());
+        _geld = Knopf("", T("Kontostand und was der laufende Betrieb gestern gebracht hat (Einnahmen minus laufende Kosten, ohne Bauen und Forschung). Klick öffnet die Verwaltung (Taste O)."), () => GeldGedrueckt?.Invoke());
         _geld.Flat = true;
         zeile.AddChild(_geld);
         zeile.AddChild(_gaeste);

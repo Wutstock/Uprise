@@ -45,6 +45,20 @@ public class GeldTests
     }
 
     [Fact]
+    public void Betriebsbilanz_zaehlt_Bau_und_Forschung_nicht_mit()
+    {
+        // T-24 (Norman 09.12.2026): Oben steht nur der laufende Betrieb, Baukosten stehen getrennt in der Verwaltung.
+        var kasse = new Kasse(() => 1);
+        kasse.Leeren(3000, unbegrenzt: false);
+        kasse.Buchen(Buchungsgruppe.Zimmer, "Miete", 40);
+        kasse.Buchen(Buchungsgruppe.Betrieb, "Wartung", -15);
+        kasse.Buchen(Buchungsgruppe.Bau, "Zimmer gebaut", -2000);
+        kasse.Buchen(Buchungsgruppe.Forschung, "Statik", -300);
+        Assert.Equal(25, kasse.Betriebsbilanz(1), 2);
+        Assert.Equal(-2275, kasse.Tagesbilanz(1), 2);
+    }
+
+    [Fact]
     public void Pruefung_36_Startmotel_kostet_ohne_Gaeste_rund_70_Euro_am_Tag()
     {
         // Zahlenpaket 7.4: Kosten ≈ 75 € inkl. Kosten je belegter Nacht; Einnahmen (≈ 21 €) und Nachtkosten kommen mit den Gaesten (Teil E).

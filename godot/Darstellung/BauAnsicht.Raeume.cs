@@ -31,6 +31,19 @@ public partial class BauAnsicht
     /// <summary>Raeume, die dem gerade gezogenen Rahmen im Weg stehen: rot markiert (Norman 09.12.2026, T-15).</summary>
     public IReadOnlyCollection<int> ImWeg { get; set; } = Array.Empty<int>();
 
+    /// <summary>Ansicht „Zustand“ (T-21, Norman 09.12.2026): Raeume und Bauteile nach Zustand eingefaerbt, gruen = neu, rot = kaputt.</summary>
+    public bool ZustandAnsicht { get; set; }
+
+    /// <summary>Gruen (neu) ueber Gelb (die Haelfte) nach Rot (verbraucht).</summary>
+    internal static Color Zustandsfarbe(double zustand)
+    {
+        var rot = new Color("c0392b");
+        var gelb = new Color("e0b030");
+        var gruen = new Color("3a9a4a");
+        float z = (float)Math.Clamp(zustand, 0, 1);
+        return z < 0.5f ? rot.Lerp(gelb, z * 2) : gelb.Lerp(gruen, (z - 0.5f) * 2);
+    }
+
     /// <summary>Geld-Ansicht (Bauplan 0.4, Abschnitt 14): je Raum Euro am Tag; null = aus.</summary>
     public IReadOnlyDictionary<int, double>? RaumGeld { get; set; }
 
@@ -59,9 +72,10 @@ public partial class BauAnsicht
             }
             double? geld = RaumGeld is not null && RaumGeld.TryGetValue(r.Id, out var g) ? g : null;
             if (geld is { } e) farbe = farbe.Lerp(e < 0 ? new Color("b03a2e") : new Color("3a9a4a"), 0.65f);
+            if (ZustandAnsicht) farbe = Zustandsfarbe(r.Kaputt ? 0 : r.Zustand);
             bool bild = ZeichneRaumBild(r, flaeche);
             if (!bild) DrawRect(flaeche, farbe with { A = 0.55f });
-            else if (geld is not null) DrawRect(flaeche, farbe with { A = 0.5f });
+            else if (geld is not null || ZustandAnsicht) DrawRect(flaeche, farbe with { A = 0.5f });
             DrawRect(flaeche, Kontur with { A = 0.5f }, false, 1 / Kamera!.Faktor);
             float platz = flaeche.Size.X * Kamera.Faktor - 6;
             // Mit Grafik steht der Name klein oben im Raum, damit Moebel und Gaeste frei bleiben.
@@ -70,7 +84,9 @@ public partial class BauAnsicht
             Text(namensOrt, Passend(art.Name, platz, bild ? 11 : 13), bild ? 11 : 13, Colors.White);
             // „kaputt“ in roter Schrift unter dem Namen, damit man es sofort sieht (Norman, T-07).
             if (r.Kaputt) Text(namensOrt + new Vector2(0, 14 / Kamera.Faktor), Passend(T("kaputt"), platz, 13), 13, KaputtSchrift);
-            if (geld is { } euro)
+            if (ZustandAnsicht)
+                Text(flaeche.GetCenter() + new Vector2(0, 12 / Kamera.Faktor), Passend(Mass.Prozent(r.Zustand), platz, 13), 13, Colors.White);
+            else if (geld is { } euro)
                 Text(flaeche.GetCenter() + new Vector2(0, 12 / Kamera.Faktor),
                     Passend(T("{0} {1}/Tag", euro < 0 ? "▼" : "▲", Mass.EuroVorzeichen(euro)), platz, 12), 12, euro < 0 ? new Color("ffb0a0") : new Color("c8f0c0"));
             else if (!Raeume.Erreichbar(r))

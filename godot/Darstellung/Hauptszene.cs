@@ -30,6 +30,7 @@ public partial class Hauptszene : Node2D
     private Kontextaktionen _kontextaktionen = null!;
     private Tippsteuerung _tipps = null!;
     private Oberflaechengroesse _groesse = null!;
+    private Kurzinfosteuerung _kurzinfo = null!;
     private Ansichtswahl _ansichten = null!;
     private Geldsteuerung _geld = null!;
     private Gaesteanzeige _gaeste = null!;
@@ -88,7 +89,12 @@ public partial class Hauptszene : Node2D
             // Solange noch nicht gespielt wird, sitzt die Bodenlinie wieder unten (Vollbild kommt erst nach dem Start).
             if (_ui.Hauptmenue.Visible) _kamera.Startansicht();
         };
-        _ansichten = new Ansichtswahl(_welt, _ui, StatikSchalten, _geld.GeldAnsichtZeigen);
+        _ansichten = new Ansichtswahl(_welt, _ui, StatikSchalten, _geld.GeldAnsichtZeigen, an =>
+        {
+            _ansicht.ZustandAnsicht = an;
+            _ansicht.QueueRedraw();
+        });
+        _kurzinfo = new Kurzinfosteuerung(_welt, _kontext, _ui.Kurzinfo, () => _ansichten.Aktuell);
 
         WaehleWerkzeug(Werkzeug.Stuetze);
         _ui.WaehleMaterial(_kontext.Material);
@@ -216,7 +222,12 @@ public partial class Hauptszene : Node2D
         _ansichten.Weiter(delta, _mausBildschirm);
         _ansicht.HervorhebungWeiter(delta);
         // Ueber Leisten und Fenstern gehoert der Hinweis am Mauszeiger nicht hin (T-22).
-        if (GetViewport().GuiGetHoveredControl() is not null) _ui.CursorHinweis(null, Vector2.Zero, true);
+        bool ueberFenster = GetViewport().GuiGetHoveredControl() is not null;
+        if (ueberFenster) _ui.CursorHinweis(null, Vector2.Zero, true);
+        // Info am Mauszeiger nur ohne offene Baugruppe, nicht ueber Fenstern und nicht im Menue (T-13).
+        bool kurzinfo = !ueberFenster && _werkzeugId == Werkzeug.Auswahl && !_ui.MenueOffen && !_mitteGedrueckt
+            && !_ui.Kontextmenue.Visible && !_gaeste.KarteOffen;
+        _kurzinfo.Weiter(delta, kurzinfo ? Maus() : null);
         // Gaeste an der Rezeption gehen nach einer halben Spielstunde aufs Zimmer: solange jemand dort steht, neu zeichnen.
         bool amTresen = _welt.Gaeste.Aktiv && _welt.Gaeste.AnDerRezeption.Any();
         if (amTresen || _amTresen) _ansicht.QueueRedraw();

@@ -110,6 +110,7 @@ public partial class Oberflaeche : CanvasLayer
         _info.AnheftenGedrueckt += Anheften;
         AddChild(_meldung);
         AddChild(_hinweis);
+        AddChild(Kurzinfo);
         AddChild(_baustellen);
         linksOben.AddChild(Tipp);
         linksOben.AddChild(_raumfenster);
@@ -148,6 +149,9 @@ public partial class Oberflaeche : CanvasLayer
     }
 
     /// <summary>Ist ein Menue offen? Dann gehen Maus und Tasten nicht an den Bau.</summary>
+    /// <summary>Info am Mauszeiger (T-13).</summary>
+    internal Kurzinfokarte Kurzinfo { get; } = new();
+
     public bool MenueOffen => Hauptmenue.Visible || Pausemenue.Visible || Pleitefenster.Visible;
 
     // ---------- Anzeigen ----------

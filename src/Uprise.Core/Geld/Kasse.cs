@@ -62,6 +62,11 @@ public sealed class Kasse
     /// <summary>Gewinn oder Verlust eines Tages ohne Kredit aufnehmen und tilgen.</summary>
     public double Tagesbilanz(int tag) => Summe(tag, tag, b => b.Gruppe != Buchungsgruppe.Finanzierung);
 
+    /// <summary>Laufender Betrieb eines Tages: Einnahmen minus laufende Kosten, ohne Bauen, Forschung und Kredit
+    /// aufnehmen/tilgen (T-24, Norman 09.12.2026: oben soll nicht der Bau als „Kosten am Tag“ erscheinen).</summary>
+    public double Betriebsbilanz(int tag) => Summe(tag, tag, b => b.Gruppe is not (Buchungsgruppe.Finanzierung
+        or Buchungsgruppe.Bau or Buchungsgruppe.Forschung));
+
     public void Leeren(double startgeld, bool unbegrenzt)
     {
         _buchungen.Clear();
