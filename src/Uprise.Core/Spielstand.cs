@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Uprise.Core.Boden;
+using Uprise.Core.Welt;
 using static Uprise.Core.Texte.Sprache;
 
 namespace Uprise.Core;
@@ -26,12 +27,19 @@ public static class Spielstand
         Converters = { new JsonStringEnumConverter() },
     };
 
-    public static string Speichern(Bauwerk bauwerk)
+    /// <summary>Ein ganzes Spiel speichern (Stufe 0.4): Bau, Grundstueck, Uhr und Spielart.</summary>
+    public static string Speichern(Spielwelt welt) => Speichern(welt.Bauwerk, welt.Art);
+
+    /// <summary>Spiel laden; bei einem Fehler bleibt alles unveraendert. Staende ohne Spielart sind Sandkasten.</summary>
+    public static void Laden(Spielwelt welt, string json) => welt.Geladen(Laden(welt.Bauwerk, json));
+
+    public static string Speichern(Bauwerk bauwerk, Spielart art = Spielart.Sandkasten)
     {
         var dto = new DateiDto
         {
             Format = AktuellesFormat,
-            Stufe = "0.3",
+            Stufe = art == Spielart.Motel ? "0.4" : "0.3",
+            Spielart = art == Spielart.Motel ? art : null,
             Spielminuten = bauwerk.Spielminuten,
             Boden = new BodenDto
             {
@@ -72,8 +80,9 @@ public static class Spielstand
         return JsonSerializer.Serialize(dto, Optionen);
     }
 
-    /// <summary>Ersetzt den Inhalt des Bauwerks durch den Spielstand. Bei einem Fehler bleibt das Bauwerk unveraendert.</summary>
-    public static void Laden(Bauwerk bauwerk, string json)
+    /// <summary>Ersetzt den Inhalt des Bauwerks durch den Spielstand und gibt die Spielart zurueck.
+    /// Bei einem Fehler bleibt das Bauwerk unveraendert.</summary>
+    public static Spielart Laden(Bauwerk bauwerk, string json)
     {
         DateiDto? dto;
         try
@@ -152,6 +161,7 @@ public static class Spielstand
             bauwerk.Grundstueck.TruemmerEinsetzen(new Truemmer(t.Id, t.Von, t.Bis, t.Material ?? "", t.Tonnen));
         bauwerk.Spielminuten = Math.Max(0, dto.Spielminuten ?? bauwerk.Regeln.StartStunde * 60);
         bauwerk.Grundstueck.SetzungGeaendert();
+        return dto.Spielart ?? Spielart.Sandkasten;
     }
 
     private static string PruefeArt(string? art, Regelwerk regeln) =>
@@ -161,6 +171,10 @@ public static class Spielstand
     {
         public int Format { get; set; }
         public string? Stufe { get; set; }
+
+        /// <summary>Seit Stufe 0.4; fehlt im Sandkasten und in aelteren Staenden.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public Spielart? Spielart { get; set; }
         public int NaechsteId { get; set; } = 1;
         public List<BauteilDto>? Bauteile { get; set; }
         public int NaechsteLastId { get; set; } = 1;

@@ -1,0 +1,54 @@
+using Uprise.Core.Boden;
+
+namespace Uprise.Core.Welt;
+
+/// <summary>
+/// Legt das Startgrundstueck und das heruntergekommene Holzmotel an (Bauplan 0.4, Abschnitte 5 und 6):
+/// ein Stockwerk, je Raumgrenze eine Holzstuetze, darueber eine durchgehende Holzdecke. Die Raeume selbst kommen mit Teil C.
+/// </summary>
+public static class Startmotel
+{
+    /// <summary>Lehm ueber die ganze Breite, an einer zufaelligen Stelle rechts vom Motel eine Moorlinse.</summary>
+    public static Bodenkarte Grundstueck(Startwerte s, int startzahl)
+    {
+        var zufall = new Random(startzahl);
+        var l = s.Moorlinse;
+        int breite = zufall.Next(l.BreiteMinM, l.BreiteMaxM + 1);
+        int von = zufall.Next(Math.Max(l.AbM, s.MotelLinksM + s.MotelBreiteM + 1), s.GrundstueckBreiteM - breite + 1);
+        int dicke = zufall.Next(l.DickeMinM, l.DickeMaxM + 1);
+        var lehm = new[] { new Schicht(s.Bodenart, Schicht.Endlos) };
+        var moor = new[] { new Schicht("moor", dicke), new Schicht(s.Bodenart, Schicht.Endlos) };
+        var abschnitte = new List<Bodenabschnitt> { new(0, von, lehm), new(von, von + breite, moor) };
+        if (von + breite < s.GrundstueckBreiteM) abschnitte.Add(new(von + breite, s.GrundstueckBreiteM, lehm));
+        return new Bodenkarte(abschnitte, startzahl);
+    }
+
+    /// <summary>Baut das Tragwerk des Motels in ein leeres Bauwerk.</summary>
+    public static void Bauen(Bauwerk bw, Startwerte s)
+    {
+        int hoehe = Raster.StockwerkMeter * Punkt.ViertelJeMeter;
+        int x = s.MotelLinksM * Punkt.ViertelJeMeter;
+        int rechts = x + s.MotelBreiteM * Punkt.ViertelJeMeter;
+        foreach (int kante in Kanten(s))
+            Setzen(bw, BauteilArt.Stuetze, s.MotelMaterial, new Punkt(kante, 0), new Punkt(kante, hoehe));
+        Setzen(bw, BauteilArt.Decke, s.MotelMaterial, new Punkt(x, hoehe), new Punkt(rechts, hoehe));
+    }
+
+    /// <summary>Raumgrenzen in Viertelmetern, von der linken bis zur rechten Aussenkante.</summary>
+    public static IEnumerable<int> Kanten(Startwerte s)
+    {
+        int x = s.MotelLinksM;
+        yield return x * Punkt.ViertelJeMeter;
+        foreach (var r in s.Raeume)
+        {
+            x += r.BreiteM;
+            yield return x * Punkt.ViertelJeMeter;
+        }
+    }
+
+    private static void Setzen(Bauwerk bw, BauteilArt art, string material, Punkt a, Punkt b)
+    {
+        if (bw.Hinzufuegen(art, material, a, b, out var grund) is null)
+            throw new InvalidOperationException($"Startmotel passt nicht: {grund}");
+    }
+}

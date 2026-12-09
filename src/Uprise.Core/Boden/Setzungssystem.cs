@@ -22,6 +22,12 @@ public sealed class Setzungssystem : ISpielsystem
 
     public double StundenBisZumNaechstenTermin => 1 - _bisEinsinken;
 
+    public void Zuruecksetzen()
+    {
+        _bisEinsinken = 0;
+        Stufe = StufeVon(_bw.Statik.GroessteNeigungGrad);
+    }
+
     public void Fortschreiten(double stunden, List<Meldung> meldungen)
     {
         _bisEinsinken += stunden;

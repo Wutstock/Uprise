@@ -89,6 +89,13 @@ public sealed class Zeitlauf
         return meldungen;
     }
 
+    /// <summary>Ein anderes Spiel beginnt (neu, Laden, Beispiel): alle Systeme vergessen ihren Zustand; das Tempo bleibt.</summary>
+    public void Zuruecksetzen()
+    {
+        Gebremst = false;
+        foreach (var s in _systeme) s.Zuruecksetzen();
+    }
+
     /// <summary>Nach einer Aenderung durch den Spieler: Warnliste auffrischen, ohne Meldung fuer schon bekannte Teile.</summary>
     public IReadOnlyList<Meldung> NachAenderung()
     {

@@ -1,0 +1,19 @@
+{
+  "quelle": "Bauplan Stufe 0.4, Abschnitte 5 und 6; Zahlenpaket v0.3, Abschnitt 7.1. Startwerte, Feinabstimmung im Test.",
+  "grundstueck": {
+    "breiteM": 30,
+    "bodenart": "lehm",
+    "moorlinse": { "abM": 17, "breiteMinM": 3, "breiteMaxM": 5, "dickeMinM": 1, "dickeMaxM": 3 }
+  },
+  "motel": {
+    "linksM": 1,
+    "material": "holz",
+    "raeume": [
+      { "art": "rezeption", "breiteM": 3 },
+      { "art": "zimmer_einfach", "breiteM": 3 },
+      { "art": "zimmer_einfach", "breiteM": 3, "kaputt": true },
+      { "art": "gemeinschaftsbad", "breiteM": 3 },
+      { "art": "abstellraum", "breiteM": 2 }
+    ]
+  }
+}

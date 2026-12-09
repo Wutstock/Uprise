@@ -20,6 +20,9 @@ public sealed class Grundstueck
     /// <summary>Was unter dem Baugelaende liegt.</summary>
     public Bodenkarte Boden { get; private set; }
 
+    /// <summary>Breite in Metern: 64 m im Sandkasten, 30 m im Motel (Bauplan 0.4, Abschnitt 5).</summary>
+    public int BreiteMeter => Boden.BreiteMeter;
+
     /// <summary>Wie weit Fundamente und Fuesse eingesunken sind.</summary>
     public Setzungen Setzungen { get; } = new();
 
@@ -64,7 +67,7 @@ public sealed class Grundstueck
             von = teil.Start.XMeter;
             bis = teil.Ende.XMeter;
         }
-        var t = new Truemmer(NaechsteTruemmerId++, Math.Max(0, von), Math.Min(Raster.BaugelaendeBreiteMeter, bis), teil.MaterialId, tonnen);
+        var t = new Truemmer(NaechsteTruemmerId++, Math.Max(0, von), Math.Min(BreiteMeter, bis), teil.MaterialId, tonnen);
         _truemmer.Add(t.Id, t);
         Geaendert?.Invoke();
         return t;

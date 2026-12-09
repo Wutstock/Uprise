@@ -17,6 +17,8 @@ public sealed class Versagenssystem : ISpielsystem
 
     public void Fortschreiten(double stunden, List<Meldung> meldungen) => Rechnen(stunden, meldungen);
 
+    public void Zuruecksetzen() => _gewarnt = new HashSet<int>();
+
     public void NachAenderung(List<Meldung> meldungen) => Rechnen(0, meldungen);
 
     private void Rechnen(double stunden, List<Meldung> meldungen)

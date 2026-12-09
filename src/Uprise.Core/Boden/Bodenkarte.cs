@@ -35,6 +35,9 @@ public sealed class Bodenkarte
 
     public IReadOnlyList<Bodenabschnitt> Abschnitte => _abschnitte;
 
+    /// <summary>Breite des Grundstuecks in Metern (rechte Kante des letzten Abschnitts): 64 m im Sandkasten, 30 m im Motel.</summary>
+    public int BreiteMeter => _abschnitte[^1].BisMeter;
+
     /// <summary>Meter (linke Kante), an denen schon gebohrt wurde.</summary>
     public IReadOnlyCollection<int> Gebohrt => _gebohrt;
 
@@ -43,7 +46,7 @@ public sealed class Bodenkarte
     /// <summary>Probebohrung an diesem Meter. Gibt false zurueck, wenn dort schon gebohrt wurde oder es ausserhalb liegt.</summary>
     public bool Bohren(int meter)
     {
-        if (meter < 0 || meter >= Raster.BaugelaendeBreiteMeter) return false;
+        if (meter < 0 || meter >= BreiteMeter) return false;
         return _gebohrt.Add(meter);
     }
 
@@ -84,8 +87,8 @@ public sealed class Bodenkarte
     }
 
     /// <summary>Der ganze Boden aus einer Bodenart (fuer Beispielbauten und Tests).</summary>
-    public static Bodenkarte Einheitlich(string artId) =>
-        new(new[] { new Bodenabschnitt(0, Raster.BaugelaendeBreiteMeter, new[] { new Schicht(artId, Schicht.Endlos) }) }, 0);
+    public static Bodenkarte Einheitlich(string artId, int breiteMeter = Raster.BaugelaendeBreiteMeter) =>
+        new(new[] { new Bodenabschnitt(0, breiteMeter, new[] { new Schicht(artId, Schicht.Endlos) }) }, 0);
 
     /// <summary>Links von <paramref name="grenzeMeter"/> die eine, rechts die andere Schichtfolge.</summary>
     public static Bodenkarte Geteilt(int grenzeMeter, IReadOnlyList<Schicht> links, IReadOnlyList<Schicht> rechts, int startzahl = 0) =>

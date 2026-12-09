@@ -1,0 +1,87 @@
+using System.Reflection;
+using System.Text.Json;
+using static Uprise.Core.Texte.Sprache;
+
+namespace Uprise.Core.Welt;
+
+/// <summary>Ein Raum des Startmotels (Art wie in der Raumliste ab Teil C).</summary>
+public sealed record Startraum(string Art, int BreiteM, bool Kaputt);
+
+/// <summary>Moorlinse im Startgrundstueck: liegt zufaellig ab <see cref="AbM"/>, nie unter dem Motel.</summary>
+public sealed record Moorlinse(int AbM, int BreiteMinM, int BreiteMaxM, int DickeMinM, int DickeMaxM);
+
+/// <summary>Startgrundstueck und Startmotel aus <c>Daten/start.json</c> (Bauplan 0.4, Abschnitte 5 und 6).</summary>
+public sealed class Startwerte
+{
+    public int GrundstueckBreiteM { get; init; } = 30;
+    public string Bodenart { get; init; } = "lehm";
+    public Moorlinse Moorlinse { get; init; } = new(17, 3, 5, 1, 3);
+    public int MotelLinksM { get; init; } = 1;
+    public string MotelMaterial { get; init; } = "holz";
+    public IReadOnlyList<Startraum> Raeume { get; init; } = Array.Empty<Startraum>();
+
+    /// <summary>Breite des Motels = Summe der Raeume.</summary>
+    public int MotelBreiteM => Raeume.Sum(r => r.BreiteM);
+
+    public static Startwerte Standard()
+    {
+        using var strom = Assembly.GetExecutingAssembly().GetManifestResourceStream("Daten/start.json")
+            ?? throw new InvalidOperationException(T("start.json fehlt im Kern."));
+        using var leser = new StreamReader(strom);
+        return AusJson(leser.ReadToEnd());
+    }
+
+    public static Startwerte AusJson(string json)
+    {
+        var d = JsonSerializer.Deserialize<DateiDto>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
+            ?? throw new FormatException(T("Startdatei ist leer."));
+        var g = d.Grundstueck ?? new();
+        var m = d.Motel ?? new();
+        var l = g.Moorlinse ?? new();
+        return new Startwerte
+        {
+            GrundstueckBreiteM = g.BreiteM,
+            Bodenart = g.Bodenart,
+            Moorlinse = new Moorlinse(l.AbM, l.BreiteMinM, l.BreiteMaxM, l.DickeMinM, l.DickeMaxM),
+            MotelLinksM = m.LinksM,
+            MotelMaterial = m.Material,
+            Raeume = (m.Raeume ?? new()).Select(r => new Startraum(r.Art, r.BreiteM, r.Kaputt)).ToList(),
+        };
+    }
+
+    private sealed class DateiDto
+    {
+        public GrundstueckDto? Grundstueck { get; set; }
+        public MotelDto? Motel { get; set; }
+    }
+
+    private sealed class GrundstueckDto
+    {
+        public int BreiteM { get; set; } = 30;
+        public string Bodenart { get; set; } = "lehm";
+        public MoorDto? Moorlinse { get; set; }
+    }
+
+    private sealed class MoorDto
+    {
+        public int AbM { get; set; } = 17;
+        public int BreiteMinM { get; set; } = 3;
+        public int BreiteMaxM { get; set; } = 5;
+        public int DickeMinM { get; set; } = 1;
+        public int DickeMaxM { get; set; } = 3;
+    }
+
+    private sealed class MotelDto
+    {
+        public int LinksM { get; set; } = 1;
+        public string Material { get; set; } = "holz";
+        public List<RaumDto>? Raeume { get; set; }
+    }
+
+    private sealed class RaumDto
+    {
+        public string Art { get; set; } = "";
+        public int BreiteM { get; set; }
+        public bool Kaputt { get; set; }
+    }
+}

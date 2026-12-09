@@ -111,7 +111,7 @@ public sealed class Bauwerk
         }
         else if (!Katalog.Erlaubt(art, materialId))
             return Pruefergebnis.Nein(Katalog[materialId].Hinweis ?? T("{0} aus {1} gibt es nicht.", Bauteil.ArtName(art), Katalog[materialId].Name));
-        if (!Raster.ImBaugelaende(a) || !Raster.ImBaugelaende(b))
+        if (!Raster.ImBaugelaende(a) || !Raster.ImBaugelaende(b) || Math.Max(a.X, b.X) > Grundstueck.BreiteMeter * Punkt.ViertelJeMeter)
             return Pruefergebnis.Nein(T("Außerhalb des Baugeländes."));
         bool senkrecht = Bauteil.IstSenkrechteArt(art);
         if (senkrecht && a.X != b.X)

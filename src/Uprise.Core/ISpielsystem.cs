@@ -17,4 +17,7 @@ public interface ISpielsystem
 
     /// <summary>Nach einer Aenderung durch den Spieler (Bauen, Abriss): Zustand auffrischen, ohne dass Zeit vergeht.</summary>
     void NachAenderung(List<Meldung> meldungen) { }
+
+    /// <summary>Ein anderes Spiel beginnt (neu, Laden, Beispiel): gemerkten Zustand vergessen.</summary>
+    void Zuruecksetzen() { }
 }
