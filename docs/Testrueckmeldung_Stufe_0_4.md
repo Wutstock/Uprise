@@ -32,8 +32,8 @@ Dazu **D**: Dinge, die dem Team beim Durchsehen der Bilder selbst aufgefallen si
 | T-07 | „(kaputt)“ beim Raumnamen in Rot | Nur die Schrift rot, wie gewünscht | Emre | ✅ 09.12. |
 | T-08 | Tempo und Pause deutlicher | Gewähltes Tempo als heller Knopf; bei Pause ein großes „PAUSE“ oben in der Mitte | Emre | ✅ 09.12. |
 | T-09 | Leertaste springt zum Ereignis: Stelle kurz hervorheben | Kamera zentriert schon; dazu blinkt an der Stelle 2 Sekunden ein Rahmen | Emre | ✅ 09.12. |
-| T-10 | Raster im Hintergrund und Hilfslinien am Mauszeiger nur beim Bauen | Siehe Frage R1-2 (hängt am „Baumodus“) | Emre | 🔴 Frage |
-| T-11 | Raumart zuerst wählen, dann ziehen | Siehe Frage R1-2. So stand es auch im Bauplan 0.4 (Ablauf 2), umgesetzt wurde es anders | Felix | 🔴 Frage |
+| T-10 | Raster im Hintergrund und Hilfslinien am Mauszeiger nur beim Bauen | Siehe Frage R1-2 (hängt am „Baumodus“) | Emre | ✅ 09.12. |
+| T-11 | Raumart zuerst wählen, dann ziehen | Siehe Frage R1-2. So stand es auch im Bauplan 0.4 (Ablauf 2), umgesetzt wurde es anders | Felix | ✅ 09.12. |
 | T-12 | Woher kommen die „−2 €/Tag“ je Raum, was kann ich tun? | Erklärung in der Info am Mauszeiger (T-13): leere Zimmer kosten Wartung, Reinigung und Strom, belegte bringen Miete. Upgrades/Ausstattung gibt es in 0.4 noch nicht | Leyla | 🔴 |
 
 ## C Größere Wünsche ans Konzept (Entscheidung Norman)
@@ -66,6 +66,8 @@ Dazu **D**: Dinge, die dem Team beim Durchsehen der Bilder selbst aufgefallen si
 | Datum | Frage | Entscheidung Norman |
 |---|---|---|
 | 09.12.2026 | R1-1 Reihenfolge | ✅ Ja: Rückmeldungen als **Stufe 0.4b vor 0.5**. Fehler und Kleinigkeiten zuerst, dazu Info am Mauszeiger und Ansicht „Zustand“. Große Konzeptpunkte in Designreferenz und OFFEN.md |
+| 09.12.2026 | R2-1 Treppe / Flur (T-15, T-17) | ✅ Ja, mit Zusatz: Beim Platzieren einer Treppe zeigt das Spiel genau an, **welche Räume verkleinert oder abgerissen** werden müssten. Flur kommt in 0.4b, durchgehender Weg wird erst mit echtem Laufen Pflicht |
+| 09.12.2026 | R2-2 Raum über einer Lücke (T-16) | ✅ Ja, erstmal so umsetzen (eigener Boden als Brücke, Statik entscheidet, sonst roter Grund mit Tipp); Norman schaut es sich dann an |
 | 09.12.2026 | R1-2 Baumodus | ✅ Ja: Gruppe → Raumart wählen → Rahmen ziehen → Fenster nur noch Stützen, Preis, Bauen. Raster und Hilfslinien nur bei offener Baugruppe; ohne Gruppe = Auswählen. Treppe nur unter „Wege“ |
 
 **Umsetzung 09.12.2026 (Felix, geprüft von Emre):** T-01 bis T-09, T-22 und T-23 sind gebaut, Kern-Tests und Eingabeprobe grün (neue Prüfschritte für T-02 bis T-05, T-08, T-09). Vollbild: F11 schaltet um. Das Infofenster lässt sich an der Kopfzeile „⠿ Info“ verschieben.
