@@ -459,7 +459,7 @@ public partial class Hauptszene : Node2D
             case Key.Space:
                 ZumEreignis();
                 break;
-            case Key.Key0:
+            case Key.Q: // Pause (Norman 09.12.2026: Q, nah an den Tempo-Ziffern)
                 _zeit.PauseUmschalten();
                 ZeigeUhr();
                 _ui.Meldung(_zeit.Pausiert ? "Pause. Bauen geht weiter." : "Die Zeit läuft wieder.");

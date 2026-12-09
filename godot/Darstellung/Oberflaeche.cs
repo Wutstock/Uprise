@@ -129,7 +129,7 @@ public partial class Oberflaeche : CanvasLayer
         var tempoGruppe = new ButtonGroup();
         foreach (var (tempo, name, tipp) in new[]
         {
-            (0, "⏸", "Pause an/aus (Taste 0). Das Spiel startet in Pause. Bauen geht auch in der Pause."),
+            (0, "⏸", "Pause an/aus (Taste Q). Das Spiel startet in Pause. Bauen geht auch in der Pause."),
             (1, "1×", "Normale Geschwindigkeit (Taste 1): 2 Spielminuten je Sekunde"),
             (2, "2×", "Doppelt so schnell (Taste 2)"),
             (4, "4×", "Viermal so schnell (Taste 3). Bei einer Warnung geht es auf 1× zurück."),
@@ -250,7 +250,7 @@ public partial class Oberflaeche : CanvasLayer
 
         var hilfe = new Label
         {
-            Text = "Linksklick ziehen = bauen (fängt an Enden und Kanten, gelbe Hilfslinien) · Mausrad = Zoom · mittlere Maustaste / WASD / Pfeile = Ansicht verschieben · Entf = löschen · Strg+Z / Strg+Y · Esc = abbrechen · T = Statik · V = Verformung · 0 = Pause · 1 2 3 = Tempo · Leertaste = zur letzten Meldung",
+            Text = "Linksklick ziehen = bauen (fängt an Enden und Kanten, gelbe Hilfslinien) · Mausrad = Zoom · mittlere Maustaste / WASD / Pfeile = Ansicht verschieben · Entf = löschen · Strg+Z / Strg+Y · Esc = abbrechen · T = Statik · V = Verformung · Q = Pause · 1 2 3 = Tempo · Leertaste = zur letzten Meldung",
         };
         hilfe.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.6f));
         hilfe.AddThemeFontSizeOverride("font_size", 13);

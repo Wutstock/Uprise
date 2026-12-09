@@ -21,7 +21,7 @@ Alle automatischen Prüfungen sind grün. Ich habe beim Ansehen der Fotos vier D
 | Prüfung | Ergebnis |
 |---|---|
 | Kern-Tests (`dotnet test`) | ✅ 123 von 123 bestanden (vorher 82) |
-| Eingabeprobe im Spiel (`pruefen.cmd`) | ✅ 40 von 40 Schritten, „PRUEFUNG OK“ (vorher 21); mit Start in Pause, Taste 0 und Sprung per Leertaste |
+| Eingabeprobe im Spiel (`pruefen.cmd`) | ✅ 40 von 40 Schritten, „PRUEFUNG OK“ (vorher 21); mit Start in Pause, Taste Q (Pause) und Sprung per Leertaste |
 | Prüffall 6 Überlastete Stütze | ✅ Holz bei 110 % bricht nach 2,7 Spielstunden (±0,1), Stahl 1,5-mal später |
 | Prüffall 7 Stütze entfernen | ✅ Nachbarstützen tragen mehr, Träger biegt sich stärker |
 | Prüffall 8 Schieflast | ✅ über die Beispiele 23 (Turm kippt) und die Neigungstests |
@@ -94,4 +94,4 @@ Alle Bilder liegen in `docs/Pruefprotokoll_Stufe_0_3/`.
 | Emre (Qualität & Doku) | ✅ Maschinenprüfung und Fotos in Ordnung, Befunde P-01 bis P-04 behoben |
 | Felix (Technik) | ✅ Leistung mit Einsinken unter 100 ms, Spielstand rückwärtskompatibel |
 | Leyla (Zahlen) | ✅ Haltezeiten, Bodenwerte und Einsinken wie im Bauplan 0.3 |
-| Norman | 🔴 Prüfung von Hand (Abschnitt 4); A1 und A2 ✅ beantwortet (09.12.2026), A3 und A4 offen |
+| Norman | 🔴 Prüfung von Hand (Abschnitt 4); A1 bis A4 ✅ beantwortet (09.12.2026) |

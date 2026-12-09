@@ -1,7 +1,7 @@
 # Bauplan Stufe 0.3 – Versagen und Fundament
 
-**Fassung:** 0.2 · **Datum:** 09.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 12 und 13
-**Status:** 🟡 vorläufig freigegeben. Norman hat am 09.12.2026 geschrieben: „Bis dahin bauen wir bitte erstmal weiter, was geht.“ Gebaut wird mit den **Annahmen A1 bis A4** (Abschnitt 14). Norman bestätigt sie später in zwei kurzen Runden. Was er anders will, wird nachgezogen.
+**Fassung:** 0.5 · **Datum:** 09.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 12 und 13
+**Status:** 🟡 vorläufig freigegeben. Norman hat am 09.12.2026 geschrieben: „Bis dahin bauen wir bitte erstmal weiter, was geht.“ Gebaut wird mit den **Annahmen A1 bis A4** (Abschnitt 14). Norman bestätigt sie später in zwei kurzen Runden. Was er anders will, wird nachgezogen. **Stand 09.12.2026: Norman hat A1 bis A4 beantwortet** (A1 geändert: Start in Pause, Leertaste springt zu Meldungen, Pause auf Q; A2 bis A4 wie vorgeschlagen). Offen bleibt nur seine Handprüfung (OF-073).
 **Grundlage:** Designreferenz v0.23 (Abschnitte 1.7, 5.5, 5.6, 6.1, 6.4, 13, 14), `Zahlenpaket_v0_3.md` (Abschnitte 3.4, 5, 5.1), Bauplan Stufe 0.2 (Fassung 0.3).
 
 **Statuszeichen:** ✅ erledigt · 🟡 halboffen · 🔴 offen · ⏸ zurückgestellt · ⚪ nicht mehr benötigt
@@ -29,7 +29,7 @@ In Stufe 0.2 rechnet das Spiel aus, **wie stark jedes Teil belastet ist**, aber 
 | # | Du kannst … | Wie |
 |---|---|---|
 | 1 | alles aus Stufe 0.1 und 0.2 | Bauen, Statik-Ansicht, Testlast, Beispielbauten bleiben gleich |
-| 2 | die Zeit steuern | Knöpfe **⏸ 1× 2× 4×** oben. Tasten: **0** = Pause an/aus, **1**, **2**, **3** = 1×, 2×, 4×, **Leertaste** = zur letzten Warnung bzw. zum letzten Ereignis springen (jeder weitere Druck: das davor). Das Spiel startet in Pause (Norman 09.12.2026, A1). Daneben steht die Uhrzeit, zum Beispiel „Tag 2 · 14:30“ |
+| 2 | die Zeit steuern | Knöpfe **⏸ 1× 2× 4×** oben. Tasten: **Q** = Pause an/aus (Norman 09.12.2026), **1**, **2**, **3** = 1×, 2×, 4×, **Leertaste** = zur letzten Warnung bzw. zum letzten Ereignis springen (jeder weitere Druck: das davor). Das Spiel startet in Pause (Norman 09.12.2026, A1). Daneben steht die Uhrzeit, zum Beispiel „Tag 2 · 14:30“ |
 | 3 | Warnungen sehen und hinspringen | Warnmeldung oben: „Stütze Nr. 12 ist überlastet und gibt in etwa 4 Stunden nach.“ Knopf **„Zur Stelle“** |
 | 4 | tragende Teile abreißen | Werkzeug **Abriss** wie bisher. Stürzt dabei etwas mit ein, fragt das Spiel nach. **Strg+Z** holt alles zurück |
 | 5 | Fundamente bauen | Werkzeug **„Fundament“**: auf der Bodenlinie ziehen. Die Breite ist die gezogene Länge, die Tiefe wählst du mit **1 m, 2 m oder 3 m**. Material: Mauerwerk (Stein) oder Stahlbeton |
@@ -269,15 +269,15 @@ Prüffall 9 (Chunk-Grenze) bleibt ⏸, bis es Chunks gibt.
 
 | # | Frage | Vorschlag (so gebaut) |
 |---|---|---|
-| A1 | Läuft die Zeit im Sandkasten gleich los oder startet sie in Pause? | ~~Gleich mit 1×, Leertaste pausiert~~ → ✅ **Norman 09.12.2026: startet in Pause**, damit man sich einen Überblick verschafft; **Leertaste springt zu Ereignissen und Warnungen** und zentriert dort. Pause liegt deshalb auf Taste **0** (Vorschlag Felix, mit dem UI-Konzept abzustimmen) |
+| A1 | Läuft die Zeit im Sandkasten gleich los oder startet sie in Pause? | ~~Gleich mit 1×, Leertaste pausiert~~ → ✅ **Norman 09.12.2026: startet in Pause**, damit man sich einen Überblick verschafft; **Leertaste springt zu Ereignissen und Warnungen** und zentriert dort. Pause liegt deshalb auf Taste **Q** (Norman 09.12.2026: „0 ist auch weit weg von den Ziffern für die Geschwindigkeit“) |
 | A2 | Darf eine Stütze ohne Fundament direkt auf dem Boden stehen? | ✅ **Norman 09.12.2026: ja, so lassen.** Sie drückt nur mit ihrer kleinen Fußfläche; für alles Schwere braucht man ein Fundament |
 
 **Runde 2**
 
 | # | Frage | Vorschlag (so gebaut) |
 |---|---|---|
-| A3 | Was lässt sich rückgängig machen? | Ein **Abriss** samt allem, was dabei mit einstürzt: ja, ein Schritt. Einstürze durch **Zeit** (Überlast, Einsinken): nein |
-| A4 | Ist der Boden verdeckt? | **Ja**, nur Probebohrungen zeigen ihn. Im Sandkasten gibt es zusätzlich den Schalter „Boden zeigen“ |
+| A3 | Was lässt sich rückgängig machen? | ✅ **Norman 09.12.2026: so in Ordnung.** Ein **Abriss** samt allem, was dabei mit einstürzt: ja, ein Schritt. Einstürze durch **Zeit** (Überlast, Einsinken): nein |
+| A4 | Ist der Boden verdeckt? | ✅ **Norman 09.12.2026: so in Ordnung.** Nur Probebohrungen zeigen ihn. Im Sandkasten gibt es zusätzlich den Schalter „Boden zeigen“ |
 
 Team-Entscheidungen, die keine Frage an Norman brauchen: Mauerwerksriss zählt wie 100 % (Abschnitt 3); Einsturzumfang entscheidet die Rechnung (OF-032); Moor-Streuung ±30 %; Knarzen als Sprechblase; Fundamentgewicht zählt nicht extra.
 
@@ -308,4 +308,5 @@ Team-Entscheidungen, die keine Frage an Norman brauchen: Mauerwerksriss zählt w
 | 0.1 | 09.12.2026 | Entwurf Felix |
 | 0.2 | 09.12.2026 | Befunde Emre E-01 bis E-06 und Leyla L-01 bis L-06 eingearbeitet; Annahmen A1 bis A4 gesammelt |
 | 0.3 | 09.12.2026 | Abschnitt 16 Umsetzung ergänzt; Stufe gebaut und maschinell geprüft |
+| 0.5 | 09.12.2026 | Norman: Pause auf **Q**; A3 und A4 bestätigt – alle Annahmen geklärt |
 | 0.4 | 09.12.2026 | Normans Antworten A1 (Start in Pause, Leertaste springt zu Ereignissen, Pause auf 0) und A2 (ja) eingearbeitet |

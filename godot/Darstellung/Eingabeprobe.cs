@@ -117,10 +117,10 @@ public static class Eingabeprobe
         Pruefe("Beispiel 6 zeigt Überlastung", s.StatikAn && s.Bauwerk.Statik.Teile.Values.Any(t => t.Auslastung > 1));
 
         // ---- Stufe 0.3: Zeit, Fundament, Bohrung, Abriss mit Rueckfrage, Einsturz ----
-        // 16. Taste 0 pausiert, 3 = 4×, Knopf 1× stellt zurueck (Start in Pause: Norman 09.12.2026).
+        // 16. Taste Q pausiert, 3 = 4×, Knopf 1× stellt zurueck (Start in Pause: Norman 09.12.2026).
         s.TempoSetzen(1);
-        await Taste(s, Key.Key0);
-        Pruefe("Taste 0 pausiert", s.Zeit.Pausiert);
+        await Taste(s, Key.Q);
+        Pruefe("Taste Q pausiert", s.Zeit.Pausiert);
         string uhr = s.Zeit.Uhrzeit;
         await Bild(s, 3);
         Pruefe("in der Pause steht die Uhr", s.Zeit.Uhrzeit == uhr);
@@ -128,8 +128,8 @@ public static class Eingabeprobe
         Pruefe("Taste 3 = 4×", s.Zeit.Tempo == 4);
         await Klick(s, s.Ui.TempoKnopfMitte(1));
         Pruefe("Knopf 1×", s.Zeit.Tempo == 1);
-        await Taste(s, Key.Key0);
-        Pruefe("Taste 0 pausiert wieder", s.Zeit.Pausiert);
+        await Taste(s, Key.Q);
+        Pruefe("Taste Q pausiert wieder", s.Zeit.Pausiert);
         await Bild(s, 2);
 
         // 17. Leerer Bau: Fundament 2 m tief, Material springt auf Mauerwerk.

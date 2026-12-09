@@ -19,7 +19,7 @@ Ein Spielprojekt mit **Godot 4** und **C#**.
 - **Prüfen:** `pruefen.cmd` führt alle Kern-Tests und eine automatische Eingabeprobe im Spiel aus. Am Ende steht `PRUEFUNG OK`.
 
 Aktueller Stand: **Stufe 0.3 Zeit, Versagen, Boden und Fundament**, siehe `docs/Bauplan_Stufe_0_3.md` und
-`docs/Pruefprotokoll_Stufe_0_3.md`. Im Spiel: Uhr oben rechts (startet in Pause; **0** = Pause, **1 2 3** = Tempo, **Leertaste** = zur letzten Meldung),
+`docs/Pruefprotokoll_Stufe_0_3.md`. Im Spiel: Uhr oben rechts (startet in Pause; **Q** = Pause, **1 2 3** = Tempo, **Leertaste** = zur letzten Meldung),
 Werkzeuge „Fundament“ (Tiefe 1–3 m) und „Probebohrung“, Schalter „Boden zeigen“, „Trümmer räumen“.
 Überlast knarzt und bricht nach einer Weile, weicher Boden gibt nach. Frühere Stufen: `docs/Bauplan_Stufe_0_2.md`
 (Statik, Taste **T** und **V**, „Testlast“, „Beispiel laden …“) und `docs/Bauplan_Stufe_0_1.md`.
