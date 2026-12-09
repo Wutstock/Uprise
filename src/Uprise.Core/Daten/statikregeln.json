@@ -1,0 +1,43 @@
+{
+  "quelle": "Zahlenpaket v0.3, Abschnitte 3.4, 5 und 5.1; Designreferenz 1.7 und 5.5; Bauplan Stufe 0.3 (Fassung 0.2). Startwerte, Feinabstimmung im Test.",
+  "vorwarnung": {
+    "rissAb": 0.85,
+    "warnungAb": 1.0,
+    "sofortAb": 1.5,
+    "rissZaehltAls": 1.0,
+    "haltezeit": [
+      { "auslastung": 1.0, "stunden": 6 },
+      { "auslastung": 1.15, "stunden": 1 },
+      { "auslastung": 1.5, "stunden": 0.25 }
+    ],
+    "materialFaktor": {
+      "holz": 1.0,
+      "mauerwerk": 0.5,
+      "stahl": 1.5,
+      "stahlbeton": 1.0
+    }
+  },
+  "boden": {
+    "arten": [
+      { "id": "fels", "name": "Fels", "traegtKNm2": 1000, "farbe": "#77736C", "streuung": 0 },
+      { "id": "lehm", "name": "Lehm", "traegtKNm2": 180, "farbe": "#9A6B3F", "streuung": 0 },
+      { "id": "moor", "name": "Moor", "traegtKNm2": 50, "farbe": "#4B4A2C", "streuung": 0.3 }
+    ],
+    "einsinken": [
+      { "abAnteil": 0.8, "cmJeTag": 0.5 },
+      { "abAnteil": 1.0, "cmJeTag": 3 },
+      { "abAnteil": 1.2, "cmJeTag": 10 }
+    ],
+    "bohrtiefeM": 10,
+    "bohrungPreis": 150
+  },
+  "schraeglage": {
+    "sichtbarAbGrad": 0.5,
+    "warnungAbGrad": 1.5,
+    "kippenAbGrad": 3
+  },
+  "zeit": {
+    "spielminutenJeSekunde": 2,
+    "startStunde": 8
+  }
+}

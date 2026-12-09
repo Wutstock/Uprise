@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Daten\materials.json" LogicalName="Daten/materials.json" />
+    <EmbeddedResource Include="Daten\statikregeln.json" LogicalName="Daten/statikregeln.json" />
   </ItemGroup>
 
 </Project>

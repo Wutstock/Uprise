@@ -1,5 +1,5 @@
 {
-  "quelle": "Zahlenpaket v0.2, Abschnitte 3.1 und 3.2 (Startwerte, Feinabstimmung im Test). Preise je Meter Seitenansicht; Gewichte Stuetze/Traeger je Meter, Decke/Wand je m2 (mal 6 m Tiefe). null = Kombination nicht erlaubt.",
+  "quelle": "Zahlenpaket v0.2, Abschnitte 3.1 und 3.2; Fundament: Zahlenpaket v0.3, 5.1 und Bauplan 0.3, 4.5 (nur Mauerwerk/Stein und Stahlbeton) (Startwerte, Feinabstimmung im Test). Preise je Meter Seitenansicht; Gewichte Stuetze/Traeger je Meter, Decke/Wand je m2 (mal 6 m Tiefe). null = Kombination nicht erlaubt.",
   "materialien": [
     {
       "id": "holz",
@@ -79,6 +79,12 @@
       "bauzeitStundenJeMeter": 1.5,
       "aushaertenTage": 0,
       "hinweis": "Mauerwerk traegt nur Druck (von oben nach unten): keine Traeger und keine Decken.",
+      "fundament": {
+        "preisJeMeter": 25,
+        "preisJeWeitererMeterTiefe": 20,
+        "bauzeitStundenJeMeter": 2,
+        "bauzeitJeWeitererMeterTiefe": 1.5
+      },
       "statik": {
         "eModulGPa": 5,
         "dichteKgM3": 1800,
@@ -174,6 +180,12 @@
       },
       "bauzeitStundenJeMeter": 3,
       "aushaertenTage": 2,
+      "fundament": {
+        "preisJeMeter": 40,
+        "preisJeWeitererMeterTiefe": 30,
+        "bauzeitStundenJeMeter": 3,
+        "bauzeitJeWeitererMeterTiefe": 1.5
+      },
       "statik": {
         "eModulGPa": 30,
         "dichteKgM3": 2400,

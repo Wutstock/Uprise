@@ -24,8 +24,20 @@ public sealed class Material
 
     public Querschnitt? QuerschnittFuer(BauteilArt art) => Querschnitte.GetValueOrDefault(art);
 
-    public bool Erlaubt(BauteilArt art) => Preis.TryGetValue(art, out var p) && p is not null;
+    /// <summary>Werte als Fundament; null, wenn es aus diesem Material kein Fundament gibt (Bauplan 0.3, 4.5).</summary>
+    public Fundamentwerte? Fundament { get; init; }
+
+    public bool Erlaubt(BauteilArt art) => art == BauteilArt.Fundament
+        ? Fundament is not null
+        : Preis.TryGetValue(art, out var p) && p is not null;
 }
+
+/// <summary>Preis und Bauzeit eines Fundaments je Meter Breite: Grundwert fuer 1 m Tiefe, dazu je weiterem Meter Tiefe.</summary>
+public sealed record Fundamentwerte(
+    double PreisJeMeter,
+    double PreisJeWeitererMeterTiefe,
+    double BauzeitStundenJeMeter,
+    double BauzeitJeWeitererMeterTiefe);
 
 /// <summary>
 /// Statische Werte eines Bauteils aus einem Material. Flaeche und Traegheit gelten fuer die ganze Gebaeudetiefe (Decke, Wand)
@@ -86,7 +98,22 @@ public sealed class Materialkatalog
         return new Kennzahlen(preis, gewicht, m.BauzeitStundenJeMeter * laengeMeter, m.AushaertenTage);
     }
 
-    public Kennzahlen Berechne(Bauteil b) => Berechne(b.Art, b.MaterialId, b.LaengeMeter);
+    public Kennzahlen Berechne(Bauteil b) => b.IstFundament
+        ? BerechneFundament(b.MaterialId, b.LaengeMeter, b.TiefeMeter)
+        : Berechne(b.Art, b.MaterialId, b.LaengeMeter);
+
+    /// <summary>Fundament: Preis und Bauzeit nach Breite und Tiefe; das Gewicht zaehlt nicht extra (ersetzt Boden).</summary>
+    public Kennzahlen BerechneFundament(string materialId, double breiteMeter, int tiefeMeter)
+    {
+        var f = this[materialId].Fundament;
+        if (f is null) return default;
+        int weitere = Math.Max(0, tiefeMeter - 1);
+        return new Kennzahlen(
+            (f.PreisJeMeter + weitere * f.PreisJeWeitererMeterTiefe) * breiteMeter,
+            0,
+            (f.BauzeitStundenJeMeter + weitere * f.BauzeitJeWeitererMeterTiefe) * breiteMeter,
+            this[materialId].AushaertenTage);
+    }
 
     /// <summary>Der eingebaute Katalog aus Daten/materials.json.</summary>
     public static Materialkatalog Standard() => AusJson(StandardJson());
@@ -116,6 +143,7 @@ public sealed class Materialkatalog
             Hinweis = d.Hinweis,
             EModulGPa = d.Statik?.EModulGPa ?? 0,
             Querschnitte = d.Statik?.Zuordnung() ?? new Dictionary<BauteilArt, Querschnitt?>(),
+            Fundament = d.Fundament,
         }).ToList();
         return new Materialkatalog(liste);
     }
@@ -136,6 +164,7 @@ public sealed class Materialkatalog
         public double AushaertenTage { get; set; }
         public string? Hinweis { get; set; }
         public StatikDto? Statik { get; set; }
+        public Fundamentwerte? Fundament { get; set; }
     }
 
     private sealed class StatikDto

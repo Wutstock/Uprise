@@ -17,12 +17,15 @@ public static class Statikrechnung
     private const double RissSchwelleKN = 0.5;
 
     /// <summary>Rechnet den Bau durch. Wirft nie (L8): Fehler stehen im Ergebnis.</summary>
-    public static Statikergebnis Berechne(IReadOnlyList<Bauteil> bauteile, IReadOnlyList<Testlast> testlasten, Materialkatalog katalog)
+    /// <param name="setzung">Wie weit der Boden an jeder Stelle (X in Viertelmetern) eingesunken ist, in Metern nach unten
+    /// (Stufe 0.3). null = nichts eingesunken, die Fusspunkte sind fest wie in Stufe 0.2.</param>
+    public static Statikergebnis Berechne(IReadOnlyList<Bauteil> bauteile, IReadOnlyList<Testlast> testlasten, Materialkatalog katalog,
+        Func<int, double>? setzung = null)
     {
         var uhr = Stopwatch.StartNew();
         try
         {
-            return Rechne(bauteile, testlasten, katalog, uhr);
+            return Rechne(bauteile, testlasten, katalog, setzung, uhr);
         }
         catch (Exception ex)
         {
@@ -56,7 +59,7 @@ public static class Statikrechnung
     }
 
     private static Statikergebnis Rechne(IReadOnlyList<Bauteil> bauteile, IReadOnlyList<Testlast> testlasten,
-        Materialkatalog katalog, Stopwatch uhr)
+        Materialkatalog katalog, Func<int, double>? setzung, Stopwatch uhr)
     {
         var stehend = Tragpruefung.StehendeBauteile(bauteile);
         var teileErgebnis = new Dictionary<int, TeilErgebnis>();
@@ -64,7 +67,7 @@ public static class Statikrechnung
         foreach (var b in bauteile)
         {
             if (!stehend.Contains(b.Id)) continue;
-            if (!b.IstSenkrecht && b.Start.Y == 0)
+            if (b.IstFundament || (!b.IstSenkrecht && b.Start.Y == 0))
             {
                 teileErgebnis[b.Id] = new TeilErgebnis(b.Id, 0, 0, 0, 0, false, true);
                 continue;
@@ -168,8 +171,6 @@ public static class Statikrechnung
                     X1 = a.XMeter, Y1 = a.YMeter, C = dx / l, S = dy / l, L = l,
                     E = material.EModulGPa * 1e6, Q_kN = last,
                 };
-                stab.Px = -stab.S * last;
-                stab.Py = -stab.C * last;
                 if (!b.IstSenkrecht)
                 {
                     stab.Gelenk1 = a == b.Start && mauerPunkte.Contains(a);
@@ -192,6 +193,67 @@ public static class Statikrechnung
             nachbarn[s.K1].Add(s.K2);
             nachbarn[s.K2].Add(s.K1);
         }
+        // 3a. Eingesunkener Boden (Stufe 0.3): Je zusammenhaengendem Tragwerk eine Neigung aus der Ausgleichsgeraden der
+        // Setzungen. Fusspunkte bekommen senkrecht -Setzung und diese Drehung vorgegeben; die Schwerkraft wirkt im
+        // geneigten Bau schraeg (Schieflast). Starres Einsinken erzeugt so keine Kraefte.
+        var gruppe = Gruppen(n, staebe);
+        var neigungJeGruppe = new Dictionary<int, double>();
+        var vorgabe = new Dictionary<int, (double V, double T)>();
+        var neigungen = new List<Gebaeudeneigung>();
+        if (setzung is not null)
+        {
+            var fuesseJeGruppe = new Dictionary<int, List<(double X, double V)>>();
+            for (int k = 0; k < n; k++)
+            {
+                if (!fest[k]) continue;
+                double v = -setzung(knotenOrt[k].X);
+                if (!fuesseJeGruppe.TryGetValue(gruppe[k], out var l)) fuesseJeGruppe[gruppe[k]] = l = new List<(double, double)>();
+                l.Add((knotenOrt[k].XMeter, v));
+            }
+            foreach (var (g, fuesse) in fuesseJeGruppe)
+            {
+                double theta = 0;
+                if (fuesse.Exists(f => f.V != 0) && fuesse.Select(f => f.X).Distinct().Count() >= 2)
+                {
+                    double mx = fuesse.Average(f => f.X), mv = fuesse.Average(f => f.V);
+                    double zaehler = fuesse.Sum(f => (f.X - mx) * (f.V - mv));
+                    double nenner = fuesse.Sum(f => (f.X - mx) * (f.X - mx));
+                    theta = zaehler / nenner;
+                }
+                neigungJeGruppe[g] = theta;
+            }
+            for (int k = 0; k < n; k++)
+            {
+                if (!fest[k]) continue;
+                double v = -setzung(knotenOrt[k].X);
+                double t = neigungJeGruppe.GetValueOrDefault(gruppe[k]);
+                if (v != 0 || t != 0) vorgabe[k] = (v, t);
+            }
+            var teileJeGruppe = new Dictionary<int, HashSet<int>>();
+            foreach (var st in staebe)
+            {
+                if (!teileJeGruppe.TryGetValue(gruppe[st.K1], out var h)) teileJeGruppe[gruppe[st.K1]] = h = new HashSet<int>();
+                h.Add(st.Teil.Id);
+            }
+            foreach (var (g, theta) in neigungJeGruppe)
+            {
+                if (!teileJeGruppe.TryGetValue(g, out var ids)) continue;
+                var liste = aktiv.Where(b => ids.Contains(b.Id)).ToList();
+                neigungen.Add(new Gebaeudeneigung(ids.OrderBy(i => i).ToList(), theta,
+                    liste.Min(b => b.Start.XMeter), liste.Max(b => b.Ende.XMeter), liste.Max(b => b.Ende.YMeter)));
+            }
+        }
+        foreach (var st in staebe)
+        {
+            // Schwerkraft im (moeglicherweise geneigten) Bau: global (-sin θ, -cos θ) · q, lokal gedreht.
+            double theta = neigungJeGruppe.GetValueOrDefault(gruppe[st.K1]);
+            double gx = -Math.Sin(theta), gy = -Math.Cos(theta);
+            st.Px = (st.C * gx + st.S * gy) * st.Q_kN;
+            st.Py = (-st.S * gx + st.C * gy) * st.Q_kN;
+        }
+        double Vorgabe(int knotenIndex, int richtung) =>
+            richtung == 0 || !vorgabe.TryGetValue(knotenIndex, out var w) ? 0 : richtung == 1 ? w.V : w.T;
+
         var reihenfolge = ReverseCuthillMcKee(nachbarn, fest);
         var nummer = new int[n];
         Array.Fill(nummer, -1);
@@ -233,18 +295,26 @@ public static class Statikrechnung
                 AequivalenteLasten(s, peq, global: true);
             }
             var f = stabFg[si];
+            bool vorgegeben = vorgabe.Count > 0 && (vorgabe.ContainsKey(s.K1) || vorgabe.ContainsKey(s.K2));
             for (int a = 0; a < 6; a++)
             {
                 if (f[a] < 0) continue;
                 rechts[f[a]] += peq[a];
                 for (int b = a; b < 6; b++)
                     if (f[b] >= 0) matrix.Addiere(f[a], f[b], kg[a, b]);
+                if (!vorgegeben) continue;
+                // Vorgegebene Verschiebung eines festen Knotens als Ersatzlast: -K_fs · u_s.
+                for (int b = 0; b < 6; b++)
+                    if (f[b] < 0) rechts[f[a]] -= kg[a, b] * Vorgabe(b < 3 ? s.K1 : s.K2, b % 3);
             }
         }
         foreach (var (ort, kn) in lastpunkte)
         {
-            int d = Fg(knoten[ort], 1);
-            if (d >= 0) rechts[d] -= kn;
+            int k = knoten[ort];
+            double theta = neigungJeGruppe.GetValueOrDefault(gruppe[k]);
+            int dx = Fg(k, 0), dy = Fg(k, 1);
+            if (dx >= 0) rechts[dx] -= kn * Math.Sin(theta);
+            if (dy >= 0) rechts[dy] -= kn * Math.Cos(theta);
         }
 
         // 5. Loesen.
@@ -271,7 +341,7 @@ public static class Statikrechnung
         {
             var s = staebe[si];
             var f = stabFg[si];
-            for (int a = 0; a < 6; a++) verschiebung[a] = f[a] >= 0 ? rechts[f[a]] : 0;
+            for (int a = 0; a < 6; a++) verschiebung[a] = f[a] >= 0 ? rechts[f[a]] : Vorgabe(a < 3 ? s.K1 : s.K2, a % 3);
             // lokal = T · global
             lokal[0] = s.C * verschiebung[0] + s.S * verschiebung[1];
             lokal[1] = -s.S * verschiebung[0] + s.C * verschiebung[1];
@@ -314,7 +384,27 @@ public static class Statikrechnung
             .ToList();
 
         return new Statikergebnis(null, Array.Empty<int>(), teileErgebnis, bodenkraefte, abschnitte,
-            n, staebe.Count, uhr.Elapsed.TotalMilliseconds);
+            n, staebe.Count, uhr.Elapsed.TotalMilliseconds) { Neigungen = neigungen };
+    }
+
+    /// <summary>Zusammenhaengende Tragwerke: Gruppennummer je Knoten (Vereinigungssuche ueber die Staebe).</summary>
+    private static int[] Gruppen(int n, List<Stab> staebe)
+    {
+        var eltern = new int[n];
+        for (int i = 0; i < n; i++) eltern[i] = i;
+        int Wurzel(int i)
+        {
+            while (eltern[i] != i) i = eltern[i] = eltern[eltern[i]];
+            return i;
+        }
+        foreach (var s in staebe)
+        {
+            int a = Wurzel(s.K1), b = Wurzel(s.K2);
+            if (a != b) eltern[a] = b;
+        }
+        var gruppe = new int[n];
+        for (int i = 0; i < n; i++) gruppe[i] = Wurzel(i);
+        return gruppe;
     }
 
     /// <summary>Index des ersten Teils auf der Linie, dessen Ende die Stelle erreicht (Teile ueberlappen nicht).</summary>

@@ -7,6 +7,9 @@ public enum BauteilArt
     Traeger,
     Decke,
     Wand,
+
+    /// <summary>Liegt im Boden unter der Bodenlinie und verteilt das Gewicht (Stufe 0.3, Bauplan Abschnitt 4.5).</summary>
+    Fundament,
 }
 
 /// <summary>
@@ -27,8 +30,11 @@ public readonly record struct Punkt(int X, int Y)
 }
 
 /// <summary>Ein gesetztes Bauteil. Start liegt immer links bzw. unten, Ende rechts bzw. oben.</summary>
-public sealed record Bauteil(int Id, BauteilArt Art, string MaterialId, Punkt Start, Punkt Ende)
+/// <param name="TiefeMeter">Nur beim Fundament: wie tief es in den Boden reicht (1 bis 3 m); sonst 0.</param>
+public sealed record Bauteil(int Id, BauteilArt Art, string MaterialId, Punkt Start, Punkt Ende, int TiefeMeter = 0)
 {
+    public bool IstFundament => Art == BauteilArt.Fundament;
+
     public bool IstSenkrecht => Art is BauteilArt.Stuetze or BauteilArt.Wand;
 
     /// <summary>Laenge in Viertelmetern.</summary>
@@ -47,6 +53,7 @@ public sealed record Bauteil(int Id, BauteilArt Art, string MaterialId, Punkt St
         BauteilArt.Traeger => "Träger",
         BauteilArt.Decke => "Decke/Boden",
         BauteilArt.Wand => "Wand",
+        BauteilArt.Fundament => "Fundament",
         _ => art.ToString(),
     };
 

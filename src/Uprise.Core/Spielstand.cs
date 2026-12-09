@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Uprise.Core.Boden;
 
 namespace Uprise.Core;
 
@@ -29,7 +30,27 @@ public static class Spielstand
         var dto = new DateiDto
         {
             Format = AktuellesFormat,
-            Stufe = "0.2",
+            Stufe = "0.3",
+            Spielminuten = bauwerk.Spielminuten,
+            Boden = new BodenDto
+            {
+                Startzahl = bauwerk.Boden.Startzahl,
+                Abschnitte = bauwerk.Boden.Abschnitte.Select(a => new AbschnittDto
+                {
+                    Von = a.VonMeter,
+                    Bis = a.BisMeter,
+                    Schichten = a.Schichten.Select(x => new SchichtDto { Art = x.ArtId, Bis = x.BisTiefeM }).ToList(),
+                }).ToList(),
+                Gebohrt = bauwerk.Boden.Gebohrt.Count > 0 ? bauwerk.Boden.Gebohrt.ToList() : null,
+            },
+            Setzungen = SetzungenDto.Von(bauwerk),
+            Schaden = bauwerk.Schaden.Any(kv => bauwerk.Finde(kv.Key) is not null)
+                ? bauwerk.Schaden.Where(kv => bauwerk.Finde(kv.Key) is not null)
+                    .OrderBy(kv => kv.Key).Select(kv => new SchadenDto { Id = kv.Key, Anteil = kv.Value }).ToList()
+                : null,
+            Truemmer = bauwerk.Truemmer.Any()
+                ? bauwerk.Truemmer.Select(t => new TruemmerDto { Id = t.Id, Von = t.XVonM, Bis = t.XBisM, Material = t.MaterialId, Tonnen = t.Tonnen }).ToList()
+                : null,
             NaechsteLastId = bauwerk.NaechsteLastId,
             Testlasten = bauwerk.Testlasten.Any()
                 ? bauwerk.Testlasten.Select(t => new TestlastDto { Id = t.Id, X = t.Ort.X, Y = t.Ort.Y, Tonnen = t.Tonnen }).ToList()
@@ -44,6 +65,7 @@ public static class Spielstand
                 Y1 = b.Start.Y,
                 X2 = b.Ende.X,
                 Y2 = b.Ende.Y,
+                Tiefe = b.TiefeMeter,
             }).ToList(),
         };
         return JsonSerializer.Serialize(dto, Optionen);
@@ -74,7 +96,7 @@ public static class Spielstand
         foreach (var t in dto.Bauteile ?? new())
         {
             var (start, ende) = Bauwerk.Ordnen(new Punkt(t.X1, t.Y1), new Punkt(t.X2, t.Y2));
-            var teil = new Bauteil(t.Id, t.Art, t.Material ?? "", start, ende);
+            var teil = new Bauteil(t.Id, t.Art, t.Material ?? "", start, ende, t.Tiefe);
             try
             {
                 probe.Einsetzen(teil);
@@ -101,10 +123,38 @@ public static class Spielstand
             lasten.Add(last);
         }
 
+        // Stufe 0.3: Boden (aeltere Spielstaende bekommen den festen Standardboden mit Startzahl 0), Einsinken, Schaeden, Truemmer.
+        Bodenkarte boden;
+        try
+        {
+            boden = dto.Boden?.Abschnitte is { Count: > 0 } abschnitte
+                ? new Bodenkarte(abschnitte.Select(a => new Bodenabschnitt(a.Von, a.Bis,
+                    (a.Schichten ?? new()).Select(x => new Schicht(PruefeArt(x.Art, bauwerk.Regeln), x.Bis)).ToList())),
+                    dto.Boden.Startzahl, dto.Boden.Gebohrt)
+                : Bodenkarte.Zufall(0, bauwerk.Regeln);
+        }
+        catch (ArgumentException ex)
+        {
+            throw new SpielstandFehler($"Der Spielstand enthält einen ungültigen Boden: {ex.Message}", ex);
+        }
+
         bauwerk.Leeren(Math.Max(dto.NaechsteId, probe.NaechsteId), Math.Max(dto.NaechsteLastId, probe.NaechsteLastId));
+        bauwerk.BodenSetzen(boden);
         foreach (var teil in teile) bauwerk.Einsetzen(teil);
         foreach (var last in lasten) bauwerk.TestlastEinsetzen(last);
+        foreach (var f in dto.Setzungen?.Fundamente ?? new())
+            if (bauwerk.Finde(f.Id) is { IstFundament: true }) bauwerk.Setzungen.SetzeFundament(f.Id, f.Links, f.Rechts);
+        foreach (var f in dto.Setzungen?.Fuesse ?? new()) bauwerk.Setzungen.SetzeFuss(f.X, f.Meter);
+        foreach (var x in dto.Schaden ?? new())
+            if (bauwerk.Finde(x.Id) is not null) bauwerk.SetzeSchaden(x.Id, Math.Clamp(x.Anteil, 0, 0.999));
+        foreach (var t in dto.Truemmer ?? new())
+            bauwerk.TruemmerEinsetzen(new Truemmer(t.Id, t.Von, t.Bis, t.Material ?? "", t.Tonnen));
+        bauwerk.Spielminuten = Math.Max(0, dto.Spielminuten ?? bauwerk.Regeln.StartStunde * 60);
+        bauwerk.SetzungGeaendert();
     }
+
+    private static string PruefeArt(string? art, Regelwerk regeln) =>
+        art is not null && regeln.GibtBodenart(art) ? art : throw new ArgumentException($"Bodenart „{art}“ gibt es nicht.");
 
     private sealed class DateiDto
     {
@@ -117,6 +167,89 @@ public static class Spielstand
         /// <summary>Seit Stufe 0.2, optional: aeltere Spielstaende haben keine Testlasten.</summary>
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<TestlastDto>? Testlasten { get; set; }
+
+        /// <summary>Seit Stufe 0.3, alle optional.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public double? Spielminuten { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public BodenDto? Boden { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public SetzungenDto? Setzungen { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<SchadenDto>? Schaden { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<TruemmerDto>? Truemmer { get; set; }
+    }
+
+    private sealed class BodenDto
+    {
+        public int Startzahl { get; set; }
+        public List<AbschnittDto>? Abschnitte { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<int>? Gebohrt { get; set; }
+    }
+
+    private sealed class AbschnittDto
+    {
+        public int Von { get; set; }
+        public int Bis { get; set; }
+        public List<SchichtDto>? Schichten { get; set; }
+    }
+
+    private sealed class SchichtDto
+    {
+        public string? Art { get; set; }
+        public double Bis { get; set; }
+    }
+
+    private sealed class SetzungenDto
+    {
+        public List<FundamentSetzungDto>? Fundamente { get; set; }
+        public List<FussSetzungDto>? Fuesse { get; set; }
+
+        public static SetzungenDto? Von(Bauwerk bw)
+        {
+            var fundamente = bw.Setzungen.Fundamente
+                .Where(kv => bw.Finde(kv.Key) is { IstFundament: true })
+                .OrderBy(kv => kv.Key)
+                .Select(kv => new FundamentSetzungDto { Id = kv.Key, Links = kv.Value.Links, Rechts = kv.Value.Rechts })
+                .ToList();
+            var fuesse = bw.Setzungen.Fuesse.Select(kv => new FussSetzungDto { X = kv.Key, Meter = kv.Value }).ToList();
+            return fundamente.Count == 0 && fuesse.Count == 0 ? null : new SetzungenDto { Fundamente = fundamente, Fuesse = fuesse };
+        }
+    }
+
+    private sealed class FundamentSetzungDto
+    {
+        public int Id { get; set; }
+        public double Links { get; set; }
+        public double Rechts { get; set; }
+    }
+
+    private sealed class FussSetzungDto
+    {
+        public int X { get; set; }
+        public double Meter { get; set; }
+    }
+
+    private sealed class SchadenDto
+    {
+        public int Id { get; set; }
+        public double Anteil { get; set; }
+    }
+
+    private sealed class TruemmerDto
+    {
+        public int Id { get; set; }
+        public double Von { get; set; }
+        public double Bis { get; set; }
+        public string? Material { get; set; }
+        public double Tonnen { get; set; }
     }
 
     private sealed class TestlastDto
@@ -136,5 +269,9 @@ public static class Spielstand
         public int Y1 { get; set; }
         public int X2 { get; set; }
         public int Y2 { get; set; }
+
+        /// <summary>Nur beim Fundament (seit Stufe 0.3).</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public int Tiefe { get; set; }
     }
 }

@@ -19,6 +19,15 @@ public sealed record TeilErgebnis(
     bool Riss,
     bool AufDemBoden);
 
+/// <summary>
+/// Neigung eines zusammenhaengenden Tragwerks durch ungleiches Einsinken (Stufe 0.3, Bauplan 4.4).
+/// <paramref name="NeigungRad"/> gegen den Uhrzeigersinn positiv (linke Seite tiefer).
+/// </summary>
+public sealed record Gebaeudeneigung(IReadOnlyList<int> TeilIds, double NeigungRad, double XVonM, double XBisM, double HoeheM)
+{
+    public double Grad => Math.Abs(NeigungRad) * 180 / Math.PI;
+}
+
 /// <summary>Kraft, die ein Fusspunkt in den Boden gibt (positiv = nach unten, in kN).</summary>
 public sealed record Bodenkraft(Punkt Ort, double KN)
 {
@@ -92,6 +101,18 @@ public sealed class Statikergebnis
     public IReadOnlyDictionary<int, TeilErgebnis> Teile { get; }
 
     public IReadOnlyList<Bodenkraft> Bodenkraefte { get; }
+
+    /// <summary>Neigung je zusammenhaengendem Tragwerk; leer, solange nichts eingesunken ist.</summary>
+    public IReadOnlyList<Gebaeudeneigung> Neigungen { get; init; } = Array.Empty<Gebaeudeneigung>();
+
+    public double GroessteNeigungGrad => Neigungen.Count == 0 ? 0 : Neigungen.Max(n => n.Grad);
+
+    /// <summary>Verschiebung (Meter, Weltrichtung) am Anfang und Ende eines Bauteils; null, wenn es nicht gerechnet wurde.</summary>
+    public ((double Dx, double Dy) Start, (double Dx, double Dy) Ende)? EndVerschiebung(int id)
+    {
+        if (!_abschnitte.TryGetValue(id, out var liste) || liste.Count == 0) return null;
+        return (liste[0].Welt(0), liste[^1].Welt(liste[^1].L));
+    }
 
     public int Knoten { get; }
     public int Staebe { get; }

@@ -14,24 +14,43 @@ public sealed class Verlauf
     public bool KannZurueck => _zurueck.Count > 0;
     public bool KannVor => _vor.Count > 0;
 
-    private sealed record Schritt(Bauteil Bauteil, bool WarHinzufuegen);
+    /// <summary>
+    /// Ein Schritt: gesetzte und entfernte Teile. Ein Abriss samt allem, was dabei mit einstuerzt, ist ein Schritt
+    /// (Bauplan 0.3, A3); dazu die mitgefallenen Testlasten und die entstandenen Truemmer.
+    /// </summary>
+    private sealed record Schritt(
+        IReadOnlyList<Bauteil> Hinzu,
+        IReadOnlyList<Bauteil> Weg,
+        IReadOnlyList<Statik.Testlast> LastenWeg,
+        IReadOnlyList<Truemmer> Truemmer);
 
-    /// <summary>Setzt ein Bauteil und merkt sich den Schritt.</summary>
-    public Bauteil? Setzen(BauteilArt art, string materialId, Punkt a, Punkt b, out string? grund)
+    /// <summary>Was beim letzten Setzen oder Loeschen eingestuerzt ist (fuer die Meldung).</summary>
+    public Versagen.Einsturz LetzterEinsturz { get; private set; } = Versagen.Einsturz.Keiner;
+
+    /// <summary>Setzt ein Bauteil und merkt sich den Schritt. Bricht dadurch etwas sofort, gehoert es zum Schritt.</summary>
+    public Bauteil? Setzen(BauteilArt art, string materialId, Punkt a, Punkt b, out string? grund, int tiefeMeter = 0)
     {
-        var bauteil = _bauwerk.Hinzufuegen(art, materialId, a, b, out grund);
-        if (bauteil is not null) Merken(new Schritt(bauteil, true));
+        LetzterEinsturz = Versagen.Einsturz.Keiner;
+        var bauteil = _bauwerk.Hinzufuegen(art, materialId, a, b, out grund, tiefeMeter);
+        if (bauteil is null) return null;
+        var folge = Versagen.Versagensrechnung.Sofort(_bauwerk);
+        LetzterEinsturz = folge;
+        Merken(new Schritt(new[] { bauteil }, folge.Teile, folge.Lasten, folge.Truemmer));
         return bauteil;
     }
 
-    /// <summary>Loescht ein Bauteil und merkt sich den Schritt.</summary>
+    /// <summary>Reisst ein Bauteil ab; was danach nicht mehr steht oder sofort bricht, stuerzt mit ein (ein Schritt).</summary>
     public bool Loeschen(int id, out string? grund)
     {
+        LetzterEinsturz = Versagen.Einsturz.Keiner;
         var pruefung = _bauwerk.PruefeAbriss(id);
         grund = pruefung.Grund;
-        var bauteil = _bauwerk.Finde(id);
-        if (!pruefung.Erlaubt || bauteil is null || !_bauwerk.Entfernen(id)) return false;
-        Merken(new Schritt(bauteil, false));
+        if (!pruefung.Erlaubt || _bauwerk.Finde(id) is null) return false;
+        var folge = Versagen.Versagensrechnung.Kette(_bauwerk, Array.Empty<int>(), abriss: id);
+        if (folge.Teile.Count == 0) return false;
+        // Das abgerissene Teil selbst ist kein Einsturz.
+        LetzterEinsturz = new Versagen.Einsturz(folge.Teile.Skip(1).ToList(), folge.Lasten, folge.Truemmer);
+        Merken(new Schritt(Array.Empty<Bauteil>(), folge.Teile, folge.Lasten, folge.Truemmer));
         return true;
     }
 
@@ -68,8 +87,24 @@ public sealed class Verlauf
 
     private void Umkehren(Schritt schritt, bool rueckwaerts)
     {
-        bool hinzufuegen = schritt.WarHinzufuegen != rueckwaerts;
-        if (hinzufuegen) _bauwerk.Einsetzen(schritt.Bauteil);
-        else _bauwerk.Entfernen(schritt.Bauteil.Id);
+        if (rueckwaerts)
+        {
+            // Erst Eingestuerztes zurueck, dann das Gesetzte weg (es kann selbst eingestuerzt sein).
+            foreach (var t in schritt.Truemmer) _bauwerk.TruemmerRaeumen(t.Id);
+            foreach (var b in schritt.Weg)
+                if (_bauwerk.Finde(b.Id) is null) _bauwerk.Einsetzen(b);
+            foreach (var l in schritt.LastenWeg)
+                if (_bauwerk.Testlasten.All(x => x.Id != l.Id && x.Ort != l.Ort)) _bauwerk.TestlastEinsetzen(l);
+            foreach (var b in schritt.Hinzu) _bauwerk.Entfernen(b.Id);
+        }
+        else
+        {
+            foreach (var b in schritt.Hinzu)
+                if (_bauwerk.Finde(b.Id) is null) _bauwerk.Einsetzen(b);
+            foreach (var l in schritt.LastenWeg) _bauwerk.TestlastEntfernen(l.Id);
+            foreach (var b in schritt.Weg) _bauwerk.Entfernen(b.Id);
+            foreach (var t in schritt.Truemmer)
+                if (_bauwerk.Truemmer.All(x => x.Id != t.Id)) _bauwerk.TruemmerEinsetzen(t);
+        }
     }
 }

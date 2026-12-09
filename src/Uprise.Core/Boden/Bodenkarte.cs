@@ -1,0 +1,156 @@
+namespace Uprise.Core.Boden;
+
+/// <summary>Eine Bodenschicht bis zu dieser Tiefe (in Metern unter der Bodenlinie). Die letzte Schicht reicht beliebig tief.</summary>
+public sealed record Schicht(string ArtId, double BisTiefeM)
+{
+    public const double Endlos = 1000;
+}
+
+/// <summary>Ein Abschnitt des Baugelaendes von <see cref="VonMeter"/> bis <see cref="BisMeter"/> mit gleichen Schichten.</summary>
+public sealed record Bodenabschnitt(int VonMeter, int BisMeter, IReadOnlyList<Schicht> Schichten);
+
+/// <summary>
+/// Was unter dem Baugelaende liegt (Designreferenz 6.1, Bauplan 0.3 Abschnitt 4.1): Abschnitte von 6 bis 14 m mit
+/// Schichten. Verdeckt, bis eine Probebohrung die Stelle zeigt (4.6).
+/// </summary>
+public sealed class Bodenkarte
+{
+    private readonly List<Bodenabschnitt> _abschnitte;
+    private readonly SortedSet<int> _gebohrt = new();
+
+    public Bodenkarte(IEnumerable<Bodenabschnitt> abschnitte, int startzahl, IEnumerable<int>? gebohrt = null)
+    {
+        _abschnitte = abschnitte.OrderBy(a => a.VonMeter).ToList();
+        if (_abschnitte.Count == 0) throw new ArgumentException("Die Bodenkarte braucht mindestens einen Abschnitt.");
+        foreach (var a in _abschnitte)
+            if (a.BisMeter <= a.VonMeter || a.Schichten.Count == 0)
+                throw new ArgumentException($"Bodenabschnitt {a.VonMeter}–{a.BisMeter} m ist leer.");
+        Startzahl = startzahl;
+        if (gebohrt is not null) _gebohrt.UnionWith(gebohrt);
+    }
+
+    /// <summary>Startzahl des Zufalls; bestimmt auch die Streuung auf Moor.</summary>
+    public int Startzahl { get; }
+
+    public IReadOnlyList<Bodenabschnitt> Abschnitte => _abschnitte;
+
+    /// <summary>Meter (linke Kante), an denen schon gebohrt wurde.</summary>
+    public IReadOnlyCollection<int> Gebohrt => _gebohrt;
+
+    public bool IstGebohrt(int meter) => _gebohrt.Contains(meter);
+
+    /// <summary>Probebohrung an diesem Meter. Gibt false zurueck, wenn dort schon gebohrt wurde oder es ausserhalb liegt.</summary>
+    public bool Bohren(int meter)
+    {
+        if (meter < 0 || meter >= Raster.BaugelaendeBreiteMeter) return false;
+        return _gebohrt.Add(meter);
+    }
+
+    /// <summary>Der Abschnitt an dieser Stelle (Meter); ausserhalb gilt der naechste Rand.</summary>
+    public Bodenabschnitt AbschnittBei(double xMeter)
+    {
+        foreach (var a in _abschnitte)
+            if (xMeter < a.BisMeter) return a;
+        return _abschnitte[^1];
+    }
+
+    public IReadOnlyList<Schicht> SchichtenBei(double xMeter) => AbschnittBei(xMeter).Schichten;
+
+    /// <summary>Bodenart in dieser Tiefe. Genau auf einer Schichtgrenze gilt die untere Schicht (das Fundament steht darauf).</summary>
+    public Bodenart ArtBei(double xMeter, double tiefeM, Regelwerk regeln)
+    {
+        var schichten = SchichtenBei(xMeter);
+        foreach (var s in schichten)
+            if (tiefeM < s.BisTiefeM - 1e-9) return regeln.Bodenart(s.ArtId);
+        return regeln.Bodenart(schichten[^1].ArtId);
+    }
+
+    /// <summary>
+    /// Wie schnell diese Stelle im Verhaeltnis zur Tabelle einsinkt: 1 ± Streuung der Bodenart, fest je Meter
+    /// (Moor sinkt ungleich ein, Bauplan 0.3 Abschnitt 4.3).
+    /// </summary>
+    public double Streufaktor(double xMeter, Bodenart art)
+    {
+        if (art.Streuung <= 0) return 1;
+        int meter = (int)Math.Floor(xMeter);
+        unchecked
+        {
+            uint h = (uint)(Startzahl * 73856093) ^ (uint)(meter * 19349663) ^ 0x9E3779B9u;
+            h ^= h >> 16; h *= 0x7FEB352Du; h ^= h >> 15; h *= 0x846CA68Bu; h ^= h >> 16;
+            double zufall = h / (double)uint.MaxValue; // 0..1
+            return 1 + art.Streuung * (2 * zufall - 1);
+        }
+    }
+
+    /// <summary>Der ganze Boden aus einer Bodenart (fuer Beispielbauten und Tests).</summary>
+    public static Bodenkarte Einheitlich(string artId) =>
+        new(new[] { new Bodenabschnitt(0, Raster.BaugelaendeBreiteMeter, new[] { new Schicht(artId, Schicht.Endlos) }) }, 0);
+
+    /// <summary>Links von <paramref name="grenzeMeter"/> die eine, rechts die andere Schichtfolge.</summary>
+    public static Bodenkarte Geteilt(int grenzeMeter, IReadOnlyList<Schicht> links, IReadOnlyList<Schicht> rechts, int startzahl = 0) =>
+        new(new[]
+        {
+            new Bodenabschnitt(0, grenzeMeter, links),
+            new Bodenabschnitt(grenzeMeter, Raster.BaugelaendeBreiteMeter, rechts),
+        }, startzahl);
+
+    /// <summary>
+    /// Zufaelliger Boden (Bauplan 0.3, 4.1): Abschnitte von 6 bis 14 m; oben Fels, Lehm oder Moor; darunter die
+    /// naechstbessere Art. In der Mitte des Gelaendes liegt nie Moor oben (Zahlenpaket 5: unter dem Motel kein Moor).
+    /// </summary>
+    public static Bodenkarte Zufall(int startzahl, Regelwerk regeln)
+    {
+        var zufall = new Random(startzahl);
+        var abschnitte = new List<Bodenabschnitt>();
+        int mitte = Raster.BaugelaendeBreiteMeter / 2;
+        int x = 0;
+        while (x < Raster.BaugelaendeBreiteMeter)
+        {
+            int breite = zufall.Next(6, 15);
+            int bis = Math.Min(Raster.BaugelaendeBreiteMeter, x + breite);
+            if (Raster.BaugelaendeBreiteMeter - bis < 6) bis = Raster.BaugelaendeBreiteMeter; // kein Rest unter 6 m
+            double wurf = zufall.NextDouble();
+            string oben = wurf < 0.30 ? "fels" : wurf < 0.75 ? "lehm" : "moor";
+            if (oben == "moor" && x <= mitte && mitte < bis) oben = "lehm";
+            if (!regeln.GibtBodenart(oben)) oben = regeln.Bodenarten[^1].Id;
+            abschnitte.Add(new Bodenabschnitt(x, bis, Schichtfolge(regeln.Bodenart(oben), regeln, zufall)));
+            x = bis;
+        }
+        return new Bodenkarte(abschnitte, startzahl);
+    }
+
+    private static List<Schicht> Schichtfolge(Bodenart oben, Regelwerk regeln, Random zufall)
+    {
+        var schichten = new List<Schicht>();
+        var art = oben;
+        double tiefe = 0;
+        while (true)
+        {
+            var besser = regeln.Besser(art);
+            if (besser.Id == art.Id)
+            {
+                schichten.Add(new Schicht(art.Id, Schicht.Endlos));
+                return schichten;
+            }
+            // Moor 2 bis 4 m, Lehm 2 bis 5 m dick (ganze Meter, damit Fundamenttiefen klar wirken).
+            int dicke = art.Id == "moor" ? zufall.Next(2, 5) : zufall.Next(2, 6);
+            tiefe += dicke;
+            schichten.Add(new Schicht(art.Id, tiefe));
+            art = besser;
+        }
+    }
+
+    /// <summary>Kurztext der Schichten an einer Stelle, z. B. „0–2 m Moor · 2–5 m Lehm · ab 5 m Fels“.</summary>
+    public string Beschreibung(double xMeter, Regelwerk regeln)
+    {
+        var teile = new List<string>();
+        double von = 0;
+        foreach (var s in SchichtenBei(xMeter))
+        {
+            string name = regeln.Bodenart(s.ArtId).Name;
+            teile.Add(s.BisTiefeM >= Schicht.Endlos ? $"ab {von:0.#} m {name}" : $"{von:0.#}–{s.BisTiefeM:0.#} m {name}");
+            von = s.BisTiefeM;
+        }
+        return string.Join(" · ", teile);
+    }
+}

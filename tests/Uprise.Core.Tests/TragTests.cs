@@ -107,16 +107,17 @@ public class TragTests
     }
 
     [Fact]
-    public void Abriss_einer_tragenden_Stuetze_wird_verweigert()
+    public void Abriss_einer_tragenden_Stuetze_nennt_was_mit_einstuerzt()
     {
+        // Ab Stufe 0.3 ist die Abriss-Sperre aufgehoben (Designreferenz 5.5); das Spiel fragt mit dieser Liste nach.
         var bw = ZweiStuetzen();
         var t = bw.Setze(BauteilArt.Traeger, "holz", M(0, 3), M(6, 3));
         var oben = bw.Setze(BauteilArt.Stuetze, "holz", M(3, 3), M(3, 6));
-        var pruefung = bw.PruefeAbriss(1);
-        Assert.False(pruefung.Erlaubt);
-        Assert.Contains($"Träger Nr. {t.Id}", pruefung.Grund);
-        Assert.Contains($"Stütze Nr. {oben.Id}", pruefung.Grund);
-        Assert.True(bw.PruefeAbriss(oben.Id).Erlaubt);
+        Assert.True(bw.PruefeAbriss(1).Erlaubt);
+        var mit = Bauwerk.Aufzaehlen(bw.MitEinsturz(1));
+        Assert.Contains($"Träger Nr. {t.Id}", mit);
+        Assert.Contains($"Stütze Nr. {oben.Id}", mit);
+        Assert.Empty(bw.MitEinsturz(oben.Id));
     }
 
     [Fact]

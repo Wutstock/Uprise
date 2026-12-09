@@ -15,8 +15,20 @@ public class VerlaufTests
         var b = v.Setzen(BauteilArt.Traeger, "stahl", M(0, 3), M(5, 3), out _)!;
         var vorher = Spielstand.Speichern(bw);
 
-        Assert.False(v.Loeschen(a.Id, out var grund)); // traegt den Traeger
-        Assert.Contains("Träger Nr. 3", grund);
+        // Abriss der tragenden Stuetze: der Traeger stuerzt mit ein, alles ist ein Schritt (Bauplan 0.3, A3).
+        Assert.True(v.Loeschen(a.Id, out _));
+        Assert.Equal(1, bw.Anzahl);
+        Assert.Single(bw.Truemmer);
+        Assert.Equal(b.Id, Assert.Single(v.LetzterEinsturz.Teile).Id);
+        Assert.True(v.Zurueck());
+        Assert.Equal(vorher, Spielstand.Speichern(bw));
+        Assert.Empty(bw.Truemmer);
+        Assert.True(v.Vor());
+        Assert.Equal(1, bw.Anzahl);
+        Assert.Single(bw.Truemmer);
+        Assert.True(v.Zurueck());
+        Assert.Equal(vorher, Spielstand.Speichern(bw));
+
         Assert.True(v.Loeschen(b.Id, out _));
         Assert.Equal(2, bw.Anzahl);
         Assert.True(v.Zurueck());
