@@ -53,7 +53,9 @@ internal static class Kurzinfotexte
             var gast = w.Gaeste.Gaeste.FirstOrDefault(g => g.ZimmerId == r.Id);
             text += "\n" + (gast is null
                 ? T("Frei – kein Gast")
-                : T("Bewohnt: {0}, zufrieden zu {1:0} von 100", w.Gaeste.Regeln.Klasse(gast.KlasseId).Name, w.Gaeste.Zufriedenheit(gast, r)));
+                : T("Bewohnt: {0}, zufrieden zu {1:0} von 100", w.Gaeste.Regeln.Klasse(gast.KlasseId).Name, w.Gaeste.Zufriedenheit(gast, r))
+                    + (Uprise.Core.Gaeste.Zufriedenheit.Dringendstes(w.Gaeste.Beduerfnisse(r, gast)) is { } d
+                        ? "\n" + T("Fehlt am meisten: {0}", d.Name) : ""));
         }
         if (!plan.Erreichbar(r)) text += "\n" + T("⚠ Nicht erreichbar: Es fehlt eine Treppe darunter.");
         // Gewinn oder Verlust auch in der normalen Ansicht (Norman 09.12.2026, T-50).

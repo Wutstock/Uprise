@@ -193,4 +193,24 @@ public class PersonalForschungTests
         Assert.Equal(welt.Personal.Team, neu.Personal.Team);
         Assert.Equal(welt.Forschung.PunkteVon("statik"), neu.Forschung.PunkteVon("statik"), 6);
     }
+
+    [Fact]
+    public void T46_Warteschlange_ziehen_Punkte_bleiben_Voraussetzung_bleibt_davor()
+    {
+        var welt = Motel();
+        var f = welt.Forschung;
+        Assert.True(f.Einreihen("statik", out _));
+        Assert.True(f.Einreihen("stahl", out _));
+        Assert.True(f.Einreihen("buchhaltung1", out _));
+        f.Tagesabschluss(5, new Dictionary<string, double>(), new List<Uprise.Core.Versagen.Meldung>());
+        double punkte = f.PunkteVon("statik");
+        Assert.True(punkte > 0);
+        Assert.True(f.Verschieben("buchhaltung1", 0, out _));
+        Assert.Equal(new[] { "buchhaltung1", "statik", "stahl" }, f.Schlange);
+        Assert.Equal(punkte, f.PunkteVon("statik"), 6);
+        Assert.False(f.Verschieben("stahl", 0, out var grund));
+        Assert.Contains("Statik-Grundlagen", grund);
+        Assert.False(f.Verschieben("statik", 2, out _));
+        Assert.Equal(new[] { "buchhaltung1", "statik", "stahl" }, f.Schlange);
+    }
 }

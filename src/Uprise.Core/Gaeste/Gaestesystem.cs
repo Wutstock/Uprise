@@ -261,12 +261,20 @@ public sealed class Gaestesystem : ISpielsystem
     }
 
     /// <summary>Zufriedenheit dieses Gasts, wenn er jetzt abreisen wuerde (auch fuer das Infofenster).</summary>
-    public double Zufriedenheit(Gast g, Raum raum)
+    public double Zufriedenheit(Gast g, Raum raum) =>
+        _zufriedenheit.Wert(_regeln.Klasse(g.KlasseId), Erfuellung(raum, g.PreisJeNacht, g.Bereitschaft), g.Mangelhaft, Ansprueche);
+
+    /// <summary>Beduerfnisse einzeln (T-47): mit Gast nach seinen Gewichten, ohne Gast was das Zimmer bietet (ohne Preis-Leistung).</summary>
+    public IReadOnlyList<Beduerfnisstand> Beduerfnisse(Raum raum, Gast? g)
     {
-        var e = _zufriedenheit.Erfuellung(raum, Math.Max(0, raum.BreiteM - _plan.Katalog[raum.ArtId].MinBreiteM), g.PreisJeNacht,
-            g.Bereitschaft, _aussen.HaltestelleStufe, _aussen.Stellplaetze, ImbissOffen);
-        return _zufriedenheit.Wert(_regeln.Klasse(g.KlasseId), e, g.Mangelhaft, Ansprueche);
+        if (g is not null)
+            return Uprise.Core.Gaeste.Zufriedenheit.Punkte(Erfuellung(raum, g.PreisJeNacht, g.Bereitschaft), _regeln.Klasse(g.KlasseId));
+        return Uprise.Core.Gaeste.Zufriedenheit.Punkte(Erfuellung(raum, 0, 0), mitPreisLeistung: false);
     }
+
+    private Erfuellung Erfuellung(Raum raum, double preis, double bereitschaft) =>
+        _zufriedenheit.Erfuellung(raum, Math.Max(0, raum.BreiteM - _plan.Katalog[raum.ArtId].MinBreiteM), preis,
+            bereitschaft, _aussen.HaltestelleStufe, _aussen.Stellplaetze, ImbissOffen);
 
     /// <summary>Zimmer abgerissen oder kaputt: der Gast geht sofort, ohne zu zahlen, und ist sehr unzufrieden.</summary>
     private bool Rauswerfen(int tag, List<Meldung> meldungen)

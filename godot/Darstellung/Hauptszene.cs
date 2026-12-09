@@ -154,6 +154,11 @@ public partial class Hauptszene : Node2D
         _welt.Raumplan.Geaendert += Aktualisieren;
         _welt.Baufirma.Geaendert += () => { _ui.ZeigeBaustellen(_welt.Baufirma, _welt.Art); _ansicht.QueueRedraw(); };
         _ui.BauAbbrechen += AuftragAbbrechen;
+        _ui.BauVerschieben += (id, platz) =>
+        {
+            if (!_welt.Baufirma.Verschieben(id, platz, out var grund)) _ui.Meldung(grund ?? T("Geht nicht."), fehler: true);
+            Aktualisieren();
+        };
         _ui.WerkzeugGewaehlt += WaehleWerkzeug;
         _ui.Leiste.RaumartGewaehlt += WaehleRaumart;
         _ui.MaterialGewaehlt += id => { _kontext.Material = id; _ui.WaehleMaterial(id); };
@@ -596,7 +601,8 @@ public partial class Hauptszene : Node2D
         }
         bool motel = _welt.Art == Spielart.Motel;
         _ui.ZeigeRaum(Infotexte.Raum(_welt.Raumplan, raum) + (motel ? Infotexte.Gaeste(_welt.Gaeste, raum) : ""),
-            Infotexte.RaumBau(_bauwerk, _welt.Raumplan, raum), motel ? Infotexte.RaumGeld(_welt, raum) : null);
+            Infotexte.RaumBau(_bauwerk, _welt.Raumplan, raum), motel ? Infotexte.RaumGeld(_welt, raum) : null,
+            motel ? Infotexte.Zufriedenheit(_welt.Gaeste, raum) : null);
         _ui.ZeigeReparatur(_welt.Instandhaltung.ReparaturEuro(raum));
     }
 

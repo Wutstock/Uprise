@@ -97,6 +97,8 @@ public partial class Oberflaeche : CanvasLayer
     public event Action<string, double>? PreisGewuenscht { add => _verwaltung.Preise.PreisGewuenscht += value; remove => _verwaltung.Preise.PreisGewuenscht -= value; }
     public event Action<int>? TruppsGewuenscht { add => _verwaltung.Dienstleister.TruppsGewuenscht += value; remove => _verwaltung.Dienstleister.TruppsGewuenscht -= value; }
     public event Action<string, bool>? ForschungGewuenscht { add => _forschung.Gewuenscht += value; remove => _forschung.Gewuenscht -= value; }
+    public event Action<string, int>? ForschungVerschieben { add => _forschung.Verschieben += value; remove => _forschung.Verschieben -= value; }
+    public event Action<int, int>? BauVerschieben { add => _baustellen.Verschieben += value; remove => _baustellen.Verschieben -= value; }
 
     /// <summary>Bausteine einhaengen; die Reihenfolge bestimmt, was oben liegt.</summary>
     public void Aufbauen(Materialkatalog katalog)
@@ -197,7 +199,8 @@ public partial class Oberflaeche : CanvasLayer
 
     public void ZeigeReparatur(double? euro) => _info.Reparatur(euro);
     internal Vector2 ReparierenMitte => _info.ReparierenMitte;
-    public void ZeigeRaum(string ueberblick, string bau, string? geld) => _info.ZeigeRaum(ueberblick, bau, geld);
+    public void ZeigeRaum(string ueberblick, string bau, string? geld, string? zufrieden = null) =>
+        _info.ZeigeRaum(ueberblick, bau, geld, zufrieden);
     internal Infofenster Info => _info;
     public void ZeigeBaustellen(Baufirma firma, Spielart art) => _baustellen.Zeigen(firma, art);
 

@@ -109,4 +109,25 @@ public class BaufirmaTests
         Assert.Equal(3, neu.Bauwerk.Nutzlasten.Count); // fertiges Zimmer oben traegt
         Assert.Empty(neu.Baufirma.Auftraege);
     }
+
+    [Fact]
+    public void T46_Reihenfolge_ziehen_Fortschritt_bleibt_am_selben_Platz_nicht()
+    {
+        var welt = Motel();
+        welt.Baufirma.Teil(BauteilArt.Stuetze, "stahl", Punkt.AusMetern(20, 0), Punkt.AusMetern(20, 3), out _);
+        welt.Baufirma.Teil(BauteilArt.Stuetze, "holz", Punkt.AusMetern(24, 0), Punkt.AusMetern(24, 3), out _);
+        var t3 = welt.Baufirma.Teil(BauteilArt.Stuetze, "holz", Punkt.AusMetern(20.5, 0), Punkt.AusMetern(20.5, 3), out var g3); Assert.True(t3 is not null, g3); // dicht neben der ersten
+        var erster = welt.Baufirma.Auftraege[0];
+        welt.Zeit.Voranschreiten(2);
+        double fortschritt = erster.Fortschritt;
+        Assert.True(fortschritt > 0);
+        int zweiter = welt.Baufirma.Auftraege[1].Id;
+        Assert.True(welt.Baufirma.Verschieben(zweiter, 0, out _));
+        Assert.Equal(zweiter, welt.Baufirma.Auftraege[0].Id);
+        Assert.Equal(fortschritt, erster.Fortschritt, 6); // Fortschritt bleibt
+        int obendrauf = welt.Baufirma.Auftraege[2].Id;
+        Assert.False(welt.Baufirma.Verschieben(obendrauf, 0, out var grund)); // vor die Stuetze darunter: nein
+        Assert.Contains("derselben Stelle", grund);
+        Assert.Equal(obendrauf, welt.Baufirma.Auftraege[2].Id);
+    }
 }

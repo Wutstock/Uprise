@@ -59,6 +59,42 @@ internal static class Infotexte
         return text + T("Gast: {0}, reist an Tag {1} ab · zufrieden zu {2:0} von 100", klasse.Name, gast.AbreiseTag, g.Zufriedenheit(gast, r));
     }
 
+    /// <summary>
+    /// Reiter „Zufriedenheit“ eines Zimmers (Norman 09.12.2026, T-47): jedes Beduerfnis gruen (passt) oder rot (fehlt),
+    /// das wichtigste fuer diesen Gast zuerst, dazu was am meisten fehlt und was dagegen hilft. null = kein Gaestezimmer.
+    /// </summary>
+    public static string? Zufriedenheit(Uprise.Core.Gaeste.Gaestesystem g, Raum r)
+    {
+        if (g.Regeln.ZimmerVon(r.ArtId) is null || !r.Benutzbar) return null;
+        var gast = g.Gaeste.FirstOrDefault(x => x.ZimmerId == r.Id);
+        var punkte = g.Beduerfnisse(r, gast);
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine(gast is null
+            ? T("Frei. Das bietet dieses Zimmer dem nächsten Gast:")
+            : T("[b]{0}[/b] · zufrieden zu {1:0} von 100", g.Regeln.Klasse(gast.KlasseId).Name, g.Zufriedenheit(gast, r)));
+        foreach (var p in punkte.Where(p => p.ImSpiel))
+        {
+            string farbe = p.Fehlt ? "#ff6b6b" : "#7bd88f";
+            string zeichen = p.Fehlt ? "✘" : "✔";
+            string wichtig = gast is null ? "" : p.Gewicht >= 20 ? T(" · sehr wichtig") : p.Gewicht >= 12 ? T(" · wichtig") : "";
+            sb.AppendLine($"[color={farbe}]{zeichen} {p.Name}: {p.Wert:0} von 100[/color]{wichtig}");
+        }
+        if (Uprise.Core.Gaeste.Zufriedenheit.Dringendstes(punkte) is { } d)
+            sb.AppendLine(T("Fehlt am meisten: {0}. {1}", d.Name, Tipp(d.Id)));
+        var spaeter = punkte.Where(p => !p.ImSpiel).Select(p => p.Name).ToList();
+        if (spaeter.Count > 0) sb.Append(T("[color=#9aa]Kommt später (zählt jetzt neutral): {0}[/color]", string.Join(", ", spaeter)));
+        return sb.ToString().TrimEnd();
+    }
+
+    private static string Tipp(string id) => id switch
+    {
+        "komfort" => T("Hilft: reparieren, breiter bauen oder bessere Zimmerstufe."),
+        "anbindung" => T("Hilft: Bushaltestelle oder Parkplatz."),
+        "soziales" => T("Hilft: Imbiss öffnen."),
+        "preisleistung" => T("Hilft: Preis senken oder Zimmer verbessern."),
+        _ => "",
+    };
+
     /// <summary>Reiter „Bau“ eines Raums (UI-Konzept 5): das Tragwerk im Raum und unter ihm, Material, Gewicht, Auslastung.</summary>
     public static string RaumBau(Bauwerk bw, Raumplan plan, Raum r)
     {

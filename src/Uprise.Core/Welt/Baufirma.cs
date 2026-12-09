@@ -143,6 +143,38 @@ public sealed class Baufirma : ISpielsystem
     }
 
     /// <summary>
+    /// Reihenfolge aendern (Norman 09.12.2026, T-46): Auftrag an <paramref name="platz"/> ziehen, Fortschritt bleibt im Auftrag.
+    /// Auftraege am selben Platz (Bereiche naeher als 1 m, wie bei <see cref="InArbeit"/>) bauen aufeinander auf und
+    /// behalten ihre Reihenfolge.
+    /// </summary>
+    public bool Verschieben(int auftragId, int platz, out string? grund)
+    {
+        grund = null;
+        var auftrag = _auftraege.FirstOrDefault(a => a.Id == auftragId);
+        if (auftrag is null) return false;
+        var neu = _auftraege.Where(a => a != auftrag).ToList();
+        neu.Insert(Math.Clamp(platz, 0, neu.Count), auftrag);
+        if (neu.SequenceEqual(_auftraege)) return true;
+        var (von, bis) = Bereich(auftrag);
+        foreach (var anderer in _auftraege.Where(a => a != auftrag))
+        {
+            var (v, b) = Bereich(anderer);
+            bool gemeinsam = !(bis + 1 <= v || von >= b + 1);
+            bool vorher = _auftraege.IndexOf(anderer) < _auftraege.IndexOf(auftrag);
+            if (gemeinsam && vorher != neu.IndexOf(anderer) < neu.IndexOf(auftrag))
+            {
+                grund = T("Geht nicht: „{0}“ baut an derselben Stelle wie „{1}“. Was darunter oder daneben steht, muss zuerst fertig sein.",
+                    auftrag.Titel, anderer.Titel);
+                return false;
+            }
+        }
+        _auftraege.Clear();
+        _auftraege.AddRange(neu);
+        Geaendert?.Invoke();
+        return true;
+    }
+
+    /// <summary>
     /// Bricht einen Auftrag ab. Was schon steht, bleibt stehen. Gibt die Erstattung zurueck: nicht Gebautes voll, Gebautes zur Haelfte.
     /// </summary>
     public double Abbrechen(int auftragId)

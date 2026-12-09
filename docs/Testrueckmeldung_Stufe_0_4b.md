@@ -46,8 +46,8 @@ Die Nummern schließen an die erste Liste an (`Testrueckmeldung_Stufe_0_4.md`, T
 | T-43 | Baupläne und Raumvorlagen als Forschung | In den Tech-Tree aufnehmen | 🔴 |
 | T-44 | Ausklappbare Übersicht rechts: wird gebaut, wird geforscht, Personal | Passt zur „Turmübersicht“ im UI-Konzept; als Klapp-Liste | ✅ 09.12. (Norman R7-1: ja) |
 | T-45 | Warnsymbol oben mit Liste dringender Probleme, per Rechtsklick eine Zeit lang ausblendbar | Baut auf der vorhandenen Problemliste auf | ✅ 09.12. (Norman R6-2: ja) |
-| T-46 | Reihenfolge von Bauliste und Forschung per Ziehen ändern, Fortschritt bleibt | Ja, technisch einfach | 🔴 |
-| T-47 | Reiter „Zufriedenheit“ im Rauminfo (rot/grün je Punkt) | Ja, zeigt, was dem Gast fehlt | 🔴 |
+| T-46 | Reihenfolge von Bauliste und Forschung per Ziehen ändern, Fortschritt bleibt | Gebaut: Griff ⠿ in der Baustellenliste und in der Warteschlange der Forschung. Aufträge an derselben Stelle und Voraussetzungen bleiben in ihrer Reihenfolge | ✅ 09.12. |
+| T-47 | Reiter „Zufriedenheit“ im Rauminfo (rot/grün je Punkt) | Gebaut: ✔ grün / ✘ rot je Bedürfnis, wichtigstes zuerst, „fehlt am meisten“ mit Tipp; freie Zimmer zeigen, was sie bieten | ✅ 09.12. |
 | T-48 | Geld: links Einnahmen, rechts Ausgaben, rot/grün, Summenzeile | Ja, für die Verwaltung „Geld“ | ✅ 09.12. (Norman R7-2: ja, als GuV/Bilanz) |
 | T-51 | Personal gezielt der Rezeption zuteilen | Kommt mit mehreren Rezeptionen | 🔴 |
 
@@ -58,7 +58,7 @@ Die Nummern schließen an die erste Liste an (`Testrueckmeldung_Stufe_0_4.md`, T
 | T-32a | Ein gezogener, nicht bestätigter Rahmen geht beim nächsten Ziehen still verloren | Hinweis „Rahmen nicht gebaut“ oder Rückfrage | 🔴 |
 | T-37 | Überlastete Teile deutlicher, bevor sie brechen | Rote, blinkende Anzeige mit Restzeit am Teil | 🔴 |
 | T-49 | Höchstens eine Nachkommastelle, lieber keine | Meterangaben jetzt mit höchstens einer Stelle; Geld und Prozent ohne Stelle | ✅ 09.12. |
-| T-50 | Karte am Mauszeiger: aktueller Gewinn/Verlust und dringendstes Bedürfnis | Gewinn/Verlust steht jetzt auch in der normalen Ansicht. Das dringendste Bedürfnis kommt mit T-47 | 🟡 09.12. |
+| T-50 | Karte am Mauszeiger: aktueller Gewinn/Verlust und dringendstes Bedürfnis | Gewinn/Verlust steht jetzt auch in der normalen Ansicht. Das dringendste Bedürfnis steht jetzt auch in der Karte („Fehlt am meisten“) | ✅ 09.12. |
 
 ## Regeln und Personal
 
@@ -100,6 +100,6 @@ Die Nummern schließen an die erste Liste an (`Testrueckmeldung_Stufe_0_4.md`, T
 - **Runde 5:** R5-1 Raumgruppe „Gästezimmer“ (T-38) · R5-2 Texte und Spielfeld getrennt skalieren (T-39)
 - **Runde 6:** R6-1 Hotelname (T-40) · R6-2 Warnsymbol oben (T-45)
 - **Runde 7:** R7-1 Klapp-Übersicht rechts (T-44) · R7-2 Geld als GuV/Bilanz (T-48)
-- **Runde 8 (gestellt):** R8-1 Reiter „Zufriedenheit“ im Rauminfo (T-47) · R8-2 Reihenfolge von Bau- und Forschungsliste ziehen (T-46)
+- **Runde 8 (09.12., Norman: beides ja):** R8-1 Reiter „Zufriedenheit“ im Rauminfo (T-47) ✅ · R8-2 Reihenfolge von Bau- und Forschungsliste ziehen (T-46) ✅
 
 Antworten werden hier und in der Designreferenz mit Datum eingetragen.
