@@ -1,0 +1,16 @@
+{
+  "quelle": "UI-Konzept 12 (keine lange Einführung, Tipp-Kärtchen beim ersten Mal, jederzeit abschaltbar). Sprecher und Wortlaut: Annahme H-A7, Leyla prüft den Ton.",
+  "sprecher": "Erwin, der Hausmeister",
+  "tipps": [
+    { "id": "start", "text": "Moin! Ich bin Erwin, der Hausmeister. Erst mal in Ruhe umschauen, das Spiel steht. Eins unserer Zimmer ist kaputt: anklicken und „Reparieren“, oder Rechtsklick drauf." },
+    { "id": "haltestelle", "text": "Ohne Bushaltestelle verirrt sich kaum ein Gast zu uns. Drück M für die Karte und klick auf die Haltestelle." },
+    { "id": "raumbauen", "text": "Mehr Zimmer, mehr Geld. Werkzeug „Raum“ wählen und mit der Maus einen Rahmen aufziehen. Ein Einfachzimmer braucht 3 m." },
+    { "id": "bad", "text": "Ein Zimmer ohne Bad in der Nähe gibt es nur zum Tiefstpreis. Ein Gemeinschaftsbad reicht für 4 Zimmer, auch ein Stockwerk drüber oder drunter." },
+    { "id": "treppe", "text": "Da oben kommt keiner hin! Ohne Treppe darunter bleibt ein Raum leer. Eine Treppe ist 2 m breit." },
+    { "id": "weitergezogen", "text": "Gäste ziehen weiter? Die Meldung sagt, warum. Meist fehlt ein freies Zimmer oder jemand an der Rezeption: Personal stellst du in der Verwaltung ein (Taste O)." },
+    { "id": "forschung", "text": "Unser Büro forscht, wenn man es lässt. Drück R und reih etwas ein, zum Beispiel Mauerwerk: Das trägt mehr als mein altes Holz." },
+    { "id": "ueberlastet", "text": "Hörst du das Knarzen? Ein Teil ist überlastet und hält nicht mehr lange. Taste T zeigt, wo es drückt. Eine Stütze darunter hilft meistens." },
+    { "id": "knapp", "text": "Die Kasse wird dünn. In der Verwaltung (Taste O, Reiter Finanzen) gibt es einen Kredit. Und: abreißen bringt etwas Geld zurück." },
+    { "id": "preise", "text": "Buchhaltung ist durch! Jetzt kannst du die Zimmerpreise selbst setzen: Verwaltung, Reiter Preise. Zu teuer vertreibt aber die Gäste." }
+  ]
+}

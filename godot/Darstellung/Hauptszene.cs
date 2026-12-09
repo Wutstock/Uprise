@@ -28,6 +28,7 @@ public partial class Hauptszene : Node2D
     private Werkzeugkontext _kontext = null!;
     private Abrissaktion _abriss = null!;
     private Kontextaktionen _kontextaktionen = null!;
+    private Tippsteuerung _tipps = null!;
     private Geldsteuerung _geld = null!;
     private Gaesteanzeige _gaeste = null!;
     private Personalsteuerung _personal = null!;
@@ -75,6 +76,7 @@ public partial class Hauptszene : Node2D
         MenuesVerbinden();
         TastenBelegen();
         _welt.Neubeginn += NachNeuemSpiel;
+        _tipps = new Tippsteuerung(_welt, _ui);
 
         WaehleWerkzeug(Werkzeug.Stuetze);
         _ui.WaehleMaterial(_kontext.Material);
@@ -184,6 +186,7 @@ public partial class Hauptszene : Node2D
         }
         _meldungen.Melden(_zeit.Takt(delta));
         ZeigeUhr();
+        _tipps.Weiter(delta, _ui.MenueOffen || _gaeste.KarteOffen);
         // Gaeste an der Rezeption gehen nach einer halben Spielstunde aufs Zimmer: solange jemand dort steht, neu zeichnen.
         bool amTresen = _welt.Gaeste.Aktiv && _welt.Gaeste.AnDerRezeption.Any();
         if (amTresen || _amTresen) _ansicht.QueueRedraw();
@@ -490,6 +493,7 @@ public partial class Hauptszene : Node2D
 
     internal string SpeicherDatei { get => _datei.Pfad; set => _datei.Pfad = value; }
     internal Kamera Kamera => _kamera;
+    internal Tippsteuerung Tipps => _tipps;
     internal Zeitlauf Zeit => _zeit;
     internal Spielwelt Welt => _welt;
     internal Bauwerk Bauwerk => _bauwerk;

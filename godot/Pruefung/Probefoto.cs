@@ -5,7 +5,7 @@ namespace Uprise.Darstellung;
 
 /// <summary>
 /// Pruefhilfe fuer das Team (nicht fuer Spieler): Mit "-- --probefoto=PFAD [--zoom=STUFE] [--beispiel]
-/// [--beispielbau=NR] [--motel=STARTZAHL] [--menue] [--pausemenue] [--statik] [--verformung] [--auswahl=ID] [--boden] [--pause] [--raumbau=VON,BIS,STOCK] [--stunden=N] [--bohren=M,M] [--normal] [--geldansicht] [--verwaltung=REITER] [--haltestelle] [--forschen=ID] [--forschung] [--karte] [--stellplaetze=N] [--kontext=X,Y] [--inforeiter=N]"
+/// [--beispielbau=NR] [--motel=STARTZAHL] [--menue] [--pausemenue] [--statik] [--verformung] [--auswahl=ID] [--boden] [--pause] [--raumbau=VON,BIS,STOCK] [--stunden=N] [--bohren=M,M] [--normal] [--geldansicht] [--verwaltung=REITER] [--haltestelle] [--forschen=ID] [--forschung] [--karte] [--stellplaetze=N] [--kontext=X,Y] [--inforeiter=N] [--tipp]"
 /// baut das Spiel ein Beispiel auf, speichert ein Bildschirmfoto und beendet sich. So lassen sich Ansicht und
 /// Raster ohne Klicken pruefen.
 /// </summary>
@@ -16,6 +16,13 @@ public static class Probefoto
     {
         var args = OS.GetCmdlineUserArgs();
         string? pfad = args.FirstOrDefault(a => a.StartsWith("--probefoto="))?["--probefoto=".Length..];
+        if (Eingabeprobe.Gewuenscht || pfad is not null)
+        {
+            // Pruefhilfen fassen die Tipps des Spielers nicht an; Tipp-Kaertchen nur mit --tipp.
+            szene.Tipps.Pfad = "user://probe_tipps.cfg";
+            szene.Tipps.Vergessen();
+            szene.Tipps.SetzeAn(args.Contains("--tipp"));
+        }
         if (Eingabeprobe.Gewuenscht)
         {
             _ = EingabeprobeUndEnde(szene, pfad);

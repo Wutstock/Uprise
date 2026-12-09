@@ -10,16 +10,22 @@ public partial class Pausemenue : Menue
     public event Action? SpeichernGedrueckt;
     public event Action? LadenGedrueckt;
     public event Action? HauptmenueGedrueckt;
+    public event Action? TippsGedrueckt;
 
     public Pausemenue() : base(T("Pause"), 0.35f)
     {
         Weiter = Eintrag(T("Weiter"), T("Zurück ins Spiel (Esc)"), () => WeiterGedrueckt?.Invoke());
         Eintrag(T("Speichern"), T("Spiel speichern (Strg+S)"), () => SpeichernGedrueckt?.Invoke());
         Laden = Eintrag(T("Laden"), T("Gespeicherten Stand laden"), () => LadenGedrueckt?.Invoke());
+        Tipps = Eintrag(T("Tipps vom Hausmeister: an"), T("Tipp-Kärtchen ein- oder ausschalten"), () => TippsGedrueckt?.Invoke());
         Hauptmenue = Eintrag(T("Hauptmenü"), T("Zurück ins Hauptmenü. Nicht gespeicherter Fortschritt geht verloren."), () => HauptmenueGedrueckt?.Invoke());
     }
 
     internal Button Weiter { get; }
+
+    internal Button Tipps { get; }
+
+    public void TippsAnzeigen(bool an) => Tipps.Text = an ? T("Tipps vom Hausmeister: an") : T("Tipps vom Hausmeister: aus");
 
     internal Button Hauptmenue { get; }
 

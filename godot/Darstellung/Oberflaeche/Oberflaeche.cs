@@ -36,6 +36,7 @@ public partial class Oberflaeche : CanvasLayer
     internal Kartenansicht Karte => _karte;
     internal Kontextmenue Kontextmenue { get; } = new();
     internal Turmuebersicht Turm { get; } = new();
+    internal Tippkarte Tipp { get; } = new();
     private bool _turmGewuenscht;
     internal bool MaterialKnopfSichtbar => _werkzeuge.Visible;
 
@@ -84,6 +85,7 @@ public partial class Oberflaeche : CanvasLayer
         AddChild(_hinweis);
         AddChild(_baustellen);
         AddChild(_raumfenster);
+        AddChild(Tipp);
         AddChild(Kontextmenue);
         AddChild(_verwaltung);
         AddChild(_forschung);

@@ -214,6 +214,18 @@ public static class Eingabeprobe
             && s.Welt.Art == Uprise.Core.Welt.Spielart.Motel && s.Bauwerk.Grundstueck.BreiteMeter == 30
             && s.Bauwerk.Anzahl == 7 && s.Zeit.Pausiert && s.Welt.Uhrzeit.StartsWith("Frühling · Tag 1/7"));
         Pruefe("Statusleiste zeigt 3.000 € und die geschätzten Tageskosten", s.Ui.GeldText.StartsWith("3.000 €") && s.Ui.GeldText.Contains("(geschätzt)"));
+        s.Tipps.SetzeAn(true);
+        s.Tipps.Jetzt();
+        await Bild(s, 2);
+        Pruefe("Tipp-Kärtchen vom Hausmeister erscheint beim neuen Spiel", s.Ui.Tipp.Visible && s.Ui.Tipp.Text.Contains("Erwin"));
+        await Klick(s, s.Ui.Tipp.VerstandenMitte);
+        Pruefe("„Verstanden“ schließt es", !s.Ui.Tipp.Visible);
+        s.Tipps.Vergessen();
+        s.Tipps.Jetzt();
+        await Bild(s, 2);
+        await Klick(s, s.Ui.Tipp.AusMitte);
+        Pruefe("„Tipps aus“ schaltet sie ab, das Pause-Menü zeigt es", !s.Ui.Tipp.Visible && !s.Tipps.An
+            && s.Ui.Pausemenue.Tipps.Text.EndsWith("aus"));
         Pruefe("Statusleiste zeigt 2 Sterne und 1 vermietbares Zimmer", s.Ui.GaesteText.StartsWith("★★☆☆☆") && s.Ui.GaesteText.EndsWith("/1 belegt"));
 
         // 24. Hinter 30 m wird nicht gebaut; die Zeit laeuft ueber Mitternacht in Tag 2.
