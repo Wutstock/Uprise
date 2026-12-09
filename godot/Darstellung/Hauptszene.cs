@@ -12,7 +12,7 @@ namespace Uprise.Darstellung;
 /// Das Spiel (Motel ab Stufe 0.4, Sandkasten aus 0.1 bis 0.3): setzt Kern (Spielwelt mit Bauwerk und Uhr, Verlauf), Kamera, Ansicht, Leisten und Werkzeuge zusammen
 /// und verteilt die Eingaben. Die eigentliche Arbeit machen die Werkzeuge (<see cref="IWerkzeug"/>), die
 /// <see cref="Meldungszentrale"/> und <see cref="SpielstandDatei"/> (Code-Richtlinie 4.5, Bauplan 0.4 Schritt U1).
-/// Steuerung nach Designreferenz 1.8: Linksklick fuehrt aus, Mausrad zoomt, Rechtsklick bleibt frei (Kontextmenue in 0.4).
+/// Steuerung nach Designreferenz 1.8: Linksklick fuehrt aus, Mausrad zoomt, Rechtsklick oeffnet das Kontextmenue (Bauplan 0.4, Teil H).
 /// </summary>
 public partial class Hauptszene : Node2D
 {
@@ -27,6 +27,7 @@ public partial class Hauptszene : Node2D
     private Meldungszentrale _meldungen = null!;
     private Werkzeugkontext _kontext = null!;
     private Abrissaktion _abriss = null!;
+    private Kontextaktionen _kontextaktionen = null!;
     private Geldsteuerung _geld = null!;
     private Gaesteanzeige _gaeste = null!;
     private Personalsteuerung _personal = null!;
@@ -69,6 +70,7 @@ public partial class Hauptszene : Node2D
         _gaeste = new Gaesteanzeige(_welt, _ui, _ansicht);
         _personal = new Personalsteuerung(_welt, _ui, MaterialienPruefen);
         WerkzeugeAnlegen();
+        _kontextaktionen = new Kontextaktionen(_kontext, _abriss, (Raumwerkzeug)_werkzeuge[Werkzeug.Raum], AuftragAbbrechen);
         LeistenVerbinden();
         MenuesVerbinden();
         TastenBelegen();
@@ -301,6 +303,10 @@ public partial class Hauptszene : Node2D
             case InputEventMouseButton { ButtonIndex: MouseButton.Middle } mitte:
                 _mitteGedrueckt = mitte.Pressed;
                 break;
+            case InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true } when !_ui.MenueOffen:
+                _werkzeug.Abbrechen();
+                _kontextaktionen.Oeffnen(Maus());
+                break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left } links:
                 if (links.Pressed) _werkzeug.Gedrueckt(Maus());
                 else _werkzeug.Losgelassen(Maus());
@@ -326,6 +332,7 @@ public partial class Hauptszene : Node2D
     /// <summary>Esc: Aufziehen und Auswahl verwerfen; ist nichts zu verwerfen, oeffnet sich das Pause-Menue.</summary>
     private void Abbrechen()
     {
+        if (_ui.Kontextmenue.Schliessen()) return;
         if (_ui.Verwaltung.Visible)
         {
             _ui.Verwaltung.Schliessen();

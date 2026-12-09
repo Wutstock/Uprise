@@ -34,6 +34,7 @@ public partial class Oberflaeche : CanvasLayer
     internal Verwaltung Verwaltung => _verwaltung;
     internal Forschungsfenster Forschung => _forschung;
     internal Kartenansicht Karte => _karte;
+    internal Kontextmenue Kontextmenue { get; } = new();
     internal bool MaterialKnopfSichtbar => _werkzeuge.Visible;
 
     public event Action<Werkzeug>? WerkzeugGewaehlt { add => _werkzeuge.WerkzeugGewaehlt += value; remove => _werkzeuge.WerkzeugGewaehlt -= value; }
@@ -80,6 +81,7 @@ public partial class Oberflaeche : CanvasLayer
         AddChild(_hinweis);
         AddChild(_baustellen);
         AddChild(_raumfenster);
+        AddChild(Kontextmenue);
         AddChild(_verwaltung);
         AddChild(_forschung);
         AddChild(Pausemenue);

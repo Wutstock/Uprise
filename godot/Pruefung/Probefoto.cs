@@ -5,7 +5,7 @@ namespace Uprise.Darstellung;
 
 /// <summary>
 /// Pruefhilfe fuer das Team (nicht fuer Spieler): Mit "-- --probefoto=PFAD [--zoom=STUFE] [--beispiel]
-/// [--beispielbau=NR] [--motel=STARTZAHL] [--menue] [--pausemenue] [--statik] [--verformung] [--auswahl=ID] [--boden] [--pause] [--raumbau=VON,BIS,STOCK] [--stunden=N] [--bohren=M,M] [--normal] [--geldansicht] [--verwaltung=REITER] [--haltestelle] [--forschen=ID] [--forschung] [--karte] [--stellplaetze=N]"
+/// [--beispielbau=NR] [--motel=STARTZAHL] [--menue] [--pausemenue] [--statik] [--verformung] [--auswahl=ID] [--boden] [--pause] [--raumbau=VON,BIS,STOCK] [--stunden=N] [--bohren=M,M] [--normal] [--geldansicht] [--verwaltung=REITER] [--haltestelle] [--forschen=ID] [--forschung] [--karte] [--stellplaetze=N] [--kontext=X,Y]"
 /// baut das Spiel ein Beispiel auf, speichert ein Bildschirmfoto und beendet sich. So lassen sich Ansicht und
 /// Raster ohne Klicken pruefen.
 /// </summary>
@@ -65,8 +65,24 @@ public static class Probefoto
         foreach (var s in args.Where(a => a.StartsWith("--stellplaetze="))) for (int i = 0; i < int.Parse(s["--stellplaetze=".Length..]); i++) szene.Welt.Aussenanlagen.StellplaetzeBauen(out _);
         if (args.Contains("--menue")) szene.Ui.Hauptmenue.Zeigen(true);
         if (args.Contains("--pausemenue")) szene.PausemenueOeffnen();
+        string? kontext = args.FirstOrDefault(a => a.StartsWith("--kontext="))?["--kontext=".Length..];
+        if (kontext?.Split(',').Select(k => double.Parse(k, System.Globalization.CultureInfo.InvariantCulture)).ToArray() is [var kx, var ky])
+        {
+            _ = KontextUndAufnehmen(szene, kx, ky, pfad);
+            return true;
+        }
         _ = args.Contains("--ziehbild") ? ZiehenUndAufnehmen(szene, verlauf, pfad) : Aufnehmen(szene, pfad);
         return true;
+    }
+
+    /// <summary>Rechtsklick an einer Stelle (Meter), dann das Bild mit offenem Kontextmenue.</summary>
+    private static async Task KontextUndAufnehmen(Hauptszene szene, double x, double y, string pfad)
+    {
+        for (int i = 0; i < 3; i++) await szene.ToSignal(szene.GetTree(), SceneTree.SignalName.ProcessFrame);
+        var p = szene.ZuBildschirm(x, y);
+        szene.GetViewport().PushInput(new InputEventMouseMotion { Position = p, GlobalPosition = p });
+        szene.GetViewport().PushInput(new InputEventMouseButton { Position = p, GlobalPosition = p, ButtonIndex = MouseButton.Right, Pressed = true });
+        await Aufnehmen(szene, pfad);
     }
 
     /// <summary>Zeigt einen Traeger mitten im Aufziehen: Fangquadrat, Hilfslinie, Auflager-Dreiecke, Hinweis.</summary>

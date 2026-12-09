@@ -263,6 +263,30 @@ public static class Eingabeprobe
         Pruefe("„Reparieren“ macht das kaputte Zimmer wieder benutzbar", s.Welt.Raumplan.Finde(kaputt.Id) is { Kaputt: false, Zustand: 1 });
         s.Auswaehlen(null);
 
+        // 24e. Rechtsklick-Menue (UI-Konzept 4): Raum, freie Flaeche; Esc und Klick daneben schliessen; Abriss fragt nach.
+        var oben = s.Welt.Raumplan.Raeume.First(r => r.Stockwerk == 1 && !r.ImBau);
+        await Rechtsklick(s, s.ZuBildschirm(oben.VonM + 0.5, 4.5));
+        var menue = s.Ui.Kontextmenue;
+        Pruefe("Rechtsklick auf ein Zimmer: Info, Preis…, Gleichen Raum daneben bauen, Abreißen… ganz unten", menue.Visible
+            && menue.Texte.SequenceEqual(new[] { "Info", "Preis…", "Gleichen Raum daneben bauen", "Abreißen…" }));
+        await Taste(s, Key.Escape);
+        Pruefe("Esc schließt das Menü, nicht das Pause-Menü", !menue.Visible && !s.Ui.Pausemenue.Visible);
+        await Rechtsklick(s, s.ZuBildschirm(oben.VonM + 0.5, 4.5));
+        int raeumeVorher = s.Welt.Raumplan.Anzahl;
+        await Klick(s, menue.EintragMitte("Abreißen"));
+        Pruefe("„Abreißen…“ fragt erst nach", s.Ui.RueckfrageOffen && s.Welt.Raumplan.Anzahl == raeumeVorher);
+        s.Ui.RueckfrageBeantworten(false);
+        await Bild(s);
+        Pruefe("„Nein“ lässt das Zimmer stehen", s.Welt.Raumplan.Anzahl == raeumeVorher);
+        await Rechtsklick(s, s.ZuBildschirm(oben.VonM + 0.5, 4.5));
+        await Klick(s, menue.EintragMitte("Gleichen Raum"));
+        Pruefe("„Gleichen Raum daneben bauen“ öffnet „Raum einrichten“", s.Ui.Raumfenster.Visible);
+        await Taste(s, Key.Escape);
+        await Rechtsklick(s, s.ZuBildschirm(20.5, 7.5));
+        Pruefe("Rechtsklick auf freie Fläche: „Raum hier bauen“", menue.Visible && menue.Texte.SequenceEqual(new[] { "Raum hier bauen" }));
+        await Klick(s, s.ZuBildschirm(12, 12));
+        Pruefe("Klick daneben schließt das Menü und baut nichts", !menue.Visible && s.Welt.Baufirma.Auftraege.Count == 0);
+
         // 24d. Verwaltung mit O: Kredit aufnehmen; am Ende des Fruehlings kommt der Bericht; Esc schliesst die Verwaltung.
         await Taste(s, Key.O);
         Pruefe("O öffnet die Verwaltung mit dem Kontostand", s.Ui.Verwaltung.Visible && s.Ui.Verwaltung.Text(Verwaltung.UebersichtReiter).Contains("Kontostand"));
@@ -359,6 +383,13 @@ public static class Eingabeprobe
         await Senden(s, new InputEventMouseMotion { Position = punkt, GlobalPosition = punkt });
         await Senden(s, new InputEventMouseButton { Position = punkt, GlobalPosition = punkt, ButtonIndex = MouseButton.Left, Pressed = true, ButtonMask = MouseButtonMask.Left });
         await Senden(s, new InputEventMouseButton { Position = punkt, GlobalPosition = punkt, ButtonIndex = MouseButton.Left, Pressed = false });
+    }
+
+    private static async Task Rechtsklick(Hauptszene s, Vector2 punkt)
+    {
+        await Senden(s, new InputEventMouseMotion { Position = punkt, GlobalPosition = punkt });
+        await Senden(s, new InputEventMouseButton { Position = punkt, GlobalPosition = punkt, ButtonIndex = MouseButton.Right, Pressed = true, ButtonMask = MouseButtonMask.Right });
+        await Senden(s, new InputEventMouseButton { Position = punkt, GlobalPosition = punkt, ButtonIndex = MouseButton.Right, Pressed = false });
     }
 
     private static async Task Ziehen(Hauptszene s, (double X, double Y) von, (double X, double Y) bis)

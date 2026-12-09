@@ -9,8 +9,11 @@ namespace Uprise.Darstellung.Werkzeuge;
 /// </summary>
 internal sealed class Raumwerkzeug : IWerkzeug
 {
-    /// <summary>Tragwerk aus Holz; Mauerwerk kommt mit der Forschung (Bauplan 0.4, 7.3 und Teil F).</summary>
-    private const string Material = "holz";
+    /// <summary>Tragwerk aus dem gewaehlten Material, wenn es Stuetzen und Decken kann und erforscht ist (z. B. Mauerwerk
+    /// nach der Forschung), sonst aus Holz (Bauplan 0.4, 7.3; Annahme H-A6).</summary>
+    public string Material =>
+        _k.Katalog.Erlaubt(Uprise.Core.BauteilArt.Stuetze, _k.Material) && _k.Katalog.Erlaubt(Uprise.Core.BauteilArt.Decke, _k.Material)
+        && _k.Welt.MaterialErforscht(_k.Material, Uprise.Core.BauteilArt.Stuetze) ? _k.Material : "holz";
 
     private readonly Werkzeugkontext _k;
     private (int X, int Stockwerk)? _start;
@@ -42,7 +45,8 @@ internal sealed class Raumwerkzeug : IWerkzeug
         var (von, bis) = Strecke(s.X, p);
         string? grund = bis - von < 1 ? null : EinfachsterGrund(von, bis, s.Stockwerk);
         _k.Ansicht.RaumRahmen = (von, bis, s.Stockwerk, grund is null);
-        _k.Ui.CursorHinweis(grund is null ? T("{0} m breit, {1}", bis - von, Infotexte.Stockwerk(s.Stockwerk)) : grund, p.Bildschirm, grund is null);
+        _k.Ui.CursorHinweis(grund is null ? T("{0} m breit, {1}, Tragwerk aus {2}", bis - von, Infotexte.Stockwerk(s.Stockwerk), _k.Katalog[Material].Name)
+            : grund, p.Bildschirm, grund is null);
         _k.Ansicht.QueueRedraw();
     }
 
@@ -52,8 +56,16 @@ internal sealed class Raumwerkzeug : IWerkzeug
         var (von, bis) = Strecke(s.X, p);
         Abbrechen();
         if (bis - von < 1) return;
-        _k.Ansicht.RaumRahmen = (von, bis, s.Stockwerk, true);
-        var angebote = Plan.Katalog.Alle.Select(a => _k.Raumbau.Anbieten(a.Id, von, bis, s.Stockwerk, Material)).ToList();
+        Anbieten(von, bis, s.Stockwerk);
+    }
+
+    /// <summary>Fenster „Raum einrichten“ fuer diese Stelle oeffnen (auch aus dem Rechtsklick-Menue); mit <paramref name="nurArt"/>
+    /// nur diese Raumart.</summary>
+    public void Anbieten(int von, int bis, int stockwerk, string? nurArt = null)
+    {
+        _k.Ansicht.RaumRahmen = (von, bis, stockwerk, true);
+        var angebote = Plan.Katalog.Alle.Where(a => nurArt is null || a.Id == nurArt)
+            .Select(a => _k.Raumbau.Anbieten(a.Id, von, bis, stockwerk, Material)).ToList();
         _k.Ansicht.RaumAngebot = angebote.FirstOrDefault(a => a.Moeglich);
         _k.Ui.RaumAnbieten(Plan, angebote, Bauen, () =>
         {
