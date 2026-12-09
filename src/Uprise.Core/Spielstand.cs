@@ -54,6 +54,7 @@ public static class Spielstand
         welt.Geladen(art, grad);
         if (art != Spielart.Motel) return;
         welt.Kasse.Unbegrenzt = false;
+        welt.HotelnameSetzen(geld?.Hotelname);
         welt.Kasse.Setzen(geld?.Kontostand ?? grad.Startgeld,
             (geld?.Buchungen ?? new()).Select(b => new Buchung(b.Tag, b.Gruppe, b.Text ?? "", b.Betrag, b.Raum)));
         welt.Kredit.Setzen(geld?.Schuld ?? 0);
@@ -242,6 +243,8 @@ public static class Spielstand
     private sealed class GeldDto
     {
         public string Grad { get; set; } = "normal";
+        /// <summary>Name des Hauses (T-40); fehlt in aelteren Staenden.</summary>
+        public string? Hotelname { get; set; }
         public double Kontostand { get; set; }
         public double Schuld { get; set; }
         public int TageImMinus { get; set; }
@@ -254,6 +257,7 @@ public static class Spielstand
         public static GeldDto Von(Spielwelt w) => new()
         {
             Grad = w.Schwierigkeit.Id,
+            Hotelname = w.Hotelname,
             Bautrupps = w.Baufirma.Trupps,
             Kontostand = w.Kasse.Kontostand,
             Schuld = w.Kredit.Schuld,

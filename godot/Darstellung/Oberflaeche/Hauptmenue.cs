@@ -31,6 +31,16 @@ public partial class Hauptmenue : Menue
         _grad.Select(_grade.ToList().IndexOf(standard));
         _grad.TooltipText = T("Entspannt: 4.500 € Start, ohne Pleite. Normal: 3.000 €, Pleite nach 7 Tagen im Minus.\nAnspruchsvoll: 1.800 €, Pleite nach 4 Tagen.");
         Hinzufuegen(_grad);
+        // Name des Hauses (Norman 09.12.2026, T-40): Vorschlag per Zufall, 🎲 wuerfelt neu.
+        var namenszeile = new HBoxContainer();
+        namenszeile.AddChild(new Label { Text = T("Name:") });
+        _name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _name.MaxLength = Uprise.Core.Welt.Hotelname.MaxZeichen;
+        _name.PlaceholderText = T("Name deines Hauses");
+        _name.TooltipText = T("So heißt dein Haus. Steht im Spiel oben links.");
+        namenszeile.AddChild(_name);
+        namenszeile.AddChild(UiBaukasten.Knopf("🎲", T("Neuer Namensvorschlag"), NeuerVorschlag));
+        Hinzufuegen(namenszeile);
         NeuesSpiel = Eintrag(T("Neues Spiel"), T("Mit dem alten Holzmotel anfangen: Frühling, Tag 1"), () => NeuesSpielGedrueckt?.Invoke());
         Sandkasten = Eintrag(T("Sandkasten"), T("Frei bauen ohne Geld, mit Beispielbauten zum Ausprobieren der Statik"), () => SandkastenGedrueckt?.Invoke());
         _groesse = Eintrag(T("Oberflächengröße: {0} %", 100), T("Größer oder kleiner: Schrift, Knöpfe und Bild. Wächst schon von selbst mit dem Bildschirm mit (bei 4K doppelt so groß)."), () => GroesseGedrueckt?.Invoke());
@@ -41,6 +51,21 @@ public partial class Hauptmenue : Menue
     }
 
     internal Button NeuesSpiel { get; }
+
+    private readonly LineEdit _name = new();
+
+    /// <summary>Liefert einen Namensvorschlag (aus der Spielwelt).</summary>
+    public Func<string>? Vorschlag { get; set; }
+
+    /// <summary>Eingegebener Name fuer „Neues Spiel“ (leer = Vorschlag).</summary>
+    public string Hotelname => _name.Text;
+
+    internal LineEdit NamensFeld => _name;
+
+    private void NeuerVorschlag()
+    {
+        if (Vorschlag is not null) _name.Text = Vorschlag();
+    }
 
     /// <summary>Gewaehlter Schwierigkeitsgrad fuer „Neues Spiel“ (Zahlenpaket 12).</summary>
     public Schwierigkeit Schwierigkeit => _grade[Math.Max(0, _grad.Selected)];
@@ -59,6 +84,7 @@ public partial class Hauptmenue : Menue
     public void Zeigen(bool spielstandDa)
     {
         _weiter.Disabled = !spielstandDa;
+        if (_name.Text.Length == 0) NeuerVorschlag();
         Visible = true;
     }
 }

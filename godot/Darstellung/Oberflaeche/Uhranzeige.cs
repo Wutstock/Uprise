@@ -15,11 +15,13 @@ public partial class Uhranzeige : PanelContainer
     private readonly Label _gaeste = new() { TooltipText = T("Bewertung der Gäste der letzten 3 Tage und belegte Zimmer") , MouseFilter = MouseFilterEnum.Pass };
     private readonly Dictionary<int, Button> _tempoKnoepfe = new();
     private readonly Button _bodenKnopf;
+    private readonly Button _warnKnopf;
 
     public event Action<int>? TempoGewaehlt;
     public event Action<bool>? BodenUmgeschaltet;
     public event Action? TruemmerRaeumenGedrueckt;
     public event Action? GeldGedrueckt;
+    public event Action? WarnungenGedrueckt;
 
 
     public Uhranzeige()
@@ -28,6 +30,11 @@ public partial class Uhranzeige : PanelContainer
         ObenRechts(this, 50);
         var zeile = Zeile(6);
         AddChild(zeile);
+        // Warnsymbol mit Zahl der dringenden Probleme (Norman 09.12.2026, T-45); Klick oeffnet die Liste.
+        _warnKnopf = Knopf("⚠ 0", T("Dringende Probleme: Klick öffnet die Liste. Dort springt ein Klick zur Stelle, Rechtsklick blendet einen Eintrag einen Spieltag aus."),
+            () => WarnungenGedrueckt?.Invoke());
+        _warnKnopf.Flat = true;
+        zeile.AddChild(_warnKnopf);
         _geld = Knopf("", T("Kontostand und was der laufende Betrieb gestern gebracht hat (Einnahmen minus laufende Kosten, ohne Bauen und Forschung). Klick öffnet die Verwaltung (Taste O)."), () => GeldGedrueckt?.Invoke());
         _geld.Flat = true;
         zeile.AddChild(_geld);
@@ -69,7 +76,18 @@ public partial class Uhranzeige : PanelContainer
         _bodenKnopf.Visible = !motel;
         _geld.Visible = motel;
         _gaeste.Visible = motel;
+        _warnKnopf.Visible = motel;
     }
+
+    /// <summary>„⚠ 3“ in Gelb, bei 0 grau.</summary>
+    public void ZeigeWarnzahl(int anzahl)
+    {
+        _warnKnopf.Text = $"⚠ {anzahl}";
+        _warnKnopf.AddThemeColorOverride("font_color", anzahl > 0 ? Warngelb : new Color("8a8a8a"));
+    }
+
+    internal Vector2 WarnKnopfMitte => _warnKnopf.GetGlobalRect().GetCenter();
+    internal string WarnKnopfText => _warnKnopf.Text;
 
     /// <summary>„3.120 € ▼ −48 €/Tag“; rot im Minus. Vorschau = noch kein Tag vorbei, die Bilanz ist geschaetzt.</summary>
     public void ZeigeGeld(double kontostand, double bilanz, bool vorschau)

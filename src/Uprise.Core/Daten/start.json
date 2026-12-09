@@ -5,6 +5,11 @@
     "bodenart": "lehm",
     "moorlinse": { "abM": 17, "breiteMinM": 3, "breiteMaxM": 5, "dickeMinM": 1, "dickeMaxM": 3 }
   },
+  "hotelnamen": {
+    "quelle": "Norman 09.12.2026, R6-1 (T-40): Name beim neuen Spiel, Vorschlag per Zufall aus Art + Name.",
+    "arten": ["Motel", "Pension", "Gasthof", "Rasthof", "Hotel"],
+    "namen": ["Abendrot", "Seeblick", "Zur Linde", "Sonnenhang", "Kranich", "Moorblick", "Landstraße", "Zum Anker", "Morgentau", "Feldlerche", "Alte Mühle", "Lindenhof"]
+  },
   "startteam": [
     { "rolle": "rezeption", "name": "Rezeptionskraft", "lohnJeTag": 22 },
     { "rolle": "hausmeister", "name": "Hausmeister", "lohnJeTag": 20 }

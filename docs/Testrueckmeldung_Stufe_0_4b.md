@@ -1,6 +1,6 @@
 # Testrückmeldung Stufe 0.4b – geordnete Liste
 
-**Fassung:** 1.1 · **Datum:** 09.12.2026 · **Quelle:** Normans zweiter Test am PC (09.12.2026 abends, 15 Bildschirmfotos)
+**Fassung:** 1.2 · **Datum:** 09.12.2026 · **Quelle:** Normans zweiter Test am PC (09.12.2026 abends, 15 Bildschirmfotos)
 **Zusammengestellt:** Felix (Technik) · **Gegengeprüft:** Emre (Form, Verständlichkeit) ✅, Leyla (Inhalt, Regeln) ✅
 **Statuszeichen:** ✅ erledigt · 🟡 halboffen · 🔴 offen · ⏸ zurückgestellt · ⚪ nicht mehr benötigt
 
@@ -40,12 +40,12 @@ Die Nummern schließen an die erste Liste an (`Testrueckmeldung_Stufe_0_4.md`, T
 |---|---|---|---|
 | T-38 | Raumgruppe „Gästezimmer“: erst Rahmen ziehen, dann Einfach/Standard/Komfort wählen | Ja: unter „Räume“ ein Eintrag „Gästezimmer“; im Fenster nach dem Ziehen drei Knöpfe mit Preis, was nicht passt (z. B. Komfort ohne Fenster), ist grau mit Grund | ✅ 09.12. (Norman R5-1: ja) |
 | T-39 | Spielfeld und Texte getrennt skalieren (Texte sind jetzt zu groß) | Ja: zwei Regler „Oberflächengröße“ und „Schriftgröße“; der Spielfeld-Zoom bleibt beim Mausrad | ✅ 09.12. (Norman R5-2: ja) |
-| T-40 | Hotelname beim Spielstart, oben angezeigt | Eingabe im Fenster „Neues Spiel“ mit Zufallsvorschlag, oben links in der Statusleiste | 🔴 |
+| T-40 | Hotelname beim Spielstart, oben angezeigt | Eingabe im Fenster „Neues Spiel“ mit Zufallsvorschlag, oben links in der Statusleiste | ✅ 09.12. (Norman R6-1: ja) |
 | T-41 | Wege zu Bad und Imbiss beeinflussen Komfort und Preis | Mit echtem Laufen der Gäste (gehört zu Flur/Wege, später) | 🔴 |
 | T-42 | Bedürfnisse mit Warteschlange und Plätzen je Raum; Imbiss bringt Geld | Gehört zu Stufe 0.5/0.6 (Versorgung, Bedürfnisse) | 🔴 |
 | T-43 | Baupläne und Raumvorlagen als Forschung | In den Tech-Tree aufnehmen | 🔴 |
 | T-44 | Ausklappbare Übersicht rechts: wird gebaut, wird geforscht, Personal | Passt zur „Turmübersicht“ im UI-Konzept; als Klapp-Liste | 🔴 |
-| T-45 | Warnsymbol oben mit Liste dringender Probleme, per Rechtsklick eine Zeit lang ausblendbar | Baut auf der vorhandenen Problemliste auf | 🔴 |
+| T-45 | Warnsymbol oben mit Liste dringender Probleme, per Rechtsklick eine Zeit lang ausblendbar | Baut auf der vorhandenen Problemliste auf | ✅ 09.12. (Norman R6-2: ja) |
 | T-46 | Reihenfolge von Bauliste und Forschung per Ziehen ändern, Fortschritt bleibt | Ja, technisch einfach | 🔴 |
 | T-47 | Reiter „Zufriedenheit“ im Rauminfo (rot/grün je Punkt) | Ja, zeigt, was dem Gast fehlt | 🔴 |
 | T-48 | Geld: links Einnahmen, rechts Ausgaben, rot/grün, Summenzeile | Ja, für die Verwaltung „Geld“ | 🔴 |
@@ -75,13 +75,21 @@ Die Nummern schließen an die erste Liste an (`Testrueckmeldung_Stufe_0_4.md`, T
 |---|---|---|
 | 09.12.2026 | R5-1 Gästezimmer als ein Eintrag (T-38) | ✅ Ja: Rahmen ziehen, dann Einfach/Standard/Komfort mit Preis wählen; was nicht passt, grau mit Grund |
 | 09.12.2026 | R5-2 Schrift getrennt skalieren (T-39) | ✅ Ja: eigener Regler „Schriftgröße“ neben „Oberflächengröße“, Spielfeld-Zoom mit dem Mausrad |
+| 09.12.2026 | R6-1 Hotelname (T-40) | ✅ Ja: Name beim neuen Spiel mit Zufallsvorschlag, oben links |
+| 09.12.2026 | R6-2 Warnsymbol oben (T-45) | ✅ Ja: ⚠ mit Zahl, Klick = Liste, Rechtsklick blendet einen Eintrag einen Spieltag aus |
 
 **Umsetzung 09.12.2026, Runde 5 (Felix, geprüft von Emre):**
 - **T-38:** In der Gruppe „Räume“ steht vorne „Gästezimmer“ statt drei Zimmerknöpfen. Nach dem Ziehen zeigt „Raum einrichten“ Einfach, Standard und Komfort mit Preis und Bauzeit. Was nicht passt, ist grau, der Grund steht klein direkt darunter. Der Rahmen ist grün, sobald eine Stufe passt.
 - **T-39:** Pause- und Hauptmenü haben „Schriftgröße“ mit 70 / 80 / 90 / 100 / 115 / 130 % (Klick = nächste Stufe). Es ändert nur die Texte, auch die im Spielfeld und auf der Karte; Knöpfe und Bild bleiben bei der Oberflächengröße. Der Wert bleibt gespeichert.
 
+**Umsetzung 09.12.2026, Runde 6 (Felix, geprüft von Emre und Leyla):**
+- **T-40:** Im Hauptmenü steht über „Neues Spiel“ ein Feld „Name:“ mit Zufallsvorschlag (z. B. „Pension Alte Mühle“), 🎲 würfelt neu. Der Name steht im Spiel groß oben links und wird mitgespeichert. Alte Spielstände heißen „Motel“.
+- **T-45:** Oben in der Statusleiste steht ⚠ mit der Zahl der dringenden Probleme (gelb, bei 0 grau). Klick öffnet die Liste: Klick auf einen Eintrag springt zur Stelle, Rechtsklick blendet ihn einen Spieltag aus, Esc schließt. Neu in der Liste: „Niemand arbeitet an der Rezeption“ bzw. „keine benutzbare Rezeption“.
+
 ## Fragerunden an Norman
 
 - **Runde 5:** R5-1 Raumgruppe „Gästezimmer“ (T-38) · R5-2 Texte und Spielfeld getrennt skalieren (T-39)
+- **Runde 6:** R6-1 Hotelname (T-40) · R6-2 Warnsymbol oben (T-45)
+- **Runde 7 (gestellt):** R7-1 Klapp-Übersicht rechts (T-44) · R7-2 Geld links/rechts mit Summe (T-48)
 
 Antworten werden hier und in der Designreferenz mit Datum eingetragen.

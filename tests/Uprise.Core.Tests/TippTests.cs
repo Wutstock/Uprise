@@ -102,4 +102,58 @@ public class ProblemlisteTests
         w.Sandkasten();
         Assert.Empty(Problemliste.Dringendste(w));
     }
+
+    [Fact]
+    public void Warnsymbol_blendet_ein_Problem_fuer_einen_Spieltag_aus()
+    {
+        // Norman 09.12.2026 (R6-2, T-45): Rechtsklick blendet einen Eintrag einen Spieltag lang aus.
+        var w = new Spielwelt(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
+        w.NeuesMotel(3);
+        var liste = new Warnliste();
+        var alle = Problemliste.Alle(w).ToList();
+        var kaputt = alle.Single(p => p.Schluessel.StartsWith("kaputt:"));
+        liste.Ausblenden(kaputt, 600);
+        Assert.DoesNotContain(liste.Aktuell(alle, 600 + 60), p => p.Schluessel == kaputt.Schluessel);
+        Assert.Contains(liste.Aktuell(alle, 600 + Warnliste.AusblendenMinuten), p => p.Schluessel == kaputt.Schluessel);
+        liste.Leeren();
+        Assert.Equal(alle.Count, liste.Aktuell(alle, 601).Count);
+    }
+
+    [Fact]
+    public void Rezeption_ohne_Personal_ist_ein_Problem()
+    {
+        var w = new Spielwelt(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
+        w.NeuesMotel(3);
+        Assert.DoesNotContain(Problemliste.Alle(w), p => p.Schluessel == "rezeption");
+        w.Personal.Startteam(Array.Empty<Startkraft>());
+        Assert.Contains(Problemliste.Alle(w), p => p.Schluessel == "rezeption" && p.Text.Contains("Personal"));
+    }
+}
+
+/// <summary>Name des Hauses (Norman 09.12.2026, R6-1, T-40).</summary>
+public class HotelnameTests
+{
+    [Fact]
+    public void Vorschlag_aus_der_Datei_und_Eingabe_aufgeraeumt()
+    {
+        var start = Startwerte.Standard();
+        string v = Hotelname.Vorschlag(start, 7);
+        Assert.Equal(v, Hotelname.Vorschlag(start, 7));
+        Assert.Contains(start.HotelArten, a => v.StartsWith(a + " "));
+        Assert.Equal("Pension Abendrot", Hotelname.Bereinigen("  Pension   Abendrot ", v));
+        Assert.Equal(v, Hotelname.Bereinigen("   ", v));
+        Assert.Equal(Hotelname.MaxZeichen, Hotelname.Bereinigen(new string('x', 50), v).Length);
+    }
+
+    [Fact]
+    public void Name_kommt_mit_dem_Spielstand_zurueck()
+    {
+        var w = new Spielwelt(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
+        w.NeuesMotel(3, name: "Gasthof Kranich");
+        Assert.Equal("Gasthof Kranich", w.Hotelname);
+        var json = Spielstand.Speichern(w);
+        var neu = new Spielwelt(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
+        Spielstand.Laden(neu, json);
+        Assert.Equal("Gasthof Kranich", neu.Hotelname);
+    }
 }

@@ -232,7 +232,24 @@ public static class Eingabeprobe
         await Taste(s, Key.Escape);
         await Klick(s, Menue.Mitte(s.Ui.Pausemenue.Hauptmenue));
         Pruefe("Pause-Menü führt ins Hauptmenü", s.Ui.Hauptmenue.Visible && !s.Ui.Pausemenue.Visible);
+        Pruefe("Hauptmenü schlägt einen Namen fürs Haus vor (T-40)", s.Ui.Hauptmenue.NamensFeld.Text.Length > 3);
+        s.Ui.Hauptmenue.NamensFeld.Text = "Pension Probe";
         await Klick(s, Menue.Mitte(s.Ui.Hauptmenue.NeuesSpiel));
+        Pruefe("Der Name steht oben links (T-40)", s.Welt.Hotelname == "Pension Probe" && s.Ui.KopfTitel == "Pension Probe");
+        // T-45: Warnsymbol oben, Liste, Rechtsklick blendet einen Tag aus, Esc schliesst.
+        await Bild(s);
+        s.Warnungen.Auffrischen();
+        int warnVorher = s.Welt.Warnungen.Aktuell(Uprise.Core.Hilfe.Problemliste.Alle(s.Welt), s.Bauwerk.Spielminuten).Count;
+        Pruefe("Warnsymbol oben zeigt die Zahl der dringenden Probleme (T-45)", warnVorher > 0 && s.Ui.WarnKnopfText == $"⚠ {warnVorher}");
+        await Klick(s, s.Ui.WarnKnopfMitte);
+        Pruefe("Klick öffnet die Liste mit den Problemen", s.Ui.Warnungen.Visible && s.Ui.Warnungen.Texte.Count == warnVorher);
+        await Rechtsklick(s, s.Ui.Warnungen.EintragMitte(0));
+        await Bild(s);
+        Pruefe("Rechtsklick blendet den Eintrag einen Spieltag aus", s.Ui.Warnungen.Texte.Count == warnVorher - 1
+            && s.Ui.WarnKnopfText == $"⚠ {warnVorher - 1}" && !s.Ui.Kontextmenue.Visible);
+        await Taste(s, Key.Escape);
+        Pruefe("Esc schließt die Liste, nicht das Pause-Menü", !s.Ui.Warnungen.Visible && !s.Ui.Pausemenue.Visible);
+        s.Welt.Warnungen.Leeren();
         Pruefe("Neues Spiel: Motel auf 30 m mit Startmotel, in Pause, Frühling", !s.Ui.Hauptmenue.Visible
             && s.Welt.Art == Uprise.Core.Welt.Spielart.Motel && s.Bauwerk.Grundstueck.BreiteMeter == 30
             && s.Bauwerk.Anzahl == 7 && s.Zeit.Pausiert && s.Welt.Uhrzeit.StartsWith("Frühling · Tag 1/7"));
