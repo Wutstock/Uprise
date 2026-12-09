@@ -57,7 +57,7 @@ public partial class Hauptszene : Node2D
         _meldungen.Gemeldet += () => { ZeigeUhr(); Aktualisieren(); };
         _kontext = new Werkzeugkontext
         {
-            Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Raumbau = _welt.Raumbau, Baufirma = _welt.Baufirma, Verlauf = _verlauf, Katalog = _katalog, Ansicht = _ansicht, Ui = _ui, Kamera = _kamera,
+            Bauwerk = _bauwerk, Welt = _welt, Raeume = _welt.Raumplan, Raumbau = _welt.Raumbau, Baufirma = _welt.Baufirma, Verlauf = _verlauf, Katalog = _katalog, Ansicht = _ansicht, Ui = _ui, Kamera = _kamera,
             Meldungen = _meldungen, Aktualisieren = Aktualisieren, StatikZeigen = StatikZeigen,
         };
         _abriss = new Abrissaktion(_kontext);
@@ -450,18 +450,24 @@ public partial class Hauptszene : Node2D
         Aktualisieren();
     }
 
-    /// <summary>Ausgewaehltes Teil oder ausgewaehlten Raum reparieren (Bauplan 0.4, Abschnitt 9). Bezahlt wird ab Teil D.</summary>
+    /// <summary>Ausgewaehltes Teil oder ausgewaehlten Raum reparieren und bezahlen (Bauplan 0.4, Abschnitte 9 und 10).</summary>
     private void Reparieren()
     {
         double euro;
-        if (_ansicht.AuswahlId is { } id && _bauwerk.Finde(id) is { } teil) euro = _welt.Instandhaltung.Reparieren(teil);
-        else if (_ansicht.RaumAuswahlId is { } rid && _welt.Raumplan.Finde(rid) is { } raum) euro = _welt.Instandhaltung.Reparieren(raum);
+        string? grund;
+        if (_ansicht.AuswahlId is { } id && _bauwerk.Finde(id) is { } teil) euro = _welt.Instandhaltung.Reparieren(teil, out grund);
+        else if (_ansicht.RaumAuswahlId is { } rid && _welt.Raumplan.Finde(rid) is { } raum) euro = _welt.Instandhaltung.Reparieren(raum, out grund);
         else return;
+        if (euro < 0)
+        {
+            _ui.Meldung(grund ?? T("Geht nicht."), fehler: true);
+            return;
+        }
         _ui.Meldung(T("Repariert für {0}. Wieder wie neu.", Mass.Euro(euro)));
         Aktualisieren();
     }
 
-    /// <summary>Bauauftrag abbrechen (Bauplan 0.4, Abschnitt 8). Das Geld kommt ab Teil D zurueck.</summary>
+    /// <summary>Bauauftrag abbrechen (Bauplan 0.4, Abschnitt 8): Unverbautes ganz, Verbautes zur Haelfte zurueck.</summary>
     private void AuftragAbbrechen(int id)
     {
         var titel = _welt.Baufirma.Auftraege.FirstOrDefault(a => a.Id == id)?.Titel;

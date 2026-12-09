@@ -5,6 +5,10 @@
     "bodenart": "lehm",
     "moorlinse": { "abM": 17, "breiteMinM": 3, "breiteMaxM": 5, "dickeMinM": 1, "dickeMaxM": 3 }
   },
+  "startteam": [
+    { "rolle": "rezeption", "name": "Rezeptionskraft", "lohnJeTag": 22 },
+    { "rolle": "hausmeister", "name": "Hausmeister", "lohnJeTag": 20 }
+  ],
   "motel": {
     "linksM": 1,
     "material": "holz",

@@ -29,7 +29,7 @@ internal sealed class Abrissaktion
         double zurueck = _k.Raeume.Kosten(raum.ArtId) * _k.Raeume.Katalog.AbrissErstattung;
         _k.Ui.Rueckfrage(T("{0} abreißen? Es gibt {1} zurück. Das Tragwerk bleibt stehen.", art.Name, Mass.Euro(zurueck)), () =>
         {
-            _k.Raeume.Abreissen(id);
+            _k.Welt.RaumAbreissen(id);
             if (_k.Ansicht.RaumAuswahlId == id) _k.Ansicht.RaumAuswahlId = null;
             _k.Ui.Meldung(T("{0} abgerissen.", art.Name));
             _k.Aktualisieren();

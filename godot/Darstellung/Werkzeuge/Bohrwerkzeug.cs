@@ -21,7 +21,12 @@ internal sealed class Bohrwerkzeug : IWerkzeug
             _k.Ui.Meldung(T("Für eine Probebohrung auf den Boden klicken."), fehler: true);
             return;
         }
-        bool neu = _k.Bauwerk.Grundstueck.Bohren(meter);
+        bool neu = _k.Welt.Bohren(meter, out var grund);
+        if (grund is not null)
+        {
+            _k.Ui.Meldung(grund, fehler: true);
+            return;
+        }
         _k.Ui.Meldung(T("Probebohrung bei {0} m: {1}", meter, _k.Bauwerk.Boden.Beschreibung(meter + 0.5, _k.Bauwerk.Regeln))
             + (neu ? "" : T(" (hier wurde schon gebohrt)")));
     }

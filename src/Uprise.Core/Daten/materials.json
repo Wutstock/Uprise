@@ -19,6 +19,7 @@
       },
       "bauzeitStundenJeMeter": 0.5,
       "alterungJeJahr": 0.08,
+      "unterhaltJeTag": 0.0025,
       "aushaertenTage": 0,
       "statik": {
         "eModulGPa": 11,
@@ -79,6 +80,7 @@
       },
       "bauzeitStundenJeMeter": 1.5,
       "alterungJeJahr": 0.02,
+      "unterhaltJeTag": 0.0008,
       "aushaertenTage": 0,
       "hinweis": "Mauerwerk traegt nur Druck (von oben nach unten): keine Traeger und keine Decken.",
       "fundament": {
@@ -130,6 +132,7 @@
       },
       "bauzeitStundenJeMeter": 2,
       "alterungJeJahr": 0.03,
+      "unterhaltJeTag": 0.0012,
       "aushaertenTage": 0,
       "hinweis": "Stahl gibt es nicht als Wand.",
       "statik": {
@@ -183,6 +186,7 @@
       },
       "bauzeitStundenJeMeter": 3,
       "alterungJeJahr": 0.01,
+      "unterhaltJeTag": 0.0005,
       "aushaertenTage": 2,
       "fundament": {
         "preisJeMeter": 40,

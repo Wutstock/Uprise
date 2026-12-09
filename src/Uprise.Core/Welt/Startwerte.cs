@@ -7,6 +7,9 @@ namespace Uprise.Core.Welt;
 /// <summary>Ein Raum des Startmotels (Art wie in der Raumliste ab Teil C).</summary>
 public sealed record Startraum(string Art, int BreiteM, bool Kaputt);
 
+/// <summary>Ein Mitglied des Startteams (Zahlenpaket 10); Personal mit Bewerbern kommt mit Teil F.</summary>
+public sealed record Startkraft(string Rolle, string Name, double LohnJeTag);
+
 /// <summary>Moorlinse im Startgrundstueck: liegt zufaellig ab <see cref="AbM"/>, nie unter dem Motel.</summary>
 public sealed record Moorlinse(int AbM, int BreiteMinM, int BreiteMaxM, int DickeMinM, int DickeMaxM);
 
@@ -22,6 +25,9 @@ public sealed class Startwerte
     /// <summary>Zustand der Raeume des Startmotels (Zahlenpaket 7.1: 60 %).</summary>
     public double MotelZustand { get; init; } = 0.6;
     public IReadOnlyList<Startraum> Raeume { get; init; } = Array.Empty<Startraum>();
+
+    /// <summary>Startteam: Rezeptionskraft und Hausmeister (Zahlenpaket 10).</summary>
+    public IReadOnlyList<Startkraft> Startteam { get; init; } = Array.Empty<Startkraft>();
 
     /// <summary>Breite des Motels = Summe der Raeume.</summary>
     public int MotelBreiteM => Raeume.Sum(r => r.BreiteM);
@@ -50,6 +56,7 @@ public sealed class Startwerte
             MotelMaterial = m.Material,
             MotelZustand = m.Zustand,
             Raeume = (m.Raeume ?? new()).Select(r => new Startraum(r.Art, r.BreiteM, r.Kaputt)).ToList(),
+            Startteam = (d.Startteam ?? new()).Select(k => new Startkraft(k.Rolle, k.Name, k.LohnJeTag)).ToList(),
         };
     }
 
@@ -57,6 +64,14 @@ public sealed class Startwerte
     {
         public GrundstueckDto? Grundstueck { get; set; }
         public MotelDto? Motel { get; set; }
+        public List<KraftDto>? Startteam { get; set; }
+    }
+
+    private sealed class KraftDto
+    {
+        public string Rolle { get; set; } = "";
+        public string Name { get; set; } = "";
+        public double LohnJeTag { get; set; }
     }
 
     private sealed class GrundstueckDto

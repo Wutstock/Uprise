@@ -65,14 +65,14 @@ public class ZustandTests
         Assert.Equal(90, welt.Instandhaltung.ReparaturEuro(kaputt), 6); // Bauplan 6: Reparatur 90 €
         var rezeption = welt.Raumplan.Raeume.First(r => r.ArtId == "rezeption");
         Assert.Equal(40 * 0.005 * 250, welt.Instandhaltung.ReparaturEuro(rezeption), 6);
-        Assert.Equal(90, welt.Instandhaltung.Reparieren(kaputt), 6);
+        Assert.Equal(90, welt.Instandhaltung.Reparieren(kaputt, out _), 6);
         var heil = welt.Raumplan.Finde(kaputt.Id)!;
         Assert.False(heil.Kaputt);
         Assert.Equal(1, heil.Zustand);
 
         var teil = welt.Bauwerk.Bauteile.First();
         double preis = welt.Bauwerk.Katalog.Berechne(teil).PreisEuro;
-        Assert.Equal(40 * 0.005 * preis, welt.Instandhaltung.Reparieren(teil), 6);
+        Assert.Equal(40 * 0.005 * preis, welt.Instandhaltung.Reparieren(teil, out _), 6);
         Assert.Equal(1, welt.Bauwerk.ZustandVon(teil.Id));
         Assert.Equal(0, welt.Instandhaltung.ReparaturEuro(teil));
     }

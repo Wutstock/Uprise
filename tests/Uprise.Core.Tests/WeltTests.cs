@@ -32,8 +32,8 @@ public class WeltTests
         welt.NeuesMotel(1);
         var tage = new List<int>();
         var jahreszeiten = new List<Jahreszeit>();
-        welt.Kalendersystem.Tagesabschluss += k => tage.Add(k.Tag);
-        welt.Kalendersystem.Jahreszeitabschluss += k => jahreszeiten.Add(k.Jahreszeit);
+        welt.Kalendersystem.Tagesabschluss += (k, _) => tage.Add(k.Tag);
+        welt.Kalendersystem.Jahreszeitabschluss += (k, _) => jahreszeiten.Add(k.Jahreszeit);
         for (int i = 0; i < 8 * 24 * 7; i++) welt.Zeit.Voranschreiten(1 / 7.0); // krumme Schritte
         Assert.Equal(Enumerable.Range(2, 8), tage);
         Assert.Equal(new[] { Jahreszeit.Sommer }, jahreszeiten);

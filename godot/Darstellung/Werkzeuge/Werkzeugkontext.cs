@@ -9,6 +9,9 @@ namespace Uprise.Darstellung.Werkzeuge;
 internal sealed class Werkzeugkontext
 {
     public required Bauwerk Bauwerk { get; init; }
+
+    /// <summary>Das ganze Spiel (Kasse, Abriss mit Erstattung, Probebohrung mit Kosten).</summary>
+    public required Uprise.Core.Welt.Spielwelt Welt { get; init; }
     public required Uprise.Core.Welt.Raumplan Raeume { get; init; }
     public required Uprise.Core.Welt.Raumbau Raumbau { get; init; }
     public required Uprise.Core.Welt.Baufirma Baufirma { get; init; }

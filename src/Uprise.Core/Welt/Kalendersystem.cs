@@ -13,11 +13,11 @@ public sealed class Kalendersystem : ISpielsystem
 
     public Kalendersystem(Bauwerk bauwerk) => _bw = bauwerk;
 
-    /// <summary>Ein Tag ist zu Ende; Wert = der Tag, der gerade begonnen hat.</summary>
-    public event Action<Kalender>? Tagesabschluss;
+    /// <summary>Ein Tag ist zu Ende; Wert = der Tag, der gerade begonnen hat. Neue Meldungen kommen in die Liste.</summary>
+    public event Action<Kalender, List<Meldung>>? Tagesabschluss;
 
     /// <summary>Eine Jahreszeit ist zu Ende; Wert = Kalender am ersten Tag der neuen Jahreszeit.</summary>
-    public event Action<Kalender>? Jahreszeitabschluss;
+    public event Action<Kalender, List<Meldung>>? Jahreszeitabschluss;
 
     public void Zuruecksetzen() => _zuletztGemeldet = 0;
 
@@ -38,7 +38,7 @@ public sealed class Kalendersystem : ISpielsystem
         var heute = new Kalender(Math.Round(_bw.Spielminuten));
         if (heute.Tag == _zuletztGemeldet) return; // Rundung: dieselbe Mitternacht nur einmal
         _zuletztGemeldet = heute.Tag;
-        Tagesabschluss?.Invoke(heute);
-        if (heute.TagDerJahreszeit == 1) Jahreszeitabschluss?.Invoke(heute);
+        Tagesabschluss?.Invoke(heute, meldungen);
+        if (heute.TagDerJahreszeit == 1) Jahreszeitabschluss?.Invoke(heute, meldungen);
     }
 }

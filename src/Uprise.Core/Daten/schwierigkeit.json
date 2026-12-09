@@ -1,0 +1,9 @@
+{
+  "quelle": "Zahlenpaket v0.3, Abschnitt 12 (Bauplan 0.4, Abschnitt 10). Feinregler kommen mit dem Optionsmenü.",
+  "standard": "normal",
+  "grade": [
+    { "id": "entspannt", "name": "Entspannt", "startgeld": 4500, "kreditrahmen": 8000, "zinsenJeJahreszeit": 0.01, "zahlungsbereitschaft": 1.15, "kosten": 0.9, "ansprueche": 0.8, "pleiteTage": 14, "ohnePleite": true },
+    { "id": "normal", "name": "Normal", "startgeld": 3000, "kreditrahmen": 5000, "zinsenJeJahreszeit": 0.02, "zahlungsbereitschaft": 1.0, "kosten": 1.0, "ansprueche": 1.0, "pleiteTage": 7, "ohnePleite": false },
+    { "id": "anspruchsvoll", "name": "Anspruchsvoll", "startgeld": 1800, "kreditrahmen": 3000, "zinsenJeJahreszeit": 0.03, "zahlungsbereitschaft": 0.9, "kosten": 1.1, "ansprueche": 1.2, "pleiteTage": 4, "ohnePleite": false }
+  ]
+}

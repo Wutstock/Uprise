@@ -1,0 +1,84 @@
+using static Uprise.Core.Texte.Sprache;
+using Uprise.Core.Texte;
+
+namespace Uprise.Core.Geld;
+
+/// <summary>
+/// Die Kasse (Bauplan 0.4, Abschnitt 10): Kontostand und alle Buchungen mit Tag, Gruppe und Raum. Daraus entstehen Statusleiste,
+/// Geld-Ansicht und Berichte. Im Sandkasten ist sie <see cref="Unbegrenzt"/>: Bezahlen geht immer, nichts wird gebucht.
+/// </summary>
+public sealed class Kasse
+{
+    /// <summary>Buchungen aelter als zwei Jahre werden weggelassen; die Berichte behalten die Summen.</summary>
+    public const int AufbewahrenTage = 56;
+
+    private readonly List<Buchung> _buchungen = new();
+    private readonly Func<int> _heute;
+
+    /// <param name="heute">Der aktuelle Spieltag (aus der Uhr).</param>
+    public Kasse(Func<int> heute) => _heute = heute;
+
+    public double Kontostand { get; private set; }
+
+    public bool Unbegrenzt { get; set; } = true;
+
+    public bool ImMinus => !Unbegrenzt && Kontostand < 0;
+
+    public IReadOnlyList<Buchung> Buchungen => _buchungen;
+
+    public event Action? Geaendert;
+
+    /// <summary>Geht diese Ausgabe? Im Minus und ohne Deckung nicht (Annahme D-A1).</summary>
+    public string? Grund(double betrag)
+    {
+        if (Unbegrenzt || betrag <= 0) return null;
+        if (Kontostand < 0) return T("Im Minus nimmt niemand Aufträge an. Erst Geld beschaffen (Kredit in der Verwaltung).");
+        if (Kontostand < betrag) return T("Zu wenig Geld: Es fehlen {0}.", Format.Euro(betrag - Kontostand));
+        return null;
+    }
+
+    /// <summary>Bezahlt eine Ausgabe, wenn das Geld reicht; sonst false mit Grund.</summary>
+    public bool Bezahlen(Buchungsgruppe gruppe, string text, double betrag, out string? grund, int? raumId = null)
+    {
+        grund = Grund(betrag);
+        if (grund is not null) return false;
+        Buchen(gruppe, text, -betrag, raumId);
+        return true;
+    }
+
+    /// <summary>Bucht ohne Pruefung (laufende Kosten, Erstattungen, Einnahmen). Positiv = Einnahme.</summary>
+    public void Buchen(Buchungsgruppe gruppe, string text, double betrag, int? raumId = null, int? tag = null)
+    {
+        if (Unbegrenzt || Math.Abs(betrag) < 0.005) return;
+        _buchungen.Add(new Buchung(tag ?? _heute(), gruppe, text, Math.Round(betrag, 2), raumId));
+        Kontostand = Math.Round(Kontostand + betrag, 2);
+        Geaendert?.Invoke();
+    }
+
+    /// <summary>Summe der Buchungen von Tag bis Tag (beide eingeschlossen), wahlweise gefiltert.</summary>
+    public double Summe(int vonTag, int bisTag, Func<Buchung, bool>? filter = null) =>
+        _buchungen.Where(b => b.Tag >= vonTag && b.Tag <= bisTag && (filter is null || filter(b))).Sum(b => b.Betrag);
+
+    /// <summary>Gewinn oder Verlust eines Tages ohne Kredit aufnehmen und tilgen.</summary>
+    public double Tagesbilanz(int tag) => Summe(tag, tag, b => b.Gruppe != Buchungsgruppe.Finanzierung);
+
+    public void Leeren(double startgeld, bool unbegrenzt)
+    {
+        _buchungen.Clear();
+        Unbegrenzt = unbegrenzt;
+        Kontostand = unbegrenzt ? 0 : startgeld;
+        Geaendert?.Invoke();
+    }
+
+    /// <summary>Stand wiederherstellen (Laden).</summary>
+    public void Setzen(double kontostand, IEnumerable<Buchung> buchungen)
+    {
+        _buchungen.Clear();
+        _buchungen.AddRange(buchungen);
+        Kontostand = kontostand;
+        Geaendert?.Invoke();
+    }
+
+    /// <summary>Alte Buchungen weglassen (am Jahreszeitende).</summary>
+    public void Aufraeumen(int heute) => _buchungen.RemoveAll(b => b.Tag < heute - AufbewahrenTage);
+}

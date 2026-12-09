@@ -18,6 +18,9 @@ public sealed class Material
     /// <summary>Verlust an Zustand je Spieljahr (Bauplan 0.4, Abschnitt 9: Holz 8 %, Mauerwerk 2 %, Stahl 3 %, Stahlbeton 1 %).</summary>
     public double AlterungJeJahr { get; init; }
 
+    /// <summary>Materialunterhalt je Tag als Anteil vom Baupreis (Zahlenpaket 3.3: Holz 0,25 % … Stahlbeton 0,05 %).</summary>
+    public double UnterhaltJeTag { get; init; }
+
     public string? Hinweis { get; init; }
 
     /// <summary>Elastizitaetsmodul in GPa (Designreferenz 5.8).</summary>
@@ -145,6 +148,7 @@ public sealed class Materialkatalog
             BauzeitStundenJeMeter = d.BauzeitStundenJeMeter,
             AushaertenTage = d.AushaertenTage,
             AlterungJeJahr = d.AlterungJeJahr,
+            UnterhaltJeTag = d.UnterhaltJeTag,
             Hinweis = d.Hinweis,
             EModulGPa = d.Statik?.EModulGPa ?? 0,
             Querschnitte = d.Statik?.Zuordnung() ?? new Dictionary<BauteilArt, Querschnitt?>(),
@@ -168,6 +172,7 @@ public sealed class Materialkatalog
         public double BauzeitStundenJeMeter { get; set; }
         public double AushaertenTage { get; set; }
         public double AlterungJeJahr { get; set; }
+        public double UnterhaltJeTag { get; set; }
         public string? Hinweis { get; set; }
         public StatikDto? Statik { get; set; }
         public Fundamentwerte? Fundament { get; set; }

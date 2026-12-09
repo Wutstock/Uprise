@@ -9,11 +9,13 @@ public sealed class Instandhaltung
 {
     private readonly Bauwerk _bw;
     private readonly Raumplan _plan;
+    private readonly Geld.Kasse _kasse;
 
-    public Instandhaltung(Bauwerk bauwerk, Raumplan plan)
+    public Instandhaltung(Bauwerk bauwerk, Raumplan plan, Geld.Kasse kasse)
     {
         _bw = bauwerk;
         _plan = plan;
+        _kasse = kasse;
     }
 
     public static int TageJeJahr => 4 * Kalender.TageJeJahreszeit;
@@ -33,18 +35,21 @@ public sealed class Instandhaltung
     public double ReparaturEuro(Raum raum) =>
         Prozentpunkte(raum.Kaputt ? 0 : raum.Zustand) * _plan.Katalog.ReparaturAnteil * _plan.Kosten(raum.ArtId);
 
-    /// <summary>Repariert ein Bauteil auf 100 % und gibt die Kosten zurueck.</summary>
-    public double Reparieren(Bauteil teil)
+    /// <summary>Repariert ein Bauteil auf 100 %, wenn das Geld reicht. Gibt die Kosten zurueck, -1 mit Grund, wenn nicht.</summary>
+    public double Reparieren(Bauteil teil, out string? grund)
     {
         double kosten = ReparaturEuro(teil);
+        if (!_kasse.Bezahlen(Geld.Buchungsgruppe.Dienstleister, Texte.Sprache.T("Reparatur {0}", Bauteil.ArtName(teil.Art)), kosten, out grund)) return -1;
         _bw.ZustandSetzen(teil.Id, 1);
         return kosten;
     }
 
-    /// <summary>Repariert einen Raum auf 100 % (auch einen kaputten) und gibt die Kosten zurueck.</summary>
-    public double Reparieren(Raum raum)
+    /// <summary>Repariert einen Raum auf 100 % (auch einen kaputten), wenn das Geld reicht. -1 mit Grund, wenn nicht.</summary>
+    public double Reparieren(Raum raum, out string? grund)
     {
         double kosten = ReparaturEuro(raum);
+        if (!_kasse.Bezahlen(Geld.Buchungsgruppe.Dienstleister, Texte.Sprache.T("Reparatur {0}", _plan.Katalog[raum.ArtId].Name), kosten, out grund, raum.Id))
+            return -1;
         _plan.Aendern(raum with { Zustand = 1, Kaputt = false });
         return kosten;
     }

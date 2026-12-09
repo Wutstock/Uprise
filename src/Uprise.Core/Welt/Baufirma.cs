@@ -1,3 +1,4 @@
+using Uprise.Core.Geld;
 using Uprise.Core.Versagen;
 using static Uprise.Core.Texte.Sprache;
 
@@ -19,12 +20,15 @@ public sealed class Baufirma : ISpielsystem
     private readonly Raumplan _plan;
     private readonly Verlauf _verlauf;
     private readonly List<Bauauftrag> _auftraege = new();
+    private readonly Kasse _kasse;
 
-    public Baufirma(Bauwerk bauwerk, Raumplan plan, Verlauf verlauf)
+    /// <param name="kasse">Bezahlt wird beim Auftrag (Bauplan 0.4, Abschnitt 8); im Sandkasten ist die Kasse unbegrenzt.</param>
+    public Baufirma(Bauwerk bauwerk, Raumplan plan, Verlauf verlauf, Kasse kasse)
     {
         _bw = bauwerk;
         _plan = plan;
         _verlauf = verlauf;
+        _kasse = kasse;
     }
 
     /// <summary>Sandkasten: alles steht sofort.</summary>
@@ -61,8 +65,10 @@ public sealed class Baufirma : ISpielsystem
             grund = k;
             return null;
         }
+        var schritt = Schritt(teil);
+        if (!_kasse.Bezahlen(Buchungsgruppe.Bau, T("Bauauftrag {0}", Bauteil.ArtName(art)), schritt.PreisEuro, out grund)) return null;
         NaechsteGeplanteId--;
-        Einreihen(new Bauauftrag(NaechsteAuftragId++, Bauteil.ArtName(art), new[] { Schritt(teil) }));
+        Einreihen(new Bauauftrag(NaechsteAuftragId++, Bauteil.ArtName(art), new[] { schritt }));
         return teil;
     }
 
@@ -76,8 +82,14 @@ public sealed class Baufirma : ISpielsystem
             grund = k;
             return null;
         }
+        if (_kasse.Grund(angebot.GesamtEuro) is { } geld)
+        {
+            grund = geld;
+            return null;
+        }
         var raum = _plan.Einrichten(angebot.ArtId, angebot.VonM, angebot.BisM, angebot.Stockwerk, out grund, imBau: true);
         if (raum is null) return null;
+        _kasse.Bezahlen(Buchungsgruppe.Bau, T("Bauauftrag {0}", _plan.Katalog[angebot.ArtId].Name), angebot.GesamtEuro, out _, raum.Id);
         var schritte = angebot.NeueTeile.Select(t => Schritt(t with { Id = NaechsteGeplanteId-- })).ToList();
         var art = _plan.Katalog[angebot.ArtId];
         schritte.Add(new Bauschritt(null, art.AusbauStunden * Raumbau.Hoehenfaktor(angebot.Stockwerk), angebot.AusbauEuro));
@@ -101,8 +113,10 @@ public sealed class Baufirma : ISpielsystem
         if (auftrag is null) return 0;
         _auftraege.Remove(auftrag);
         if (auftrag.RaumId is { } raumId) _plan.Entfernen(raumId);
+        double zurueck = auftrag.PreisEuro - auftrag.GebautEuro + ErstattungGebaut * auftrag.GebautEuro;
+        _kasse.Buchen(Buchungsgruppe.Bau, T("Erstattung {0}", auftrag.Titel), zurueck);
         Geaendert?.Invoke();
-        return auftrag.PreisEuro - auftrag.GebautEuro + ErstattungGebaut * auftrag.GebautEuro;
+        return zurueck;
     }
 
     /// <summary>Ueberschneidet sich ein neues Teil mit einem geplanten? Dann den Grund.</summary>

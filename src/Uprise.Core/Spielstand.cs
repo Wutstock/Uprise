@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Uprise.Core.Boden;
+using Uprise.Core.Geld;
 using Uprise.Core.Welt;
 using static Uprise.Core.Texte.Sprache;
 
@@ -28,12 +29,36 @@ public static class Spielstand
     };
 
     /// <summary>Ein ganzes Spiel speichern (Stufe 0.4): Bau, Grundstueck, Uhr und Spielart.</summary>
-    public static string Speichern(Spielwelt welt) => Speichern(welt.Bauwerk, welt.Art, welt.Raumplan, welt.Baufirma);
+    public static string Speichern(Spielwelt welt)
+    {
+        var dto = Dto(welt.Bauwerk, welt.Art, welt.Raumplan, welt.Baufirma);
+        if (welt.Art == Spielart.Motel) dto.Geld = GeldDto.Von(welt);
+        return JsonSerializer.Serialize(dto, Optionen);
+    }
 
     /// <summary>Spiel laden; bei einem Fehler bleibt alles unveraendert. Staende ohne Spielart sind Sandkasten.</summary>
-    public static void Laden(Spielwelt welt, string json) => welt.Geladen(Laden(welt.Bauwerk, json, welt.Raumplan, welt.Baufirma));
+    public static void Laden(Spielwelt welt, string json)
+    {
+        var dto = Uebernehmen(welt.Bauwerk, json, welt.Raumplan, welt.Baufirma);
+        var art = dto.Spielart ?? Spielart.Sandkasten;
+        var geld = dto.Geld;
+        var grad = Schwierigkeit.Finde(geld?.Grad ?? "normal");
+        welt.Geladen(art, grad);
+        if (art != Spielart.Motel) return;
+        welt.Kasse.Unbegrenzt = false;
+        welt.Kasse.Setzen(geld?.Kontostand ?? grad.Startgeld,
+            (geld?.Buchungen ?? new()).Select(b => new Buchung(b.Tag, b.Gruppe, b.Text ?? "", b.Betrag, b.Raum)));
+        welt.Kredit.Setzen(geld?.Schuld ?? 0);
+        welt.Pleite.Setzen(geld?.TageImMinus ?? 0, geld?.Pleite ?? false, geld?.OhnePleite ?? grad.OhnePleite);
+        welt.Ruf = geld?.Ruf ?? 2.0;
+        welt.Berichte.Setzen((geld?.Berichte ?? new()).Select(b => new Bericht(b.Jahr, b.Jahreszeit, b.Von, b.Bis,
+            b.Summen ?? new(), b.Kontostand, b.Schuld)));
+    }
 
-    public static string Speichern(Bauwerk bauwerk, Spielart art = Spielart.Sandkasten, Raumplan? raeume = null, Baufirma? firma = null)
+    public static string Speichern(Bauwerk bauwerk, Spielart art = Spielart.Sandkasten, Raumplan? raeume = null, Baufirma? firma = null) =>
+        JsonSerializer.Serialize(Dto(bauwerk, art, raeume, firma), Optionen);
+
+    private static DateiDto Dto(Bauwerk bauwerk, Spielart art, Raumplan? raeume, Baufirma? firma)
     {
         var dto = new DateiDto
         {
@@ -76,12 +101,15 @@ public static class Spielstand
             NaechsteId = bauwerk.NaechsteId,
             Bauteile = bauwerk.Bauteile.Select(BauteilDto.Von).ToList(),
         };
-        return JsonSerializer.Serialize(dto, Optionen);
+        return dto;
     }
 
     /// <summary>Ersetzt den Inhalt des Bauwerks durch den Spielstand und gibt die Spielart zurueck.
     /// Bei einem Fehler bleibt das Bauwerk unveraendert.</summary>
-    public static Spielart Laden(Bauwerk bauwerk, string json, Raumplan? raeume = null, Baufirma? firma = null)
+    public static Spielart Laden(Bauwerk bauwerk, string json, Raumplan? raeume = null, Baufirma? firma = null) =>
+        Uebernehmen(bauwerk, json, raeume, firma).Spielart ?? Spielart.Sandkasten;
+
+    private static DateiDto Uebernehmen(Bauwerk bauwerk, string json, Raumplan? raeume, Baufirma? firma)
     {
         DateiDto? dto;
         try
@@ -172,11 +200,69 @@ public static class Spielstand
             foreach (var a in dto.Baufirma?.Auftraege ?? new()) firma.Einsetzen(a.Auftrag(), a.Index, a.Stunden);
         }
         bauwerk.Grundstueck.SetzungGeaendert();
-        return dto.Spielart ?? Spielart.Sandkasten;
+        return dto;
     }
 
     private static string PruefeArt(string? art, Regelwerk regeln) =>
         art is not null && regeln.GibtBodenart(art) ? art : throw new ArgumentException(T("Bodenart „{0}“ gibt es nicht.", art));
+
+    /// <summary>Geld im Motelspiel (seit Teil D der Stufe 0.4).</summary>
+    private sealed class GeldDto
+    {
+        public string Grad { get; set; } = "normal";
+        public double Kontostand { get; set; }
+        public double Schuld { get; set; }
+        public int TageImMinus { get; set; }
+        public bool Pleite { get; set; }
+        public bool OhnePleite { get; set; }
+        public double Ruf { get; set; } = 2.0;
+        public List<BuchungDto>? Buchungen { get; set; }
+        public List<BerichtDto>? Berichte { get; set; }
+
+        public static GeldDto Von(Spielwelt w) => new()
+        {
+            Grad = w.Schwierigkeit.Id,
+            Kontostand = w.Kasse.Kontostand,
+            Schuld = w.Kredit.Schuld,
+            TageImMinus = w.Pleite.TageImMinus,
+            Pleite = w.Pleite.Pleite,
+            OhnePleite = w.Pleite.OhnePleite,
+            Ruf = w.Ruf,
+            Buchungen = w.Kasse.Buchungen.Select(b => new BuchungDto { Tag = b.Tag, Gruppe = b.Gruppe, Text = b.Text, Betrag = b.Betrag, Raum = b.RaumId }).ToList(),
+            Berichte = w.Berichte.Archiv.Count > 0
+                ? w.Berichte.Archiv.Select(b => new BerichtDto
+                {
+                    Jahr = b.Jahr, Jahreszeit = b.Jahreszeit, Von = b.VonTag, Bis = b.BisTag,
+                    Summen = b.Summen.ToDictionary(s => s.Key, s => s.Value), Kontostand = b.Kontostand, Schuld = b.Schuld,
+                }).ToList()
+                : null,
+        };
+    }
+
+    private sealed class BuchungDto
+    {
+        public int Tag { get; set; }
+        public Buchungsgruppe Gruppe { get; set; }
+        public string? Text { get; set; }
+        public double Betrag { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public int? Raum { get; set; }
+    }
+
+    private sealed class BerichtDto
+    {
+        public int Jahr { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public Jahreszeit? Jahreszeit { get; set; }
+
+        public int Von { get; set; }
+        public int Bis { get; set; }
+        public Dictionary<Buchungsgruppe, double>? Summen { get; set; }
+        public double Kontostand { get; set; }
+        public double Schuld { get; set; }
+    }
 
     private sealed class BaufirmaDto
     {
@@ -254,6 +340,9 @@ public static class Spielstand
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public BaufirmaDto? Baufirma { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public GeldDto? Geld { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? NaechsteRaumId { get; set; }
