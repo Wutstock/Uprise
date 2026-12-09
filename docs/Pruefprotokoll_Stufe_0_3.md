@@ -48,7 +48,7 @@ Alle Bilder liegen in `docs/Pruefprotokoll_Stufe_0_3/`.
 | Bild | Was man sieht |
 |---|---|
 | `01_Fels_und_Moor_Boden_gezeigt.png` | Beispiel 23 mit „Boden zeigen“: links Fels, rechts Moor über Lehm, Stahlbetonturm auf grauem Fundament |
-| `02_Fels_und_Moor_nach_46_Stunden.png` | Derselbe Turm an Tag 3: steht 1,2° schief, eine Stütze knarzt, Meldung unten mit „Zur Stelle“ |
+| `02_Fels_und_Moor_nach_46_Stunden.png` | Derselbe Turm an Tag 3: steht 1,2° schief, eine Stütze knarzt, Meldung oben rechts mit „Zur Stelle“ |
 | `03_Holzhaus_auf_Moor_Infofenster.png` | Infofenster einer Stütze: „Steht ohne Fundament auf dem Boden. Boden: Moor … Bodendruck 73 %“ |
 | `04_Ueberlast_knarzt_normale_Ansicht.png` | Normale Ansicht (ohne Statik): Riss und Warnzeichen an der überlasteten Holzstütze, Warnmeldung |
 | `05_Einsturz_Truemmer.png` | Nach 3 Stunden: „Krach! Stütze Nr. 1 ist eingestürzt.“, Trümmerhaufen auf dem Boden |
@@ -72,7 +72,7 @@ Alle Bilder liegen in `docs/Pruefprotokoll_Stufe_0_3/`.
 
 | # | Befund | Erledigt |
 |---|---|---|
-| P-01 | Die Uhr verdeckte die Legende der Statik-Ansicht, die Warnmeldung lag darüber. | ✅ Uhr oben rechts, Infofenster darunter, Warnmeldung unten über der Werkzeugleiste |
+| P-01 | Die Uhr verdeckte die Legende der Statik-Ansicht, die Warnmeldung lag darüber. | ✅ Uhr oben rechts, darunter Warnmeldung und Infofenster (unten verdeckte die Meldung die Bodenlinie) |
 | P-02 | Der Name der Bodenschicht stand auf der Grasnarbe und war kaum lesbar. | ✅ Etwas tiefer in die Schicht gesetzt |
 | P-03 | Entf auf einer tragenden Stütze riss in 0.2 nichts ab; jetzt öffnet sich die Rückfrage. Die alte Eingabeprobe blieb daran hängen. | ✅ Eingabeprobe prüft jetzt Rückfrage und Abbrechen |
 | P-04 | Der Trümmerhaufen einer Holzstütze war nur ein Strich. | ✅ Mindesthöhe 35 cm |

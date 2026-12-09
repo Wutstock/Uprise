@@ -149,12 +149,13 @@ public partial class Oberflaeche : CanvasLayer
         zeitZeile.AddChild(_bodenKnopf);
         zeitZeile.AddChild(Knopf("Trümmer räumen", "Alle Trümmer wegräumen (in Stufe 0.3 kostenlos)", () => TruemmerRaeumenGedrueckt?.Invoke()));
 
-        // Warnmeldung unten in der Mitte ueber der Werkzeugleiste, mit Sprung zur Stelle (Designreferenz 5.5).
+        // Warnmeldung oben rechts unter der Uhr, mit Sprung zur Stelle (Designreferenz 5.5).
+        // Nicht unten: dort verdeckte sie die Bodenlinie, auf der man Fundamente zieht.
         _warnung = NeuesPanel();
-        _warnung.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterBottom);
-        _warnung.GrowHorizontal = Control.GrowDirection.Both;
-        _warnung.GrowVertical = Control.GrowDirection.Begin;
-        _warnung.OffsetBottom = -118;
+        _warnung.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
+        _warnung.GrowHorizontal = Control.GrowDirection.Begin;
+        _warnung.OffsetTop = 100;
+        _warnung.OffsetRight = -12;
         _warnung.Visible = false;
         AddChild(_warnung);
         var warnZeile = new HBoxContainer();
@@ -259,7 +260,7 @@ public partial class Oberflaeche : CanvasLayer
         _infoFenster = NeuesPanel();
         _infoFenster.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
         _infoFenster.GrowHorizontal = Control.GrowDirection.Begin;
-        _infoFenster.OffsetTop = 104;
+        _infoFenster.OffsetTop = 152;
         _infoFenster.OffsetRight = -12;
         _infoFenster.Visible = false;
         AddChild(_infoFenster);
