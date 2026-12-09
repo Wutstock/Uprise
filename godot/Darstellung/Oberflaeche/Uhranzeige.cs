@@ -43,6 +43,8 @@ public partial class Uhranzeige : PanelContainer
         zeile.AddChild(Knopf(T("Trümmer räumen"), T("Alle Trümmer wegräumen (in Stufe 0.3 kostenlos)"), () => TruemmerRaeumenGedrueckt?.Invoke()));
     }
 
+    public void ZeigeSpielart(Uprise.Core.Welt.Spielart art) => _bodenKnopf.Visible = art == Uprise.Core.Welt.Spielart.Sandkasten;
+
     internal Vector2 TempoKnopfMitte(int tempo) => _tempoKnoepfe[tempo].GetGlobalRect().GetCenter();
 
     public void ZeigeUhr(string uhrzeit, int tempo)

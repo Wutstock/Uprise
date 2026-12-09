@@ -187,7 +187,58 @@ public static class Eingabeprobe
         var mitte = Mass.ZuMeter(s.Kamera.Position);
         Pruefe("Leertaste zentriert auf die Meldung", mitte.X >= ziel.XVonM - 1.5 && mitte.X <= ziel.XBisM + 1.5 && Math.Abs(mitte.Y) < 6);
 
+        await MenueUndMotel(s);
+
         GD.Print(_fehler == 0 ? "PRUEFUNG OK" : $"PRUEFUNG FEHLER: {_fehler}");
+    }
+
+    /// <summary>Stufe 0.4, Teil B: Pause-Menü mit Esc, Hauptmenü, neues Motelspiel, Speichern und Laden, zurück in den Sandkasten.</summary>
+    private static async Task MenueUndMotel(Hauptszene s)
+    {
+        // 22. Esc ohne Auswahl und ohne Aufziehen oeffnet das Pause-Menue; die Zeit steht, Esc schliesst wieder.
+        s.Auswaehlen(null);
+        s.TempoSetzen(2);
+        await Taste(s, Key.Escape);
+        Pruefe("Esc öffnet das Pause-Menü und hält die Zeit an", s.Ui.Pausemenue.Visible && s.Zeit.Pausiert);
+        await Taste(s, Key.Key3);
+        Pruefe("Tempotasten wirken nicht, solange das Menü offen ist", s.Zeit.Pausiert);
+        await Taste(s, Key.Escape);
+        Pruefe("Esc schließt das Pause-Menü, das Tempo kommt zurück", !s.Ui.Pausemenue.Visible && s.Zeit.Tempo == 2);
+
+        // 23. Ueber das Pause-Menue ins Hauptmenue, dort ein neues Spiel.
+        await Taste(s, Key.Escape);
+        await Klick(s, Menue.Mitte(s.Ui.Pausemenue.Hauptmenue));
+        Pruefe("Pause-Menü führt ins Hauptmenü", s.Ui.Hauptmenue.Visible && !s.Ui.Pausemenue.Visible);
+        await Klick(s, Menue.Mitte(s.Ui.Hauptmenue.NeuesSpiel));
+        Pruefe("Neues Spiel: Motel auf 30 m mit Startmotel, in Pause, Frühling", !s.Ui.Hauptmenue.Visible
+            && s.Welt.Art == Uprise.Core.Welt.Spielart.Motel && s.Bauwerk.Grundstueck.BreiteMeter == 30
+            && s.Bauwerk.Anzahl == 7 && s.Zeit.Pausiert && s.Welt.Uhrzeit.StartsWith("Frühling · Tag 1/7"));
+
+        // 24. Hinter 30 m wird nicht gebaut; die Zeit laeuft ueber Mitternacht in Tag 2.
+        await Klick(s, s.Ui.KnopfMitte(Werkzeug.Stuetze));
+        s.Kamera.Zentriere(Mass.ZuPixel(25, 3));
+        await Bild(s);
+        await Ziehen(s, (29, 0), (29, 3));
+        await Ziehen(s, (31, 0), (31, 3));
+        Pruefe("im Motel endet das Baugelände bei 30 m", s.Bauwerk.Anzahl == 8);
+        s.ZeitVorspulen(20);
+        Pruefe("Kalender zählt in Tag 2", s.Welt.Uhrzeit.StartsWith("Frühling · Tag 2/7"));
+
+        // 25. Speichern und ueber das Pause-Menue laden: wieder Motel mit derselben Uhr.
+        string uhr = s.Welt.Uhrzeit;
+        await Taste(s, Key.S, strg: true);
+        s.NeuesMotel(99);
+        await Taste(s, Key.Escape);
+        await Klick(s, Menue.Mitte(s.Ui.Pausemenue.Laden));
+        Pruefe("geladenes Motel hat Uhr und Bau zurück", s.Welt.Art == Uprise.Core.Welt.Spielart.Motel
+            && s.Welt.Uhrzeit == uhr && s.Bauwerk.Anzahl == 8 && !s.Ui.Pausemenue.Visible);
+
+        // 26. Zurueck in den Sandkasten ueber das Hauptmenue.
+        await Taste(s, Key.Escape);
+        await Klick(s, Menue.Mitte(s.Ui.Pausemenue.Hauptmenue));
+        await Klick(s, Menue.Mitte(s.Ui.Hauptmenue.Sandkasten));
+        Pruefe("Sandkasten: leer, 64 m, ohne Jahreszeit", s.Welt.Art == Uprise.Core.Welt.Spielart.Sandkasten
+            && s.Bauwerk.Anzahl == 0 && s.Bauwerk.Grundstueck.BreiteMeter == 64 && s.Welt.Uhrzeit.StartsWith("Tag 1"));
     }
 
     private static void Pruefe(string name, bool ok)

@@ -5,25 +5,28 @@ namespace Uprise.Darstellung;
 
 /// <summary>
 /// Pruefhilfe fuer das Team (nicht fuer Spieler): Mit "-- --probefoto=PFAD [--zoom=STUFE] [--beispiel]
-/// [--beispielbau=NR] [--statik] [--verformung] [--auswahl=ID] [--boden] [--pause] [--stunden=N] [--bohren=M,M] [--normal]"
+/// [--beispielbau=NR] [--motel=STARTZAHL] [--menue] [--pausemenue] [--statik] [--verformung] [--auswahl=ID] [--boden] [--pause] [--stunden=N] [--bohren=M,M] [--normal]"
 /// baut das Spiel ein Beispiel auf, speichert ein Bildschirmfoto und beendet sich. So lassen sich Ansicht und
 /// Raster ohne Klicken pruefen.
 /// </summary>
 public static class Probefoto
 {
-    public static void StartenFallsGewuenscht(Hauptszene szene, Verlauf verlauf, Kamera kamera)
+    /// <summary>Startet Eingabeprobe oder Probefoto, wenn gewuenscht; true = eine Pruefhilfe laeuft (kein Hauptmenue).</summary>
+    public static bool StartenFallsGewuenscht(Hauptszene szene, Verlauf verlauf, Kamera kamera)
     {
         var args = OS.GetCmdlineUserArgs();
         string? pfad = args.FirstOrDefault(a => a.StartsWith("--probefoto="))?["--probefoto=".Length..];
         if (Eingabeprobe.Gewuenscht)
         {
             _ = EingabeprobeUndEnde(szene, pfad);
-            return;
+            return true;
         }
-        if (pfad is null) return;
+        if (pfad is null) return false;
+        string? motel = args.FirstOrDefault(a => a.StartsWith("--motel="))?["--motel=".Length..];
+        if (int.TryParse(motel, out int startzahl)) szene.NeuesMotel(startzahl);
         if (args.Contains("--beispiel")) BeispielBauen(szene, verlauf);
         string? laden = args.FirstOrDefault(a => a.StartsWith("--laden="))?["--laden=".Length..];
-        if (laden is not null) Spielstand.Laden(szene.Bauwerk, File.ReadAllText(laden));
+        if (laden is not null) Spielstand.Laden(szene.Welt, File.ReadAllText(laden));
         string? beispielbau = args.FirstOrDefault(a => a.StartsWith("--beispielbau="))?["--beispielbau=".Length..];
         if (int.TryParse(beispielbau, out int nummer)) szene.BeispielLaden(nummer);
         if (args.Contains("--pause")) szene.TempoSetzen(0);
@@ -45,7 +48,10 @@ public static class Probefoto
             var ziel = szene.GetViewport().GetVisibleRect().Size / 2;
             kamera.ZoomUm(richtung, ziel);
         }
+        if (args.Contains("--menue")) szene.Ui.Hauptmenue.Zeigen(true);
+        if (args.Contains("--pausemenue")) szene.PausemenueOeffnen();
         _ = args.Contains("--ziehbild") ? ZiehenUndAufnehmen(szene, verlauf, pfad) : Aufnehmen(szene, pfad);
+        return true;
     }
 
     /// <summary>Zeigt einen Traeger mitten im Aufziehen: Fangquadrat, Hilfslinie, Auflager-Dreiecke, Hinweis.</summary>

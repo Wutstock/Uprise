@@ -3,12 +3,13 @@ using Godot;
 using Uprise.Core;
 using Uprise.Core.Statik;
 using Uprise.Core.Versagen;
+using Uprise.Core.Welt;
 using Uprise.Darstellung.Werkzeuge;
 
 namespace Uprise.Darstellung;
 
 /// <summary>
-/// Bau-Sandkasten (Stufen 0.1 bis 0.3): setzt Kern (Bauwerk, Verlauf, Zeitlauf), Kamera, Ansicht, Leisten und Werkzeuge zusammen
+/// Das Spiel (Motel ab Stufe 0.4, Sandkasten aus 0.1 bis 0.3): setzt Kern (Spielwelt mit Bauwerk und Uhr, Verlauf), Kamera, Ansicht, Leisten und Werkzeuge zusammen
 /// und verteilt die Eingaben. Die eigentliche Arbeit machen die Werkzeuge (<see cref="IWerkzeug"/>), die
 /// <see cref="Meldungszentrale"/> und <see cref="SpielstandDatei"/> (Code-Richtlinie 4.5, Bauplan 0.4 Schritt U1).
 /// Steuerung nach Designreferenz 1.8: Linksklick fuehrt aus, Mausrad zoomt, Rechtsklick bleibt frei (Kontextmenue in 0.4).
@@ -16,6 +17,7 @@ namespace Uprise.Darstellung;
 public partial class Hauptszene : Node2D
 {
     private Materialkatalog _katalog = null!;
+    private Spielwelt _welt = null!;
     private Bauwerk _bauwerk = null!;
     private Verlauf _verlauf = null!;
     private Kamera _kamera = null!;
@@ -38,10 +40,10 @@ public partial class Hauptszene : Node2D
     public override void _Ready()
     {
         _katalog = Materialkatalog.Standard();
-        _bauwerk = new Bauwerk(_katalog, Regelwerk.Standard());
+        _welt = new Spielwelt(new Bauwerk(_katalog, Regelwerk.Standard()), Startwerte.Standard());
+        _bauwerk = _welt.Bauwerk;
         _verlauf = new Verlauf(_bauwerk);
-        _zeit = new Zeitlauf(_bauwerk);
-        _zeit.SetzeTempo(0); // Start in Pause, damit man sich einen Ueberblick verschafft (Norman 09.12.2026, A1)
+        _zeit = _welt.Zeit; // startet in Pause, damit man sich einen Ueberblick verschafft (Norman 09.12.2026, A1)
 
         _kamera = new Kamera();
         AddChild(_kamera);
@@ -61,18 +63,18 @@ public partial class Hauptszene : Node2D
         _abriss = new Abrissaktion(_kontext);
         WerkzeugeAnlegen();
         LeistenVerbinden();
+        MenuesVerbinden();
         TastenBelegen();
+        _welt.Neubeginn += NachNeuemSpiel;
 
         WaehleWerkzeug(Werkzeug.Stuetze);
         _ui.WaehleMaterial(_kontext.Material);
         _ui.WaehleLast(_kontext.LastTonnen);
         _ui.WaehleTiefe(_kontext.Tiefe);
         _ui.ZeigeZoom(_kamera.Faktor);
-        Aktualisieren();
-        ZeigeUhr();
-        _ui.Meldung(T("Willkommen im Bau-Sandkasten. Neu in Stufe 0.3: Zeit (steht noch auf Pause, 1 2 3 = Tempo), Überlast bricht, der Boden gibt nach. Leertaste = zur letzten Meldung."));
-
-        Probefoto.StartenFallsGewuenscht(this, _verlauf, _kamera);
+        // Pruefhilfen starten gleich im Sandkasten, sonst kommt zuerst das Hauptmenue.
+        _welt.Sandkasten();
+        if (!Probefoto.StartenFallsGewuenscht(this, _verlauf, _kamera)) _ui.Hauptmenue.Zeigen(_datei.Vorhanden);
     }
 
     private void WerkzeugeAnlegen()
@@ -100,7 +102,7 @@ public partial class Hauptszene : Node2D
         _ui.WerkzeugGewaehlt += WaehleWerkzeug;
         _ui.MaterialGewaehlt += id => { _kontext.Material = id; _ui.WaehleMaterial(id); };
         _ui.SpeichernGedrueckt += Speichern;
-        _ui.LadenGedrueckt += Laden;
+        _ui.LadenGedrueckt += () => Laden();
         _ui.AbreissenGedrueckt += _abriss.Auswahl;
         _ui.StatikUmgeschaltet += StatikZeigen;
         _ui.VerformungUmgeschaltet += VerformungZeigen;
@@ -120,6 +122,20 @@ public partial class Hauptszene : Node2D
             _ui.Meldung(n == 0 ? T("Hier liegen keine Trümmer.") : T("{0} Trümmerhaufen weggeräumt.", n));
         };
         _ui.ZurStelle += (x, y) => _kamera.Zentriere(Mass.ZuPixel(x, y));
+    }
+
+    private void MenuesVerbinden()
+    {
+        var haupt = _ui.Hauptmenue;
+        haupt.NeuesSpielGedrueckt += () => NeuesMotel(System.Random.Shared.Next(1, 1_000_000));
+        haupt.SandkastenGedrueckt += () => { haupt.Visible = false; _welt.Sandkasten(); };
+        haupt.WeiterspielenGedrueckt += () => { if (Laden()) haupt.Visible = false; };
+        haupt.BeendenGedrueckt += () => GetTree().Quit();
+        var pause = _ui.Pausemenue;
+        pause.WeiterGedrueckt += PausemenueSchliessen;
+        pause.SpeichernGedrueckt += () => { Speichern(); PausemenueSchliessen(); };
+        pause.LadenGedrueckt += () => { if (Laden()) pause.Visible = false; };
+        pause.HauptmenueGedrueckt += () => { pause.Visible = false; _ui.Hauptmenue.Zeigen(_datei.Vorhanden); };
     }
 
     private void TastenBelegen()
@@ -161,7 +177,7 @@ public partial class Hauptszene : Node2D
         }
     }
 
-    private void ZeigeUhr() => _ui.ZeigeUhr(_zeit.Uhrzeit, _zeit.Tempo);
+    private void ZeigeUhr() => _ui.ZeigeUhr(_welt.Uhrzeit, _zeit.Tempo);
 
     private void PauseUmschalten()
     {
@@ -170,13 +186,45 @@ public partial class Hauptszene : Node2D
         _ui.Meldung(_zeit.Pausiert ? T("Pause. Bauen geht weiter.") : T("Die Zeit läuft wieder."));
     }
 
-    /// <summary>Neue Uhr nach Laden oder Beispiel: Warnliste und Schraeglage neu, Tempo bleibt.</summary>
-    private void ZeitNeu()
+    // ---------- Spiel beginnen, Menues (Stufe 0.4, Teil B) ----------
+
+    internal void NeuesMotel(int startzahl)
     {
-        int tempo = _zeit.Tempo;
-        _zeit = new Zeitlauf(_bauwerk);
-        _zeit.SetzeTempo(tempo);
+        _ui.Hauptmenue.Visible = false;
+        _welt.NeuesMotel(startzahl);
+    }
+
+    /// <summary>Nach neuem Spiel, Sandkasten oder Laden: Ansicht, Leisten und Uhr passend zur Spielart.</summary>
+    private void NachNeuemSpiel()
+    {
+        _verlauf.Leeren();
+        _ansicht.AuswahlId = null;
+        _ui.ZeigeSpielart(_welt.Art);
+        _kamera.GelaendeBreiteMeter = _bauwerk.Grundstueck.BreiteMeter;
+        if (_welt.Art == Spielart.Motel) BodenZeigen(false);
         _nachAenderung = true;
+        ZeigeUhr();
+        Aktualisieren();
+        ZeigeGanzenBau();
+        _ui.Meldung(_welt.Art == Spielart.Motel
+            ? T("Willkommen im Motel. Das Spiel steht auf Pause: Schau dich in Ruhe um. 1 2 3 = Tempo, Q = Pause, Esc = Menü.")
+            : T("Willkommen im Bau-Sandkasten: frei bauen ohne Geld, oben rechts Beispiele. 1 2 3 = Tempo, Q = Pause, Esc = Menü."));
+    }
+
+    private int _tempoVorMenue;
+
+    internal void PausemenueOeffnen()
+    {
+        _tempoVorMenue = _zeit.Tempo;
+        _zeit.SetzeTempo(0);
+        ZeigeUhr();
+        _ui.Pausemenue.Visible = true;
+    }
+
+    private void PausemenueSchliessen()
+    {
+        _ui.Pausemenue.Visible = false;
+        _zeit.SetzeTempo(_tempoVorMenue);
         ZeigeUhr();
     }
 
@@ -223,6 +271,9 @@ public partial class Hauptszene : Node2D
                 if (_mitteGedrueckt) _kamera.Verschieben(-bewegung.Relative);
                 _werkzeug.Bewegt(Maus());
                 break;
+            case InputEventKey { Pressed: true, Echo: false } taste when _ui.MenueOffen:
+                if (_ui.Pausemenue.Visible && taste.IsActionPressed(Tastenbelegung.Abbrechen)) PausemenueSchliessen();
+                break;
             case InputEventKey { Pressed: true, Echo: false } taste:
                 _tasten.Ausfuehren(taste);
                 break;
@@ -234,9 +285,14 @@ public partial class Hauptszene : Node2D
 
     private Mauspunkt Maus() => new(_mausBildschirm, GetCanvasTransform().AffineInverse() * _mausBildschirm);
 
-    /// <summary>Esc: Aufziehen und Auswahl verwerfen.</summary>
+    /// <summary>Esc: Aufziehen und Auswahl verwerfen; ist nichts zu verwerfen, oeffnet sich das Pause-Menue.</summary>
     private void Abbrechen()
     {
+        if (!_werkzeug.Beschaeftigt && _ansicht.AuswahlId is null)
+        {
+            PausemenueOeffnen();
+            return;
+        }
         _werkzeug.Abbrechen();
         _ansicht.Auflager = null;
         _ansicht.AuswahlId = null;
@@ -299,24 +355,26 @@ public partial class Hauptszene : Node2D
 
     private void Speichern()
     {
-        var e = _datei.Speichern(_bauwerk);
+        var e = _datei.Speichern(_welt);
         _ui.Meldung(e.Text, fehler: !e.Ok);
     }
 
-    private void Laden()
+    /// <summary>Laedt den Speicherplatz; die Spielwelt meldet den Neubeginn (<see cref="NachNeuemSpiel"/>).</summary>
+    private bool Laden()
     {
-        var e = _datei.Laden(_bauwerk);
-        if (e.Ok) NachNeuemBau();
+        var e = _datei.Laden(_welt);
         _ui.Meldung(e.Text, fehler: !e.Ok);
-        Aktualisieren();
+        return e.Ok;
     }
 
-    /// <summary>Nach Laden oder Beispiel: Verlauf, Auswahl und Uhr neu.</summary>
+    /// <summary>Nach einem Beispielbau im Sandkasten: Verlauf, Auswahl und Uhr neu, Tempo bleibt.</summary>
     private void NachNeuemBau()
     {
         _verlauf.Leeren();
         _ansicht.AuswahlId = null;
-        ZeitNeu();
+        _zeit.Zuruecksetzen();
+        _nachAenderung = true;
+        ZeigeUhr();
     }
 
     // ---------- Anzeige ----------
@@ -347,6 +405,7 @@ public partial class Hauptszene : Node2D
     internal string SpeicherDatei { get => _datei.Pfad; set => _datei.Pfad = value; }
     internal Kamera Kamera => _kamera;
     internal Zeitlauf Zeit => _zeit;
+    internal Spielwelt Welt => _welt;
     internal Bauwerk Bauwerk => _bauwerk;
     internal Oberflaeche Ui => _ui;
     internal int? AuswahlId => _ansicht.AuswahlId;

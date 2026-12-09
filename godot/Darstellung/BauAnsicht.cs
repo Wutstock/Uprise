@@ -134,7 +134,7 @@ public partial class BauAnsicht : Node2D
             DrawRect(new Rect2(links, 0, rechts - links, 4), Grasnarbe);
         }
         // Ausserhalb des Baugelaendes leicht abgedunkelt.
-        float breite = Raster.BaugelaendeBreiteMeter * Mass.PixelJeMeter;
+        float breite = Bauwerk!.Grundstueck.BreiteMeter * Mass.PixelJeMeter;
         float hoehe = Raster.BaugelaendeHoeheMeter * Mass.PixelJeMeter;
         float oben = Math.Min(sicht.Position.Y, -hoehe);
         if (links < 0) DrawRect(new Rect2(links, oben, -links, -oben), AussenSchatten);
@@ -145,7 +145,7 @@ public partial class BauAnsicht : Node2D
     private void ZeichneRaster(Rect2 sicht)
     {
         bool viertel = Kamera!.Faktor >= 2f;
-        int maxX = Raster.MaxX, maxY = Raster.MaxY;
+        int maxX = Bauwerk!.Grundstueck.BreiteMeter * Punkt.ViertelJeMeter, maxY = Raster.MaxY;
         int x0 = Math.Max(0, (int)Math.Floor(sicht.Position.X / Mass.PixelJeMeter * 4));
         int x1 = Math.Min(maxX, (int)Math.Ceiling(sicht.End.X / Mass.PixelJeMeter * 4));
         int y0 = Math.Max(0, (int)Math.Floor(-sicht.End.Y / Mass.PixelJeMeter * 4));

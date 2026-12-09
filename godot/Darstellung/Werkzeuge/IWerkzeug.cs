@@ -27,6 +27,9 @@ internal interface IWerkzeug
 
     void Bewegt(Mauspunkt p);
 
+    /// <summary>Wird gerade etwas aufgezogen? Dann bricht Esc das ab, statt das Pause-Menü zu öffnen.</summary>
+    bool Beschaeftigt => false;
+
     /// <summary>Laufendes Aufziehen verwerfen (Werkzeugwechsel, Esc).</summary>
     void Abbrechen() { }
 }

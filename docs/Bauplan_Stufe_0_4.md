@@ -51,7 +51,7 @@ Bis 0.3 war Uprise ein **Bau-Sandkasten mit echter Statik**. Ab 0.4 wird daraus 
 | Teil | Inhalt | Spielbar danach |
 |---|---|---|
 | **A Umbau** (U1–U5) | Code nach Richtlinie aufteilen, Sprachdatei, Tastentabelle. Kein neues Verhalten | Sandkasten wie 0.3, alle Prüfungen grün |
-| **B Grundgerüst** | Spielwelt mit Kalender, Startmotel, Grundstück 30 m, Hauptmenü, Pause-Menü, Statusleiste | Startmotel steht, Zeit läuft, Kalender zählt |
+| **B Grundgerüst** | Spielwelt mit Kalender, Startmotel, Grundstück 30 m, Hauptmenü, Pause-Menü, Statusleiste | Startmotel steht, Zeit läuft, Kalender zählt · ✅ 09.12.2026, siehe Abschnitt 5a |
 | **C Räume und Bau** | Raumarten, Raum-bauen-Popup, Baufirma mit Warteschlange, Zustand und Reparatur | Motel ausbauen ohne Gäste |
 | **D Geld** | Kasse, laufende Kosten, Kredit, Pleite, Bericht je Jahreszeit, Geld-Ansicht | Motel verliert Geld wie geplant |
 | **E Gäste** | Anreise, Rezeption, Belegung, Zahlungsbereitschaft, Zufriedenheit, Bewertung, Ruf | **erste echte Spielrunde** – Zwischenprüfung durch Norman |
@@ -90,6 +90,23 @@ Grundlage: `docs/Code-Pruefung_Stufe_0_3.md` (Befunde C-01 bis C-11). Jeder Schr
 - **Tagesabschluss** um 0:00: Kosten buchen, Bewertung und Ruf fortschreiben, Hausmeister repariert.
 - **Jahreszeitabschluss:** Zinsen, Bericht, neuer Bewerberpool.
 - **Grundstück:** 30 m breit (statt 64 m im Sandkasten). Das Motel steht auf 14 m, 16 m sind frei. Höhe zunächst 60 m wie im Sandkasten. Boden des Startgrundstücks: Lehm, an einer zufälligen Stelle eine Moorlinse (Startzahl), damit Probebohrung und Fundament schon am Anfang Sinn haben.
+
+### 5a. Stand Teil B (09.12.2026, Felix) ✅
+
+| Punkt | Stand |
+|---|---|
+| Kalender | ✅ „Frühling · Tag 3/7 · 14:20“, Tages- und Jahreszeitabschluss als Ereignisse für Teil D und E (`Welt/Kalender`, `Kalendersystem`) |
+| Grundstück | ✅ 30 m Lehm, Moorlinse 3 bis 5 m breit und 1 bis 3 m dick, zufällig rechts vom Motel (`Daten/start.json`). Sandkasten bleibt 64 m |
+| Startmotel | ✅ Tragwerk aus 6 Holzstützen und einer Holzdecke über 14 m, höchste Auslastung 28 %. Räume und Zustand 60 % kommen mit Teil C |
+| Hauptmenü | ✅ Weiterspielen · Neues Spiel · Sandkasten · Optionen (gesperrt, kommt später) · Beenden. „Laden“ steht nicht extra da, weil es mit einem Speicherplatz dasselbe ist wie „Weiterspielen“ |
+| Pause-Menü | ✅ Esc, wenn nichts aufgezogen oder ausgewählt ist: Weiter · Speichern · Laden · Hauptmenü; die Zeit steht, solange es offen ist |
+| Statusleiste | 🟡 Kalender und Tempo ✅; Kontostand und Tagesbilanz mit Teil D, Sterne und Belegung mit Teil E |
+| Spielstand | ✅ speichert die Spielart; alte Stände laden als Sandkasten |
+| Prüfung | 142 Kern-Tests, Eingabeprobe um 9 Schritte erweitert (Menüs, neues Spiel, Grenze 30 m, Kalender, Speichern und Laden) |
+
+**Hinweise an Leyla (Zahlen) 🔴:** Mit einem zweiten Holzstockwerk kommt das Startmotel auf höchstens 45 % Auslastung. Abschnitt 6 will „knapp“. Selbst mit Zustand 60 % (trägt nur noch 80 %) wären es erst etwa 56 %. Bitte bei Teil C prüfen, ob dünnere Stützen im Startmotel oder ein niedrigerer Zustand gewollt sind.
+
+**Offen für später:** Die Spielzeit (`Spielminuten`) liegt noch im Bauwerk und nicht in der Spielwelt. Das stört nicht und zieht mit Teil D um, wenn die Kasse dazukommt.
 
 ---
 

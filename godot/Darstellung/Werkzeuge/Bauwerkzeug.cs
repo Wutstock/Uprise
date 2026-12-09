@@ -70,6 +70,8 @@ internal sealed class Bauwerkzeug : IWerkzeug
         _k.Ansicht.QueueRedraw();
     }
 
+    public bool Beschaeftigt => _ziehStart is not null;
+
     public void Abbrechen()
     {
         _ziehStart = null;

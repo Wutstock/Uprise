@@ -1,6 +1,7 @@
 using static Uprise.Core.Texte.Sprache;
 using Godot;
 using Uprise.Core;
+using Uprise.Core.Welt;
 
 namespace Uprise.Darstellung;
 
@@ -16,14 +17,17 @@ internal sealed class SpielstandDatei
     /// <summary>Speicherort; die Eingabeprobe nutzt eine eigene Datei, damit Normans Bau nicht ueberschrieben wird.</summary>
     public string Pfad { get; set; } = "user://saves/sandkasten.json";
 
-    public Dateiergebnis Speichern(Bauwerk bauwerk)
+    /// <summary>Gibt es schon einen gespeicherten Stand (fuer „Weiterspielen“)?</summary>
+    public bool Vorhanden => File.Exists(ProjectSettings.GlobalizePath(Pfad));
+
+    public Dateiergebnis Speichern(Spielwelt welt)
     {
         try
         {
             string pfad = ProjectSettings.GlobalizePath(Pfad);
             Directory.CreateDirectory(Path.GetDirectoryName(pfad)!);
-            File.WriteAllText(pfad, Spielstand.Speichern(bauwerk));
-            return new(true, T("Gespeichert ({0} Bauteile).", bauwerk.Anzahl));
+            File.WriteAllText(pfad, Spielstand.Speichern(welt));
+            return new(true, T("Gespeichert ({0} Bauteile).", welt.Bauwerk.Anzahl));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -31,14 +35,14 @@ internal sealed class SpielstandDatei
         }
     }
 
-    public Dateiergebnis Laden(Bauwerk bauwerk)
+    public Dateiergebnis Laden(Spielwelt welt)
     {
         string pfad = ProjectSettings.GlobalizePath(Pfad);
         try
         {
             if (!File.Exists(pfad)) return new(false, T("Es gibt noch keinen gespeicherten Bau."));
-            Spielstand.Laden(bauwerk, File.ReadAllText(pfad));
-            return new(true, T("Geladen ({0} Bauteile).", bauwerk.Anzahl));
+            Spielstand.Laden(welt, File.ReadAllText(pfad));
+            return new(true, T("Geladen ({0} Bauteile).", welt.Bauwerk.Anzahl));
         }
         catch (SpielstandFehler ex)
         {

@@ -16,6 +16,9 @@ public partial class Kamera : Camera2D
 
     public event Action? Bewegt;
 
+    /// <summary>Breite des Grundstuecks in Metern; die Kamera bleibt in seiner Naehe (64 m Sandkasten, 30 m Motel).</summary>
+    public int GelaendeBreiteMeter { get; set; } = Raster.BaugelaendeBreiteMeter;
+
     public override void _Ready()
     {
         Zoom = new Vector2(Faktor, Faktor);
@@ -80,7 +83,7 @@ public partial class Kamera : Camera2D
     {
         float rand = 20 * Mass.PixelJeMeter;
         Position = new Vector2(
-            Math.Clamp(Position.X, -rand, Raster.BaugelaendeBreiteMeter * Mass.PixelJeMeter + rand),
+            Math.Clamp(Position.X, -rand, GelaendeBreiteMeter * Mass.PixelJeMeter + rand),
             Math.Clamp(Position.Y, -(Raster.BaugelaendeHoeheMeter * Mass.PixelJeMeter + rand), rand));
         Position = Position.Round();
         Bewegt?.Invoke();

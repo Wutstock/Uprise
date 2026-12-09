@@ -16,7 +16,7 @@ internal sealed class Bohrwerkzeug : IWerkzeug
     {
         var (x, y) = p.Meter;
         int meter = (int)Math.Floor(x);
-        if (y > 1.5 || meter < 0 || meter >= Raster.BaugelaendeBreiteMeter)
+        if (y > 1.5 || meter < 0 || meter >= _k.Bauwerk.Grundstueck.BreiteMeter)
         {
             _k.Ui.Meldung(T("Für eine Probebohrung auf den Boden klicken."), fehler: true);
             return;

@@ -2,6 +2,7 @@ using static Uprise.Core.Texte.Sprache;
 using Godot;
 using Uprise.Core;
 using Uprise.Core.Statik;
+using Uprise.Core.Welt;
 using static Uprise.Darstellung.UiBaukasten;
 
 namespace Uprise.Darstellung;
@@ -11,6 +12,8 @@ public partial class Kopfleiste : PanelContainer
 {
     private readonly Label _summe = new();
     private readonly Label _zoom = new();
+    private readonly Label _titel = new();
+    private readonly OptionButton _beispiele;
     private readonly Button _statikKnopf;
     private readonly Button _verformungKnopf;
 
@@ -26,7 +29,7 @@ public partial class Kopfleiste : PanelContainer
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
         var zeile = Zeile(24);
         AddChild(zeile);
-        zeile.AddChild(new Label { Text = T("Uprise – Bau-Sandkasten (Stufe 0.3)") });
+        zeile.AddChild(_titel);
         zeile.AddChild(_summe);
         zeile.AddChild(_zoom);
         zeile.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
@@ -41,9 +44,16 @@ public partial class Kopfleiste : PanelContainer
             () => VerformungUmgeschaltet?.Invoke(_verformungKnopf!.ButtonPressed));
         _verformungKnopf.ToggleMode = true;
         zeile.AddChild(_verformungKnopf);
-        zeile.AddChild(Beispielauswahl());
+        _beispiele = Beispielauswahl();
+        zeile.AddChild(_beispiele);
         zeile.AddChild(Knopf(T("Speichern"), T("Bau speichern (Strg+S)"), () => SpeichernGedrueckt?.Invoke()));
         zeile.AddChild(Knopf(T("Laden"), T("Gespeicherten Bau laden"), () => LadenGedrueckt?.Invoke()));
+    }
+
+    public void ZeigeSpielart(Spielart art)
+    {
+        _titel.Text = art == Spielart.Motel ? T("Uprise – Motel (Stufe 0.4)") : T("Uprise – Bau-Sandkasten");
+        _beispiele.Visible = art == Spielart.Sandkasten;
     }
 
     internal Vector2 StatikKnopfMitte => _statikKnopf.GetGlobalRect().GetCenter();

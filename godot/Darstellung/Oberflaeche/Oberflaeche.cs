@@ -2,6 +2,7 @@ using Godot;
 using Uprise.Core;
 using Uprise.Core.Statik;
 using Uprise.Core.Versagen;
+using Uprise.Core.Welt;
 
 namespace Uprise.Darstellung;
 
@@ -20,6 +21,10 @@ public partial class Oberflaeche : CanvasLayer
     private readonly Legende _legende = new();
     private readonly Meldungszeile _meldung = new();
     private readonly Mauszeigerhinweis _hinweis = new();
+
+    /// <summary>Menues liegen ueber allem; die Hauptszene verbindet ihre Knoepfe direkt.</summary>
+    internal Hauptmenue Hauptmenue { get; } = new();
+    internal Pausemenue Pausemenue { get; } = new();
 
     public event Action<Werkzeug>? WerkzeugGewaehlt { add => _werkzeuge.WerkzeugGewaehlt += value; remove => _werkzeuge.WerkzeugGewaehlt -= value; }
     public event Action<string>? MaterialGewaehlt { add => _werkzeuge.MaterialGewaehlt += value; remove => _werkzeuge.MaterialGewaehlt -= value; }
@@ -49,7 +54,19 @@ public partial class Oberflaeche : CanvasLayer
         AddChild(_legende);
         AddChild(_meldung);
         AddChild(_hinweis);
+        AddChild(Pausemenue);
+        AddChild(Hauptmenue);
     }
+
+    /// <summary>Was nur im Sandkasten gebraucht wird (Beispiele, Boden zeigen), verschwindet im Motel.</summary>
+    public void ZeigeSpielart(Spielart art)
+    {
+        _kopf.ZeigeSpielart(art);
+        _uhr.ZeigeSpielart(art);
+    }
+
+    /// <summary>Ist ein Menue offen? Dann gehen Maus und Tasten nicht an den Bau.</summary>
+    public bool MenueOffen => Hauptmenue.Visible || Pausemenue.Visible;
 
     // ---------- Anzeigen ----------
 
