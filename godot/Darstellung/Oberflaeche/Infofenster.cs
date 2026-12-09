@@ -7,7 +7,10 @@ using static Uprise.Darstellung.UiBaukasten;
 
 namespace Uprise.Darstellung;
 
-/// <summary>Infofenster rechts zum ausgewaehlten Bauteil, in Alltagssprache (Bauplan 0.2, Emre E-04/E-06).</summary>
+/// <summary>
+/// Infofenster rechts zum ausgewaehlten Bauteil oder Raum, in Alltagssprache (Bauplan 0.2, Emre E-04/E-06). „Anheften“
+/// (UI-Konzept 5) legt eine Kopie daneben, die offen bleibt, waehrend man weiterklickt; so lassen sich zwei Dinge vergleichen.
+/// </summary>
 public partial class Infofenster : PanelContainer
 {
     private readonly Label _text = new();
@@ -23,23 +26,65 @@ public partial class Infofenster : PanelContainer
 
     public event Action? AbreissenGedrueckt;
     public event Action? ReparierenGedrueckt;
+    public event Action? AnheftenGedrueckt;
 
-    public Infofenster()
+    /// <summary>Angeheftete Kopie: Stand beim Anheften, nur „×“ zum Schliessen, keine Knoepfe zum Bauen.</summary>
+    public bool Angeheftet { get; }
+
+    public Infofenster() : this(false) { }
+
+    public Infofenster(bool angeheftet)
     {
+        Angeheftet = angeheftet;
         Gestalten(this);
         ObenRechts(this, 152);
         Visible = false;
         var spalte = new VBoxContainer();
         AddChild(spalte);
+        var kopf = new HBoxContainer();
+        kopf.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        if (angeheftet)
+        {
+            kopf.AddChild(new Label { Text = T("angeheftet") });
+            kopf.AddChild(Knopf("×", T("Angeheftetes Fenster schließen"), () => Visible = false));
+        }
+        else
+        {
+            _anheften = Knopf(T("Anheften"), T("Fenster bleibt offen. Dann etwas anderes anklicken, um beides zu vergleichen."),
+                () => AnheftenGedrueckt?.Invoke());
+            kopf.AddChild(_anheften);
+        }
+        spalte.AddChild(kopf);
         spalte.AddChild(_text);
         _reiter.AddChild(_ueberblick);
         _reiter.AddChild(_bau);
         _reiter.AddChild(_geld);
         spalte.AddChild(_reiter);
         _reparieren = Knopf("", T("Auf 100 % reparieren lassen (1 % Zustand kostet 0,5 % des Baupreises)"), () => ReparierenGedrueckt?.Invoke());
+        if (angeheftet) return;
         spalte.AddChild(_reparieren);
         spalte.AddChild(Knopf(T("Abreißen (Entf)"), T("Dieses Bauteil abreißen"), () => AbreissenGedrueckt?.Invoke()));
     }
+
+    private readonly Button? _anheften;
+
+    internal Vector2 AnheftenMitte => _anheften!.GetGlobalRect().GetCenter();
+
+    /// <summary>Inhalt eines anderen Infofensters uebernehmen (fuers Anheften), samt gewaehltem Reiter.</summary>
+    public void Uebernehmen(Infofenster quelle)
+    {
+        _text.Text = quelle._text.Text;
+        _text.Visible = quelle._text.Visible;
+        _reiter.Visible = quelle._reiter.Visible;
+        _ueberblick.Text = quelle._ueberblick.Text;
+        _bau.Text = quelle._bau.Text;
+        _geld.Text = quelle._geld.Text;
+        _reiter.SetTabHidden(GeldReiter, quelle._reiter.IsTabHidden(GeldReiter));
+        _reiter.CurrentTab = quelle._reiter.CurrentTab;
+        Visible = true;
+    }
+
+    internal string Text => _text.Visible ? _text.Text : ReiterText(Reiter);
 
     /// <summary>Knopf „Reparieren“ mit Preis; null = nichts zu reparieren.</summary>
     public void Reparatur(double? euro)

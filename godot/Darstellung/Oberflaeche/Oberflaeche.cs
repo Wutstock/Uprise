@@ -18,6 +18,7 @@ public partial class Oberflaeche : CanvasLayer
     private readonly Rueckfrage _rueckfrage = new();
     private readonly Werkzeugleiste _werkzeuge = new();
     private readonly Infofenster _info = new();
+    private readonly Infofenster _angeheftet = new(angeheftet: true);
     private readonly Legende _legende = new();
     private readonly Meldungszeile _meldung = new();
     private readonly Mauszeigerhinweis _hinweis = new();
@@ -96,6 +97,8 @@ public partial class Oberflaeche : CanvasLayer
         _werkzeuge.Aufbauen(katalog);
         AddChild(_werkzeuge);
         AddChild(_info);
+        AddChild(_angeheftet);
+        _info.AnheftenGedrueckt += Anheften;
         AddChild(_legende);
         AddChild(_meldung);
         AddChild(_hinweis);
@@ -129,6 +132,7 @@ public partial class Oberflaeche : CanvasLayer
         if (an)
         {
             _info.Visible = false;
+            _angeheftet.Visible = false;
             _raumfenster.Schliessen();
         }
         _werkzeuge.SetzeKarte(an);
@@ -172,7 +176,17 @@ public partial class Oberflaeche : CanvasLayer
     {
         Turm.Visible = _turmGewuenscht && !_karte.Visible;
         _info.OffsetRight = Turm.Visible ? -Turmuebersicht.Breite - 24 : -12;
+        _angeheftet.OffsetRight = _info.OffsetRight - Math.Max(_info.Size.X, 420) - 12;
     }
+
+    /// <summary>Kopie des Infofensters links daneben, die offen bleibt (UI-Konzept 5).</summary>
+    private void Anheften()
+    {
+        _angeheftet.Uebernehmen(_info);
+        TurmSichtbar();
+    }
+
+    internal Infofenster Angeheftet => _angeheftet;
 
     public event Action<double, double>? TurmSprung { add => Turm.Springen += value; remove => Turm.Springen -= value; }
     internal Baustellenliste Baustellen => _baustellen;

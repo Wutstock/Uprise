@@ -296,6 +296,15 @@ public static class Eingabeprobe
         await Klick(s, s.Ui.Info.ReiterMitte(Infofenster.GeldReiter));
         Pruefe("„Geld“ zeigt Einnahmen und Kosten des Raums", s.Ui.Info.Reiter == Infofenster.GeldReiter
             && s.Ui.Info.ReiterText(Infofenster.GeldReiter).Contains("Einnahmen heute") && s.Ui.Info.ReiterText(Infofenster.GeldReiter).Contains("Reparaturen"));
+        await Klick(s, s.Ui.Info.AnheftenMitte);
+        Pruefe("„Anheften“ legt eine Kopie daneben (gleicher Reiter)", s.Ui.Angeheftet.Visible
+            && s.Ui.Angeheftet.Reiter == Infofenster.GeldReiter && s.Ui.Angeheftet.Text == s.Ui.Info.Text);
+        var anderer = s.Welt.Raumplan.Raeume.First(r => r.Id != kaputt.Id && !r.ImBau);
+        s.RaumAuswaehlen(anderer.Id);
+        await Bild(s);
+        Pruefe("angeheftetes Fenster bleibt beim nächsten Raum stehen", s.Ui.Angeheftet.Visible && s.Ui.Info.Visible
+            && s.Ui.Angeheftet.GetGlobalRect().End.X <= s.Ui.Info.GetGlobalRect().Position.X + 1);
+        s.Ui.Angeheftet.Visible = false;
         s.Ui.Info.Reiter = Infofenster.UeberblickReiter;
         s.Auswaehlen(null);
 
