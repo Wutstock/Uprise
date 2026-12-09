@@ -1,6 +1,6 @@
 # Testrückmeldung Stufe 0.4b – geordnete Liste
 
-**Fassung:** 1.2 · **Datum:** 09.12.2026 · **Quelle:** Normans zweiter Test am PC (09.12.2026 abends, 15 Bildschirmfotos)
+**Fassung:** 1.3 · **Datum:** 09.12.2026 · **Quelle:** Normans zweiter Test am PC (09.12.2026 abends, 15 Bildschirmfotos)
 **Zusammengestellt:** Felix (Technik) · **Gegengeprüft:** Emre (Form, Verständlichkeit) ✅, Leyla (Inhalt, Regeln) ✅
 **Statuszeichen:** ✅ erledigt · 🟡 halboffen · 🔴 offen · ⏸ zurückgestellt · ⚪ nicht mehr benötigt
 
@@ -44,11 +44,11 @@ Die Nummern schließen an die erste Liste an (`Testrueckmeldung_Stufe_0_4.md`, T
 | T-41 | Wege zu Bad und Imbiss beeinflussen Komfort und Preis | Mit echtem Laufen der Gäste (gehört zu Flur/Wege, später) | 🔴 |
 | T-42 | Bedürfnisse mit Warteschlange und Plätzen je Raum; Imbiss bringt Geld | Gehört zu Stufe 0.5/0.6 (Versorgung, Bedürfnisse) | 🔴 |
 | T-43 | Baupläne und Raumvorlagen als Forschung | In den Tech-Tree aufnehmen | 🔴 |
-| T-44 | Ausklappbare Übersicht rechts: wird gebaut, wird geforscht, Personal | Passt zur „Turmübersicht“ im UI-Konzept; als Klapp-Liste | 🔴 |
+| T-44 | Ausklappbare Übersicht rechts: wird gebaut, wird geforscht, Personal | Passt zur „Turmübersicht“ im UI-Konzept; als Klapp-Liste | ✅ 09.12. (Norman R7-1: ja) |
 | T-45 | Warnsymbol oben mit Liste dringender Probleme, per Rechtsklick eine Zeit lang ausblendbar | Baut auf der vorhandenen Problemliste auf | ✅ 09.12. (Norman R6-2: ja) |
 | T-46 | Reihenfolge von Bauliste und Forschung per Ziehen ändern, Fortschritt bleibt | Ja, technisch einfach | 🔴 |
 | T-47 | Reiter „Zufriedenheit“ im Rauminfo (rot/grün je Punkt) | Ja, zeigt, was dem Gast fehlt | 🔴 |
-| T-48 | Geld: links Einnahmen, rechts Ausgaben, rot/grün, Summenzeile | Ja, für die Verwaltung „Geld“ | 🔴 |
+| T-48 | Geld: links Einnahmen, rechts Ausgaben, rot/grün, Summenzeile | Ja, für die Verwaltung „Geld“ | ✅ 09.12. (Norman R7-2: ja, als GuV/Bilanz) |
 | T-51 | Personal gezielt der Rezeption zuteilen | Kommt mit mehreren Rezeptionen | 🔴 |
 
 ## D Kleinigkeiten
@@ -65,6 +65,7 @@ Die Nummern schließen an die erste Liste an (`Testrueckmeldung_Stufe_0_4.md`, T
 | Nr. | Was | Umsetzung | Status |
 |---|---|---|---|
 | T-52 | Neue Leitplanke von Norman: „Alle Informationen sollen schnell und klar für den Spieler ersichtlich sein und es soll intuitiv sein.“ | Designreferenz v0.26, Leitplanke L13 | ✅ 09.12. |
+| T-54 | Token sparen in allen Abläufen (Norman 09.12.2026) | `docs/Sparsam_arbeiten.md`, `CLAUDE.md`, DR-Leitplanke L14, Vorschlag für die Akten an Sabine | ✅ 09.12. |
 | T-53 | Stellenakte „UI-/UX-Experte“ für Sabine – nur zur Überlegung, projektübergreifend (auch Mining Inc.) | Entwurf im Ordner `00_Personal_Allgemein` | ✅ 09.12. |
 
 ---
@@ -77,6 +78,9 @@ Die Nummern schließen an die erste Liste an (`Testrueckmeldung_Stufe_0_4.md`, T
 | 09.12.2026 | R5-2 Schrift getrennt skalieren (T-39) | ✅ Ja: eigener Regler „Schriftgröße“ neben „Oberflächengröße“, Spielfeld-Zoom mit dem Mausrad |
 | 09.12.2026 | R6-1 Hotelname (T-40) | ✅ Ja: Name beim neuen Spiel mit Zufallsvorschlag, oben links |
 | 09.12.2026 | R6-2 Warnsymbol oben (T-45) | ✅ Ja: ⚠ mit Zahl, Klick = Liste, Rechtsklick blendet einen Eintrag einen Spieltag aus |
+| 09.12.2026 | R7-1 Klapp-Übersicht rechts (T-44) | ✅ Ja |
+| 09.12.2026 | R7-2 Geld links/rechts (T-48) | ✅ Ja, „möglichst alles als Bilanz bzw. GuV, damit es einen buchhalterischen Stil hat“ |
+| 09.12.2026 | Token sparen (T-54) | Auftrag: Möglichkeiten ausarbeiten und in Akten und Projekt festschreiben → `docs/Sparsam_arbeiten.md` |
 
 **Umsetzung 09.12.2026, Runde 5 (Felix, geprüft von Emre):**
 - **T-38:** In der Gruppe „Räume“ steht vorne „Gästezimmer“ statt drei Zimmerknöpfen. Nach dem Ziehen zeigt „Raum einrichten“ Einfach, Standard und Komfort mit Preis und Bauzeit. Was nicht passt, ist grau, der Grund steht klein direkt darunter. Der Rahmen ist grün, sobald eine Stufe passt.
@@ -86,10 +90,16 @@ Die Nummern schließen an die erste Liste an (`Testrueckmeldung_Stufe_0_4.md`, T
 - **T-40:** Im Hauptmenü steht über „Neues Spiel“ ein Feld „Name:“ mit Zufallsvorschlag (z. B. „Pension Alte Mühle“), 🎲 würfelt neu. Der Name steht im Spiel groß oben links und wird mitgespeichert. Alte Spielstände heißen „Motel“.
 - **T-45:** Oben in der Statusleiste steht ⚠ mit der Zahl der dringenden Probleme (gelb, bei 0 grau). Klick öffnet die Liste: Klick auf einen Eintrag springt zur Stelle, Rechtsklick blendet ihn einen Spieltag aus, Esc schließt. Neu in der Liste: „Niemand arbeitet an der Rezeption“ bzw. „keine benutzbare Rezeption“.
 
+**Umsetzung 09.12.2026, Runde 7 (Felix, geprüft von Leyla):**
+- **T-44:** Rechts neben der Turmübersicht stehen „Wird gebaut“, „Wird geforscht“ und „Personal“ mit Anzahl, zum Start zugeklappt; Klick klappt auf. Bau und Forschung mit Restzeit und Fortschrittsbalken.
+- **T-48:** Verwaltung → Finanzen als **Gewinn- und Verlustrechnung**: links Erträge (grün), rechts Aufwendungen (rot), Summen, Betriebsergebnis (ohne Bau und Forschung), Ergebnis; Zeile „Gestern“. Darunter eine kleine **Bilanz**: Aktiva Kasse, Passiva Kredit und Eigenkapital. Kredit aufnehmen/tilgen ist kein Ertrag und steht nicht in der GuV, die Zinsen schon.
+- **T-54:** Regeln zum Sparen von Tokens: `docs/Sparsam_arbeiten.md` (S-01 bis S-18), Verweis in `CLAUDE.md`, Leitplanke L14 in der Designreferenz, Vorschlag für die Stellenakten an Sabine.
+
 ## Fragerunden an Norman
 
 - **Runde 5:** R5-1 Raumgruppe „Gästezimmer“ (T-38) · R5-2 Texte und Spielfeld getrennt skalieren (T-39)
 - **Runde 6:** R6-1 Hotelname (T-40) · R6-2 Warnsymbol oben (T-45)
-- **Runde 7 (gestellt):** R7-1 Klapp-Übersicht rechts (T-44) · R7-2 Geld links/rechts mit Summe (T-48)
+- **Runde 7:** R7-1 Klapp-Übersicht rechts (T-44) · R7-2 Geld als GuV/Bilanz (T-48)
+- **Runde 8 (gestellt):** R8-1 Reiter „Zufriedenheit“ im Rauminfo (T-47) · R8-2 Reihenfolge von Bau- und Forschungsliste ziehen (T-46)
 
 Antworten werden hier und in der Designreferenz mit Datum eingetragen.

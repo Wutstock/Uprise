@@ -166,16 +166,26 @@ public partial class Verwaltung : Control
         var k = w.Kalender;
         int gestern = k.Tag - 1, ab = k.Tag - k.TagDerJahreszeit + 1;
         var t = new System.Text.StringBuilder();
-        t.AppendLine(T("[b]Einnahmen und Ausgaben[/b]   [color=#9aa](gestern · diese Jahreszeit)[/color]"));
-        foreach (var g in Enum.GetValues<Buchungsgruppe>().Where(g => g != Buchungsgruppe.Finanzierung))
+        // Gewinn- und Verlustrechnung im Buchhaltungsstil (Norman 09.12.2026, R7-2, T-48): links Erträge, rechts Aufwendungen.
+        var guv = Gewinnrechnung.Erstellen(w.Kasse, ab, k.Tag);
+        t.AppendLine(T("[b]Gewinn- und Verlustrechnung[/b]   [color=#9aa](diese Jahreszeit, Tag {0} bis heute)[/color]", ab));
+        t.Append(GuvTabelle(guv));
+        t.AppendLine(T("Betriebsergebnis (ohne Bau und Forschung): {0}", Farbig(guv.Betriebsergebnis, Mass.EuroVorzeichen(guv.Betriebsergebnis))));
+        t.AppendLine(T("[b]Ergebnis: {0}[/b]", Farbig(guv.Ergebnis, Mass.EuroVorzeichen(guv.Ergebnis))));
+        if (gestern >= 1)
         {
-            double a = gestern >= 1 ? w.Kasse.Summe(gestern, gestern, b => b.Gruppe == g) : 0;
-            double s = w.Kasse.Summe(ab, k.Tag, b => b.Gruppe == g);
-            if (a == 0 && s == 0) continue;
-            t.AppendLine(T("{0}: {1} · {2}", Buchung.GruppenName(g), Farbig(a, Mass.EuroVorzeichen(a)), Farbig(s, Mass.EuroVorzeichen(s))));
+            var g = Gewinnrechnung.Erstellen(w.Kasse, gestern, gestern);
+            t.AppendLine(T("[color=#9aa]Gestern: Erträge {0} · Aufwendungen {1} · Ergebnis {2}[/color]",
+                Mass.Euro(g.SummeErtraege), Mass.Euro(g.SummeAufwendungen), Mass.EuroVorzeichen(g.Ergebnis)));
         }
-        double summe = w.Kasse.Summe(ab, k.Tag, b => b.Gruppe != Buchungsgruppe.Finanzierung);
-        t.AppendLine(T("[b]Gewinn diese Jahreszeit: {0}[/b]", Farbig(summe, Mass.EuroVorzeichen(summe))));
+        t.AppendLine();
+        t.AppendLine(T("[b]Bilanz (Kasse)[/b]"));
+        double eigen = w.Kasse.Kontostand - w.Kredit.Schuld;
+        t.AppendLine("[table=2]"
+            + Zelle(T("[b]Aktiva[/b]")) + Zelle(T("[b]Passiva[/b]"))
+            + Zelle(T("Kasse: {0}", Mass.Euro(w.Kasse.Kontostand))) + Zelle(T("Kredit: {0}", Mass.Euro(w.Kredit.Schuld)))
+            + Zelle("") + Zelle(T("Eigenkapital: {0}", Farbig(eigen, Mass.Euro(eigen))))
+            + "[/table]");
         t.AppendLine();
         t.AppendLine(T("[b]Kredit[/b]"));
         t.AppendLine(T("Schuld {0} · frei {1} · Zinsen {2} je Jahreszeit (nächste: {3})",
@@ -185,6 +195,26 @@ public partial class Verwaltung : Control
         if (w.Kasse.ImMinus) t.AppendLine(Pleitezeile(w));
         return t.ToString();
     }
+
+    /// <summary>Zwei Spalten: Erträge grün links, Aufwendungen rot rechts, darunter die Summen.</summary>
+    private static string GuvTabelle(Gewinnrechnung guv)
+    {
+        var t = new System.Text.StringBuilder("[table=2]");
+        t.Append(Zelle(T("[b]Erträge[/b]"))).Append(Zelle(T("[b]Aufwendungen[/b]")));
+        int n = Math.Max(1, Math.Max(guv.Ertraege.Count, guv.Aufwendungen.Count));
+        for (int i = 0; i < n; i++)
+        {
+            t.Append(Zelle(i < guv.Ertraege.Count ? Posten(guv.Ertraege[i], "c8f0c0") : i == 0 ? T("– noch keine –") : ""));
+            t.Append(Zelle(i < guv.Aufwendungen.Count ? Posten(guv.Aufwendungen[i], "ff8a7a") : i == 0 ? T("– noch keine –") : ""));
+        }
+        t.Append(Zelle(T("[b]Summe: [color=#c8f0c0]{0}[/color][/b]", Mass.Euro(guv.SummeErtraege))));
+        t.Append(Zelle(T("[b]Summe: [color=#ff8a7a]{0}[/color][/b]", Mass.Euro(guv.SummeAufwendungen))));
+        return t.Append("[/table]\n").ToString();
+    }
+
+    private static string Posten(GuvPosten p, string farbe) => $"{p.Name}: [color=#{farbe}]{Mass.Euro(p.Euro)}[/color]";
+
+    private static string Zelle(string inhalt) => $"[cell padding=0,0,24,2]{inhalt}[/cell]";
 
     private static string Pleitezeile(Spielwelt w) => w.Pleite.OhnePleite
         ? T("[color=#ffd27a]Im Minus: Bauaufträge gehen erst wieder mit Geld.[/color]")

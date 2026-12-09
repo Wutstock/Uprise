@@ -157,3 +157,23 @@ public class HotelnameTests
         Assert.Equal("Gasthof Kranich", neu.Hotelname);
     }
 }
+
+/// <summary>Klapp-Übersicht rechts (Norman 09.12.2026, R7-1, T-44).</summary>
+public class LaufendesTests
+{
+    [Fact]
+    public void Startmotel_zeigt_Team_und_leere_Bau_und_Forschung()
+    {
+        var w = new Spielwelt(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
+        w.NeuesMotel(3);
+        Assert.Empty(Laufendes.Bau(w));
+        Assert.Empty(Laufendes.Forschung(w));
+        Assert.Equal(w.Personal.Team.Count, Laufendes.Personal(w).Count);
+        Assert.Contains(Laufendes.Personal(w), z => z.Text.Contains("Rezeption"));
+        Assert.NotNull(w.Raumbau.Bauen(w.Raumbau.Anbieten("zimmer_einfach", 1, 4, 1), out _));
+        var bau = Laufendes.Bau(w);
+        Assert.Single(bau);
+        Assert.Contains("noch", bau[0].Text);
+        Assert.InRange(bau[0].Anteil!.Value, 0, 1);
+    }
+}

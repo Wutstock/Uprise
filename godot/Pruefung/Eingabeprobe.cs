@@ -250,6 +250,15 @@ public static class Eingabeprobe
         await Taste(s, Key.Escape);
         Pruefe("Esc schließt die Liste, nicht das Pause-Menü", !s.Ui.Warnungen.Visible && !s.Ui.Pausemenue.Visible);
         s.Welt.Warnungen.Leeren();
+        // T-44: Klapp-Übersicht rechts, zum Start zugeklappt; Klick klappt „Personal“ auf.
+        s.Ui.Seite.Auffrischen();
+        await Bild(s);
+        Pruefe("Übersicht rechts zeigt Bau, Forschung, Personal zugeklappt (T-44)", s.Ui.Seite.Visible && !s.Ui.Seite.Offen(0) && !s.Ui.Seite.Offen(2)
+            && s.Ui.Seite.KopfText(2).Contains($"({s.Welt.Personal.Team.Count})"));
+        await Klick(s, s.Ui.Seite.KopfMitte(2));
+        s.Ui.Seite.Auffrischen();
+        Pruefe("Klick klappt „Personal“ auf, eine Zeile je Person", s.Ui.Seite.Offen(2) && s.Ui.Seite.Zeilen(2) == s.Welt.Personal.Team.Count);
+        await Klick(s, s.Ui.Seite.KopfMitte(2));
         Pruefe("Neues Spiel: Motel auf 30 m mit Startmotel, in Pause, Frühling", !s.Ui.Hauptmenue.Visible
             && s.Welt.Art == Uprise.Core.Welt.Spielart.Motel && s.Bauwerk.Grundstueck.BreiteMeter == 30
             && s.Bauwerk.Anzahl == 7 && s.Zeit.Pausiert && s.Welt.Uhrzeit.StartsWith("Frühling · Tag 1/7"));
@@ -441,6 +450,11 @@ public static class Eingabeprobe
         double vorKredit = s.Welt.Kasse.Kontostand;
         await Klick(s, s.Ui.Verwaltung.KreditKnopfMitte);
         Pruefe("„+1.000 € Kredit“ bucht Geld und Schuld", s.Welt.Kredit.Schuld == 1000 && s.Welt.Kasse.Kontostand == vorKredit + 1000);
+        await Bild(s);
+        string finanzen = s.Ui.Verwaltung.Text(Verwaltung.FinanzenReiter);
+        Pruefe("Finanzen als GuV: Erträge links, Aufwendungen rechts, Ergebnis, Bilanz mit Eigenkapital (T-48)",
+            finanzen.Contains("Erträge") && finanzen.Contains("Aufwendungen") && finanzen.Contains("Ergebnis") && finanzen.Contains("Eigenkapital")
+            && !finanzen.Contains("Kredit aufnehmen"));
         s.Ui.Verwaltung.Schliessen();
         await Taste(s, Key.M);
         await Bild(s);
