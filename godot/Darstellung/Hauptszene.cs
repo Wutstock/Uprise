@@ -29,6 +29,7 @@ public partial class Hauptszene : Node2D
     private Abrissaktion _abriss = null!;
     private Kontextaktionen _kontextaktionen = null!;
     private Tippsteuerung _tipps = null!;
+    private Ansichtswahl _ansichten = null!;
     private Geldsteuerung _geld = null!;
     private Gaesteanzeige _gaeste = null!;
     private Personalsteuerung _personal = null!;
@@ -77,6 +78,7 @@ public partial class Hauptszene : Node2D
         TastenBelegen();
         _welt.Neubeginn += NachNeuemSpiel;
         _tipps = new Tippsteuerung(_welt, _ui);
+        _ansichten = new Ansichtswahl(_welt, _ui, StatikSchalten, _geld.GeldAnsichtZeigen);
 
         WaehleWerkzeug(Werkzeug.Stuetze);
         _ui.WaehleMaterial(_kontext.Material);
@@ -121,7 +123,7 @@ public partial class Hauptszene : Node2D
         _ui.LadenGedrueckt += () => Laden();
         _ui.AbreissenGedrueckt += _abriss.Auswahl;
         _ui.ReparierenGedrueckt += Reparieren;
-        _ui.StatikUmgeschaltet += StatikZeigen;
+        _ui.AnsichtenGedrueckt += () => _ansichten.ListeZeigen(_ui.AnsichtKnopfUnten);
         _ui.VerformungUmgeschaltet += VerformungZeigen;
         _ui.BeispielGewaehlt += BeispielLaden;
         _ui.LastGewaehlt += t => { _kontext.LastTonnen = t; WaehleWerkzeug(Werkzeug.Testlast); };
@@ -162,7 +164,6 @@ public partial class Hauptszene : Node2D
         _tasten.Belegen(Tastenbelegung.Wiederholen, () => { if (!_verlauf.Vor()) _ui.Meldung(T("Nichts zu wiederholen.")); });
         _tasten.Belegen(Tastenbelegung.Speichern, Speichern);
         _tasten.Belegen(Tastenbelegung.Abreissen, _abriss.Auswahl);
-        _tasten.Belegen(Tastenbelegung.StatikAnsicht, () => StatikZeigen(!_ansicht.StatikAnsicht));
         _tasten.Belegen(Tastenbelegung.Verformung, () => VerformungZeigen(!_ansicht.VerformungZeigen));
         _tasten.Belegen(Tastenbelegung.ZurMeldung, _meldungen.ZumEreignis);
         _tasten.Belegen(Tastenbelegung.Pause, PauseUmschalten);
@@ -187,6 +188,7 @@ public partial class Hauptszene : Node2D
         _meldungen.Melden(_zeit.Takt(delta));
         ZeigeUhr();
         _tipps.Weiter(delta, _ui.MenueOffen || _gaeste.KarteOffen);
+        _ansichten.Weiter(delta, _mausBildschirm);
         // Gaeste an der Rezeption gehen nach einer halben Spielstunde aufs Zimmer: solange jemand dort steht, neu zeichnen.
         bool amTresen = _welt.Gaeste.Aktiv && _welt.Gaeste.AnDerRezeption.Any();
         if (amTresen || _amTresen) _ansicht.QueueRedraw();
@@ -323,6 +325,11 @@ public partial class Hauptszene : Node2D
             case InputEventKey { Pressed: true, Echo: false } taste when _ui.MenueOffen:
                 if (_ui.Pausemenue.Visible && taste.IsActionPressed(Tastenbelegung.Abbrechen)) PausemenueSchliessen();
                 break;
+            case InputEventKey { Echo: false } t when t.IsAction(Tastenbelegung.StatikAnsicht):
+                // T antippen = Normal/letzte Ansicht, T halten = Auswahlliste (UI-Konzept 6, F-UI-05).
+                if (t.Pressed) _ansichten.TasteGedrueckt();
+                else _ansichten.TasteLosgelassen();
+                break;
             case InputEventKey { Pressed: true, Echo: false } taste:
                 _tasten.Ausfuehren(taste);
                 break;
@@ -369,10 +376,20 @@ public partial class Hauptszene : Node2D
 
     // ---------- Ansichten ----------
 
+    /// <summary>Statik-Ansicht an oder aus (ueber die Ansichtswahl, damit Knopf und T-Taste stimmen).</summary>
     internal void StatikZeigen(bool an)
     {
+        if (an) _ansichten.Setzen(Ansicht.Statik);
+        else if (_ansichten.Aktuell == Ansicht.Statik) _ansichten.Setzen(Ansicht.Normal);
+    }
+
+    internal void AnsichtSetzen(Ansicht a) => _ansichten.Setzen(a);
+
+    internal Ansichtswahl Ansichten => _ansichten;
+
+    private void StatikSchalten(bool an)
+    {
         _ansicht.StatikAnsicht = an;
-        _ui.SetzeStatik(an);
         Aktualisieren();
     }
 

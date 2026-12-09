@@ -47,7 +47,7 @@ public partial class Oberflaeche : CanvasLayer
     public event Action<int>? TiefeGewaehlt { add => _werkzeuge.TiefeGewaehlt += value; remove => _werkzeuge.TiefeGewaehlt -= value; }
     public event Action? SpeichernGedrueckt { add => _kopf.SpeichernGedrueckt += value; remove => _kopf.SpeichernGedrueckt -= value; }
     public event Action? LadenGedrueckt { add => _kopf.LadenGedrueckt += value; remove => _kopf.LadenGedrueckt -= value; }
-    public event Action<bool>? StatikUmgeschaltet { add => _kopf.StatikUmgeschaltet += value; remove => _kopf.StatikUmgeschaltet -= value; }
+    public event Action? AnsichtenGedrueckt { add => _kopf.AnsichtenGedrueckt += value; remove => _kopf.AnsichtenGedrueckt -= value; }
     public event Action<bool>? VerformungUmgeschaltet { add => _kopf.VerformungUmgeschaltet += value; remove => _kopf.VerformungUmgeschaltet -= value; }
     public event Action<int>? BeispielGewaehlt { add => _kopf.BeispielGewaehlt += value; remove => _kopf.BeispielGewaehlt -= value; }
     public event Action<int>? TempoGewaehlt { add => _uhr.TempoGewaehlt += value; remove => _uhr.TempoGewaehlt -= value; }
@@ -71,7 +71,6 @@ public partial class Oberflaeche : CanvasLayer
     public event Action<int>? BauAbbrechen { add => _baustellen.Abbrechen += value; remove => _baustellen.Abbrechen -= value; }
     public event Action? ReparierenGedrueckt { add => _info.ReparierenGedrueckt += value; remove => _info.ReparierenGedrueckt -= value; }
     public event Action? GeldGedrueckt { add => _uhr.GeldGedrueckt += value; remove => _uhr.GeldGedrueckt -= value; }
-    public event Action<bool>? GeldAnsichtUmgeschaltet { add => _uhr.GeldAnsichtUmgeschaltet += value; remove => _uhr.GeldAnsichtUmgeschaltet -= value; }
     public event Action<double>? KreditGewuenscht { add => _verwaltung.KreditGewuenscht += value; remove => _verwaltung.KreditGewuenscht -= value; }
     public event Action? HaltestelleGewuenscht { add => _karte.HaltestelleGewuenscht += value; remove => _karte.HaltestelleGewuenscht -= value; }
     public event Action? StellplaetzeGewuenscht { add => _karte.StellplaetzeGewuenscht += value; remove => _karte.StellplaetzeGewuenscht -= value; }
@@ -193,10 +192,10 @@ public partial class Oberflaeche : CanvasLayer
 
     // ---------- Knoepfe ohne Signal setzen (Tasten und Kern sind die Quelle) ----------
 
-    public void SetzeStatik(bool an) => _kopf.SetzeStatik(an);
+    public void SetzeAnsicht(string name) => _kopf.SetzeAnsicht(name);
+    internal Vector2 AnsichtKnopfUnten => _kopf.AnsichtKnopfUnten;
     public void SetzeVerformung(bool an) => _kopf.SetzeVerformung(an);
     public void SetzeBoden(bool an) => _uhr.SetzeBoden(an);
-    public void SetzeGeldAnsicht(bool an) => _uhr.SetzeGeldAnsicht(an);
     public void WaehleWerkzeug(Werkzeug wz) => _werkzeuge.WaehleWerkzeug(wz);
     public void WaehleMaterial(string id) => _werkzeuge.WaehleMaterial(id);
     public void WaehleLast(double tonnen) => _werkzeuge.WaehleLast(tonnen);

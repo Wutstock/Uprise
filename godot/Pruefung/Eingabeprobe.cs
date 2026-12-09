@@ -110,7 +110,15 @@ public static class Eingabeprobe
         await Taste(s, Key.V);
         Pruefe("V schaltet Verformung ein", s.VerformungAn);
         await Klick(s, s.Ui.StatikKnopfMitte);
-        Pruefe("Statik-Knopf schaltet aus", !s.StatikAn);
+        Pruefe("Knopf „Ansicht ▾“ öffnet die Liste Normal/Statik", s.Ui.Kontextmenue.Visible
+            && s.Ui.Kontextmenue.Texte.SequenceEqual(new[] { "Normal", "Statik ✓" }));
+        await Klick(s, s.Ui.Kontextmenue.EintragMitte("Normal"));
+        Pruefe("„Normal“ schaltet die Statik aus", !s.StatikAn && !s.Ui.Kontextmenue.Visible);
+        await Senden(s, new InputEventKey { Keycode = Key.T, Pressed = true });
+        for (int i = 0; i < 600 && !s.Ui.Kontextmenue.Visible; i++) await Bild(s);
+        await Senden(s, new InputEventKey { Keycode = Key.T, Pressed = false });
+        Pruefe("T gedrückt halten öffnet die Ansichten-Liste, Loslassen schaltet nichts um", s.Ui.Kontextmenue.Visible && !s.StatikAn);
+        await Taste(s, Key.Escape);
 
         // 15. Beispielbau mit ueberlasteter Stuetze.
         s.BeispielLaden(5);

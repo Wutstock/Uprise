@@ -12,7 +12,6 @@ public partial class Uhranzeige : PanelContainer
 {
     private readonly Label _uhr = new() { CustomMinimumSize = new Vector2(120, 0) };
     private readonly Button _geld;
-    private readonly Button _geldAnsicht;
     private readonly Button _karte;
     private readonly Label _gaeste = new() { TooltipText = T("Bewertung der Gäste der letzten 3 Tage und belegte Zimmer") , MouseFilter = MouseFilterEnum.Pass };
     private readonly Dictionary<int, Button> _tempoKnoepfe = new();
@@ -22,7 +21,6 @@ public partial class Uhranzeige : PanelContainer
     public event Action<bool>? BodenUmgeschaltet;
     public event Action? TruemmerRaeumenGedrueckt;
     public event Action? GeldGedrueckt;
-    public event Action<bool>? GeldAnsichtUmgeschaltet;
 
     /// <summary>Knopf „Karte“ bzw. „Turm“ (Taste M).</summary>
     public event Action? KarteGedrueckt;
@@ -56,10 +54,6 @@ public partial class Uhranzeige : PanelContainer
             () => BodenUmgeschaltet?.Invoke(_bodenKnopf!.ButtonPressed));
         _bodenKnopf.ToggleMode = true;
         zeile.AddChild(_bodenKnopf);
-        _geldAnsicht = Knopf(T("Geld-Ansicht"), T("Zeigt an jedem Raum, was er am Tag bringt (▲ grün) oder kostet (▼ rot).\nMittel der letzten 7 Tage, ohne Bau und Reparatur."),
-            () => GeldAnsichtUmgeschaltet?.Invoke(_geldAnsicht!.ButtonPressed));
-        _geldAnsicht.ToggleMode = true;
-        zeile.AddChild(_geldAnsicht);
         _karte = Knopf(T("Karte"), T("Draufsicht aufs Grundstück mit Bushaltestelle und Parkplatz (Taste M)"), () => KarteGedrueckt?.Invoke());
         zeile.AddChild(_karte);
         zeile.AddChild(Knopf(T("Trümmer räumen"), T("Alle Trümmer wegräumen (in Stufe 0.3 kostenlos)"), () => TruemmerRaeumenGedrueckt?.Invoke()));
@@ -71,9 +65,7 @@ public partial class Uhranzeige : PanelContainer
         _bodenKnopf.Visible = !motel;
         _geld.Visible = motel;
         _gaeste.Visible = motel;
-        _geldAnsicht.Visible = motel;
         _karte.Visible = motel;
-        if (!motel) _geldAnsicht.SetPressedNoSignal(false);
     }
 
     /// <summary>„3.120 € ▼ −48 €/Tag“; rot im Minus. Vorschau = noch kein Tag vorbei, die Bilanz ist geschaetzt.</summary>
@@ -116,5 +108,4 @@ public partial class Uhranzeige : PanelContainer
 
     internal Vector2 KarteMitte => _karte.GetGlobalRect().GetCenter();
 
-    public void SetzeGeldAnsicht(bool an) => _geldAnsicht.SetPressedNoSignal(an);
 }

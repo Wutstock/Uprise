@@ -17,7 +17,8 @@ public partial class Kopfleiste : PanelContainer
     private readonly Button _statikKnopf;
     private readonly Button _verformungKnopf;
 
-    public event Action<bool>? StatikUmgeschaltet;
+    /// <summary>Knopf „Ansicht ▾“: Auswahlliste der Ansichten (UI-Konzept 6).</summary>
+    public event Action? AnsichtenGedrueckt;
     public event Action<bool>? VerformungUmgeschaltet;
     public event Action<int>? BeispielGewaehlt;
     public event Action? SpeichernGedrueckt;
@@ -33,11 +34,10 @@ public partial class Kopfleiste : PanelContainer
         zeile.AddChild(_summe);
         zeile.AddChild(_zoom);
         zeile.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
-        _statikKnopf = Knopf(T("Statik (T)"),
-            T("Färbt jedes Teil danach, wie viel Prozent seiner Kraft es gerade braucht:\n") +
-            T("grün unter 70 %, gelb bis 85 %, orange bis 100 %, rot = überlastet.\nÜberlastete Teile knarzen und brechen nach einer Weile, über 150 % sofort."),
-            () => StatikUmgeschaltet?.Invoke(_statikKnopf!.ButtonPressed));
-        _statikKnopf.ToggleMode = true;
+        _statikKnopf = Knopf(T("Ansicht: Normal ▾"),
+            T("Ansichten wählen: Normal, Statik und im Motel Geld.\nT kurz antippen = zwischen Normal und der letzten Ansicht wechseln, T halten = Liste.\n") +
+            T("Statik färbt jedes Teil danach, wie viel Prozent seiner Kraft es braucht:\ngrün unter 70 %, gelb bis 85 %, orange bis 100 %, rot = überlastet."),
+            () => AnsichtenGedrueckt?.Invoke());
         zeile.AddChild(_statikKnopf);
         _verformungKnopf = Knopf(T("Verformung (V)"),
             T("Zeichnet den Bau verbogen, so wie er unter der Last nachgibt – stark übertrieben, damit man es sieht."),
@@ -58,7 +58,9 @@ public partial class Kopfleiste : PanelContainer
 
     internal Vector2 StatikKnopfMitte => _statikKnopf.GetGlobalRect().GetCenter();
 
-    public void SetzeStatik(bool an) => _statikKnopf.SetPressedNoSignal(an);
+    public void SetzeAnsicht(string name) => _statikKnopf.Text = T("Ansicht: {0} ▾", name);
+
+    internal Vector2 AnsichtKnopfUnten => _statikKnopf.GetGlobalRect().Position + new Vector2(0, _statikKnopf.Size.Y);
 
     public void SetzeVerformung(bool an) => _verformungKnopf.SetPressedNoSignal(an);
 

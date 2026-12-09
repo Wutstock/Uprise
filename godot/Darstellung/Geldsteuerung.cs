@@ -32,7 +32,6 @@ internal sealed class Geldsteuerung
         welt.Berichte.Erstellt += BerichtErstellt;
         welt.Pleite.PleiteGegangen += Pleite;
         ui.GeldGedrueckt += VerwaltungUmschalten;
-        ui.GeldAnsichtUmgeschaltet += GeldAnsichtZeigen;
         ui.KreditGewuenscht += Kredit;
         ui.Pleitefenster.LadenGedrueckt += () => { if (_laden()) ui.Pleitefenster.Visible = false; };
         ui.Pleitefenster.HauptmenueGedrueckt += () =>
@@ -76,7 +75,6 @@ internal sealed class Geldsteuerung
     public void GeldAnsichtZeigen(bool an)
     {
         _geldAnsicht = an;
-        _ui.SetzeGeldAnsicht(an);
         GeldAnsichtAuffrischen();
     }
 

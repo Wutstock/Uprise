@@ -69,7 +69,7 @@ public static class Probefoto
             var ziel = szene.GetViewport().GetVisibleRect().Size / 2;
             kamera.ZoomUm(richtung, ziel);
         }
-        if (args.Contains("--geldansicht")) szene.Geld.GeldAnsichtZeigen(true);
+        if (args.Contains("--geldansicht")) szene.AnsichtSetzen(Ansicht.Geld);
         string? verwaltung = args.FirstOrDefault(a => a.StartsWith("--verwaltung="))?["--verwaltung=".Length..];
         if (int.TryParse(verwaltung, out int reiter)) szene.Ui.Verwaltung.Oeffnen(szene.Welt, reiter);
         foreach (var f in args.Where(a => a.StartsWith("--forschen="))) szene.Welt.Forschung.Einreihen(f["--forschen=".Length..], out _);
