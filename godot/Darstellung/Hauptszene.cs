@@ -29,6 +29,7 @@ public partial class Hauptszene : Node2D
     private Abrissaktion _abriss = null!;
     private Geldsteuerung _geld = null!;
     private Gaesteanzeige _gaeste = null!;
+    private Personalsteuerung _personal = null!;
     private bool _amTresen;
     private readonly SpielstandDatei _datei = new();
     private readonly Tastenbefehle _tasten = new();
@@ -66,6 +67,7 @@ public partial class Hauptszene : Node2D
         _abriss = new Abrissaktion(_kontext);
         _geld = new Geldsteuerung(_welt, _ui, _ansicht, _datei, Laden);
         _gaeste = new Gaesteanzeige(_welt, _ui, _ansicht);
+        _personal = new Personalsteuerung(_welt, _ui, MaterialienPruefen);
         WerkzeugeAnlegen();
         LeistenVerbinden();
         MenuesVerbinden();
@@ -164,6 +166,7 @@ public partial class Hauptszene : Node2D
         _tasten.Belegen(Tastenbelegung.Tempo4, () => TempoSetzen(4));
         _tasten.Belegen(Tastenbelegung.Abbrechen, Abbrechen);
         _tasten.Belegen(Tastenbelegung.Verwaltung, _geld.VerwaltungUmschalten);
+        _tasten.Belegen(Tastenbelegung.Forschung, _personal.ForschungUmschalten);
     }
 
     // ---------- Zeit (Stufe 0.3) ----------
@@ -221,6 +224,8 @@ public partial class Hauptszene : Node2D
         _ui.ZeigeSpielart(_welt.Art);
         _geld.NeuesSpiel();
         _gaeste.Auffrischen();
+        _ui.Forschung.Schliessen();
+        MaterialienPruefen();
         _kamera.GelaendeBreiteMeter = _bauwerk.Grundstueck.BreiteMeter;
         if (_welt.Art == Spielart.Motel) BodenZeigen(false);
         _nachAenderung = true;
@@ -255,18 +260,28 @@ public partial class Hauptszene : Node2D
     {
         _werkzeug.Abbrechen();
         _werkzeug = _werkzeuge[wz];
+        _werkzeugId = wz;
         _ui.WaehleWerkzeug(wz);
-        var art = _werkzeug.Bauteilart;
-        _ui.MaterialienFuer(art, _katalog, wz == Werkzeug.Testlast);
-        if (art is { } a && !_katalog.Erlaubt(a, _kontext.Material))
-        {
-            var ersatz = _katalog.Alle.First(m => m.Erlaubt(a));
-            _ui.Meldung(T("{0} aus {1} gibt es nicht – Material auf {2} gestellt.", Bauteil.ArtName(a), _katalog[_kontext.Material].Name, ersatz.Name));
-            _kontext.Material = ersatz.Id;
-            _ui.WaehleMaterial(ersatz.Id);
-        }
+        MaterialienPruefen();
         _ui.CursorHinweis(null, Vector2.Zero, true);
         _ansicht.QueueRedraw();
+    }
+
+    private Werkzeug _werkzeugId = Werkzeug.Stuetze;
+
+    /// <summary>Materialknoepfe fuer das aktuelle Werkzeug: was es fuer das Bauteil nicht gibt oder noch nicht erforscht ist,
+    /// ist grau; ist das gewaehlte Material gesperrt, springt es auf das erste erlaubte.</summary>
+    internal void MaterialienPruefen()
+    {
+        var art = _werkzeug.Bauteilart;
+        _ui.MaterialienFuer(art, _katalog, _werkzeugId == Werkzeug.Testlast, id =>
+            art is { } b && !_welt.MaterialErforscht(id, b) && _welt.Forschung.FuerMaterial(id) is { } f
+                ? T("Braucht die Forschung „{0}“ (Taste R).", f.Name) : null);
+        if (art is not { } a || _katalog.Erlaubt(a, _kontext.Material) && _welt.MaterialErforscht(_kontext.Material, a)) return;
+        var ersatz = _katalog.Alle.First(m => m.Erlaubt(a) && _welt.MaterialErforscht(m.Id, a));
+        _ui.Meldung(T("{0} aus {1} gibt es nicht – Material auf {2} gestellt.", Bauteil.ArtName(a), _katalog[_kontext.Material].Name, ersatz.Name));
+        _kontext.Material = ersatz.Id;
+        _ui.WaehleMaterial(ersatz.Id);
     }
 
     public override void _UnhandledInput(InputEvent ereignis)
@@ -312,6 +327,11 @@ public partial class Hauptszene : Node2D
         if (_ui.Verwaltung.Visible)
         {
             _ui.Verwaltung.Schliessen();
+            return;
+        }
+        if (_ui.Forschung.Visible)
+        {
+            _ui.Forschung.Schliessen();
             return;
         }
         if (_ui.RaumfensterSchliessen()) return;

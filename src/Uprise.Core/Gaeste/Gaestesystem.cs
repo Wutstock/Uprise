@@ -30,14 +30,14 @@ public sealed class Gaestesystem : ISpielsystem
     private readonly Anreise _anreise;
     private readonly Func<double> _minuten;
     private readonly Func<int> _startzahl;
-    private readonly Func<IReadOnlyList<Startkraft>> _personal;
+    private readonly Func<IReadOnlyList<Belegschaft.Mitarbeiter>> _personal;
     private readonly List<Gast> _gaeste = new();
     private readonly List<Ankunft> _heute = new();
     private readonly Dictionary<string, int> _weitergezogen = new();
     private readonly List<Belegungstag> _belegung = new();
 
     public Gaestesystem(Gaesteregeln regeln, Raumplan plan, Kasse kasse, Aussenanlagen aussen, Bewertungssystem bewertung,
-        Func<double> spielminuten, Func<int> startzahl, Func<IReadOnlyList<Startkraft>> personal)
+        Func<double> spielminuten, Func<int> startzahl, Func<IReadOnlyList<Belegschaft.Mitarbeiter>> personal)
     {
         _regeln = regeln;
         _plan = plan;

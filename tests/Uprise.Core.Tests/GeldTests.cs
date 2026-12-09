@@ -190,12 +190,12 @@ public class GeldTests
         var bad = welt.Raumplan.Raeume.Single(r => r.ArtId == "gemeinschaftsbad");
         var zimmer = welt.Raumplan.Raeume.First(r => r.ArtId == "zimmer_einfach");
         var vorher = Raumbilanz.JeTag(welt.Kasse, welt.Betriebskosten, welt.Raumplan.Raeume, 1);
-        Assert.Equal(-(1.5 + 1 + 3), vorher[bad.Id], 6);
-        Assert.Equal(-(1.5 + 1), vorher[zimmer.Id], 6);
+        Assert.Equal(-(1.5 * 0.7 + 1 + 3), vorher[bad.Id], 6); // Hausmeister: Wartung −30 %
+        Assert.Equal(-(1.5 * 0.7 + 1), vorher[zimmer.Id], 6);
         welt.Instandhaltung.Reparieren(welt.Raumplan.Raeume.Single(r => r.Kaputt), out _); // Reparatur zaehlt nicht
         TageVorspulen(welt, 3);
         var nachher = Raumbilanz.JeTag(welt.Kasse, welt.Betriebskosten, welt.Raumplan.Raeume, welt.Kalender.Tag);
-        Assert.Equal(-(1.5 + 1 + 3), nachher[bad.Id], 6);
+        Assert.Equal(-(1.5 * 0.7 + 1 + 3), nachher[bad.Id], 6);
         Assert.All(nachher.Values, v => Assert.True(v < 0));
     }
 }

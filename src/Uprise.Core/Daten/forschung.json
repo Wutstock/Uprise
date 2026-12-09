@@ -1,0 +1,15 @@
+{
+  "quelle": "Zahlenpaket v0.3, Abschnitt 11; Bauplan Stufe 0.4, Abschnitt 12.",
+  "warteschlange": 3,
+  "boostMeter": 100,
+  "boostFp": 5,
+  "boostHoechstensAnteil": 0.5,
+  "projekte": [
+    { "id": "statik", "name": "Statik-Grundlagen", "fp": 15, "euro": 150, "bringt": "Warnzeichen an kritischen Stellen in der Bau-Vorschau." },
+    { "id": "haltestelle2", "name": "Haltestelle Stufe 2", "fp": 10, "euro": 100, "bringt": "Die Bushaltestelle darf ausgebaut werden (5 Busse statt 4)." },
+    { "id": "mauerwerk", "name": "Mauerwerk", "fp": 30, "euro": 300, "material": "mauerwerk", "boostAus": "holz", "bringt": "Material Mauerwerk für Stützen, Wände und Decken." },
+    { "id": "buchhaltung1", "name": "Buchhaltung 1", "fp": 20, "euro": 200, "bringt": "Preise selbst einstellen." },
+    { "id": "stahl", "name": "Stahl", "fp": 80, "euro": 1500, "material": "stahl", "voraussetzungen": ["statik"], "bringt": "Material Stahl." },
+    { "id": "stahlbeton", "name": "Stahlbeton", "fp": 160, "euro": 3000, "material": "stahlbeton", "voraussetzungen": ["mauerwerk", "stahl"], "boostAus": "mauerwerk", "bringt": "Material Stahlbeton." }
+  ]
+}

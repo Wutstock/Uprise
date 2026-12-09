@@ -24,12 +24,14 @@ public partial class Oberflaeche : CanvasLayer
     private readonly Raumfenster _raumfenster = new();
     private readonly Baustellenliste _baustellen = new();
     private readonly Verwaltung _verwaltung = new();
+    private readonly Forschungsfenster _forschung = new();
 
     /// <summary>Menues liegen ueber allem; die Hauptszene verbindet ihre Knoepfe direkt.</summary>
     internal Hauptmenue Hauptmenue { get; } = new();
     internal Pausemenue Pausemenue { get; } = new();
     internal Pleitefenster Pleitefenster { get; } = new();
     internal Verwaltung Verwaltung => _verwaltung;
+    internal Forschungsfenster Forschung => _forschung;
 
     public event Action<Werkzeug>? WerkzeugGewaehlt { add => _werkzeuge.WerkzeugGewaehlt += value; remove => _werkzeuge.WerkzeugGewaehlt -= value; }
     public event Action<string>? MaterialGewaehlt { add => _werkzeuge.MaterialGewaehlt += value; remove => _werkzeuge.MaterialGewaehlt -= value; }
@@ -52,6 +54,9 @@ public partial class Oberflaeche : CanvasLayer
     public event Action<double>? KreditGewuenscht { add => _verwaltung.KreditGewuenscht += value; remove => _verwaltung.KreditGewuenscht -= value; }
     public event Action? HaltestelleGewuenscht { add => _verwaltung.HaltestelleGewuenscht += value; remove => _verwaltung.HaltestelleGewuenscht -= value; }
     public event Action? StellplaetzeGewuenscht { add => _verwaltung.StellplaetzeGewuenscht += value; remove => _verwaltung.StellplaetzeGewuenscht -= value; }
+    public event Action<int>? EinstellenGewuenscht { add => _verwaltung.Personal.EinstellenGewuenscht += value; remove => _verwaltung.Personal.EinstellenGewuenscht -= value; }
+    public event Action<int>? EntlassenGewuenscht { add => _verwaltung.Personal.EntlassenGewuenscht += value; remove => _verwaltung.Personal.EntlassenGewuenscht -= value; }
+    public event Action<string, bool>? ForschungGewuenscht { add => _forschung.Gewuenscht += value; remove => _forschung.Gewuenscht -= value; }
 
     /// <summary>Bausteine einhaengen; die Reihenfolge bestimmt, was oben liegt.</summary>
     public void Aufbauen(Materialkatalog katalog)
@@ -69,6 +74,7 @@ public partial class Oberflaeche : CanvasLayer
         AddChild(_baustellen);
         AddChild(_raumfenster);
         AddChild(_verwaltung);
+        AddChild(_forschung);
         AddChild(Pausemenue);
         AddChild(Pleitefenster);
         AddChild(Hauptmenue);
@@ -134,8 +140,8 @@ public partial class Oberflaeche : CanvasLayer
     public void WaehleMaterial(string id) => _werkzeuge.WaehleMaterial(id);
     public void WaehleLast(double tonnen) => _werkzeuge.WaehleLast(tonnen);
     public void WaehleTiefe(int tiefe) => _werkzeuge.WaehleTiefe(tiefe);
-    public void MaterialienFuer(BauteilArt? art, Materialkatalog katalog, bool testlast = false) =>
-        _werkzeuge.MaterialienFuer(art, katalog, testlast);
+    public void MaterialienFuer(BauteilArt? art, Materialkatalog katalog, bool testlast = false, Func<string, string?>? gesperrt = null) =>
+        _werkzeuge.MaterialienFuer(art, katalog, testlast, gesperrt);
 
     // ---------- Fuer die Eingabeprobe ----------
 

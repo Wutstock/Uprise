@@ -1,6 +1,6 @@
 # Bauplan Stufe 0.4 – Das Motel
 
-**Fassung:** 1.3 · **Datum:** 09.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 17 und 18
+**Fassung:** 1.4 · **Datum:** 09.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 17 und 18
 **Status:** ✅ freigegeben (Norman 09.12.2026: F1 ja, F2 ja). Früher: 🟡 Entwurf zur Freigabe. Norman hat am 09.12.2026 Stufe 0.4 freigegeben, „Bauplan zuerst“. Gebaut wird erst, wenn die zwei Fragen in Abschnitt 19 beantwortet sind; den **Umbau (Teil A)** beginnen wir schon vorher, weil er für Spieler nichts ändert.
 **Grundlage:** Designreferenz v0.24 (Abschnitte 1.2, 1.6, 1.7, 2.3, 3.1, 3.3, 3.8, 7.3, 7.4, 8.1–8.7, 9, 10, 13; Leitplanke L12), `Zahlenpaket_v0_3.md` (Abschnitte 3.2, 3.3, 4, 6–12), `UI-Konzept_v0_4.md` (freigegeben, OF-029 ✅), `docs/Code-Richtlinie.md`, `docs/Code-Pruefung_Stufe_0_3.md`.
 
@@ -55,7 +55,7 @@ Bis 0.3 war Uprise ein **Bau-Sandkasten mit echter Statik**. Ab 0.4 wird daraus 
 | **C Räume und Bau** | Raumarten, Raum-bauen-Popup, Baufirma mit Warteschlange, Zustand und Reparatur | Motel ausbauen ohne Gäste · ✅ 09.12.2026, siehe Abschnitt 9a |
 | **D Geld** | Kasse, laufende Kosten, Kredit, Pleite, Bericht je Jahreszeit, Geld-Ansicht | Motel verliert Geld wie geplant · ✅ 09.12.2026, siehe Abschnitt 10a |
 | **E Gäste** | Anreise, Rezeption, Belegung, Zahlungsbereitschaft, Zufriedenheit, Bewertung, Ruf | **erste echte Spielrunde** – Zwischenprüfung durch Norman · ✅ gebaut 09.12.2026, siehe Abschnitt 11a; 🔴 Zwischenprüfung durch Norman steht aus |
-| **F Personal und Forschung** | Startteam, Bewerberpool, Hausmeister, Planungsbüro, Forschungsliste | |
+| **F Personal und Forschung** | Startteam, Bewerberpool, Hausmeister, Planungsbüro, Forschungsliste | ✅ 09.12.2026, siehe Abschnitt 12a |
 | **G Außenwelt** | Mini-Ebene 2 mit Bushaltestelle und Parkplatz | |
 | **H Rest-UI** | Kontextmenü, Infofenster mit Reitern, Tipp-Kärtchen, Turmübersicht | Stufe 0.4 vollständig |
 
@@ -304,7 +304,7 @@ Alle Werte stehen in `Daten/raumarten.json`, nicht im Code. **Raumhöhe** fest 3
 
 **Gemessen (Tests):** Startmotel mit Gästen im Schnitt −40 bis −60 € am Tag (Prüffall 36 ✅). Bus bei 3 Sternen im Frühling etwa 3 Interessenten am Tag (39 ✅). Rezeption nachts zu, 12 Check-ins je Kraft (40 ✅). Fünftes Zimmer am selben Bad ist mangelhaft, Zufriedenheit höchstens 30 (41 ✅). Eckwerte der Bewertung und rund 58 Tage von 2 auf 3 Sterne (42 ✅). 
 
-**Für Leyla zur Gegenprüfung (Prüffall 37):** Nach dem ersten Ausbau (Haltestelle, Reparatur, 4 Einfachzimmer, zweites Bad) messe ich etwa **+38 €** am Tag statt der geplanten +40 bis +90 €. Belegung rund 80 %, Einnahmen rund 170 €, Kosten rund 130 € (geplant etwa 115 €). Der Unterschied ist vor allem die Wartung, die der Hausmeister erst ab Teil F um 30 % senkt. Der Test lässt vorerst +30 zu. 🟡
+**Für Leyla zur Gegenprüfung (Prüffall 37):** Nach dem ersten Ausbau (Haltestelle, Reparatur, 4 Einfachzimmer, zweites Bad) messe ich etwa **+38 €** am Tag statt der geplanten +40 bis +90 €. Belegung rund 80 %, Einnahmen rund 170 €, Kosten rund 130 € (geplant etwa 115 €). Der Unterschied ist vor allem die Wartung, die der Hausmeister erst ab Teil F um 30 % senkt. Der Test lässt vorerst +30 zu. 🟡 Nachtrag Teil F: Mit dem Hausmeister-Rabatt sind es **+42 €**, der Test prüft wieder +40 bis +90. Liegt knapp am unteren Rand, Leyla bitte trotzdem ansehen.
 
 **Annahmen des Teams (zur Gegenprüfung, Leyla und Emre):** 🟡
 - **E-A1** Komfortwerte der Zimmerstufen (Einfach 35, Standard 55, Komfort 85) und +4 je Meter über der Mindestbreite; der Zustand zählt zur Hälfte mit.
@@ -330,6 +330,22 @@ Alle Werte stehen in `Daten/raumarten.json`, nicht im Code. **Raumhöhe** fest 3
 - **Forschung:** Grundforschung 0,5 FP je Mitarbeiter und Tag, Forscher im Planungsbüro 3 FP/Tag (Stufe 1, 80 €/Tag). Eine Forschung läuft zur Zeit, sie kostet FP und Geld (beim Start bezahlt).
 - **Forschungen in 0.4:** Statik-Grundlagen, Haltestelle Stufe 2, Mauerwerk, Buchhaltung 1, Stahl, Stahlbeton (Zahlenpaket 11). Material-Freischaltung wirkt im Baumenü und Popup.
 - **Boost durch Tun:** je 100 m verbautes Holz +5 FP auf Mauerwerk usw. (Zahlenpaket 11).
+
+### 12a. Stand Teil F (09.12.2026, Felix) ✅
+
+**Was jetzt geht:** Das Startteam hat Namen (Doris Klingel an der Rezeption, Erwin Schraube als Hausmeister, Platzhalter bis Leylas Texte kommen). In der Verwaltung gibt es den Reiter **Personal**: das Team mit „Entlassen“ (mit Rückfrage) und 3 Bewerbungen mit „Einstellen“, neue zu jeder Jahreszeit. Eine zweite Rezeptionskraft hält die Rezeption nachts offen, eine Imbisskraft öffnet den Imbiss. Der **Hausmeister** macht die Wartung 30 % billiger und bessert jeden Tag den schlechtesten Raum um 2 % aus. Taste **R** öffnet die **Forschung**: oben die Punkte am Tag nach Herkunft, darunter die 6 Forschungen mit Stand, „Einreihen“ (bezahlt sofort) und „Abbrechen“ (Geld zurück). Mauerwerk, Stahl und Stahlbeton sind im Motel bis zur Forschung grau. Alles wird gespeichert.
+
+**Gemessen (Tests):** Startteam allein schafft 1 Punkt am Tag, Statik-Grundlagen dauert 15 Tage (rund 2 Jahreszeiten). Mit Forscher im Planungsbüro 4,5 Punkte am Tag, Mauerwerk nach 7 Tagen (Prüffall 43 ✅, Ziel „etwa 8 Tage“). Startmotel mit Gästen −52 € am Tag (36 ✅), nach dem ersten Ausbau +42 € (37 ✅, knapp).
+
+**Annahmen des Teams (zur Gegenprüfung, Leyla und Emre):** 🟡
+- **F-A1** Fundamente aus Stein gehen auch ohne die Forschung Mauerwerk; sonst ließe sich die Moorlinse am Anfang nicht bebauen. Gesperrt sind Mauerwerk-Stützen, -Wände und -Decken.
+- **F-A2** Bewerber: 3 je Jahreszeit, möglichst verschiedene Aufgaben, 20 % kommen mit Stufe 2, 40 % ohne Eigenschaft. Einstellen kostet nichts extra, Entlassen auch nicht.
+- **F-A3** Der Hausmeister bessert nur Räume aus, nicht das Tragwerk, und keine kaputten Räume (die braucht die Baufirma). „Gründlich“ wirkt als +15 % auf die Ausbesserung.
+- **F-A4** Abbrechen einer Forschung gibt das Geld voll zurück, die Punkte bleiben. Wer eine abgebrochene Forschung voraussetzt, fliegt mit aus der Warteschlange.
+- **F-A5** Übung zählt alles, was gerade aus dem Material steht (nicht, was je gebaut wurde); Abreißen nimmt also keine Punkte weg, bringt aber auch keine neuen.
+- **F-A6** Das Planungsbüro braucht 2 m je Forscher; ohne Platz forscht ein Forscher nicht (Hinweis im Reiter Personal).
+
+**Noch nicht drin, kommt mit späteren Teilen:** Mauerwerk im Raumfenster (das Raum-Popup baut weiter Holz; Teil H) · zweiter Bautrupp (Reiter Dienstleister, Teil H) · Warnzeichen aus „Statik-Grundlagen“ in der Bau-Vorschau (Teil H) · Preise einstellen nach „Buchhaltung 1“ (Teil H) · Mitarbeiter als Figuren, Personalakte mit Sprüchen (Grafik, Leyla) · Aufstieg, Zufriedenheit, Kündigung ⏸ bis 0.6.
 
 ---
 
@@ -450,3 +466,4 @@ Dazu wird die **Eingabeprobe** um jeden neuen Bedienschritt erweitert (Raum baue
 | 1.1 | 09.12.2026 | Teil B und C fertig (Abschnitte 5a und 9a); Annahmen C-A1 bis C-A4 zur Gegenprüfung, Messung zum Startmotel für Leyla |
 | 1.2 | 09.12.2026 | Teil D fertig (Abschnitt 10a); Annahmen D-A1 bis D-A8 zur Gegenprüfung |
 | 1.3 | 09.12.2026 | Teil E fertig (Abschnitt 11a); Annahmen E-A1 bis E-A8 und Prüffall 37 zur Gegenprüfung; Zwischenprüfung durch Norman steht aus |
+| 1.4 | 09.12.2026 | Teil F fertig (Abschnitt 12a); Annahmen F-A1 bis F-A6 zur Gegenprüfung |

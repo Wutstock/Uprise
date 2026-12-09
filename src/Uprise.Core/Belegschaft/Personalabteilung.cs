@@ -1,0 +1,120 @@
+using static Uprise.Core.Texte.Sprache;
+using Uprise.Core.Gaeste;
+using Uprise.Core.Welt;
+
+namespace Uprise.Core.Belegschaft;
+
+/// <summary>
+/// Team und Bewerberpool (Bauplan 0.4, Abschnitt 12; Zahlenpaket 10): zu jeder Jahreszeit 3 neue Bewerber, einstellen und
+/// entlassen. Die Bewerber haengen fest an Startzahl und Jahreszeit. Aufstieg, Zufriedenheit und Kuendigung ⏸ bis 0.6.
+/// </summary>
+public sealed class Personalabteilung
+{
+    private readonly List<Mitarbeiter> _team = new();
+    private readonly List<Mitarbeiter> _bewerber = new();
+    private readonly Func<int> _startzahl;
+
+    public Personalabteilung(Personalregeln regeln, Func<int> startzahl)
+    {
+        Regeln = regeln;
+        _startzahl = startzahl;
+    }
+
+    public Personalregeln Regeln { get; }
+
+    /// <summary>Wer im Motel arbeitet (die Liste lebt: Kosten und Gaeste lesen immer den aktuellen Stand).</summary>
+    public IReadOnlyList<Mitarbeiter> Team => _team;
+
+    public IReadOnlyList<Mitarbeiter> Bewerber => _bewerber;
+
+    public int NaechsteId { get; private set; } = 1;
+
+    public event Action? Geaendert;
+
+    public int Anzahl(string rolle) => _team.Count(m => m.Rolle == rolle);
+
+    /// <summary>Grundforschung: jede Person 0,5 Forschungspunkte am Tag (Zahlenpaket 11).</summary>
+    public double Grundforschung => _team.Count * Regeln.GrundforschungJeKopf;
+
+    /// <summary>Forscher im Planungsbuero: die besten, so viele wie Arbeitsplaetze da sind.</summary>
+    public double Bueroforschung(int plaetze) => _team.Where(m => m.Rolle == "forscher").Select(Regeln.ForscherPunkte)
+        .OrderByDescending(p => p).Take(Math.Max(0, plaetze)).Sum();
+
+    /// <summary>Forscher ohne Arbeitsplatz (fuer den Hinweis „Planungsbüro zu klein“).</summary>
+    public int ForscherOhnePlatz(int plaetze) => Math.Max(0, Anzahl("forscher") - Math.Max(0, plaetze));
+
+    public void Startteam(IEnumerable<Startkraft> start)
+    {
+        _team.Clear();
+        foreach (var k in start)
+        {
+            var (name, eigenschaft) = Regeln.Startteam.TryGetValue(k.Rolle, out var s) ? s : (k.Name, null);
+            _team.Add(new Mitarbeiter(NaechsteId++, k.Rolle, name, 1, eigenschaft, k.LohnJeTag));
+        }
+        Geaendert?.Invoke();
+    }
+
+    /// <summary>Zu Beginn jeder Jahreszeit: der alte Pool geht, 3 neue Bewerber kommen.</summary>
+    public void NeueBewerber(Kalender k)
+    {
+        _bewerber.Clear();
+        var z = Zufall.Fuer(_startzahl(), k.Tag, -77);
+        for (int i = 0; i < Regeln.BewerberJeJahreszeit; i++)
+        {
+            // Die ersten drei decken nach Moeglichkeit verschiedene Aufgaben ab.
+            var rollen = Regeln.Rollen.Where(r => _bewerber.All(b => b.Rolle != r.Id)).ToList();
+            if (rollen.Count == 0) rollen = Regeln.Rollen.ToList();
+            string rolle = rollen[z.Next(rollen.Count)].Id;
+            int stufe = z.NextDouble() < Regeln.Stufe2Anteil ? 2 : 1;
+            string? eigenschaft = z.NextDouble() < Regeln.OhneEigenschaftAnteil || Regeln.Eigenschaften.Count == 0
+                ? null : Regeln.Eigenschaften[z.Next(Regeln.Eigenschaften.Count)].Id;
+            string name = $"{Regeln.Vornamen[z.Next(Regeln.Vornamen.Count)]} {Regeln.Nachnamen[z.Next(Regeln.Nachnamen.Count)]}";
+            _bewerber.Add(new Mitarbeiter(NaechsteId++, rolle, name, stufe, eigenschaft, Regeln.Lohn(rolle, stufe, eigenschaft)));
+        }
+        Geaendert?.Invoke();
+    }
+
+    public bool Einstellen(int bewerberId, out string? grund)
+    {
+        grund = null;
+        var b = _bewerber.FirstOrDefault(x => x.Id == bewerberId);
+        if (b is null)
+        {
+            grund = T("Diese Bewerbung gibt es nicht mehr.");
+            return false;
+        }
+        _bewerber.Remove(b);
+        _team.Add(b);
+        Geaendert?.Invoke();
+        return true;
+    }
+
+    /// <summary>Entlassen (die Rueckfrage stellt die Oberflaeche, U9). Kein Abfindungsgeld in 0.4.</summary>
+    public bool Entlassen(int id)
+    {
+        int weg = _team.RemoveAll(m => m.Id == id);
+        if (weg > 0) Geaendert?.Invoke();
+        return weg > 0;
+    }
+
+    public void Leeren()
+    {
+        _team.Clear();
+        _bewerber.Clear();
+        NaechsteId = 1;
+        Geaendert?.Invoke();
+    }
+
+    public void Setzen(IEnumerable<Mitarbeiter> team, IEnumerable<Mitarbeiter> bewerber, int naechsteId)
+    {
+        // Erst festhalten: Die Aufrufer reichen oft die eigenen Listen (Team.Append(...)) herein.
+        var neuesTeam = team.ToList();
+        var neueBewerber = bewerber.ToList();
+        _team.Clear();
+        _team.AddRange(neuesTeam);
+        _bewerber.Clear();
+        _bewerber.AddRange(neueBewerber);
+        NaechsteId = naechsteId;
+        Geaendert?.Invoke();
+    }
+}

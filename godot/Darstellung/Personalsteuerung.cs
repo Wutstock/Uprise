@@ -1,0 +1,73 @@
+using static Uprise.Core.Texte.Sprache;
+using Uprise.Core.Welt;
+
+namespace Uprise.Darstellung;
+
+/// <summary>
+/// Verbindet Personal und Forschung des Kerns mit der Oberflaeche (Bauplan 0.4, Teil F): Einstellen, Entlassen mit Rueckfrage,
+/// Forschung einreihen und abbrechen, Forschungsfenster (Taste R), Materialien freischalten. Rechnet nichts selbst.
+/// </summary>
+internal sealed class Personalsteuerung
+{
+    private readonly Spielwelt _welt;
+    private readonly Oberflaeche _ui;
+
+    public Personalsteuerung(Spielwelt welt, Oberflaeche ui, Action materialienPruefen)
+    {
+        _welt = welt;
+        _ui = ui;
+        welt.Personal.Geaendert += Auffrischen;
+        welt.Forschung.Geaendert += Auffrischen;
+        welt.Forschung.Abgeschlossen += _ => materialienPruefen();
+        ui.EinstellenGewuenscht += Einstellen;
+        ui.EntlassenGewuenscht += Entlassen;
+        ui.ForschungGewuenscht += Forschen;
+    }
+
+    /// <summary>Taste R: nur im Motel (im Sandkasten ist alles erforscht).</summary>
+    public void ForschungUmschalten()
+    {
+        if (_ui.Forschung.Visible) _ui.Forschung.Schliessen();
+        else if (_welt.Art == Spielart.Motel) _ui.Forschung.Oeffnen(_welt);
+        else _ui.Meldung(T("Im Sandkasten ist alles erforscht."));
+    }
+
+    private void Auffrischen()
+    {
+        _ui.Verwaltung.Auffrischen();
+        _ui.Forschung.Auffrischen();
+    }
+
+    private void Einstellen(int id)
+    {
+        var b = _welt.Personal.Bewerber.FirstOrDefault(x => x.Id == id);
+        if (_welt.Personal.Einstellen(id, out var grund))
+            _ui.Meldung(T("{0} fängt morgen an. Lohn: {1} am Tag.", b!.Name, Mass.Euro(b.LohnJeTag)));
+        else _ui.Meldung(grund ?? T("Geht nicht."), fehler: true);
+    }
+
+    private void Entlassen(int id)
+    {
+        var m = _welt.Personal.Team.FirstOrDefault(x => x.Id == id);
+        if (m is null) return;
+        string warnung = _welt.Personal.Anzahl(m.Rolle) == 1 && m.Rolle == "rezeption"
+            ? T("\nDann ist niemand mehr an der Rezeption: Es checkt kein Gast mehr ein.") : "";
+        _ui.Rueckfrage(T("{0} wirklich entlassen?{1}", m.Name, warnung), () =>
+        {
+            if (_welt.Personal.Entlassen(id)) _ui.Meldung(T("{0} packt die Sachen.", m.Name));
+        });
+    }
+
+    private void Forschen(string id, bool einreihen)
+    {
+        var p = _welt.Forschung.Regeln.Finde(id);
+        if (p is null) return;
+        if (!einreihen)
+        {
+            if (_welt.Forschung.Abbrechen(id)) _ui.Meldung(T("Forschung „{0}“ abgebrochen, das Geld ist zurück.", p.Name));
+            return;
+        }
+        if (_welt.Forschung.Einreihen(id, out var grund)) _ui.Meldung(T("Forschung „{0}“ eingereiht ({1}).", p.Name, Mass.Euro(p.Euro)));
+        else _ui.Meldung(grund ?? T("Geht nicht."), fehler: true);
+    }
+}

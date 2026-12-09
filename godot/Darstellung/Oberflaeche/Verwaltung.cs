@@ -13,7 +13,7 @@ namespace Uprise.Darstellung;
 /// </summary>
 public partial class Verwaltung : Control
 {
-    public const int UebersichtReiter = 0, FinanzenReiter = 1, BerichteReiter = 2, AussenReiter = 3;
+    public const int UebersichtReiter = 0, FinanzenReiter = 1, BerichteReiter = 2, AussenReiter = 3, PersonalReiter = 4;
 
     /// <summary>Kredit-Knoepfe: so viel auf einmal.</summary>
     public const double KreditSchritt = 1000;
@@ -30,6 +30,9 @@ public partial class Verwaltung : Control
     private readonly Button _tilgen;
     private readonly Button _allesTilgen;
     private Spielwelt? _welt;
+
+    /// <summary>Reiter Personal (Teil F).</summary>
+    internal Personalseite Personal { get; } = new();
 
     /// <summary>Betrag &gt; 0 = Kredit aufnehmen, &lt; 0 = tilgen.</summary>
     public event Action<double>? KreditGewuenscht;
@@ -94,6 +97,10 @@ public partial class Verwaltung : Control
         knoepfe.AddChild(_stellplaetze);
         aussen.AddChild(knoepfe);
         _reiter.AddChild(aussen);
+        var rollen = new ScrollContainer { Name = T("Personal"), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        Personal.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        rollen.AddChild(Personal);
+        _reiter.AddChild(rollen);
     }
 
     public int Reiter => _reiter.CurrentTab;
@@ -126,6 +133,7 @@ public partial class Verwaltung : Control
         _haltestelle.Disabled = a.HaltestellePreis is null || a.HaltestelleStufe == 1 && !a.Stufe2Erlaubt;
         _stellplaetze.Text = a.StellplatzPreis is { } sp ? T("+4 Stellplätze ({0})", Mass.Euro(sp)) : T("Parkplatz voll ausgebaut");
         _stellplaetze.Disabled = a.StellplatzPreis is null;
+        Personal.Fuellen(_welt);
     }
 
     internal Vector2 HaltestelleKnopfMitte => _haltestelle.GetGlobalRect().GetCenter();

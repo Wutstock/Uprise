@@ -11,13 +11,19 @@ Statik: liegt auf dem Boden, trägt nichts.";
 "
 Auslastung etwa {0}";
 "
+Dann ist niemand mehr an der Rezeption: Es checkt kein Gast mehr ein.";
+"
 Der Riss zählt wie 100 % Überlast.";
 "
 Mauerwerk gibt es nach der Forschung.";
 "
 Mit diesem Raum wäre etwas am Tragwerk überlastet. Bauen geht trotzdem.";
 "
+Warteschlange: {0} von {1} Plätzen. Bezahlt wird beim Einreihen; Abbrechen gibt das Geld zurück.";
+"
 {0} vorhandene Teile mitgenutzt, spart {1}";
+"
+⚠ {0} Forscher ohne Arbeitsplatz: Das Planungsbüro braucht 2 m je Platz.";
    [color=#9aa](vorher {0:0.0})[/color];
    [color=#9aa](vorher {0})[/color];
   (Zeit auf 1× gebremst);
@@ -36,6 +42,7 @@ Mit diesem Raum wäre etwas am Tragwerk überlastet. Bauen geht trotzdem.";
  · {0} Trümmerhaufen;
  · {0} hängen in der Luft;
  · {0} überlastet ⚠;
+ · 🔥 Übung +{0:0};
  – dringend reparieren;
  – kaputt, nicht benutzbar;
  ⚠ Kein Bad in Reichweite: nur Tiefstpreis (ein Bad reicht für 4 Zimmer);
@@ -104,6 +111,7 @@ Belegung: {0};
 Berichte;
 Betrag fehlt.;
 Betrieb;
+Bewerbungen (neue zu jeder Jahreszeit);
 Bewertung am Ende: {0:0.0} Sterne;
 Bewertung der Gäste der letzten 3 Tage und belegte Zimmer;
 Bewertung: {0:0.0} Sterne · Ruf: {1:0.0} · Schwierigkeit: {2};
@@ -115,6 +123,8 @@ Bodenabschnitt {0}–{1} m ist leer.;
 Bodenart „{0}“ gibt es nicht.;
 "Bodendruck: {0} von dem, was der Boden trägt – {1}
 ";
+Braucht die Forschung „{0}“ (Taste R).;
+Braucht zuerst: {0}.;
 "Breite: {0} · Tiefe: {1}
 ";
 Bushaltestelle;
@@ -159,9 +169,12 @@ Die Haltestelle ist schon ganz ausgebaut.;
 Die Sandsäcke waren zu viel:;
 Die Statik konnte nicht gerechnet werden ({0}).;
 Die Testlast braucht ein Gewicht.;
+Die Warteschlange ist voll ({0} Plätze).;
 Die Zeit läuft wieder.;
 Die {0} braucht unten den Boden oder einen Träger bzw. eine Decke.;
 Dienstleister;
+Diese Bewerbung gibt es nicht mehr.;
+Diese Forschung gibt es nicht.;
 Diese Raumart gibt es nicht.;
 Dieser Bau ist beweglich und lässt sich nicht berechnen. Er braucht mehr Halt.;
 Dieses Bauteil abreißen;
@@ -185,6 +198,9 @@ Eine Stahlbetonstütze mit 5 t Sandsäcken obendrauf. Alles, was oben drückt, k
 Eine {0} steht senkrecht.;
 Einen Teil des Kredits zurückzahlen;
 Einnahmen {0} · Ausgaben {1};
+Einreihen ({0});
+Einstellen;
+Entlassen;
 "Entspannt: 4.500 € Start, ohne Pleite. Normal: 3.000 €, Pleite nach 7 Tagen im Minus.
 Anspruchsvoll: 1.800 €, Pleite nach 4 Tagen.";
 Erdgeschoss;
@@ -195,6 +211,12 @@ Es gibt noch keinen gespeicherten Bau.;
 Fertig gebaut: {0}.;
 Fertigen Bau zu einem Prüffall laden (ersetzt den jetzigen Bau);
 Finanzen;
+Forschung;
+Forschung abgebrochen: {0};
+Forschung fertig: {0}. {1};
+Forschung „{0}“ abgebrochen, das Geld ist zurück.;
+Forschung „{0}“ eingereiht ({1}).;
+Forschung: {0};
 Frei;
 Frei bauen ohne Geld, mit Beispielbauten zum Ausprobieren der Statik;
 Frühling;
@@ -212,6 +234,7 @@ Geht nicht.;
 Geladen ({0} Bauteile).;
 Geld von der Bank leihen. Zinsen am Ende jeder Jahreszeit.;
 Geld-Ansicht;
+Gerade keine. Zur nächsten Jahreszeit kommen neue.;
 Gerechnet in {0} ms ({1} Stäbe);
 Gespeichert ({0} Bauteile).;
 Gespeicherten Bau laden;
@@ -235,6 +258,7 @@ Im Bau klemmen die Türen. Er steht {0} schief.;
 Im Minus nimmt niemand Aufträge an. Erst Geld beschaffen (Kredit in der Verwaltung).;
 Im Minus! Noch 1 Tag bis zur Pleite. Kredit aufnehmen oder Kosten senken.;
 Im Minus! Noch {0} Tage bis zur Pleite. Kredit aufnehmen oder Kosten senken.;
+Im Sandkasten ist alles erforscht.;
 Imbiss;
 Imbiss: Wareneinsatz;
 Imbiss: {0} Gäste;
@@ -326,6 +350,8 @@ Sandsäcke mit {0};
 Auf vorhandene Sandsäcke klicken = wieder wegnehmen.";
 Sandsäcke {0};
 Schließen (O oder Esc);
+Schließen (R oder Esc);
+Schon erforscht.;
 Schuld {0} · frei {1} · Zinsen {2} je Jahreszeit (nächste: {3});
 Schwierigkeit: {0};
 Senkrecht, trennt Räume und kann tragen. Rastet auf 1 m ein.;
@@ -342,6 +368,7 @@ Statik (T);
 Statik: Wie viel Kraft braucht jedes Teil?;
 "Steht ohne Fundament auf dem Boden.
 ";
+Steht schon in der Warteschlange.;
 Steht sicher;
 Strom und Wasser;
 Stufe 2 braucht die Forschung „Haltestelle Stufe 2“.;
@@ -349,6 +376,7 @@ Stufe 2 braucht erst die Forschung „Haltestelle Stufe 2“.;
 Stütze;
 Tag {0} · {1:00}:{2:00};
 Tag {0}: {1};
+Team;
 Testlast;
 Testlast Nr. {0} gibt es schon.;
 Testlast Nr. {0} hat kein Gewicht.;
@@ -421,6 +449,7 @@ Zweimal dasselbe Holzhaus, oben liegen 2 m Moor, darunter Lehm. Links 1 m tiefe 
 [font_size=20]Kontostand: {0}[/font_size];
 ab {0:0.#} m {1};
 am Limit;
+braucht {0};
 entspannt;
 gerissen – Mauerwerk hält keinen Zug aus;
 gibt langsam nach;
@@ -436,15 +465,19 @@ in weniger als einer Stunde;
 kein Zimmer frei;
 keine Rezeption;
 links {0}, rechts {1};
+läuft, aber niemand forscht;
+läuft, noch {0:0} Tage;
 nicht erreichbar;
 noch unbekannt (Probebohrung machen);
 raumarten.json fehlt im Kern.;
 start.json fehlt im Kern.;
 unter 1 mm;
 unter 70 % – entspannt;
+wartet auf Platz {0};
 zieht ;
 zu teuer;
 {0:0.#}–{1:0.#} m {2};
+{0:0.0} Punkte am Tag: Grundforschung aller {1} Leute {2:0.0} · Planungsbüro {3:0.0} ({4} Plätze);
 {0:0.0}°;
 {0}  {1} {2}/Tag;
 "{0} (Raum Nr. {1})
@@ -453,6 +486,7 @@ zu teuer;
 {0} (trägt {1} je m²);
 {0} Bauteile · {1} · {2};
 {0} Decken;
+{0} Leute, Löhne {1} am Tag · Grundforschung {2:0.0} Punkte am Tag;
 {0} Nr. {1};
 "{0} Nr. {1}
 ";
@@ -471,6 +505,7 @@ Der letzte Bericht steht in der Verwaltung.";
 {0} braucht ein Fenster: an die linke oder rechte Gebäudekante bauen.;
 {0} braucht mindestens {1} m Breite.;
 {0} fehlt im Kern.;
+{0} fängt morgen an. Lohn: {1} am Tag.;
 {0} gebaut ({1} m, {2}).;
 {0} m;
 "{0} m breit · {1} · von {2} m bis {3} m
@@ -478,10 +513,14 @@ Der letzte Bericht steht in der Verwaltung.";
 {0} m breit, {1};
 {0} muss auf mindestens zwei Stützen oder Wänden liegen (bisher nur auf einer).;
 {0} muss auf mindestens zwei Stützen oder Wänden liegen.;
+{0} packt die Sachen.;
 {0} tilgen;
+{0} wirklich entlassen?{1};
 {0} {1}/Tag;
 {0} · Tag {1}/{2} · {3:00}:{4:00};
 {0} · bisher {1};
+{0} · {1:0}/{2:0} Punkte;
+{0} · {1} · Stufe {2}{3} · {4}/Tag;
 {0} · {1} · noch {2};
 {0} · {1} · {2};
 {0} · {1}/{2} belegt;
@@ -508,3 +547,4 @@ Der letzte Bericht steht in der Verwaltung.";
 ";
 "⚠ Steht auf keiner Decke mehr.
 ";
+✓ {0} · erforscht;

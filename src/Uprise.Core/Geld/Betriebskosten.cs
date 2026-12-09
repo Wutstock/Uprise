@@ -29,8 +29,11 @@ public sealed class Betriebskosten
     /// <summary>Bushaltestelle und Parkplatz: Unterhalt je Tag (Zahlenpaket 8.2).</summary>
     public Aussenanlagen? Aussen { get; set; }
 
-    /// <summary>Wer Lohn bekommt (Startteam; Personal mit Bewerbern kommt mit Teil F).</summary>
-    public IReadOnlyList<Startkraft> Personal { get; set; } = Array.Empty<Startkraft>();
+    /// <summary>Wer Lohn bekommt (das Team der Personalabteilung).</summary>
+    public IReadOnlyList<Belegschaft.Mitarbeiter> Personal { get; set; } = Array.Empty<Belegschaft.Mitarbeiter>();
+
+    /// <summary>Anteil, um den die externe Wartung billiger wird (Hausmeister: 30 %, Zahlenpaket 10).</summary>
+    public Func<double> Wartungsrabatt { get; set; } = () => 0;
 
     /// <summary>Kosten eines Tages ohne Gaeste, wie sie gebucht wuerden (fuer Anzeige und Tests).</summary>
     public double Tageskosten() => Posten().Sum(p => p.Betrag);
@@ -59,11 +62,12 @@ public sealed class Betriebskosten
     private IEnumerable<(Buchungsgruppe Gruppe, string Text, double Betrag, int? RaumId)> Posten()
     {
         double f = Grad.Kosten;
+        double rabatt = Wartungsrabatt();
         foreach (var k in Personal) yield return (Buchungsgruppe.Personal, T("Lohn {0}", k.Name), k.LohnJeTag * f, null);
         yield return (Buchungsgruppe.Betrieb, T("Pacht"), Saetze.PachtJeTag * f, null);
         foreach (var r in _plan.Raeume.Where(r => !r.ImBau))
         {
-            yield return (Buchungsgruppe.Dienstleister, T("Wartung"), Saetze.WartungJeRaumUndTag * f, r.Id);
+            yield return (Buchungsgruppe.Dienstleister, T("Wartung"), Saetze.WartungJeRaumUndTag * f * (1 - rabatt), r.Id);
             yield return (Buchungsgruppe.Betrieb, T("Strom und Wasser"), Saetze.StromWasserJeRaumUndTag * f, r.Id);
             if (Saetze.Gemeinschaftsraeume.Contains(r.ArtId))
                 yield return (Buchungsgruppe.Dienstleister, T("Reinigung"), Saetze.ReinigungJeGemeinschaftsraumUndTag * f, r.Id);

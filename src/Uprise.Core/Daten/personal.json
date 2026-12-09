@@ -1,0 +1,30 @@
+{
+  "quelle": "Zahlenpaket v0.3, Abschnitt 10; Bauplan Stufe 0.4, Abschnitt 12. Namen und Sprüche Platzhalter bis Leylas Texte kommen.",
+  "rollen": [
+    { "id": "rezeption", "name": "Rezeption", "grundlohn": 22, "aufgabe": "Checkt Gäste ein. Eine Kraft 6–22 Uhr, ab zwei rund um die Uhr." },
+    { "id": "hausmeister", "name": "Hausmeister", "grundlohn": 20, "aufgabe": "Bessert jeden Tag den schlechtesten Raum aus und senkt die Wartungskosten." },
+    { "id": "imbiss", "name": "Imbiss", "grundlohn": 22, "aufgabe": "Betreibt den Imbiss. Ohne Imbisskraft bleibt er zu." },
+    { "id": "forscher", "name": "Forschung", "grundlohn": 80, "aufgabe": "Forscht im Planungsbüro (3 Forschungspunkte am Tag)." }
+  ],
+  "lohnJeStufe": 0.25,
+  "eigenschaften": [
+    { "id": "fleissig", "name": "fleißig", "tempo": 0.15, "qualitaet": 0, "lohn": 0 },
+    { "id": "langsam", "name": "langsam", "tempo": -0.15, "qualitaet": 0, "lohn": -0.10 },
+    { "id": "gruendlich", "name": "gründlich", "tempo": -0.05, "qualitaet": 0.15, "lohn": 0 }
+  ],
+  "ohneEigenschaftAnteil": 0.4,
+  "bewerberJeJahreszeit": 3,
+  "stufe2Anteil": 0.2,
+  "grundforschungJeKopf": 0.5,
+  "forscherFp": 3,
+  "forscherFpJeStufe": 1.25,
+  "planungsbueroMeterJePlatz": 2,
+  "hausmeisterJeTag": 0.02,
+  "hausmeisterWartungsrabatt": 0.3,
+  "startteam": {
+    "rezeption": { "name": "Doris Klingel", "eigenschaft": null },
+    "hausmeister": { "name": "Erwin Schraube", "eigenschaft": "gruendlich" }
+  },
+  "vornamen": ["Anke", "Bruno", "Cem", "Dana", "Egon", "Fiona", "Gregor", "Hilde", "Ilias", "Jana", "Kalle", "Lotte", "Mehmet", "Nele", "Otto", "Paula", "Rudi", "Sanne", "Timo", "Uschi", "Vito", "Wiebke"],
+  "nachnamen": ["Bettlaken", "Kaffeefleck", "Schlüsselbund", "Fußmatte", "Klingelknopf", "Zimmerpflanze", "Wasserhahn", "Treppenlift", "Notausgang", "Schaumstoff", "Heizkörper", "Lattenrost"]
+}

@@ -220,9 +220,8 @@ public class GaesteTests
             for (int t = 0; t < 35; t++) BisMitternacht(welt);
             bilanzen.AddRange(Enumerable.Range(ab, 21).Select(welt.Kasse.Tagesbilanz));
         }
-        // Ziel laut Bauplan +40 bis +90. Stand Teil E: rund +38 bis +42, weil die Kosten etwa 130 statt 115 € betragen
-        // (Hausmeister-Rabatt auf die Wartung kommt erst mit Teil F). Hinweis an Leyla im Bauplan, Abschnitt 11a.
-        Assert.InRange(bilanzen.Average(), 30, 90);
+        // Stand Teil F (mit Hausmeister-Rabatt auf die Wartung): rund +42 €, also knapp im Ziel. Hinweis an Leyla, Abschnitt 12a.
+        Assert.InRange(bilanzen.Average(), 40, 90);
     }
 
     [Fact]

@@ -279,7 +279,22 @@ public static class Eingabeprobe
         await Klick(s, s.Ui.Verwaltung.HaltestelleKnopfMitte);
         Pruefe("„Bushaltestelle bauen“ in der Verwaltung kostet 400 €", s.Welt.Aussenanlagen.HaltestelleStufe == 1
             && s.Welt.Kasse.Buchungen.Any(b => b.Betrag == -400));
+        s.Ui.Verwaltung.Oeffnen(s.Welt, Verwaltung.PersonalReiter);
+        await Bild(s);
+        var bewerber = s.Welt.Personal.Bewerber[0];
+        await Klick(s, s.Ui.Verwaltung.Personal.KnopfMitte(bewerber.Id));
+        Pruefe("„Einstellen“ im Reiter Personal holt den Bewerber ins Team", s.Welt.Personal.Team.Contains(bewerber)
+            && s.Welt.Personal.Bewerber.Count == 2);
         s.Ui.Verwaltung.Schliessen();
+        await Klick(s, s.Ui.KnopfMitte(Werkzeug.Stuetze));
+        Pruefe("Mauerwerk-Stützen im Motel erst nach der Forschung", s.Ui.MaterialGesperrt("mauerwerk") && !s.Ui.MaterialGesperrt("holz"));
+        await Taste(s, Key.R);
+        await Bild(s);
+        await Klick(s, s.Ui.Forschung.KnopfMitte("statik"));
+        Pruefe("R öffnet die Forschung, „Einreihen“ startet Statik-Grundlagen", s.Ui.Forschung.Visible
+            && s.Welt.Forschung.Schlange.Contains("statik") && s.Ui.Forschung.ZeilenText("statik").Contains("läuft"));
+        await Taste(s, Key.Escape);
+        Pruefe("Esc schließt die Forschung", !s.Ui.Forschung.Visible && !s.Ui.Pausemenue.Visible);
         s.ZeitVorspulen(24 * 6);
         Pruefe("in sechs Tagen mit Haltestelle haben Gäste gewohnt und bezahlt",
             s.Welt.Kasse.Buchungen.Any(b => b.Gruppe == Uprise.Core.Geld.Buchungsgruppe.Zimmer) && s.Welt.Gaeste.Belegung.Any(b => b.Belegt > 0));

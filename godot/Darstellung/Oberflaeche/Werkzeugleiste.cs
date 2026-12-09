@@ -78,15 +78,17 @@ public partial class Werkzeugleiste : PanelContainer
     public void WaehleLast(double tonnen) => _lastKnoepfe[tonnen].SetPressedNoSignal(true);
     public void WaehleTiefe(int tiefe) => _tiefeKnoepfe[tiefe].SetPressedNoSignal(true);
 
-    /// <summary>Graut Materialien aus, die es fuer die Bauteilart nicht gibt.</summary>
-    public void MaterialienFuer(BauteilArt? art, Materialkatalog katalog, bool testlast)
+    /// <summary>Graut Materialien aus, die es fuer die Bauteilart nicht gibt oder die noch nicht erforscht sind
+    /// (<paramref name="gesperrt"/> liefert dann den Grund).</summary>
+    public void MaterialienFuer(BauteilArt? art, Materialkatalog katalog, bool testlast, Func<string, string?>? gesperrt = null)
     {
         foreach (var m in katalog.Alle)
         {
             var k = _materialKnoepfe[m.Id];
-            bool erlaubt = !testlast && (art is null || m.Erlaubt(art.Value));
+            string? forschung = gesperrt?.Invoke(m.Id);
+            bool erlaubt = !testlast && (art is null || m.Erlaubt(art.Value)) && forschung is null;
             k.Disabled = !erlaubt;
-            k.TooltipText = erlaubt ? "" : art == BauteilArt.Fundament
+            k.TooltipText = erlaubt ? "" : forschung is not null && (art is null || m.Erlaubt(art.Value)) ? forschung : art == BauteilArt.Fundament
                 ? T("Fundamente gibt es aus Mauerwerk (Stein) oder Stahlbeton.")
                 : (m.Hinweis ?? T("Für dieses Bauteil nicht möglich."));
         }

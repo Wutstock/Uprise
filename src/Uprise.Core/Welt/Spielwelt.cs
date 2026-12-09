@@ -1,7 +1,9 @@
+using Uprise.Core.Belegschaft;
 using Uprise.Core.Boden;
 using Uprise.Core.Gaeste;
 using Uprise.Core.Geld;
 using Uprise.Core.Versagen;
+using Uprise.Core.Wissen;
 
 namespace Uprise.Core.Welt;
 
@@ -16,7 +18,10 @@ public sealed class Spielwelt
 
     /// <param name="kosten">Laufende Kosten; ohne Angabe aus <c>Daten/kosten.json</c>.</param>
     /// <param name="gaeste">Gaeste-Zahlen; ohne Angabe aus <c>Daten/gaeste.json</c>.</param>
-    public Spielwelt(Bauwerk bauwerk, Startwerte start, Raumkatalog raumarten, Kostensaetze? kosten = null, Gaesteregeln? gaeste = null)
+    /// <param name="personal">Personal-Zahlen; ohne Angabe aus <c>Daten/personal.json</c>.</param>
+    /// <param name="forschung">Forschungen; ohne Angabe aus <c>Daten/forschung.json</c>.</param>
+    public Spielwelt(Bauwerk bauwerk, Startwerte start, Raumkatalog raumarten, Kostensaetze? kosten = null, Gaesteregeln? gaeste = null,
+        Personalregeln? personal = null, Forschungsregeln? forschung = null)
     {
         Bauwerk = bauwerk;
         _start = start;
@@ -27,12 +32,16 @@ public sealed class Spielwelt
         Pleite = new Pleitewaechter(Kasse);
         Berichte = new Berichtswesen(Kasse, Kredit);
         Raumplan = new Raumplan(bauwerk, raumarten);
-        Betriebskosten = new Betriebskosten(Kasse, bauwerk, Raumplan, kosten);
+        Personal = new Personalabteilung(personal ?? Personalregeln.Standard(), () => Bauwerk.Boden.Startzahl);
+        Forschung = new Forschungsabteilung(forschung ?? Forschungsregeln.Standard(), Kasse);
+        Betriebskosten = new Betriebskosten(Kasse, bauwerk, Raumplan, kosten) { Personal = Personal.Team };
+        Betriebskosten.Wartungsrabatt = () => Personal.Anzahl("hausmeister") > 0 ? Personal.Regeln.HausmeisterWartungsrabatt : 0;
         Aussenanlagen = new Aussenanlagen(Kasse, gaeste);
         Betriebskosten.Aussen = Aussenanlagen;
         Bewertung = new Bewertungssystem(gaeste);
         Gaeste = new Gaestesystem(gaeste, Raumplan, Kasse, Aussenanlagen, Bewertung, () => Bauwerk.Spielminuten,
-            () => Bauwerk.Boden.Startzahl, () => Betriebskosten.Personal);
+            () => Bauwerk.Boden.Startzahl, () => Personal.Team);
+        Forschung.Abgeschlossen += id => { if (id == "haltestelle2") Aussenanlagen.Stufe2Erlaubt = true; };
         Berichte.Gaeste = Gaeste;
         Verlauf = new Verlauf(bauwerk);
         Baufirma = new Baufirma(bauwerk, Raumplan, Verlauf, Kasse);
@@ -46,6 +55,24 @@ public sealed class Spielwelt
         Zeit.Anmelden(Baufirma);
         Zeit.Anmelden(Gaeste);
     }
+
+    /// <summary>Team und Bewerber (Bauplan 0.4, Abschnitt 12).</summary>
+    public Personalabteilung Personal { get; }
+
+    /// <summary>Forschung mit Warteschlange (Bauplan 0.4, Abschnitt 12).</summary>
+    public Forschungsabteilung Forschung { get; }
+
+    /// <summary>Arbeitsplaetze fuer Forscher: je 2 m Planungsbuero, benutzbar und erreichbar (Zahlenpaket 11).</summary>
+    public int Forscherplaetze => Raumplan.Raeume.Where(r => r.ArtId == "planungsbuero" && r.Benutzbar && Raumplan.Erreichbar(r))
+        .Sum(r => r.BreiteM / Personal.Regeln.PlanungsbueroMeterJePlatz);
+
+    /// <summary>Forschungspunkte am Tag: Grundforschung aller plus Forscher im Planungsbuero.</summary>
+    public double Forschungsrate => Personal.Grundforschung + Personal.Bueroforschung(Forscherplaetze);
+
+    /// <summary>Darf dieses Material fuer dieses Bauteil gebaut werden? Im Motel erst nach der Forschung (Annahme F-A1:
+    /// Fundamente aus Stein gehen immer, sonst waere die Moorlinse am Anfang nicht zu bebauen).</summary>
+    public bool MaterialErforscht(string materialId, BauteilArt art) =>
+        Art != Spielart.Motel || art == BauteilArt.Fundament || Forschung.MaterialFrei(materialId);
 
     /// <summary>Gaeste: Anreise, Rezeption, Zimmer, Abreise (Bauplan 0.4, Abschnitt 11).</summary>
     public Gaestesystem Gaeste { get; }
@@ -101,10 +128,25 @@ public sealed class Spielwelt
     {
         if (Art != Spielart.Motel) return;
         Instandhaltung.Altern(1);
+        Hausmeistern();
         Betriebskosten.Buchen(heute.Tag - 1, Gaeste.BelegteZimmer.Select(Raumplan.Finde).OfType<Raum>());
         Bewertung.Tagesabschluss(heute.Tag - 1);
         Gaeste.NeuerTag(heute, meldungen);
+        Forschung.Tagesabschluss(Forschungsrate, Bauwerk.Bauteile.GroupBy(b => b.MaterialId)
+            .ToDictionary(g => g.Key, g => g.Sum(b => b.LaengeMeter)), meldungen);
         Pleite.Tagesabschluss(meldungen);
+    }
+
+    /// <summary>Jeder Hausmeister bessert den schlechtesten Raum um 2 % am Tag aus (× Qualitaet; Zahlenpaket 10).
+    /// Kaputte Raeume repariert er nicht, die braucht die Baufirma.</summary>
+    private void Hausmeistern()
+    {
+        foreach (var h in Personal.Team.Where(m => m.Rolle == "hausmeister"))
+        {
+            var raum = Raumplan.Raeume.Where(r => !r.Kaputt && !r.ImBau && r.Zustand < 1).MinBy(r => r.Zustand);
+            if (raum is null) return;
+            Raumplan.Aendern(raum with { Zustand = Math.Min(1, raum.Zustand + Personal.Regeln.HausmeisterJeTag * Personal.Regeln.Qualitaet(h)) });
+        }
     }
 
     private void Jahreszeitabschluss(Kalender neu, List<Meldung> meldungen)
@@ -112,6 +154,7 @@ public sealed class Spielwelt
         if (Art != Spielart.Motel) return;
         Kredit.ZinsenBuchen(neu.Tag - 1);
         Berichte.Jahreszeitabschluss(neu);
+        Personal.NeueBewerber(neu);
     }
 
     public Bauwerk Bauwerk { get; }
@@ -152,11 +195,12 @@ public sealed class Spielwelt
         GradSetzen(grad ?? Schwierigkeit.Normal());
         Kasse.Leeren(Schwierigkeit.Startgeld, unbegrenzt: false);
         Pleite.OhnePleite = Schwierigkeit.OhnePleite;
-        Betriebskosten.Personal = _start.Startteam;
         Bauwerk.Grundstueck.BodenSetzen(Startmotel.Grundstueck(_start, startzahl));
         Startmotel.Bauen(Bauwerk, _start);
         Startmotel.Abnutzen(Bauwerk, _start);
         Startmotel.RaeumeEinrichten(Raumplan, _start);
+        Personal.Startteam(_start.Startteam);
+        Personal.NeueBewerber(Kalender);
         Beginnen(Spielart.Motel);
         Gaeste.Beginnen();
     }
@@ -174,7 +218,11 @@ public sealed class Spielwelt
     public void Geladen(Spielart art, Schwierigkeit grad)
     {
         GradSetzen(grad);
-        Betriebskosten.Personal = art == Spielart.Motel ? _start.Startteam : Array.Empty<Startkraft>();
+        if (art == Spielart.Motel)
+        {
+            Personal.Startteam(_start.Startteam); // aeltere Staende ohne Personal; Spielstand setzt danach das echte Team
+            Personal.NeueBewerber(Kalender);
+        }
         Beginnen(art);
         Gaeste.Beginnen();
     }
@@ -198,7 +246,8 @@ public sealed class Spielwelt
         Kredit.Setzen(0);
         Pleite.Zuruecksetzen();
         Berichte.Leeren();
-        Betriebskosten.Personal = Array.Empty<Startkraft>();
+        Personal.Leeren();
+        Forschung.Leeren();
         Gaeste.Leeren();
         Bewertung.Leeren();
         Aussenanlagen.Setzen(0, 0, false);
@@ -209,6 +258,7 @@ public sealed class Spielwelt
     {
         Art = art;
         Gaeste.Aktiv = art == Spielart.Motel;
+        Forschung.AllesFrei = art != Spielart.Motel;
         Raumplan.PauschalSetzen(art == Spielart.Sandkasten);
         Baufirma.Sofort = art == Spielart.Sandkasten;
         Zeit.Zuruecksetzen();

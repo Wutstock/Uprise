@@ -1,0 +1,88 @@
+using static Uprise.Core.Texte.Sprache;
+using Godot;
+using Uprise.Core.Belegschaft;
+using Uprise.Core.Welt;
+using static Uprise.Darstellung.UiBaukasten;
+
+namespace Uprise.Darstellung;
+
+/// <summary>
+/// Reiter „Personal“ der Verwaltung (UI-Konzept 8; Bauplan 0.4, Abschnitt 12): das Team als Personalakten-Zeilen mit
+/// „Entlassen“, darunter die Bewerber mit „Einstellen“. Rueckfrage und Rechnen machen andere; hier wird nur gezeigt und gemeldet.
+/// </summary>
+public partial class Personalseite : VBoxContainer
+{
+    private readonly VBoxContainer _team = new();
+    private readonly VBoxContainer _bewerber = new();
+    private readonly Label _kopf = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+    private readonly Dictionary<int, Button> _knoepfe = new();
+
+    /// <summary>Einstellen gewuenscht (Id des Bewerbers).</summary>
+    public event Action<int>? EinstellenGewuenscht;
+
+    /// <summary>Entlassen gewuenscht (Id); die Rueckfrage stellt die Oberflaeche.</summary>
+    public event Action<int>? EntlassenGewuenscht;
+
+    public Personalseite()
+    {
+        Name = T("Personal");
+        AddThemeConstantOverride("separation", 6);
+        AddChild(_kopf);
+        AddChild(Ueberschrift(T("Team")));
+        AddChild(_team);
+        AddChild(Ueberschrift(T("Bewerbungen (neue zu jeder Jahreszeit)")));
+        AddChild(_bewerber);
+    }
+
+    public void Fuellen(Spielwelt w)
+    {
+        var p = w.Personal;
+        double loehne = p.Team.Sum(m => m.LohnJeTag);
+        _kopf.Text = T("{0} Leute, Löhne {1} am Tag · Grundforschung {2:0.0} Punkte am Tag", p.Team.Count, Mass.Euro(loehne), p.Grundforschung)
+            + (p.ForscherOhnePlatz(w.Forscherplaetze) is > 0 and var ohne
+                ? T("\n⚠ {0} Forscher ohne Arbeitsplatz: Das Planungsbüro braucht 2 m je Platz.", ohne) : "");
+        _knoepfe.Clear();
+        Leeren(_team);
+        foreach (var m in p.Team) _team.AddChild(Akte(p.Regeln, m, T("Entlassen"), () => EntlassenGewuenscht?.Invoke(m.Id)));
+        Leeren(_bewerber);
+        if (p.Bewerber.Count == 0) _bewerber.AddChild(new Label { Text = T("Gerade keine. Zur nächsten Jahreszeit kommen neue.") });
+        foreach (var b in p.Bewerber) _bewerber.AddChild(Akte(p.Regeln, b, T("Einstellen"), () => EinstellenGewuenscht?.Invoke(b.Id)));
+    }
+
+    internal Vector2 KnopfMitte(int id) => _knoepfe[id].GetGlobalRect().GetCenter();
+
+    /// <summary>„Doris Klingel · Rezeption · Stufe 1 · gründlich · 22 €/Tag“, Aufgabe als Tipp.</summary>
+    private Control Akte(Personalregeln r, Mitarbeiter m, string knopf, Action gedrueckt)
+    {
+        var zeile = Zeile(8);
+        string eigenschaft = r.Eigenschaft(m.Eigenschaft)?.Name is { } e ? " · " + e : "";
+        var text = new Label
+        {
+            Text = T("{0} · {1} · Stufe {2}{3} · {4}/Tag", m.Name, r.Rolle(m.Rolle).Name, m.Stufe, eigenschaft, Mass.Euro(m.LohnJeTag)),
+            TooltipText = r.Rolle(m.Rolle).Aufgabe,
+            MouseFilter = MouseFilterEnum.Pass,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+        };
+        zeile.AddChild(text);
+        var k = Knopf(knopf, "", gedrueckt);
+        _knoepfe[m.Id] = k;
+        zeile.AddChild(k);
+        return zeile;
+    }
+
+    private static Label Ueberschrift(string text)
+    {
+        var l = new Label { Text = text };
+        l.AddThemeFontSizeOverride("font_size", 17);
+        return l;
+    }
+
+    private static void Leeren(Node n)
+    {
+        foreach (var c in n.GetChildren())
+        {
+            n.RemoveChild(c);
+            c.QueueFree();
+        }
+    }
+}

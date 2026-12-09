@@ -13,6 +13,7 @@ public enum Buchungsgruppe
     Bau,
     Kredit,
     Finanzierung,
+    Forschung,
 }
 
 /// <summary>Eine Buchung: positiv = Einnahme, negativ = Ausgabe. Tag = Spieltag, dem sie zugerechnet wird.</summary>
@@ -27,6 +28,7 @@ public sealed record Buchung(int Tag, Buchungsgruppe Gruppe, string Text, double
         Buchungsgruppe.Betrieb => T("Betrieb"),
         Buchungsgruppe.Bau => T("Bau"),
         Buchungsgruppe.Kredit => T("Kreditzinsen"),
+        Buchungsgruppe.Forschung => T("Forschung"),
         _ => T("Kredit aufnehmen und tilgen"),
     };
 }

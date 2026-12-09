@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Uprise.Core.Belegschaft;
 using Uprise.Core.Boden;
 using Uprise.Core.Gaeste;
 using Uprise.Core.Geld;
@@ -37,6 +38,8 @@ public static class Spielstand
         {
             dto.Geld = GeldDto.Von(welt);
             dto.Gaeste = GaesteDto.Von(welt);
+            dto.Personal = PersonalDto.Von(welt);
+            dto.Forschung = ForschungDto.Von(welt);
         }
         return JsonSerializer.Serialize(dto, Optionen);
     }
@@ -70,6 +73,16 @@ public static class Spielstand
                 g.NaechsteId, g.CheckinsHeute, g.Weitergezogen ?? new(),
                 (g.Belegung ?? new()).Select(b => new Belegungstag(b.Tag, b.Belegt, b.Zimmer)));
         }
+        if (dto.Personal is { } p)
+        {
+            var rollen = welt.Personal.Regeln.Rollen.Select(r => r.Id).ToHashSet();
+            IEnumerable<Mitarbeiter> Liste(List<MitarbeiterDto>? l) => (l ?? new()).Where(m => rollen.Contains(m.Rolle ?? ""))
+                .Select(m => new Mitarbeiter(m.Id, m.Rolle!, m.Name ?? "", Math.Clamp(m.Stufe, 1, 5), m.Eigenschaft, m.Lohn));
+            welt.Personal.Setzen(Liste(p.Team), Liste(p.Bewerber), p.NaechsteId);
+        }
+        var f = dto.Forschung;
+        welt.Forschung.Setzen(f?.Fertig ?? new(), f?.Punkte ?? new(), f?.Boost ?? new(), f?.Schlange ?? new(), f?.LetzteRate ?? 0);
+        if (welt.Forschung.Erforscht("haltestelle2")) welt.Aussenanlagen.Stufe2Erlaubt = true;
     }
 
     public static string Speichern(Bauwerk bauwerk, Spielart art = Spielart.Sandkasten, Raumplan? raeume = null, Baufirma? firma = null) =>
@@ -323,6 +336,57 @@ public static class Spielstand
         };
     }
 
+    /// <summary>Team und Bewerber (seit Teil F der Stufe 0.4).</summary>
+    private sealed class PersonalDto
+    {
+        public int NaechsteId { get; set; } = 1;
+        public List<MitarbeiterDto>? Team { get; set; }
+        public List<MitarbeiterDto>? Bewerber { get; set; }
+
+        public static PersonalDto Von(Spielwelt w) => new()
+        {
+            NaechsteId = w.Personal.NaechsteId,
+            Team = w.Personal.Team.Select(MitarbeiterDto.Von).ToList(),
+            Bewerber = w.Personal.Bewerber.Select(MitarbeiterDto.Von).ToList(),
+        };
+    }
+
+    private sealed class MitarbeiterDto
+    {
+        public int Id { get; set; }
+        public string? Rolle { get; set; }
+        public string? Name { get; set; }
+        public int Stufe { get; set; } = 1;
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? Eigenschaft { get; set; }
+        public double Lohn { get; set; }
+
+        public static MitarbeiterDto Von(Mitarbeiter m) => new()
+        {
+            Id = m.Id, Rolle = m.Rolle, Name = m.Name, Stufe = m.Stufe, Eigenschaft = m.Eigenschaft, Lohn = m.LohnJeTag,
+        };
+    }
+
+    /// <summary>Forschung (seit Teil F der Stufe 0.4).</summary>
+    private sealed class ForschungDto
+    {
+        public List<string>? Fertig { get; set; }
+        public Dictionary<string, double>? Punkte { get; set; }
+        public Dictionary<string, double>? Boost { get; set; }
+        public List<string>? Schlange { get; set; }
+        public double LetzteRate { get; set; }
+
+        public static ForschungDto Von(Spielwelt w) => new()
+        {
+            Fertig = w.Forschung.Fertig.OrderBy(x => x, StringComparer.Ordinal).ToList(),
+            Punkte = w.Forschung.Punkte.OrderBy(x => x.Key, StringComparer.Ordinal).ToDictionary(x => x.Key, x => x.Value),
+            Boost = w.Forschung.Boost.OrderBy(x => x.Key, StringComparer.Ordinal).ToDictionary(x => x.Key, x => x.Value),
+            Schlange = w.Forschung.Schlange.ToList(),
+            LetzteRate = w.Forschung.LetzteRate,
+        };
+    }
+
     private sealed class GastDto
     {
         public int Id { get; set; }
@@ -439,6 +503,12 @@ public static class Spielstand
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public GaesteDto? Gaeste { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public PersonalDto? Personal { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public ForschungDto? Forschung { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? NaechsteRaumId { get; set; }
