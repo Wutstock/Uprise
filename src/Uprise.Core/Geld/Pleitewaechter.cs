@@ -29,6 +29,7 @@ public sealed class Pleitewaechter
     /// <summary>Am Tagesende, nach den laufenden Kosten.</summary>
     public void Tagesabschluss(List<Meldung> meldungen)
     {
+        if (Pleite) return;
         if (!_kasse.ImMinus)
         {
             TageImMinus = 0;

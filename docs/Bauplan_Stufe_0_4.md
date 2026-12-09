@@ -1,6 +1,6 @@
 # Bauplan Stufe 0.4 – Das Motel
 
-**Fassung:** 1.1 · **Datum:** 09.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 17 und 18
+**Fassung:** 1.2 · **Datum:** 09.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 17 und 18
 **Status:** ✅ freigegeben (Norman 09.12.2026: F1 ja, F2 ja). Früher: 🟡 Entwurf zur Freigabe. Norman hat am 09.12.2026 Stufe 0.4 freigegeben, „Bauplan zuerst“. Gebaut wird erst, wenn die zwei Fragen in Abschnitt 19 beantwortet sind; den **Umbau (Teil A)** beginnen wir schon vorher, weil er für Spieler nichts ändert.
 **Grundlage:** Designreferenz v0.24 (Abschnitte 1.2, 1.6, 1.7, 2.3, 3.1, 3.3, 3.8, 7.3, 7.4, 8.1–8.7, 9, 10, 13; Leitplanke L12), `Zahlenpaket_v0_3.md` (Abschnitte 3.2, 3.3, 4, 6–12), `UI-Konzept_v0_4.md` (freigegeben, OF-029 ✅), `docs/Code-Richtlinie.md`, `docs/Code-Pruefung_Stufe_0_3.md`.
 
@@ -53,7 +53,7 @@ Bis 0.3 war Uprise ein **Bau-Sandkasten mit echter Statik**. Ab 0.4 wird daraus 
 | **A Umbau** (U1–U5) | Code nach Richtlinie aufteilen, Sprachdatei, Tastentabelle. Kein neues Verhalten | Sandkasten wie 0.3, alle Prüfungen grün |
 | **B Grundgerüst** | Spielwelt mit Kalender, Startmotel, Grundstück 30 m, Hauptmenü, Pause-Menü, Statusleiste | Startmotel steht, Zeit läuft, Kalender zählt · ✅ 09.12.2026, siehe Abschnitt 5a |
 | **C Räume und Bau** | Raumarten, Raum-bauen-Popup, Baufirma mit Warteschlange, Zustand und Reparatur | Motel ausbauen ohne Gäste · ✅ 09.12.2026, siehe Abschnitt 9a |
-| **D Geld** | Kasse, laufende Kosten, Kredit, Pleite, Bericht je Jahreszeit, Geld-Ansicht | Motel verliert Geld wie geplant |
+| **D Geld** | Kasse, laufende Kosten, Kredit, Pleite, Bericht je Jahreszeit, Geld-Ansicht | Motel verliert Geld wie geplant · ✅ 09.12.2026, siehe Abschnitt 10a |
 | **E Gäste** | Anreise, Rezeption, Belegung, Zahlungsbereitschaft, Zufriedenheit, Bewertung, Ruf | **erste echte Spielrunde** – Zwischenprüfung durch Norman |
 | **F Personal und Forschung** | Startteam, Bewerberpool, Hausmeister, Planungsbüro, Forschungsliste | |
 | **G Außenwelt** | Mini-Ebene 2 mit Bushaltestelle und Parkplatz | |
@@ -100,13 +100,13 @@ Grundlage: `docs/Code-Pruefung_Stufe_0_3.md` (Befunde C-01 bis C-11). Jeder Schr
 | Startmotel | ✅ Tragwerk aus 6 Holzstützen und einer Holzdecke über 14 m, höchste Auslastung 28 %. Räume und Zustand 60 % kommen mit Teil C |
 | Hauptmenü | ✅ Weiterspielen · Neues Spiel · Sandkasten · Optionen (gesperrt, kommt später) · Beenden. „Laden“ steht nicht extra da, weil es mit einem Speicherplatz dasselbe ist wie „Weiterspielen“ |
 | Pause-Menü | ✅ Esc, wenn nichts aufgezogen oder ausgewählt ist: Weiter · Speichern · Laden · Hauptmenü; die Zeit steht, solange es offen ist |
-| Statusleiste | 🟡 Kalender und Tempo ✅; Kontostand und Tagesbilanz mit Teil D, Sterne und Belegung mit Teil E |
+| Statusleiste | 🟡 Kalender und Tempo ✅; Kontostand und Tagesbilanz ✅ (Teil D); Sterne und Belegung mit Teil E |
 | Spielstand | ✅ speichert die Spielart; alte Stände laden als Sandkasten |
 | Prüfung | 142 Kern-Tests, Eingabeprobe um 9 Schritte erweitert (Menüs, neues Spiel, Grenze 30 m, Kalender, Speichern und Laden) |
 
 **Hinweise an Leyla (Zahlen) 🔴:** Mit einem zweiten Holzstockwerk kommt das Startmotel auf höchstens 45 % Auslastung. Abschnitt 6 will „knapp“. Selbst mit Zustand 60 % (trägt nur noch 80 %) wären es erst etwa 56 %. Bitte bei Teil C prüfen, ob dünnere Stützen im Startmotel oder ein niedrigerer Zustand gewollt sind.
 
-**Offen für später:** Die Spielzeit (`Spielminuten`) liegt noch im Bauwerk und nicht in der Spielwelt. Das stört nicht und zieht mit Teil D um, wenn die Kasse dazukommt.
+**Offen für später:** Die Spielzeit (`Spielminuten`) liegt noch im Bauwerk und nicht in der Spielwelt. Das stört nicht und zieht mit Teil D um, wenn die Kasse dazukommt. 🟡 Stand Teil D: noch nicht umgezogen; die Kasse liest den Tag über die Spielwelt, ein Umzug ändert also nur eine Stelle. Kommt mit Teil E, wenn die Gäste ebenfalls die Uhr brauchen.
 
 ---
 
@@ -237,6 +237,38 @@ Alle Werte stehen in `Daten/raumarten.json`, nicht im Code. **Raumhöhe** fest 3
 - **Pleite:** Meldung, Spiel endet mit Jahresbericht; „Weiter mit letztem Spielstand“ oder Hauptmenü. Bei „Entspannt“ ist „ohne Pleite“ vorausgewählt.
 - **Preise** kann man erst mit der Forschung „Buchhaltung 1“ ändern (Zahlenpaket 11). Davor zeigt der Reiter „Preise“ die festen Grundpreise mit Schloss.
 - **Schwierigkeitsgrade** aus Zahlenpaket 12 in `Daten/schwierigkeit.json`. Feinregler ⏸ (kommt mit dem Optionsmenü).
+
+---
+
+### 10a. Stand Teil D (09.12.2026, Felix) ✅
+
+| Punkt | Stand |
+|---|---|
+| Zahlen | ✅ `Daten/schwierigkeit.json` (Zahlenpaket 12), `Daten/kosten.json` (Zahlenpaket 7.3), Startteam mit Löhnen in `start.json`, Materialunterhalt je Tag in `materials.json` |
+| Kasse | ✅ jede Buchung mit Tag, Gruppe und Raum. Im Sandkasten gibt es kein Geld |
+| Bezahlen | ✅ Bauauftrag beim Beauftragen; Abbrechen gibt nicht Gebautes ganz, Gebautes zur Hälfte zurück; Raumabriss 30 %; Reparatur; Probebohrung 150 € (wo schon gebohrt wurde, kostenlos) |
+| Laufende Kosten | ✅ um 0:00: Löhne (Rezeption 22 €, Hausmeister 20 €), Pacht 10 €, Wartung 1,50 € und Strom/Wasser 1 € je Raum, Reinigung 3 € je Gemeinschaftsraum, Materialunterhalt. Alles × Kosten-Faktor der Schwierigkeit. Startmotel ohne Gäste: etwa 68–71 € am Tag |
+| Kredit | ✅ Rahmen nach Schwierigkeit, +1.000 € je ganzem Ruf-Stern über 2; Zinsen am Ende jeder Jahreszeit; Tilgung jederzeit |
+| Pleite | ✅ Warnungen am 1., 4. und 6. Tag im Minus, Pleite am 7. Tag (Anspruchsvoll: 4 Tage). Fenster „Pleite“ mit „Weiter mit letztem Spielstand“ oder „Hauptmenü“. „Ohne Pleite“ bei Entspannt |
+| Berichte | ✅ Bericht je Jahreszeit und Jahresabschluss nach dem Winter, mit Vergleich zum vorigen; Archiv in der Verwaltung |
+| Oberfläche | ✅ Statusleiste „2.864 € ▼ −68 €/Tag“ (am ersten Tag geschätzt); Verwaltung mit Taste O oder Klick auf den Kontostand: Reiter Übersicht, Finanzen (mit Kredit-Knöpfen), Berichte; Knopf „Geld-Ansicht“ färbt jeden Raum grün oder rot mit Euro am Tag; Schwierigkeit im Hauptmenü |
+| Spielstand | ✅ Kontostand, Buchungen, Kredit, Pleite-Zähler, Ruf, Schwierigkeit und Berichte |
+| Prüfung | 183 Kern-Tests (Prüffälle 36 ohne Gäste, 38, 44), Eingabeprobe um Schritt 24d erweitert (Statusleiste, Bezahlen, Mitternacht, Verwaltung, Kredit, Bericht) |
+
+**Annahmen des Teams in Teil D (bitte gegenprüfen):**
+
+| Nr. | Annahme | Prüft |
+|---|---|---|
+| D-A1 🟡 | Ein Auftrag geht nur, wenn das Geld dafür reicht (nicht nur „nicht im Minus“). So rutscht man nie durch einen einzelnen Auftrag ins Minus | Leyla |
+| D-A2 🟡 | Gruppen: Reparatur und Probebohrung zählen zu „Bau“; Wartung und Reinigung zu „Dienstleister“; Pacht, Strom/Wasser und Materialunterhalt zu „Betrieb“. Kredit aufnehmen und tilgen zählt nicht als Gewinn | Leyla |
+| D-A3 🟡 | Der erste Tag kostet voll, obwohl das Spiel um 8:00 beginnt | Leyla |
+| D-A4 🟡 | Bei kürzerer Pleite-Frist warnt das Spiel am 1. Tag, 3 Tage und 1 Tag vor Schluss (bei 4 Tagen: am 1. und 3. Tag) | Leyla |
+| D-A5 🟡 | Der Bericht öffnet am Ende jeder Jahreszeit die Verwaltung von selbst; das Spiel läuft weiter | Emre |
+| D-A6 🟡 | Schwierigkeit als Auswahl über „Neues Spiel“ im Hauptmenü; der Name des Motels kommt später | Emre |
+| D-A7 🟡 | „Geld-Ansicht“ ist ein Knopf in der Statusleiste, bis das Ansichten-Menü (T halten) gebaut ist (Teil H) | Emre |
+| D-A8 🟡 | Kredit in Schritten zu 1.000 € und „Alles tilgen“ | Emre |
+
+**Noch nicht drin, kommt mit späteren Teilen:** Einnahmen und Kosten je belegter Nacht (Teil E) · Bewertung, Belegung und „3 dringendste Probleme“ in der Übersicht (Teil E) · Reiter Preise, Personal, Dienstleister, Bauaufträge (Teile E und F) · Hausmeister senkt die Wartung um 30 % (Teil F) · Unterhalt Bushaltestelle und Parkplatz (Teil G) · Option „Verwaltung pausiert das Spiel“ und Feinregler (Optionsmenü).
 
 ---
 
@@ -396,3 +428,4 @@ Dazu wird die **Eingabeprobe** um jeden neuen Bedienschritt erweitert (Raum baue
 | 0.1 | 09.12.2026 | Erste Fassung nach Normans Freigabe von 0.4; Umbau nach Code-Richtlinie als Teil A; Prüfung Emre und Leyla eingearbeitet |
 | 1.0 | 09.12.2026 | Norman: F1 ja (Sandkasten im Hauptmenü), F2 ja (einfache Forschungsliste). Teil A fertig, Teil B beginnt |
 | 1.1 | 09.12.2026 | Teil B und C fertig (Abschnitte 5a und 9a); Annahmen C-A1 bis C-A4 zur Gegenprüfung, Messung zum Startmotel für Leyla |
+| 1.2 | 09.12.2026 | Teil D fertig (Abschnitt 10a); Annahmen D-A1 bis D-A8 zur Gegenprüfung |

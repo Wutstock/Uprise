@@ -4,16 +4,23 @@ using static Uprise.Darstellung.UiBaukasten;
 
 namespace Uprise.Darstellung;
 
-/// <summary>Uhr und Tempo oben rechts, dazu „Boden zeigen“ und „Trümmer räumen“ (Bauplan 0.3, Abschnitt 2).</summary>
+/// <summary>
+/// Statusleiste oben rechts: im Motel Kontostand mit Tagesbilanz (Klick oeffnet die Verwaltung) und Geld-Ansicht,
+/// dazu Uhr und Tempo, im Sandkasten „Boden zeigen“; immer „Trümmer räumen“ (Bauplan 0.3 Abschnitt 2, 0.4 Abschnitt 14).
+/// </summary>
 public partial class Uhranzeige : PanelContainer
 {
     private readonly Label _uhr = new() { CustomMinimumSize = new Vector2(120, 0) };
+    private readonly Button _geld;
+    private readonly Button _geldAnsicht;
     private readonly Dictionary<int, Button> _tempoKnoepfe = new();
     private readonly Button _bodenKnopf;
 
     public event Action<int>? TempoGewaehlt;
     public event Action<bool>? BodenUmgeschaltet;
     public event Action? TruemmerRaeumenGedrueckt;
+    public event Action? GeldGedrueckt;
+    public event Action<bool>? GeldAnsichtUmgeschaltet;
 
     public Uhranzeige()
     {
@@ -21,6 +28,9 @@ public partial class Uhranzeige : PanelContainer
         ObenRechts(this, 50);
         var zeile = Zeile(6);
         AddChild(zeile);
+        _geld = Knopf("", T("Kontostand und Bilanz des letzten Tages. Klick öffnet die Verwaltung (Taste O)."), () => GeldGedrueckt?.Invoke());
+        _geld.Flat = true;
+        zeile.AddChild(_geld);
         zeile.AddChild(_uhr);
         var gruppe = new ButtonGroup();
         foreach (var (tempo, name, tipp) in new[]
@@ -40,10 +50,32 @@ public partial class Uhranzeige : PanelContainer
             () => BodenUmgeschaltet?.Invoke(_bodenKnopf!.ButtonPressed));
         _bodenKnopf.ToggleMode = true;
         zeile.AddChild(_bodenKnopf);
+        _geldAnsicht = Knopf(T("Geld-Ansicht"), T("Zeigt an jedem Raum, was er am Tag bringt (▲ grün) oder kostet (▼ rot).\nMittel der letzten 7 Tage, ohne Bau und Reparatur."),
+            () => GeldAnsichtUmgeschaltet?.Invoke(_geldAnsicht!.ButtonPressed));
+        _geldAnsicht.ToggleMode = true;
+        zeile.AddChild(_geldAnsicht);
         zeile.AddChild(Knopf(T("Trümmer räumen"), T("Alle Trümmer wegräumen (in Stufe 0.3 kostenlos)"), () => TruemmerRaeumenGedrueckt?.Invoke()));
     }
 
-    public void ZeigeSpielart(Uprise.Core.Welt.Spielart art) => _bodenKnopf.Visible = art == Uprise.Core.Welt.Spielart.Sandkasten;
+    public void ZeigeSpielart(Uprise.Core.Welt.Spielart art)
+    {
+        bool motel = art == Uprise.Core.Welt.Spielart.Motel;
+        _bodenKnopf.Visible = !motel;
+        _geld.Visible = motel;
+        _geldAnsicht.Visible = motel;
+        if (!motel) _geldAnsicht.SetPressedNoSignal(false);
+    }
+
+    /// <summary>„3.120 € ▼ −48 €/Tag“; rot im Minus. Vorschau = noch kein Tag vorbei, die Bilanz ist geschaetzt.</summary>
+    public void ZeigeGeld(double kontostand, double bilanz, bool vorschau)
+    {
+        string pfeil = bilanz < 0 ? "▼" : "▲";
+        _geld.Text = T("{0}  {1} {2}/Tag", Mass.Euro(kontostand), pfeil, Mass.EuroVorzeichen(bilanz)) + (vorschau ? T(" (geschätzt)") : "");
+        _geld.AddThemeColorOverride("font_color", kontostand < 0 ? Fehlerrot : bilanz < 0 ? Warngelb : Okgruen);
+    }
+
+    internal Vector2 GeldMitte => _geld.GetGlobalRect().GetCenter();
+    internal string GeldText => _geld.Text;
 
     internal Vector2 TempoKnopfMitte(int tempo) => _tempoKnoepfe[tempo].GetGlobalRect().GetCenter();
 
@@ -54,4 +86,6 @@ public partial class Uhranzeige : PanelContainer
     }
 
     public void SetzeBoden(bool an) => _bodenKnopf.SetPressedNoSignal(an);
+
+    public void SetzeGeldAnsicht(bool an) => _geldAnsicht.SetPressedNoSignal(an);
 }

@@ -23,10 +23,13 @@ public partial class Oberflaeche : CanvasLayer
     private readonly Mauszeigerhinweis _hinweis = new();
     private readonly Raumfenster _raumfenster = new();
     private readonly Baustellenliste _baustellen = new();
+    private readonly Verwaltung _verwaltung = new();
 
     /// <summary>Menues liegen ueber allem; die Hauptszene verbindet ihre Knoepfe direkt.</summary>
     internal Hauptmenue Hauptmenue { get; } = new();
     internal Pausemenue Pausemenue { get; } = new();
+    internal Pleitefenster Pleitefenster { get; } = new();
+    internal Verwaltung Verwaltung => _verwaltung;
 
     public event Action<Werkzeug>? WerkzeugGewaehlt { add => _werkzeuge.WerkzeugGewaehlt += value; remove => _werkzeuge.WerkzeugGewaehlt -= value; }
     public event Action<string>? MaterialGewaehlt { add => _werkzeuge.MaterialGewaehlt += value; remove => _werkzeuge.MaterialGewaehlt -= value; }
@@ -44,6 +47,9 @@ public partial class Oberflaeche : CanvasLayer
     public event Action? AbreissenGedrueckt { add => _info.AbreissenGedrueckt += value; remove => _info.AbreissenGedrueckt -= value; }
     public event Action<int>? BauAbbrechen { add => _baustellen.Abbrechen += value; remove => _baustellen.Abbrechen -= value; }
     public event Action? ReparierenGedrueckt { add => _info.ReparierenGedrueckt += value; remove => _info.ReparierenGedrueckt -= value; }
+    public event Action? GeldGedrueckt { add => _uhr.GeldGedrueckt += value; remove => _uhr.GeldGedrueckt -= value; }
+    public event Action<bool>? GeldAnsichtUmgeschaltet { add => _uhr.GeldAnsichtUmgeschaltet += value; remove => _uhr.GeldAnsichtUmgeschaltet -= value; }
+    public event Action<double>? KreditGewuenscht { add => _verwaltung.KreditGewuenscht += value; remove => _verwaltung.KreditGewuenscht -= value; }
 
     /// <summary>Bausteine einhaengen; die Reihenfolge bestimmt, was oben liegt.</summary>
     public void Aufbauen(Materialkatalog katalog)
@@ -60,7 +66,9 @@ public partial class Oberflaeche : CanvasLayer
         AddChild(_hinweis);
         AddChild(_baustellen);
         AddChild(_raumfenster);
+        AddChild(_verwaltung);
         AddChild(Pausemenue);
+        AddChild(Pleitefenster);
         AddChild(Hauptmenue);
     }
 
@@ -73,11 +81,14 @@ public partial class Oberflaeche : CanvasLayer
     }
 
     /// <summary>Ist ein Menue offen? Dann gehen Maus und Tasten nicht an den Bau.</summary>
-    public bool MenueOffen => Hauptmenue.Visible || Pausemenue.Visible;
+    public bool MenueOffen => Hauptmenue.Visible || Pausemenue.Visible || Pleitefenster.Visible;
 
     // ---------- Anzeigen ----------
 
     public void ZeigeUhr(string uhrzeit, int tempo) => _uhr.ZeigeUhr(uhrzeit, tempo);
+    public void ZeigeGeld(double kontostand, double bilanz, bool vorschau) => _uhr.ZeigeGeld(kontostand, bilanz, vorschau);
+    internal Vector2 GeldMitte => _uhr.GeldMitte;
+    internal string GeldText => _uhr.GeldText;
     public void ZeigeZoom(float faktor) => _kopf.ZeigeZoom(faktor);
     public void ZeigeSumme(int anzahl, Kennzahlen summe, int haengend, Statikergebnis statik, int truemmer = 0) =>
         _kopf.ZeigeSumme(anzahl, summe, haengend, statik, truemmer);
@@ -114,6 +125,7 @@ public partial class Oberflaeche : CanvasLayer
     public void SetzeStatik(bool an) => _kopf.SetzeStatik(an);
     public void SetzeVerformung(bool an) => _kopf.SetzeVerformung(an);
     public void SetzeBoden(bool an) => _uhr.SetzeBoden(an);
+    public void SetzeGeldAnsicht(bool an) => _uhr.SetzeGeldAnsicht(an);
     public void WaehleWerkzeug(Werkzeug wz) => _werkzeuge.WaehleWerkzeug(wz);
     public void WaehleMaterial(string id) => _werkzeuge.WaehleMaterial(id);
     public void WaehleLast(double tonnen) => _werkzeuge.WaehleLast(tonnen);

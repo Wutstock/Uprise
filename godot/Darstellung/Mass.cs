@@ -24,7 +24,10 @@ public static class Mass
 
     public static string Meter(double m) => m.ToString("0.##", Deutsch) + " m";
 
-    public static string Euro(double e) => e.ToString("#,##0", Deutsch) + " €";
+    public static string Euro(double e) => Math.Round(e).ToString("#,##0", Deutsch).Replace("-", "−") + " €";
+
+    /// <summary>„+65 €“ oder „−48 €“ (Bilanzen).</summary>
+    public static string EuroVorzeichen(double e) => (Math.Round(e) > 0 ? "+" : "") + Euro(e);
 
     public static string Gewicht(double kg) => kg < 1000
         ? kg.ToString("#,##0", Deutsch) + " kg"

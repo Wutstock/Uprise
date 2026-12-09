@@ -23,6 +23,9 @@ public partial class BauAnsicht
 
     public int? RaumAuswahlId { get; set; }
 
+    /// <summary>Geld-Ansicht (Bauplan 0.4, Abschnitt 14): je Raum Euro am Tag; null = aus.</summary>
+    public IReadOnlyDictionary<int, double>? RaumGeld { get; set; }
+
     /// <summary>Standard-Tragwerk des Raums, der gerade angeboten wird: neue Teile halb durchsichtig, mitgenutzte grau umrandet.</summary>
     public Raumangebot? RaumAngebot { get; set; }
 
@@ -43,12 +46,17 @@ public partial class BauAnsicht
                 Text(flaeche.GetCenter(), Passend(T("Baustelle: {0}", art.Name), flaeche.Size.X * Kamera!.Faktor - 6, 12), 12, Geruest);
                 continue;
             }
+            double? geld = RaumGeld is not null && RaumGeld.TryGetValue(r.Id, out var g) ? g : null;
+            if (geld is { } e) farbe = farbe.Lerp(e < 0 ? new Color("b03a2e") : new Color("3a9a4a"), 0.65f);
             DrawRect(flaeche, farbe with { A = 0.55f });
             DrawRect(flaeche, Kontur with { A = 0.5f }, false, 1 / Kamera!.Faktor);
             string name = r.Kaputt ? T("{0} (kaputt)", art.Name) : art.Name;
             float platz = flaeche.Size.X * Kamera.Faktor - 6;
             Text(flaeche.GetCenter() + new Vector2(0, -6 / Kamera.Faktor), Passend(name, platz, 13), 13, Colors.White);
-            if (!Raeume.Erreichbar(r))
+            if (geld is { } euro)
+                Text(flaeche.GetCenter() + new Vector2(0, 12 / Kamera.Faktor),
+                    Passend(T("{0} {1}/Tag", euro < 0 ? "▼" : "▲", Mass.EuroVorzeichen(euro)), platz, 12), 12, euro < 0 ? new Color("ffb0a0") : new Color("c8f0c0"));
+            else if (!Raeume.Erreichbar(r))
                 Text(flaeche.GetCenter() + new Vector2(0, 12 / Kamera.Faktor), Passend(T("nicht erreichbar"), platz, 12), 12, new Color("ffb0a0"));
         }
     }

@@ -213,6 +213,7 @@ public static class Eingabeprobe
         Pruefe("Neues Spiel: Motel auf 30 m mit Startmotel, in Pause, Frühling", !s.Ui.Hauptmenue.Visible
             && s.Welt.Art == Uprise.Core.Welt.Spielart.Motel && s.Bauwerk.Grundstueck.BreiteMeter == 30
             && s.Bauwerk.Anzahl == 7 && s.Zeit.Pausiert && s.Welt.Uhrzeit.StartsWith("Frühling · Tag 1/7"));
+        Pruefe("Statusleiste zeigt 3.000 € und die geschätzten Tageskosten", s.Ui.GeldText.StartsWith("3.000 €") && s.Ui.GeldText.Contains("(geschätzt)"));
 
         // 24. Hinter 30 m wird nicht gebaut; die Zeit laeuft ueber Mitternacht in Tag 2.
         await Klick(s, s.Ui.KnopfMitte(Werkzeug.Stuetze));
@@ -222,9 +223,12 @@ public static class Eingabeprobe
         await Ziehen(s, (31, 0), (31, 3));
         Pruefe("im Motel geht die Stütze an die Baufirma, hinter 30 m wird nicht gebaut",
             s.Bauwerk.Anzahl == 7 && s.Welt.Baufirma.Auftraege.Count == 1 && s.Ui.Baustellen.Visible);
+        Pruefe("die Stütze ist beim Beauftragen bezahlt", s.Welt.Kasse.Kontostand == 3000 - s.Welt.Baufirma.Auftraege[0].PreisEuro);
         s.ZeitVorspulen(20);
         Pruefe("Kalender zählt in Tag 2, die Stütze steht", s.Welt.Uhrzeit.StartsWith("Frühling · Tag 2/7")
             && s.Bauwerk.Anzahl == 8 && !s.Ui.Baustellen.Visible);
+        Pruefe("um Mitternacht sind die laufenden Kosten gebucht", !s.Ui.GeldText.Contains("(geschätzt)") && s.Ui.GeldText.Contains("▼")
+            && s.Welt.Kasse.Tagesbilanz(1) < -60);
 
         // 24a. Raum oben auf der Motel-Decke: Rahmen ziehen, Fenster „Raum einrichten“, Zimmer waehlen. Esc schliesst das Fenster.
         await Klick(s, s.Ui.KnopfMitte(Werkzeug.Raum));
@@ -257,6 +261,24 @@ public static class Eingabeprobe
         await Klick(s, s.Ui.ReparierenMitte);
         Pruefe("„Reparieren“ macht das kaputte Zimmer wieder benutzbar", s.Welt.Raumplan.Finde(kaputt.Id) is { Kaputt: false, Zustand: 1 });
         s.Auswaehlen(null);
+
+        // 24d. Verwaltung mit O: Kredit aufnehmen; am Ende des Fruehlings kommt der Bericht; Esc schliesst die Verwaltung.
+        await Taste(s, Key.O);
+        Pruefe("O öffnet die Verwaltung mit dem Kontostand", s.Ui.Verwaltung.Visible && s.Ui.Verwaltung.Text(Verwaltung.UebersichtReiter).Contains("Kontostand"));
+        await Taste(s, Key.Escape);
+        Pruefe("Esc schließt die Verwaltung, nicht das Pause-Menü", !s.Ui.Verwaltung.Visible && !s.Ui.Pausemenue.Visible);
+        await Klick(s, s.Ui.GeldMitte);
+        s.Ui.Verwaltung.Oeffnen(s.Welt, Verwaltung.FinanzenReiter);
+        await Bild(s);
+        double vorKredit = s.Welt.Kasse.Kontostand;
+        await Klick(s, s.Ui.Verwaltung.KreditKnopfMitte);
+        Pruefe("„+1.000 € Kredit“ bucht Geld und Schuld", s.Welt.Kredit.Schuld == 1000 && s.Welt.Kasse.Kontostand == vorKredit + 1000);
+        s.Ui.Verwaltung.Schliessen();
+        s.ZeitVorspulen(24 * 6);
+        Pruefe("nach Tag 7 liegt der Bericht „Frühling“ in der Verwaltung", s.Ui.Verwaltung.Visible
+            && s.Ui.Verwaltung.Reiter == Verwaltung.BerichteReiter && s.Ui.Verwaltung.Text(Verwaltung.BerichteReiter).Contains("Frühling, Jahr 1")
+            && s.Welt.Kasse.Buchungen.Any(b => b.Gruppe == Uprise.Core.Geld.Buchungsgruppe.Kredit));
+        await Taste(s, Key.Escape);
 
         // 25. Speichern und ueber das Pause-Menue laden: wieder Motel mit derselben Uhr.
         string uhr = s.Welt.Uhrzeit;

@@ -32,6 +32,9 @@ public sealed class Betriebskosten
     /// <summary>Kosten eines Tages ohne Gaeste, wie sie gebucht wuerden (fuer Anzeige und Tests).</summary>
     public double Tageskosten() => Posten().Sum(p => p.Betrag);
 
+    /// <summary>Was ein Raum am Tag kostet (Wartung, Strom und Wasser, Reinigung), ohne Gaeste.</summary>
+    public double Raumkosten(Raum r) => Posten().Where(p => p.RaumId == r.Id).Sum(p => p.Betrag);
+
     public void Buchen(int tag)
     {
         foreach (var p in Posten()) _kasse.Buchen(p.Gruppe, p.Text, -p.Betrag, p.RaumId, tag);

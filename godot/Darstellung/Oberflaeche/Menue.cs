@@ -48,6 +48,9 @@ public abstract partial class Menue : Control
         return k;
     }
 
+    /// <summary>Beliebiges Element in die Spalte haengen (z. B. eine Auswahl).</summary>
+    protected void Hinzufuegen(Control c) => _spalte.AddChild(c);
+
     /// <summary>Fuer die Eingabeprobe: Mitte eines Knopfs.</summary>
     internal static Vector2 Mitte(Button k) => k.GetGlobalRect().GetCenter();
 }

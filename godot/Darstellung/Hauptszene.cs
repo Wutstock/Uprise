@@ -27,6 +27,7 @@ public partial class Hauptszene : Node2D
     private Meldungszentrale _meldungen = null!;
     private Werkzeugkontext _kontext = null!;
     private Abrissaktion _abriss = null!;
+    private Geldsteuerung _geld = null!;
     private readonly SpielstandDatei _datei = new();
     private readonly Tastenbefehle _tasten = new();
     private readonly Dictionary<Werkzeug, IWerkzeug> _werkzeuge = new();
@@ -61,6 +62,7 @@ public partial class Hauptszene : Node2D
             Meldungen = _meldungen, Aktualisieren = Aktualisieren, StatikZeigen = StatikZeigen,
         };
         _abriss = new Abrissaktion(_kontext);
+        _geld = new Geldsteuerung(_welt, _ui, _ansicht, _datei, Laden);
         WerkzeugeAnlegen();
         LeistenVerbinden();
         MenuesVerbinden();
@@ -132,7 +134,7 @@ public partial class Hauptszene : Node2D
     private void MenuesVerbinden()
     {
         var haupt = _ui.Hauptmenue;
-        haupt.NeuesSpielGedrueckt += () => NeuesMotel(System.Random.Shared.Next(1, 1_000_000));
+        haupt.NeuesSpielGedrueckt += () => NeuesMotel(System.Random.Shared.Next(1, 1_000_000), haupt.Schwierigkeit);
         haupt.SandkastenGedrueckt += () => { haupt.Visible = false; _welt.Sandkasten(); };
         haupt.WeiterspielenGedrueckt += () => { if (Laden()) haupt.Visible = false; };
         haupt.BeendenGedrueckt += () => GetTree().Quit();
@@ -158,6 +160,7 @@ public partial class Hauptszene : Node2D
         _tasten.Belegen(Tastenbelegung.Tempo2, () => TempoSetzen(2));
         _tasten.Belegen(Tastenbelegung.Tempo4, () => TempoSetzen(4));
         _tasten.Belegen(Tastenbelegung.Abbrechen, Abbrechen);
+        _tasten.Belegen(Tastenbelegung.Verwaltung, _geld.VerwaltungUmschalten);
     }
 
     // ---------- Zeit (Stufe 0.3) ----------
@@ -197,10 +200,10 @@ public partial class Hauptszene : Node2D
 
     // ---------- Spiel beginnen, Menues (Stufe 0.4, Teil B) ----------
 
-    internal void NeuesMotel(int startzahl)
+    internal void NeuesMotel(int startzahl, Uprise.Core.Geld.Schwierigkeit? grad = null)
     {
         _ui.Hauptmenue.Visible = false;
-        _welt.NeuesMotel(startzahl);
+        _welt.NeuesMotel(startzahl, grad);
     }
 
     /// <summary>Nach neuem Spiel, Sandkasten oder Laden: Ansicht, Leisten und Uhr passend zur Spielart.</summary>
@@ -209,6 +212,7 @@ public partial class Hauptszene : Node2D
         _verlauf.Leeren();
         _ansicht.AuswahlId = null;
         _ui.ZeigeSpielart(_welt.Art);
+        _geld.NeuesSpiel();
         _kamera.GelaendeBreiteMeter = _bauwerk.Grundstueck.BreiteMeter;
         if (_welt.Art == Spielart.Motel) BodenZeigen(false);
         _nachAenderung = true;
@@ -297,6 +301,11 @@ public partial class Hauptszene : Node2D
     /// <summary>Esc: Aufziehen und Auswahl verwerfen; ist nichts zu verwerfen, oeffnet sich das Pause-Menue.</summary>
     private void Abbrechen()
     {
+        if (_ui.Verwaltung.Visible)
+        {
+            _ui.Verwaltung.Schliessen();
+            return;
+        }
         if (_ui.RaumfensterSchliessen()) return;
         if (!_werkzeug.Beschaeftigt && _ansicht.AuswahlId is null && _ansicht.RaumAuswahlId is null)
         {
@@ -427,6 +436,7 @@ public partial class Hauptszene : Node2D
     internal Spielwelt Welt => _welt;
     internal Bauwerk Bauwerk => _bauwerk;
     internal Oberflaeche Ui => _ui;
+    internal Geldsteuerung Geld => _geld;
     internal int? AuswahlId => _ansicht.AuswahlId;
     internal bool StatikAn => _ansicht.StatikAnsicht;
     internal bool VerformungAn => _ansicht.VerformungZeigen;

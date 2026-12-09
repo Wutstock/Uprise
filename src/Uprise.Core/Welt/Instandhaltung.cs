@@ -39,7 +39,7 @@ public sealed class Instandhaltung
     public double Reparieren(Bauteil teil, out string? grund)
     {
         double kosten = ReparaturEuro(teil);
-        if (!_kasse.Bezahlen(Geld.Buchungsgruppe.Dienstleister, Texte.Sprache.T("Reparatur {0}", Bauteil.ArtName(teil.Art)), kosten, out grund)) return -1;
+        if (!_kasse.Bezahlen(Geld.Buchungsgruppe.Bau, Texte.Sprache.T("Reparatur {0}", Bauteil.ArtName(teil.Art)), kosten, out grund)) return -1;
         _bw.ZustandSetzen(teil.Id, 1);
         return kosten;
     }
@@ -48,7 +48,7 @@ public sealed class Instandhaltung
     public double Reparieren(Raum raum, out string? grund)
     {
         double kosten = ReparaturEuro(raum);
-        if (!_kasse.Bezahlen(Geld.Buchungsgruppe.Dienstleister, Texte.Sprache.T("Reparatur {0}", _plan.Katalog[raum.ArtId].Name), kosten, out grund, raum.Id))
+        if (!_kasse.Bezahlen(Geld.Buchungsgruppe.Bau, Texte.Sprache.T("Reparatur {0}", _plan.Katalog[raum.ArtId].Name), kosten, out grund, raum.Id))
             return -1;
         _plan.Aendern(raum with { Zustand = 1, Kaputt = false });
         return kosten;
