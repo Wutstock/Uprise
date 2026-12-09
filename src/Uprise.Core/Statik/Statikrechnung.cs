@@ -22,13 +22,14 @@ public static class Statikrechnung
     /// (Stufe 0.3). null = nichts eingesunken, die Fusspunkte sind fest wie in Stufe 0.2.</param>
     /// <param name="pauschaleNutzlast">true = jede Decke traegt 200 kg/m² (Sandkasten); false = die Raeume bringen ihre Last
     /// als Punktlasten mit (Motel, Bauplan 0.4 Abschnitt 7.2).</param>
+    /// <param name="tragfaktor">Anteil der Tragkraft je Teil nach Zustand (Bauplan 0.4, Abschnitt 9); null = alle neu.</param>
     public static Statikergebnis Berechne(IReadOnlyList<Bauteil> bauteile, IReadOnlyList<Testlast> testlasten, Materialkatalog katalog,
-        Func<int, double>? setzung = null, bool pauschaleNutzlast = true)
+        Func<int, double>? setzung = null, bool pauschaleNutzlast = true, Func<int, double>? tragfaktor = null)
     {
         var uhr = Stopwatch.StartNew();
         try
         {
-            return Rechne(bauteile, testlasten, katalog, setzung, pauschaleNutzlast, uhr);
+            return Rechne(bauteile, testlasten, katalog, setzung, pauschaleNutzlast, tragfaktor, uhr);
         }
         catch (Exception ex)
         {
@@ -50,7 +51,7 @@ public static class Statikrechnung
     }
 
     private static Statikergebnis Rechne(IReadOnlyList<Bauteil> bauteile, IReadOnlyList<Testlast> testlasten,
-        Materialkatalog katalog, Func<int, double>? setzung, bool pauschaleNutzlast, Stopwatch uhr)
+        Materialkatalog katalog, Func<int, double>? setzung, bool pauschaleNutzlast, Func<int, double>? tragfaktor, Stopwatch uhr)
     {
         var werk = Stabwerk.Aufbauen(bauteile, testlasten, katalog, pauschaleNutzlast);
         if (werk.Aktiv.Count == 0)
@@ -68,7 +69,7 @@ public static class Statikrechnung
                 return Beweglich(werk, fg.Reihenfolge[spalte / 3], uhr);
             matrix.Loese(rechts);
         }
-        return Auswertung.Auswerten(werk, fg, boden, rechts, gelenk, uhr.Elapsed.TotalMilliseconds);
+        return Auswertung.Auswerten(werk, fg, boden, rechts, gelenk, tragfaktor, uhr.Elapsed.TotalMilliseconds);
     }
 
     /// <summary>Die Matrix ist singulaer: Der Bau kann sich an diesem Knoten frei bewegen.</summary>

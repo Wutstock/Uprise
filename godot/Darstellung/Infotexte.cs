@@ -37,6 +37,12 @@ internal static class Infotexte
         return Infofenster.GruendungText(g, bekannt, setzung);
     }
 
+    /// <summary>„Zustand: 60 % (trägt noch 80 %)“; unter 40 % mit Hinweis (Bauplan 0.4, Abschnitt 9).</summary>
+    public static string Zustand(double zustand, bool tragend = true) =>
+        T("Zustand: {0}", Mass.Prozent(zustand))
+        + (tragend && zustand < 0.995 ? T(" (trägt noch {0})", Mass.Prozent(0.5 + 0.5 * zustand)) : "")
+        + (zustand < 0.4 ? T(" – dringend reparieren") : "");
+
     public static string Stockwerk(int stockwerk) => stockwerk == 0 ? T("Erdgeschoss") : T("{0}. Stock", stockwerk);
 
     /// <summary>Infotext zu einem Raum (Bauplan 0.4, Abschnitt 7).</summary>
@@ -46,7 +52,7 @@ internal static class Infotexte
         string lage = Stockwerk(r.Stockwerk);
         return T("{0} (Raum Nr. {1})\n", art.Name, r.Id)
             + T("{0} m breit · {1} · von {2} m bis {3} m\n", r.BreiteM, lage, r.VonM, r.BisM)
-            + T("Zustand: {0}", Mass.Prozent(r.Zustand)) + (r.Kaputt ? T(" – kaputt, nicht benutzbar") : "") + "\n"
+            + Zustand(r.Zustand, tragend: false) +(r.Kaputt ? T(" – kaputt, nicht benutzbar") : "") + "\n"
             + T("Last auf dem Boden: {0:0} kg je m²\n", art.NutzlastKgM2)
             + (plan.Erreichbar(r) ? "" : T("⚠ Nicht erreichbar: Es fehlt eine Treppe darunter.\n"))
             + (art.BrauchtFenster && !plan.HatFenster(r) ? T("⚠ Kein Fenster mehr: Beide Seiten sind zugebaut.\n") : "")

@@ -9,12 +9,14 @@ public sealed class Raumkatalog
 {
     private readonly Dictionary<string, Raumart> _arten;
 
-    private Raumkatalog(IEnumerable<Raumart> arten, int raumhoeheM, double abrissErstattung)
+    private Raumkatalog(IEnumerable<Raumart> arten, int raumhoeheM, double abrissErstattung, double alterungJeJahr, double reparaturAnteil)
     {
         _arten = arten.ToDictionary(a => a.Id);
         Alle = _arten.Values.ToList();
         RaumhoeheM = raumhoeheM;
         AbrissErstattung = abrissErstattung;
+        AlterungJeJahr = alterungJeJahr;
+        ReparaturAnteil = reparaturAnteil;
     }
 
     public IReadOnlyList<Raumart> Alle { get; }
@@ -24,6 +26,12 @@ public sealed class Raumkatalog
 
     /// <summary>Anteil des Ausbaupreises, der beim Abriss zurueckkommt (Annahme A4).</summary>
     public double AbrissErstattung { get; }
+
+    /// <summary>Verlust an Zustand je Spieljahr fuer den Ausbau eines Raums (Annahme: wie Holz, 8 %).</summary>
+    public double AlterungJeJahr { get; }
+
+    /// <summary>Reparatur: 1 % Zustand kostet diesen Anteil des Baupreises (Zahlenpaket 7.3: 0,5 %).</summary>
+    public double ReparaturAnteil { get; }
 
     public Raumart this[string id] => _arten.TryGetValue(id, out var a) ? a : throw new KeyNotFoundException(T("Raumart „{0}“ gibt es nicht.", id));
 
@@ -42,13 +50,16 @@ public sealed class Raumkatalog
         var d = JsonSerializer.Deserialize<DateiDto>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
             ?? throw new FormatException(T("Raumdatei ist leer."));
         return new Raumkatalog((d.Raumarten ?? new()).Select(a => new Raumart(a.Id, a.Name, a.Gruppe, a.MinBreiteM, a.AusbauEuro,
-            a.FensterEuro, a.AusbauStunden, a.NutzlastKgM2, a.BraucheFenster, a.Farbe)), d.RaumhoeheM, d.AbrissErstattung);
+            a.FensterEuro, a.AusbauStunden, a.NutzlastKgM2, a.BraucheFenster, a.Farbe)), d.RaumhoeheM, d.AbrissErstattung,
+            d.AlterungJeJahr, d.ReparaturAnteil);
     }
 
     private sealed class DateiDto
     {
         public int RaumhoeheM { get; set; } = 3;
         public double AbrissErstattung { get; set; } = 0.3;
+        public double AlterungJeJahr { get; set; } = 0.08;
+        public double ReparaturAnteil { get; set; } = 0.005;
         public List<ArtDto>? Raumarten { get; set; }
     }
 

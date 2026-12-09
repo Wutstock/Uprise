@@ -41,6 +41,7 @@ public partial class Oberflaeche : CanvasLayer
     public event Action? TruemmerRaeumenGedrueckt { add => _uhr.TruemmerRaeumenGedrueckt += value; remove => _uhr.TruemmerRaeumenGedrueckt -= value; }
     public event Action<double, double>? ZurStelle { add => _warnung.ZurStelle += value; remove => _warnung.ZurStelle -= value; }
     public event Action? AbreissenGedrueckt { add => _info.AbreissenGedrueckt += value; remove => _info.AbreissenGedrueckt -= value; }
+    public event Action? ReparierenGedrueckt { add => _info.ReparierenGedrueckt += value; remove => _info.ReparierenGedrueckt -= value; }
 
     /// <summary>Bausteine einhaengen; die Reihenfolge bestimmt, was oben liegt.</summary>
     public void Aufbauen(Materialkatalog katalog)
@@ -80,7 +81,11 @@ public partial class Oberflaeche : CanvasLayer
     public void ZeigeLegende(bool statik, bool verformung, double ueberhoehung, Statikergebnis ergebnis) =>
         _legende.Zeigen(statik, verformung, ueberhoehung, ergebnis);
     public void ZeigeInfo(Bauteil? b, Materialkatalog katalog, bool haengt, TeilErgebnis? statik = null,
-        string? versagen = null, string? gruendung = null) => _info.Zeigen(b, katalog, haengt, statik, versagen, gruendung);
+        string? versagen = null, string? gruendung = null, string? zustand = null) =>
+        _info.Zeigen(b, katalog, haengt, statik, versagen, gruendung, zustand);
+
+    public void ZeigeReparatur(double? euro) => _info.Reparatur(euro);
+    internal Vector2 ReparierenMitte => _info.ReparierenMitte;
     public void ZeigeRaum(string text) => _info.ZeigeText(text);
     public void Meldung(string text, bool fehler = false) => _meldung.Zeigen(text, fehler);
     public void CursorHinweis(string? text, Vector2 position, bool ok) => _hinweis.Zeigen(text, position, ok);

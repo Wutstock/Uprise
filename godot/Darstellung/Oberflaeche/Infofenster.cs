@@ -11,8 +11,10 @@ namespace Uprise.Darstellung;
 public partial class Infofenster : PanelContainer
 {
     private readonly Label _text = new();
+    private readonly Button _reparieren;
 
     public event Action? AbreissenGedrueckt;
+    public event Action? ReparierenGedrueckt;
 
     public Infofenster()
     {
@@ -22,8 +24,19 @@ public partial class Infofenster : PanelContainer
         var spalte = new VBoxContainer();
         AddChild(spalte);
         spalte.AddChild(_text);
+        _reparieren = Knopf("", T("Auf 100 % reparieren lassen (1 % Zustand kostet 0,5 % des Baupreises)"), () => ReparierenGedrueckt?.Invoke());
+        spalte.AddChild(_reparieren);
         spalte.AddChild(Knopf(T("Abreißen (Entf)"), T("Dieses Bauteil abreißen"), () => AbreissenGedrueckt?.Invoke()));
     }
+
+    /// <summary>Knopf „Reparieren“ mit Preis; null = nichts zu reparieren.</summary>
+    public void Reparatur(double? euro)
+    {
+        _reparieren.Visible = euro is > 0.005;
+        if (euro is { } e) _reparieren.Text = T("Reparieren ({0})", Mass.Euro(e));
+    }
+
+    internal Vector2 ReparierenMitte => _reparieren.GetGlobalRect().GetCenter();
 
     /// <summary>Fertiger Text (z. B. zu einem Raum, <see cref="Infotexte.Raum"/>).</summary>
     public void ZeigeText(string text)
@@ -32,7 +45,8 @@ public partial class Infofenster : PanelContainer
         _text.Text = text;
     }
 
-    public void Zeigen(Bauteil? b, Materialkatalog katalog, bool haengt, TeilErgebnis? statik, string? versagen, string? gruendung)
+    public void Zeigen(Bauteil? b, Materialkatalog katalog, bool haengt, TeilErgebnis? statik, string? versagen, string? gruendung,
+        string? zustand = null)
     {
         Visible = b is not null;
         if (b is null) return;
@@ -45,7 +59,8 @@ public partial class Infofenster : PanelContainer
             T("Preis: {0}\n", Mass.Euro(k.PreisEuro)) +
             T("Gewicht: {0}\n", Mass.Gewicht(k.GewichtKg)) +
             T("Bauzeit: {0}\n", Mass.Bauzeit(k.BauzeitStunden, k.AushaertenTage)) +
-            (haengt ? T("Zustand: hängt in der Luft") : T("Zustand: steht")) +
+            (haengt ? T("Hängt in der Luft") : T("Steht sicher")) +
+            (zustand is null ? "" : "\n" + zustand) +
             (b.IstFundament ? "" : StatikText(statik)) +
             (versagen is null ? "" : "\n" + versagen) +
             (gruendung is null ? "" : "\n\n" + gruendung);

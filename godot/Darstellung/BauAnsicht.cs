@@ -208,6 +208,7 @@ public partial class BauAnsicht : Node2D
         if (Bauwerk is null || !Bauwerk.Katalog.Gibt(b.MaterialId)) return;
         var material = Bauwerk.Katalog[b.MaterialId];
         var grund = new Color(material.Farbe) with { A = deckkraft };
+        if (Bauwerk.ZustandVon(b.Id) < 0.4) grund = grund.Darkened(0.35f); // Platzhalter fuer Moos und Farbe (OF-041)
         var r = Flaeche(b);
         DrawRect(r, grund);
         if (b.Art == BauteilArt.Decke) ZeichneDeckenaufbau(r, grund, deckkraft);

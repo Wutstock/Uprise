@@ -236,6 +236,14 @@ public static class Eingabeprobe
         Pruefe("Zimmer oben gebaut: 2 Stützen und Dach neu, die Motel-Decke trägt seine Last",
             s.Welt.Raumplan.Anzahl == 6 && s.Bauwerk.Nutzlasten.Count == 4 && s.Bauwerk.Anzahl == 11);
 
+        // 24b. Das kaputte Zimmer anklicken und ueber das Infofenster reparieren.
+        var kaputt = s.Welt.Raumplan.Raeume.Single(r => r.Kaputt);
+        s.RaumAuswaehlen(kaputt.Id);
+        await Bild(s);
+        await Klick(s, s.Ui.ReparierenMitte);
+        Pruefe("„Reparieren“ macht das kaputte Zimmer wieder benutzbar", s.Welt.Raumplan.Finde(kaputt.Id) is { Kaputt: false, Zustand: 1 });
+        s.Auswaehlen(null);
+
         // 25. Speichern und ueber das Pause-Menue laden: wieder Motel mit derselben Uhr.
         string uhr = s.Welt.Uhrzeit;
         await Taste(s, Key.S, strg: true);

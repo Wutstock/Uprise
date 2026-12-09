@@ -35,6 +35,10 @@ public static class Startmotel
     }
 
     /// <summary>Richtet die Raeume des Startmotels im Erdgeschoss ein (Zustand 60 %, ein Zimmer kaputt).</summary>
+    /// <summary>Das alte Tragwerk hat denselben Zustand wie die Raeume (60 %, traegt also nur 80 %).</summary>
+    public static void Abnutzen(Bauwerk bw, Startwerte s) =>
+        bw.ZustaendeSetzen(bw.Bauteile.Select(b => (b.Id, s.MotelZustand)).ToList());
+
     public static void RaeumeEinrichten(Raumplan plan, Startwerte s)
     {
         int x = s.MotelLinksM;

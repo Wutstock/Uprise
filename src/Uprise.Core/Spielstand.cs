@@ -61,6 +61,10 @@ public static class Spielstand
                 ? bauwerk.Schaden.Where(kv => bauwerk.Finde(kv.Key) is not null)
                     .OrderBy(kv => kv.Key).Select(kv => new SchadenDto { Id = kv.Key, Anteil = kv.Value }).ToList()
                 : null,
+            Zustand = bauwerk.Zustaende.Any(kv => bauwerk.Finde(kv.Key) is not null)
+                ? bauwerk.Zustaende.Where(kv => bauwerk.Finde(kv.Key) is not null)
+                    .OrderBy(kv => kv.Key).Select(kv => new SchadenDto { Id = kv.Key, Anteil = kv.Value }).ToList()
+                : null,
             Truemmer = bauwerk.Grundstueck.Truemmer.Any()
                 ? bauwerk.Grundstueck.Truemmer.Select(t => new TruemmerDto { Id = t.Id, Von = t.XVonM, Bis = t.XBisM, Material = t.MaterialId, Tonnen = t.Tonnen }).ToList()
                 : null,
@@ -161,6 +165,7 @@ public static class Spielstand
         foreach (var f in dto.Setzungen?.Fuesse ?? new()) bauwerk.Setzungen.SetzeFuss(f.X, f.Meter);
         foreach (var x in dto.Schaden ?? new())
             if (bauwerk.Finde(x.Id) is not null) bauwerk.SetzeSchaden(x.Id, Math.Clamp(x.Anteil, 0, 0.999));
+        bauwerk.ZustaendeSetzen((dto.Zustand ?? new()).Select(x => (x.Id, x.Anteil)));
         foreach (var t in dto.Truemmer ?? new())
             bauwerk.Grundstueck.TruemmerEinsetzen(new Truemmer(t.Id, t.Von, t.Bis, t.Material ?? "", t.Tonnen));
         bauwerk.Spielminuten = Math.Max(0, dto.Spielminuten ?? bauwerk.Regeln.StartStunde * 60);
@@ -223,6 +228,10 @@ public static class Spielstand
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<SchadenDto>? Schaden { get; set; }
+
+        /// <summary>Zustand der Teile unter 100 % (seit Stufe 0.4); Anteil = Zustand 0 bis 1.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<SchadenDto>? Zustand { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<TruemmerDto>? Truemmer { get; set; }

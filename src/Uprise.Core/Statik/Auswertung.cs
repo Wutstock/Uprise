@@ -10,7 +10,7 @@ internal static class Auswertung
     private const double RissSchwelleKN = 0.5;
 
     public static Statikergebnis Auswerten(Stabwerk w, Freiheitsgrade fg, Bodenneigung boden, double[] loesung,
-        Gelenkmatrizen gelenk, double rechenzeitMs)
+        Gelenkmatrizen gelenk, Func<int, double>? tragfaktor, double rechenzeitMs)
     {
         var verschiebung = new double[6];
         var lokal = new double[6];
@@ -43,7 +43,7 @@ internal static class Auswertung
 
         var teile = new Dictionary<int, TeilErgebnis>(w.Feststehend);
         foreach (var (id, eigene) in w.StaebeJeTeil)
-            teile[id] = Werte(eigene, abschnitte.GetValueOrDefault(id));
+            teile[id] = Werte(eigene, abschnitte.GetValueOrDefault(id), tragfaktor?.Invoke(id) ?? 1.0);
 
         var bodenkraefte = reaktion
             .Select(kv => new Bodenkraft(w.KnotenOrt[kv.Key], kv.Value))
@@ -76,7 +76,8 @@ internal static class Auswertung
         tabelle[schluessel] = tabelle.GetValueOrDefault(schluessel) + wert;
 
     /// <summary>Auslastung, Kraefte und Durchbiegung eines Bauteils aus seinen Staeben.</summary>
-    private static TeilErgebnis Werte(List<Stab> eigene, List<Abschnitt>? abschnitte)
+    /// <param name="tragfaktor">Anteil der Tragkraft nach Zustand; die Auslastung steigt entsprechend.</param>
+    private static TeilErgebnis Werte(List<Stab> eigene, List<Abschnitt>? abschnitte, double tragfaktor)
     {
         var teil = eigene[0].Teil;
         double auslastung = 0, normal = 0, moment = 0;
@@ -105,7 +106,7 @@ internal static class Auswertung
                 auslastung = Math.Max(auslastung, Anteil(q, nx, mx, druckTragkraft, ref riss));
             }
         }
-        return new TeilErgebnis(teil.Id, auslastung, normal, moment, Durchbiegung(abschnitte), riss, false);
+        return new TeilErgebnis(teil.Id, auslastung / Math.Max(0.01, tragfaktor), normal, moment, Durchbiegung(abschnitte), riss, false);
     }
 
     /// <summary>Anteil der Tragkraft an einer Stelle: Normalkraft plus Biegung; Mauerwerk reisst statt Zug zu tragen.</summary>

@@ -103,6 +103,14 @@ public sealed class Raumplan
         Geaendert?.Invoke();
     }
 
+    /// <summary>Aendert alle Raeume auf einmal (Alterung), mit einem einzigen Geaendert.</summary>
+    public void AlleAendern(Func<Raum, Raum> aendern)
+    {
+        if (_raeume.Count == 0) return;
+        foreach (var id in _raeume.Keys.ToList()) _raeume[id] = aendern(_raeume[id]) with { Id = id };
+        Geaendert?.Invoke();
+    }
+
     public void Leeren(int naechsteId = 1)
     {
         _raeume.Clear();

@@ -14,6 +14,10 @@ public sealed class Material
     public required IReadOnlyDictionary<BauteilArt, double?> Gewicht { get; init; }
     public double BauzeitStundenJeMeter { get; init; }
     public double AushaertenTage { get; init; }
+
+    /// <summary>Verlust an Zustand je Spieljahr (Bauplan 0.4, Abschnitt 9: Holz 8 %, Mauerwerk 2 %, Stahl 3 %, Stahlbeton 1 %).</summary>
+    public double AlterungJeJahr { get; init; }
+
     public string? Hinweis { get; init; }
 
     /// <summary>Elastizitaetsmodul in GPa (Designreferenz 5.8).</summary>
@@ -140,6 +144,7 @@ public sealed class Materialkatalog
             Gewicht = d.Gewicht.Zuordnung(),
             BauzeitStundenJeMeter = d.BauzeitStundenJeMeter,
             AushaertenTage = d.AushaertenTage,
+            AlterungJeJahr = d.AlterungJeJahr,
             Hinweis = d.Hinweis,
             EModulGPa = d.Statik?.EModulGPa ?? 0,
             Querschnitte = d.Statik?.Zuordnung() ?? new Dictionary<BauteilArt, Querschnitt?>(),
@@ -162,6 +167,7 @@ public sealed class Materialkatalog
         public WerteDto Gewicht { get; set; } = new();
         public double BauzeitStundenJeMeter { get; set; }
         public double AushaertenTage { get; set; }
+        public double AlterungJeJahr { get; set; }
         public string? Hinweis { get; set; }
         public StatikDto? Statik { get; set; }
         public Fundamentwerte? Fundament { get; set; }

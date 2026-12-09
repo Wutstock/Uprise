@@ -20,6 +20,8 @@ public sealed class Spielwelt
         Raumbau = new Raumbau(bauwerk, Raumplan);
         Zeit = new Zeitlauf(bauwerk);
         Kalendersystem = new Kalendersystem(bauwerk);
+        Instandhaltung = new Instandhaltung(bauwerk, Raumplan);
+        Kalendersystem.Tagesabschluss += _ => { if (Art == Spielart.Motel) Instandhaltung.Altern(1); };
         Zeit.Anmelden(Kalendersystem);
     }
 
@@ -32,6 +34,9 @@ public sealed class Spielwelt
     public Raumbau Raumbau { get; }
 
     public Zeitlauf Zeit { get; }
+
+    /// <summary>Zustand, Alterung und Reparatur (Bauplan 0.4, Abschnitt 9).</summary>
+    public Instandhaltung Instandhaltung { get; }
 
     public Kalendersystem Kalendersystem { get; }
 
@@ -51,6 +56,7 @@ public sealed class Spielwelt
         Leeren();
         Bauwerk.Grundstueck.BodenSetzen(Startmotel.Grundstueck(_start, startzahl));
         Startmotel.Bauen(Bauwerk, _start);
+        Startmotel.Abnutzen(Bauwerk, _start);
         Startmotel.RaeumeEinrichten(Raumplan, _start);
         Beginnen(Spielart.Motel);
     }

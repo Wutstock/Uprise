@@ -106,6 +106,7 @@ public partial class Hauptszene : Node2D
         _ui.SpeichernGedrueckt += Speichern;
         _ui.LadenGedrueckt += () => Laden();
         _ui.AbreissenGedrueckt += _abriss.Auswahl;
+        _ui.ReparierenGedrueckt += Reparieren;
         _ui.StatikUmgeschaltet += StatikZeigen;
         _ui.VerformungUmgeschaltet += VerformungZeigen;
         _ui.BeispielGewaehlt += BeispielLaden;
@@ -397,9 +398,14 @@ public partial class Hauptszene : Node2D
         var teilStatik = auswahl is null ? null : statik.Fuer(auswahl.Id);
         _ui.ZeigeInfo(auswahl, _katalog, auswahl is not null && haengend.Contains(auswahl.Id), teilStatik,
             auswahl is null ? null : Infotexte.Versagen(_bauwerk, auswahl, teilStatik),
-            auswahl is null ? null : Infotexte.Gruendung(_bauwerk, auswahl, _ansicht.BodenZeigen));
+            auswahl is null ? null : Infotexte.Gruendung(_bauwerk, auswahl, _ansicht.BodenZeigen),
+            auswahl is null || _welt.Art != Spielart.Motel ? null : Infotexte.Zustand(_bauwerk.ZustandVon(auswahl.Id)));
+        _ui.ZeigeReparatur(auswahl is null || _welt.Art != Spielart.Motel ? null : _welt.Instandhaltung.ReparaturEuro(auswahl));
         if (auswahl is null && _ansicht.RaumAuswahlId is { } rid && _welt.Raumplan.Finde(rid) is { } raum)
+        {
             _ui.ZeigeRaum(Infotexte.Raum(_welt.Raumplan, raum));
+            _ui.ZeigeReparatur(_welt.Instandhaltung.ReparaturEuro(raum));
+        }
         else if (_ansicht.RaumAuswahlId is not null) _ansicht.RaumAuswahlId = null;
         _ui.ZeigeSumme(_bauwerk.Anzahl, _bauwerk.Summe(), haengend.Count, statik, _bauwerk.Grundstueck.Truemmer.Count());
         _ui.ZeigeLegende(_ansicht.StatikAnsicht, _ansicht.VerformungZeigen, _ansicht.Ueberhoehung, statik);
@@ -435,6 +441,17 @@ public partial class Hauptszene : Node2D
     internal void Auswaehlen(int? id)
     {
         _ansicht.AuswahlId = id;
+        Aktualisieren();
+    }
+
+    /// <summary>Ausgewaehltes Teil oder ausgewaehlten Raum reparieren (Bauplan 0.4, Abschnitt 9). Bezahlt wird ab Teil D.</summary>
+    private void Reparieren()
+    {
+        double euro;
+        if (_ansicht.AuswahlId is { } id && _bauwerk.Finde(id) is { } teil) euro = _welt.Instandhaltung.Reparieren(teil);
+        else if (_ansicht.RaumAuswahlId is { } rid && _welt.Raumplan.Finde(rid) is { } raum) euro = _welt.Instandhaltung.Reparieren(raum);
+        else return;
+        _ui.Meldung(T("Repariert für {0}. Wieder wie neu.", Mass.Euro(euro)));
         Aktualisieren();
     }
 
