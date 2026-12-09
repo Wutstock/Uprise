@@ -1,7 +1,7 @@
 # Bauplan Stufe 0.4 – Das Motel
 
-**Fassung:** 0.1 · **Datum:** 09.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 17 und 18
-**Status:** 🟡 Entwurf zur Freigabe. Norman hat am 09.12.2026 Stufe 0.4 freigegeben, „Bauplan zuerst“. Gebaut wird erst, wenn die zwei Fragen in Abschnitt 19 beantwortet sind; den **Umbau (Teil A)** beginnen wir schon vorher, weil er für Spieler nichts ändert.
+**Fassung:** 1.0 · **Datum:** 09.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 17 und 18
+**Status:** ✅ freigegeben (Norman 09.12.2026: F1 ja, F2 ja). Früher: 🟡 Entwurf zur Freigabe. Norman hat am 09.12.2026 Stufe 0.4 freigegeben, „Bauplan zuerst“. Gebaut wird erst, wenn die zwei Fragen in Abschnitt 19 beantwortet sind; den **Umbau (Teil A)** beginnen wir schon vorher, weil er für Spieler nichts ändert.
 **Grundlage:** Designreferenz v0.24 (Abschnitte 1.2, 1.6, 1.7, 2.3, 3.1, 3.3, 3.8, 7.3, 7.4, 8.1–8.7, 9, 10, 13; Leitplanke L12), `Zahlenpaket_v0_3.md` (Abschnitte 3.2, 3.3, 4, 6–12), `UI-Konzept_v0_4.md` (freigegeben, OF-029 ✅), `docs/Code-Richtlinie.md`, `docs/Code-Pruefung_Stufe_0_3.md`.
 
 **Statuszeichen:** ✅ erledigt · 🟡 halboffen · 🔴 offen · ⏸ zurückgestellt · ⚪ nicht mehr benötigt
@@ -334,12 +334,12 @@ Dazu wird die **Eingabeprobe** um jeden neuen Bedienschritt erweitert (Raum baue
 | A5 | Personal-Aufstieg und Kündigung ⏸ bis 0.6 |
 | A6 | Wetter und Temperatur in der Statusleiste ⏸ |
 
-**Fragen an Norman (Runde 1, zwei Punkte):**
+**Fragen an Norman (Runde 1, zwei Punkte):** beantwortet am 09.12.2026: „1. Ja 2. Ja“, beide Vorschläge gelten.
 
 | Nr. | Frage | Vorschlag |
 |---|---|---|
-| F1 | **Sandkasten behalten?** Der Bau-Sandkasten aus 0.1–0.3 (alles frei, kein Geld, sofort gebaut, Beispielbauten) bleibt als eigener Eintrag im Hauptmenü. | **Ja**, als „Sandkasten“ im Hauptmenü. Gut zum Ausprobieren und für unsere Tests |
-| F2 | **Forschung in 0.4:** Laut Plan kommt der große Forschungsbaum erst in 0.7. Ohne Forschung gibt es in 0.4 aber nur Holz. | **Einfache Liste** mit den 6 ersten Forschungen in der Verwaltung; der richtige Baum kommt in 0.7 |
+| F1 ✅ | **Sandkasten behalten?** Der Bau-Sandkasten aus 0.1–0.3 (alles frei, kein Geld, sofort gebaut, Beispielbauten) bleibt als eigener Eintrag im Hauptmenü. | **Ja**, als „Sandkasten“ im Hauptmenü. Gut zum Ausprobieren und für unsere Tests |
+| F2 ✅ | **Forschung in 0.4:** Laut Plan kommt der große Forschungsbaum erst in 0.7. Ohne Forschung gibt es in 0.4 aber nur Holz. | **Einfache Liste** mit den 6 ersten Forschungen in der Verwaltung; der richtige Baum kommt in 0.7 |
 
 ---
 
@@ -348,3 +348,4 @@ Dazu wird die **Eingabeprobe** um jeden neuen Bedienschritt erweitert (Raum baue
 | Fassung | Datum | Änderung |
 |---|---|---|
 | 0.1 | 09.12.2026 | Erste Fassung nach Normans Freigabe von 0.4; Umbau nach Code-Richtlinie als Teil A; Prüfung Emre und Leyla eingearbeitet |
+| 1.0 | 09.12.2026 | Norman: F1 ja (Sandkasten im Hauptmenü), F2 ja (einfache Forschungsliste). Teil A fertig, Teil B beginnt |
