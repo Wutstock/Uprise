@@ -220,9 +220,11 @@ public static class Eingabeprobe
         await Bild(s);
         await Ziehen(s, (29, 0), (29, 3));
         await Ziehen(s, (31, 0), (31, 3));
-        Pruefe("im Motel endet das Baugelände bei 30 m", s.Bauwerk.Anzahl == 8);
+        Pruefe("im Motel geht die Stütze an die Baufirma, hinter 30 m wird nicht gebaut",
+            s.Bauwerk.Anzahl == 7 && s.Welt.Baufirma.Auftraege.Count == 1 && s.Ui.Baustellen.Visible);
         s.ZeitVorspulen(20);
-        Pruefe("Kalender zählt in Tag 2", s.Welt.Uhrzeit.StartsWith("Frühling · Tag 2/7"));
+        Pruefe("Kalender zählt in Tag 2, die Stütze steht", s.Welt.Uhrzeit.StartsWith("Frühling · Tag 2/7")
+            && s.Bauwerk.Anzahl == 8 && !s.Ui.Baustellen.Visible);
 
         // 24a. Raum oben auf der Motel-Decke: Rahmen ziehen, Fenster „Raum einrichten“, Zimmer waehlen. Esc schliesst das Fenster.
         await Klick(s, s.Ui.KnopfMitte(Werkzeug.Raum));
@@ -233,8 +235,20 @@ public static class Eingabeprobe
         Pruefe("Esc schließt „Raum einrichten“ ohne Raum", !s.Ui.Raumfenster.Visible && s.Welt.Raumplan.Anzahl == 5 && !s.Ui.Pausemenue.Visible);
         await Ziehen(s, (1, 4), (5, 4));
         await Klick(s, s.Ui.Raumfenster.KnopfMitte("zimmer_einfach"));
-        Pruefe("Zimmer oben gebaut: 2 Stützen und Dach neu, die Motel-Decke trägt seine Last",
-            s.Welt.Raumplan.Anzahl == 6 && s.Bauwerk.Nutzlasten.Count == 4 && s.Bauwerk.Anzahl == 11);
+        Pruefe("Zimmer oben ist Baustelle der Baufirma, noch ohne Last",
+            s.Welt.Raumplan.Anzahl == 6 && s.Bauwerk.Nutzlasten.Count == 0 && s.Bauwerk.Anzahl == 8 && s.Welt.Baufirma.Auftraege.Count == 1);
+        s.ZeitVorspulen(s.Welt.Baufirma.Auftraege[0].RestStunden + 0.1);
+        Pruefe("nach der Bauzeit: 2 Stützen und Dach stehen, die Motel-Decke trägt das Zimmer",
+            s.Bauwerk.Nutzlasten.Count == 4 && s.Bauwerk.Anzahl == 11 && s.Welt.Baufirma.Auftraege.Count == 0);
+
+        // 24c. Eine Stuetze beauftragen und ueber die Baustellenliste wieder abbrechen.
+        await Klick(s, s.Ui.KnopfMitte(Werkzeug.Stuetze));
+        await Ziehen(s, (27, 0), (27, 3));
+        int auftrag = s.Welt.Baufirma.Auftraege.Single().Id;
+        s.ZeigeBaustellen();
+        await Bild(s, 2);
+        await Klick(s, s.Ui.Baustellen.AbbrechenMitte(auftrag));
+        Pruefe("„✕“ in der Baustellenliste bricht den Auftrag ab", s.Welt.Baufirma.Auftraege.Count == 0 && s.Bauwerk.Anzahl == 11);
 
         // 24b. Das kaputte Zimmer anklicken und ueber das Infofenster reparieren.
         var kaputt = s.Welt.Raumplan.Raeume.Single(r => r.Kaputt);

@@ -74,8 +74,11 @@ internal sealed class Raumwerkzeug : IWerkzeug
     {
         _k.Ansicht.RaumRahmen = null;
         _k.Ansicht.RaumAngebot = null;
-        var raum = _k.Raumbau.Bauen(angebot, _k.Verlauf, out var grund);
+        var raum = _k.Raumbau.Bauen(angebot, out var grund);
         if (raum is null) _k.Ui.Meldung(grund ?? T("Geht hier nicht."), fehler: true);
+        else if (raum.ImBau)
+            _k.Ui.Meldung(T("Baufirma beauftragt: {0} ({1}, fertig in etwa {2}).", Plan.Katalog[angebot.ArtId].Name,
+                Mass.Euro(angebot.GesamtEuro), Mass.Bauzeit(_k.Baufirma.Auftraege.Sum(a => a.RestStunden), 0)));
         else _k.Ui.Meldung(T("{0} gebaut ({1} m, {2}).", Plan.Katalog[angebot.ArtId].Name, raum.BreiteM, Mass.Euro(angebot.GesamtEuro)));
         _k.Aktualisieren();
     }

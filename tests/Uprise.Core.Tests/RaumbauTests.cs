@@ -10,8 +10,11 @@ public class RaumbauTests
     {
         var welt = new Spielwelt(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
         welt.NeuesMotel(3);
-        return (welt, new Raumbau(welt.Bauwerk, welt.Raumplan), new Verlauf(welt.Bauwerk));
+        return (welt, welt.Raumbau, welt.Verlauf);
     }
+
+    /// <summary>Laesst die Baufirma alles fertig bauen.</summary>
+    private static void Abwarten(Spielwelt welt) => welt.Zeit.Voranschreiten(welt.Baufirma.Auftraege.Sum(a => a.RestStunden) + 0.01);
 
     [Fact]
     public void Freistehendes_Zimmer_bekommt_zwei_Stuetzen_und_eine_Decke()
@@ -49,10 +52,14 @@ public class RaumbauTests
         Assert.True(a.Moeglich, a.Grund);
         Assert.DoesNotContain(a.NeueTeile, t => t.Start.Y == Punkt.AusMetern(0, 3).Y && t.Art == BauteilArt.Decke);
         int vorher = welt.Bauwerk.Anzahl;
-        var raum = bau.Bauen(a, verlauf, out var grund);
+        var raum = bau.Bauen(a, out var grund);
         Assert.NotNull(raum);
+        Assert.True(raum!.ImBau);
+        Assert.Equal(vorher, welt.Bauwerk.Anzahl); // erst die Baufirma baut
+        Abwarten(welt);
         Assert.Equal(vorher + a.NeueTeile.Count, welt.Bauwerk.Anzahl);
-        Assert.True(welt.Raumplan.Getragen(raum!));
+        Assert.True(welt.Raumplan.Getragen(raum));
+        Assert.False(welt.Raumplan.Finde(raum.Id)!.ImBau);
     }
 
     [Fact]
@@ -66,7 +73,8 @@ public class RaumbauTests
     public void Ueber_einem_neuen_Erdgeschoss_wird_der_Boden_mitgenutzt()
     {
         var (welt, bau, verlauf) = Motel();
-        Assert.NotNull(bau.Bauen(bau.Anbieten("zimmer_einfach", 20, 24, 0), verlauf, out _));
+        Assert.NotNull(bau.Bauen(bau.Anbieten("zimmer_einfach", 20, 24, 0), out _));
+        Abwarten(welt);
         var oben = bau.Anbieten("zimmer_einfach", 20, 24, 1);
         Assert.True(oben.Moeglich, oben.Grund);
         Assert.Contains(oben.MitgenutzteTeile, id => welt.Bauwerk.Finde(id)?.Art == BauteilArt.Decke);

@@ -81,6 +81,7 @@ public partial class BauAnsicht : Node2D
                 DrawPolyline(new[] { dreieck[0], dreieck[1], dreieck[2], dreieck[0] }, Kontur, 1 / Kamera.Faktor);
             }
         }
+        ZeichneGeplanteTeile();
         ZeichneRaumRahmen();
         if (Fang is { } fang) ZeichneFang(fang, sicht);
     }

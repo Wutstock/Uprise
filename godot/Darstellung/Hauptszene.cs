@@ -42,12 +42,12 @@ public partial class Hauptszene : Node2D
         _katalog = Materialkatalog.Standard();
         _welt = new Spielwelt(new Bauwerk(_katalog, Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
         _bauwerk = _welt.Bauwerk;
-        _verlauf = new Verlauf(_bauwerk);
+        _verlauf = _welt.Verlauf;
         _zeit = _welt.Zeit; // startet in Pause, damit man sich einen Ueberblick verschafft (Norman 09.12.2026, A1)
 
         _kamera = new Kamera();
         AddChild(_kamera);
-        _ansicht = new BauAnsicht { Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Kamera = _kamera };
+        _ansicht = new BauAnsicht { Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Baufirma = _welt.Baufirma, Kamera = _kamera };
         AddChild(_ansicht);
         _ui = new Oberflaeche();
         AddChild(_ui);
@@ -57,7 +57,7 @@ public partial class Hauptszene : Node2D
         _meldungen.Gemeldet += () => { ZeigeUhr(); Aktualisieren(); };
         _kontext = new Werkzeugkontext
         {
-            Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Raumbau = _welt.Raumbau, Verlauf = _verlauf, Katalog = _katalog, Ansicht = _ansicht, Ui = _ui, Kamera = _kamera,
+            Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Raumbau = _welt.Raumbau, Baufirma = _welt.Baufirma, Verlauf = _verlauf, Katalog = _katalog, Ansicht = _ansicht, Ui = _ui, Kamera = _kamera,
             Meldungen = _meldungen, Aktualisieren = Aktualisieren, StatikZeigen = StatikZeigen,
         };
         _abriss = new Abrissaktion(_kontext);
@@ -101,6 +101,8 @@ public partial class Hauptszene : Node2D
         _kamera.Bewegt += () => { _ui.ZeigeZoom(_kamera.Faktor); _ansicht.QueueRedraw(); };
         _bauwerk.Geaendert += Aktualisieren;
         _welt.Raumplan.Geaendert += Aktualisieren;
+        _welt.Baufirma.Geaendert += () => { _ui.ZeigeBaustellen(_welt.Baufirma, _welt.Art); _ansicht.QueueRedraw(); };
+        _ui.BauAbbrechen += AuftragAbbrechen;
         _ui.WerkzeugGewaehlt += WaehleWerkzeug;
         _ui.MaterialGewaehlt += id => { _kontext.Material = id; _ui.WaehleMaterial(id); };
         _ui.SpeichernGedrueckt += Speichern;
@@ -180,7 +182,11 @@ public partial class Hauptszene : Node2D
         }
     }
 
-    private void ZeigeUhr() => _ui.ZeigeUhr(_welt.Uhrzeit, _zeit.Tempo);
+    private void ZeigeUhr()
+    {
+        _ui.ZeigeUhr(_welt.Uhrzeit, _zeit.Tempo);
+        _ui.ZeigeBaustellen(_welt.Baufirma, _welt.Art);
+    }
 
     private void PauseUmschalten()
     {
@@ -454,6 +460,18 @@ public partial class Hauptszene : Node2D
         _ui.Meldung(T("Repariert für {0}. Wieder wie neu.", Mass.Euro(euro)));
         Aktualisieren();
     }
+
+    /// <summary>Bauauftrag abbrechen (Bauplan 0.4, Abschnitt 8). Das Geld kommt ab Teil D zurueck.</summary>
+    private void AuftragAbbrechen(int id)
+    {
+        var titel = _welt.Baufirma.Auftraege.FirstOrDefault(a => a.Id == id)?.Titel;
+        double zurueck = _welt.Baufirma.Abbrechen(id);
+        if (titel is not null) _ui.Meldung(T("Baustelle „{0}“ abgebrochen. Zurück: {1}.", titel, Mass.Euro(zurueck)));
+        Aktualisieren();
+    }
+
+    /// <summary>Baustellenliste sofort auffrischen (Eingabeprobe).</summary>
+    internal void ZeigeBaustellen() => _ui.ZeigeBaustellen(_welt.Baufirma, _welt.Art);
 
     /// <summary>Raum auswaehlen, ohne Maus.</summary>
     internal void RaumAuswaehlen(int id)

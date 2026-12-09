@@ -40,11 +40,13 @@ public sealed class Raumbau
 
     private readonly Bauwerk _bw;
     private readonly Raumplan _plan;
+    private readonly Baufirma _firma;
 
-    public Raumbau(Bauwerk bauwerk, Raumplan plan)
+    public Raumbau(Bauwerk bauwerk, Raumplan plan, Baufirma firma)
     {
         _bw = bauwerk;
         _plan = plan;
+        _firma = firma;
     }
 
     private int Hoehe => _plan.Katalog.RaumhoeheM;
@@ -64,15 +66,8 @@ public sealed class Raumbau
             Math.Max(0, voll - tragwerk.PreisEuro), _plan.Kosten(artId), stunden, aushaerten, tragwerk.GewichtKg, knapp);
     }
 
-    /// <summary>Baut Tragwerk und Raum. Im Sandkasten und bis zur Baufirma (Teil C, naechster Schritt) sofort.</summary>
-    public Raum? Bauen(Raumangebot angebot, Verlauf verlauf, out string? grund)
-    {
-        grund = angebot.Grund;
-        if (!angebot.Moeglich) return null;
-        foreach (var t in angebot.NeueTeile)
-            if (verlauf.Setzen(t.Art, t.MaterialId, t.Start, t.Ende, out grund) is null) return null;
-        return _plan.Einrichten(angebot.ArtId, angebot.VonM, angebot.BisM, angebot.Stockwerk, out grund);
-    }
+    /// <summary>Gibt den Raum mit seinem Tragwerk der Baufirma (im Sandkasten steht er sofort).</summary>
+    public Raum? Bauen(Raumangebot angebot, out string? grund) => _firma.Raum(angebot, out grund);
 
     public static double Hoehenfaktor(int stockwerk) =>
         1 + HoehenaufschlagJeStockwerk * Math.Max(0, stockwerk - HoehenaufschlagAbStockwerk + 1);
@@ -80,7 +75,8 @@ public sealed class Raumbau
     /// <summary>Neue Teile in Bau-Reihenfolge (Boden, Stuetzen, Decke), mitgenutzte Teile und ggf. der Grund, warum es nicht geht.</summary>
     private (List<Bauteil> Neu, List<int> Mit, string? Grund) Tragwerk(int vonM, int bisM, int stockwerk, string materialId)
     {
-        var liste = _bw.Bauteile.ToList();
+        // Geplante Teile der Baufirma zaehlen mit: Sie stehen, bevor dieser Auftrag drankommt.
+        var liste = _bw.Bauteile.Concat(_firma.GeplanteTeile).ToList();
         var neu = new List<Bauteil>();
         var mit = new List<int>();
         int boden = stockwerk * Hoehe, decke = (stockwerk + 1) * Hoehe;
@@ -120,7 +116,7 @@ public sealed class Raumbau
         foreach (var d in decken)
         {
             if (d.Start.X > pos) Luecke(pos, d.Start.X);
-            mit.Add(d.Id);
+            if (d.Id > 0) mit.Add(d.Id);
             pos = Math.Max(pos, d.Ende.X);
         }
         if (pos < ziel) Luecke(pos, ziel);
@@ -146,7 +142,7 @@ public sealed class Raumbau
 
     private bool WirdKnapp(List<Bauteil> neu, Raum raum)
     {
-        var liste = _bw.Bauteile.Concat(neu).ToList();
+        var liste = _bw.Bauteile.Concat(_firma.GeplanteTeile).Concat(neu).ToList();
         var ergebnis = _bw.StatikMit(liste, _plan.LastenVon(raum));
         return !ergebnis.Berechnet || ergebnis.Teile.Values.Any(t => t.Auslastung > 1.0);
     }

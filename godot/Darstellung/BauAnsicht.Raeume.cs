@@ -13,6 +13,11 @@ public partial class BauAnsicht
 
     public Raumplan? Raeume { get; set; }
 
+    /// <summary>Baufirma: geplante Teile werden als Baustelle gezeigt (Bauplan 0.4, Abschnitt 8).</summary>
+    public Baufirma? Baufirma { get; set; }
+
+    private static readonly Color Geruest = new(0.95f, 0.75f, 0.25f, 0.9f);
+
     /// <summary>Rahmen, der gerade fuer einen neuen Raum aufgezogen wird (Meter, Stockwerk).</summary>
     public (int VonM, int BisM, int Stockwerk, bool Ok)? RaumRahmen { get; set; }
 
@@ -32,6 +37,12 @@ public partial class BauAnsicht
             var farbe = new Color(art.Farbe);
             if (r.Zustand < 0.4) farbe = farbe.Darkened(0.35f); // Platzhalter fuer Moos und abblaetternde Farbe (OF-041)
             if (r.Kaputt) farbe = farbe.Lerp(RaumKaputt, 0.6f);
+            if (r.ImBau)
+            {
+                ZeichneBaustelle(flaeche);
+                Text(flaeche.GetCenter(), Passend(T("Baustelle: {0}", art.Name), flaeche.Size.X * Kamera!.Faktor - 6, 12), 12, Geruest);
+                continue;
+            }
             DrawRect(flaeche, farbe with { A = 0.55f });
             DrawRect(flaeche, Kontur with { A = 0.5f }, false, 1 / Kamera!.Faktor);
             string name = r.Kaputt ? T("{0} (kaputt)", art.Name) : art.Name;
@@ -61,6 +72,33 @@ public partial class BauAnsicht
         DrawRect(f, farbe with { A = 0.18f });
         DrawRect(f, farbe, false, 2 / Kamera!.Faktor);
         Text(f.GetCenter(), T("{0} m", rr.BisM - rr.VonM), 14, Colors.White);
+    }
+
+    /// <summary>Geplante, noch nicht gebaute Teile: blass mit gelbem Geruest-Rahmen; das Teil in Arbeit etwas kraeftiger.</summary>
+    private void ZeichneGeplanteTeile()
+    {
+        if (Baufirma is null) return;
+        var aktuell = Baufirma.Auftraege.Count > 0 ? Baufirma.Auftraege[0].Aktuell?.Teil : null;
+        foreach (var t in Baufirma.GeplanteTeile)
+        {
+            bool inArbeit = ReferenceEquals(t, aktuell);
+            ZeichneBauteil(t, null, inArbeit ? 0.55f : 0.25f);
+            DrawRect(Flaeche(t).Grow(1 / Kamera!.Faktor), Geruest with { A = inArbeit ? 0.95f : 0.5f }, false, 1.5f / Kamera.Faktor);
+        }
+    }
+
+    /// <summary>Raum im Bau: schraeg gestreift wie ein Bauzaun (Platzhalter fuer Geruest-Grafik).</summary>
+    private void ZeichneBaustelle(Rect2 f)
+    {
+        DrawRect(f, new Color(0.3f, 0.3f, 0.3f, 0.25f));
+        float abstand = 12 / Kamera!.Faktor;
+        for (float x = f.Position.X - f.Size.Y; x < f.End.X; x += abstand)
+        {
+            var a = new Vector2(Math.Max(x, f.Position.X), f.End.Y - Math.Max(0, f.Position.X - x));
+            var b = new Vector2(Math.Min(x + f.Size.Y, f.End.X), f.Position.Y + Math.Max(0, x + f.Size.Y - f.End.X));
+            DrawLine(a, b, Geruest with { A = 0.35f }, 1 / Kamera.Faktor);
+        }
+        DrawRect(f, Geruest with { A = 0.7f }, false, 1.5f / Kamera.Faktor);
     }
 
     /// <summary>Kuerzt einen Namen mit „…“, bis er in die Raumbreite (Bildschirmpixel) passt.</summary>

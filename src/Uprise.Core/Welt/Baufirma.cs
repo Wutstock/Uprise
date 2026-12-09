@@ -1,0 +1,213 @@
+using Uprise.Core.Versagen;
+using static Uprise.Core.Texte.Sprache;
+
+namespace Uprise.Core.Welt;
+
+/// <summary>
+/// Die externe Baufirma mit einem Bautrupp (Bauplan 0.4, Abschnitt 8): arbeitet die Bauauftraege nacheinander ab.
+/// Ein Teil zaehlt fuer die Statik erst, wenn es fertig ist. Im Sandkasten (<see cref="Sofort"/>) steht alles sofort,
+/// dann mit Rueckgaengig ueber den <see cref="Verlauf"/>.
+/// </summary>
+public sealed class Baufirma : ISpielsystem
+{
+    /// <summary>Beim Abbrechen kommt fuer schon gebaute Teile die Haelfte zurueck (Annahme A4).</summary>
+    public const double ErstattungGebaut = 0.5;
+
+    private const double Genauigkeit = 1e-6;
+
+    private readonly Bauwerk _bw;
+    private readonly Raumplan _plan;
+    private readonly Verlauf _verlauf;
+    private readonly List<Bauauftrag> _auftraege = new();
+
+    public Baufirma(Bauwerk bauwerk, Raumplan plan, Verlauf verlauf)
+    {
+        _bw = bauwerk;
+        _plan = plan;
+        _verlauf = verlauf;
+    }
+
+    /// <summary>Sandkasten: alles steht sofort.</summary>
+    public bool Sofort { get; set; } = true;
+
+    public IReadOnlyList<Bauauftrag> Auftraege => _auftraege;
+
+    public int NaechsteAuftragId { get; private set; } = 1;
+
+    /// <summary>Naechste ID fuer ein geplantes Teil (negativ, damit sie nie mit echten IDs zusammenfaellt).</summary>
+    public int NaechsteGeplanteId { get; private set; } = -1;
+
+    public event Action? Geaendert;
+
+    /// <summary>Alle geplanten, noch nicht gebauten Teile.</summary>
+    public IEnumerable<Bauteil> GeplanteTeile => _auftraege.SelectMany(a => a.OffeneTeile);
+
+    // ---------- Auftraege annehmen ----------
+
+    /// <summary>
+    /// Ein einzelnes Tragwerksteil. Im Sandkasten wird es sofort gesetzt (Rueckgabe: das echte Teil), sonst eingereiht
+    /// (Rueckgabe: das geplante Teil mit negativer ID). null mit Grund, wenn es so nicht geht.
+    /// </summary>
+    public Bauteil? Teil(BauteilArt art, string materialId, Punkt a, Punkt b, out string? grund, int tiefeMeter = 0)
+    {
+        if (Sofort) return _verlauf.Setzen(art, materialId, a, b, out grund, tiefeMeter);
+        var pruefung = _bw.Pruefe(art, materialId, a, b, tiefeMeter: tiefeMeter);
+        grund = pruefung.Grund;
+        if (!pruefung.Erlaubt) return null;
+        var (start, ende) = Bauwerk.Ordnen(a, b);
+        var teil = new Bauteil(NaechsteGeplanteId, art, materialId, start, ende, tiefeMeter);
+        if (Kollision(teil) is { } k)
+        {
+            grund = k;
+            return null;
+        }
+        NaechsteGeplanteId--;
+        Einreihen(new Bauauftrag(NaechsteAuftragId++, Bauteil.ArtName(art), new[] { Schritt(teil) }));
+        return teil;
+    }
+
+    /// <summary>Ein Raum mit seinem Standard-Tragwerk; der Raum ist sofort als Baustelle belegt. Im Sandkasten sofort fertig.</summary>
+    public Raum? Raum(Raumangebot angebot, out string? grund)
+    {
+        grund = angebot.Grund;
+        if (!angebot.Moeglich) return null;
+        if (angebot.NeueTeile.Select(t => Kollision(t)).FirstOrDefault(k => k is not null) is { } k)
+        {
+            grund = k;
+            return null;
+        }
+        var raum = _plan.Einrichten(angebot.ArtId, angebot.VonM, angebot.BisM, angebot.Stockwerk, out grund, imBau: true);
+        if (raum is null) return null;
+        var schritte = angebot.NeueTeile.Select(t => Schritt(t with { Id = NaechsteGeplanteId-- })).ToList();
+        var art = _plan.Katalog[angebot.ArtId];
+        schritte.Add(new Bauschritt(null, art.AusbauStunden * Raumbau.Hoehenfaktor(angebot.Stockwerk), angebot.AusbauEuro));
+        var auftrag = new Bauauftrag(NaechsteAuftragId++, T("{0} bei {1}–{2} m", art.Name, raum.VonM, raum.BisM), schritte, raum.Id);
+        if (Sofort)
+        {
+            while (!auftrag.Fertig && SchrittAusfuehren(auftrag, new List<Meldung>())) { }
+            Geaendert?.Invoke();
+            return _plan.Finde(raum.Id);
+        }
+        Einreihen(auftrag);
+        return raum;
+    }
+
+    /// <summary>
+    /// Bricht einen Auftrag ab. Was schon steht, bleibt stehen. Gibt die Erstattung zurueck: nicht Gebautes voll, Gebautes zur Haelfte.
+    /// </summary>
+    public double Abbrechen(int auftragId)
+    {
+        var auftrag = _auftraege.FirstOrDefault(a => a.Id == auftragId);
+        if (auftrag is null) return 0;
+        _auftraege.Remove(auftrag);
+        if (auftrag.RaumId is { } raumId) _plan.Entfernen(raumId);
+        Geaendert?.Invoke();
+        return auftrag.PreisEuro - auftrag.GebautEuro + ErstattungGebaut * auftrag.GebautEuro;
+    }
+
+    /// <summary>Ueberschneidet sich ein neues Teil mit einem geplanten? Dann den Grund.</summary>
+    public string? Kollision(Bauteil teil) =>
+        GeplanteTeile.FirstOrDefault(g => Bauwerk.Ueberlappt(g, teil)) is { } g
+            ? T("Hier ist schon eine Baustelle ({0}).", Bauteil.ArtName(g.Art))
+            : null;
+
+    // ---------- Zeit ----------
+
+    public double StundenBisZumNaechstenTermin =>
+        _auftraege.Count == 0 || _auftraege[0].Aktuell is not { } s ? double.PositiveInfinity
+            : Math.Max(0, s.Stunden - _auftraege[0].StundenImSchritt);
+
+    public void Fortschreiten(double stunden, List<Meldung> meldungen)
+    {
+        double rest = stunden;
+        while (_auftraege.Count > 0 && rest > Genauigkeit)
+        {
+            var a = _auftraege[0];
+            var schritt = a.Aktuell!;
+            double noetig = schritt.Stunden - a.StundenImSchritt;
+            if (rest + Genauigkeit < noetig)
+            {
+                a.StundenImSchritt += rest;
+                break;
+            }
+            rest -= Math.Max(0, noetig);
+            if (!SchrittAusfuehren(a, meldungen)) _auftraege.Remove(a);
+            else if (a.Fertig) Fertig(a, meldungen);
+            Geaendert?.Invoke();
+        }
+        // Schritte ohne Dauer (sollte es nicht geben) gleich erledigen.
+        while (_auftraege.Count > 0 && _auftraege[0].Aktuell is { Stunden: <= Genauigkeit })
+        {
+            var a = _auftraege[0];
+            if (!SchrittAusfuehren(a, meldungen)) _auftraege.Remove(a);
+            else if (a.Fertig) Fertig(a, meldungen);
+        }
+    }
+
+    /// <summary>Alle Auftraege vergessen (neues Spiel). Die Baustellen-Raeume leert der Raumplan selbst.</summary>
+    public void Leeren(int naechsteAuftragId = 1, int naechsteGeplanteId = -1)
+    {
+        _auftraege.Clear();
+        NaechsteAuftragId = naechsteAuftragId;
+        NaechsteGeplanteId = naechsteGeplanteId;
+        Geaendert?.Invoke();
+    }
+
+    /// <summary>Setzt einen gespeicherten Auftrag wieder ein (Laden).</summary>
+    public void Einsetzen(Bauauftrag auftrag, int index, double stundenImSchritt)
+    {
+        auftrag.Index = Math.Clamp(index, 0, auftrag.Schritte.Count);
+        auftrag.StundenImSchritt = Math.Max(0, stundenImSchritt);
+        if (!auftrag.Fertig) _auftraege.Add(auftrag);
+        NaechsteAuftragId = Math.Max(NaechsteAuftragId, auftrag.Id + 1);
+        foreach (var t in auftrag.OffeneTeile) NaechsteGeplanteId = Math.Min(NaechsteGeplanteId, t.Id - 1);
+        Geaendert?.Invoke();
+    }
+
+    /// <summary>Bauzeit eines Teils: nach Material, mit Aushaerten und Hoehenaufschlag.</summary>
+    public double Stunden(Bauteil teil)
+    {
+        var k = _bw.Katalog.Berechne(teil);
+        int stockwerk = Math.Min(teil.Start.Y, teil.Ende.Y) / (_plan.Katalog.RaumhoeheM * Punkt.ViertelJeMeter);
+        return (k.BauzeitStunden + k.AushaertenTage * 24) * Raumbau.Hoehenfaktor(stockwerk);
+    }
+
+    private Bauschritt Schritt(Bauteil teil) => new(teil, Stunden(teil), _bw.Katalog.Berechne(teil).PreisEuro);
+
+    private void Einreihen(Bauauftrag auftrag)
+    {
+        _auftraege.Add(auftrag);
+        Geaendert?.Invoke();
+    }
+
+    /// <summary>Fuehrt den aktuellen Schritt aus; false = ging nicht mehr (Auftrag wird abgebrochen, Meldung).</summary>
+    private bool SchrittAusfuehren(Bauauftrag a, List<Meldung> meldungen)
+    {
+        var schritt = a.Aktuell!;
+        if (schritt.Teil is { } t)
+        {
+            var neu = Sofort
+                ? _verlauf.Setzen(t.Art, t.MaterialId, t.Start, t.Ende, out var grund, t.TiefeMeter)
+                : _bw.Hinzufuegen(t.Art, t.MaterialId, t.Start, t.Ende, out grund, t.TiefeMeter);
+            if (neu is null)
+            {
+                if (a.RaumId is { } raumId) _plan.Entfernen(raumId);
+                meldungen.Add(new Meldung(Meldungsart.Warnung, T("Baustelle „{0}“ abgebrochen: {1}", a.Titel, grund ?? ""),
+                    t.Start.XMeter, t.Start.YMeter));
+                return false;
+            }
+        }
+        else if (a.RaumId is { } raumId) _plan.Fertigstellen(raumId);
+        a.Index++;
+        a.StundenImSchritt = 0;
+        return true;
+    }
+
+    private void Fertig(Bauauftrag a, List<Meldung> meldungen)
+    {
+        _auftraege.Remove(a);
+        var r = a.RaumId is { } id ? _plan.Finde(id) : null;
+        meldungen.Add(new Meldung(Meldungsart.Hinweis, T("Fertig gebaut: {0}.", a.Titel),
+            r is null ? null : (r.VonM + r.BisM) / 2.0, r is null ? null : r.BodenM(_plan.Katalog.RaumhoeheM) + 1.5));
+    }
+}

@@ -22,6 +22,7 @@ public partial class Oberflaeche : CanvasLayer
     private readonly Meldungszeile _meldung = new();
     private readonly Mauszeigerhinweis _hinweis = new();
     private readonly Raumfenster _raumfenster = new();
+    private readonly Baustellenliste _baustellen = new();
 
     /// <summary>Menues liegen ueber allem; die Hauptszene verbindet ihre Knoepfe direkt.</summary>
     internal Hauptmenue Hauptmenue { get; } = new();
@@ -41,6 +42,7 @@ public partial class Oberflaeche : CanvasLayer
     public event Action? TruemmerRaeumenGedrueckt { add => _uhr.TruemmerRaeumenGedrueckt += value; remove => _uhr.TruemmerRaeumenGedrueckt -= value; }
     public event Action<double, double>? ZurStelle { add => _warnung.ZurStelle += value; remove => _warnung.ZurStelle -= value; }
     public event Action? AbreissenGedrueckt { add => _info.AbreissenGedrueckt += value; remove => _info.AbreissenGedrueckt -= value; }
+    public event Action<int>? BauAbbrechen { add => _baustellen.Abbrechen += value; remove => _baustellen.Abbrechen -= value; }
     public event Action? ReparierenGedrueckt { add => _info.ReparierenGedrueckt += value; remove => _info.ReparierenGedrueckt -= value; }
 
     /// <summary>Bausteine einhaengen; die Reihenfolge bestimmt, was oben liegt.</summary>
@@ -56,6 +58,7 @@ public partial class Oberflaeche : CanvasLayer
         AddChild(_legende);
         AddChild(_meldung);
         AddChild(_hinweis);
+        AddChild(_baustellen);
         AddChild(_raumfenster);
         AddChild(Pausemenue);
         AddChild(Hauptmenue);
@@ -87,6 +90,8 @@ public partial class Oberflaeche : CanvasLayer
     public void ZeigeReparatur(double? euro) => _info.Reparatur(euro);
     internal Vector2 ReparierenMitte => _info.ReparierenMitte;
     public void ZeigeRaum(string text) => _info.ZeigeText(text);
+    public void ZeigeBaustellen(Baufirma firma, Spielart art) => _baustellen.Zeigen(firma, art);
+    internal Baustellenliste Baustellen => _baustellen;
     public void Meldung(string text, bool fehler = false) => _meldung.Zeigen(text, fehler);
     public void CursorHinweis(string? text, Vector2 position, bool ok) => _hinweis.Zeigen(text, position, ok);
     public void Warnung(Meldung m, bool gebremst) => _warnung.Zeigen(m, gebremst);

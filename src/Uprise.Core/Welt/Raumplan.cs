@@ -66,12 +66,13 @@ public sealed class Raumplan
     }
 
     /// <summary>Neuer Raum; null mit Grund, wenn er nicht passt.</summary>
-    public Raum? Einrichten(string artId, int vonM, int bisM, int stockwerk, out string? grund)
+    /// <param name="imBau">Als Baustelle der Baufirma anlegen: Die Decke darunter darf noch fehlen (sie kommt mit dem Auftrag).</param>
+    public Raum? Einrichten(string artId, int vonM, int bisM, int stockwerk, out string? grund, bool imBau = false)
     {
-        var p = Pruefe(artId, vonM, bisM, stockwerk);
+        var p = Pruefe(artId, vonM, bisM, stockwerk, deckePruefen: !imBau);
         grund = p.Grund;
         if (!p.Erlaubt) return null;
-        var raum = new Raum(NaechsteId++, artId, vonM, bisM, stockwerk);
+        var raum = new Raum(NaechsteId++, artId, vonM, bisM, stockwerk, ImBau: imBau);
         _raeume.Add(raum.Id, raum);
         LastenWeitergeben();
         return raum;
@@ -123,7 +124,25 @@ public sealed class Raumplan
 
     /// <summary>Ein Raum oben ist nur erreichbar, wenn auf jedem Stockwerk darunter eine Treppe steht.</summary>
     public bool Erreichbar(Raum raum) =>
-        Enumerable.Range(0, raum.Stockwerk).All(k => _raeume.Values.Any(r => r.Stockwerk == k && Katalog[r.ArtId].IstTreppe));
+        Enumerable.Range(0, raum.Stockwerk).All(k => _raeume.Values.Any(r => r.Stockwerk == k && !r.ImBau && Katalog[r.ArtId].IstTreppe));
+
+    /// <summary>Die Baufirma ist fertig: Der Raum bringt ab jetzt seine Last und ist benutzbar.</summary>
+    public void Fertigstellen(int id)
+    {
+        if (_raeume.TryGetValue(id, out var r) && r.ImBau)
+        {
+            _raeume[id] = r with { ImBau = false };
+            LastenWeitergeben();
+        }
+    }
+
+    /// <summary>Entfernt einen Raum ohne Erstattung (abgebrochene Baustelle).</summary>
+    public bool Entfernen(int id)
+    {
+        if (!_raeume.Remove(id)) return false;
+        LastenWeitergeben();
+        return true;
+    }
 
     /// <summary>Hat der Raum eine freie Seite fuer ein Fenster (kein Nachbarraum links oder rechts)?</summary>
     public bool HatFenster(Raum raum) => Fensterplatz(raum.VonM, raum.BisM, raum.Stockwerk, raum.Id);
@@ -155,7 +174,7 @@ public sealed class Raumplan
     /// </summary>
     public IEnumerable<Testlast> LastenVon(Raum r)
     {
-        if (r.Stockwerk == 0) yield break;
+        if (r.Stockwerk == 0 || r.ImBau) yield break;
         double tonnen = Katalog[r.ArtId].NutzlastKgM2 * Materialkatalog.GebaeudetiefeMeter / 1000;
         int y = r.BodenM(Katalog.RaumhoeheM) * Punkt.ViertelJeMeter;
         for (int m = r.VonM; m < r.BisM; m++)

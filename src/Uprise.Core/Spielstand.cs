@@ -28,12 +28,12 @@ public static class Spielstand
     };
 
     /// <summary>Ein ganzes Spiel speichern (Stufe 0.4): Bau, Grundstueck, Uhr und Spielart.</summary>
-    public static string Speichern(Spielwelt welt) => Speichern(welt.Bauwerk, welt.Art, welt.Raumplan);
+    public static string Speichern(Spielwelt welt) => Speichern(welt.Bauwerk, welt.Art, welt.Raumplan, welt.Baufirma);
 
     /// <summary>Spiel laden; bei einem Fehler bleibt alles unveraendert. Staende ohne Spielart sind Sandkasten.</summary>
-    public static void Laden(Spielwelt welt, string json) => welt.Geladen(Laden(welt.Bauwerk, json, welt.Raumplan));
+    public static void Laden(Spielwelt welt, string json) => welt.Geladen(Laden(welt.Bauwerk, json, welt.Raumplan, welt.Baufirma));
 
-    public static string Speichern(Bauwerk bauwerk, Spielart art = Spielart.Sandkasten, Raumplan? raeume = null)
+    public static string Speichern(Bauwerk bauwerk, Spielart art = Spielart.Sandkasten, Raumplan? raeume = null, Baufirma? firma = null)
     {
         var dto = new DateiDto
         {
@@ -42,8 +42,9 @@ public static class Spielstand
             Spielart = art == Spielart.Motel ? art : null,
             NaechsteRaumId = raeume is { Anzahl: > 0 } ? raeume.NaechsteId : null,
             Raeume = raeume is { Anzahl: > 0 }
-                ? raeume.Raeume.Select(r => new RaumDto { Id = r.Id, Art = r.ArtId, Von = r.VonM, Bis = r.BisM, Stockwerk = r.Stockwerk, Zustand = r.Zustand, Kaputt = r.Kaputt }).ToList()
+                ? raeume.Raeume.Select(r => new RaumDto { Id = r.Id, Art = r.ArtId, Von = r.VonM, Bis = r.BisM, Stockwerk = r.Stockwerk, Zustand = r.Zustand, Kaputt = r.Kaputt, ImBau = r.ImBau }).ToList()
                 : null,
+            Baufirma = firma is { Auftraege.Count: > 0 } ? BaufirmaDto.Von(firma) : null,
             Spielminuten = bauwerk.Spielminuten,
             Boden = new BodenDto
             {
@@ -73,24 +74,14 @@ public static class Spielstand
                 ? bauwerk.Testlasten.Select(t => new TestlastDto { Id = t.Id, X = t.Ort.X, Y = t.Ort.Y, Tonnen = t.Tonnen }).ToList()
                 : null,
             NaechsteId = bauwerk.NaechsteId,
-            Bauteile = bauwerk.Bauteile.Select(b => new BauteilDto
-            {
-                Id = b.Id,
-                Art = b.Art,
-                Material = b.MaterialId,
-                X1 = b.Start.X,
-                Y1 = b.Start.Y,
-                X2 = b.Ende.X,
-                Y2 = b.Ende.Y,
-                Tiefe = b.TiefeMeter,
-            }).ToList(),
+            Bauteile = bauwerk.Bauteile.Select(BauteilDto.Von).ToList(),
         };
         return JsonSerializer.Serialize(dto, Optionen);
     }
 
     /// <summary>Ersetzt den Inhalt des Bauwerks durch den Spielstand und gibt die Spielart zurueck.
     /// Bei einem Fehler bleibt das Bauwerk unveraendert.</summary>
-    public static Spielart Laden(Bauwerk bauwerk, string json, Raumplan? raeume = null)
+    public static Spielart Laden(Bauwerk bauwerk, string json, Raumplan? raeume = null, Baufirma? firma = null)
     {
         DateiDto? dto;
         try
@@ -113,8 +104,7 @@ public static class Spielstand
         var teile = new List<Bauteil>();
         foreach (var t in dto.Bauteile ?? new())
         {
-            var (start, ende) = Bauwerk.Ordnen(new Punkt(t.X1, t.Y1), new Punkt(t.X2, t.Y2));
-            var teil = new Bauteil(t.Id, t.Art, t.Material ?? "", start, ende, t.Tiefe);
+            var teil = t.Teil();
             try
             {
                 probe.Einsetzen(teil);
@@ -174,7 +164,12 @@ public static class Spielstand
             raeume.Leeren(dto.NaechsteRaumId ?? 1);
             foreach (var r in dto.Raeume ?? new())
                 if (raeume.Katalog.Gibt(r.Art ?? ""))
-                    raeume.Einsetzen(new Raum(r.Id, r.Art!, r.Von, r.Bis, r.Stockwerk, Math.Clamp(r.Zustand, 0, 1), r.Kaputt));
+                    raeume.Einsetzen(new Raum(r.Id, r.Art!, r.Von, r.Bis, r.Stockwerk, Math.Clamp(r.Zustand, 0, 1), r.Kaputt, r.ImBau));
+        }
+        if (firma is not null)
+        {
+            firma.Leeren(dto.Baufirma?.NaechsteId ?? 1, dto.Baufirma?.NaechsteGeplanteId ?? -1);
+            foreach (var a in dto.Baufirma?.Auftraege ?? new()) firma.Einsetzen(a.Auftrag(), a.Index, a.Stunden);
         }
         bauwerk.Grundstueck.SetzungGeaendert();
         return dto.Spielart ?? Spielart.Sandkasten;
@@ -182,6 +177,57 @@ public static class Spielstand
 
     private static string PruefeArt(string? art, Regelwerk regeln) =>
         art is not null && regeln.GibtBodenart(art) ? art : throw new ArgumentException(T("Bodenart „{0}“ gibt es nicht.", art));
+
+    private sealed class BaufirmaDto
+    {
+        public int NaechsteId { get; set; }
+        public int NaechsteGeplanteId { get; set; }
+        public List<AuftragDto> Auftraege { get; set; } = new();
+
+        public static BaufirmaDto Von(Baufirma f) => new()
+        {
+            NaechsteId = f.NaechsteAuftragId,
+            NaechsteGeplanteId = f.NaechsteGeplanteId,
+            Auftraege = f.Auftraege.Select(a => new AuftragDto
+            {
+                Id = a.Id,
+                Titel = a.Titel,
+                RaumId = a.RaumId,
+                Index = a.Index,
+                Stunden = a.StundenImSchritt,
+                Schritte = a.Schritte.Select(s => new SchrittDto
+                {
+                    Stunden = s.Stunden,
+                    Preis = s.PreisEuro,
+                    Teil = s.Teil is { } t ? BauteilDto.Von(t) : null,
+                }).ToList(),
+            }).ToList(),
+        };
+    }
+
+    private sealed class AuftragDto
+    {
+        public int Id { get; set; }
+        public string Titel { get; set; } = "";
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public int? RaumId { get; set; }
+
+        public int Index { get; set; }
+        public double Stunden { get; set; }
+        public List<SchrittDto> Schritte { get; set; } = new();
+
+        public Bauauftrag Auftrag() => new(Id, Titel, Schritte.Select(s => new Bauschritt(s.Teil?.Teil(), s.Stunden, s.Preis)).ToList(), RaumId);
+    }
+
+    private sealed class SchrittDto
+    {
+        public double Stunden { get; set; }
+        public double Preis { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public BauteilDto? Teil { get; set; }
+    }
 
     private sealed class RaumDto
     {
@@ -192,6 +238,9 @@ public static class Spielstand
         public int Stockwerk { get; set; }
         public double Zustand { get; set; } = 1;
         public bool Kaputt { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public bool ImBau { get; set; }
     }
 
     private sealed class DateiDto
@@ -202,6 +251,9 @@ public static class Spielstand
         /// <summary>Seit Stufe 0.4; fehlt im Sandkasten und in aelteren Staenden.</summary>
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public Spielart? Spielart { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public BaufirmaDto? Baufirma { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? NaechsteRaumId { get; set; }
@@ -325,5 +377,23 @@ public static class Spielstand
         /// <summary>Nur beim Fundament (seit Stufe 0.3).</summary>
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public int Tiefe { get; set; }
+
+        public static BauteilDto Von(Bauteil b) => new()
+        {
+            Id = b.Id,
+            Art = b.Art,
+            Material = b.MaterialId,
+            X1 = b.Start.X,
+            Y1 = b.Start.Y,
+            X2 = b.Ende.X,
+            Y2 = b.Ende.Y,
+            Tiefe = b.TiefeMeter,
+        };
+
+        public Bauteil Teil()
+        {
+            var (start, ende) = Bauwerk.Ordnen(new Punkt(X1, Y1), new Punkt(X2, Y2));
+            return new Bauteil(Id, Art, Material ?? "", start, ende, Tiefe);
+        }
     }
 }

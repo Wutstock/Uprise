@@ -49,8 +49,11 @@ internal sealed class Bauwerkzeug : IWerkzeug
             _k.Ansicht.QueueRedraw();
             return; // nur geklickt, nicht gezogen
         }
-        var teil = _k.Verlauf.Setzen(_art, _k.Material, start, ende, out var grund, Tiefe);
+        var teil = _k.Baufirma.Teil(_art, _k.Material, start, ende, out var grund, Tiefe);
         if (teil is null) _k.Ui.Meldung(grund ?? T("Geht hier nicht."), fehler: true);
+        else if (teil.Id < 0)
+            _k.Ui.Meldung(T("Baufirma beauftragt: {0} ({1}, fertig in etwa {2}).", Bauteil.ArtName(teil.Art),
+                Mass.Euro(_k.Katalog.Berechne(teil).PreisEuro), Mass.Bauzeit(_k.Baufirma.Auftraege.Sum(a => a.RestStunden), 0)));
         else _k.Meldungen.EinsturzMelden(_k.Verlauf.LetzterEinsturz, T("Das neue Teil war zu viel:"));
         Bewegt(p);
     }
@@ -93,6 +96,7 @@ internal sealed class Bauwerkzeug : IWerkzeug
         var (s, e) = Bauwerk.Ordnen(start, ende);
         var vorschau = new Bauteil(0, _art, _k.Material, s, e, Tiefe);
         var pruefung = _k.Bauwerk.Pruefe(_art, _k.Material, start, ende, tiefeMeter: Tiefe);
+        if (pruefung.Erlaubt && _k.Baufirma.Kollision(new Bauteil(0, _art, _k.Material, s, e, Tiefe)) is { } kollision) pruefung = Pruefergebnis.Nein(kollision);
         _k.Ansicht.Vorschau = vorschau;
         _k.Ansicht.VorschauErlaubt = pruefung.Erlaubt;
         if (!vorschau.IstSenkrecht && !vorschau.IstFundament)

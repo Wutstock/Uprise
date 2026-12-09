@@ -17,18 +17,27 @@ public sealed class Spielwelt
         Bauwerk = bauwerk;
         _start = start;
         Raumplan = new Raumplan(bauwerk, raumarten);
-        Raumbau = new Raumbau(bauwerk, Raumplan);
+        Verlauf = new Verlauf(bauwerk);
+        Baufirma = new Baufirma(bauwerk, Raumplan, Verlauf);
+        Raumbau = new Raumbau(bauwerk, Raumplan, Baufirma);
         Zeit = new Zeitlauf(bauwerk);
         Kalendersystem = new Kalendersystem(bauwerk);
         Instandhaltung = new Instandhaltung(bauwerk, Raumplan);
         Kalendersystem.Tagesabschluss += _ => { if (Art == Spielart.Motel) Instandhaltung.Altern(1); };
         Zeit.Anmelden(Kalendersystem);
+        Zeit.Anmelden(Baufirma);
     }
 
     public Bauwerk Bauwerk { get; }
 
     /// <summary>Die Raeume im Gebaeude (Bauplan 0.4, Abschnitt 7).</summary>
     public Raumplan Raumplan { get; }
+
+    /// <summary>Rueckgaengig und Wiederholen (im Motel nur fuer Abriss und Sofort-Aktionen).</summary>
+    public Verlauf Verlauf { get; }
+
+    /// <summary>Die Baufirma: Bauauftraege mit Bauzeit (Bauplan 0.4, Abschnitt 8).</summary>
+    public Baufirma Baufirma { get; }
 
     /// <summary>Standard-Tragwerk und Kosten fuer neue Raeume.</summary>
     public Raumbau Raumbau { get; }
@@ -76,6 +85,8 @@ public sealed class Spielwelt
     {
         Bauwerk.Leeren(1, 1, 1);
         Raumplan.Leeren();
+        Baufirma.Leeren();
+        Verlauf.Leeren();
         Bauwerk.Spielminuten = Bauwerk.Regeln.StartStunde * 60;
     }
 
@@ -83,6 +94,7 @@ public sealed class Spielwelt
     {
         Art = art;
         Raumplan.PauschalSetzen(art == Spielart.Sandkasten);
+        Baufirma.Sofort = art == Spielart.Sandkasten;
         Zeit.Zuruecksetzen();
         Zeit.SetzeTempo(0);
         Zeit.NachAenderung();
