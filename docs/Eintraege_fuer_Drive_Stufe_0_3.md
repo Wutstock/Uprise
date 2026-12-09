@@ -2,6 +2,8 @@
 
 Vorbereitet zum Übertragen in den Drive (`Tower_Architect\Designreferenz`). Nichts wird gelöscht; bestehende Zeilen werden nur ergänzt.
 
+**✅ Übertragen am 09.12.2026** (Norman: „Ja das Team darf es selbst ergänzen“), dabei mit Normans Antworten zu A1/A2 aktualisiert und um OF-077 (Leertaste) sowie Foto 16 ergänzt. Maßgeblich ist der Drive.
+
 ## OFFEN.md
 
 **Ergänzen (bestehende Zeilen):**
