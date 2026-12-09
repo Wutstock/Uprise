@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 using System.Globalization;
 using Godot;
 using Uprise.Core;
@@ -36,15 +37,15 @@ public static class Mass
     public static string Prozent(double anteil) => (anteil * 100).ToString("#,##0", Deutsch) + " %";
 
     public static string Zentimeter(double m) => m < 0.001
-        ? "unter 1 mm"
+        ? T("unter 1 mm")
         : m < 0.01 ? (m * 1000).ToString("0", Deutsch) + " mm" : (m * 100).ToString("0.0", Deutsch) + " cm";
 
     public static string Bauzeit(double stunden, double aushaertenTage)
     {
         string text = stunden < 24
-            ? stunden.ToString("0.#", Deutsch) + " Std."
-            : stunden.ToString("#,##0", Deutsch) + " Std. (" + (stunden / 24).ToString("0.#", Deutsch) + " Tage)";
-        if (aushaertenTage > 0) text += " + " + aushaertenTage.ToString("0.#", Deutsch) + " Tage Aushärten";
+            ? T("{0} Std.", stunden.ToString("0.#", Deutsch))
+            : T("{0} Std. ({1} Tage)", stunden.ToString("#,##0", Deutsch), (stunden / 24).ToString("0.#", Deutsch));
+        if (aushaertenTage > 0) text += T(" + {0} Tage Aushärten", aushaertenTage.ToString("0.#", Deutsch));
         return text;
     }
 

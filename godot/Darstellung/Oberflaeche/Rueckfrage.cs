@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 using Godot;
 
 namespace Uprise.Darstellung;
@@ -9,9 +10,9 @@ public partial class Rueckfrage : ConfirmationDialog
 
     public Rueckfrage()
     {
-        Title = "Wirklich abreißen?";
-        OkButtonText = "Abreißen";
-        CancelButtonText = "Abbrechen";
+        Title = T("Wirklich abreißen?");
+        OkButtonText = T("Abreißen");
+        CancelButtonText = T("Abbrechen");
         Confirmed += () => { var ja = _ja; _ja = null; ja?.Invoke(); };
         Canceled += () => _ja = null;
     }

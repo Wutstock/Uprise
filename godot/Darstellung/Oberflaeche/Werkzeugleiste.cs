@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 using Godot;
 using Uprise.Core;
 using static Uprise.Darstellung.UiBaukasten;
@@ -12,15 +13,15 @@ public partial class Werkzeugleiste : PanelContainer
 
     private static readonly (Werkzeug Wz, string Name, string Tipp)[] Werkzeuge =
     {
-        (Werkzeug.Auswahl, "Auswahl", "Bauteil anklicken und ansehen"),
-        (Werkzeug.Stuetze, "Stütze", "Senkrecht. Steht auf dem Boden oder auf einem Träger bzw. einer Decke. Rastet auf 25 cm ein."),
-        (Werkzeug.Traeger, "Träger", "Träger = Balken (schmal). Trägt Last und leitet sie zu den Stützen.\nLiegt auf mindestens zwei Stützen oder Wänden. Rastet auf 25 cm ein."),
-        (Werkzeug.Decke, "Decke/Boden", "Decke/Boden = die Fläche, auf der man steht, über die ganze Gebäudetiefe (6 m).\n0,5 m dick, mit Zwischenboden für die Grundversorgung (Leitungen ab Stufe 0.5).\nLiegt auf Trägern, Stützen oder Wänden; Räume brauchen später eine Decke darunter.\nSpringt bevorzugt auf die Stockwerkslinien; die Oberkante ist der Fußboden."),
-        (Werkzeug.Wand, "Wand", "Senkrecht, trennt Räume und kann tragen. Rastet auf 1 m ein."),
-        (Werkzeug.Fundament, "Fundament", "Liegt im Boden und verteilt das Gewicht auf mehr Fläche. Auf der Bodenlinie ziehen:\nBreite = gezogene Länge, Tiefe 1, 2 oder 3 m (rechts wählen). Ein tieferes Fundament reicht in eine bessere Bodenschicht.\nAus Mauerwerk (Stein) oder Stahlbeton."),
-        (Werkzeug.Testlast, "Testlast", "Sandsäcke zum Ausprobieren: auf einen Träger, eine Decke oder einen Stützenkopf klicken.\nAuf vorhandene Sandsäcke klicken = wieder wegnehmen."),
-        (Werkzeug.Bohrung, "Probebohrung", "Auf den Boden klicken: zeigt die Bodenschichten an dieser Stelle bis 10 m Tiefe.\nKostet später 150 € (ab Stufe 0.4)."),
-        (Werkzeug.Abriss, "Abriss", "Bauteil anklicken und abreißen. Was dann nicht mehr aufliegt, stürzt mit ein (das Spiel fragt vorher).\nAuf Trümmer klicken = wegräumen."),
+        (Werkzeug.Auswahl, T("Auswahl"), T("Bauteil anklicken und ansehen")),
+        (Werkzeug.Stuetze, T("Stütze"), T("Senkrecht. Steht auf dem Boden oder auf einem Träger bzw. einer Decke. Rastet auf 25 cm ein.")),
+        (Werkzeug.Traeger, T("Träger"), T("Träger = Balken (schmal). Trägt Last und leitet sie zu den Stützen.\nLiegt auf mindestens zwei Stützen oder Wänden. Rastet auf 25 cm ein.")),
+        (Werkzeug.Decke, T("Decke/Boden"), T("Decke/Boden = die Fläche, auf der man steht, über die ganze Gebäudetiefe (6 m).\n0,5 m dick, mit Zwischenboden für die Grundversorgung (Leitungen ab Stufe 0.5).\nLiegt auf Trägern, Stützen oder Wänden; Räume brauchen später eine Decke darunter.\nSpringt bevorzugt auf die Stockwerkslinien; die Oberkante ist der Fußboden.")),
+        (Werkzeug.Wand, T("Wand"), T("Senkrecht, trennt Räume und kann tragen. Rastet auf 1 m ein.")),
+        (Werkzeug.Fundament, T("Fundament"), T("Liegt im Boden und verteilt das Gewicht auf mehr Fläche. Auf der Bodenlinie ziehen:\nBreite = gezogene Länge, Tiefe 1, 2 oder 3 m (rechts wählen). Ein tieferes Fundament reicht in eine bessere Bodenschicht.\nAus Mauerwerk (Stein) oder Stahlbeton.")),
+        (Werkzeug.Testlast, T("Testlast"), T("Sandsäcke zum Ausprobieren: auf einen Träger, eine Decke oder einen Stützenkopf klicken.\nAuf vorhandene Sandsäcke klicken = wieder wegnehmen.")),
+        (Werkzeug.Bohrung, T("Probebohrung"), T("Auf den Boden klicken: zeigt die Bodenschichten an dieser Stelle bis 10 m Tiefe.\nKostet später 150 € (ab Stufe 0.4).")),
+        (Werkzeug.Abriss, T("Abriss"), T("Bauteil anklicken und abreißen. Was dann nicht mehr aufliegt, stürzt mit ein (das Spiel fragt vorher).\nAuf Trümmer klicken = wegräumen.")),
     };
 
     private readonly Dictionary<Werkzeug, Button> _werkzeugKnoepfe = new();
@@ -79,8 +80,8 @@ public partial class Werkzeugleiste : PanelContainer
             bool erlaubt = !testlast && (art is null || m.Erlaubt(art.Value));
             k.Disabled = !erlaubt;
             k.TooltipText = erlaubt ? "" : art == BauteilArt.Fundament
-                ? "Fundamente gibt es aus Mauerwerk (Stein) oder Stahlbeton."
-                : (m.Hinweis ?? "Für dieses Bauteil nicht möglich.");
+                ? T("Fundamente gibt es aus Mauerwerk (Stein) oder Stahlbeton.")
+                : (m.Hinweis ?? T("Für dieses Bauteil nicht möglich."));
         }
     }
 
@@ -92,7 +93,7 @@ public partial class Werkzeugleiste : PanelContainer
 
     private void MaterialReihe(Materialkatalog katalog)
     {
-        Abschnitt("Material:");
+        Abschnitt(T("Material:"));
         var gruppe = new ButtonGroup();
         foreach (var m in katalog.Alle)
         {
@@ -108,23 +109,23 @@ public partial class Werkzeugleiste : PanelContainer
 
     private void LastReihe()
     {
-        Abschnitt("Testlast:");
+        Abschnitt(T("Testlast:"));
         var gruppe = new ButtonGroup();
         foreach (double t in Lastgewichte)
         {
-            _lastKnoepfe[t] = Gruppenknopf(Mass.Tonnen(t), $"Sandsäcke mit {Mass.Tonnen(t)}", gruppe, () => LastGewaehlt?.Invoke(t));
+            _lastKnoepfe[t] = Gruppenknopf(Mass.Tonnen(t), T("Sandsäcke mit {0}", Mass.Tonnen(t)), gruppe, () => LastGewaehlt?.Invoke(t));
             _zeile.AddChild(_lastKnoepfe[t]);
         }
     }
 
     private void TiefeReihe()
     {
-        Abschnitt("Tiefe:");
+        Abschnitt(T("Tiefe:"));
         var gruppe = new ButtonGroup();
         for (int t = Bauwerk.MinFundamentTiefe; t <= Bauwerk.MaxFundamentTiefe; t++)
         {
             int tiefe = t;
-            _tiefeKnoepfe[t] = Gruppenknopf($"{t} m", $"Fundament {t} m tief", gruppe, () => TiefeGewaehlt?.Invoke(tiefe));
+            _tiefeKnoepfe[t] = Gruppenknopf($"{t} m", T("Fundament {0} m tief", t), gruppe, () => TiefeGewaehlt?.Invoke(tiefe));
             _zeile.AddChild(_tiefeKnoepfe[t]);
         }
     }
@@ -133,7 +134,7 @@ public partial class Werkzeugleiste : PanelContainer
     {
         var hilfe = new Label
         {
-            Text = "Linksklick ziehen = bauen (fängt an Enden und Kanten, gelbe Hilfslinien) · Mausrad = Zoom · mittlere Maustaste / WASD / Pfeile = Ansicht verschieben · Entf = löschen · Strg+Z / Strg+Y · Esc = abbrechen · T = Statik · V = Verformung · Q = Pause · 1 2 3 = Tempo · Leertaste = zur letzten Meldung",
+            Text = T("Linksklick ziehen = bauen (fängt an Enden und Kanten, gelbe Hilfslinien) · Mausrad = Zoom · mittlere Maustaste / WASD / Pfeile = Ansicht verschieben · Entf = löschen · Strg+Z / Strg+Y · Esc = abbrechen · T = Statik · V = Verformung · Q = Pause · 1 2 3 = Tempo · Leertaste = zur letzten Meldung"),
         };
         hilfe.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.6f));
         hilfe.AddThemeFontSizeOverride("font_size", 13);

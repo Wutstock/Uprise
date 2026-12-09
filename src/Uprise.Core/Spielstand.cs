@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Uprise.Core.Boden;
+using static Uprise.Core.Texte.Sprache;
 
 namespace Uprise.Core;
 
@@ -81,14 +82,14 @@ public static class Spielstand
         }
         catch (JsonException ex)
         {
-            throw new SpielstandFehler("Der Spielstand ist beschädigt und kann nicht gelesen werden.", ex);
+            throw new SpielstandFehler(T("Der Spielstand ist beschädigt und kann nicht gelesen werden."), ex);
         }
         if (dto is null)
-            throw new SpielstandFehler("Der Spielstand ist leer.");
+            throw new SpielstandFehler(T("Der Spielstand ist leer."));
         if (dto.Format > AktuellesFormat)
-            throw new SpielstandFehler($"Der Spielstand stammt aus einer neueren Fassung (Format {dto.Format}).");
+            throw new SpielstandFehler(T("Der Spielstand stammt aus einer neueren Fassung (Format {0}).", dto.Format));
         if (dto.Format < 1)
-            throw new SpielstandFehler("Der Spielstand hat keine gültige Formatnummer.");
+            throw new SpielstandFehler(T("Der Spielstand hat keine gültige Formatnummer."));
 
         // Erst in einem Probe-Bauwerk pruefen, dann uebernehmen: so bleibt der alte Bau bei Fehlern erhalten.
         var probe = new Bauwerk(bauwerk.Katalog, bauwerk.Regeln);
@@ -103,7 +104,7 @@ public static class Spielstand
             }
             catch (InvalidOperationException ex)
             {
-                throw new SpielstandFehler($"Der Spielstand enthält ein ungültiges Bauteil: {ex.Message}", ex);
+                throw new SpielstandFehler(T("Der Spielstand enthält ein ungültiges Bauteil: {0}", ex.Message), ex);
             }
             teile.Add(teil);
         }
@@ -118,7 +119,7 @@ public static class Spielstand
             }
             catch (InvalidOperationException ex)
             {
-                throw new SpielstandFehler($"Der Spielstand enthält eine ungültige Testlast: {ex.Message}", ex);
+                throw new SpielstandFehler(T("Der Spielstand enthält eine ungültige Testlast: {0}", ex.Message), ex);
             }
             lasten.Add(last);
         }
@@ -135,7 +136,7 @@ public static class Spielstand
         }
         catch (ArgumentException ex)
         {
-            throw new SpielstandFehler($"Der Spielstand enthält einen ungültigen Boden: {ex.Message}", ex);
+            throw new SpielstandFehler(T("Der Spielstand enthält einen ungültigen Boden: {0}", ex.Message), ex);
         }
 
         bauwerk.Leeren(Math.Max(dto.NaechsteId, probe.NaechsteId), Math.Max(dto.NaechsteLastId, probe.NaechsteLastId));
@@ -154,7 +155,7 @@ public static class Spielstand
     }
 
     private static string PruefeArt(string? art, Regelwerk regeln) =>
-        art is not null && regeln.GibtBodenart(art) ? art : throw new ArgumentException($"Bodenart „{art}“ gibt es nicht.");
+        art is not null && regeln.GibtBodenart(art) ? art : throw new ArgumentException(T("Bodenart „{0}“ gibt es nicht.", art));
 
     private sealed class DateiDto
     {

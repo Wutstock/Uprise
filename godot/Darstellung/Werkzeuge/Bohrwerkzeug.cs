@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 using Uprise.Core;
 
 namespace Uprise.Darstellung.Werkzeuge;
@@ -17,18 +18,18 @@ internal sealed class Bohrwerkzeug : IWerkzeug
         int meter = (int)Math.Floor(x);
         if (y > 1.5 || meter < 0 || meter >= Raster.BaugelaendeBreiteMeter)
         {
-            _k.Ui.Meldung("Für eine Probebohrung auf den Boden klicken.", fehler: true);
+            _k.Ui.Meldung(T("Für eine Probebohrung auf den Boden klicken."), fehler: true);
             return;
         }
         bool neu = _k.Bauwerk.Grundstueck.Bohren(meter);
-        _k.Ui.Meldung($"Probebohrung bei {meter} m: " + _k.Bauwerk.Boden.Beschreibung(meter + 0.5, _k.Bauwerk.Regeln)
-            + (neu ? "" : " (hier wurde schon gebohrt)"));
+        _k.Ui.Meldung(T("Probebohrung bei {0} m: {1}", meter, _k.Bauwerk.Boden.Beschreibung(meter + 0.5, _k.Bauwerk.Regeln))
+            + (neu ? "" : T(" (hier wurde schon gebohrt)")));
     }
 
     public void Bewegt(Mauspunkt p)
     {
         _k.OhneFang();
-        _k.Ui.CursorHinweis($"Probebohrung bei {Math.Floor(p.Meter.X):0} m", p.Bildschirm, true);
+        _k.Ui.CursorHinweis(T("Probebohrung bei {0:0} m", Math.Floor(p.Meter.X)), p.Bildschirm, true);
         _k.Ansicht.QueueRedraw();
     }
 }

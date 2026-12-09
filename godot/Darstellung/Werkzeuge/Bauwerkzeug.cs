@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 using Godot;
 using Uprise.Core;
 using Uprise.Core.Statik;
@@ -49,8 +50,8 @@ internal sealed class Bauwerkzeug : IWerkzeug
             return; // nur geklickt, nicht gezogen
         }
         var teil = _k.Verlauf.Setzen(_art, _k.Material, start, ende, out var grund, Tiefe);
-        if (teil is null) _k.Ui.Meldung(grund ?? "Geht hier nicht.", fehler: true);
-        else _k.Meldungen.EinsturzMelden(_k.Verlauf.LetzterEinsturz, "Das neue Teil war zu viel:");
+        if (teil is null) _k.Ui.Meldung(grund ?? T("Geht hier nicht."), fehler: true);
+        else _k.Meldungen.EinsturzMelden(_k.Verlauf.LetzterEinsturz, T("Das neue Teil war zu viel:"));
         Bewegt(p);
     }
 
@@ -63,7 +64,7 @@ internal sealed class Bauwerkzeug : IWerkzeug
             var fang = Fangen.Start(_k.Bauwerk, _art, x, y, _k.FangRadius);
             _k.Ansicht.Fang = _art == BauteilArt.Fundament ? fang with { Punkt = fang.Punkt with { Y = 0 } } : fang;
             _k.Ansicht.Auflager = null;
-            _k.Ui.CursorHinweis(_art == BauteilArt.Fundament ? $"Fundament {_k.Tiefe} m tief: auf der Bodenlinie ziehen" : null,
+            _k.Ui.CursorHinweis(_art == BauteilArt.Fundament ? T("Fundament {0} m tief: auf der Bodenlinie ziehen", _k.Tiefe) : null,
                 p.Bildschirm, true);
         }
         _k.Ansicht.QueueRedraw();
@@ -84,7 +85,7 @@ internal sealed class Bauwerkzeug : IWerkzeug
         if (start == ende)
         {
             _k.Ansicht.Vorschau = null;
-            _k.Ui.CursorHinweis("Ziehen zum Bauen", p.Bildschirm, true);
+            _k.Ui.CursorHinweis(T("Ziehen zum Bauen"), p.Bildschirm, true);
             return;
         }
         var (s, e) = Bauwerk.Ordnen(start, ende);
@@ -101,7 +102,7 @@ internal sealed class Bauwerkzeug : IWerkzeug
     }
 
     private string Hinweis(Bauteil vorschau) =>
-        Mass.Meter(vorschau.LaengeMeter) + (vorschau.IstFundament ? $" breit, {vorschau.TiefeMeter} m tief" : "")
+        Mass.Meter(vorschau.LaengeMeter) + (vorschau.IstFundament ? T(" breit, {0} m tief", vorschau.TiefeMeter) : "")
         + $" · {Mass.Kurz(_k.Katalog.Berechne(vorschau))}" + (vorschau.IstFundament ? "" : VorschauAuslastung(vorschau));
 
     private Punkt EndPunkt(Punkt start, Mauspunkt p)
@@ -124,7 +125,7 @@ internal sealed class Bauwerkzeug : IWerkzeug
             var liste = _k.Bauwerk.Bauteile.Append(neu).ToList();
             var ergebnis = Statikrechnung.Berechne(liste, _k.Bauwerk.Testlasten.ToList(), _k.Katalog, _k.Bauwerk.Setzungen.Funktion(liste));
             if (ergebnis.Fuer(neu.Id) is { AufDemBoden: false } e)
-                text = $"\nAuslastung etwa {Mass.Prozent(e.Auslastung)}" + (e.Auslastung > 1 ? " ⚠ überlastet" : "");
+                text = T("\nAuslastung etwa {0}", Mass.Prozent(e.Auslastung)) + (e.Auslastung > 1 ? T(" ⚠ überlastet") : "");
         }
         _vorschauStatik = (vorschau, grundlage, text);
         return text ?? "";

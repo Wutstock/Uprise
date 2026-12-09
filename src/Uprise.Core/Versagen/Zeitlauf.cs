@@ -1,4 +1,5 @@
 using Uprise.Core.Boden;
+using static Uprise.Core.Texte.Sprache;
 
 namespace Uprise.Core.Versagen;
 
@@ -56,7 +57,7 @@ public sealed class Zeitlauf
         get
         {
             int minuten = (int)(_bw.Spielminuten % (24 * 60));
-            return $"Tag {Tag} · {minuten / 60:00}:{minuten % 60:00}";
+            return T("Tag {0} · {1:00}:{2:00}", Tag, minuten / 60, minuten % 60);
         }
     }
 

@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 using Godot;
 using Uprise.Core.Statik;
 using static Uprise.Darstellung.UiBaukasten;
@@ -18,13 +19,13 @@ public partial class Legende : PanelContainer
         Visible = false;
         var spalte = new VBoxContainer();
         AddChild(spalte);
-        spalte.AddChild(new Label { Text = "Statik: Wie viel Kraft braucht jedes Teil?" });
+        spalte.AddChild(new Label { Text = T("Statik: Wie viel Kraft braucht jedes Teil?") });
         foreach (var (farbe, text) in new[]
         {
-            (BauAnsicht.Gruen, "unter 70 % – entspannt"),
-            (BauAnsicht.Gelb, "70 bis 85 % – gut beschäftigt (dünner Rand)"),
-            (BauAnsicht.Orange, "85 bis 100 % – am Limit (dicker Rand)"),
-            (BauAnsicht.Rot, "über 100 % – überlastet (⚠, knarzt, bricht nach einer Weile)"),
+            (BauAnsicht.Gruen, T("unter 70 % – entspannt")),
+            (BauAnsicht.Gelb, T("70 bis 85 % – gut beschäftigt (dünner Rand)")),
+            (BauAnsicht.Orange, T("85 bis 100 % – am Limit (dicker Rand)")),
+            (BauAnsicht.Rot, T("über 100 % – überlastet (⚠, knarzt, bricht nach einer Weile)")),
         })
         {
             var zeile = new HBoxContainer();
@@ -44,15 +45,15 @@ public partial class Legende : PanelContainer
         var zeilen = new List<string>();
         if (statik)
         {
-            zeilen.Add("Grau = liegt auf dem Boden oder im Boden (Fundament) · Zickzack = Riss im Mauerwerk");
-            zeilen.Add("Pfeile unten = Gewicht, das in den Boden geht");
-            zeilen.Add($"Jede Decke trägt die Last von Gästen und Möbeln ({Statikrechnung.NutzlastDeckeKgJeM2:0} kg je m²).");
+            zeilen.Add(T("Grau = liegt auf dem Boden oder im Boden (Fundament) · Zickzack = Riss im Mauerwerk"));
+            zeilen.Add(T("Pfeile unten = Gewicht, das in den Boden geht"));
+            zeilen.Add(T("Jede Decke trägt die Last von Gästen und Möbeln ({0:0} kg je m²).", Statikrechnung.NutzlastDeckeKgJeM2));
         }
         if (verformung)
-            zeilen.Add($"Lila Linie = Verformung, {ueberhoehung.ToString("#,##0", Mass.Deutsch)}-fach übertrieben");
+            zeilen.Add(T("Lila Linie = Verformung, {0}-fach übertrieben", ueberhoehung.ToString("#,##0", Mass.Deutsch)));
         if (!ergebnis.Berechnet) zeilen.Add("⚠ " + ergebnis.Fehler);
         else if (ergebnis.Staebe > 0)
-            zeilen.Add($"Gerechnet in {ergebnis.RechenzeitMs.ToString("0.0", Mass.Deutsch)} ms ({ergebnis.Staebe} Stäbe)");
+            zeilen.Add(T("Gerechnet in {0} ms ({1} Stäbe)", ergebnis.RechenzeitMs.ToString("0.0", Mass.Deutsch), ergebnis.Staebe));
         _text.Text = string.Join("\n", zeilen);
     }
 }

@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 using Uprise.Core;
 
 namespace Uprise.Darstellung.Werkzeuge;
@@ -25,7 +26,7 @@ internal sealed class Abrisswerkzeug : IWerkzeug
         else if (_k.Bauwerk.Grundstueck.TruemmerAm(x, y) is { } truemmer)
         {
             _k.Bauwerk.Grundstueck.TruemmerRaeumen(truemmer.Id);
-            _k.Ui.Meldung("Trümmerhaufen weggeräumt.");
+            _k.Ui.Meldung(T("Trümmerhaufen weggeräumt."));
         }
     }
 

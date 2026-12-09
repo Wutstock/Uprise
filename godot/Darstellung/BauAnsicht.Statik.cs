@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 using Godot;
 using Uprise.Core;
 using Uprise.Core.Statik;
@@ -151,7 +152,7 @@ public partial class BauAnsicht
             float richtung = zieht ? -1 : 1;
             DrawColoredPolygon(new[] { spitze, spitze + new Vector2(-g, -g * 1.4f * richtung), spitze + new Vector2(g, -g * 1.4f * richtung) }, PfeilFarbe);
             // Beschriftung nur, wenn sie nicht in die vorige hineinragt (bei kleinem Zoom).
-            string text = (zieht ? "zieht " : "") + Mass.Tonnen(Math.Abs(b.Tonnen));
+            string text = (zieht ? T("zieht ") : "") + Mass.Tonnen(Math.Abs(b.Tonnen));
             float breite = (ThemeDB.FallbackFont.GetStringSize(text, HorizontalAlignment.Left, -1, 14).X + 8) / k;
             if (unten.X - breite / 2 < letzteBeschriftung) continue;
             Text(unten + new Vector2(0, 16 / k), text, 14, Colors.White);

@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 using Godot;
 using static Uprise.Darstellung.UiBaukasten;
 
@@ -24,10 +25,10 @@ public partial class Uhranzeige : PanelContainer
         var gruppe = new ButtonGroup();
         foreach (var (tempo, name, tipp) in new[]
         {
-            (0, "⏸", "Pause an/aus (Taste Q). Das Spiel startet in Pause. Bauen geht auch in der Pause."),
-            (1, "1×", "Normale Geschwindigkeit (Taste 1): 2 Spielminuten je Sekunde"),
-            (2, "2×", "Doppelt so schnell (Taste 2)"),
-            (4, "4×", "Viermal so schnell (Taste 3). Bei einer Warnung geht es auf 1× zurück."),
+            (0, "⏸", T("Pause an/aus (Taste Q). Das Spiel startet in Pause. Bauen geht auch in der Pause.")),
+            (1, "1×", T("Normale Geschwindigkeit (Taste 1): 2 Spielminuten je Sekunde")),
+            (2, "2×", T("Doppelt so schnell (Taste 2)")),
+            (4, "4×", T("Viermal so schnell (Taste 3). Bei einer Warnung geht es auf 1× zurück.")),
         })
         {
             int t = tempo;
@@ -35,11 +36,11 @@ public partial class Uhranzeige : PanelContainer
             zeile.AddChild(_tempoKnoepfe[t]);
         }
         zeile.AddChild(new VSeparator());
-        _bodenKnopf = Knopf("Boden zeigen", "Nur im Sandkasten: deckt alle Bodenschichten auf.\nIm Spiel sieht man den Boden nur dort, wo man eine Probebohrung gemacht hat.",
+        _bodenKnopf = Knopf(T("Boden zeigen"), T("Nur im Sandkasten: deckt alle Bodenschichten auf.\nIm Spiel sieht man den Boden nur dort, wo man eine Probebohrung gemacht hat."),
             () => BodenUmgeschaltet?.Invoke(_bodenKnopf!.ButtonPressed));
         _bodenKnopf.ToggleMode = true;
         zeile.AddChild(_bodenKnopf);
-        zeile.AddChild(Knopf("Trümmer räumen", "Alle Trümmer wegräumen (in Stufe 0.3 kostenlos)", () => TruemmerRaeumenGedrueckt?.Invoke()));
+        zeile.AddChild(Knopf(T("Trümmer räumen"), T("Alle Trümmer wegräumen (in Stufe 0.3 kostenlos)"), () => TruemmerRaeumenGedrueckt?.Invoke()));
     }
 
     internal Vector2 TempoKnopfMitte(int tempo) => _tempoKnoepfe[tempo].GetGlobalRect().GetCenter();

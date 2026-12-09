@@ -1,5 +1,6 @@
 using Uprise.Core.Boden;
 using Uprise.Core.Versagen;
+using static Uprise.Core.Texte.Sprache;
 
 namespace Uprise.Core;
 
@@ -72,7 +73,7 @@ public sealed class Grundstueck
     /// <summary>Setzt einen Truemmerhaufen mit seiner ID wieder ein (Laden, Rueckgaengig).</summary>
     public void TruemmerEinsetzen(Truemmer t)
     {
-        if (_truemmer.ContainsKey(t.Id)) throw new InvalidOperationException($"Trümmer Nr. {t.Id} gibt es schon.");
+        if (_truemmer.ContainsKey(t.Id)) throw new InvalidOperationException(T("Trümmer Nr. {0} gibt es schon.", t.Id));
         _truemmer.Add(t.Id, t);
         NaechsteTruemmerId = Math.Max(NaechsteTruemmerId, t.Id + 1);
         Geaendert?.Invoke();

@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 namespace Uprise.Core.Versagen;
 
 /// <summary>
@@ -59,10 +60,10 @@ public sealed class Versagenssystem : ISpielsystem
     private static Meldung Knarzen(Bauteil teil, double stunden, int neu)
     {
         var (x, y) = Mitte(teil);
-        string wann = stunden < 1 ? "in weniger als einer Stunde" : $"in etwa {Math.Round(stunden):0} Stunde{(Math.Round(stunden) == 1 ? "" : "n")}";
+        string wann = stunden < 1 ? T("in weniger als einer Stunde") : Math.Round(stunden) == 1 ? T("in etwa einer Stunde") : T("in etwa {0:0} Stunden", Math.Round(stunden));
         return new Meldung(Meldungsart.Warnung, neu == 1
-            ? $"⚠ *knarz* – {Bauteil.ArtName(teil.Art)} Nr. {teil.Id} ist überlastet und gibt {wann} nach."
-            : $"⚠ *knarz* – {neu} Teile sind überlastet. {Bauteil.ArtName(teil.Art)} Nr. {teil.Id} gibt {wann} nach.", x, y);
+            ? T("⚠ *knarz* – {0} Nr. {1} ist überlastet und gibt {2} nach.", Bauteil.ArtName(teil.Art), teil.Id, wann)
+            : T("⚠ *knarz* – {0} Teile sind überlastet. {1} Nr. {2} gibt {3} nach.", neu, Bauteil.ArtName(teil.Art), teil.Id, wann), x, y);
     }
 
     private void Brechen(List<int> brechen, List<Meldung> meldungen)
@@ -73,8 +74,8 @@ public sealed class Versagenssystem : ISpielsystem
         _gewarnt.ExceptWith(einsturz.Teile.Select(b => b.Id));
         int n = einsturz.Teile.Count;
         meldungen.Add(new Meldung(Meldungsart.Einsturz,
-            n == 1 ? $"Krach! {Bauteil.ArtName(einsturz.Teile[0].Art)} Nr. {einsturz.Teile[0].Id} ist eingestürzt."
-                   : $"Krach! {n} Teile sind eingestürzt.", ersteStelle.X, ersteStelle.Y));
+            n == 1 ? T("Krach! {0} Nr. {1} ist eingestürzt.", Bauteil.ArtName(einsturz.Teile[0].Art), einsturz.Teile[0].Id)
+                   : T("Krach! {0} Teile sind eingestürzt.", n), ersteStelle.X, ersteStelle.Y));
     }
 
     private static (double X, double Y) Mitte(Bauteil b) =>

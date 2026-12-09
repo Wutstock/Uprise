@@ -1,5 +1,6 @@
 using Uprise.Core.Boden;
 using Uprise.Core.Statik;
+using static Uprise.Core.Texte.Sprache;
 
 namespace Uprise.Core;
 
@@ -98,44 +99,44 @@ public sealed class Bauwerk
     public Pruefergebnis Pruefe(BauteilArt art, string materialId, Punkt a, Punkt b, bool auflagerPruefen = true, int tiefeMeter = 0)
     {
         if (!Katalog.Gibt(materialId))
-            return Pruefergebnis.Nein($"Unbekanntes Material „{materialId}“.");
+            return Pruefergebnis.Nein(T("Unbekanntes Material „{0}“.", materialId));
         if (art == BauteilArt.Fundament)
         {
             if (!Katalog.Erlaubt(art, materialId))
-                return Pruefergebnis.Nein("Fundamente gibt es aus Mauerwerk (Stein) oder Stahlbeton.");
+                return Pruefergebnis.Nein(T("Fundamente gibt es aus Mauerwerk (Stein) oder Stahlbeton."));
             if (a.Y != 0 || b.Y != 0)
-                return Pruefergebnis.Nein("Ein Fundament kommt in den Boden: auf der Bodenlinie ziehen.");
+                return Pruefergebnis.Nein(T("Ein Fundament kommt in den Boden: auf der Bodenlinie ziehen."));
             if (tiefeMeter is < MinFundamentTiefe or > MaxFundamentTiefe)
-                return Pruefergebnis.Nein($"Ein Fundament ist {MinFundamentTiefe} bis {MaxFundamentTiefe} m tief.");
+                return Pruefergebnis.Nein(T("Ein Fundament ist {0} bis {1} m tief.", MinFundamentTiefe, MaxFundamentTiefe));
         }
         else if (!Katalog.Erlaubt(art, materialId))
-            return Pruefergebnis.Nein(Katalog[materialId].Hinweis ?? $"{Bauteil.ArtName(art)} aus {Katalog[materialId].Name} gibt es nicht.");
+            return Pruefergebnis.Nein(Katalog[materialId].Hinweis ?? T("{0} aus {1} gibt es nicht.", Bauteil.ArtName(art), Katalog[materialId].Name));
         if (!Raster.ImBaugelaende(a) || !Raster.ImBaugelaende(b))
-            return Pruefergebnis.Nein("Außerhalb des Baugeländes.");
+            return Pruefergebnis.Nein(T("Außerhalb des Baugeländes."));
         bool senkrecht = Bauteil.IstSenkrechteArt(art);
         if (senkrecht && a.X != b.X)
-            return Pruefergebnis.Nein($"Eine {Bauteil.ArtName(art)} steht senkrecht.");
+            return Pruefergebnis.Nein(T("Eine {0} steht senkrecht.", Bauteil.ArtName(art)));
         if (!senkrecht && a.Y != b.Y)
-            return Pruefergebnis.Nein($"Ein {Bauteil.ArtName(art)} liegt waagerecht.");
+            return Pruefergebnis.Nein(T("Ein {0} liegt waagerecht.", Bauteil.ArtName(art)));
         if (a == b)
-            return Pruefergebnis.Nein("Zu kurz.");
+            return Pruefergebnis.Nein(T("Zu kurz."));
         int schritt = Raster.Schritt(art);
         if (a.X % schritt != 0 || a.Y % schritt != 0 || b.X % schritt != 0 || b.Y % schritt != 0)
-            return Pruefergebnis.Nein("Liegt nicht auf dem Raster.");
+            return Pruefergebnis.Nein(T("Liegt nicht auf dem Raster."));
 
         var (start, ende) = Ordnen(a, b);
         var neu = new Bauteil(0, art, materialId, start, ende, tiefeMeter);
         foreach (var vorhanden in _bauteile.Values)
         {
             if (Ueberlappt(neu, vorhanden))
-                return Pruefergebnis.Nein($"Überlappt mit {Bauteil.ArtName(vorhanden.Art)} Nr. {vorhanden.Id}.");
+                return Pruefergebnis.Nein(T("Überlappt mit {0} Nr. {1}.", Bauteil.ArtName(vorhanden.Art), vorhanden.Id));
         }
         if (auflagerPruefen)
         {
             var liste = _bauteile.Values.ToList();
             var stehend = Tragpruefung.StehendeBauteile(liste);
             if (!Tragpruefung.Steht(neu, liste, stehend, out var grund))
-                return Pruefergebnis.Nein("Hängt in der Luft: " + grund);
+                return Pruefergebnis.Nein(T("Hängt in der Luft: {0}", grund));
             int ueberstand = Tragpruefung.UeberstandViertel(neu, liste, stehend);
             if (ueberstand > Tragpruefung.KragarmViertel)
                 return PruefeUeberstand(neu with { Id = NaechsteId }, liste, ueberstand / (double)Punkt.ViertelJeMeter);
@@ -150,22 +151,22 @@ public sealed class Bauwerk
         var ergebnis = Statikrechnung.Berechne(liste, _testlasten.Values.ToList(), Katalog, Setzungen.Funktion(liste));
         var teil = ergebnis.Fuer(neu.Id);
         if (teil is not null && teil.Auslastung <= 1.0) return Pruefergebnis.Ja;
-        string auslastung = teil is null ? "" : $" (Auslastung {teil.Auslastung * 100:0} %)";
+        string auslastung = teil is null ? "" : T(" (Auslastung {0:0} %)", teil.Auslastung * 100);
         return Pruefergebnis.Nein(
-            $"Der Überstand von {meter:0.##} m hält nicht{auslastung}. Kürzer bauen oder eine Stütze darunter setzen.");
+            T("Der Überstand von {0:0.##} m hält nicht{1}. Kürzer bauen oder eine Stütze darunter setzen.", meter, auslastung));
     }
 
     /// <summary>Eine Testlast darf auf jedem stehenden Traeger, jeder stehenden Decke ueber dem Boden und auf jedem Stuetzenkopf stehen.</summary>
     public Pruefergebnis PruefeTestlast(Punkt ort, double tonnen)
     {
-        if (tonnen <= 0) return Pruefergebnis.Nein("Die Testlast braucht ein Gewicht.");
-        if (_testlasten.Values.Any(t => t.Ort == ort)) return Pruefergebnis.Nein("Hier steht schon eine Testlast.");
+        if (tonnen <= 0) return Pruefergebnis.Nein(T("Die Testlast braucht ein Gewicht."));
+        if (_testlasten.Values.Any(t => t.Ort == ort)) return Pruefergebnis.Nein(T("Hier steht schon eine Testlast."));
         var liste = _bauteile.Values.ToList();
         var stehend = Tragpruefung.StehendeBauteile(liste);
         bool getragen = liste.Any(b => stehend.Contains(b.Id) && (b.IstSenkrecht
             ? b.Ende == ort
             : b.Start.Y > 0 && b.Enthaelt(ort)));
-        return getragen ? Pruefergebnis.Ja : Pruefergebnis.Nein("Testlasten kommen auf einen Träger, eine Decke oder einen Stützenkopf.");
+        return getragen ? Pruefergebnis.Ja : Pruefergebnis.Nein(T("Testlasten kommen auf einen Träger, eine Decke oder einen Stützenkopf."));
     }
 
     /// <summary>Steht die Testlast noch auf einem stehenden Teil? (Nach einem Einsturz faellt sie sonst mit.)</summary>
@@ -188,8 +189,8 @@ public sealed class Bauwerk
     /// <summary>Setzt eine Testlast mit ihrer ID wieder ein (Laden); ohne Pruefung, ob sie getragen wird.</summary>
     public void TestlastEinsetzen(Testlast last)
     {
-        if (_testlasten.ContainsKey(last.Id)) throw new InvalidOperationException($"Testlast Nr. {last.Id} gibt es schon.");
-        if (last.Tonnen <= 0) throw new InvalidOperationException($"Testlast Nr. {last.Id} hat kein Gewicht.");
+        if (_testlasten.ContainsKey(last.Id)) throw new InvalidOperationException(T("Testlast Nr. {0} gibt es schon.", last.Id));
+        if (last.Tonnen <= 0) throw new InvalidOperationException(T("Testlast Nr. {0} hat kein Gewicht.", last.Id));
         _testlasten.Add(last.Id, last);
         NaechsteLastId = Math.Max(NaechsteLastId, last.Id + 1);
         Geaendert?.Invoke();
@@ -235,9 +236,9 @@ public sealed class Bauwerk
     {
         var pruefung = Pruefe(bauteil.Art, bauteil.MaterialId, bauteil.Start, bauteil.Ende, auflagerPruefen: false, tiefeMeter: bauteil.TiefeMeter);
         if (!pruefung.Erlaubt)
-            throw new InvalidOperationException($"Bauteil Nr. {bauteil.Id} passt nicht: {pruefung.Grund}");
+            throw new InvalidOperationException(T("Bauteil Nr. {0} passt nicht: {1}", bauteil.Id, pruefung.Grund));
         if (_bauteile.ContainsKey(bauteil.Id))
-            throw new InvalidOperationException($"Bauteil Nr. {bauteil.Id} gibt es schon.");
+            throw new InvalidOperationException(T("Bauteil Nr. {0} gibt es schon.", bauteil.Id));
         _bauteile.Add(bauteil.Id, bauteil);
         NaechsteId = Math.Max(NaechsteId, bauteil.Id + 1);
         Geaendert?.Invoke();
@@ -248,7 +249,7 @@ public sealed class Bauwerk
     /// einstuerzt, sagt <see cref="MitEinsturz"/>.
     /// </summary>
     public Pruefergebnis PruefeAbriss(int id) =>
-        _bauteile.ContainsKey(id) ? Pruefergebnis.Ja : Pruefergebnis.Nein("Dieses Bauteil gibt es nicht.");
+        _bauteile.ContainsKey(id) ? Pruefergebnis.Ja : Pruefergebnis.Nein(T("Dieses Bauteil gibt es nicht."));
 
     /// <summary>Teile, die nur auf diesem Teil aufliegen und beim Abriss mit einstuerzen wuerden (fuer die Rueckfrage).</summary>
     public IReadOnlyList<Bauteil> MitEinsturz(int id) =>
@@ -256,8 +257,8 @@ public sealed class Bauwerk
 
     /// <summary>Kurztext fuer die Rueckfrage, z. B. „Träger Nr. 4, Decke/Boden Nr. 7 und 3 weitere“.</summary>
     public static string Aufzaehlen(IReadOnlyList<Bauteil> teile) =>
-        string.Join(", ", teile.Take(4).Select(b => $"{Bauteil.ArtName(b.Art)} Nr. {b.Id}"))
-        + (teile.Count > 4 ? $" und {teile.Count - 4} weitere" : "");
+        string.Join(", ", teile.Take(4).Select(b => T("{0} Nr. {1}", Bauteil.ArtName(b.Art), b.Id)))
+        + (teile.Count > 4 ? T(" und {0} weitere", teile.Count - 4) : "");
 
     public bool Entfernen(int id)
     {

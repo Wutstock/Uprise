@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 using Godot;
 using Uprise.Core;
 using Uprise.Core.Statik;
@@ -25,24 +26,24 @@ public partial class Kopfleiste : PanelContainer
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
         var zeile = Zeile(24);
         AddChild(zeile);
-        zeile.AddChild(new Label { Text = "Uprise – Bau-Sandkasten (Stufe 0.3)" });
+        zeile.AddChild(new Label { Text = T("Uprise – Bau-Sandkasten (Stufe 0.3)") });
         zeile.AddChild(_summe);
         zeile.AddChild(_zoom);
         zeile.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
-        _statikKnopf = Knopf("Statik (T)",
-            "Färbt jedes Teil danach, wie viel Prozent seiner Kraft es gerade braucht:\n" +
-            "grün unter 70 %, gelb bis 85 %, orange bis 100 %, rot = überlastet.\nÜberlastete Teile knarzen und brechen nach einer Weile, über 150 % sofort.",
+        _statikKnopf = Knopf(T("Statik (T)"),
+            T("Färbt jedes Teil danach, wie viel Prozent seiner Kraft es gerade braucht:\n") +
+            T("grün unter 70 %, gelb bis 85 %, orange bis 100 %, rot = überlastet.\nÜberlastete Teile knarzen und brechen nach einer Weile, über 150 % sofort."),
             () => StatikUmgeschaltet?.Invoke(_statikKnopf!.ButtonPressed));
         _statikKnopf.ToggleMode = true;
         zeile.AddChild(_statikKnopf);
-        _verformungKnopf = Knopf("Verformung (V)",
-            "Zeichnet den Bau verbogen, so wie er unter der Last nachgibt – stark übertrieben, damit man es sieht.",
+        _verformungKnopf = Knopf(T("Verformung (V)"),
+            T("Zeichnet den Bau verbogen, so wie er unter der Last nachgibt – stark übertrieben, damit man es sieht."),
             () => VerformungUmgeschaltet?.Invoke(_verformungKnopf!.ButtonPressed));
         _verformungKnopf.ToggleMode = true;
         zeile.AddChild(_verformungKnopf);
         zeile.AddChild(Beispielauswahl());
-        zeile.AddChild(Knopf("Speichern", "Bau speichern (Strg+S)", () => SpeichernGedrueckt?.Invoke()));
-        zeile.AddChild(Knopf("Laden", "Gespeicherten Bau laden", () => LadenGedrueckt?.Invoke()));
+        zeile.AddChild(Knopf(T("Speichern"), T("Bau speichern (Strg+S)"), () => SpeichernGedrueckt?.Invoke()));
+        zeile.AddChild(Knopf(T("Laden"), T("Gespeicherten Bau laden"), () => LadenGedrueckt?.Invoke()));
     }
 
     internal Vector2 StatikKnopfMitte => _statikKnopf.GetGlobalRect().GetCenter();
@@ -51,20 +52,20 @@ public partial class Kopfleiste : PanelContainer
 
     public void SetzeVerformung(bool an) => _verformungKnopf.SetPressedNoSignal(an);
 
-    public void ZeigeZoom(float faktor) => _zoom.Text = $"Zoom {faktor * 100:0} %";
+    public void ZeigeZoom(float faktor) => _zoom.Text = T("Zoom {0:0} %", faktor * 100);
 
     public void ZeigeSumme(int anzahl, Kennzahlen summe, int haengend, Statikergebnis statik, int truemmer)
     {
         var teile = statik.Teile.Values.Where(t => !t.AufDemBoden).ToList();
         int ueberlastet = teile.Count(t => t.Auslastung > 1.0);
-        string statikText = !statik.Berechnet ? " · Statik: nicht berechenbar"
+        string statikText = !statik.Berechnet ? T(" · Statik: nicht berechenbar")
             : teile.Count == 0 ? ""
-            : $" · höchste Auslastung {Mass.Prozent(teile.Max(t => t.Auslastung))}" + (ueberlastet > 0 ? $" · {ueberlastet} überlastet ⚠" : "");
+            : T(" · höchste Auslastung {0}", Mass.Prozent(teile.Max(t => t.Auslastung))) + (ueberlastet > 0 ? T(" · {0} überlastet ⚠", ueberlastet) : "");
         double neigung = statik.GroessteNeigungGrad;
-        string schief = neigung >= 0.1 ? $" · Schräglage {neigung.ToString("0.0", Mass.Deutsch)}°" + (neigung >= 0.5 ? " ⚠" : "") : "";
-        _summe.Text = $"{anzahl} Bauteile · {Mass.Euro(summe.PreisEuro)} · {Mass.Gewicht(summe.GewichtKg)}"
-            + (haengend > 0 ? $" · {haengend} hängen in der Luft" : "") + statikText + schief
-            + (truemmer > 0 ? $" · {truemmer} Trümmerhaufen" : "");
+        string schief = neigung >= 0.1 ? T(" · Schräglage {0}°", neigung.ToString("0.0", Mass.Deutsch)) + (neigung >= 0.5 ? " ⚠" : "") : "";
+        _summe.Text = T("{0} Bauteile · {1} · {2}", anzahl, Mass.Euro(summe.PreisEuro), Mass.Gewicht(summe.GewichtKg))
+            + (haengend > 0 ? T(" · {0} hängen in der Luft", haengend) : "") + statikText + schief
+            + (truemmer > 0 ? T(" · {0} Trümmerhaufen", truemmer) : "");
         bool warnung = haengend > 0 || ueberlastet > 0 || !statik.Berechnet || neigung >= 0.5;
         _summe.AddThemeColorOverride("font_color", warnung ? Fehlerrot : Colors.White);
     }
@@ -74,12 +75,12 @@ public partial class Kopfleiste : PanelContainer
         var auswahl = new OptionButton
         {
             FocusMode = FocusModeEnum.None,
-            TooltipText = "Fertigen Bau zu einem Prüffall laden (ersetzt den jetzigen Bau)",
+            TooltipText = T("Fertigen Bau zu einem Prüffall laden (ersetzt den jetzigen Bau)"),
             FitToLongestItem = false,
             ClipText = true,
             CustomMinimumSize = new Vector2(190, 0),
         };
-        auswahl.AddItem("Beispiel laden …");
+        auswahl.AddItem(T("Beispiel laden …"));
         foreach (var b in Beispielbauten.Alle) auswahl.AddItem(b.Name);
         auswahl.ItemSelected += i =>
         {

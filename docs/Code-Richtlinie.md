@@ -1,6 +1,6 @@
 # Code-Richtlinie Uprise
 
-**Fassung:** 1.0 · **Datum:** 09.12.2026 · **Verantwortlich:** Felix (Technik) · **Gegengelesen:** Emre (Verständlichkeit) ✅
+**Fassung:** 1.1 · **Datum:** 09.12.2026 · **Verantwortlich:** Felix (Technik) · **Gegengelesen:** Emre (Verständlichkeit) ✅
 **Grundlage:** Norman, 09.12.2026: „Das ganze bitte objektorientiert und wartungsfreundlich aufbauen, wie es der Standard für solche Projekte ist (das bitte festschreiben für die Kollegen).“
 **Festgehalten als:** Leitplanke **L12** in `Designreferenz_v0_24.md` (Drive). Diese Datei ist die ausführliche Fassung für das Team.
 **Gilt für:** allen Code in diesem Repo, ab Stufe 0.4 verbindlich. Bestehender Code wird schrittweise angepasst (Bauplan 0.4, Abschnitt „Umbau“).
@@ -76,8 +76,8 @@ Ausnahmen (z. B. die eigentliche Rechenschleife des Lösers) werden im Kopfkomme
 
 - **Spielwerte** (Preise, Bauzeiten, Gästewerte, Gehälter, Schwellen) stehen in JSON-Dateien unter `src/Uprise.Core/Daten/` und werden beim Start eingelesen und geprüft. Fehlt ein Wert oder ist er unsinnig, gibt es eine klare Fehlermeldung beim Laden, nicht mitten im Spiel.
 - **Keine „magischen Zahlen“** im Code. Erlaubt sind nur Naturkonstanten (9,81) und technische Werte mit Namen (`const double Toleranz = 1e-9`).
-- **Texte** für Spieler stehen ab Stufe 0.4 in einer **Sprachdatei** (Godot-Übersetzung, Schlüssel wie `MELDUNG_EINSTURZ`). Im Kern stehen nur Schlüssel und Platzhalter, keine fertigen Sätze. So kommt Englisch später ohne Code-Änderung dazu (UI-Konzept F-UI-09).
-- **Tasten** laufen ab Stufe 0.4 über die Godot-Eingabetabelle (`InputMap`) mit benannten Aktionen (`tempo_pause`, `zur_meldung`), damit sie in den Optionen umbelegbar sind.
+- **Texte** für Spieler laufen immer über `T("…")` (`Uprise.Core.Texte.Sprache`). Der deutsche Satz selbst ist der Schlüssel, Werte kommen als Platzhalter: `T("Überlappt mit {0} Nr. {1}.", art, id)`, nie `$"…"` oder `+` zusammengesetzt. Alle Texte stehen in der **Sprachdatei** `godot/texte/texte.csv` (Spalten deutsch;englisch). Ein Test meldet neue Texte, die dort fehlen; ergänzen mit `UPRISE_TEXTE_SCHREIBEN=1 dotnet test`. Zahlen schreibt `T` in der Schreibweise der Sprache (deutsch: Komma). So kommt Englisch später ohne Code-Änderung dazu (UI-Konzept F-UI-09).
+- **Tasten** laufen über die Godot-Eingabetabelle (`InputMap`) mit benannten Aktionen (`tempo_pause`, `zur_meldung`), damit sie in den Optionen umbelegbar sind. Alle Aktionen und ihre Standardtasten stehen in `godot/Darstellung/Tastenbelegung.cs`; der übrige Code fragt nur Aktionen ab, nie `Key.…`.
 
 ### 4.2 Namen und Schreibweise
 
@@ -125,3 +125,4 @@ Ausnahmen (z. B. die eigentliche Rechenschleife des Lösers) werden im Kopfkomme
 | Fassung | Datum | Änderung |
 |---|---|---|
 | 1.0 | 09.12.2026 | Erste Fassung nach Normans Vorgabe; Prüfung des bestehenden Codes in `docs/Code-Pruefung_Stufe_0_3.md` |
+| 1.1 | 09.12.2026 | Texte: deutscher Satz als Schlüssel statt Kunstnamen wie `MELDUNG_EINSTURZ` (Felix beim Umbau U5). Grund: lesbarer Code, keine zweite Namensliste, ein Test hält die Sprachdatei vollständig. Tasten: Ort der Tabelle genannt |

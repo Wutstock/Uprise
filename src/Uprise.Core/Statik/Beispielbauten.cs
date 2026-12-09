@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 using Uprise.Core.Boden;
 
 namespace Uprise.Core.Statik;
@@ -64,15 +65,15 @@ public static class Beispielbauten
 
     public static IReadOnlyList<Beispielbau> Alle { get; } = new List<Beispielbau>
     {
-        new("1 · Eine Stütze mit Last",
-            "Eine Stahlbetonstütze mit 5 t Sandsäcken obendrauf. Alles, was oben drückt, kommt unten im Boden an.",
+        new(T("1 · Eine Stütze mit Last"),
+            T("Eine Stahlbetonstütze mit 5 t Sandsäcken obendrauf. Alles, was oben drückt, kommt unten im Boden an."),
             bw =>
             {
                 Stuetze(bw, "stahlbeton", 20, 0, 3);
                 Last(bw, 20, 3, 5);
             }),
-        new("2 · Zwei Stützen teilen sich die Last",
-            "Ein Stahlträger auf zwei Stützen, 5 t genau in der Mitte: Jede Stütze trägt die Hälfte.",
+        new(T("2 · Zwei Stützen teilen sich die Last"),
+            T("Ein Stahlträger auf zwei Stützen, 5 t genau in der Mitte: Jede Stütze trägt die Hälfte."),
             bw =>
             {
                 Stuetze(bw, "stahl", 20, 0, 3);
@@ -80,8 +81,8 @@ public static class Beispielbauten
                 Traeger(bw, "stahl", 20, 24, 3);
                 Last(bw, 22, 3, 5);
             }),
-        new("3 · Träger mit Last in der Mitte",
-            "Ein 6 m langer Stahlträger mit 2 t in der Mitte. In der Mitte biegt er sich am stärksten durch.",
+        new(T("3 · Träger mit Last in der Mitte"),
+            T("Ein 6 m langer Stahlträger mit 2 t in der Mitte. In der Mitte biegt er sich am stärksten durch."),
             bw =>
             {
                 Stuetze(bw, "stahl", 20, 0, 3);
@@ -89,16 +90,16 @@ public static class Beispielbauten
                 Traeger(bw, "stahl", 20, 26, 3);
                 Last(bw, 23, 3, 2);
             }),
-        new("4 · Materialvergleich",
-            "Dreimal derselbe Bau mit 4 m Spannweite: Holz, Stahlbeton, Stahl. Holz ist am stärksten ausgelastet, Stahl am wenigsten.",
+        new(T("4 · Materialvergleich"),
+            T("Dreimal derselbe Bau mit 4 m Spannweite: Holz, Stahlbeton, Stahl. Holz ist am stärksten ausgelastet, Stahl am wenigsten."),
             bw =>
             {
                 Rahmen(bw, "holz", 10, 4);
                 Rahmen(bw, "stahlbeton", 22, 4);
                 Rahmen(bw, "stahl", 34, 4);
             }),
-        new("5 · Überstand (Kragarm)",
-            "Ein Stahlträger ragt 3 m über die rechte Stütze hinaus, vorne hängt 1 t. Über der Stütze ist die Biegung am größten.",
+        new(T("5 · Überstand (Kragarm)"),
+            T("Ein Stahlträger ragt 3 m über die rechte Stütze hinaus, vorne hängt 1 t. Über der Stütze ist die Biegung am größten."),
             bw =>
             {
                 Stuetze(bw, "stahl", 20, 0, 3);
@@ -106,17 +107,15 @@ public static class Beispielbauten
                 Traeger(bw, "stahl", 20, 27, 3);
                 Last(bw, 27, 3, 1);
             }),
-        new("6 · Überlastete Stütze",
-            "Eine Holzstütze unter 27 t (etwa 110 %): Sie knarzt, die Warnmeldung kommt, und nach knapp 3 Spielstunden "
-            + "(bei 1× etwa anderthalb Minuten) bricht sie. Nimm vorher die Last weg, dann hält sie.",
+        new(T("6 · Überlastete Stütze"),
+            T("Eine Holzstütze unter 27 t (etwa 110 %): Sie knarzt, die Warnmeldung kommt, und nach knapp 3 Spielstunden (bei 1× etwa anderthalb Minuten) bricht sie. Nimm vorher die Last weg, dann hält sie."),
             bw =>
             {
                 Stuetze(bw, "holz", 20, 0, 3);
                 Last(bw, 20, 3, 27);
             }),
-        new("7 · Stütze entfernen",
-            "Drei Holzstützen unter einer Decke. Reiß die mittlere ab (Werkzeug Abriss): Die Decke liegt dann nur noch außen auf, "
-            + "kommt auf etwa 110 %, knarzt und bricht nach ein paar Spielstunden. Strg+Z holt die Stütze zurück.",
+        new(T("7 · Stütze entfernen"),
+            T("Drei Holzstützen unter einer Decke. Reiß die mittlere ab (Werkzeug Abriss): Die Decke liegt dann nur noch außen auf, kommt auf etwa 110 %, knarzt und bricht nach ein paar Spielstunden. Strg+Z holt die Stütze zurück."),
             bw =>
             {
                 Stuetze(bw, "holz", 20, 0, 3);
@@ -124,8 +123,8 @@ public static class Beispielbauten
                 Stuetze(bw, "holz", 25.5, 0, 3);
                 Decke(bw, "holz", 20, 25.5, 3);
             }),
-        new("8 · Ungleich belasteter Bau",
-            "Rechts steht ein zweites Stockwerk: Die rechte Seite gibt mehr Gewicht in den Boden.",
+        new(T("8 · Ungleich belasteter Bau"),
+            T("Rechts steht ein zweites Stockwerk: Die rechte Seite gibt mehr Gewicht in den Boden."),
             bw =>
             {
                 Stuetze(bw, "stahlbeton", 20, 0, 3);
@@ -135,16 +134,16 @@ public static class Beispielbauten
                 Stuetze(bw, "stahlbeton", 26, 3, 6);
                 Decke(bw, "stahlbeton", 23, 26, 6);
             }),
-        new("11 · Größte Spannweiten",
-            "Decken mit Gästelast so weit wie möglich ohne Stütze in der Mitte: Holz 5 m, Stahlbeton 10 m, Stahl 12 m. Alle knapp unter 100 %.",
+        new(T("11 · Größte Spannweiten"),
+            T("Decken mit Gästelast so weit wie möglich ohne Stütze in der Mitte: Holz 5 m, Stahlbeton 10 m, Stahl 12 m. Alle knapp unter 100 %."),
             bw =>
             {
                 Rahmen(bw, "holz", 6, 5);
                 Rahmen(bw, "stahlbeton", 18, 10);
                 Rahmen(bw, "stahl", 36, 12);
             }),
-        new("12 · Wie hoch geht es?",
-            "Türme aus einem Material: Holz 4 Stockwerke, Mauerwerk (mit Holzdecken) 5, Stahlbeton 18. Noch eins mehr wäre überlastet.",
+        new(T("12 · Wie hoch geht es?"),
+            T("Türme aus einem Material: Holz 4 Stockwerke, Mauerwerk (mit Holzdecken) 5, Stahlbeton 18. Noch eins mehr wäre überlastet."),
             bw =>
             {
                 Turm(bw, 6, 4, "holz", BauteilArt.Stuetze, "holz");
@@ -152,9 +151,8 @@ public static class Beispielbauten
                 Fundament(bw, "stahlbeton", 35.5, 42.5, 1);
                 Turm(bw, 36, 18, "stahlbeton", BauteilArt.Stuetze, "stahlbeton");
             }),
-        new("13 · Mauerwerk reißt",
-            "Ein langer Überstand hebelt die linke Mauerwerksstütze nach oben. Mauerwerk hält keinen Zug aus: Risszeichen. "
-            + "Ab Stufe 0.3 zählt der Riss wie 100 % Überlast: Nach 3 Spielstunden bricht die Stütze, der Träger fällt mit.",
+        new(T("13 · Mauerwerk reißt"),
+            T("Ein langer Überstand hebelt die linke Mauerwerksstütze nach oben. Mauerwerk hält keinen Zug aus: Risszeichen. Ab Stufe 0.3 zählt der Riss wie 100 % Überlast: Nach 3 Spielstunden bricht die Stütze, der Träger fällt mit."),
             bw =>
             {
                 Stuetze(bw, "mauerwerk", 20, 0, 3);
@@ -162,9 +160,8 @@ public static class Beispielbauten
                 Traeger(bw, "stahl", 20, 26, 3);
                 Last(bw, 26, 3, 2);
             }),
-        new("17 · Extreme Überlast",
-            "Ein Holzträger mit 5 t Sandsäcken hält gerade noch (etwa 95 %). Stell mit dem Werkzeug Testlast noch 5 t daneben: "
-            + "Über 150 % bricht er sofort, ohne Vorwarnung.",
+        new(T("17 · Extreme Überlast"),
+            T("Ein Holzträger mit 5 t Sandsäcken hält gerade noch (etwa 95 %). Stell mit dem Werkzeug Testlast noch 5 t daneben: Über 150 % bricht er sofort, ohne Vorwarnung."),
             bw =>
             {
                 Stuetze(bw, "holz", 20, 0, 3);
@@ -172,14 +169,12 @@ public static class Beispielbauten
                 Traeger(bw, "holz", 20, 24, 3);
                 Last(bw, 22, 3, 5);
             }),
-        new("21 · Holzhaus auf Moor",
-            "Ein Holzhaus ohne Fundament direkt auf Moor. Die Füße drücken zu stark: Das Haus versinkt jeden Tag ein paar "
-            + "Zentimeter im Moor. Die Last verteilt sich dabei um, darum bleibt es heil. Lass die Zeit mit 4× laufen.",
+        new(T("21 · Holzhaus auf Moor"),
+            T("Ein Holzhaus ohne Fundament direkt auf Moor. Die Füße drücken zu stark: Das Haus versinkt jeden Tag ein paar Zentimeter im Moor. Die Last verteilt sich dabei um, darum bleibt es heil. Lass die Zeit mit 4× laufen."),
             bw => Holzhaus(bw, 20),
             () => Bodenkarte.Einheitlich("moor")),
-        new("22 · Tiefes Fundament",
-            "Zweimal dasselbe Holzhaus, oben liegen 2 m Moor, darunter Lehm. Links 1 m tiefe Fundamente: Sie stehen noch im Moor "
-            + "und sinken ein. Rechts 3 m tief: Sie reichen in den Lehm, das Haus bleibt, wo es ist. Probebohrung zeigt die Schichten.",
+        new(T("22 · Tiefes Fundament"),
+            T("Zweimal dasselbe Holzhaus, oben liegen 2 m Moor, darunter Lehm. Links 1 m tiefe Fundamente: Sie stehen noch im Moor und sinken ein. Rechts 3 m tief: Sie reichen in den Lehm, das Haus bleibt, wo es ist. Probebohrung zeigt die Schichten."),
             bw =>
             {
                 foreach (double x in new[] { 12.0, 15, 18 }) Fundament(bw, "mauerwerk", x - 0.25, x + 0.25, 1);
@@ -188,9 +183,8 @@ public static class Beispielbauten
                 Holzhaus(bw, 36, 3);
             },
             () => new Bodenkarte(new[] { new Bodenabschnitt(0, Raster.BaugelaendeBreiteMeter, MoorUeberLehm) }, 3)),
-        new("23 · Halb Fels, halb Moor",
-            "Ein Stahlbetonturm mit 10 Stockwerken auf einem durchgehenden Fundament. Links Fels, rechts Moor: Die rechte Seite "
-            + "sinkt ein, der Turm kippt langsam. Erst klemmen die Türen, dann wird es gefährlich, am Ende gibt er nach.",
+        new(T("23 · Halb Fels, halb Moor"),
+            T("Ein Stahlbetonturm mit 10 Stockwerken auf einem durchgehenden Fundament. Links Fels, rechts Moor: Die rechte Seite sinkt ein, der Turm kippt langsam. Erst klemmen die Türen, dann wird es gefährlich, am Ende gibt er nach."),
             bw =>
             {
                 Fundament(bw, "stahlbeton", 25.5, 34.5, 1);

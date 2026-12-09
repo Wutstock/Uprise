@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 using Uprise.Core;
 using Uprise.Core.Versagen;
 
@@ -50,7 +51,7 @@ internal sealed class Meldungszentrale
     {
         if (einsturz.Teile.Count == 0) return;
         var erstes = einsturz.Teile[0];
-        var meldung = new Meldung(Meldungsart.Einsturz, $"Krach! {anfang} {Bauwerk.Aufzaehlen(einsturz.Teile)}.",
+        var meldung = new Meldung(Meldungsart.Einsturz, T("Krach! {0} {1}.", anfang, Bauwerk.Aufzaehlen(einsturz.Teile)),
             erstes.Start.XMeter, erstes.Start.YMeter);
         _ui.Warnung(meldung, false);
         Merken(meldung);
@@ -61,7 +62,7 @@ internal sealed class Meldungszentrale
     {
         if (_ereignisse.Count == 0)
         {
-            _ui.Meldung("Noch keine Warnungen oder Ereignisse.");
+            _ui.Meldung(T("Noch keine Warnungen oder Ereignisse."));
             return;
         }
         _sprungIndex = (_sprungIndex + 1) % _ereignisse.Count;

@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 using Godot;
 using Uprise.Core;
 using Uprise.Core.Statik;
@@ -69,7 +70,7 @@ public partial class Hauptszene : Node2D
         _ui.ZeigeZoom(_kamera.Faktor);
         Aktualisieren();
         ZeigeUhr();
-        _ui.Meldung("Willkommen im Bau-Sandkasten. Neu in Stufe 0.3: Zeit (steht noch auf Pause, 1 2 3 = Tempo), Überlast bricht, der Boden gibt nach. Leertaste = zur letzten Meldung.");
+        _ui.Meldung(T("Willkommen im Bau-Sandkasten. Neu in Stufe 0.3: Zeit (steht noch auf Pause, 1 2 3 = Tempo), Überlast bricht, der Boden gibt nach. Leertaste = zur letzten Meldung."));
 
         Probefoto.StartenFallsGewuenscht(this, _verlauf, _kamera);
     }
@@ -116,25 +117,26 @@ public partial class Hauptszene : Node2D
         _ui.TruemmerRaeumenGedrueckt += () =>
         {
             int n = _bauwerk.Grundstueck.AlleTruemmerRaeumen();
-            _ui.Meldung(n == 0 ? "Hier liegen keine Trümmer." : $"{n} Trümmerhaufen weggeräumt.");
+            _ui.Meldung(n == 0 ? T("Hier liegen keine Trümmer.") : T("{0} Trümmerhaufen weggeräumt.", n));
         };
         _ui.ZurStelle += (x, y) => _kamera.Zentriere(Mass.ZuPixel(x, y));
     }
 
     private void TastenBelegen()
     {
-        _tasten.Belegen(Key.Z, () => { if (!_verlauf.Zurueck()) _ui.Meldung("Nichts mehr rückgängig zu machen."); }, strg: true);
-        _tasten.Belegen(Key.Y, () => { if (!_verlauf.Vor()) _ui.Meldung("Nichts zu wiederholen."); }, strg: true);
-        _tasten.Belegen(Key.S, Speichern, strg: true);
-        _tasten.Belegen(Key.Delete, _abriss.Auswahl);
-        _tasten.Belegen(Key.T, () => StatikZeigen(!_ansicht.StatikAnsicht));
-        _tasten.Belegen(Key.V, () => VerformungZeigen(!_ansicht.VerformungZeigen));
-        _tasten.Belegen(Key.Space, _meldungen.ZumEreignis);
-        _tasten.Belegen(Key.Q, PauseUmschalten); // Norman 09.12.2026: Q, nah an den Tempo-Ziffern
-        _tasten.Belegen(Key.Key1, () => TempoSetzen(1));
-        _tasten.Belegen(Key.Key2, () => TempoSetzen(2));
-        _tasten.Belegen(Key.Key3, () => TempoSetzen(4));
-        _tasten.Belegen(Key.Escape, Abbrechen);
+        Tastenbelegung.Eintragen();
+        _tasten.Belegen(Tastenbelegung.Rueckgaengig, () => { if (!_verlauf.Zurueck()) _ui.Meldung(T("Nichts mehr rückgängig zu machen.")); });
+        _tasten.Belegen(Tastenbelegung.Wiederholen, () => { if (!_verlauf.Vor()) _ui.Meldung(T("Nichts zu wiederholen.")); });
+        _tasten.Belegen(Tastenbelegung.Speichern, Speichern);
+        _tasten.Belegen(Tastenbelegung.Abreissen, _abriss.Auswahl);
+        _tasten.Belegen(Tastenbelegung.StatikAnsicht, () => StatikZeigen(!_ansicht.StatikAnsicht));
+        _tasten.Belegen(Tastenbelegung.Verformung, () => VerformungZeigen(!_ansicht.VerformungZeigen));
+        _tasten.Belegen(Tastenbelegung.ZurMeldung, _meldungen.ZumEreignis);
+        _tasten.Belegen(Tastenbelegung.Pause, PauseUmschalten);
+        _tasten.Belegen(Tastenbelegung.Tempo1, () => TempoSetzen(1));
+        _tasten.Belegen(Tastenbelegung.Tempo2, () => TempoSetzen(2));
+        _tasten.Belegen(Tastenbelegung.Tempo4, () => TempoSetzen(4));
+        _tasten.Belegen(Tastenbelegung.Abbrechen, Abbrechen);
     }
 
     // ---------- Zeit (Stufe 0.3) ----------
@@ -165,7 +167,7 @@ public partial class Hauptszene : Node2D
     {
         _zeit.PauseUmschalten();
         ZeigeUhr();
-        _ui.Meldung(_zeit.Pausiert ? "Pause. Bauen geht weiter." : "Die Zeit läuft wieder.");
+        _ui.Meldung(_zeit.Pausiert ? T("Pause. Bauen geht weiter.") : T("Die Zeit läuft wieder."));
     }
 
     /// <summary>Neue Uhr nach Laden oder Beispiel: Warnliste und Schraeglage neu, Tempo bleibt.</summary>
@@ -190,7 +192,7 @@ public partial class Hauptszene : Node2D
         if (art is { } a && !_katalog.Erlaubt(a, _kontext.Material))
         {
             var ersatz = _katalog.Alle.First(m => m.Erlaubt(a));
-            _ui.Meldung($"{Bauteil.ArtName(a)} aus {_katalog[_kontext.Material].Name} gibt es nicht – Material auf {ersatz.Name} gestellt.");
+            _ui.Meldung(T("{0} aus {1} gibt es nicht – Material auf {2} gestellt.", Bauteil.ArtName(a), _katalog[_kontext.Material].Name, ersatz.Name));
             _kontext.Material = ersatz.Id;
             _ui.WaehleMaterial(ersatz.Id);
         }
@@ -276,7 +278,7 @@ public partial class Hauptszene : Node2D
         }
         catch (InvalidOperationException ex)
         {
-            _ui.Meldung("Beispiel ging nicht: " + ex.Message, fehler: true);
+            _ui.Meldung(T("Beispiel ging nicht: {0}", ex.Message), fehler: true);
             return;
         }
         NachNeuemBau();

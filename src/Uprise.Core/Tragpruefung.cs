@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 namespace Uprise.Core;
 
 /// <summary>
@@ -91,15 +92,16 @@ public static class Tragpruefung
         if (b.IstSenkrecht)
         {
             bool aufgelegt = liste.Any(h => !h.IstSenkrecht && stehend.Contains(h.Id) && h.Enthaelt(b.Start));
-            if (!aufgelegt) grund = $"Die {Bauteil.ArtName(b.Art)} braucht unten den Boden oder einen Träger bzw. eine Decke.";
+            if (!aufgelegt) grund = T("Die {0} braucht unten den Boden oder einen Träger bzw. eine Decke.", Bauteil.ArtName(b.Art));
             return aufgelegt;
         }
 
         var auflager = Auflager(b, liste, stehend);
         if (auflager.Count < 2)
         {
-            grund = $"{ArtMitArtikel(b.Art)} muss auf mindestens zwei Stützen oder Wänden liegen"
-                + (auflager.Count == 1 ? " (bisher nur auf einer)." : ".");
+            grund = auflager.Count == 1
+                ? T("{0} muss auf mindestens zwei Stützen oder Wänden liegen (bisher nur auf einer).", ArtMitArtikel(b.Art))
+                : T("{0} muss auf mindestens zwei Stützen oder Wänden liegen.", ArtMitArtikel(b.Art));
             return false;
         }
         return true;
@@ -138,5 +140,5 @@ public static class Tragpruefung
         return ohne.Where(b => vorher.Contains(b.Id) && !nachher.Contains(b.Id)).ToList();
     }
 
-    private static string ArtMitArtikel(BauteilArt art) => art == BauteilArt.Decke ? "Die Decke" : "Der Träger";
+    private static string ArtMitArtikel(BauteilArt art) => art == BauteilArt.Decke ? T("Die Decke") : T("Der Träger");
 }

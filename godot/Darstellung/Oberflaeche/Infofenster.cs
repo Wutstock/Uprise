@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 using Godot;
 using Uprise.Core;
 using Uprise.Core.Boden;
@@ -21,7 +22,7 @@ public partial class Infofenster : PanelContainer
         var spalte = new VBoxContainer();
         AddChild(spalte);
         spalte.AddChild(_text);
-        spalte.AddChild(Knopf("Abreißen (Entf)", "Dieses Bauteil abreißen", () => AbreissenGedrueckt?.Invoke()));
+        spalte.AddChild(Knopf(T("Abreißen (Entf)"), T("Dieses Bauteil abreißen"), () => AbreissenGedrueckt?.Invoke()));
     }
 
     public void Zeigen(Bauteil? b, Materialkatalog katalog, bool haengt, TeilErgebnis? statik, string? versagen, string? gruendung)
@@ -30,14 +31,14 @@ public partial class Infofenster : PanelContainer
         if (b is null) return;
         var k = katalog.Berechne(b);
         _text.Text =
-            $"{Bauteil.ArtName(b.Art)} Nr. {b.Id}\n" +
-            $"Material: {katalog[b.MaterialId].Name}\n" +
-            (b.IstFundament ? $"Breite: {Mass.Meter(b.LaengeMeter)} · Tiefe: {Mass.Meter(b.TiefeMeter)}\n" : $"Länge: {Mass.Meter(b.LaengeMeter)}\n") +
-            $"Von {b.Start} bis {b.Ende}\n" +
-            $"Preis: {Mass.Euro(k.PreisEuro)}\n" +
-            $"Gewicht: {Mass.Gewicht(k.GewichtKg)}\n" +
-            $"Bauzeit: {Mass.Bauzeit(k.BauzeitStunden, k.AushaertenTage)}\n" +
-            (haengt ? "Zustand: hängt in der Luft" : "Zustand: steht") +
+            T("{0} Nr. {1}\n", Bauteil.ArtName(b.Art), b.Id) +
+            T("Material: {0}\n", katalog[b.MaterialId].Name) +
+            (b.IstFundament ? T("Breite: {0} · Tiefe: {1}\n", Mass.Meter(b.LaengeMeter), Mass.Meter(b.TiefeMeter)) : T("Länge: {0}\n", Mass.Meter(b.LaengeMeter))) +
+            T("Von {0} bis {1}\n", b.Start, b.Ende) +
+            T("Preis: {0}\n", Mass.Euro(k.PreisEuro)) +
+            T("Gewicht: {0}\n", Mass.Gewicht(k.GewichtKg)) +
+            T("Bauzeit: {0}\n", Mass.Bauzeit(k.BauzeitStunden, k.AushaertenTage)) +
+            (haengt ? T("Zustand: hängt in der Luft") : T("Zustand: steht")) +
             (b.IstFundament ? "" : StatikText(statik)) +
             (versagen is null ? "" : "\n" + versagen) +
             (gruendung is null ? "" : "\n\n" + gruendung);
@@ -46,45 +47,45 @@ public partial class Infofenster : PanelContainer
     /// <summary>Boden unter einem Fundament oder Fuss in Alltagssprache (Bauplan 0.3, Abschnitt 2, Punkt 7; Emre E-06).</summary>
     public static string GruendungText(Gruendung g, bool bodenBekannt, double setzungM)
     {
-        string boden = !bodenBekannt ? "noch unbekannt (Probebohrung machen)"
-            : g.Links.Id == g.Rechts.Id ? $"{g.Boden.Name} (trägt {Mass.Tonnen(g.Boden.TraegtKNm2 / Statikrechnung.Erdbeschleunigung)} je m²)"
-            : $"links {g.Links.Name}, rechts {g.Rechts.Name}";
+        string boden = !bodenBekannt ? T("noch unbekannt (Probebohrung machen)")
+            : g.Links.Id == g.Rechts.Id ? T("{0} (trägt {1} je m²)", g.Boden.Name, Mass.Tonnen(g.Boden.TraegtKNm2 / Statikrechnung.Erdbeschleunigung))
+            : T("links {0}, rechts {1}", g.Links.Name, g.Rechts.Name);
         string wie = g.Anteil switch
         {
-            < 0.8 => "hält",
-            < 1.0 => "gibt langsam nach",
-            < 1.2 => "gibt nach",
-            _ => "gibt stark nach",
+            < 0.8 => T("hält"),
+            < 1.0 => T("gibt langsam nach"),
+            < 1.2 => T("gibt nach"),
+            _ => T("gibt stark nach"),
         };
-        string sinkt = g.CmJeTag > 0 ? $"Sinkt {g.CmJeTag.ToString("0.#", Mass.Deutsch)} cm am Tag ein" : "Sinkt nicht ein";
-        return (g.FundamentId is null ? "Steht ohne Fundament auf dem Boden.\n" : "") +
-            $"Boden: {boden}\n" +
-            $"Bodendruck: {Mass.Prozent(g.Anteil)} von dem, was der Boden trägt – {wie}\n" +
-            $"{sinkt} · bisher {Mass.Zentimeter(setzungM)}";
+        string sinkt = g.CmJeTag > 0 ? T("Sinkt {0} cm am Tag ein", g.CmJeTag.ToString("0.#", Mass.Deutsch)) : T("Sinkt nicht ein");
+        return (g.FundamentId is null ? T("Steht ohne Fundament auf dem Boden.\n") : "") +
+            T("Boden: {0}\n", boden) +
+            T("Bodendruck: {0} von dem, was der Boden trägt – {1}\n", Mass.Prozent(g.Anteil), wie) +
+            T("{0} · bisher {1}", sinkt, Mass.Zentimeter(setzungM));
     }
 
     /// <summary>Statik in Alltagssprache: Auslastung, Druck oder Zug in Tonnen, Durchbiegung (Emre E-04).</summary>
     private static string StatikText(TeilErgebnis? e)
     {
         if (e is null) return "";
-        if (e.AufDemBoden) return "\n\nStatik: liegt auf dem Boden, trägt nichts.";
+        if (e.AufDemBoden) return T("\n\nStatik: liegt auf dem Boden, trägt nichts.");
         var stufe = BauAnsicht.StufeVon(e.Auslastung) switch
         {
-            BauAnsicht.Stufe.Gruen => "entspannt",
-            BauAnsicht.Stufe.Gelb => "gut beschäftigt",
-            BauAnsicht.Stufe.Orange => "am Limit",
-            _ => "überlastet ⚠",
+            BauAnsicht.Stufe.Gruen => T("entspannt"),
+            BauAnsicht.Stufe.Gelb => T("gut beschäftigt"),
+            BauAnsicht.Stufe.Orange => T("am Limit"),
+            _ => T("überlastet ⚠"),
         };
         double tonnen = Math.Abs(e.NormalkraftKN) / Statikrechnung.Erdbeschleunigung;
-        string kraft = tonnen < 0.05 ? "Kaum Druck oder Zug"
-            : e.NormalkraftKN < 0 ? $"Wird zusammengedrückt mit {Mass.Tonnen(tonnen)}"
-            : $"Wird auseinandergezogen mit {Mass.Tonnen(tonnen)}";
+        string kraft = tonnen < 0.05 ? T("Kaum Druck oder Zug")
+            : e.NormalkraftKN < 0 ? T("Wird zusammengedrückt mit {0}", Mass.Tonnen(tonnen))
+            : T("Wird auseinandergezogen mit {0}", Mass.Tonnen(tonnen));
         string auslastung = e.Riss && e.Auslastung <= 1.0
-            ? "gerissen – Mauerwerk hält keinen Zug aus"
+            ? T("gerissen – Mauerwerk hält keinen Zug aus")
             : $"{Mass.Prozent(e.Auslastung)} – {stufe}";
-        return $"\n\nAuslastung: {auslastung}\n" +
+        return T("\n\nAuslastung: {0}\n", auslastung) +
             $"{kraft}\n" +
-            $"Biegt sich durch: {Mass.Zentimeter(e.DurchbiegungM)}" +
-            (e.Riss ? "\nDer Riss zählt wie 100 % Überlast." : "");
+            T("Biegt sich durch: {0}", Mass.Zentimeter(e.DurchbiegungM)) +
+            (e.Riss ? T("\nDer Riss zählt wie 100 % Überlast.") : "");
     }
 }

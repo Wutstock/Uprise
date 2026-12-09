@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 using Godot;
 using Uprise.Core.Versagen;
 using static Uprise.Darstellung.UiBaukasten;
@@ -26,18 +27,18 @@ public partial class Warnkarte : PanelContainer
         AddChild(zeile);
         _text.AddThemeColorOverride("font_color", Warngelb);
         zeile.AddChild(_text);
-        zeile.AddChild(Knopf("Zur Stelle", "Ansicht zur Stelle bewegen (Leertaste)", () =>
+        zeile.AddChild(Knopf(T("Zur Stelle"), T("Ansicht zur Stelle bewegen (Leertaste)"), () =>
         {
             if (_ort is { } o) ZurStelle?.Invoke(o.X, o.Y);
         }));
-        zeile.AddChild(Knopf("×", "Meldung schließen", () => Visible = false));
+        zeile.AddChild(Knopf("×", T("Meldung schließen"), () => Visible = false));
     }
 
     internal string Text => Visible ? _text.Text : "";
 
     public void Zeigen(Meldung m, bool gebremst)
     {
-        _text.Text = m.Text + (gebremst ? "  (Zeit auf 1× gebremst)" : "");
+        _text.Text = m.Text + (gebremst ? T("  (Zeit auf 1× gebremst)") : "");
         _text.AddThemeColorOverride("font_color", m.Art == Meldungsart.Einsturz ? Fehlerrot : Warngelb);
         _ort = m.XM is { } x && m.YM is { } y ? (x, y) : null;
         Visible = true;

@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 using Godot;
 using Uprise.Core;
 using Uprise.Core.Versagen;
@@ -141,7 +142,7 @@ public partial class BauAnsicht
         ulong takt = Time.GetTicksMsec() / 700 + (ulong)b.Id;
         if (takt % 3 != 0) return;
         float k = Kamera!.Faktor;
-        Text(r.GetCenter() + new Vector2(18 / k, -22 / k), "*knarz*", 14, new Color("ffe14d"));
+        Text(r.GetCenter() + new Vector2(18 / k, -22 / k), T("*knarz*"), 14, new Color("ffe14d"));
     }
 
     /// <summary>Truemmerhaufen auf der Bodenlinie in Materialfarbe.</summary>

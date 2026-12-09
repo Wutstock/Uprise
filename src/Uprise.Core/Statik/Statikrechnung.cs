@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using static Uprise.Core.Texte.Sprache;
 
 namespace Uprise.Core.Statik;
 
@@ -29,7 +30,7 @@ public static class Statikrechnung
         }
         catch (Exception ex)
         {
-            return Statikergebnis.MitFehler("Die Statik konnte nicht gerechnet werden (" + ex.Message + ").",
+            return Statikergebnis.MitFehler(T("Die Statik konnte nicht gerechnet werden ({0}).", ex.Message),
                 Array.Empty<int>(), uhr.Elapsed.TotalMilliseconds);
         }
     }
@@ -72,7 +73,7 @@ public static class Statikrechnung
     private static Statikergebnis Beweglich(Stabwerk werk, int knoten, Stopwatch uhr)
     {
         var betroffen = werk.Staebe.Where(s => s.K1 == knoten || s.K2 == knoten).Select(s => s.Teil.Id).Distinct().ToList();
-        return Statikergebnis.MitFehler("Dieser Bau ist beweglich und lässt sich nicht berechnen. Er braucht mehr Halt.",
+        return Statikergebnis.MitFehler(T("Dieser Bau ist beweglich und lässt sich nicht berechnen. Er braucht mehr Halt."),
             betroffen, uhr.Elapsed.TotalMilliseconds);
     }
 }

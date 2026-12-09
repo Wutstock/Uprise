@@ -67,12 +67,12 @@ public partial class Kamera : Camera2D
 
     public override void _Process(double delta)
     {
-        if (Input.IsKeyPressed(Key.Ctrl)) return;
+        if (Input.IsKeyPressed(Key.Ctrl)) return; // Strg+S ist Speichern, nicht Kamera
         var richtung = Vector2.Zero;
-        if (Input.IsKeyPressed(Key.A) || Input.IsKeyPressed(Key.Left)) richtung.X -= 1;
-        if (Input.IsKeyPressed(Key.D) || Input.IsKeyPressed(Key.Right)) richtung.X += 1;
-        if (Input.IsKeyPressed(Key.W) || Input.IsKeyPressed(Key.Up)) richtung.Y -= 1;
-        if (Input.IsKeyPressed(Key.S) || Input.IsKeyPressed(Key.Down)) richtung.Y += 1;
+        if (Input.IsActionPressed(Tastenbelegung.KameraLinks)) richtung.X -= 1;
+        if (Input.IsActionPressed(Tastenbelegung.KameraRechts)) richtung.X += 1;
+        if (Input.IsActionPressed(Tastenbelegung.KameraHoch)) richtung.Y -= 1;
+        if (Input.IsActionPressed(Tastenbelegung.KameraRunter)) richtung.Y += 1;
         if (richtung != Vector2.Zero) Verschieben(richtung * TastenGeschwindigkeit * (float)delta);
     }
 

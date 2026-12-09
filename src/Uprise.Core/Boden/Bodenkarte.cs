@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 namespace Uprise.Core.Boden;
 
 /// <summary>Eine Bodenschicht bis zu dieser Tiefe (in Metern unter der Bodenlinie). Die letzte Schicht reicht beliebig tief.</summary>
@@ -21,10 +22,10 @@ public sealed class Bodenkarte
     public Bodenkarte(IEnumerable<Bodenabschnitt> abschnitte, int startzahl, IEnumerable<int>? gebohrt = null)
     {
         _abschnitte = abschnitte.OrderBy(a => a.VonMeter).ToList();
-        if (_abschnitte.Count == 0) throw new ArgumentException("Die Bodenkarte braucht mindestens einen Abschnitt.");
+        if (_abschnitte.Count == 0) throw new ArgumentException(T("Die Bodenkarte braucht mindestens einen Abschnitt."));
         foreach (var a in _abschnitte)
             if (a.BisMeter <= a.VonMeter || a.Schichten.Count == 0)
-                throw new ArgumentException($"Bodenabschnitt {a.VonMeter}–{a.BisMeter} m ist leer.");
+                throw new ArgumentException(T("Bodenabschnitt {0}–{1} m ist leer.", a.VonMeter, a.BisMeter));
         Startzahl = startzahl;
         if (gebohrt is not null) _gebohrt.UnionWith(gebohrt);
     }
@@ -148,7 +149,7 @@ public sealed class Bodenkarte
         foreach (var s in SchichtenBei(xMeter))
         {
             string name = regeln.Bodenart(s.ArtId).Name;
-            teile.Add(s.BisTiefeM >= Schicht.Endlos ? $"ab {von:0.#} m {name}" : $"{von:0.#}–{s.BisTiefeM:0.#} m {name}");
+            teile.Add(s.BisTiefeM >= Schicht.Endlos ? T("ab {0:0.#} m {1}", von, name) : T("{0:0.#}–{1:0.#} m {2}", von, s.BisTiefeM, name));
             von = s.BisTiefeM;
         }
         return string.Join(" · ", teile);

@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json;
+using static Uprise.Core.Texte.Sprache;
 
 namespace Uprise.Core;
 
@@ -41,7 +42,7 @@ public sealed class Regelwerk
     public double StartStunde { get; init; } = 8;
 
     public Bodenart Bodenart(string id) =>
-        Bodenarten.FirstOrDefault(b => b.Id == id) ?? throw new KeyNotFoundException($"Bodenart „{id}“ gibt es nicht.");
+        Bodenarten.FirstOrDefault(b => b.Id == id) ?? throw new KeyNotFoundException(T("Bodenart „{0}“ gibt es nicht.", id));
 
     public bool GibtBodenart(string id) => Bodenarten.Any(b => b.Id == id);
 

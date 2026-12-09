@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 using Uprise.Core;
 using Uprise.Core.Boden;
 using Uprise.Core.Statik;
@@ -15,7 +16,7 @@ internal static class Infotexte
         if (Versagensrechnung.Wirksam(e, bauwerk.Regeln) < bauwerk.Regeln.WarnungAb) return null;
         double h = Versagensrechnung.RestStunden(bauwerk, b, e);
         if (double.IsInfinity(h)) return null;
-        return h < 1 ? "⚠ Hält nur noch weniger als eine Stunde." : $"⚠ Hält noch etwa {Math.Round(h):0} Std.";
+        return h < 1 ? T("⚠ Hält nur noch weniger als eine Stunde.") : T("⚠ Hält noch etwa {0:0} Std.", Math.Round(h));
     }
 
     /// <summary>Boden unter dem Fundament oder unter dem Fuss des Teils (Emre E-06).</summary>
@@ -25,7 +26,7 @@ internal static class Infotexte
         Gruendung? g = b.IstFundament
             ? gruendungen.FirstOrDefault(x => x.FundamentId == b.Id)
             : b.Start.Y == 0 && b.IstSenkrecht ? gruendungen.FirstOrDefault(x => x.Enthaelt(b.Start.X)) : null;
-        if (g is null) return b.IstFundament ? "Trägt gerade nichts." : null;
+        if (g is null) return b.IstFundament ? T("Trägt gerade nichts.") : null;
         double setzung = g.FundamentId is { } fid
             ? Math.Max(bauwerk.Setzungen.Fundament(fid).Links, bauwerk.Setzungen.Fundament(fid).Rechts)
             : bauwerk.Setzungen.Fuss(b.Start.X);

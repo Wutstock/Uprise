@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 using Godot;
 using Uprise.Core;
 
@@ -22,11 +23,11 @@ internal sealed class SpielstandDatei
             string pfad = ProjectSettings.GlobalizePath(Pfad);
             Directory.CreateDirectory(Path.GetDirectoryName(pfad)!);
             File.WriteAllText(pfad, Spielstand.Speichern(bauwerk));
-            return new(true, $"Gespeichert ({bauwerk.Anzahl} Bauteile).");
+            return new(true, T("Gespeichert ({0} Bauteile).", bauwerk.Anzahl));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return new(false, "Speichern ging nicht: " + ex.Message);
+            return new(false, T("Speichern ging nicht: {0}", ex.Message));
         }
     }
 
@@ -35,9 +36,9 @@ internal sealed class SpielstandDatei
         string pfad = ProjectSettings.GlobalizePath(Pfad);
         try
         {
-            if (!File.Exists(pfad)) return new(false, "Es gibt noch keinen gespeicherten Bau.");
+            if (!File.Exists(pfad)) return new(false, T("Es gibt noch keinen gespeicherten Bau."));
             Spielstand.Laden(bauwerk, File.ReadAllText(pfad));
-            return new(true, $"Geladen ({bauwerk.Anzahl} Bauteile).");
+            return new(true, T("Geladen ({0} Bauteile).", bauwerk.Anzahl));
         }
         catch (SpielstandFehler ex)
         {
@@ -45,7 +46,7 @@ internal sealed class SpielstandDatei
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return new(false, "Laden ging nicht: " + ex.Message);
+            return new(false, T("Laden ging nicht: {0}", ex.Message));
         }
     }
 }

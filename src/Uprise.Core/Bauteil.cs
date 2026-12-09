@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 namespace Uprise.Core;
 
 /// <summary>Die vier Bauteilarten des Sandkastens (Designreferenz 3.1, Bauplan 0.1).</summary>
@@ -49,11 +50,11 @@ public sealed record Bauteil(int Id, BauteilArt Art, string MaterialId, Punkt St
 
     public static string ArtName(BauteilArt art) => art switch
     {
-        BauteilArt.Stuetze => "Stütze",
-        BauteilArt.Traeger => "Träger",
-        BauteilArt.Decke => "Decke/Boden",
-        BauteilArt.Wand => "Wand",
-        BauteilArt.Fundament => "Fundament",
+        BauteilArt.Stuetze => T("Stütze"),
+        BauteilArt.Traeger => T("Träger"),
+        BauteilArt.Decke => T("Decke/Boden"),
+        BauteilArt.Wand => T("Wand"),
+        BauteilArt.Fundament => T("Fundament"),
         _ => art.ToString(),
     };
 

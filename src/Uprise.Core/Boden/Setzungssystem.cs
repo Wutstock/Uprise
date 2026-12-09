@@ -1,4 +1,5 @@
 using Uprise.Core.Versagen;
+using static Uprise.Core.Texte.Sprache;
 
 namespace Uprise.Core.Boden;
 
@@ -41,12 +42,12 @@ public sealed class Setzungssystem : ISpielsystem
         {
             var schief = neu.Neigungen.OrderByDescending(n => n.Grad).First();
             double x = (schief.XVonM + schief.XBisM) / 2;
-            string grad = $"{schief.Grad:0.0}°".Replace('.', ',');
+            string grad = T("{0:0.0}°", schief.Grad);
             meldungen.Add(new Meldung(Meldungsart.Schraeglage, stufe switch
             {
-                1 => $"Im Bau klemmen die Türen. Er steht {grad} schief.",
-                2 => $"⚠ Der Bau steht gefährlich schief ({grad}). Das Gewicht drückt zur tiefen Seite.",
-                _ => $"⚠ Der Bau kippt! ({grad})",
+                1 => T("Im Bau klemmen die Türen. Er steht {0} schief.", grad),
+                2 => T("⚠ Der Bau steht gefährlich schief ({0}). Das Gewicht drückt zur tiefen Seite.", grad),
+                _ => T("⚠ Der Bau kippt! ({0})", grad),
             }, x, schief.HoeheM / 2) { Bremst = stufe >= 2 });
         }
         Stufe = stufe;

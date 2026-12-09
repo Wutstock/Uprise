@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 using Uprise.Core;
 
 namespace Uprise.Darstellung.Werkzeuge;
@@ -16,7 +17,7 @@ internal sealed class Abrissaktion
     public void Auswahl()
     {
         if (_k.Ansicht.AuswahlId is { } id) Abreissen(id);
-        else _k.Ui.Meldung("Erst ein Bauteil mit „Auswahl“ anklicken.");
+        else _k.Ui.Meldung(T("Erst ein Bauteil mit „Auswahl“ anklicken."));
     }
 
     public void Abreissen(int id)
@@ -28,14 +29,14 @@ internal sealed class Abrissaktion
             return;
         }
         var teil = _k.Bauwerk.Finde(id)!;
-        _k.Ui.Rueckfrage($"Wenn {Bauteil.ArtName(teil.Art)} Nr. {id} weg ist, stürzt mit ein:\n{Bauwerk.Aufzaehlen(mit)}.\n\n" +
-            "Mit Strg+Z lässt sich das zurücknehmen.", () => OhneFrage(id));
+        _k.Ui.Rueckfrage(T("Wenn {0} Nr. {1} weg ist, stürzt mit ein:\n{2}.\n\n", Bauteil.ArtName(teil.Art), id, Bauwerk.Aufzaehlen(mit)) +
+            T("Mit Strg+Z lässt sich das zurücknehmen."), () => OhneFrage(id));
     }
 
     private void OhneFrage(int id)
     {
         if (_k.Ansicht.AuswahlId == id) _k.Ansicht.AuswahlId = null;
-        if (!_k.Verlauf.Loeschen(id, out var grund)) _k.Ui.Meldung(grund ?? "Geht nicht.", fehler: true);
-        else _k.Meldungen.EinsturzMelden(_k.Verlauf.LetzterEinsturz, "Mit eingestürzt:");
+        if (!_k.Verlauf.Loeschen(id, out var grund)) _k.Ui.Meldung(grund ?? T("Geht nicht."), fehler: true);
+        else _k.Meldungen.EinsturzMelden(_k.Verlauf.LetzterEinsturz, T("Mit eingestürzt:"));
     }
 }
