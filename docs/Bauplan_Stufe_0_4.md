@@ -1,6 +1,6 @@
 # Bauplan Stufe 0.4 – Das Motel
 
-**Fassung:** 1.5 · **Datum:** 09.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 17 und 18
+**Fassung:** 1.6 · **Datum:** 09.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 17 und 18
 **Status:** ✅ freigegeben (Norman 09.12.2026: F1 ja, F2 ja). Früher: 🟡 Entwurf zur Freigabe. Norman hat am 09.12.2026 Stufe 0.4 freigegeben, „Bauplan zuerst“. Gebaut wird erst, wenn die zwei Fragen in Abschnitt 19 beantwortet sind; den **Umbau (Teil A)** beginnen wir schon vorher, weil er für Spieler nichts ändert.
 **Grundlage:** Designreferenz v0.24 (Abschnitte 1.2, 1.6, 1.7, 2.3, 3.1, 3.3, 3.8, 7.3, 7.4, 8.1–8.7, 9, 10, 13; Leitplanke L12), `Zahlenpaket_v0_3.md` (Abschnitte 3.2, 3.3, 4, 6–12), `UI-Konzept_v0_4.md` (freigegeben, OF-029 ✅), `docs/Code-Richtlinie.md`, `docs/Code-Pruefung_Stufe_0_3.md`.
 
