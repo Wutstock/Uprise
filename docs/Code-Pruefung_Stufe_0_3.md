@@ -30,7 +30,7 @@ Das Fundament ist gut: Die Spiellogik ist sauber von der Anzeige getrennt, läuf
 
 | # | Stelle | Befund | Richtlinie | Wann |
 |---|---|---|---|---|
-| C-01 | `godot/Darstellung/Hauptszene.cs` (708 Zeilen, 41 Methoden) | Macht alles auf einmal: Eingabe, alle Werkzeuge, Zeit, Meldungen, Speichern, Laden, Beispiele. Werkzeuge hängen an `switch`-Ketten. | 3.1 eine Aufgabe, erweitern statt ändern; 4.5 Werkzeuge als Klassen | **0.4, Schritt U1** |
+| C-01 | `godot/Darstellung/Hauptszene.cs` (708 Zeilen, 41 Methoden) | Macht alles auf einmal: Eingabe, alle Werkzeuge, Zeit, Meldungen, Speichern, Laden, Beispiele. Werkzeuge hängen an `switch`-Ketten. | 3.1 eine Aufgabe, erweitern statt ändern; 4.5 Werkzeuge als Klassen | ✅ U1 (09.12.2026) |
 | C-02 | `godot/Darstellung/Oberflaeche.cs` (550 Zeilen) | Eine Klasse für alle Leisten, Infofenster, Legende, Warnmeldung, Rückfrage. 0.4 bringt Statusleiste, Baumenü, Kontextmenü, Verwaltung – das passt hier nicht mehr hinein. | 4.5 ein Baustein je UI-Teil | **0.4, Schritt U2** |
 | C-03 | `src/Uprise.Core/Statik/Statikrechnung.cs` (682 Zeilen), Methode `Rechne` (≈ 330 Zeilen) | Modellaufbau, Lasten, Lösen und Auswerten in einer Methode einer statischen Klasse. Rechnet richtig und schnell, ist aber schwer zu ändern. | 3.3 Methodenlänge; 3.1 eine Aufgabe | **0.4, Schritt U3** (Leistung muss gleich bleiben) |
 | C-04 | `src/Uprise.Core/Bauwerk.cs` (387 Zeilen, 34 Methoden) | Bauteile **und** Testlasten, Trümmer, Boden, Setzungen, Schäden, Spielzeit. Das Motel bräuchte noch Räume und Baustellen dazu. | 3.1 eine Aufgabe | **0.4, Schritt U4**: `Bauwerk` (Tragwerk) + `Grundstueck` (Boden, Setzungen, Trümmer) + `Spielwelt` (hält alles zusammen, Uhr) |
@@ -39,7 +39,7 @@ Das Fundament ist gut: Die Spiellogik ist sauber von der Anzeige getrennt, läuf
 | C-07 | Tasten in `Hauptszene.Taste` | fest verdrahtet (`Key.Q`, `Key.Space` …) | 4.1 Eingabetabelle (`InputMap`) | **0.4, Schritt U5** |
 | C-08 | `Bauwerk`-Konstruktor | holt sich `Regelwerk.Standard()` selbst, wenn keins übergeben wird | 3.1 Abhängigkeiten von außen | mit U4 |
 | C-09 | `Versagensrechnung`, `Gruendungsrechnung`, `Tragpruefung` (statisch) | reine Rechnungen ohne Zustand – nach Richtlinie 3.2 erlaubt | 3.2 | ✅ bleibt so |
-| C-10 | `Eingabeprobe.cs`, `Probefoto.cs` liegen zwischen den Spielklassen | Prüfhilfen | 4.5 eigener Ordner `godot/Pruefung/` | mit U1 |
+| C-10 | `Eingabeprobe.cs`, `Probefoto.cs` liegen zwischen den Spielklassen | Prüfhilfen | 4.5 eigener Ordner `godot/Pruefung/` | ✅ U1 |
 | C-11 | `Beispielbauten.cs` im Kern | Prüfbauten im Spielkern; im Motel gibt es den Sandkasten weiter | – | ⏸ bleibt, solange der Sandkasten bleibt |
 
 ---

@@ -1,0 +1,37 @@
+using Uprise.Core;
+using Uprise.Core.Boden;
+using Uprise.Core.Statik;
+using Uprise.Core.Versagen;
+
+namespace Uprise.Darstellung;
+
+/// <summary>Zusatzzeilen fuer das Infofenster aus dem Zustand des Bauwerks (reine Funktionen, Code-Richtlinie 3.2).</summary>
+internal static class Infotexte
+{
+    /// <summary>„Hält noch etwa X Std.“ fuer ueberlastete Teile (Bauplan 0.3, Abschnitt 3).</summary>
+    public static string? Versagen(Bauwerk bauwerk, Bauteil b, TeilErgebnis? e)
+    {
+        if (e is null || e.AufDemBoden) return null;
+        if (Versagensrechnung.Wirksam(e, bauwerk.Regeln) < bauwerk.Regeln.WarnungAb) return null;
+        double h = Versagensrechnung.RestStunden(bauwerk, b, e);
+        if (double.IsInfinity(h)) return null;
+        return h < 1 ? "⚠ Hält nur noch weniger als eine Stunde." : $"⚠ Hält noch etwa {Math.Round(h):0} Std.";
+    }
+
+    /// <summary>Boden unter dem Fundament oder unter dem Fuss des Teils (Emre E-06).</summary>
+    public static string? Gruendung(Bauwerk bauwerk, Bauteil b, bool bodenAufgedeckt)
+    {
+        var gruendungen = bauwerk.Gruendungen();
+        Gruendung? g = b.IstFundament
+            ? gruendungen.FirstOrDefault(x => x.FundamentId == b.Id)
+            : b.Start.Y == 0 && b.IstSenkrecht ? gruendungen.FirstOrDefault(x => x.Enthaelt(b.Start.X)) : null;
+        if (g is null) return b.IstFundament ? "Trägt gerade nichts." : null;
+        double setzung = g.FundamentId is { } fid
+            ? Math.Max(bauwerk.Setzungen.Fundament(fid).Links, bauwerk.Setzungen.Fundament(fid).Rechts)
+            : bauwerk.Setzungen.Fuss(b.Start.X);
+        bool bekannt = bodenAufgedeckt;
+        for (int m = g.XVon / 4; m <= (g.XBis - 1) / 4 && !bekannt; m++) bekannt = bauwerk.Boden.IstGebohrt(m);
+        if (g.XVon == g.XBis) bekannt = bekannt || bauwerk.Boden.IstGebohrt(g.XVon / 4);
+        return Oberflaeche.GruendungText(g, bekannt, setzung);
+    }
+}
