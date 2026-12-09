@@ -1,6 +1,6 @@
 # Bauplan Stufe 0.4 – Das Motel
 
-**Fassung:** 1.7 · **Datum:** 09.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 17 und 18
+**Fassung:** 1.8 · **Datum:** 09.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 17 und 18
 **Status:** ✅ freigegeben (Norman 09.12.2026: F1 ja, F2 ja). Früher: 🟡 Entwurf zur Freigabe. Norman hat am 09.12.2026 Stufe 0.4 freigegeben, „Bauplan zuerst“. Gebaut wird erst, wenn die zwei Fragen in Abschnitt 19 beantwortet sind; den **Umbau (Teil A)** beginnen wir schon vorher, weil er für Spieler nichts ändert.
 **Grundlage:** Designreferenz v0.24 (Abschnitte 1.2, 1.6, 1.7, 2.3, 3.1, 3.3, 3.8, 7.3, 7.4, 8.1–8.7, 9, 10, 13; Leitplanke L12), `Zahlenpaket_v0_3.md` (Abschnitte 3.2, 3.3, 4, 6–12), `UI-Konzept_v0_4.md` (freigegeben, OF-029 ✅), `docs/Code-Richtlinie.md`, `docs/Code-Pruefung_Stufe_0_3.md`.
 
@@ -57,7 +57,7 @@ Bis 0.3 war Uprise ein **Bau-Sandkasten mit echter Statik**. Ab 0.4 wird daraus 
 | **E Gäste** | Anreise, Rezeption, Belegung, Zahlungsbereitschaft, Zufriedenheit, Bewertung, Ruf | **erste echte Spielrunde** – Zwischenprüfung durch Norman · ✅ gebaut 09.12.2026, siehe Abschnitt 11a; 🔴 Zwischenprüfung durch Norman steht aus |
 | **F Personal und Forschung** | Startteam, Bewerberpool, Hausmeister, Planungsbüro, Forschungsliste | ✅ 09.12.2026, siehe Abschnitt 12a |
 | **G Außenwelt** | Mini-Ebene 2 mit Bushaltestelle und Parkplatz | ✅ 09.12.2026, siehe Abschnitt 13a |
-| **H Rest-UI** | Kontextmenü, Infofenster mit Reitern, Tipp-Kärtchen, Turmübersicht | Stufe 0.4 vollständig · ✅ Hauptumfang gebaut 09.12.2026, siehe Abschnitt 14a; 🟡 einige Reste offen (dort aufgelistet) |
+| **H Rest-UI** | Kontextmenü, Infofenster mit Reitern, Tipp-Kärtchen, Turmübersicht | Stufe 0.4 vollständig · ✅ gebaut 09.12.2026 (ohne Grafik), siehe Abschnitt 14a |
 
 Jeder Teil endet mit grünem `pruefen.cmd`, Commit, Push und einem Eintrag im Prüfprotokoll.
 
@@ -418,7 +418,12 @@ Alle Werte stehen in `Daten/raumarten.json`, nicht im Code. **Raumhöhe** fest 3
 
 **Reste von Teil H, nachgezogen am 09.12.2026:** ✅ Stützen im Raumfenster verschieben (7.3 Punkt 3, H-A9) · ✅ Ansichten-Auswahl mit T antippen/halten und Knopf „Ansicht ▾“ (D-A7, Nachtrag Teil A, H-A10) · ✅ Testlast nur im Sandkasten.
 
-**Noch nicht drin:** Hauptleiste unten umbauen, Karte-Knopf dorthin (G-A3) · Infofenster anheften · Bilder und Pixelgrafik (Grafik).
+✅ Hauptleiste unten nach UI-Konzept 2 B: Gruppen Räume, Tragwerk, Wege (Treppe), Werkzeuge; rechts Karte, Verwaltung, Forschung (G-A3 damit erledigt, H-A11) · ✅ Infofenster anheften (H-A12).
+
+- **H-A11** Im Sandkasten zeigt die Hauptleiste nur Tragwerk und Werkzeuge (Testlast unter Werkzeuge), ohne Karte, Verwaltung, Forschung. Ein Klick auf eine Gruppe wählt ihr zuletzt benutztes Werkzeug. Kacheln mit Bildern und Schloss-Symbol kommen mit der Grafik (Emre).
+- **H-A12** Das angeheftete Infofenster zeigt den Stand beim Anheften (es rechnet nicht mit) und hat keine Knöpfe zum Reparieren oder Abreißen. Es steht links neben dem normalen Infofenster; es gibt höchstens eins (Emre).
+
+**Noch nicht drin:** Bilder und Pixelgrafik (Grafik) · Stützen mit der Maus ziehen (H-A9).
 
 ---
 
@@ -513,3 +518,4 @@ Dazu wird die **Eingabeprobe** um jeden neuen Bedienschritt erweitert (Raum baue
 | 1.5 | 09.12.2026 | Teil G fertig (Abschnitt 13a); Annahmen G-A1 bis G-A3 zur Gegenprüfung |
 | 1.6 | 09.12.2026 | Teil H Hauptumfang fertig (Abschnitt 14a); Prüffall 46 gemessen; Annahmen H-A1 bis H-A8 zur Gegenprüfung; Reste aufgelistet |
 | 1.7 | 09.12.2026 | Teil-H-Reste: Stützen verschieben, Ansichten-Auswahl, Testlast nur im Sandkasten; Annahmen H-A9, H-A10; Warnzeichen ohne Zahlen nach UI-Konzept 3.3 |
+| 1.8 | 09.12.2026 | Hauptleiste nach UI-Konzept, Infofenster anheften; Annahmen H-A11, H-A12. Teil H damit bis auf Grafik vollständig |
