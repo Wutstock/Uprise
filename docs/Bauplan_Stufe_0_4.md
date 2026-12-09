@@ -57,7 +57,7 @@ Bis 0.3 war Uprise ein **Bau-Sandkasten mit echter Statik**. Ab 0.4 wird daraus 
 | **E Gäste** | Anreise, Rezeption, Belegung, Zahlungsbereitschaft, Zufriedenheit, Bewertung, Ruf | **erste echte Spielrunde** – Zwischenprüfung durch Norman · ✅ gebaut 09.12.2026, siehe Abschnitt 11a; 🔴 Zwischenprüfung durch Norman steht aus |
 | **F Personal und Forschung** | Startteam, Bewerberpool, Hausmeister, Planungsbüro, Forschungsliste | ✅ 09.12.2026, siehe Abschnitt 12a |
 | **G Außenwelt** | Mini-Ebene 2 mit Bushaltestelle und Parkplatz | ✅ 09.12.2026, siehe Abschnitt 13a |
-| **H Rest-UI** | Kontextmenü, Infofenster mit Reitern, Tipp-Kärtchen, Turmübersicht | Stufe 0.4 vollständig |
+| **H Rest-UI** | Kontextmenü, Infofenster mit Reitern, Tipp-Kärtchen, Turmübersicht | Stufe 0.4 vollständig · ✅ Hauptumfang gebaut 09.12.2026, siehe Abschnitt 14a; 🟡 einige Reste offen (dort aufgelistet) |
 
 Jeder Teil endet mit grünem `pruefen.cmd`, Commit, Push und einem Eintrag im Prüfprotokoll.
 
@@ -388,6 +388,32 @@ Alle Werte stehen in `Daten/raumarten.json`, nicht im Code. **Raumhöhe** fest 3
 | Turmübersicht | rechter Rand, Warnungen als rote Punkte | H |
 | Tipp-Kärtchen | vom Hausmeister, abschaltbar | H |
 
+### 14a. Stand Teil H (09.12.2026, Felix) ✅ Hauptumfang
+
+**Was jetzt geht:**
+- **Rechtsklick-Menü** als Liste: auf einem Raum „Info“, „Preis…“, „Gleichen Raum daneben bauen“ und unten rot „Abreißen…“ (fragt immer nach); auf einem Bauteil „Info“ und „Statik-Ansicht“; auf einer Baustelle Fortschritt und „Bau abbrechen…“; auf freier Fläche „Raum hier bauen“. Esc oder ein Klick daneben schließt es. Ein Rechtsklick reißt nie selbst etwas ab.
+- **Infofenster** eines Raums mit Reitern **Überblick**, **Bau** (Tragwerk, Gewicht, stärkste Auslastung, Zustand) und **Geld** (Einnahmen heute, letzte Tage, Schnitt je Tag, laufende Kosten; nur im Motel).
+- **Turmübersicht** oben rechts: der ganze Turm im Kleinen, gelber Rahmen für den sichtbaren Ausschnitt, rote Punkte für Probleme. Klick springt dorthin.
+- **Tipp-Kärtchen** von Erwin, dem Hausmeister: zehn Tipps, jeder einmal, sobald die Lage eintritt (kaputtes Zimmer, keine Haltestelle, kein Bad, keine Treppe, Knarzen, knappe Kasse, Buchhaltung erforscht …). „Tipps aus“ schaltet sie ab, im Pause-Menü wieder an.
+- **Verwaltung:** Übersicht beginnt mit den **3 dringendsten Problemen** und „Zur Stelle“. Neue Reiter **Preise** (nach „Buchhaltung 1“: Preis je Zimmerart in 5-€-Schritten, daneben, was die Gästeklassen höchstens zahlen) und **Dienstleister** (Baufirma mit Bauaufträgen, zweiten Bautrupp für 40 € am Tag mieten, Wartung und Reinigung).
+- **Zweiter Bautrupp:** baut den nächsten Auftrag gleichzeitig, wenn er nicht an derselben Stelle baut.
+- **Statik-Grundlagen** wirkt: In der Raum-Vorschau stehen rote Warnzeichen mit Prozent an den Stellen, die überlastet wären, und das Raumfenster nennt sie. Vorher steht nur „⚠ Das wird knapp“; auch die Bauteil-Vorschau zeigt im Motel erst danach Zahlen.
+- **Mauerwerk im Raumfenster:** Räume bauen ihr Tragwerk aus dem Material, das unten gewählt ist, wenn es erforscht ist; sonst aus Holz.
+
+**Gemessen (Prüffall 46):** Feste Bauliste (Haltestelle, Reparatur, Mauerwerk einreihen, eine Rezeptionskraft dazu, dann Zimmer und Bäder, gebaut wird, solange 300 € übrig bleiben), sechs Startzahlen: nach 28 Tagen 8–9 Zimmer, Mauerwerk erforscht, keine Pleite, im Mittel rund +250 € auf dem Konto. **Hinweis an Leyla:** Das ist knapp. Die letzte Woche (Winter) liegt bei einigen Startzahlen im Minus (bis −43 € am Tag). Z4 ist damit gerade so erfüllt; Stellschrauben wären Winter-Anreise oder Reinigungskosten.
+
+**Annahmen des Teams (zur Gegenprüfung, Emre und Leyla):** 🟡
+- **H-A1** Prüffall 46 nutzt die oben genannte feste Bauliste als „ordentlichen Spieler“ (Leyla).
+- **H-A2** Der zweite Bautrupp darf nur gleichzeitig bauen, wenn sein Auftrag mindestens 1 m vom vorherigen entfernt ist (sonst teilen sie sich Stützen). Er kostet 40 € am Tag (Zahlenpaket N3), Gruppe Dienstleister, jederzeit abbestellbar.
+- **H-A3** Eigene Preise: zwischen halbem und doppeltem Grundpreis, in 5-€-Schritten. Wer schon wohnt, zahlt seinen alten Preis (Leyla).
+- **H-A4** Der Reiter „Bauaufträge“ steckt im Reiter „Dienstleister“ (Baufirma mit ihren Aufträgen), damit die Verwaltung nicht zu viele Reiter hat. Die Baustellenliste unten links bleibt (Emre).
+- **H-A5** „Raum hier bauen“ schlägt 3 m Breite vor; andere Breiten mit dem Werkzeug „Raum“.
+- **H-A6** Das Raum-Tragwerk nimmt das unten gewählte Material, wenn es Stützen und Decken kann und erforscht ist. Ein eigener Material-Schalter im Raumfenster kommt mit dem Umbau der Hauptleiste.
+- **H-A7** Tipps spricht Erwin, der Hausmeister; Wortlaut in `Daten/tipps.json` (Leyla prüft den Ton). Was schon gesehen wurde, merkt sich das Spiel für den Spieler, nicht im Spielstand. Kasse „knapp“ ab unter 500 €.
+- **H-A8** Reihenfolge der dringendsten Probleme: Einsturzgefahr, Minus, kaputter Raum, unerreichbarer Raum, weitergezogene Gäste, Zimmer ohne Bad, Abnutzung unter 40 %. Jede Art höchstens einmal.
+
+**Noch nicht drin (Reste von Teil H):** Stützen in der Raum-Vorschau verschieben (7.3 Punkt 3) · Ansichten-Menü mit T halten (D-A7, Nachtrag Teil A) · Hauptleiste unten umbauen, Karte-Knopf dorthin (G-A3) · Infofenster anheften · Testlast-Knopf im Motel ausblenden · Bilder und Pixelgrafik (Grafik).
+
 ---
 
 ## 15. Spielstand
@@ -418,7 +444,7 @@ Alle Werte stehen in `Daten/raumarten.json`, nicht im Code. **Raumhöhe** fest 3
 | 43 | Personal, Forschung | Grundforschung, Forscher 3 FP, Mauerwerk mit Forscher nach ≈ 8 Tagen |
 | 44 | Schwierigkeit | Startgeld, Kreditrahmen, Pleite-Frist je Grad |
 | 45 | Spielstand | Speichern und Laden ergibt denselben Zustand; 0.3-Spielstand lädt |
-| 46 | Ziel Z1/Z4 | Spielsimulation „ordentlicher Spieler“ (feste Bauliste) über 28 Tage: im Plus, 8–12 Zimmer möglich |
+| 46 | Ziel Z1/Z4 | Spielsimulation „ordentlicher Spieler“ (feste Bauliste) über 28 Tage: im Plus, 8–12 Zimmer möglich · ✅ gemessen: 8–9 Zimmer, Mauerwerk erforscht, im Mittel rund +250 € (knapp, siehe 14a) |
 
 Dazu wird die **Eingabeprobe** um jeden neuen Bedienschritt erweitert (Raum bauen, Popup, Verwaltung, Karte, Kontextmenü, Pause-Menü).
 
@@ -479,3 +505,4 @@ Dazu wird die **Eingabeprobe** um jeden neuen Bedienschritt erweitert (Raum baue
 | 1.3 | 09.12.2026 | Teil E fertig (Abschnitt 11a); Annahmen E-A1 bis E-A8 und Prüffall 37 zur Gegenprüfung; Zwischenprüfung durch Norman steht aus |
 | 1.4 | 09.12.2026 | Teil F fertig (Abschnitt 12a); Annahmen F-A1 bis F-A6 zur Gegenprüfung |
 | 1.5 | 09.12.2026 | Teil G fertig (Abschnitt 13a); Annahmen G-A1 bis G-A3 zur Gegenprüfung |
+| 1.6 | 09.12.2026 | Teil H Hauptumfang fertig (Abschnitt 14a); Prüffall 46 gemessen; Annahmen H-A1 bis H-A8 zur Gegenprüfung; Reste aufgelistet |
