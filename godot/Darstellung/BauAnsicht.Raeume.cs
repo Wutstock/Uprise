@@ -79,7 +79,6 @@ public partial class BauAnsicht
                     var ort = Mass.ZuPixel(e.XMeter, e.YMeter);
                     DrawCircle(ort, 11 / Kamera!.Faktor, new Color(0.85f, 0.1f, 0.05f, 0.9f));
                     Text(ort + new Vector2(0, 6 / Kamera.Faktor), "!", 16, Colors.White);
-                    Text(ort + new Vector2(0, 28 / Kamera.Faktor), Mass.Prozent(e.Auslastung), 13, new Color("ffb0a0"));
                 }
         }
         if (Raeume is not null && RaumAuswahlId is { } id && Raeume.Finde(id) is { } gewaehlt)

@@ -260,6 +260,12 @@ public static class Eingabeprobe
         await Taste(s, Key.Escape);
         Pruefe("Esc schließt „Raum einrichten“ ohne Raum", !s.Ui.Raumfenster.Visible && s.Welt.Raumplan.Anzahl == 5 && !s.Ui.Pausemenue.Visible);
         await Ziehen(s, (1, 4), (5, 4));
+        await Klick(s, s.Ui.Raumfenster.StuetzeDazuMitte);
+        Pruefe("„+ Stütze“ rechnet das Angebot mit einer Mittelstütze neu", s.Ui.Raumfenster.Visible
+            && s.RaumVorschau is { } mitte && mitte.Stuetzenplan.Positionen.SequenceEqual(new[] { 1, 3, 5 }));
+        await Taste(s, Key.Escape);
+        await Ziehen(s, (1, 4), (5, 4));
+        Pruefe("neuer Rahmen beginnt wieder mit dem Standard", s.RaumVorschau is { } neu && neu.Stuetzenplan.IstStandard);
         await Klick(s, s.Ui.Raumfenster.KnopfMitte("zimmer_einfach"));
         Pruefe("Zimmer oben ist Baustelle der Baufirma, noch ohne Last",
             s.Welt.Raumplan.Anzahl == 6 && s.Bauwerk.Nutzlasten.Count == 0 && s.Bauwerk.Anzahl == 8 && s.Welt.Baufirma.Auftraege.Count == 1);

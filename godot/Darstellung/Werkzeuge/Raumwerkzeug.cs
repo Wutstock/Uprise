@@ -61,11 +61,11 @@ internal sealed class Raumwerkzeug : IWerkzeug
 
     /// <summary>Fenster „Raum einrichten“ fuer diese Stelle oeffnen (auch aus dem Rechtsklick-Menue); mit <paramref name="nurArt"/>
     /// nur diese Raumart.</summary>
-    public void Anbieten(int von, int bis, int stockwerk, string? nurArt = null)
+    public void Anbieten(int von, int bis, int stockwerk, string? nurArt = null, Stuetzenplan? stuetzen = null)
     {
         _k.Ansicht.RaumRahmen = (von, bis, stockwerk, true);
         var angebote = Plan.Katalog.Alle.Where(a => nurArt is null || a.Id == nurArt)
-            .Select(a => _k.Raumbau.Anbieten(a.Id, von, bis, stockwerk, Material)).ToList();
+            .Select(a => _k.Raumbau.Anbieten(a.Id, von, bis, stockwerk, Material, stuetzen)).ToList();
         _k.Ansicht.RaumAngebot = angebote.FirstOrDefault(a => a.Moeglich);
         _k.Ansicht.EngstellenZeigen = _k.Welt.StatikWarnzeichen;
         _k.Ui.RaumAnbieten(Plan, angebote, Bauen, () =>
@@ -73,7 +73,8 @@ internal sealed class Raumwerkzeug : IWerkzeug
             _k.Ansicht.RaumRahmen = null;
             _k.Ansicht.RaumAngebot = null;
             _k.Ansicht.QueueRedraw();
-        }, _k.Welt.StatikWarnzeichen, _k.Katalog[Material].Name);
+        }, _k.Welt.StatikWarnzeichen, _k.Katalog[Material].Name,
+            neu => Anbieten(von, bis, stockwerk, nurArt, neu)); // neu gerechnet nach jedem Klick (UI-Konzept 3.3, F-03)
     }
 
     public void Abbrechen()

@@ -9,6 +9,7 @@ namespace Uprise.Darstellung;
 /// Fenster „Raum einrichten“ (Bauplan 0.4, Abschnitt 7.3; UI-Konzept 3.3): je Raumart ein Knopf mit Gesamtpreis und Bauzeit,
 /// darueber das Standard-Tragwerk (was neu gebaut, was mitgenutzt wird, was das spart). Was nicht passt, ist gesperrt und
 /// sagt im Tipp, warum. „⚠ Das wird knapp“, wenn die Statik mit dem fertigen Raum ueber 100 % kaeme; Bauen bleibt erlaubt.
+/// Darunter die Stuetzen: verschieben, dazu, weg, Standard (UI-Konzept 3.3; Warnzeichen ohne Zahlen).
 /// </summary>
 public partial class Raumfenster : PanelContainer
 {
@@ -18,6 +19,8 @@ public partial class Raumfenster : PanelContainer
     private readonly Dictionary<string, Button> _knoepfe = new();
     private Action<Raumangebot>? _gewaehlt;
     private Action? _abgebrochen;
+    private readonly VBoxContainer _stuetzen = new();
+    private Button? _dazuKnopf;
 
     public Raumfenster()
     {
@@ -33,23 +36,26 @@ public partial class Raumfenster : PanelContainer
         _kopf.AddThemeFontSizeOverride("font_size", 18);
         spalte.AddChild(_kopf);
         spalte.AddChild(_tragwerk);
+        spalte.AddChild(_stuetzen);
         spalte.AddChild(_liste);
         spalte.AddChild(Knopf(T("Abbrechen"), T("Keinen Raum bauen (Esc)"), Schliessen));
     }
 
-    /// <summary>Bis zu drei Engstellen: „⚠ Stütze Nr. 4: 128 %“; neue Teile heissen „neu“.</summary>
-    private static string Engstellen(Raumangebot a) => string.Concat(a.Stellen.Take(3).Select(e => T("\n⚠ {0} Nr. {1}: {2}",
-        Uprise.Core.Bauteil.ArtName(e.Art), a.NeueTeile.Any(n => n.Id == e.TeilId) ? T("neu") : e.TeilId.ToString(), Mass.Prozent(e.Auslastung))));
+    /// <summary>Bis zu drei Engstellen ohne Zahlen (UI-Konzept 3.3): „⚠ Stütze Nr. 4“, neue Teile „⚠ Stütze (neu)“.</summary>
+    private static string Engstellen(Raumangebot a) => string.Concat(a.Stellen.Take(3).Select(e =>
+        a.NeueTeile.Any(n => n.Id == e.TeilId) ? T("\n⚠ {0} (neu)", Uprise.Core.Bauteil.ArtName(e.Art))
+            : T("\n⚠ {0} Nr. {1}", Uprise.Core.Bauteil.ArtName(e.Art), e.TeilId)));
 
     /// <param name="mitStelle">Nach „Statik-Grundlagen“ (im Sandkasten immer): welches Teil wie stark ueberlastet waere.</param>
     public void Anbieten(Raumplan plan, IReadOnlyList<Raumangebot> angebote, Action<Raumangebot> gewaehlt, Action abgebrochen, bool mitStelle = true,
-        string material = "Holz")
+        string material = "Holz", Action<Stuetzenplan>? stuetzenGeaendert = null)
     {
         _gewaehlt = gewaehlt;
         _abgebrochen = abgebrochen;
         var erstes = angebote[0];
         _kopf.Text = T("Raum einrichten: {0} m breit, {1}", erstes.BisM - erstes.VonM, Infotexte.Stockwerk(erstes.Stockwerk));
         _tragwerk.Text = TragwerkText(angebote.FirstOrDefault(a => a.Moeglich) ?? erstes, material);
+        StuetzenZeigen(erstes.Stuetzenplan, stuetzenGeaendert);
         foreach (var k in _liste.GetChildren()) k.QueueFree();
         _knoepfe.Clear();
         foreach (var a in angebote)
@@ -57,7 +63,7 @@ public partial class Raumfenster : PanelContainer
             var art = plan.Katalog[a.ArtId];
             string text = T("{0} · {1} · {2}", art.Name, Mass.Euro(a.GesamtEuro), Mass.Bauzeit(a.BauzeitStunden, a.AushaertenTage))
                 + (!a.Knapp ? "" : mitStelle && a.Stellen.Count > 0
-                    ? T("  ⚠ {0} käme auf {1}", Uprise.Core.Bauteil.ArtName(a.Stellen[0].Art), Mass.Prozent(a.Stellen[0].Auslastung))
+                    ? T("  ⚠ Hohe Belastung: {0}", Uprise.Core.Bauteil.ArtName(a.Stellen[0].Art))
                     : T("  ⚠ Das wird knapp"));
             string tipp = a.Grund ?? T("Ausbau {0}, Tragwerk {1}. Ab {2} m breit, Last {3:0} kg je m².",
                 Mass.Euro(a.AusbauEuro), Mass.Euro(a.TragwerkEuro), art.MinBreiteM, art.NutzlastKgM2)
@@ -92,6 +98,35 @@ public partial class Raumfenster : PanelContainer
         return neu + mit + T("\nMaterial: unten im Baumenü wählen.");
     }
 
+    /// <summary>Je Stuetze eine Zeile „Stütze bei 2 m  ◀ ▶ ✕“ (Meter ab der linken Raumkante), dazu „+ Stütze“ und „Standard“.</summary>
+    private void StuetzenZeigen(Stuetzenplan plan, Action<Stuetzenplan>? geaendert)
+    {
+        foreach (var k in _stuetzen.GetChildren()) k.QueueFree();
+        _dazuKnopf = null;
+        _stuetzen.Visible = geaendert is not null;
+        if (geaendert is null) return;
+        void Knopfzeile(HBoxContainer zeile, string text, string tipp, Stuetzenplan? neu)
+        {
+            var k = Knopf(text, tipp, () => { if (neu is not null) geaendert(neu); });
+            k.Disabled = neu is null;
+            zeile.AddChild(k);
+        }
+        for (int i = 0; i < plan.Positionen.Count; i++)
+        {
+            var zeile = new HBoxContainer();
+            zeile.AddChild(new Label { Text = T("Stütze bei {0} m", plan.Positionen[i] - plan.VonM), CustomMinimumSize = new Vector2(130, 0) });
+            Knopfzeile(zeile, "◀", T("1 m nach links"), plan.Verschieben(i, -1));
+            Knopfzeile(zeile, "▶", T("1 m nach rechts"), plan.Verschieben(i, 1));
+            Knopfzeile(zeile, "✕", T("Stütze weglassen (mindestens 2 bleiben)"), plan.Entfernen(i));
+            _stuetzen.AddChild(zeile);
+        }
+        var unten = new HBoxContainer();
+        Knopfzeile(unten, T("+ Stütze"), T("Zusätzliche Stütze in die größte Lücke: kürzere Decke, trägt mehr, kostet mehr"), plan.Dazu());
+        _dazuKnopf = (Button)unten.GetChild(0);
+        Knopfzeile(unten, T("Standard"), T("Stützen wieder an beide Ecken"), plan.IstStandard ? null : Stuetzenplan.Standard(plan.VonM, plan.BisM));
+        _stuetzen.AddChild(unten);
+    }
+
     public void Schliessen()
     {
         if (!Visible) return;
@@ -111,4 +146,6 @@ public partial class Raumfenster : PanelContainer
     internal bool Gesperrt(string artId) => _knoepfe[artId].Disabled;
 
     internal string TragwerkZeile => _tragwerk.Text;
+
+    internal Vector2 StuetzeDazuMitte => _dazuKnopf!.GetGlobalRect().GetCenter();
 }

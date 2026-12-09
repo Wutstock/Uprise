@@ -25,8 +25,12 @@ public sealed record Raumangebot(
     double AushaertenTage,
     double GewichtKg,
     bool Knapp,
-    IReadOnlyList<Engstelle>? Engstellen = null)
+    IReadOnlyList<Engstelle>? Engstellen = null,
+    Stuetzenplan? Stuetzen = null)
 {
+    /// <summary>Wo die Stuetzen stehen (Standard: an den Ecken).</summary>
+    public Stuetzenplan Stuetzenplan => Stuetzen ?? Stuetzenplan.Standard(VonM, BisM);
+
     /// <summary>Teile, die mit dem fertigen Raum ueber 100 % kaemen, die schlimmsten zuerst (fuer die Warnzeichen nach
     /// „Statik-Grundlagen“, Bauplan 0.4 Abschnitt 7.3).</summary>
     public IReadOnlyList<Engstelle> Stellen => Engstellen ?? Array.Empty<Engstelle>();
@@ -59,20 +63,25 @@ public sealed class Raumbau
 
     private int Hoehe => _plan.Katalog.RaumhoeheM;
 
-    public Raumangebot Anbieten(string artId, int vonM, int bisM, int stockwerk, string materialId = "holz")
+    /// <param name="stuetzen">Eigene Stuetzen-Stellen (UI-Konzept 3.3); ohne: an beiden Ecken. Die Decke laeuft immer ueber die
+    /// ganze Breite; ob sie an einer Ecke ohne Stuetze haelt, rechnet die Statik.</param>
+    public Raumangebot Anbieten(string artId, int vonM, int bisM, int stockwerk, string materialId = "holz", Stuetzenplan? stuetzen = null)
     {
+        if (stuetzen is not null && (stuetzen.VonM != vonM || stuetzen.BisM != bisM)) stuetzen = null;
+        var positionen = (stuetzen ?? Stuetzenplan.Standard(vonM, bisM)).Positionen;
         var pruefung = _plan.Pruefe(artId, vonM, bisM, stockwerk, deckePruefen: false);
-        var (neu, mit, grund) = Tragwerk(vonM, bisM, stockwerk, materialId);
-        grund = pruefung.Grund ?? grund;
+        var (neu, mit, grund) = Tragwerk(vonM, bisM, stockwerk, materialId, positionen);
+        grund = pruefung.Grund ?? stuetzen?.Grund ?? grund;
         var art = _plan.Katalog[artId];
         var tragwerk = neu.Aggregate(new Kennzahlen(), (s, b) => s + _bw.Katalog.Berechne(b));
-        double voll = VollesTragwerk(vonM, bisM, stockwerk, materialId).Sum(b => _bw.Katalog.Berechne(b).PreisEuro);
+        double voll = VollesTragwerk(vonM, bisM, stockwerk, materialId, positionen).Sum(b => _bw.Katalog.Berechne(b).PreisEuro);
         double stunden = (tragwerk.BauzeitStunden + art.AusbauStunden) * Hoehenfaktor(stockwerk);
         double aushaerten = neu.Count == 0 ? 0 : neu.Max(b => _bw.Katalog.Berechne(b).AushaertenTage);
         var engstellen = grund is null ? Engstellen(neu, new Raum(_plan.NaechsteId, artId, vonM, bisM, stockwerk)) : null;
         bool knapp = engstellen is not null && (engstellen.Count > 0 || _letzteRechnungFehlte);
         return new Raumangebot(artId, vonM, bisM, stockwerk, grund, neu, mit, tragwerk.PreisEuro,
-            Math.Max(0, voll - tragwerk.PreisEuro), _plan.Kosten(artId), stunden, aushaerten, tragwerk.GewichtKg, knapp, engstellen);
+            Math.Max(0, voll - tragwerk.PreisEuro), _plan.Kosten(artId), stunden, aushaerten, tragwerk.GewichtKg, knapp, engstellen,
+            stuetzen is null || stuetzen.IstStandard ? null : stuetzen);
     }
 
     /// <summary>Gibt den Raum mit seinem Tragwerk der Baufirma (im Sandkasten steht er sofort).</summary>
@@ -82,7 +91,8 @@ public sealed class Raumbau
         1 + HoehenaufschlagJeStockwerk * Math.Max(0, stockwerk - HoehenaufschlagAbStockwerk + 1);
 
     /// <summary>Neue Teile in Bau-Reihenfolge (Boden, Stuetzen, Decke), mitgenutzte Teile und ggf. der Grund, warum es nicht geht.</summary>
-    private (List<Bauteil> Neu, List<int> Mit, string? Grund) Tragwerk(int vonM, int bisM, int stockwerk, string materialId)
+    private (List<Bauteil> Neu, List<int> Mit, string? Grund) Tragwerk(int vonM, int bisM, int stockwerk, string materialId,
+        IReadOnlyList<int> stuetzen)
     {
         // Geplante Teile der Baufirma zaehlen mit: Sie stehen, bevor dieser Auftrag drankommt.
         var liste = _bw.Bauteile.Concat(_firma.GeplanteTeile).ToList();
@@ -90,7 +100,7 @@ public sealed class Raumbau
         var mit = new List<int>();
         int boden = stockwerk * Hoehe, decke = (stockwerk + 1) * Hoehe;
         if (stockwerk > 0) DeckeErgaenzen(vonM, bisM, boden, materialId, liste, neu, mit);
-        foreach (int x in new[] { vonM, bisM })
+        foreach (int x in stuetzen)
             StuetzeErgaenzen(x, boden, decke, materialId, liste, neu, mit);
         DeckeErgaenzen(vonM, bisM, decke, materialId, liste, neu, mit);
 
@@ -139,13 +149,12 @@ public sealed class Raumbau
     }
 
     /// <summary>Das ganze Standard-Tragwerk, als gaebe es nichts (fuer „gespart“).</summary>
-    private IEnumerable<Bauteil> VollesTragwerk(int vonM, int bisM, int stockwerk, string materialId)
+    private IEnumerable<Bauteil> VollesTragwerk(int vonM, int bisM, int stockwerk, string materialId, IReadOnlyList<int> stuetzen)
     {
         var leer = new List<Bauteil>();
         int boden = stockwerk * Hoehe, decke = (stockwerk + 1) * Hoehe;
         if (stockwerk > 0) yield return Teil(BauteilArt.Decke, materialId, vonM, boden, bisM, boden, leer);
-        yield return Teil(BauteilArt.Stuetze, materialId, vonM, boden, vonM, decke, leer);
-        yield return Teil(BauteilArt.Stuetze, materialId, bisM, boden, bisM, decke, leer);
+        foreach (int x in stuetzen) yield return Teil(BauteilArt.Stuetze, materialId, x, boden, x, decke, leer);
         yield return Teil(BauteilArt.Decke, materialId, vonM, decke, bisM, decke, leer);
     }
 

@@ -510,6 +510,7 @@ public partial class Hauptszene : Node2D
     // ---------- Zugriffe fuer Eingabeprobe und Probefoto (godot/Pruefung) ----------
 
     internal string SpeicherDatei { get => _datei.Pfad; set => _datei.Pfad = value; }
+    internal Uprise.Core.Welt.Raumangebot? RaumVorschau => _ansicht.RaumAngebot;
     internal Kamera Kamera => _kamera;
     internal Tippsteuerung Tipps => _tipps;
     internal Zeitlauf Zeit => _zeit;
@@ -577,19 +578,9 @@ public partial class Hauptszene : Node2D
         Aktualisieren();
     }
 
-    /// <summary>Raumrahmen mit offenem Fenster „Raum einrichten“ zeigen (Probefoto).</summary>
-    internal void RaumAnbieten(int von, int bis, int stockwerk)
-    {
-        var angebote = Angebote(von, bis, stockwerk);
-        _ansicht.RaumRahmen = (von, bis, stockwerk, true);
-        _ansicht.RaumAngebot = angebote.FirstOrDefault(a => a.Moeglich);
-        _ansicht.EngstellenZeigen = _welt.StatikWarnzeichen;
-        _ui.RaumAnbieten(_welt.Raumplan, angebote, _ => { }, () => { }, _welt.StatikWarnzeichen);
-        _ansicht.QueueRedraw();
-    }
-
-    private List<Raumangebot> Angebote(int von, int bis, int stockwerk) =>
-        _welt.Raumplan.Katalog.Alle.Select(a => _welt.Raumbau.Anbieten(a.Id, von, bis, stockwerk)).ToList();
+    /// <summary>Raumrahmen mit offenem Fenster „Raum einrichten“ zeigen (Probefoto); wie mit dem Werkzeug „Raum“.</summary>
+    internal void RaumAnbieten(int von, int bis, int stockwerk) =>
+        ((Raumwerkzeug)_werkzeuge[Werkzeug.Raum]).Anbieten(von, bis, stockwerk);
 
     /// <summary>Leertaste ohne Taste ausloesen.</summary>
     internal void ZumEreignis() => _meldungen.ZumEreignis();

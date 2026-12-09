@@ -177,8 +177,8 @@ public partial class Oberflaeche : CanvasLayer
     public void Warnung(Meldung m, bool gebremst) => _warnung.Zeigen(m, gebremst);
     public void Rueckfrage(string text, Action ja) => _rueckfrage.Fragen(text, ja);
     public void RaumAnbieten(Raumplan plan, IReadOnlyList<Raumangebot> angebote, Action<Raumangebot> gewaehlt, Action abgebrochen,
-        bool mitStelle = true, string material = "Holz") =>
-        _raumfenster.Anbieten(plan, angebote, gewaehlt, abgebrochen, mitStelle, material);
+        bool mitStelle = true, string material = "Holz", Action<Stuetzenplan>? stuetzenGeaendert = null) =>
+        _raumfenster.Anbieten(plan, angebote, gewaehlt, abgebrochen, mitStelle, material, stuetzenGeaendert);
 
     /// <summary>Offenes Raumfenster schliessen (Esc); true, wenn eines offen war.</summary>
     public bool RaumfensterSchliessen()
