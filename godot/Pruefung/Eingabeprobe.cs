@@ -432,7 +432,21 @@ public static class Eingabeprobe
         await Klick(s, s.Ui.Leiste.GruppeMitte(Baugruppe.Tragwerk));
         Pruefe("zweiter Klick auf die offene Gruppe schließt sie: Auswahl, kein Raster", s.Ui.Leiste.Gruppe is null && !s.RasterAn
             && !s.Ui.Leiste.WerkzeugSichtbar(Werkzeug.Stuetze));
+        // T-13 (Norman 09.12.2026): Maus eine halbe Sekunde auf einem Raum: Kringel, dann kleine Karte passend zur Ansicht.
+        var ueberZimmer = s.ZuBildschirm(6, 1.5);
+        await Senden(s, new InputEventMouseMotion { Position = ueberZimmer, GlobalPosition = ueberZimmer });
+        await Bild(s, 2);
+        Pruefe("Maus auf einem Raum: erst noch keine Karte (Kringel füllt sich)", !s.Ui.Kurzinfo.KarteOffen);
+        await KurzinfoAbwarten(s);
+        Pruefe("nach einer halben Sekunde klappt die Karte auf: Raum, Zustand (T-13)", s.Ui.Kurzinfo.KarteOffen
+            && s.Ui.Kurzinfo.Text.Contains("Zimmer") && s.Ui.Kurzinfo.Text.Contains("Zustand"));
+        s.AnsichtSetzen(Ansicht.Geld);
+        await Bild(s, 2);
+        Pruefe("in der Geldansicht zeigt die Karte Geld mit Grund", s.Ui.Kurzinfo.Text.Contains("Im Schnitt am Tag"));
+        s.AnsichtSetzen(Ansicht.Normal);
         await Klick(s, s.Ui.Leiste.GruppeMitte(Baugruppe.Tragwerk));
+        await Bild(s, 2);
+        Pruefe("mit offener Baugruppe keine Karte am Mauszeiger", !s.Ui.Kurzinfo.KarteOffen);
         s.Ui.Verwaltung.Oeffnen(s.Welt, Verwaltung.PersonalReiter);
         await Bild(s);
         var bewerber = s.Welt.Personal.Bewerber[0];
@@ -488,6 +502,12 @@ public static class Eingabeprobe
     {
         if (!ok) _fehler++;
         GD.Print((ok ? "  ok     " : "  FEHLER ") + name);
+    }
+
+    /// <summary>Warten, bis die Karte am Mauszeiger aufklappt (hoechstens 3 s).</summary>
+    private static async Task KurzinfoAbwarten(Hauptszene s)
+    {
+        for (int i = 0; i < 180 && !s.Ui.Kurzinfo.KarteOffen; i++) await Bild(s);
     }
 
     private static async Task Bild(Node s, int anzahl = 1)

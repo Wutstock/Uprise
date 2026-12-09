@@ -1,0 +1,83 @@
+using static Uprise.Core.Texte.Sprache;
+using Uprise.Core;
+using Uprise.Core.Welt;
+
+namespace Uprise.Darstellung;
+
+/// <summary>
+/// Texte der kleinen Karte am Mauszeiger (T-13, Norman 09.12.2026): kurz und passend zur Ansicht. Normal: Belegung, Gast,
+/// Zufriedenheit, Zustand. Geld: was der Raum am Tag bringt und kostet, mit Grund. Statik: wie stark sein Tragwerk belastet ist.
+/// Ausführlich steht alles im Infofenster (Klick).
+/// </summary>
+internal static class Kurzinfotexte
+{
+    public static string Raum(Spielwelt w, Raum r, Ansicht ansicht)
+    {
+        var plan = w.Raumplan;
+        string kopf = T("{0} · {1}", plan.Katalog[r.ArtId].Name, Infotexte.Stockwerk(r.Stockwerk));
+        string inhalt = ansicht switch
+        {
+            Ansicht.Geld => Geld(w, r),
+            Ansicht.Statik => Statik(w.Bauwerk, plan, r),
+            _ => Normal(w, r),
+        };
+        return kopf + "\n" + inhalt;
+    }
+
+    public static string Bauteil(Bauwerk bw, Bauteil b)
+    {
+        string text = T("{0} aus {1}", Uprise.Core.Bauteil.ArtName(b.Art), bw.Katalog[b.MaterialId].Name);
+        if (bw.Statik.Fuer(b.Id) is { AufDemBoden: false } e) text += "\n" + T("Belastet zu {0}", Mass.Prozent(e.Auslastung));
+        return text + "\n" + Infotexte.Zustand(bw.ZustandVon(b.Id));
+    }
+
+    private static string Normal(Spielwelt w, Raum r)
+    {
+        var plan = w.Raumplan;
+        if (r.ImBau) return T("Baustelle: wird gerade gebaut");
+        string text = Infotexte.Zustand(r.Zustand, tragend: false) + (r.Kaputt ? T(" – kaputt") : "");
+        if (w.Gaeste.Regeln.ZimmerVon(r.ArtId) is not null && r.Benutzbar)
+        {
+            var gast = w.Gaeste.Gaeste.FirstOrDefault(g => g.ZimmerId == r.Id);
+            text += "\n" + (gast is null
+                ? T("Frei – kein Gast")
+                : T("Bewohnt: {0}, zufrieden zu {1:0} von 100", w.Gaeste.Regeln.Klasse(gast.KlasseId).Name, w.Gaeste.Zufriedenheit(gast, r)));
+        }
+        if (!plan.Erreichbar(r)) text += "\n" + T("⚠ Nicht erreichbar: Es fehlt eine Treppe darunter.");
+        return text;
+    }
+
+    private static string Geld(Spielwelt w, Raum r)
+    {
+        double bilanz = Uprise.Core.Geld.Raumbilanz.JeTag(w.Kasse, w.Betriebskosten, new[] { r }, w.Kalender.Tag).GetValueOrDefault(r.Id);
+        string text = T("Im Schnitt am Tag: {0}{1}", bilanz >= 0 ? "+" : "", Mass.Euro(bilanz)) + "\n"
+            + T("Laufende Kosten: {0} am Tag", Mass.Euro(w.Betriebskosten.Raumkosten(r))) + "\n";
+        return text + Grund(w, r);
+    }
+
+    /// <summary>Warum der Raum Geld bringt oder nicht – in einem Satz.</summary>
+    private static string Grund(Spielwelt w, Raum r)
+    {
+        if (r.ImBau) return T("Bringt noch nichts: wird gerade gebaut.");
+        if (r.Kaputt) return T("Bringt nichts: kaputt, erst reparieren.");
+        if (!w.Raumplan.Erreichbar(r)) return T("Bringt nichts: keine Treppe hierher.");
+        if (w.Gaeste.Regeln.ZimmerVon(r.ArtId) is null) return T("Kein Zimmer: kostet nur, hilft aber den Gästen.");
+        if (w.Gaeste.Gaeste.All(g => g.ZimmerId != r.Id)) return T("Bringt gerade nichts: kein Gast.");
+        return w.Gaeste.Markt.MitBad().Contains(r.Id)
+            ? T("Bringt Geld: Ein Gast wohnt hier.")
+            : T("Bringt wenig: Kein Bad in Reichweite, nur Tiefstpreis.");
+    }
+
+    private static string Statik(Bauwerk bw, Raumplan plan, Raum r)
+    {
+        int h = plan.Katalog.RaumhoeheM;
+        double boden = r.BodenM(h), decke = boden + h;
+        var teile = bw.Bauteile.Where(b => !b.IstFundament
+            && Math.Max(b.Start.XMeter, b.Ende.XMeter) >= r.VonM && Math.Min(b.Start.XMeter, b.Ende.XMeter) <= r.BisM
+            && Math.Max(b.Start.YMeter, b.Ende.YMeter) >= boden && Math.Min(b.Start.YMeter, b.Ende.YMeter) <= decke).ToList();
+        if (teile.Count == 0) return T("Kein Tragwerk gefunden.");
+        var hoechste = teile.Select(b => bw.Statik.Fuer(b.Id)).Where(e => e is { AufDemBoden: false }).Max(e => e?.Auslastung);
+        return (hoechste is { } a ? T("Tragwerk belastet bis {0}", Mass.Prozent(a)) : T("Tragwerk liegt auf dem Boden")) + "\n"
+            + T("Schlechtester Zustand im Tragwerk: {0}", Mass.Prozent(teile.Min(b => bw.ZustandVon(b.Id))));
+    }
+}

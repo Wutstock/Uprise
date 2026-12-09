@@ -64,6 +64,7 @@ Wo genau, zeigt die Forschung „Statik-Grundlagen“ (Taste R).";
  · {0} überlastet ⚠;
  · 🔥 Übung +{0:0};
  – dringend reparieren;
+ – kaputt;
  – kaputt, nicht benutzbar;
  ⚠ Kein Bad in Reichweite: nur Tiefstpreis (ein Bad reicht für 4 Zimmer);
  ⚠ überlastet;
@@ -137,6 +138,7 @@ Baufirma beauftragt: {0} ({1}, fertig in etwa {2}).;
 Baustelle „{0}“ abbrechen? Es gibt {1} zurück. Was schon steht, bleibt stehen.;
 Baustelle „{0}“ abgebrochen. Zurück: {1}.;
 Baustelle „{0}“ abgebrochen: {1};
+Baustelle: wird gerade gebaut;
 Baustelle: {0};
 Bauteil Nr. {0} gibt es schon.;
 Bauteil Nr. {0} passt nicht: {1};
@@ -148,6 +150,7 @@ Bauteil anklicken und ansehen;
 Beenden;
 Beispiel ging nicht: {0};
 Beispiel laden …;
+Belastet zu {0};
 Belegt: {0} von {1} Zimmern · heute eingecheckt: {2};
 Belegung: {0};
 Berichte;
@@ -157,6 +160,7 @@ Bewerbungen (neue zu jeder Jahreszeit);
 Bewertung am Ende: {0:0.0} Sterne;
 Bewertung der Gäste der letzten 3 Tage und belegte Zimmer;
 Bewertung: {0:0.0} Sterne · Ruf: {1:0.0} · Schwierigkeit: {2};
+Bewohnt: {0}, zufrieden zu {1:0} von 100;
 Biegt sich durch: {0};
 Billiger;
 Boden zeigen;
@@ -170,6 +174,12 @@ Braucht die Forschung „{0}“ (Taste R).;
 Braucht zuerst: {0}.;
 "Breite: {0} · Tiefe: {1}
 ";
+Bringt Geld: Ein Gast wohnt hier.;
+Bringt gerade nichts: kein Gast.;
+Bringt nichts: kaputt, erst reparieren.;
+Bringt nichts: keine Treppe hierher.;
+Bringt noch nichts: wird gerade gebaut.;
+Bringt wenig: Kein Bad in Reichweite, nur Tiefstpreis.;
 Bushaltestelle;
 "Bushaltestelle
 4 Busse am Tag. Stufe 2 (überdacht, mit Fahrplan) bringt einen fünften Bus und mehr Gäste je Bus.";
@@ -284,6 +294,7 @@ Forschungsliste (Taste R);
 Fortschritt {0}, noch {1}{2};
 Frei;
 Frei bauen ohne Geld, mit Beispielbauten zum Ausprobieren der Statik;
+Frei – kein Gast;
 Frühling;
 Fundament;
 Fundament {0} m tief;
@@ -326,6 +337,7 @@ Im Minus nimmt niemand Aufträge an. Erst Geld beschaffen (Kredit in der Verwalt
 Im Minus! Noch 1 Tag bis zur Pleite. Kredit aufnehmen oder Kosten senken.;
 Im Minus! Noch {0} Tage bis zur Pleite. Kredit aufnehmen oder Kosten senken.;
 Im Sandkasten ist alles erforscht.;
+Im Schnitt am Tag: {0}{1};
 "Im Schnitt am Tag: {0}{1}
 ";
 Imbiss;
@@ -337,6 +349,7 @@ Jede Decke trägt die Last von Gästen und Möbeln ({0:0} kg je m²).;
 Karte;
 Kaum Druck oder Zug;
 Kein Tragwerk gefunden.;
+Kein Zimmer: kostet nur, hilft aber den Gästen.;
 Keine Bauaufträge.;
 Keine Tipps mehr. Im Pause-Menü (Esc) wieder einschaltbar.;
 Keine dringenden Probleme. Weiter so!;
@@ -362,6 +375,7 @@ Landstraße;
 ";
 "Laufende Kosten heute (Wartung, Strom und Wasser): {0}
 ";
+Laufende Kosten: {0} am Tag;
 "Letzte {0} Tage: {1} ein, {2} aus
 ";
 "Liegt im Boden und verteilt das Gewicht auf mehr Fläche. Auf der Bodenlinie ziehen:
@@ -498,8 +512,10 @@ Tipps vom Hausmeister: an;
 Tipps vom Hausmeister: aus;
 Tragwerk;
 Tragwerk aus {0} neu: {1} ({2}, {3});
+Tragwerk belastet bis {0};
 "Tragwerk dieses Raums:
 ";
+Tragwerk liegt auf dem Boden;
 Tragwerk: alles schon da;
 Treppe;
 Treppen und Flure (Aufzüge kommen später);
@@ -632,6 +648,7 @@ Der letzte Bericht steht in der Verwaltung.";
 {0} Zimmer ohne Bad in der Nähe: nur Tiefstpreis.;
 {0} abgerissen.;
 {0} abreißen? Es gibt {1} zurück. Das Tragwerk bleibt stehen.;
+{0} aus {1};
 {0} aus {1} gibt es nicht – Material auf {2} gestellt.;
 {0} aus {1} gibt es nicht.;
 {0} bei {1}–{2} m;
@@ -657,6 +674,7 @@ Der letzte Bericht steht in der Verwaltung.";
 {0} · Tag {1}/{2} · {3:00}:{4:00};
 {0} · bisher {1};
 {0} · {1:0}/{2:0} Punkte;
+{0} · {1};
 {0} · {1} · Stufe {2}{3} · {4}/Tag;
 {0} · {1} · noch {2};
 {0} · {1} · {2};
@@ -688,6 +706,7 @@ Der letzte Bericht steht in der Verwaltung.";
 ⚠ Hält nur noch weniger als eine Stunde.;
 "⚠ Kein Fenster mehr: Beide Seiten sind zugebaut.
 ";
+⚠ Nicht erreichbar: Es fehlt eine Treppe darunter.;
 "⚠ Nicht erreichbar: Es fehlt eine Treppe darunter.
 ";
 "⚠ Steht auf keiner Decke mehr.
