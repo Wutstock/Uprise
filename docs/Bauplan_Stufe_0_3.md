@@ -29,7 +29,7 @@ In Stufe 0.2 rechnet das Spiel aus, **wie stark jedes Teil belastet ist**, aber 
 | # | Du kannst … | Wie |
 |---|---|---|
 | 1 | alles aus Stufe 0.1 und 0.2 | Bauen, Statik-Ansicht, Testlast, Beispielbauten bleiben gleich |
-| 2 | die Zeit steuern | Knöpfe **⏸ 1× 2× 4×** oben. Tasten: **Leertaste** = Pause an/aus, **1**, **2**, **3** = 1×, 2×, 4×. Daneben steht die Uhrzeit, zum Beispiel „Tag 2 · 14:30“ |
+| 2 | die Zeit steuern | Knöpfe **⏸ 1× 2× 4×** oben. Tasten: **0** = Pause an/aus, **1**, **2**, **3** = 1×, 2×, 4×, **Leertaste** = zur letzten Warnung bzw. zum letzten Ereignis springen (jeder weitere Druck: das davor). Das Spiel startet in Pause (Norman 09.12.2026, A1). Daneben steht die Uhrzeit, zum Beispiel „Tag 2 · 14:30“ |
 | 3 | Warnungen sehen und hinspringen | Warnmeldung oben: „Stütze Nr. 12 ist überlastet und gibt in etwa 4 Stunden nach.“ Knopf **„Zur Stelle“** |
 | 4 | tragende Teile abreißen | Werkzeug **Abriss** wie bisher. Stürzt dabei etwas mit ein, fragt das Spiel nach. **Strg+Z** holt alles zurück |
 | 5 | Fundamente bauen | Werkzeug **„Fundament“**: auf der Bodenlinie ziehen. Die Breite ist die gezogene Länge, die Tiefe wählst du mit **1 m, 2 m oder 3 m**. Material: Mauerwerk (Stein) oder Stahlbeton |
@@ -269,8 +269,8 @@ Prüffall 9 (Chunk-Grenze) bleibt ⏸, bis es Chunks gibt.
 
 | # | Frage | Vorschlag (so gebaut) |
 |---|---|---|
-| A1 | Läuft die Zeit im Sandkasten gleich los oder startet sie in Pause? | Gleich mit **1×**, damit man die Folgen sieht. Leertaste pausiert |
-| A2 | Darf eine Stütze ohne Fundament direkt auf dem Boden stehen? | **Ja**, aber dann drückt sie nur mit ihrer kleinen Fußfläche. Für leichte Bauten auf Fels reicht das, für alles Schwere braucht man ein Fundament |
+| A1 | Läuft die Zeit im Sandkasten gleich los oder startet sie in Pause? | ~~Gleich mit 1×, Leertaste pausiert~~ → ✅ **Norman 09.12.2026: startet in Pause**, damit man sich einen Überblick verschafft; **Leertaste springt zu Ereignissen und Warnungen** und zentriert dort. Pause liegt deshalb auf Taste **0** (Vorschlag Felix, mit dem UI-Konzept abzustimmen) |
+| A2 | Darf eine Stütze ohne Fundament direkt auf dem Boden stehen? | ✅ **Norman 09.12.2026: ja, so lassen.** Sie drückt nur mit ihrer kleinen Fußfläche; für alles Schwere braucht man ein Fundament |
 
 **Runde 2**
 
@@ -308,3 +308,4 @@ Team-Entscheidungen, die keine Frage an Norman brauchen: Mauerwerksriss zählt w
 | 0.1 | 09.12.2026 | Entwurf Felix |
 | 0.2 | 09.12.2026 | Befunde Emre E-01 bis E-06 und Leyla L-01 bis L-06 eingearbeitet; Annahmen A1 bis A4 gesammelt |
 | 0.3 | 09.12.2026 | Abschnitt 16 Umsetzung ergänzt; Stufe gebaut und maschinell geprüft |
+| 0.4 | 09.12.2026 | Normans Antworten A1 (Start in Pause, Leertaste springt zu Ereignissen, Pause auf 0) und A2 (ja) eingearbeitet |

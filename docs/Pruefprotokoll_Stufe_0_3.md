@@ -10,7 +10,7 @@
 
 ## 1. Kurz für Norman
 
-Im Sandkasten läuft jetzt die Zeit. Oben rechts stehen die Uhr („Tag 1 · 08:00“) und die Knöpfe ⏸, 1×, 2× und 4×. Überlastete Teile bekommen Risse, knarzen und brechen nach einer Weile; was danach nicht mehr aufliegt, stürzt mit ein und bleibt als Trümmerhaufen liegen. Der Boden ist verdeckt. Mit dem Werkzeug **„Probebohrung“** siehst du die Schichten an einer Stelle, mit **„Boden zeigen“** im ganzen Sandkasten. Mit dem neuen Werkzeug **„Fundament“** (1, 2 oder 3 m tief) verteilst du das Gewicht auf mehr Boden. Steht ein Bau auf weichem Boden, sinkt er mit der Zeit ein und kann schief werden.
+Im Sandkasten läuft jetzt die Zeit. Oben rechts stehen die Uhr („Tag 1 · 08:00“) und die Knöpfe ⏸, 1×, 2× und 4×. Das Spiel startet in Pause; die Leertaste springt zur letzten Warnung (Nachtrag 09.12.2026 nach Normans Antwort zu A1). Überlastete Teile bekommen Risse, knarzen und brechen nach einer Weile; was danach nicht mehr aufliegt, stürzt mit ein und bleibt als Trümmerhaufen liegen. Der Boden ist verdeckt. Mit dem Werkzeug **„Probebohrung“** siehst du die Schichten an einer Stelle, mit **„Boden zeigen“** im ganzen Sandkasten. Mit dem neuen Werkzeug **„Fundament“** (1, 2 oder 3 m tief) verteilst du das Gewicht auf mehr Boden. Steht ein Bau auf weichem Boden, sinkt er mit der Zeit ein und kann schief werden.
 
 Alle automatischen Prüfungen sind grün. Ich habe beim Ansehen der Fotos vier Dinge gefunden, Felix hat sie behoben (Abschnitt 5). Drei kleine Punkte bleiben offen.
 
@@ -21,7 +21,7 @@ Alle automatischen Prüfungen sind grün. Ich habe beim Ansehen der Fotos vier D
 | Prüfung | Ergebnis |
 |---|---|
 | Kern-Tests (`dotnet test`) | ✅ 123 von 123 bestanden (vorher 82) |
-| Eingabeprobe im Spiel (`pruefen.cmd`) | ✅ 37 von 37 Schritten, „PRUEFUNG OK“ (vorher 21) |
+| Eingabeprobe im Spiel (`pruefen.cmd`) | ✅ 40 von 40 Schritten, „PRUEFUNG OK“ (vorher 21); mit Start in Pause, Taste 0 und Sprung per Leertaste |
 | Prüffall 6 Überlastete Stütze | ✅ Holz bei 110 % bricht nach 2,7 Spielstunden (±0,1), Stahl 1,5-mal später |
 | Prüffall 7 Stütze entfernen | ✅ Nachbarstützen tragen mehr, Träger biegt sich stärker |
 | Prüffall 8 Schieflast | ✅ über die Beispiele 23 (Turm kippt) und die Neigungstests |
@@ -94,4 +94,4 @@ Alle Bilder liegen in `docs/Pruefprotokoll_Stufe_0_3/`.
 | Emre (Qualität & Doku) | ✅ Maschinenprüfung und Fotos in Ordnung, Befunde P-01 bis P-04 behoben |
 | Felix (Technik) | ✅ Leistung mit Einsinken unter 100 ms, Spielstand rückwärtskompatibel |
 | Leyla (Zahlen) | ✅ Haltezeiten, Bodenwerte und Einsinken wie im Bauplan 0.3 |
-| Norman | 🔴 Prüfung von Hand (Abschnitt 4) und Annahmen A1 bis A4 |
+| Norman | 🔴 Prüfung von Hand (Abschnitt 4); A1 und A2 ✅ beantwortet (09.12.2026), A3 und A4 offen |

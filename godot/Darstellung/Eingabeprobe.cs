@@ -15,6 +15,7 @@ public static class Eingabeprobe
 
     public static async Task Ausfuehren(Hauptszene s)
     {
+        Pruefe("Spiel startet in Pause", s.Zeit.Pausiert);
         s.SpeicherDatei = "user://saves/eingabeprobe.json";
         await Bild(s, 3);
         s.TempoSetzen(0); // Uhr steht, damit gespeicherter und geladener Stand gleich sind
@@ -116,10 +117,10 @@ public static class Eingabeprobe
         Pruefe("Beispiel 6 zeigt Überlastung", s.StatikAn && s.Bauwerk.Statik.Teile.Values.Any(t => t.Auslastung > 1));
 
         // ---- Stufe 0.3: Zeit, Fundament, Bohrung, Abriss mit Rueckfrage, Einsturz ----
-        // 16. Leertaste pausiert, 3 = 4×, Knopf 1× stellt zurueck.
+        // 16. Taste 0 pausiert, 3 = 4×, Knopf 1× stellt zurueck (Start in Pause: Norman 09.12.2026).
         s.TempoSetzen(1);
-        await Taste(s, Key.Space);
-        Pruefe("Leertaste pausiert", s.Zeit.Pausiert);
+        await Taste(s, Key.Key0);
+        Pruefe("Taste 0 pausiert", s.Zeit.Pausiert);
         string uhr = s.Zeit.Uhrzeit;
         await Bild(s, 3);
         Pruefe("in der Pause steht die Uhr", s.Zeit.Uhrzeit == uhr);
@@ -127,7 +128,8 @@ public static class Eingabeprobe
         Pruefe("Taste 3 = 4×", s.Zeit.Tempo == 4);
         await Klick(s, s.Ui.TempoKnopfMitte(1));
         Pruefe("Knopf 1×", s.Zeit.Tempo == 1);
-        await Taste(s, Key.Space);
+        await Taste(s, Key.Key0);
+        Pruefe("Taste 0 pausiert wieder", s.Zeit.Pausiert);
         await Bild(s, 2);
 
         // 17. Leerer Bau: Fundament 2 m tief, Material springt auf Mauerwerk.
@@ -177,6 +179,13 @@ public static class Eingabeprobe
         await Bild(s, 2);
         Pruefe("nach 3 Stunden eingestürzt, Meldung und Bremse", s.Ui.WarnungText.Contains("Krach") && s.Zeit.Tempo == 1
             && s.Bauwerk.Truemmer.Any());
+
+        // 21. Leertaste springt zur letzten Meldung (Einsturz der Stuetze aus Beispiel 6).
+        var ziel = s.Bauwerk.Truemmer.First();
+        s.Kamera.Zentriere(Mass.ZuPixel(ziel.XBisM + 40, 20));
+        await Taste(s, Key.Space);
+        var mitte = Mass.ZuMeter(s.Kamera.Position);
+        Pruefe("Leertaste zentriert auf die Meldung", mitte.X >= ziel.XVonM - 1.5 && mitte.X <= ziel.XBisM + 1.5 && Math.Abs(mitte.Y) < 6);
 
         GD.Print(_fehler == 0 ? "PRUEFUNG OK" : $"PRUEFUNG FEHLER: {_fehler}");
     }

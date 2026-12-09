@@ -129,7 +129,7 @@ public sealed class Zeitlauf
         Tempo = tempo;
     }
 
-    /// <summary>Leertaste: Pause an oder aus (danach das letzte Tempo).</summary>
+    /// <summary>Pause an oder aus (danach das letzte Tempo).</summary>
     public void PauseUmschalten() => SetzeTempo(Pausiert ? _letztesTempo : 0);
 
     /// <summary>Ist das Tempo bei der letzten Meldung auf 1× gebremst worden?</summary>

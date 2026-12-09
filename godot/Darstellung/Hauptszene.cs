@@ -35,6 +35,10 @@ public partial class Hauptszene : Node2D
     private int _tiefe = 1;
     private Zeitlauf _zeit = null!;
     private bool _nachAenderung;
+    /// <summary>Letzte Ereignisse mit Ort, neueste zuerst; die Leertaste springt nacheinander dorthin (Norman 09.12.2026).</summary>
+    private readonly List<Meldung> _ereignisse = new();
+    private int _sprungIndex = -1;
+    private const int MaxEreignisse = 10;
     private double _knarzTakt;
 
     /// <summary>Vorschau-Rechnung beim Ziehen nur, solange eine Rechnung schneller ist als das (sonst ruckelt es).</summary>
@@ -47,6 +51,7 @@ public partial class Hauptszene : Node2D
         _bauwerk = new Bauwerk(_katalog);
         _verlauf = new Verlauf(_bauwerk);
         _zeit = new Zeitlauf(_bauwerk);
+        _zeit.SetzeTempo(0); // Start in Pause, damit man sich einen Ueberblick verschafft (Norman 09.12.2026, A1)
 
         _kamera = new Kamera();
         AddChild(_kamera);
@@ -84,7 +89,7 @@ public partial class Hauptszene : Node2D
         _ui.ZeigeZoom(_kamera.Faktor);
         Aktualisieren();
         ZeigeUhr();
-        _ui.Meldung("Willkommen im Bau-Sandkasten. Neu in Stufe 0.3: Die Zeit läuft (Leertaste = Pause), Überlast bricht, der Boden gibt nach.");
+        _ui.Meldung("Willkommen im Bau-Sandkasten. Neu in Stufe 0.3: Zeit (steht noch auf Pause, 1 2 3 = Tempo), Überlast bricht, der Boden gibt nach. Leertaste = zur letzten Meldung.");
 
         Probefoto.StartenFallsGewuenscht(this, _verlauf, _kamera);
     }
@@ -124,9 +129,35 @@ public partial class Hauptszene : Node2D
             _ => 3,
         }).First();
         _ui.Warnung(wichtig, _zeit.Gebremst);
+        foreach (var m in meldungen) Merken(m);
         ZeigeUhr();
         Aktualisieren();
     }
+
+    /// <summary>Ereignis mit Ort fuer die Leertaste merken; die Sprungfolge beginnt wieder beim neuesten.</summary>
+    private void Merken(Meldung m)
+    {
+        if (m.XM is null || m.YM is null) return;
+        _ereignisse.Insert(0, m);
+        if (_ereignisse.Count > MaxEreignisse) _ereignisse.RemoveAt(_ereignisse.Count - 1);
+        _sprungIndex = -1;
+    }
+
+    /// <summary>Leertaste: zur neuesten Meldung, bei jedem weiteren Druck zur naechstaelteren (Norman 09.12.2026).</summary>
+    internal void ZumEreignis()
+    {
+        if (_ereignisse.Count == 0)
+        {
+            _ui.Meldung("Noch keine Warnungen oder Ereignisse.");
+            return;
+        }
+        _sprungIndex = (_sprungIndex + 1) % _ereignisse.Count;
+        var m = _ereignisse[_sprungIndex];
+        _kamera.Zentriere(Mass.ZuPixel(m.XM!.Value, m.YM!.Value));
+        _ui.Meldung($"({_sprungIndex + 1}/{_ereignisse.Count}) {m.Text}", fehler: m.Art == Meldungsart.Einsturz);
+    }
+
+    internal Kamera Kamera => _kamera;
 
     private void ZeigeUhr() => _ui.ZeigeUhr(_zeit.Uhrzeit, _zeit.Tempo);
 
@@ -426,6 +457,9 @@ public partial class Hauptszene : Node2D
                 VerformungZeigen(!_ansicht.VerformungZeigen);
                 break;
             case Key.Space:
+                ZumEreignis();
+                break;
+            case Key.Key0:
                 _zeit.PauseUmschalten();
                 ZeigeUhr();
                 _ui.Meldung(_zeit.Pausiert ? "Pause. Bauen geht weiter." : "Die Zeit läuft wieder.");
@@ -569,8 +603,10 @@ public partial class Hauptszene : Node2D
     {
         if (einsturz.Teile.Count == 0) return;
         var erstes = einsturz.Teile[0];
-        _ui.Warnung(new Meldung(Meldungsart.Einsturz, $"Krach! {anfang} {Bauwerk.Aufzaehlen(einsturz.Teile)}.",
-            erstes.Start.XMeter, erstes.Start.YMeter), false);
+        var meldung = new Meldung(Meldungsart.Einsturz, $"Krach! {anfang} {Bauwerk.Aufzaehlen(einsturz.Teile)}.",
+            erstes.Start.XMeter, erstes.Start.YMeter);
+        _ui.Warnung(meldung, false);
+        Merken(meldung);
     }
 
     private void Speichern()
