@@ -85,7 +85,7 @@ public partial class BauAnsicht
                         // Krume, damit man die Bodenart auch ohne Farbe erkennt.
                         ZeichneBodenmuster(art.Id, new Rect2(x0, y0, x1 - x0, y1 - y0));
                         if (BodenZeigen && y1 - y0 >= 0.8f * m && (x1 - x0) * k > 60)
-                            Text(new Vector2((x0 + x1) / 2, y0 + 4 / k), art.Name, 13, new Color(1, 1, 1, 0.85f));
+                            Text(new Vector2((x0 + x1) / 2, y0 + 18 / k), art.Name, 13, new Color(1, 1, 1, 0.85f));
                     }
                     von = s.BisTiefeM;
                     if (von * m >= tiefe) break;
@@ -153,7 +153,7 @@ public partial class BauAnsicht
         {
             var farbe = Bauwerk.Katalog.Gibt(t.MaterialId) ? new Color(Bauwerk.Katalog[t.MaterialId].Farbe) : new Color("777777");
             float x0 = (float)t.XVonM * m, x1 = (float)t.XBisM * m;
-            float hoehe = Math.Clamp((float)Math.Sqrt(Math.Max(0.1, t.Tonnen)) * 0.25f, 0.2f, 0.9f) * m;
+            float hoehe = Math.Clamp((float)Math.Sqrt(Math.Max(0.1, t.Tonnen)) * 0.3f, 0.35f, 1.0f) * m;
             var haufen = new[] { new Vector2(x0, 0), new Vector2(x0 + (x1 - x0) * 0.3f, -hoehe), new Vector2(x0 + (x1 - x0) * 0.65f, -hoehe * 0.8f), new Vector2(x1, 0) };
             DrawColoredPolygon(haufen, farbe.Darkened(0.25f));
             var zufall = new Random(t.Id);

@@ -34,9 +34,12 @@ public class StatikTests
         public Bauteil Decke(string mat, double x1, double x2, double y) => Teil(BauteilArt.Decke, mat, x1, y, x2, y);
         public void Last(double x, double y, double tonnen) => Lasten.Add(new Testlast(Lasten.Count + 1, M(x, y), tonnen));
 
+        /// <summary>Einsinken je Fusspunkt (X in Viertelmetern, Meter nach unten); null = nichts eingesunken.</summary>
+        public Func<int, double>? Setzung { get; set; }
+
         public Statikergebnis Rechne()
         {
-            var e = Statikrechnung.Berechne(Teile, Lasten, Katalog);
+            var e = Statikrechnung.Berechne(Teile, Lasten, Katalog, Setzung);
             Assert.True(e.Berechnet, e.Fehler);
             return e;
         }
@@ -340,12 +343,16 @@ public class StatikTests
     // ---- Prueffall 16: Leistung ----
 
     [Theory]
-    [InlineData(25, "schmaler, sehr hoher Turm (ungünstig)")]
-    [InlineData(250, "breiter Bau mit 20 Stockwerken")]
-    public void Fall16_Leistung_10000Teile(int felder, string art)
+    [InlineData(25, "schmaler, sehr hoher Turm (ungünstig)", false)]
+    [InlineData(250, "breiter Bau mit 20 Stockwerken", false)]
+    [InlineData(25, "hoher Turm, schief eingesunken (Stufe 0.3)", true)]
+    [InlineData(250, "breiter Bau, ungleich eingesunken (Stufe 0.3)", true)]
+    public void Fall16_Leistung_10000Teile(int felder, string art, bool eingesunken)
     {
         // Raster aus Stuetzen alle 2 m und Decken je Stockwerk, bis rund 10.000 Teile.
+        // Stufe 0.3: dieselben Bauten mit Einsinken (rechte Haelfte bis 20 cm tiefer), damit die Vorgaben mitgerechnet werden.
         var bau = new Bau();
+        if (eingesunken) bau.Setzung = x => x > felder * 4 ? 0.2 * (x - felder * 4) / (felder * 4.0) : 0;
         int stockwerke = 0;
         while (bau.Teile.Count < 10_000)
         {

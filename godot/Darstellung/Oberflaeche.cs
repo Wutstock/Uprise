@@ -114,11 +114,12 @@ public partial class Oberflaeche : CanvasLayer
         obenZeile.AddChild(Knopf("Speichern", "Bau speichern (Strg+S)", () => SpeichernGedrueckt?.Invoke()));
         obenZeile.AddChild(Knopf("Laden", "Gespeicherten Bau laden", () => LadenGedrueckt?.Invoke()));
 
-        // Zeitleiste oben in der Mitte: Uhr, Tempo, Boden zeigen, Truemmer raeumen (Bauplan 0.3, Abschnitt 2).
+        // Zeitleiste oben rechts: Uhr, Tempo, Boden zeigen, Truemmer raeumen (Bauplan 0.3, Abschnitt 2).
         var zeitPanel = NeuesPanel();
-        zeitPanel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
-        zeitPanel.GrowHorizontal = Control.GrowDirection.Both;
+        zeitPanel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
+        zeitPanel.GrowHorizontal = Control.GrowDirection.Begin;
         zeitPanel.OffsetTop = 50;
+        zeitPanel.OffsetRight = -12;
         AddChild(zeitPanel);
         var zeitZeile = new HBoxContainer();
         zeitZeile.AddThemeConstantOverride("separation", 6);
@@ -148,11 +149,12 @@ public partial class Oberflaeche : CanvasLayer
         zeitZeile.AddChild(_bodenKnopf);
         zeitZeile.AddChild(Knopf("Trümmer räumen", "Alle Trümmer wegräumen (in Stufe 0.3 kostenlos)", () => TruemmerRaeumenGedrueckt?.Invoke()));
 
-        // Warnmeldung unter der Zeitleiste, mit Sprung zur Stelle (Designreferenz 5.5).
+        // Warnmeldung unten in der Mitte ueber der Werkzeugleiste, mit Sprung zur Stelle (Designreferenz 5.5).
         _warnung = NeuesPanel();
-        _warnung.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
+        _warnung.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterBottom);
         _warnung.GrowHorizontal = Control.GrowDirection.Both;
-        _warnung.OffsetTop = 98;
+        _warnung.GrowVertical = Control.GrowDirection.Begin;
+        _warnung.OffsetBottom = -118;
         _warnung.Visible = false;
         AddChild(_warnung);
         var warnZeile = new HBoxContainer();
@@ -257,7 +259,7 @@ public partial class Oberflaeche : CanvasLayer
         _infoFenster = NeuesPanel();
         _infoFenster.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
         _infoFenster.GrowHorizontal = Control.GrowDirection.Begin;
-        _infoFenster.OffsetTop = 56;
+        _infoFenster.OffsetTop = 104;
         _infoFenster.OffsetRight = -12;
         _infoFenster.Visible = false;
         AddChild(_infoFenster);

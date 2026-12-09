@@ -290,9 +290,21 @@ Team-Entscheidungen, die keine Frage an Norman brauchen: Mauerwerksriss zählt w
 
 ---
 
+## 16. Umsetzung (Stand 09.12.2026)
+
+| # | Schritt | Status |
+|---|---|---|
+| 1–8 | Kern: Regelwerte, Bodenkarte, Fundament, Statik mit Einsinken, Versagen, Einsinken über die Zeit, Abriss, Uhr | ✅ 123 Tests grün |
+| 9 | Darstellung und Bedienung im Spiel | ✅ Uhr und Tempo, Fundament mit Tiefe, Probebohrung, „Boden zeigen“, Risse und Knarzen auch ohne Statik-Ansicht, Warnmeldung mit „Zur Stelle“, Rückfrage beim Abriss, Trümmer, eingesunkener und schiefer Bau, Infofenster mit Boden und „Hält noch etwa …“ |
+| 10 | Beispielbauten, Spielstand, Eingabeprobe, Leistung | ✅ Beispiele 7, 17, 21, 22, 23 neu; Eingabeprobe 37 Schritte; 10.000 Teile mit Einsinken 63 ms |
+| 11 | Prüfprotokoll mit Fotos | ✅ `docs/Pruefprotokoll_Stufe_0_3.md` (Emre), Norman 🔴 offen |
+
+---
+
 ## Änderungsverlauf
 
 | Fassung | Datum | Änderung |
 |---|---|---|
 | 0.1 | 09.12.2026 | Entwurf Felix |
 | 0.2 | 09.12.2026 | Befunde Emre E-01 bis E-06 und Leyla L-01 bis L-06 eingearbeitet; Annahmen A1 bis A4 gesammelt |
+| 0.3 | 09.12.2026 | Abschnitt 16 Umsetzung ergänzt; Stufe gebaut und maschinell geprüft |

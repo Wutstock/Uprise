@@ -5,7 +5,7 @@ namespace Uprise.Darstellung;
 
 /// <summary>
 /// Pruefhilfe fuer das Team (nicht fuer Spieler): Mit "-- --probefoto=PFAD [--zoom=STUFE] [--beispiel]
-/// [--beispielbau=NR] [--statik] [--verformung] [--auswahl=ID] [--boden] [--pause] [--stunden=N] [--bohren=M,M]"
+/// [--beispielbau=NR] [--statik] [--verformung] [--auswahl=ID] [--boden] [--pause] [--stunden=N] [--bohren=M,M] [--normal]"
 /// baut das Spiel ein Beispiel auf, speichert ein Bildschirmfoto und beendet sich. So lassen sich Ansicht und
 /// Raster ohne Klicken pruefen.
 /// </summary>
@@ -35,6 +35,7 @@ public static class Probefoto
         if (double.TryParse(stunden, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double h))
             szene.ZeitVorspulen(h);
         if (args.Contains("--statik")) szene.StatikZeigen(true);
+        if (args.Contains("--normal")) szene.StatikZeigen(false);
         if (args.Contains("--verformung")) szene.VerformungZeigen(true);
         string? auswahl = args.FirstOrDefault(a => a.StartsWith("--auswahl="))?["--auswahl=".Length..];
         if (int.TryParse(auswahl, out int id)) szene.Auswaehlen(id);
