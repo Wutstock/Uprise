@@ -131,4 +131,24 @@ public class RaumTests
         Assert.Equal(json, Spielstand.Speichern(neu));
         Assert.Equal(3, neu.Bauwerk.Nutzlasten.Count); // 3 m Zimmer oben, je Meter eine Punktlast
     }
+
+    [Fact]
+    public void Raum_ohne_Decke_stuerzt_nach_einem_Einsturz_mit_ein()
+    {
+        // Spieltest 09.12.2026 (T-36): Die Decke bricht, der Raum darauf darf nicht in der Luft stehen bleiben.
+        var welt = Motel();
+        var bw = welt.Bauwerk;
+        foreach (int x in new[] { 16, 20 }) Stuetze(bw, x, 0, 3);
+        Decke(bw, 16, 20, 3);
+        var zimmer = welt.Raumplan.Einrichten("zimmer_standard", 16, 20, 1, out _)!;
+        var decke = bw.Bauteile.Last(b => b.Art == BauteilArt.Decke);
+        Uprise.Core.Versagen.Versagensrechnung.Kette(bw, new[] { decke.Id });
+        var danach = welt.Raumplan.Finde(zimmer.Id)!;
+        Assert.True(danach.Kaputt);
+        Assert.Equal(0, danach.Zustand);
+        Assert.True(welt.Raumplan.Eingestuerzt(danach));
+        Assert.All(welt.Raumplan.Raeume.Where(r => r.Id != zimmer.Id), r => Assert.False(welt.Raumplan.Eingestuerzt(r)));
+        Assert.Equal(-1, welt.Instandhaltung.Reparieren(danach, out var grund));
+        Assert.NotNull(grund);
+    }
 }

@@ -56,6 +56,12 @@ internal static class Kurzinfotexte
                 : T("Bewohnt: {0}, zufrieden zu {1:0} von 100", w.Gaeste.Regeln.Klasse(gast.KlasseId).Name, w.Gaeste.Zufriedenheit(gast, r)));
         }
         if (!plan.Erreichbar(r)) text += "\n" + T("⚠ Nicht erreichbar: Es fehlt eine Treppe darunter.");
+        // Gewinn oder Verlust auch in der normalen Ansicht (Norman 09.12.2026, T-50).
+        if (w.Art == Spielart.Motel && !r.ImBau)
+        {
+            double bilanz = Uprise.Core.Geld.Raumbilanz.JeTag(w.Kasse, w.Betriebskosten, new[] { r }, w.Kalender.Tag).GetValueOrDefault(r.Id);
+            text += "\n" + T("Im Schnitt am Tag: {0}", Mass.EuroVorzeichen(bilanz));
+        }
         return text;
     }
 
@@ -64,17 +70,20 @@ internal static class Kurzinfotexte
         double bilanz = Uprise.Core.Geld.Raumbilanz.JeTag(w.Kasse, w.Betriebskosten, new[] { r }, w.Kalender.Tag).GetValueOrDefault(r.Id);
         string text = T("Im Schnitt am Tag: {0}{1}", bilanz >= 0 ? "+" : "", Mass.Euro(bilanz)) + "\n"
             + T("Laufende Kosten: {0} am Tag", Mass.Euro(w.Betriebskosten.Raumkosten(r))) + "\n";
-        return text + Grund(w, r);
+        return text + Grund(w, r, bilanz);
     }
 
     /// <summary>Warum der Raum Geld bringt oder nicht – in einem Satz.</summary>
-    private static string Grund(Spielwelt w, Raum r)
+    private static string Grund(Spielwelt w, Raum r, double bilanz)
     {
         if (r.ImBau) return T("Bringt noch nichts: wird gerade gebaut.");
+        if (w.Raumplan.Eingestuerzt(r)) return T("Bringt nichts: eingestürzt. Erst eine neue Decke darunter bauen, dann reparieren.");
         if (r.Kaputt) return T("Bringt nichts: kaputt, erst reparieren.");
         if (!w.Raumplan.Erreichbar(r)) return T("Bringt nichts: keine Treppe hierher.");
         if (w.Gaeste.Regeln.ZimmerVon(r.ArtId) is null) return T("Kein Zimmer: bringt selbst kein Geld, kostet Wartung und Strom, hilft aber den Gästen.");
         if (w.Gaeste.Gaeste.All(g => g.ZimmerId != r.Id)) return T("Bringt gerade nichts: kein Gast. Wartung, Reinigung und Strom kosten trotzdem.");
+        // Gaeste zahlen erst bei der Abreise (T-30): bis dahin zaehlen nur die Kosten, der Schnitt kann also noch im Minus sein.
+        if (bilanz < 0) return T("Ein Gast wohnt hier und zahlt bei der Abreise. Bis dahin zählen nur die Kosten, darum steht der Schnitt noch im Minus.");
         return w.Gaeste.Markt.MitBad().Contains(r.Id)
             ? T("Bringt Geld: Ein Gast wohnt hier.")
             : T("Bringt wenig: Kein Bad in Reichweite, nur Tiefstpreis.");

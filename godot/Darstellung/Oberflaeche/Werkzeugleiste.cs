@@ -166,7 +166,7 @@ public partial class Werkzeugleiste : PanelContainer
     {
         _gruppe = null;
         foreach (var k in _gruppenKnoepfe.Values) k.SetPressedNoSignal(false);
-        _werkzeugKnoepfe[Werkzeug.Auswahl].SetPressedNoSignal(true);
+        NurDiesen(_werkzeugKnoepfe, Werkzeug.Auswahl);
         Sichtbarkeit();
     }
 
@@ -174,7 +174,7 @@ public partial class Werkzeugleiste : PanelContainer
     public void WaehleRaumart(string id)
     {
         _letzteRaumart = id;
-        if (_raumartKnoepfe.TryGetValue(id, out var k)) k.SetPressedNoSignal(true);
+        NurDiesen(_raumartKnoepfe, id);
         _gruppe = Baugruppe.Raeume;
         Sichtbarkeit();
     }
@@ -263,15 +263,15 @@ public partial class Werkzeugleiste : PanelContainer
             GruppeSchliessen();
             return;
         }
-        _werkzeugKnoepfe[wz].SetPressedNoSignal(true);
+        NurDiesen(_werkzeugKnoepfe, wz);
         var gruppe = GruppeVon(wz);
         _gruppe = gruppe;
         _zuletzt[gruppe] = wz;
         Sichtbarkeit();
     }
-    public void WaehleMaterial(string id) => _materialKnoepfe[id].SetPressedNoSignal(true);
-    public void WaehleLast(double tonnen) => _lastKnoepfe[tonnen].SetPressedNoSignal(true);
-    public void WaehleTiefe(int tiefe) => _tiefeKnoepfe[tiefe].SetPressedNoSignal(true);
+    public void WaehleMaterial(string id) => NurDiesen(_materialKnoepfe, id);
+    public void WaehleLast(double tonnen) => NurDiesen(_lastKnoepfe, tonnen);
+    public void WaehleTiefe(int tiefe) => NurDiesen(_tiefeKnoepfe, tiefe);
 
     /// <summary>Graut Materialien aus, die es fuer die Bauteilart nicht gibt oder die noch nicht erforscht sind
     /// (<paramref name="gesperrt"/> liefert dann den Grund).</summary>

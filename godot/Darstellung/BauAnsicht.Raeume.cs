@@ -83,7 +83,10 @@ public partial class BauAnsicht
                 : flaeche.GetCenter() + new Vector2(0, -6 / Kamera.Faktor);
             Text(namensOrt, Passend(art.Name, platz, bild ? 11 : 13), bild ? 11 : 13, Colors.White);
             // „kaputt“ in roter Schrift unter dem Namen, damit man es sofort sieht (Norman, T-07).
-            if (r.Kaputt) Text(namensOrt + new Vector2(0, 14 / Kamera.Faktor), Passend(T("kaputt"), platz, 13), 13, KaputtSchrift);
+            bool eingestuerzt = Raeume.Eingestuerzt(r);
+            if (eingestuerzt) ZeichneEinsturzKreuz(flaeche);
+            if (r.Kaputt)
+                Text(namensOrt + new Vector2(0, 14 / Kamera.Faktor), Passend(eingestuerzt ? T("eingestürzt") : T("kaputt"), platz, 13), 13, KaputtSchrift);
             if (ZustandAnsicht)
                 Text(flaeche.GetCenter() + new Vector2(0, 12 / Kamera.Faktor), Passend(Mass.Prozent(r.Zustand), platz, 13), 13, Colors.White);
             else if (geld is { } euro)
@@ -92,6 +95,16 @@ public partial class BauAnsicht
             else if (!Raeume.Erreichbar(r))
                 Text(flaeche.GetCenter() + new Vector2(0, 12 / Kamera.Faktor), Passend(T("nicht erreichbar"), platz, 12), 12, new Color("ffb0a0"));
         }
+    }
+
+    /// <summary>Grosses rotes X ueber einem eingestuerzten Raum (Norman 09.12.2026, T-36: „einfach mit einem großen X ausxen“).</summary>
+    private void ZeichneEinsturzKreuz(Rect2 flaeche)
+    {
+        float rand = 4 / Kamera!.Faktor, dicke = 4 / Kamera.Faktor;
+        var innen = flaeche.Grow(-rand);
+        var farbe = KaputtSchrift with { A = 0.9f };
+        DrawLine(innen.Position, innen.End, farbe, dicke);
+        DrawLine(new Vector2(innen.End.X, innen.Position.Y), new Vector2(innen.Position.X, innen.End.Y), farbe, dicke);
     }
 
     /// <summary>Auswahlrahmen und gezogener Rahmen, ueber dem Tragwerk gezeichnet.</summary>

@@ -106,6 +106,13 @@ public sealed class Bauwerk
     /// <summary>Wird nach jeder Aenderung ausgeloest.</summary>
     public event Action? Geaendert;
 
+    /// <summary>Wird ausgeloest, nachdem Teile eingestuerzt sind (Versagen oder Abriss mit Folgen), damit z. B. Raeume ohne Decke
+    /// mit einstuerzen (Spieltest 09.12.2026, T-36).</summary>
+    public event Action? Eingestuerzt;
+
+    /// <summary>Meldet einen Einsturz an alle, die darauf reagieren (<see cref="Eingestuerzt"/>).</summary>
+    public void EinsturzMelden() => Eingestuerzt?.Invoke();
+
     /// <summary>Sandsaecke zum Ausprobieren (Bauplan 0.2, Abschnitt 2, Punkt 7).</summary>
     public IEnumerable<Testlast> Testlasten => _testlasten.Values;
 

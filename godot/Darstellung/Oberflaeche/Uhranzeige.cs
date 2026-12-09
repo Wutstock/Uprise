@@ -93,12 +93,14 @@ public partial class Uhranzeige : PanelContainer
     internal Vector2 GeldMitte => _geld.GetGlobalRect().GetCenter();
     internal string GeldText => _geld.Text;
 
+    internal int GedrueckteTempoKnoepfe => _tempoKnoepfe.Values.Count(k => k.ButtonPressed);
+
     internal Vector2 TempoKnopfMitte(int tempo) => _tempoKnoepfe[tempo].GetGlobalRect().GetCenter();
 
     public void ZeigeUhr(string uhrzeit, int tempo)
     {
         _uhr.Text = uhrzeit;
-        if (_tempoKnoepfe.TryGetValue(tempo, out var k) && !k.ButtonPressed) k.SetPressedNoSignal(true);
+        NurDiesen(_tempoKnoepfe, tempo); // sonst leuchten 1× und 4× zugleich (T-34)
     }
 
     public void SetzeBoden(bool an) => _bodenKnopf.SetPressedNoSignal(an);
