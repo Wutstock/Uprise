@@ -38,6 +38,9 @@ public partial class Oberflaeche : CanvasLayer
     internal Kartenansicht Karte => _karte;
     internal Kontextmenue Kontextmenue { get; } = new();
     internal Turmuebersicht Turm { get; } = new();
+
+    /// <summary>Klapp-Übersicht rechts: Bau, Forschung, Personal (T-44).</summary>
+    public Seitenuebersicht Seite { get; } = new();
     internal Tippkarte Tipp { get; } = new();
     private bool _turmGewuenscht;
     internal bool MaterialKnopfSichtbar => _werkzeuge.BauenSichtbar;
@@ -121,6 +124,7 @@ public partial class Oberflaeche : CanvasLayer
         AddChild(_hinweis);
         AddChild(Kurzinfo);
         AddChild(_baustellen);
+        AddChild(Seite);
         AddChild(Warnungen);
         linksOben.AddChild(Tipp);
         linksOben.AddChild(_raumfenster);
@@ -148,6 +152,8 @@ public partial class Oberflaeche : CanvasLayer
         if (an) _karte.Oeffnen(welt);
         else _karte.Schliessen();
         foreach (var c in new Control[] { _legende, _hinweis, _baustellen }) c.Visible = !an;
+        Seite.SetProcess(!an);
+        if (an) Seite.Visible = false;
         _werkzeuge.NurEbenen(an);
         TurmSichtbar();
         if (an)

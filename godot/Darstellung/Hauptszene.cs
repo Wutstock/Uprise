@@ -84,6 +84,7 @@ public partial class Hauptszene : Node2D
         TastenBelegen();
         _welt.Neubeginn += NachNeuemSpiel;
         _tipps = new Tippsteuerung(_welt, _ui);
+        _ui.Seite.Welt = _welt;
         _warnungen = new Warnsteuerung(_welt, _ui, (x, y) =>
         {
             _kamera.Zentriere(Mass.ZuPixel(x, y));

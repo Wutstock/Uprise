@@ -212,4 +212,26 @@ public class GeldTests
         Assert.Equal(-(1.5 * 0.7 + 1 + 3), nachher[bad.Id], 6);
         Assert.All(nachher.Values, v => Assert.True(v < 0));
     }
+
+    [Fact]
+    public void Gewinnrechnung_trennt_Ertraege_und_Aufwendungen()
+    {
+        // Norman 09.12.2026 (R7-2, T-48): GuV im Buchhaltungsstil, Kredit selbst gehoert nicht hinein.
+        int tag = 1;
+        var kasse = new Kasse(() => tag);
+        kasse.Leeren(3000, unbegrenzt: false);
+        kasse.Buchen(Buchungsgruppe.Zimmer, "Gast", 120);
+        kasse.Buchen(Buchungsgruppe.Personal, "Lohn", -42);
+        kasse.Buchen(Buchungsgruppe.Bau, "Stütze", -100);
+        kasse.Buchen(Buchungsgruppe.Bau, "Abriss", 30);
+        kasse.Buchen(Buchungsgruppe.Finanzierung, "Kredit", 1000);
+        var guv = Gewinnrechnung.Erstellen(kasse, 1, 1);
+        Assert.Equal(150, guv.SummeErtraege, 6);
+        Assert.Equal(142, guv.SummeAufwendungen, 6);
+        Assert.Equal(8, guv.Ergebnis, 6);
+        Assert.Equal(78, guv.Betriebsergebnis, 6);
+        Assert.Contains(guv.Ertraege, p => p.Name == "Zimmererlöse" && p.Euro == 120);
+        Assert.Contains(guv.Aufwendungen, p => p.Name == "Löhne" && p.Euro == 42);
+        Assert.DoesNotContain(guv.Ertraege, p => p.Euro == 1000);
+    }
 }
