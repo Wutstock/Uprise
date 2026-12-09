@@ -16,11 +16,17 @@ internal sealed class Raumwerkzeug : IWerkzeug
         && _k.Welt.MaterialErforscht(_k.Material, Uprise.Core.BauteilArt.Stuetze) ? _k.Material : "holz";
 
     private readonly Werkzeugkontext _k;
+    private readonly string? _nurArt;
     private (int X, int Stockwerk)? _start;
 
-    public Raumwerkzeug(Werkzeugkontext kontext) => _k = kontext;
+    /// <param name="nurArt">Nur diese Raumart anbieten (Werkzeug „Treppe“ in der Gruppe Wege).</param>
+    public Raumwerkzeug(Werkzeugkontext kontext, string? nurArt = null)
+    {
+        _k = kontext;
+        _nurArt = nurArt;
+    }
 
-    public Werkzeug Art => Werkzeug.Raum;
+    public Werkzeug Art => _nurArt == "treppe" ? Werkzeug.Treppe : Werkzeug.Raum;
 
     public bool Beschaeftigt => _start is not null;
 
@@ -38,7 +44,8 @@ internal sealed class Raumwerkzeug : IWerkzeug
         _k.OhneFang();
         if (_start is not { } s)
         {
-            _k.Ui.CursorHinweis(T("Rahmen ziehen: Raum bauen"), p.Bildschirm, true);
+            _k.Ui.CursorHinweis(_nurArt is null ? T("Rahmen ziehen: Raum bauen") : T("Rahmen ziehen: {0} bauen", Plan.Katalog[_nurArt].Name),
+                p.Bildschirm, true);
             _k.Ansicht.QueueRedraw();
             return;
         }
@@ -56,7 +63,7 @@ internal sealed class Raumwerkzeug : IWerkzeug
         var (von, bis) = Strecke(s.X, p);
         Abbrechen();
         if (bis - von < 1) return;
-        Anbieten(von, bis, s.Stockwerk);
+        Anbieten(von, bis, s.Stockwerk, _nurArt);
     }
 
     /// <summary>Fenster „Raum einrichten“ fuer diese Stelle oeffnen (auch aus dem Rechtsklick-Menue); mit <paramref name="nurArt"/>

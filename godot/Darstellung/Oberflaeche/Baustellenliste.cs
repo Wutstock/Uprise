@@ -25,7 +25,7 @@ public partial class Baustellenliste : PanelContainer
         SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft);
         GrowVertical = GrowDirection.Begin;
         OffsetLeft = 12;
-        OffsetBottom = -120;
+        OffsetBottom = -158;
         Visible = false;
         var spalte = new VBoxContainer();
         AddChild(spalte);

@@ -5,7 +5,11 @@ using static Uprise.Darstellung.UiBaukasten;
 
 namespace Uprise.Darstellung;
 
-/// <summary>Untere Leiste: Werkzeuge, Material, Testlast, Fundamenttiefe und Tastenhilfe (Bauplan 0.1 bis 0.3).</summary>
+/// <summary>
+/// Hauptleiste unten (UI-Konzept 2 B, 3): oben die Gruppen des Baumenues (Räume, Tragwerk, Wege, Werkzeuge) und rechts die
+/// Knoepfe fuer die anderen Ebenen (Karte, Verwaltung, Forschung); darunter die Eintraege der gewaehlten Gruppe mit Material,
+/// Fundamenttiefe bzw. Testlast; ganz unten die Tastenhilfe. Im Sandkasten nur Tragwerk und Werkzeuge, ohne Ebenen-Knoepfe.
+/// </summary>
 public partial class Werkzeugleiste : PanelContainer
 {
     /// <summary>Gewichte der Testlast in Tonnen (Bauplan 0.2, Abschnitt 2).</summary>
@@ -23,7 +27,41 @@ public partial class Werkzeugleiste : PanelContainer
         (Werkzeug.Testlast, T("Testlast"), T("Sandsäcke zum Ausprobieren: auf einen Träger, eine Decke oder einen Stützenkopf klicken.\nAuf vorhandene Sandsäcke klicken = wieder wegnehmen.")),
         (Werkzeug.Bohrung, T("Probebohrung"), T("Auf den Boden klicken: zeigt die Bodenschichten an dieser Stelle bis 10 m Tiefe.\nIm Motel kostet sie 150 €, im Sandkasten nichts. Wo schon gebohrt wurde, kostet es nichts.")),
         (Werkzeug.Abriss, T("Abriss"), T("Bauteil anklicken und abreißen. Was dann nicht mehr aufliegt, stürzt mit ein (das Spiel fragt vorher).\nAuf Trümmer klicken = wegräumen.")),
+        (Werkzeug.Treppe, T("Treppe"), T("Rahmen ziehen und eine Treppe bauen. Ab dem 1. Stock braucht jedes Stockwerk eine Treppe nach unten.")),
     };
+
+    private static readonly (Baugruppe Gruppe, string Name, string Tipp)[] Gruppen =
+    {
+        (Baugruppe.Raeume, T("Räume"), T("Zimmer, Rezeption, Bad und mehr: Rahmen ziehen, dann die Raumart wählen")),
+        (Baugruppe.Tragwerk, T("Tragwerk"), T("Stützen, Träger, Decken, Wände und Fundamente einzeln bauen")),
+        (Baugruppe.Wege, T("Wege"), T("Treppen (Aufzüge kommen später)")),
+        (Baugruppe.Werkzeuge, T("Werkzeuge"), T("Auswählen, Probebohrung, Abriss")),
+    };
+
+    /// <summary>Zu welcher Gruppe ein Werkzeug gehoert.</summary>
+    public static Baugruppe GruppeVon(Werkzeug wz) => wz switch
+    {
+        Werkzeug.Raum => Baugruppe.Raeume,
+        Werkzeug.Treppe => Baugruppe.Wege,
+        Werkzeug.Stuetze or Werkzeug.Traeger or Werkzeug.Decke or Werkzeug.Wand or Werkzeug.Fundament => Baugruppe.Tragwerk,
+        _ => Baugruppe.Werkzeuge,
+    };
+
+    private readonly Dictionary<Baugruppe, Button> _gruppenKnoepfe = new();
+    private readonly Dictionary<Baugruppe, Werkzeug> _zuletzt = new();
+    private readonly HBoxContainer _kopf = Zeile(6);
+    private readonly HBoxContainer _ebenen = Zeile(6);
+    private readonly List<Control> _materialTeile = new();
+    private readonly List<Control> _tiefeTeile = new();
+    private Label? _hilfe;
+    private Button _karte = null!;
+    private Baugruppe _gruppe = Baugruppe.Tragwerk;
+    private bool _motel;
+    private bool _nurEbenen;
+
+    public event Action? KarteGedrueckt;
+    public event Action? VerwaltungGedrueckt;
+    public event Action? ForschungGedrueckt;
 
     private readonly Dictionary<Werkzeug, Button> _werkzeugKnoepfe = new();
     private readonly Dictionary<string, Button> _materialKnoepfe = new();
@@ -48,7 +86,22 @@ public partial class Werkzeugleiste : PanelContainer
     {
         var spalte = new VBoxContainer();
         AddChild(spalte);
+        spalte.AddChild(_kopf);
         spalte.AddChild(_zeile);
+        var gruppen = new ButtonGroup();
+        foreach (var (g, name, tipp) in Gruppen)
+        {
+            _gruppenKnoepfe[g] = Gruppenknopf(name, tipp, gruppen, () => GruppeGewaehlt(g));
+            _gruppenKnoepfe[g].AddThemeFontSizeOverride("font_size", 17);
+            _kopf.AddChild(_gruppenKnoepfe[g]);
+        }
+        _kopf.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        _kopf.AddChild(_ebenen);
+        _karte = Knopf(T("Karte"), "", () => KarteGedrueckt?.Invoke());
+        _ebenen.AddChild(_karte);
+        _ebenen.AddChild(Knopf(T("Verwaltung"), T("Finanzen, Berichte, Preise, Personal, Dienstleister (Taste O)"), () => VerwaltungGedrueckt?.Invoke()));
+        _ebenen.AddChild(Knopf(T("Forschung"), T("Forschungsliste (Taste R)"), () => ForschungGedrueckt?.Invoke()));
+        SetzeKarte(false);
         var werkzeugGruppe = new ButtonGroup();
         foreach (var (wz, name, tipp) in Werkzeuge)
         {
@@ -58,7 +111,66 @@ public partial class Werkzeugleiste : PanelContainer
         MaterialReihe(katalog);
         LastReihe();
         TiefeReihe();
-        spalte.AddChild(Hilfe());
+        _hilfe = Hilfe();
+        spalte.AddChild(_hilfe);
+        Sichtbarkeit();
+    }
+
+    /// <summary>Gruppe oben angeklickt: ihr zuletzt benutztes Werkzeug waehlen (sonst das erste).</summary>
+    private void GruppeGewaehlt(Baugruppe g)
+    {
+        var wz = _zuletzt.TryGetValue(g, out var z) ? z : Werkzeuge.Select(w => w.Wz).First(w => GruppeVon(w) == g && Erlaubt(w));
+        WerkzeugGewaehlt?.Invoke(wz);
+    }
+
+    private bool Erlaubt(Werkzeug wz) => wz switch
+    {
+        Werkzeug.Raum or Werkzeug.Treppe => _motel,
+        Werkzeug.Testlast => !_motel,
+        _ => true,
+    };
+
+    private bool GruppeErlaubt(Baugruppe g) => g is not (Baugruppe.Raeume or Baugruppe.Wege) || _motel;
+
+    private void Sichtbarkeit()
+    {
+        foreach (var (g, k) in _gruppenKnoepfe)
+        {
+            k.Visible = !_nurEbenen && GruppeErlaubt(g);
+            if (g == _gruppe && !k.ButtonPressed) k.SetPressedNoSignal(true);
+        }
+        _zeile.Visible = !_nurEbenen;
+        if (_hilfe is not null) _hilfe.Visible = !_nurEbenen;
+        foreach (var (wz, k) in _werkzeugKnoepfe) k.Visible = GruppeVon(wz) == _gruppe && Erlaubt(wz);
+        foreach (var c in _materialTeile) c.Visible = _gruppe != Baugruppe.Werkzeuge;
+        foreach (var c in _tiefeTeile) c.Visible = _gruppe == Baugruppe.Tragwerk;
+        foreach (var c in _lastTeile) c.Visible = _gruppe == Baugruppe.Werkzeuge && !_motel;
+        _ebenen.Visible = _motel;
+    }
+
+    /// <summary>Auf der Karte: nur die Ebenen-Knoepfe (Turm, Verwaltung, Forschung), kein Baumenue.</summary>
+    public void NurEbenen(bool an)
+    {
+        _nurEbenen = an;
+        Sichtbarkeit();
+    }
+
+    internal bool BauenSichtbar => Visible && _zeile.Visible;
+
+    internal Baugruppe Gruppe => _gruppe;
+
+    internal bool GruppeSichtbar(Baugruppe g) => _gruppenKnoepfe[g].Visible;
+
+    internal Vector2 GruppeMitte(Baugruppe g) => _gruppenKnoepfe[g].GetGlobalRect().GetCenter();
+
+    internal bool WerkzeugSichtbar(Werkzeug wz) => _werkzeugKnoepfe[wz].Visible;
+
+    internal Vector2 KarteMitte => _karte.GetGlobalRect().GetCenter();
+
+    public void SetzeKarte(bool offen)
+    {
+        _karte.Text = offen ? T("Turm") : T("Karte");
+        _karte.TooltipText = offen ? T("Zurück zur Seitenansicht (Taste M oder Esc)") : T("Draufsicht aufs Grundstück mit Bushaltestelle und Parkplatz (Taste M)");
     }
 
     internal Vector2 KnopfMitte(Werkzeug wz) => _werkzeugKnoepfe[wz].GetGlobalRect().GetCenter();
@@ -70,18 +182,26 @@ public partial class Werkzeugleiste : PanelContainer
     /// <summary>Raeume gibt es nur im Motel; Testlasten nur im Sandkasten.</summary>
     public void ZeigeSpielart(Uprise.Core.Welt.Spielart art)
     {
-        bool motel = art == Uprise.Core.Welt.Spielart.Motel;
-        _werkzeugKnoepfe[Werkzeug.Raum].Visible = motel;
-        _werkzeugKnoepfe[Werkzeug.Testlast].Visible = !motel;
-        foreach (var c in _lastTeile) c.Visible = !motel;
+        _motel = art == Uprise.Core.Welt.Spielart.Motel;
+        if (!GruppeErlaubt(_gruppe)) _gruppe = Baugruppe.Tragwerk;
+        _zuletzt.Clear();
+        Sichtbarkeit();
     }
 
     /// <summary>Alles, was zur Testlast-Reihe gehoert (Trenner, Titel, Knoepfe).</summary>
     private readonly List<Control> _lastTeile = new();
 
-    internal bool TestlastSichtbar => _werkzeugKnoepfe[Werkzeug.Testlast].Visible;
+    /// <summary>Gibt es die Testlast in dieser Spielart (im Sandkasten unter „Werkzeuge“)?</summary>
+    internal bool TestlastSichtbar => Erlaubt(Werkzeug.Testlast);
 
-    public void WaehleWerkzeug(Werkzeug wz) => _werkzeugKnoepfe[wz].SetPressedNoSignal(true);
+    /// <summary>Werkzeug gewaehlt (Knopf, Taste oder Rechtsklick-Menue): seine Gruppe kommt nach vorn.</summary>
+    public void WaehleWerkzeug(Werkzeug wz)
+    {
+        _werkzeugKnoepfe[wz].SetPressedNoSignal(true);
+        _gruppe = GruppeVon(wz);
+        _zuletzt[_gruppe] = wz;
+        Sichtbarkeit();
+    }
     public void WaehleMaterial(string id) => _materialKnoepfe[id].SetPressedNoSignal(true);
     public void WaehleLast(double tonnen) => _lastKnoepfe[tonnen].SetPressedNoSignal(true);
     public void WaehleTiefe(int tiefe) => _tiefeKnoepfe[tiefe].SetPressedNoSignal(true);
@@ -113,7 +233,7 @@ public partial class Werkzeugleiste : PanelContainer
 
     private void MaterialReihe(Materialkatalog katalog)
     {
-        Abschnitt(T("Material:"));
+        _materialTeile.AddRange(Abschnitt(T("Material:")));
         var gruppe = new ButtonGroup();
         foreach (var m in katalog.Alle)
         {
@@ -123,6 +243,7 @@ public partial class Werkzeugleiste : PanelContainer
             k.AddThemeColorOverride("font_pressed_color", Colors.White);
             k.AddThemeColorOverride("font_disabled_color", new Color(1, 1, 1, 0.25f));
             _materialKnoepfe[id] = k;
+            _materialTeile.Add(k);
             _zeile.AddChild(k);
         }
     }
@@ -141,13 +262,14 @@ public partial class Werkzeugleiste : PanelContainer
 
     private void TiefeReihe()
     {
-        Abschnitt(T("Tiefe:"));
+        _tiefeTeile.AddRange(Abschnitt(T("Tiefe:")));
         var gruppe = new ButtonGroup();
         for (int t = Bauwerk.MinFundamentTiefe; t <= Bauwerk.MaxFundamentTiefe; t++)
         {
             int tiefe = t;
             _tiefeKnoepfe[t] = Gruppenknopf($"{t} m", T("Fundament {0} m tief", t), gruppe, () => TiefeGewaehlt?.Invoke(tiefe));
             _zeile.AddChild(_tiefeKnoepfe[t]);
+            _tiefeTeile.Add(_tiefeKnoepfe[t]);
         }
     }
 
@@ -157,6 +279,8 @@ public partial class Werkzeugleiste : PanelContainer
         {
             Text = T("Linksklick ziehen = bauen (fängt an Enden und Kanten, gelbe Hilfslinien) · Mausrad = Zoom · mittlere Maustaste / WASD / Pfeile = Ansicht verschieben · Entf = löschen · Strg+Z / Strg+Y · Esc = abbrechen · T = Ansicht (halten = Liste) · V = Verformung · Q = Pause · 1 2 3 = Tempo · Leertaste = zur letzten Meldung"),
         };
+        hilfe.ClipText = true; // lange Tastenhilfe schneidet ab, statt die Leiste breiter als den Bildschirm zu machen
+        hilfe.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         hilfe.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.6f));
         hilfe.AddThemeFontSizeOverride("font_size", 13);
         return hilfe;

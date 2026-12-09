@@ -38,7 +38,7 @@ public partial class Oberflaeche : CanvasLayer
     internal Turmuebersicht Turm { get; } = new();
     internal Tippkarte Tipp { get; } = new();
     private bool _turmGewuenscht;
-    internal bool MaterialKnopfSichtbar => _werkzeuge.Visible;
+    internal bool MaterialKnopfSichtbar => _werkzeuge.BauenSichtbar;
     internal bool TestlastSichtbar => _werkzeuge.TestlastSichtbar;
 
     public event Action<Werkzeug>? WerkzeugGewaehlt { add => _werkzeuge.WerkzeugGewaehlt += value; remove => _werkzeuge.WerkzeugGewaehlt -= value; }
@@ -74,7 +74,10 @@ public partial class Oberflaeche : CanvasLayer
     public event Action<double>? KreditGewuenscht { add => _verwaltung.KreditGewuenscht += value; remove => _verwaltung.KreditGewuenscht -= value; }
     public event Action? HaltestelleGewuenscht { add => _karte.HaltestelleGewuenscht += value; remove => _karte.HaltestelleGewuenscht -= value; }
     public event Action? StellplaetzeGewuenscht { add => _karte.StellplaetzeGewuenscht += value; remove => _karte.StellplaetzeGewuenscht -= value; }
-    public event Action? KarteGedrueckt { add => _uhr.KarteGedrueckt += value; remove => _uhr.KarteGedrueckt -= value; }
+    public event Action? KarteGedrueckt { add => _werkzeuge.KarteGedrueckt += value; remove => _werkzeuge.KarteGedrueckt -= value; }
+    public event Action? VerwaltungGedrueckt { add => _werkzeuge.VerwaltungGedrueckt += value; remove => _werkzeuge.VerwaltungGedrueckt -= value; }
+    public event Action? ForschungGedrueckt { add => _werkzeuge.ForschungGedrueckt += value; remove => _werkzeuge.ForschungGedrueckt -= value; }
+    internal Werkzeugleiste Leiste => _werkzeuge;
     public event Action<int>? EinstellenGewuenscht { add => _verwaltung.Personal.EinstellenGewuenscht += value; remove => _verwaltung.Personal.EinstellenGewuenscht -= value; }
     public event Action<int>? EntlassenGewuenscht { add => _verwaltung.Personal.EntlassenGewuenscht += value; remove => _verwaltung.Personal.EntlassenGewuenscht -= value; }
     public event Action<string, double>? PreisGewuenscht { add => _verwaltung.Preise.PreisGewuenscht += value; remove => _verwaltung.Preise.PreisGewuenscht -= value; }
@@ -120,14 +123,15 @@ public partial class Oberflaeche : CanvasLayer
     {
         if (an) _karte.Oeffnen(welt);
         else _karte.Schliessen();
-        foreach (var c in new Control[] { _werkzeuge, _legende, _hinweis, _baustellen }) c.Visible = !an;
+        foreach (var c in new Control[] { _legende, _hinweis, _baustellen }) c.Visible = !an;
+        _werkzeuge.NurEbenen(an);
         TurmSichtbar();
         if (an)
         {
             _info.Visible = false;
             _raumfenster.Schliessen();
         }
-        _uhr.SetzeKarte(an);
+        _werkzeuge.SetzeKarte(an);
     }
 
     /// <summary>Ist ein Menue offen? Dann gehen Maus und Tasten nicht an den Bau.</summary>

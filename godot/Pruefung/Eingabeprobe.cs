@@ -29,7 +29,7 @@ public static class Eingabeprobe
         Pruefe("zweite Stütze per Hilfslinie auf 3 m", s.Bauwerk.Finde(2) is { } st2 && st2.Ende == Punkt.AusMetern(9, 3));
 
         // 2. Traeger ueber Knopf waehlen; Maus nur ungefaehr an die Stuetzenkoepfe -> faengt genau.
-        await Klick(s, s.Ui.KnopfMitte(Werkzeug.Traeger));
+        await WerkzeugKlick(s, Werkzeug.Traeger);
         await Ziehen(s, (4.2, 3.1), (8.85, 2.9));
         Pruefe("Träger fängt an beiden Stützenköpfen und steht", s.Bauwerk.Finde(3) is { Art: BauteilArt.Traeger } t
             && t.Start == Punkt.AusMetern(4, 3) && t.Ende == Punkt.AusMetern(9, 3)
@@ -50,7 +50,7 @@ public static class Eingabeprobe
 
         // 6. Speichern; tragende Stuetze laesst sich nicht abreissen, der Traeger schon.
         await Taste(s, Key.S, strg: true);
-        await Klick(s, s.Ui.KnopfMitte(Werkzeug.Auswahl));
+        await WerkzeugKlick(s, Werkzeug.Auswahl);
         await Klick(s, s.ZuBildschirm(4.05, 1.5));
         Pruefe("Stütze ausgewählt", s.AuswahlId == 1);
         await Taste(s, Key.Delete);
@@ -69,21 +69,21 @@ public static class Eingabeprobe
         Pruefe("Laden ergibt gespeicherten Bau", Spielstand.Speichern(s.Bauwerk) == gespeichert && s.Bauwerk.Anzahl == 3);
 
         // 8. Stuetze auf dem Traeger: Start faengt auf dem Traeger.
-        await Klick(s, s.Ui.KnopfMitte(Werkzeug.Stuetze));
+        await WerkzeugKlick(s, Werkzeug.Stuetze);
         await Ziehen(s, (6.6, 3.2), (6.6, 6));
         Pruefe("Stütze steht auf dem Träger", s.Bauwerk.Bauteile.Any(b => b.Art == BauteilArt.Stuetze
             && b.Start == Punkt.AusMetern(6.5, 3) && b.Ende == Punkt.AusMetern(6.5, 6))
             && Tragpruefung.HaengendeBauteile(s.Bauwerk.Bauteile).Count == 0);
 
         // 9. Wand aus Mauerwerk: Werkzeug und Material ueber Knoepfe, rastet auf 1 m.
-        await Klick(s, s.Ui.KnopfMitte(Werkzeug.Wand));
+        await WerkzeugKlick(s, Werkzeug.Wand);
         await Klick(s, s.Ui.KnopfMitte("mauerwerk"));
         await Ziehen(s, (20.3, 0), (20.3, 3.4));
         Pruefe("Mauerwerkswand auf 1-m-Raster", s.Bauwerk.Bauteile.Any(b => b.Art == BauteilArt.Wand && b.MaterialId == "mauerwerk"
             && b.Start == Punkt.AusMetern(20, 0) && b.Ende == Punkt.AusMetern(20, 3)));
 
         // 10. Abriss-Werkzeug.
-        await Klick(s, s.Ui.KnopfMitte(Werkzeug.Abriss));
+        await WerkzeugKlick(s, Werkzeug.Abriss);
         int vorher = s.Bauwerk.Anzahl;
         await Klick(s, s.ZuBildschirm(20, 1.5));
         Pruefe("Abriss-Werkzeug entfernt", s.Bauwerk.Anzahl == vorher - 1);
@@ -142,6 +142,7 @@ public static class Eingabeprobe
 
         // 17. Leerer Bau: Fundament 2 m tief, Material springt auf Mauerwerk.
         s.BeispielLaden(14); // „23 · Halb Fels, halb Moor“: Boden mit zwei Arten
+        await Klick(s, s.Ui.Leiste.GruppeMitte(Baugruppe.Tragwerk));
         await Klick(s, s.Ui.TiefeKnopfMitte(2));
         Pruefe("Tiefe-Knopf wählt Fundament", s.Ui.MaterialGesperrt("holz") && !s.Ui.MaterialGesperrt("mauerwerk"));
         await Ziehen(s, (50, 0.2), (53, -0.1));
@@ -149,19 +150,19 @@ public static class Eingabeprobe
             && b.Start == Punkt.AusMetern(50, 0) && b.Ende == Punkt.AusMetern(53, 0) && b.MaterialId != "holz"));
 
         // 18. Probebohrung deckt einen Meter auf.
-        await Klick(s, s.Ui.KnopfMitte(Werkzeug.Bohrung));
+        await WerkzeugKlick(s, Werkzeug.Bohrung);
         await Klick(s, s.ZuBildschirm(51.5, -1));
         Pruefe("Probebohrung bei 51 m", s.Bauwerk.Boden.IstGebohrt(51) && !s.Bauwerk.Boden.IstGebohrt(55));
 
         // 19. Abriss einer Stuetze unter einem Traeger: Rueckfrage, Nein, Ja, Strg+Z.
-        await Klick(s, s.Ui.KnopfMitte(Werkzeug.Stuetze));
+        await WerkzeugKlick(s, Werkzeug.Stuetze);
         await Klick(s, s.Ui.KnopfMitte("holz"));
         await Ziehen(s, (60, 0), (60, 3));
         await Ziehen(s, (64, 0), (64, 3));
-        await Klick(s, s.Ui.KnopfMitte(Werkzeug.Traeger));
+        await WerkzeugKlick(s, Werkzeug.Traeger);
         await Ziehen(s, (60, 3), (64, 3));
         int teile = s.Bauwerk.Anzahl;
-        await Klick(s, s.Ui.KnopfMitte(Werkzeug.Abriss));
+        await WerkzeugKlick(s, Werkzeug.Abriss);
         await Klick(s, s.ZuBildschirm(60, 1.5));
         Pruefe("Rückfrage vor Abriss mit Einsturz", s.Ui.RueckfrageOffen && s.Bauwerk.Anzahl == teile);
         s.Ui.RueckfrageBeantworten(false);
@@ -235,10 +236,11 @@ public static class Eingabeprobe
         Pruefe("„Tipps aus“ schaltet sie ab, das Pause-Menü zeigt es", !s.Ui.Tipp.Visible && !s.Tipps.An
             && s.Ui.Pausemenue.Tipps.Text.EndsWith("aus"));
         Pruefe("Testlast gibt es im Motel nicht (nur im Sandkasten)", !s.Ui.TestlastSichtbar);
+        Pruefe("Hauptleiste im Motel: Gruppen Räume, Tragwerk, Wege, Werkzeuge", s.Ui.Leiste.GruppeSichtbar(Baugruppe.Raeume) && s.Ui.Leiste.GruppeSichtbar(Baugruppe.Wege));
         Pruefe("Statusleiste zeigt 2 Sterne und 1 vermietbares Zimmer", s.Ui.GaesteText.StartsWith("★★☆☆☆") && s.Ui.GaesteText.EndsWith("/1 belegt"));
 
         // 24. Hinter 30 m wird nicht gebaut; die Zeit laeuft ueber Mitternacht in Tag 2.
-        await Klick(s, s.Ui.KnopfMitte(Werkzeug.Stuetze));
+        await WerkzeugKlick(s, Werkzeug.Stuetze);
         s.Kamera.Zentriere(Mass.ZuPixel(25, 3));
         await Bild(s);
         await Ziehen(s, (29, 0), (29, 3));
@@ -253,7 +255,7 @@ public static class Eingabeprobe
             && s.Welt.Kasse.Tagesbilanz(1) < -60);
 
         // 24a. Raum oben auf der Motel-Decke: Rahmen ziehen, Fenster „Raum einrichten“, Zimmer waehlen. Esc schliesst das Fenster.
-        await Klick(s, s.Ui.KnopfMitte(Werkzeug.Raum));
+        await WerkzeugKlick(s, Werkzeug.Raum);
         await Ziehen(s, (1, 4), (5, 4));
         Pruefe("Raumrahmen öffnet „Raum einrichten“; Komfort ohne 5 m gesperrt",
             s.Ui.Raumfenster.Visible && s.Ui.Raumfenster.Gesperrt("zimmer_komfort") && !s.Ui.Raumfenster.Gesperrt("zimmer_einfach"));
@@ -274,7 +276,7 @@ public static class Eingabeprobe
             s.Bauwerk.Nutzlasten.Count == 4 && s.Bauwerk.Anzahl == 11 && s.Welt.Baufirma.Auftraege.Count == 0);
 
         // 24c. Eine Stuetze beauftragen und ueber die Baustellenliste wieder abbrechen.
-        await Klick(s, s.Ui.KnopfMitte(Werkzeug.Stuetze));
+        await WerkzeugKlick(s, Werkzeug.Stuetze);
         await Ziehen(s, (27, 0), (27, 3));
         int auftrag = s.Welt.Baufirma.Auftraege.Single().Id;
         s.ZeigeBaustellen();
@@ -358,6 +360,16 @@ public static class Eingabeprobe
             && s.Welt.Kasse.Buchungen.Any(b => b.Betrag == -400));
         await Taste(s, Key.Escape);
         Pruefe("Esc führt von der Karte zurück zum Turm", !s.Ui.Karte.Visible && s.Ui.MaterialKnopfSichtbar && !s.Ui.Pausemenue.Visible);
+        await Klick(s, s.Ui.Leiste.KarteMitte);
+        Pruefe("Knopf „Karte“ unten rechts öffnet die Karte, „Turm“ bleibt dort sichtbar", s.Ui.Karte.Visible && s.Ui.Leiste.KarteMitte.Y > 0);
+        await Klick(s, s.Ui.Leiste.KarteMitte);
+        Pruefe("Knopf „Turm“ führt zurück", !s.Ui.Karte.Visible);
+        await Klick(s, s.Ui.Leiste.GruppeMitte(Baugruppe.Wege));
+        Pruefe("Gruppe „Wege“ zeigt die Treppe und wählt sie", s.Ui.Leiste.Gruppe == Baugruppe.Wege && s.Ui.Leiste.WerkzeugSichtbar(Werkzeug.Treppe)
+            && !s.Ui.Leiste.WerkzeugSichtbar(Werkzeug.Stuetze));
+        await Klick(s, s.Ui.Leiste.GruppeMitte(Baugruppe.Tragwerk));
+        Pruefe("Gruppe „Tragwerk“ kehrt zur zuletzt benutzten Stütze zurück", s.Ui.Leiste.WerkzeugSichtbar(Werkzeug.Stuetze)
+            && s.Ui.Leiste.Gruppe == Baugruppe.Tragwerk);
         s.Ui.Verwaltung.Oeffnen(s.Welt, Verwaltung.PersonalReiter);
         await Bild(s);
         var bewerber = s.Welt.Personal.Bewerber[0];
@@ -375,7 +387,7 @@ public static class Eingabeprobe
         await Klick(s, s.Ui.Verwaltung.Dienstleister.TruppKnopfMitte);
         Pruefe("und wieder abbestellen", s.Welt.Baufirma.Trupps == 1);
         s.Ui.Verwaltung.Schliessen();
-        await Klick(s, s.Ui.KnopfMitte(Werkzeug.Stuetze));
+        await WerkzeugKlick(s, Werkzeug.Stuetze);
         Pruefe("Mauerwerk-Stützen im Motel erst nach der Forschung", s.Ui.MaterialGesperrt("mauerwerk") && !s.Ui.MaterialGesperrt("holz"));
         await Taste(s, Key.R);
         await Bild(s);
@@ -425,6 +437,13 @@ public static class Eingabeprobe
     {
         s.GetViewport().PushInput(e);
         await Bild(s);
+    }
+
+    /// <summary>Werkzeug in der Hauptleiste waehlen: erst die Gruppe, falls es gerade nicht zu sehen ist.</summary>
+    private static async Task WerkzeugKlick(Hauptszene s, Werkzeug wz)
+    {
+        if (!s.Ui.Leiste.WerkzeugSichtbar(wz)) await Klick(s, s.Ui.Leiste.GruppeMitte(Werkzeugleiste.GruppeVon(wz)));
+        await Klick(s, s.Ui.KnopfMitte(wz));
     }
 
     private static async Task Klick(Hauptszene s, Vector2 punkt)

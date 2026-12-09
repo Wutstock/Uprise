@@ -15,7 +15,7 @@ public partial class Meldungszeile : Label
         SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft);
         GrowVertical = GrowDirection.Begin;
         OffsetLeft = 12;
-        OffsetBottom = -86;
+        OffsetBottom = -124;
         AddThemeColorOverride("font_outline_color", Colors.Black);
         AddThemeConstantOverride("outline_size", 6);
     }

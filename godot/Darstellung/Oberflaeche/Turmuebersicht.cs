@@ -12,7 +12,7 @@ namespace Uprise.Darstellung;
 /// </summary>
 public partial class Turmuebersicht : Control
 {
-    public const float Breite = 120, Oben = 152, FreiUnten = 130;
+    public const float Breite = 120, Oben = 152, FreiUnten = 168;
     private const float Rand = 6, MindestHoeheM = 15, LuftObenM = 6;
 
     private static readonly Color Himmel = new(0.11f, 0.15f, 0.19f, 0.85f);

@@ -96,6 +96,7 @@ public partial class Hauptszene : Node2D
         {
             new Auswahlwerkzeug(_kontext),
             new Raumwerkzeug(_kontext),
+            new Raumwerkzeug(_kontext, "treppe"),
             new Bauwerkzeug(_kontext, Werkzeug.Stuetze, BauteilArt.Stuetze),
             new Bauwerkzeug(_kontext, Werkzeug.Traeger, BauteilArt.Traeger),
             new Bauwerkzeug(_kontext, Werkzeug.Decke, BauteilArt.Decke),
@@ -172,6 +173,8 @@ public partial class Hauptszene : Node2D
         _tasten.Belegen(Tastenbelegung.Tempo4, () => TempoSetzen(4));
         _tasten.Belegen(Tastenbelegung.Abbrechen, Abbrechen);
         _tasten.Belegen(Tastenbelegung.Verwaltung, _geld.VerwaltungUmschalten);
+        _ui.VerwaltungGedrueckt += _geld.VerwaltungUmschalten;
+        _ui.ForschungGedrueckt += _personal.ForschungUmschalten;
         _tasten.Belegen(Tastenbelegung.Forschung, _personal.ForschungUmschalten);
         _tasten.Belegen(Tastenbelegung.Karte, _gaeste.KarteUmschalten);
     }
@@ -238,7 +241,9 @@ public partial class Hauptszene : Node2D
         MaterialienPruefen();
         _kamera.GelaendeBreiteMeter = _bauwerk.Grundstueck.BreiteMeter;
         if (_welt.Art == Spielart.Motel) BodenZeigen(false);
-        if (_welt.Art == Spielart.Motel && _werkzeugId == Werkzeug.Testlast) WaehleWerkzeug(Werkzeug.Stuetze); // Testlast nur im Sandkasten
+        if (_welt.Art == Spielart.Motel && _werkzeugId == Werkzeug.Testlast
+            || _welt.Art != Spielart.Motel && _werkzeugId is Werkzeug.Raum or Werkzeug.Treppe) WaehleWerkzeug(Werkzeug.Stuetze);
+        else _ui.WaehleWerkzeug(_werkzeugId); // Gruppe der Hauptleiste passend zur Spielart
         _nachAenderung = true;
         ZeigeUhr();
         Aktualisieren();
