@@ -1,6 +1,6 @@
 # Code-Richtlinie Uprise
 
-**Fassung:** 1.1 · **Datum:** 09.12.2026 · **Verantwortlich:** Felix (Technik) · **Gegengelesen:** Emre (Verständlichkeit) ✅
+**Fassung:** 1.2 · **Datum:** 09.12.2026 · **Verantwortlich:** Felix (Technik) · **Gegengelesen:** Emre (Verständlichkeit) ✅
 **Grundlage:** Norman, 09.12.2026: „Das ganze bitte objektorientiert und wartungsfreundlich aufbauen, wie es der Standard für solche Projekte ist (das bitte festschreiben für die Kollegen).“
 **Festgehalten als:** Leitplanke **L12** in `Designreferenz_v0_24.md` (Drive). Diese Datei ist die ausführliche Fassung für das Team.
 **Gilt für:** allen Code in diesem Repo, ab Stufe 0.4 verbindlich. Bestehender Code wird schrittweise angepasst (Bauplan 0.4, Abschnitt „Umbau“).
@@ -117,6 +117,7 @@ Ausnahmen (z. B. die eigentliche Rechenschleife des Lösers) werden im Kopfkomme
 2. Erst den Test schreiben (oder gleichzeitig), dann den Kern, dann die Anzeige.
 3. Zweite Rolle prüft gegen (Vier-Augen-Prinzip): Code-Durchsicht gegen diese Richtlinie.
 4. `pruefen.cmd` grün → Commit (kurze deutsche Nachricht, was und warum) → Push.
+5. **Nach `main` bringt das Team selbst** (Norman, 09.12.2026): Jeder fertige, geprüfte Schritt kommt über einen Pull Request mit aussagekräftigem Titel und Text, den das Team selbst zusammenführt. Norman muss nur noch in GitHub Desktop „Pull origin“ drücken und das Spiel starten. Nie ungeprüft nach `main`.
 
 ---
 
@@ -125,4 +126,5 @@ Ausnahmen (z. B. die eigentliche Rechenschleife des Lösers) werden im Kopfkomme
 | Fassung | Datum | Änderung |
 |---|---|---|
 | 1.0 | 09.12.2026 | Erste Fassung nach Normans Vorgabe; Prüfung des bestehenden Codes in `docs/Code-Pruefung_Stufe_0_3.md` |
+| 1.2 | 09.12.2026 | Ablauf Punkt 5: Das Team führt geprüfte Stände selbst nach `main` zusammen (Norman nach dem ersten 0.4-Test) |
 | 1.1 | 09.12.2026 | Texte: deutscher Satz als Schlüssel statt Kunstnamen wie `MELDUNG_EINSTURZ` (Felix beim Umbau U5). Grund: lesbarer Code, keine zweite Namensliste, ein Test hält die Sprachdatei vollständig. Tasten: Ort der Tabelle genannt |
