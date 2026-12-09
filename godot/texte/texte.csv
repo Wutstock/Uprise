@@ -7,10 +7,19 @@ Auslastung: {0}
 
 Statik: liegt auf dem Boden, trägt nichts.";
 "
+1 vorhandenes Teil mitgenutzt, spart {0}";
+"
 Auslastung etwa {0}";
 "
 Der Riss zählt wie 100 % Überlast.";
+"
+Mauerwerk gibt es nach der Forschung.";
+"
+Mit diesem Raum wäre etwas am Tragwerk überlastet. Bauen geht trotzdem.";
+"
+{0} vorhandene Teile mitgenutzt, spart {1}";
   (Zeit auf 1× gebremst);
+  ⚠ Das wird knapp;
  (Auslastung {0:0} %);
  (hier wurde schon gebohrt);
  + {0} Tage Aushärten;
@@ -25,6 +34,8 @@ Der Riss zählt wie 100 % Überlast.";
  – kaputt, nicht benutzbar;
  ⚠ überlastet;
 *knarz*;
+1 Decke;
+1 Stütze;
 1 · Eine Stütze mit Last;
 11 · Größte Spannweiten;
 12 · Wie hoch geht es?;
@@ -42,7 +53,6 @@ Der Riss zählt wie 100 % Überlast.";
 70 bis 85 % – gut beschäftigt (dünner Rand);
 8 · Ungleich belasteter Bau;
 85 bis 100 % – am Limit (dicker Rand);
-Ab {0} m breit, trägt {1:0} kg je m²;
 Abbrechen;
 Abreißen;
 Abreißen (Entf);
@@ -52,6 +62,7 @@ Alle Trümmer wegräumen (in Stufe 0.3 kostenlos);
 Ansicht zur Stelle bewegen (Leertaste);
 "Auf den Boden klicken: zeigt die Bodenschichten an dieser Stelle bis 10 m Tiefe.
 Kostet später 150 € (ab Stufe 0.4).";
+Ausbau {0}, Tragwerk {1}. Ab {2} m breit, Last {3:0} kg je m².;
 Auswahl;
 Außerhalb des Baugeländes.;
 Bau speichern (Strg+S);
@@ -77,6 +88,7 @@ Bodenart „{0}“ gibt es nicht.;
 ";
 Check-in to Skyline;
 Darunter fehlt eine Decke, auf der der Raum stehen kann.;
+Das Tragwerk für diesen Raum hätte keinen Halt.;
 Das neue Teil war zu viel:;
 Decke/Boden;
 "Decke/Boden = die Fläche, auf der man steht, über die ganze Gebäudetiefe (6 m).
@@ -199,7 +211,7 @@ Rahmen auf einem Stockwerk ziehen, dann die Raumart wählen. Oben braucht ein Ra
 Rahmen ziehen: Raum bauen;
 Raum;
 Raum Nr. {0} gibt es schon.;
-Raum einrichten: {0} m breit, Stockwerk {1};
+Raum einrichten: {0} m breit, {1};
 Raumart „{0}“ gibt es nicht.;
 Raumdatei ist leer.;
 Rechts steht ein zweites Stockwerk: Die rechte Seite gibt mehr Gewicht in den Boden.;
@@ -223,7 +235,6 @@ Statik (T);
 Statik: Wie viel Kraft braucht jedes Teil?;
 "Steht ohne Fundament auf dem Boden.
 ";
-Stockwerk {0};
 Stütze;
 Tag {0} · {1:00}:{2:00};
 Testlast;
@@ -232,6 +243,8 @@ Testlast Nr. {0} hat kein Gewicht.;
 Testlast:;
 Testlasten kommen auf einen Träger, eine Decke oder einen Stützenkopf.;
 Tiefe:;
+Tragwerk aus Holz neu: {0} ({1}, {2});
+Tragwerk: alles schon da;
 Träger;
 "Träger = Balken (schmal). Trägt Last und leitet sie zu den Stützen.
 Liegt auf mindestens zwei Stützen oder Wänden. Rastet auf 25 cm ein.";
@@ -300,11 +313,13 @@ zieht ;
 {0} (kaputt);
 {0} (trägt {1} je m²);
 {0} Bauteile · {1} · {2};
+{0} Decken;
 {0} Nr. {1};
 "{0} Nr. {1}
 ";
 {0} Std.;
 {0} Std. ({1} Tage);
+{0} Stützen;
 {0} Trümmerhaufen weggeräumt.;
 {0} abgerissen.;
 {0} abreißen? Es gibt {1} zurück. Das Tragwerk bleibt stehen.;
@@ -312,16 +327,17 @@ zieht ;
 {0} aus {1} gibt es nicht.;
 {0} braucht ein Fenster: an die linke oder rechte Gebäudekante bauen.;
 {0} braucht mindestens {1} m Breite.;
-{0} eingerichtet ({1} m).;
+{0} gebaut ({1} m, {2}).;
 {0} m;
 "{0} m breit · {1} · von {2} m bis {3} m
 ";
-{0} m breit, Stockwerk {1};
+{0} m breit, {1};
 {0} muss auf mindestens zwei Stützen oder Wänden liegen (bisher nur auf einer).;
 {0} muss auf mindestens zwei Stützen oder Wänden liegen.;
 {0} · Tag {1}/{2} · {3:00}:{4:00};
 {0} · bisher {1};
-{0} · {1} · {2} Std. Ausbau;
+{0} · {1} · {2};
+{0}. Stock;
 Überlappt mit {0} Nr. {1}.;
 über 100 % – überlastet (⚠, knarzt, bricht nach einer Weile);
 überlastet ⚠;

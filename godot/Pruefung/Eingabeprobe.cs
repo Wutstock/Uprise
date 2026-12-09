@@ -233,7 +233,8 @@ public static class Eingabeprobe
         Pruefe("Esc schließt „Raum einrichten“ ohne Raum", !s.Ui.Raumfenster.Visible && s.Welt.Raumplan.Anzahl == 5 && !s.Ui.Pausemenue.Visible);
         await Ziehen(s, (1, 4), (5, 4));
         await Klick(s, s.Ui.Raumfenster.KnopfMitte("zimmer_einfach"));
-        Pruefe("Zimmer oben eingerichtet, die Decke trägt seine Last", s.Welt.Raumplan.Anzahl == 6 && s.Bauwerk.Nutzlasten.Count == 4);
+        Pruefe("Zimmer oben gebaut: 2 Stützen und Dach neu, die Motel-Decke trägt seine Last",
+            s.Welt.Raumplan.Anzahl == 6 && s.Bauwerk.Nutzlasten.Count == 4 && s.Bauwerk.Anzahl == 11);
 
         // 25. Speichern und ueber das Pause-Menue laden: wieder Motel mit derselben Uhr.
         string uhr = s.Welt.Uhrzeit;
@@ -242,7 +243,7 @@ public static class Eingabeprobe
         await Taste(s, Key.Escape);
         await Klick(s, Menue.Mitte(s.Ui.Pausemenue.Laden));
         Pruefe("geladenes Motel hat Uhr und Bau zurück", s.Welt.Art == Uprise.Core.Welt.Spielart.Motel
-            && s.Welt.Uhrzeit == uhr && s.Bauwerk.Anzahl == 8 && s.Welt.Raumplan.Anzahl == 6 && !s.Ui.Pausemenue.Visible);
+            && s.Welt.Uhrzeit == uhr && s.Bauwerk.Anzahl == 11 && s.Welt.Raumplan.Anzahl == 6 && !s.Ui.Pausemenue.Visible);
 
         // 26. Zurueck in den Sandkasten ueber das Hauptmenue.
         await Taste(s, Key.Escape);

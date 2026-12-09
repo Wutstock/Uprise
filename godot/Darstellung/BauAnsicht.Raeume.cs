@@ -18,6 +18,9 @@ public partial class BauAnsicht
 
     public int? RaumAuswahlId { get; set; }
 
+    /// <summary>Standard-Tragwerk des Raums, der gerade angeboten wird: neue Teile halb durchsichtig, mitgenutzte grau umrandet.</summary>
+    public Raumangebot? RaumAngebot { get; set; }
+
     private void ZeichneRaeume()
     {
         if (Raeume is null) return;
@@ -42,6 +45,13 @@ public partial class BauAnsicht
     /// <summary>Auswahlrahmen und gezogener Rahmen, ueber dem Tragwerk gezeichnet.</summary>
     private void ZeichneRaumRahmen()
     {
+        if (RaumAngebot is { } angebot && Bauwerk is not null)
+        {
+            foreach (var t in angebot.NeueTeile) ZeichneBauteil(t, null, 0.5f);
+            foreach (int mitId in angebot.MitgenutzteTeile)
+                if (Bauwerk.Finde(mitId) is { } teil)
+                    DrawRect(Flaeche(teil).Grow(3 / Kamera!.Faktor), new Color(0.85f, 0.85f, 0.85f, 0.9f), false, 2 / Kamera.Faktor);
+        }
         if (Raeume is not null && RaumAuswahlId is { } id && Raeume.Finde(id) is { } gewaehlt)
             DrawRect(RaumFlaeche(gewaehlt.VonM, gewaehlt.BisM, gewaehlt.Stockwerk, Raeume.Katalog.RaumhoeheM).Grow(2 / Kamera!.Faktor),
                 AuswahlFarbe, false, 3 / Kamera.Faktor);

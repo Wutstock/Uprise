@@ -57,7 +57,7 @@ public partial class Hauptszene : Node2D
         _meldungen.Gemeldet += () => { ZeigeUhr(); Aktualisieren(); };
         _kontext = new Werkzeugkontext
         {
-            Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Verlauf = _verlauf, Katalog = _katalog, Ansicht = _ansicht, Ui = _ui, Kamera = _kamera,
+            Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Raumbau = _welt.Raumbau, Verlauf = _verlauf, Katalog = _katalog, Ansicht = _ansicht, Ui = _ui, Kamera = _kamera,
             Meldungen = _meldungen, Aktualisieren = Aktualisieren, StatikZeigen = StatikZeigen,
         };
         _abriss = new Abrissaktion(_kontext);
@@ -449,10 +449,15 @@ public partial class Hauptszene : Node2D
     /// <summary>Raumrahmen mit offenem Fenster „Raum einrichten“ zeigen (Probefoto).</summary>
     internal void RaumAnbieten(int von, int bis, int stockwerk)
     {
+        var angebote = Angebote(von, bis, stockwerk);
         _ansicht.RaumRahmen = (von, bis, stockwerk, true);
-        _ui.RaumAnbieten(_welt.Raumplan, von, bis, stockwerk, _ => { }, () => { });
+        _ansicht.RaumAngebot = angebote.FirstOrDefault(a => a.Moeglich);
+        _ui.RaumAnbieten(_welt.Raumplan, angebote, _ => { }, () => { });
         _ansicht.QueueRedraw();
     }
+
+    private List<Raumangebot> Angebote(int von, int bis, int stockwerk) =>
+        _welt.Raumplan.Katalog.Alle.Select(a => _welt.Raumbau.Anbieten(a.Id, von, bis, stockwerk)).ToList();
 
     /// <summary>Leertaste ohne Taste ausloesen.</summary>
     internal void ZumEreignis() => _meldungen.ZumEreignis();

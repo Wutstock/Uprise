@@ -46,7 +46,8 @@ public sealed class Raumplan
         LastenWeitergeben();
     }
 
-    public Pruefergebnis Pruefe(string artId, int vonM, int bisM, int stockwerk)
+    /// <param name="deckePruefen">Nein, wenn das Standard-Tragwerk die fehlende Decke darunter mitbaut (<see cref="Raumbau"/>).</param>
+    public Pruefergebnis Pruefe(string artId, int vonM, int bisM, int stockwerk, bool deckePruefen = true)
     {
         if (!Katalog.Gibt(artId)) return Pruefergebnis.Nein(T("Diese Raumart gibt es nicht."));
         var art = Katalog[artId];
@@ -57,7 +58,7 @@ public sealed class Raumplan
             return Pruefergebnis.Nein(T("Außerhalb des Baugeländes."));
         if (_raeume.Values.FirstOrDefault(r => r.Ueberlappt(vonM, bisM, stockwerk)) is { } da)
             return Pruefergebnis.Nein(T("Hier ist schon ein Raum ({0}).", Katalog[da.ArtId].Name));
-        if (stockwerk > 0 && !DeckeTraegt(vonM, bisM, stockwerk * Katalog.RaumhoeheM))
+        if (deckePruefen && stockwerk > 0 && !DeckeTraegt(vonM, bisM, stockwerk * Katalog.RaumhoeheM))
             return Pruefergebnis.Nein(T("Darunter fehlt eine Decke, auf der der Raum stehen kann."));
         if (art.BrauchtFenster && !Fensterplatz(vonM, bisM, stockwerk, ohne: null))
             return Pruefergebnis.Nein(T("{0} braucht ein Fenster: an die linke oder rechte Gebäudekante bauen.", art.Name));
@@ -140,18 +141,26 @@ public sealed class Raumplan
         return bis >= ziel;
     }
 
-    /// <summary>Nutzlast je Meter Raum als Punktlast in der Mitte des Meters (Gebaeudetiefe 6 m).</summary>
+    /// <summary>
+    /// Nutzlast eines Raums: je Meter eine Punktlast in der Mitte des Meters (Nutzlast × 6 m Gebaeudetiefe), negative IDs.
+    /// Im Erdgeschoss traegt der Boden selbst, dort gibt es keine Last.
+    /// </summary>
+    public IEnumerable<Testlast> LastenVon(Raum r)
+    {
+        if (r.Stockwerk == 0) yield break;
+        double tonnen = Katalog[r.ArtId].NutzlastKgM2 * Materialkatalog.GebaeudetiefeMeter / 1000;
+        int y = r.BodenM(Katalog.RaumhoeheM) * Punkt.ViertelJeMeter;
+        for (int m = r.VonM; m < r.BisM; m++)
+            yield return new Testlast(-(r.Id * 1000 + m), new Punkt(m * Punkt.ViertelJeMeter + 2, y), tonnen);
+    }
+
+    /// <summary>Gibt die Raumlasten an das Bauwerk in der Mitte des Meters (Gebaeudetiefe 6 m).</summary>
     private void LastenWeitergeben()
     {
         var lasten = new List<Testlast>();
         if (!_pauschal)
-            foreach (var r in _raeume.Values.Where(r => r.Stockwerk > 0))
-            {
-                double tonnen = Katalog[r.ArtId].NutzlastKgM2 * Materialkatalog.GebaeudetiefeMeter / 1000;
-                int y = r.BodenM(Katalog.RaumhoeheM) * Punkt.ViertelJeMeter;
-                for (int m = r.VonM; m < r.BisM; m++)
-                    lasten.Add(new Testlast(-(r.Id * 1000 + m), new Punkt(m * Punkt.ViertelJeMeter + 2, y), tonnen));
-            }
+            foreach (var r in _raeume.Values)
+                lasten.AddRange(LastenVon(r));
         _bw.NutzlastenSetzen(_pauschal, lasten);
         Geaendert?.Invoke();
     }

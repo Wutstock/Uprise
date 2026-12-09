@@ -37,11 +37,13 @@ internal static class Infotexte
         return Infofenster.GruendungText(g, bekannt, setzung);
     }
 
+    public static string Stockwerk(int stockwerk) => stockwerk == 0 ? T("Erdgeschoss") : T("{0}. Stock", stockwerk);
+
     /// <summary>Infotext zu einem Raum (Bauplan 0.4, Abschnitt 7).</summary>
     public static string Raum(Raumplan plan, Raum r)
     {
         var art = plan.Katalog[r.ArtId];
-        string lage = r.Stockwerk == 0 ? T("Erdgeschoss") : T("Stockwerk {0}", r.Stockwerk);
+        string lage = Stockwerk(r.Stockwerk);
         return T("{0} (Raum Nr. {1})\n", art.Name, r.Id)
             + T("{0} m breit · {1} · von {2} m bis {3} m\n", r.BreiteM, lage, r.VonM, r.BisM)
             + T("Zustand: {0}", Mass.Prozent(r.Zustand)) + (r.Kaputt ? T(" – kaputt, nicht benutzbar") : "") + "\n"

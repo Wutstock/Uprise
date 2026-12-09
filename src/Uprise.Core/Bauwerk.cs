@@ -102,6 +102,10 @@ public sealed class Bauwerk
     }
 
     /// <summary>Statik fuer eine gedachte Liste von Bauteilen mit allen Lasten dieses Baus (Vorschau, Raum-Popup).</summary>
+    /// <summary>Statik mit einer anderen Bauteilliste und zusaetzlichen Lasten (Vorschau „Raum einrichten“).</summary>
+    public Statikergebnis StatikMit(IReadOnlyList<Bauteil> liste, IEnumerable<Testlast> zusatz) =>
+        Statikrechnung.Berechne(liste, AlleLasten().Concat(zusatz).ToList(), Katalog, Setzungen.Funktion(liste), PauschaleNutzlast);
+
     public Statikergebnis StatikMit(IReadOnlyList<Bauteil> liste) =>
         Statikrechnung.Berechne(liste, AlleLasten(), Katalog, Setzungen.Funktion(liste), PauschaleNutzlast);
 

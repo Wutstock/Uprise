@@ -17,6 +17,7 @@ public sealed class Spielwelt
         Bauwerk = bauwerk;
         _start = start;
         Raumplan = new Raumplan(bauwerk, raumarten);
+        Raumbau = new Raumbau(bauwerk, Raumplan);
         Zeit = new Zeitlauf(bauwerk);
         Kalendersystem = new Kalendersystem(bauwerk);
         Zeit.Anmelden(Kalendersystem);
@@ -26,6 +27,9 @@ public sealed class Spielwelt
 
     /// <summary>Die Raeume im Gebaeude (Bauplan 0.4, Abschnitt 7).</summary>
     public Raumplan Raumplan { get; }
+
+    /// <summary>Standard-Tragwerk und Kosten fuer neue Raeume.</summary>
+    public Raumbau Raumbau { get; }
 
     public Zeitlauf Zeit { get; }
 

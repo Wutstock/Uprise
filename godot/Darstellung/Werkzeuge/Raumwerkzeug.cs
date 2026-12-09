@@ -9,6 +9,9 @@ namespace Uprise.Darstellung.Werkzeuge;
 /// </summary>
 internal sealed class Raumwerkzeug : IWerkzeug
 {
+    /// <summary>Tragwerk aus Holz; Mauerwerk kommt mit der Forschung (Bauplan 0.4, 7.3 und Teil F).</summary>
+    private const string Material = "holz";
+
     private readonly Werkzeugkontext _k;
     private (int X, int Stockwerk)? _start;
 
@@ -39,7 +42,7 @@ internal sealed class Raumwerkzeug : IWerkzeug
         var (von, bis) = Strecke(s.X, p);
         string? grund = bis - von < 1 ? null : EinfachsterGrund(von, bis, s.Stockwerk);
         _k.Ansicht.RaumRahmen = (von, bis, s.Stockwerk, grund is null);
-        _k.Ui.CursorHinweis(grund is null ? T("{0} m breit, Stockwerk {1}", bis - von, s.Stockwerk) : grund, p.Bildschirm, grund is null);
+        _k.Ui.CursorHinweis(grund is null ? T("{0} m breit, {1}", bis - von, Infotexte.Stockwerk(s.Stockwerk)) : grund, p.Bildschirm, grund is null);
         _k.Ansicht.QueueRedraw();
     }
 
@@ -50,8 +53,14 @@ internal sealed class Raumwerkzeug : IWerkzeug
         Abbrechen();
         if (bis - von < 1) return;
         _k.Ansicht.RaumRahmen = (von, bis, s.Stockwerk, true);
-        _k.Ui.RaumAnbieten(Plan, von, bis, s.Stockwerk, artId => Einrichten(artId, von, bis, s.Stockwerk),
-            () => { _k.Ansicht.RaumRahmen = null; _k.Ansicht.QueueRedraw(); });
+        var angebote = Plan.Katalog.Alle.Select(a => _k.Raumbau.Anbieten(a.Id, von, bis, s.Stockwerk, Material)).ToList();
+        _k.Ansicht.RaumAngebot = angebote.FirstOrDefault(a => a.Moeglich);
+        _k.Ui.RaumAnbieten(Plan, angebote, Bauen, () =>
+        {
+            _k.Ansicht.RaumRahmen = null;
+            _k.Ansicht.RaumAngebot = null;
+            _k.Ansicht.QueueRedraw();
+        });
     }
 
     public void Abbrechen()
@@ -61,20 +70,21 @@ internal sealed class Raumwerkzeug : IWerkzeug
         _k.Ansicht.QueueRedraw();
     }
 
-    private void Einrichten(string artId, int von, int bis, int stockwerk)
+    private void Bauen(Raumangebot angebot)
     {
         _k.Ansicht.RaumRahmen = null;
-        var raum = Plan.Einrichten(artId, von, bis, stockwerk, out var grund);
+        _k.Ansicht.RaumAngebot = null;
+        var raum = _k.Raumbau.Bauen(angebot, _k.Verlauf, out var grund);
         if (raum is null) _k.Ui.Meldung(grund ?? T("Geht hier nicht."), fehler: true);
-        else _k.Ui.Meldung(T("{0} eingerichtet ({1} m).", Plan.Katalog[artId].Name, raum.BreiteM));
+        else _k.Ui.Meldung(T("{0} gebaut ({1} m, {2}).", Plan.Katalog[angebot.ArtId].Name, raum.BreiteM, Mass.Euro(angebot.GesamtEuro)));
         _k.Aktualisieren();
     }
 
-    /// <summary>Grund, warum hier gar kein Raum passt (Ueberlappung, keine Decke, Gelaende); die Breite prueft das Fenster je Art.</summary>
+    /// <summary>Grund, warum hier gar kein Raum passt (Ueberlappung, kein Unterbau, Gelaende); die Breite prueft das Fenster je Art.</summary>
     private string? EinfachsterGrund(int von, int bis, int stockwerk)
     {
-        var p = Plan.Pruefe("abstellraum", von, bis, stockwerk);
-        return p.Erlaubt || p.Grund is null || p.Grund.Contains(Plan.Katalog["abstellraum"].Name) ? null : p.Grund;
+        var p = _k.Raumbau.Anbieten("abstellraum", von, bis, stockwerk, Material);
+        return p.Moeglich || p.Grund is null || p.Grund.Contains(Plan.Katalog["abstellraum"].Name) ? null : p.Grund;
     }
 
     private static (int Von, int Bis) Strecke(int start, Mauspunkt p)

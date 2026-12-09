@@ -86,8 +86,8 @@ public partial class Oberflaeche : CanvasLayer
     public void CursorHinweis(string? text, Vector2 position, bool ok) => _hinweis.Zeigen(text, position, ok);
     public void Warnung(Meldung m, bool gebremst) => _warnung.Zeigen(m, gebremst);
     public void Rueckfrage(string text, Action ja) => _rueckfrage.Fragen(text, ja);
-    public void RaumAnbieten(Raumplan plan, int von, int bis, int stockwerk, Action<string> gewaehlt, Action abgebrochen) =>
-        _raumfenster.Anbieten(plan, von, bis, stockwerk, gewaehlt, abgebrochen);
+    public void RaumAnbieten(Raumplan plan, IReadOnlyList<Raumangebot> angebote, Action<Raumangebot> gewaehlt, Action abgebrochen) =>
+        _raumfenster.Anbieten(plan, angebote, gewaehlt, abgebrochen);
 
     /// <summary>Offenes Raumfenster schliessen (Esc); true, wenn eines offen war.</summary>
     public bool RaumfensterSchliessen()
