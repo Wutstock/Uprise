@@ -32,6 +32,6 @@ internal static class Infotexte
         bool bekannt = bodenAufgedeckt;
         for (int m = g.XVon / 4; m <= (g.XBis - 1) / 4 && !bekannt; m++) bekannt = bauwerk.Boden.IstGebohrt(m);
         if (g.XVon == g.XBis) bekannt = bekannt || bauwerk.Boden.IstGebohrt(g.XVon / 4);
-        return Oberflaeche.GruendungText(g, bekannt, setzung);
+        return Infofenster.GruendungText(g, bekannt, setzung);
     }
 }

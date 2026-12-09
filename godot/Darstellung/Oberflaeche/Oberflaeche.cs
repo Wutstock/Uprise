@@ -1,0 +1,93 @@
+using Godot;
+using Uprise.Core;
+using Uprise.Core.Statik;
+using Uprise.Core.Versagen;
+
+namespace Uprise.Darstellung;
+
+/// <summary>
+/// Setzt die UI-Bausteine zusammen (Kopfleiste, Uhr, Warnkarte, Werkzeugleiste, Infofenster, Legende, Meldungen)
+/// und reicht ihre Ereignisse weiter. Meldet nur, was geklickt wurde; entscheidet nichts (Leitplanke L2, Code-Richtlinie 4.5).
+/// </summary>
+public partial class Oberflaeche : CanvasLayer
+{
+    private readonly Kopfleiste _kopf = new();
+    private readonly Uhranzeige _uhr = new();
+    private readonly Warnkarte _warnung = new();
+    private readonly Rueckfrage _rueckfrage = new();
+    private readonly Werkzeugleiste _werkzeuge = new();
+    private readonly Infofenster _info = new();
+    private readonly Legende _legende = new();
+    private readonly Meldungszeile _meldung = new();
+    private readonly Mauszeigerhinweis _hinweis = new();
+
+    public event Action<Werkzeug>? WerkzeugGewaehlt { add => _werkzeuge.WerkzeugGewaehlt += value; remove => _werkzeuge.WerkzeugGewaehlt -= value; }
+    public event Action<string>? MaterialGewaehlt { add => _werkzeuge.MaterialGewaehlt += value; remove => _werkzeuge.MaterialGewaehlt -= value; }
+    public event Action<double>? LastGewaehlt { add => _werkzeuge.LastGewaehlt += value; remove => _werkzeuge.LastGewaehlt -= value; }
+    public event Action<int>? TiefeGewaehlt { add => _werkzeuge.TiefeGewaehlt += value; remove => _werkzeuge.TiefeGewaehlt -= value; }
+    public event Action? SpeichernGedrueckt { add => _kopf.SpeichernGedrueckt += value; remove => _kopf.SpeichernGedrueckt -= value; }
+    public event Action? LadenGedrueckt { add => _kopf.LadenGedrueckt += value; remove => _kopf.LadenGedrueckt -= value; }
+    public event Action<bool>? StatikUmgeschaltet { add => _kopf.StatikUmgeschaltet += value; remove => _kopf.StatikUmgeschaltet -= value; }
+    public event Action<bool>? VerformungUmgeschaltet { add => _kopf.VerformungUmgeschaltet += value; remove => _kopf.VerformungUmgeschaltet -= value; }
+    public event Action<int>? BeispielGewaehlt { add => _kopf.BeispielGewaehlt += value; remove => _kopf.BeispielGewaehlt -= value; }
+    public event Action<int>? TempoGewaehlt { add => _uhr.TempoGewaehlt += value; remove => _uhr.TempoGewaehlt -= value; }
+    public event Action<bool>? BodenUmgeschaltet { add => _uhr.BodenUmgeschaltet += value; remove => _uhr.BodenUmgeschaltet -= value; }
+    public event Action? TruemmerRaeumenGedrueckt { add => _uhr.TruemmerRaeumenGedrueckt += value; remove => _uhr.TruemmerRaeumenGedrueckt -= value; }
+    public event Action<double, double>? ZurStelle { add => _warnung.ZurStelle += value; remove => _warnung.ZurStelle -= value; }
+    public event Action? AbreissenGedrueckt { add => _info.AbreissenGedrueckt += value; remove => _info.AbreissenGedrueckt -= value; }
+
+    /// <summary>Bausteine einhaengen; die Reihenfolge bestimmt, was oben liegt.</summary>
+    public void Aufbauen(Materialkatalog katalog)
+    {
+        AddChild(_kopf);
+        AddChild(_uhr);
+        AddChild(_warnung);
+        AddChild(_rueckfrage);
+        _werkzeuge.Aufbauen(katalog);
+        AddChild(_werkzeuge);
+        AddChild(_info);
+        AddChild(_legende);
+        AddChild(_meldung);
+        AddChild(_hinweis);
+    }
+
+    // ---------- Anzeigen ----------
+
+    public void ZeigeUhr(string uhrzeit, int tempo) => _uhr.ZeigeUhr(uhrzeit, tempo);
+    public void ZeigeZoom(float faktor) => _kopf.ZeigeZoom(faktor);
+    public void ZeigeSumme(int anzahl, Kennzahlen summe, int haengend, Statikergebnis statik, int truemmer = 0) =>
+        _kopf.ZeigeSumme(anzahl, summe, haengend, statik, truemmer);
+    public void ZeigeLegende(bool statik, bool verformung, double ueberhoehung, Statikergebnis ergebnis) =>
+        _legende.Zeigen(statik, verformung, ueberhoehung, ergebnis);
+    public void ZeigeInfo(Bauteil? b, Materialkatalog katalog, bool haengt, TeilErgebnis? statik = null,
+        string? versagen = null, string? gruendung = null) => _info.Zeigen(b, katalog, haengt, statik, versagen, gruendung);
+    public void Meldung(string text, bool fehler = false) => _meldung.Zeigen(text, fehler);
+    public void CursorHinweis(string? text, Vector2 position, bool ok) => _hinweis.Zeigen(text, position, ok);
+    public void Warnung(Meldung m, bool gebremst) => _warnung.Zeigen(m, gebremst);
+    public void Rueckfrage(string text, Action ja) => _rueckfrage.Fragen(text, ja);
+
+    // ---------- Knoepfe ohne Signal setzen (Tasten und Kern sind die Quelle) ----------
+
+    public void SetzeStatik(bool an) => _kopf.SetzeStatik(an);
+    public void SetzeVerformung(bool an) => _kopf.SetzeVerformung(an);
+    public void SetzeBoden(bool an) => _uhr.SetzeBoden(an);
+    public void WaehleWerkzeug(Werkzeug wz) => _werkzeuge.WaehleWerkzeug(wz);
+    public void WaehleMaterial(string id) => _werkzeuge.WaehleMaterial(id);
+    public void WaehleLast(double tonnen) => _werkzeuge.WaehleLast(tonnen);
+    public void WaehleTiefe(int tiefe) => _werkzeuge.WaehleTiefe(tiefe);
+    public void MaterialienFuer(BauteilArt? art, Materialkatalog katalog, bool testlast = false) =>
+        _werkzeuge.MaterialienFuer(art, katalog, testlast);
+
+    // ---------- Fuer die Eingabeprobe ----------
+
+    internal Vector2 KnopfMitte(Werkzeug wz) => _werkzeuge.KnopfMitte(wz);
+    internal Vector2 KnopfMitte(string materialId) => _werkzeuge.KnopfMitte(materialId);
+    internal bool MaterialGesperrt(string materialId) => _werkzeuge.MaterialGesperrt(materialId);
+    internal Vector2 LastKnopfMitte(double tonnen) => _werkzeuge.LastKnopfMitte(tonnen);
+    internal Vector2 TiefeKnopfMitte(int tiefe) => _werkzeuge.TiefeKnopfMitte(tiefe);
+    internal Vector2 StatikKnopfMitte => _kopf.StatikKnopfMitte;
+    internal Vector2 TempoKnopfMitte(int tempo) => _uhr.TempoKnopfMitte(tempo);
+    internal bool RueckfrageOffen => _rueckfrage.Visible;
+    internal string WarnungText => _warnung.Text;
+    internal void RueckfrageBeantworten(bool ja) => _rueckfrage.Beantworten(ja);
+}

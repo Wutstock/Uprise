@@ -1,0 +1,142 @@
+using Godot;
+using Uprise.Core;
+using static Uprise.Darstellung.UiBaukasten;
+
+namespace Uprise.Darstellung;
+
+/// <summary>Untere Leiste: Werkzeuge, Material, Testlast, Fundamenttiefe und Tastenhilfe (Bauplan 0.1 bis 0.3).</summary>
+public partial class Werkzeugleiste : PanelContainer
+{
+    /// <summary>Gewichte der Testlast in Tonnen (Bauplan 0.2, Abschnitt 2).</summary>
+    public static readonly double[] Lastgewichte = { 0.5, 1, 5 };
+
+    private static readonly (Werkzeug Wz, string Name, string Tipp)[] Werkzeuge =
+    {
+        (Werkzeug.Auswahl, "Auswahl", "Bauteil anklicken und ansehen"),
+        (Werkzeug.Stuetze, "Stütze", "Senkrecht. Steht auf dem Boden oder auf einem Träger bzw. einer Decke. Rastet auf 25 cm ein."),
+        (Werkzeug.Traeger, "Träger", "Träger = Balken (schmal). Trägt Last und leitet sie zu den Stützen.\nLiegt auf mindestens zwei Stützen oder Wänden. Rastet auf 25 cm ein."),
+        (Werkzeug.Decke, "Decke/Boden", "Decke/Boden = die Fläche, auf der man steht, über die ganze Gebäudetiefe (6 m).\n0,5 m dick, mit Zwischenboden für die Grundversorgung (Leitungen ab Stufe 0.5).\nLiegt auf Trägern, Stützen oder Wänden; Räume brauchen später eine Decke darunter.\nSpringt bevorzugt auf die Stockwerkslinien; die Oberkante ist der Fußboden."),
+        (Werkzeug.Wand, "Wand", "Senkrecht, trennt Räume und kann tragen. Rastet auf 1 m ein."),
+        (Werkzeug.Fundament, "Fundament", "Liegt im Boden und verteilt das Gewicht auf mehr Fläche. Auf der Bodenlinie ziehen:\nBreite = gezogene Länge, Tiefe 1, 2 oder 3 m (rechts wählen). Ein tieferes Fundament reicht in eine bessere Bodenschicht.\nAus Mauerwerk (Stein) oder Stahlbeton."),
+        (Werkzeug.Testlast, "Testlast", "Sandsäcke zum Ausprobieren: auf einen Träger, eine Decke oder einen Stützenkopf klicken.\nAuf vorhandene Sandsäcke klicken = wieder wegnehmen."),
+        (Werkzeug.Bohrung, "Probebohrung", "Auf den Boden klicken: zeigt die Bodenschichten an dieser Stelle bis 10 m Tiefe.\nKostet später 150 € (ab Stufe 0.4)."),
+        (Werkzeug.Abriss, "Abriss", "Bauteil anklicken und abreißen. Was dann nicht mehr aufliegt, stürzt mit ein (das Spiel fragt vorher).\nAuf Trümmer klicken = wegräumen."),
+    };
+
+    private readonly Dictionary<Werkzeug, Button> _werkzeugKnoepfe = new();
+    private readonly Dictionary<string, Button> _materialKnoepfe = new();
+    private readonly Dictionary<double, Button> _lastKnoepfe = new();
+    private readonly Dictionary<int, Button> _tiefeKnoepfe = new();
+    private readonly HBoxContainer _zeile = Zeile(6);
+
+    public event Action<Werkzeug>? WerkzeugGewaehlt;
+    public event Action<string>? MaterialGewaehlt;
+    public event Action<double>? LastGewaehlt;
+    public event Action<int>? TiefeGewaehlt;
+
+    public Werkzeugleiste()
+    {
+        Gestalten(this);
+        SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
+        GrowVertical = GrowDirection.Begin;
+    }
+
+    /// <summary>Knoepfe anlegen; die Materialien kommen aus dem Katalog.</summary>
+    public void Aufbauen(Materialkatalog katalog)
+    {
+        var spalte = new VBoxContainer();
+        AddChild(spalte);
+        spalte.AddChild(_zeile);
+        var werkzeugGruppe = new ButtonGroup();
+        foreach (var (wz, name, tipp) in Werkzeuge)
+        {
+            _werkzeugKnoepfe[wz] = Gruppenknopf(name, tipp, werkzeugGruppe, () => WerkzeugGewaehlt?.Invoke(wz));
+            _zeile.AddChild(_werkzeugKnoepfe[wz]);
+        }
+        MaterialReihe(katalog);
+        LastReihe();
+        TiefeReihe();
+        spalte.AddChild(Hilfe());
+    }
+
+    internal Vector2 KnopfMitte(Werkzeug wz) => _werkzeugKnoepfe[wz].GetGlobalRect().GetCenter();
+    internal Vector2 KnopfMitte(string materialId) => _materialKnoepfe[materialId].GetGlobalRect().GetCenter();
+    internal bool MaterialGesperrt(string materialId) => _materialKnoepfe[materialId].Disabled;
+    internal Vector2 LastKnopfMitte(double tonnen) => _lastKnoepfe[tonnen].GetGlobalRect().GetCenter();
+    internal Vector2 TiefeKnopfMitte(int tiefe) => _tiefeKnoepfe[tiefe].GetGlobalRect().GetCenter();
+
+    public void WaehleWerkzeug(Werkzeug wz) => _werkzeugKnoepfe[wz].SetPressedNoSignal(true);
+    public void WaehleMaterial(string id) => _materialKnoepfe[id].SetPressedNoSignal(true);
+    public void WaehleLast(double tonnen) => _lastKnoepfe[tonnen].SetPressedNoSignal(true);
+    public void WaehleTiefe(int tiefe) => _tiefeKnoepfe[tiefe].SetPressedNoSignal(true);
+
+    /// <summary>Graut Materialien aus, die es fuer die Bauteilart nicht gibt.</summary>
+    public void MaterialienFuer(BauteilArt? art, Materialkatalog katalog, bool testlast)
+    {
+        foreach (var m in katalog.Alle)
+        {
+            var k = _materialKnoepfe[m.Id];
+            bool erlaubt = !testlast && (art is null || m.Erlaubt(art.Value));
+            k.Disabled = !erlaubt;
+            k.TooltipText = erlaubt ? "" : art == BauteilArt.Fundament
+                ? "Fundamente gibt es aus Mauerwerk (Stein) oder Stahlbeton."
+                : (m.Hinweis ?? "Für dieses Bauteil nicht möglich.");
+        }
+    }
+
+    private void Abschnitt(string titel)
+    {
+        _zeile.AddChild(new VSeparator());
+        _zeile.AddChild(new Label { Text = titel });
+    }
+
+    private void MaterialReihe(Materialkatalog katalog)
+    {
+        Abschnitt("Material:");
+        var gruppe = new ButtonGroup();
+        foreach (var m in katalog.Alle)
+        {
+            string id = m.Id;
+            var k = Gruppenknopf(m.Name, "", gruppe, () => MaterialGewaehlt?.Invoke(id));
+            k.AddThemeColorOverride("font_color", new Color(m.Farbe).Lightened(0.55f));
+            k.AddThemeColorOverride("font_pressed_color", Colors.White);
+            k.AddThemeColorOverride("font_disabled_color", new Color(1, 1, 1, 0.25f));
+            _materialKnoepfe[id] = k;
+            _zeile.AddChild(k);
+        }
+    }
+
+    private void LastReihe()
+    {
+        Abschnitt("Testlast:");
+        var gruppe = new ButtonGroup();
+        foreach (double t in Lastgewichte)
+        {
+            _lastKnoepfe[t] = Gruppenknopf(Mass.Tonnen(t), $"Sandsäcke mit {Mass.Tonnen(t)}", gruppe, () => LastGewaehlt?.Invoke(t));
+            _zeile.AddChild(_lastKnoepfe[t]);
+        }
+    }
+
+    private void TiefeReihe()
+    {
+        Abschnitt("Tiefe:");
+        var gruppe = new ButtonGroup();
+        for (int t = Bauwerk.MinFundamentTiefe; t <= Bauwerk.MaxFundamentTiefe; t++)
+        {
+            int tiefe = t;
+            _tiefeKnoepfe[t] = Gruppenknopf($"{t} m", $"Fundament {t} m tief", gruppe, () => TiefeGewaehlt?.Invoke(tiefe));
+            _zeile.AddChild(_tiefeKnoepfe[t]);
+        }
+    }
+
+    private static Label Hilfe()
+    {
+        var hilfe = new Label
+        {
+            Text = "Linksklick ziehen = bauen (fängt an Enden und Kanten, gelbe Hilfslinien) · Mausrad = Zoom · mittlere Maustaste / WASD / Pfeile = Ansicht verschieben · Entf = löschen · Strg+Z / Strg+Y · Esc = abbrechen · T = Statik · V = Verformung · Q = Pause · 1 2 3 = Tempo · Leertaste = zur letzten Meldung",
+        };
+        hilfe.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.6f));
+        hilfe.AddThemeFontSizeOverride("font_size", 13);
+        return hilfe;
+    }
+}
