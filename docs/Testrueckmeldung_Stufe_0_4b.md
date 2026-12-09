@@ -1,0 +1,76 @@
+# Testrückmeldung Stufe 0.4b – geordnete Liste
+
+**Fassung:** 1.0 · **Datum:** 09.12.2026 · **Quelle:** Normans zweiter Test am PC (09.12.2026 abends, 15 Bildschirmfotos)
+**Zusammengestellt:** Felix (Technik) · **Gegengeprüft:** Emre (Form, Verständlichkeit) ✅, Leyla (Inhalt, Regeln) ✅
+**Statuszeichen:** ✅ erledigt · 🟡 halboffen · 🔴 offen · ⏸ zurückgestellt · ⚪ nicht mehr benötigt
+
+Die Nummern schließen an die erste Liste an (`Testrueckmeldung_Stufe_0_4.md`, T-01 bis T-25). Gruppen wie dort:
+
+- **A Fehler:** werden direkt behoben.
+- **B Fragen von Norman:** werden beantwortet.
+- **C Größere Wünsche ans Konzept:** brauchen eine Entscheidung von Norman (Fragerunden unten), dann Designreferenz und OFFEN.md.
+- **D Kleinigkeiten:** schnell gemacht, ändern nichts am Konzept.
+
+---
+
+## A Fehler (direkt behoben)
+
+| Nr. | Was Norman gesehen hat | Ursache (Felix) | Behebung | Status |
+|---|---|---|---|---|
+| T-29 | Die Pfeile der neuen 1-m-Stützen im Fenster „Raum einrichten“ erscheinen erst verzögert | Die Ansicht wurde nach dem Neurechnen der Stützen nicht sofort neu gezeichnet | Wird jetzt sofort neu gezeichnet | ✅ 09.12. |
+| T-30 | Karte am Mauszeiger sagt „Bringt Geld“, daneben steht −6 € | Gäste zahlen erst bei der Abreise. Bis dahin zählen nur die Kosten; der Text schaute nicht auf die Zahl | Steht der Schnitt im Minus, obwohl ein Gast da ist, heißt es jetzt: „Ein Gast wohnt hier und zahlt bei der Abreise. Bis dahin zählen nur die Kosten …“ | ✅ 09.12. |
+| T-31 | Infofenster zeigt −7 €, die Karte am Mauszeiger −6 € | Das offene Infofenster wurde bei neuen Buchungen nicht aufgefrischt | Infofenster frischt sich bei jeder Buchung auf | ✅ 09.12. |
+| T-34 | Oben leuchten „1“ und „4“ gleichzeitig (Norman: „Schwierigkeit“; gemeint sind die Tempo-Knöpfe 1× und 4×) | Eigenheit von Godot: Knöpfe einer Gruppe, die das Spiel selbst umschaltet, schalten die anderen nicht aus | Es leuchtet immer nur ein Knopf (gilt auch für Baugruppe, Material, Last, Tiefe) | ✅ 09.12. |
+| T-35 | Bei offenem Baumenü (z. B. Tragwerk) sollen Rechtsklick und Esc erst das Menü unten schließen | Rechtsklick öffnete gleich das Kontextmenü | Erst schließt die Baugruppe (zurück zu „Auswählen“), erst danach öffnen Rechtsklick/Esc Kontext- bzw. Pausemenü. Ein halb gezogener Rahmen wird wie bisher zuerst verworfen | ✅ 09.12. |
+| T-36 | Eine Überlastung verschwand, ohne dass man einen Einsturz sah; die Räume oben blieben stehen („Steht auf keiner Decke mehr“) | Eingebrochen war der lange Boden des Flurs (9 m frei zwischen 9 und 18 m) unter dem Komfortzimmer. Die Räume darauf wurden nicht mitgenommen | Räume ohne Decke stürzen jetzt mit ein: großes rotes **X**, Schrift „eingestürzt“, Zustand 0 %, der Gast geht ohne zu zahlen. Reparieren geht erst, wenn wieder eine Decke darunter ist (Norman: „erstmal mit einem großen X ausxen“) | ✅ 09.12. |
+
+## B Fragen von Norman (beantwortet)
+
+| Nr. | Frage | Antwort | Status |
+|---|---|---|---|
+| T-26 | Braucht die Rezeption Personal oder wird automatisch jemand eingestellt? | Sie braucht Personal. Zum Start ist schon eine Kraft angestellt (Doris Klingel, 6–22 Uhr, 12 Check-ins am Tag). Weitere stellt man in der Verwaltung unter „Personal“ ein; ab zwei Kräften ist rund um die Uhr offen. Eine feste Zuordnung „diese Person an diese Rezeption“ gibt es noch nicht (Wunsch T-51) | ✅ |
+| T-27 | Warum steht beim Zimmer plötzlich +13 €? | Der Gast hat bei der Abreise bezahlt. Die Zahl ist der Schnitt der letzten 7 Tage, darum springt sie nach einer Zahlung nach oben | ✅ |
+| T-28 | Was sind die braunen Haufen? | Trümmer von eingestürzten Teilen, sie liegen am Boden. Wegräumen mit dem Knopf „Trümmer räumen“. Das **Absinken** ist das Einsinken der Fundamente in weichen Boden (Moorlinse); tiefere Fundamente oder Probebohrung vorher helfen | ✅ |
+| T-32 | Der Flur war beim Bau des Bads plötzlich weg – abgerissen? | Nein. Auf dem Foto vom Bad-Rahmen gab es noch keinen Flur: Der Flur-Rahmen war gezogen, aber nicht mit „Bauen“ bestätigt; ein neuer Rahmen verwirft den alten. Verbesserung siehe D-Punkt T-32a | ✅ |
+| T-33 | War meine nachträgliche Stütze nötig? | Damals nicht: Das Tragwerk war höchstens zu 19 % belastet. Der spätere Einsturz kam vom langen Flurboden (T-36) | ✅ |
+
+## C Größere Wünsche ans Konzept (Entscheidung Norman)
+
+| Nr. | Wunsch | Vorschlag Team | Status |
+|---|---|---|---|
+| T-38 | Raumgruppe „Gästezimmer“: erst Rahmen ziehen, dann Einfach/Standard/Komfort wählen | Ja: unter „Räume“ ein Eintrag „Gästezimmer“; im Fenster nach dem Ziehen drei Knöpfe mit Preis, was nicht passt (z. B. Komfort ohne Fenster), ist grau mit Grund | 🔴 Runde 5 |
+| T-39 | Spielfeld und Texte getrennt skalieren (Texte sind jetzt zu groß) | Ja: zwei Regler „Oberflächengröße“ und „Schriftgröße“; der Spielfeld-Zoom bleibt beim Mausrad | 🔴 Runde 5 |
+| T-40 | Hotelname beim Spielstart, oben angezeigt | Eingabe im Fenster „Neues Spiel“ mit Zufallsvorschlag, oben links in der Statusleiste | 🔴 |
+| T-41 | Wege zu Bad und Imbiss beeinflussen Komfort und Preis | Mit echtem Laufen der Gäste (gehört zu Flur/Wege, später) | 🔴 |
+| T-42 | Bedürfnisse mit Warteschlange und Plätzen je Raum; Imbiss bringt Geld | Gehört zu Stufe 0.5/0.6 (Versorgung, Bedürfnisse) | 🔴 |
+| T-43 | Baupläne und Raumvorlagen als Forschung | In den Tech-Tree aufnehmen | 🔴 |
+| T-44 | Ausklappbare Übersicht rechts: wird gebaut, wird geforscht, Personal | Passt zur „Turmübersicht“ im UI-Konzept; als Klapp-Liste | 🔴 |
+| T-45 | Warnsymbol oben mit Liste dringender Probleme, per Rechtsklick eine Zeit lang ausblendbar | Baut auf der vorhandenen Problemliste auf | 🔴 |
+| T-46 | Reihenfolge von Bauliste und Forschung per Ziehen ändern, Fortschritt bleibt | Ja, technisch einfach | 🔴 |
+| T-47 | Reiter „Zufriedenheit“ im Rauminfo (rot/grün je Punkt) | Ja, zeigt, was dem Gast fehlt | 🔴 |
+| T-48 | Geld: links Einnahmen, rechts Ausgaben, rot/grün, Summenzeile | Ja, für die Verwaltung „Geld“ | 🔴 |
+| T-51 | Personal gezielt der Rezeption zuteilen | Kommt mit mehreren Rezeptionen | 🔴 |
+
+## D Kleinigkeiten
+
+| Nr. | Wunsch | Umsetzung | Status |
+|---|---|---|---|
+| T-32a | Ein gezogener, nicht bestätigter Rahmen geht beim nächsten Ziehen still verloren | Hinweis „Rahmen nicht gebaut“ oder Rückfrage | 🔴 |
+| T-37 | Überlastete Teile deutlicher, bevor sie brechen | Rote, blinkende Anzeige mit Restzeit am Teil | 🔴 |
+| T-49 | Höchstens eine Nachkommastelle, lieber keine | Meterangaben jetzt mit höchstens einer Stelle; Geld und Prozent ohne Stelle | ✅ 09.12. |
+| T-50 | Karte am Mauszeiger: aktueller Gewinn/Verlust und dringendstes Bedürfnis | Gewinn/Verlust steht jetzt auch in der normalen Ansicht. Das dringendste Bedürfnis kommt mit T-47 | 🟡 09.12. |
+
+## Regeln und Personal
+
+| Nr. | Was | Umsetzung | Status |
+|---|---|---|---|
+| T-52 | Neue Leitplanke von Norman: „Alle Informationen sollen schnell und klar für den Spieler ersichtlich sein und es soll intuitiv sein.“ | Designreferenz v0.26, Leitplanke L13 | ✅ 09.12. |
+| T-53 | Stellenakte „UI-/UX-Experte“ für Sabine – nur zur Überlegung, projektübergreifend (auch Mining Inc.) | Entwurf im Ordner `00_Personal_Allgemein` | ✅ 09.12. |
+
+---
+
+## Fragerunden an Norman
+
+- **Runde 5:** R5-1 Raumgruppe „Gästezimmer“ (T-38) · R5-2 Texte und Spielfeld getrennt skalieren (T-39)
+
+Antworten werden hier und in der Designreferenz mit Datum eingetragen.

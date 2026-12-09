@@ -18,7 +18,25 @@ public sealed class Raumplan
     {
         _bw = bauwerk;
         Katalog = katalog;
+        _bw.Eingestuerzt += () => OhneDeckeEinstuerzen();
     }
+
+    /// <summary>
+    /// Nach einem Einsturz: Fertige Raeume, die auf keiner Decke mehr stehen, stuerzen mit ein (kaputt, Zustand 0); ihre Gaeste
+    /// gehen. Baustellen bleiben, deren Decke kommt mit dem Auftrag. Norman 09.12.2026: vorerst mit grossem X zeigen (T-36).
+    /// Gibt die eingestuerzten Raeume zurueck.
+    /// </summary>
+    public IReadOnlyList<Raum> OhneDeckeEinstuerzen()
+    {
+        var weg = _raeume.Values.Where(r => !r.ImBau && !r.Kaputt && !Getragen(r)).ToList();
+        if (weg.Count == 0) return weg;
+        foreach (var r in weg) _raeume[r.Id] = r with { Zustand = 0, Kaputt = true };
+        Geaendert?.Invoke();
+        return weg;
+    }
+
+    /// <summary>Eingestuerzt = kaputt und ohne Decke darunter (wird mit grossem X gezeigt; reparieren geht erst mit neuer Decke).</summary>
+    public bool Eingestuerzt(Raum raum) => raum.Kaputt && !Getragen(raum);
 
     public Raumkatalog Katalog { get; }
 

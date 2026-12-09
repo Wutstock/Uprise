@@ -52,6 +52,17 @@ internal static class UiBaukasten
         return k;
     }
 
+    /// <summary>Genau diesen Knopf einer Gruppe gedrueckt zeigen, ohne Signal. SetPressedNoSignal allein loest die anderen
+    /// Knoepfe der Gruppe nicht (Godot), dann leuchten zwei zugleich (Testrueckmeldung T-34).</summary>
+    public static void NurDiesen<TSchluessel>(IReadOnlyDictionary<TSchluessel, Button> knoepfe, TSchluessel wahl) where TSchluessel : notnull
+    {
+        foreach (var (schluessel, k) in knoepfe)
+        {
+            bool an = EqualityComparer<TSchluessel>.Default.Equals(schluessel, wahl);
+            if (k.ButtonPressed != an) k.SetPressedNoSignal(an);
+        }
+    }
+
     public static HBoxContainer Zeile(int abstand)
     {
         var z = new HBoxContainer();

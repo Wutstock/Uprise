@@ -165,6 +165,7 @@ public partial class Oberflaeche : CanvasLayer
     internal bool PauseSichtbar => _pause.Visible;
     public void ZeigeGeld(double kontostand, double bilanz, bool vorschau) => _uhr.ZeigeGeld(kontostand, bilanz, vorschau);
     internal Vector2 GeldMitte => _uhr.GeldMitte;
+    internal int GedrueckteTempoKnoepfe => _uhr.GedrueckteTempoKnoepfe;
     public void ZeigeGaeste(double halbeSterne, int belegt, int zimmer) => _uhr.ZeigeGaeste(halbeSterne, belegt, zimmer);
     internal string GaesteText => _uhr.GaesteText;
     internal string GeldText => _uhr.GeldText;

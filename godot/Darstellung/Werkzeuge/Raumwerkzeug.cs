@@ -149,6 +149,7 @@ internal sealed class Raumwerkzeug : IWerkzeug
         _k.Ansicht.RaumRahmen = (von, bis, stockwerk, angebote.Any(a => a.Moeglich));
         _k.Ansicht.RaumAngebot = angebote.FirstOrDefault(a => a.Moeglich);
         _k.Ansicht.EngstellenZeigen = _k.Welt.StatikWarnzeichen;
+        _k.Ansicht.QueueRedraw(); // Stuetzen sofort an der neuen Stelle zeigen, nicht erst bei der naechsten Mausbewegung (T-29)
         _k.Ui.RaumAnbieten(Plan, angebote, Bauen, () =>
         {
             _offen = null;

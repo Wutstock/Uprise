@@ -47,6 +47,11 @@ public sealed class Instandhaltung
     /// <summary>Repariert einen Raum auf 100 % (auch einen kaputten), wenn das Geld reicht. -1 mit Grund, wenn nicht.</summary>
     public double Reparieren(Raum raum, out string? grund)
     {
+        if (_plan.Eingestuerzt(raum))
+        {
+            grund = Texte.Sprache.T("Der Raum ist eingestürzt: Erst muss wieder eine Decke darunter, dann kann er repariert werden.");
+            return -1;
+        }
         double kosten = ReparaturEuro(raum);
         if (!_kasse.Bezahlen(Geld.Buchungsgruppe.Bau, Texte.Sprache.T("Reparatur {0}", _plan.Katalog[raum.ArtId].Name), kosten, out grund, raum.Id))
             return -1;

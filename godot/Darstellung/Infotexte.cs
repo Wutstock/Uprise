@@ -111,7 +111,8 @@ internal static class Infotexte
             + T("Last auf dem Boden: {0:0} kg je m²\n", art.NutzlastKgM2)
             + (plan.Erreichbar(r) ? "" : T("⚠ Nicht erreichbar: Es fehlt eine Treppe darunter.\n"))
             + (art.BrauchtFenster && !plan.HatFenster(r) ? T("⚠ Kein Fenster mehr: Beide Seiten sind zugebaut.\n") : "")
-            + (plan.Getragen(r) ? "" : T("⚠ Steht auf keiner Decke mehr.\n"))
+            + (plan.Eingestuerzt(r) ? T("⚠ Eingestürzt: Die Decke darunter ist weg. Erst eine neue Decke bauen, dann reparieren.\n")
+                : plan.Getragen(r) ? "" : T("⚠ Steht auf keiner Decke mehr.\n"))
             + T("Abreißen gibt {0} zurück; das Tragwerk bleibt stehen.", Mass.Euro(plan.Kosten(r.ArtId) * plan.Katalog.AbrissErstattung));
     }
 }

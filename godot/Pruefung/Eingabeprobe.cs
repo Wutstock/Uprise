@@ -208,6 +208,13 @@ public static class Eingabeprobe
         // 22. Esc ohne Auswahl und ohne Aufziehen oeffnet das Pause-Menue; die Zeit steht, Esc schliesst wieder.
         s.Auswaehlen(null);
         s.TempoSetzen(2);
+        await Bild(s);
+        Pruefe("Nur ein Tempo-Knopf leuchtet, auch wenn das Spiel das Tempo setzt (T-34)", s.Ui.GedrueckteTempoKnoepfe == 1);
+        // Zweiter Spieltest (T-35): Bei offener Baugruppe schliesst Esc zuerst die Gruppe.
+        if (s.Ui.Leiste.Gruppe is null) await Klick(s, s.Ui.Leiste.GruppeMitte(Baugruppe.Tragwerk));
+        bool warOffen = s.Ui.Leiste.Gruppe is not null;
+        await Taste(s, Key.Escape);
+        Pruefe("Esc schließt zuerst die offene Baugruppe, kein Pause-Menü (T-35)", warOffen && s.Ui.Leiste.Gruppe is null && !s.Ui.Pausemenue.Visible);
         await Taste(s, Key.Escape);
         Pruefe("Esc öffnet das Pause-Menü und hält die Zeit an", s.Ui.Pausemenue.Visible && s.Zeit.Pausiert);
         await Taste(s, Key.Key3);
@@ -347,6 +354,8 @@ public static class Eingabeprobe
         await WerkzeugKlick(s, Werkzeug.Stuetze);
         await Klick(s, s.ZuBildschirm(28.5, 20));
         Pruefe("Linksklick daneben schließt das Infofenster (T-05)", !s.Ui.Info.Visible && s.RaumAuswahl is null);
+        await Rechtsklick(s, s.ZuBildschirm(28.5, 20));
+        Pruefe("Rechtsklick schließt zuerst die offene Baugruppe, kein Kontextmenü (T-35)", s.Ui.Leiste.Gruppe is null && !s.Ui.Kontextmenue.Visible);
         s.Auswaehlen(null);
         s.TempoSetzen(0);
         await Bild(s);
@@ -405,14 +414,14 @@ public static class Eingabeprobe
         s.Ui.Verwaltung.Schliessen();
         await Taste(s, Key.M);
         await Bild(s);
-        Pruefe("M öffnet die Karte, die Bauleiste verschwindet", s.Ui.Karte.Visible && !s.Ui.MaterialKnopfSichtbar);
+        Pruefe("M öffnet die Karte, die Bauleiste verschwindet", s.Ui.Karte.Visible && !s.Ui.MaterialKnopfSichtbar && !s.Ui.Leiste.GruppeSichtbar(Baugruppe.Raeume));
         await Klick(s, s.Ui.Karte.Mitte(Kartenansicht.Anlage.Haltestelle));
         Pruefe("Klick auf die Haltestelle zeigt Preis und Wirkung", s.Ui.Karte.PopupOffen && s.Ui.Karte.PopupText.Contains("4 Busse"));
         await Klick(s, s.Ui.Karte.BauenKnopfMitte);
         Pruefe("„Bauen“ stellt die Bushaltestelle für 400 € auf", s.Welt.Aussenanlagen.HaltestelleStufe == 1
             && s.Welt.Kasse.Buchungen.Any(b => b.Betrag == -400));
         await Taste(s, Key.Escape);
-        Pruefe("Esc führt von der Karte zurück zum Turm", !s.Ui.Karte.Visible && s.Ui.MaterialKnopfSichtbar && !s.Ui.Pausemenue.Visible);
+        Pruefe("Esc führt von der Karte zurück zum Turm", !s.Ui.Karte.Visible && s.Ui.Leiste.GruppeSichtbar(Baugruppe.Raeume) && !s.Ui.Pausemenue.Visible);
         await Klick(s, s.Ui.Leiste.KarteMitte);
         Pruefe("Knopf „Karte“ unten rechts öffnet die Karte, „Turm“ bleibt dort sichtbar", s.Ui.Karte.Visible && s.Ui.Leiste.KarteMitte.Y > 0);
         await Klick(s, s.Ui.Leiste.KarteMitte);

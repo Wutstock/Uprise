@@ -22,7 +22,8 @@ public static class Mass
     public static (double X, double Y) ZuMeter(Vector2 pixel) =>
         (pixel.X / PixelJeMeter, -pixel.Y / PixelJeMeter);
 
-    public static string Meter(double m) => m.ToString("0.##", Deutsch) + " m";
+    /// <summary>Hoechstens eine Nachkommastelle (Norman 09.12.2026, T-49).</summary>
+    public static string Meter(double m) => m.ToString("0.#", Deutsch) + " m";
 
     public static string Euro(double e) => Math.Round(e).ToString("#,##0", Deutsch).Replace("-", "−") + " €";
 

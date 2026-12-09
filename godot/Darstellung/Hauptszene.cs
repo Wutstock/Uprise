@@ -94,6 +94,7 @@ public partial class Hauptszene : Node2D
             _ansicht.ZustandAnsicht = an;
             _ansicht.QueueRedraw();
         });
+        _welt.Kasse.Geaendert += RauminfoAuffrischen;
         _kurzinfo = new Kurzinfosteuerung(_welt, _kontext, _ui.Kurzinfo, () => _ansichten.Aktuell);
 
         WaehleWerkzeug(Werkzeug.Stuetze);
@@ -370,7 +371,8 @@ public partial class Hauptszene : Node2D
                 break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true } when !_ui.MenueOffen:
                 // Laeuft gerade ein Rahmen oder ist „Raum einrichten“ offen, bricht der Rechtsklick nur ab (T-02).
-                if (!AufziehenVerwerfen()) _kontextaktionen.Oeffnen(Maus());
+                // Danach schliesst er erst die offene Baugruppe (freier Mauszeiger), erst dann kommt das Kontextmenue (T-35).
+                if (!AufziehenVerwerfen() && !BaugruppeSchliessen()) _kontextaktionen.Oeffnen(Maus());
                 break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left } links:
                 if (links.Pressed) LinksGedrueckt();
@@ -425,6 +427,17 @@ public partial class Hauptszene : Node2D
         return beschaeftigt || fenster;
     }
 
+    /// <summary>Offene Baugruppe unten schliessen: zurueck zu „Auswahl“ mit freiem Mauszeiger (Norman 09.12.2026, T-35).
+    /// true, wenn eine offen war.</summary>
+    private bool BaugruppeSchliessen()
+    {
+        if (_ui.Leiste.Gruppe is null) return false;
+        _ui.Leiste.GruppeSchliessen();
+        WaehleWerkzeug(Werkzeug.Auswahl);
+        _ui.CursorHinweis(null, Vector2.Zero, true);
+        return true;
+    }
+
     /// <summary>Esc: Aufziehen und Auswahl verwerfen; ist nichts zu verwerfen, oeffnet sich das Pause-Menue.</summary>
     private void Abbrechen()
     {
@@ -446,6 +459,8 @@ public partial class Hauptszene : Node2D
             _gaeste.KarteUmschalten();
             return;
         }
+        // Erst offene Fenster, dann die Baugruppe unten, erst danach das Pause-Menue (T-35).
+        if (BaugruppeSchliessen()) return;
         if (!_werkzeug.Beschaeftigt && _ansicht.AuswahlId is null && _ansicht.RaumAuswahlId is null)
         {
             PausemenueOeffnen();
@@ -548,6 +563,22 @@ public partial class Hauptszene : Node2D
 
     // ---------- Anzeige ----------
 
+    /// <summary>Infofenster des gewaehlten Raums neu fuellen; auch nach jeder Buchung, damit seine Zahlen zu den Zahlen
+    /// im Raum passen (T-31: −7 € im Fenster, −6 € im Raum).</summary>
+    private void RauminfoAuffrischen()
+    {
+        if (_ansicht.AuswahlId is not null || _ansicht.RaumAuswahlId is not { } rid) return;
+        if (_welt.Raumplan.Finde(rid) is not { } raum)
+        {
+            _ansicht.RaumAuswahlId = null;
+            return;
+        }
+        bool motel = _welt.Art == Spielart.Motel;
+        _ui.ZeigeRaum(Infotexte.Raum(_welt.Raumplan, raum) + (motel ? Infotexte.Gaeste(_welt.Gaeste, raum) : ""),
+            Infotexte.RaumBau(_bauwerk, _welt.Raumplan, raum), motel ? Infotexte.RaumGeld(_welt, raum) : null);
+        _ui.ZeigeReparatur(_welt.Instandhaltung.ReparaturEuro(raum));
+    }
+
     private void Aktualisieren()
     {
         var haengend = Tragpruefung.HaengendeBauteile(_bauwerk.Bauteile);
@@ -565,14 +596,7 @@ public partial class Hauptszene : Node2D
             auswahl is null ? null : Infotexte.Gruendung(_bauwerk, auswahl, _ansicht.BodenZeigen),
             auswahl is null || _welt.Art != Spielart.Motel ? null : Infotexte.Zustand(_bauwerk.ZustandVon(auswahl.Id)));
         _ui.ZeigeReparatur(auswahl is null || _welt.Art != Spielart.Motel ? null : _welt.Instandhaltung.ReparaturEuro(auswahl));
-        if (auswahl is null && _ansicht.RaumAuswahlId is { } rid && _welt.Raumplan.Finde(rid) is { } raum)
-        {
-            bool motel = _welt.Art == Spielart.Motel;
-            _ui.ZeigeRaum(Infotexte.Raum(_welt.Raumplan, raum) + (motel ? Infotexte.Gaeste(_welt.Gaeste, raum) : ""),
-                Infotexte.RaumBau(_bauwerk, _welt.Raumplan, raum), motel ? Infotexte.RaumGeld(_welt, raum) : null);
-            _ui.ZeigeReparatur(_welt.Instandhaltung.ReparaturEuro(raum));
-        }
-        else if (_ansicht.RaumAuswahlId is not null) _ansicht.RaumAuswahlId = null;
+        if (auswahl is null && _ansicht.RaumAuswahlId is not null) RauminfoAuffrischen();
         InfoPlatzieren(auswahl);
         _ui.ZeigeTurm(_bauwerk, _welt.Raumplan, _zeit.Gewarnt, _welt.Art == Spielart.Motel);
         AusschnittMelden();

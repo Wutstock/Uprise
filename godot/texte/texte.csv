@@ -176,6 +176,7 @@ Braucht zuerst: {0}.;
 ";
 Bringt Geld: Ein Gast wohnt hier.;
 Bringt gerade nichts: kein Gast. Wartung, Reinigung und Strom kosten trotzdem.;
+Bringt nichts: eingestürzt. Erst eine neue Decke darunter bauen, dann reparieren.;
 Bringt nichts: kaputt, erst reparieren.;
 Bringt nichts: keine Treppe hierher.;
 Bringt noch nichts: wird gerade gebaut.;
@@ -209,6 +210,7 @@ Den gespeicherten Stand laden;
 Den zuletzt gespeicherten Stand laden;
 Der Boden unter dem Raum hätte bei {0} bis {1} m keinen Halt. Tipp: erst eine Stütze darunter bauen oder den Rahmen bis über die nächste Stütze ziehen.;
 Der Rahmen reicht nur noch für {0}.;
+Der Raum ist eingestürzt: Erst muss wieder eine Decke darunter, dann kann er repariert werden.;
 Der Spielstand enthält ein ungültiges Bauteil: {0};
 Der Spielstand enthält eine ungültige Testlast: {0};
 Der Spielstand enthält einen ungültigen Boden: {0};
@@ -250,6 +252,7 @@ Ein 6 m langer Stahlträger mit 2 t in der Mitte. In der Mitte biegt er sich am 
 Ein Fundament ist {0} bis {1} m tief.;
 Ein Fundament kommt in den Boden: auf der Bodenlinie ziehen.;
 Ein Gast ist ohne zu zahlen gegangen: Sein Zimmer gibt es nicht mehr.;
+Ein Gast wohnt hier und zahlt bei der Abreise. Bis dahin zählen nur die Kosten, darum steht der Schnitt noch im Minus.;
 Ein Holzhaus ohne Fundament direkt auf Moor. Die Füße drücken zu stark: Das Haus versinkt jeden Tag ein paar Zentimeter im Moor. Die Last verteilt sich dabei um, darum bleibt es heil. Lass die Zeit mit 4× laufen.;
 Ein Holzträger mit 5 t Sandsäcken hält gerade noch (etwa 95 %). Stell mit dem Werkzeug Testlast noch 5 t daneben: Über 150 % bricht er sofort, ohne Vorwarnung.;
 Ein Raum braucht mindestens 2 Stützen.;
@@ -337,6 +340,7 @@ Im Minus nimmt niemand Aufträge an. Erst Geld beschaffen (Kredit in der Verwalt
 Im Minus! Noch 1 Tag bis zur Pleite. Kredit aufnehmen oder Kosten senken.;
 Im Minus! Noch {0} Tage bis zur Pleite. Kredit aufnehmen oder Kosten senken.;
 Im Sandkasten ist alles erforscht.;
+Im Schnitt am Tag: {0};
 Im Schnitt am Tag: {0}{1};
 "Im Schnitt am Tag: {0}{1}
 ";
@@ -601,6 +605,7 @@ ab {0:0.#} m {1};
 am Limit;
 braucht {0};
 dringend reparieren;
+eingestürzt;
 entspannt;
 gerissen – Mauerwerk hält keinen Zug aus;
 gibt langsam nach;
@@ -706,6 +711,8 @@ Der letzte Bericht steht in der Verwaltung.";
 ⚠ *knarz* – {0} Teile sind überlastet. {1} Nr. {2} gibt {3} nach.;
 ⚠ Der Bau kippt! ({0});
 ⚠ Der Bau steht gefährlich schief ({0}). Das Gewicht drückt zur tiefen Seite.;
+"⚠ Eingestürzt: Die Decke darunter ist weg. Erst eine neue Decke bauen, dann reparieren.
+";
 ⚠ Hält noch etwa {0:0} Std.;
 ⚠ Hält nur noch weniger als eine Stunde.;
 "⚠ Kein Fenster mehr: Beide Seiten sind zugebaut.

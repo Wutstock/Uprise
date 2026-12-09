@@ -63,7 +63,9 @@ public static class Versagensrechnung
             if (naechste.Count == 0) naechste = SofortBrueche(bw);
             if (naechste.Count == 0) break;
         }
-        return teile.Count == 0 && lasten.Count == 0 ? Einsturz.Keiner : new Einsturz(teile, lasten, truemmer);
+        if (teile.Count == 0 && lasten.Count == 0) return Einsturz.Keiner;
+        bw.EinsturzMelden();
+        return new Einsturz(teile, lasten, truemmer);
     }
 
     /// <summary>Nach einer Aenderung: was jetzt sofort bricht oder nicht mehr aufliegt.</summary>
