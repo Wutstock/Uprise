@@ -5,7 +5,7 @@ namespace Uprise.Darstellung;
 
 /// <summary>
 /// Pruefhilfe fuer das Team (nicht fuer Spieler): Mit "-- --probefoto=PFAD [--zoom=STUFE] [--beispiel]
-/// [--beispielbau=NR] [--statik] [--verformung] [--auswahl=ID]"
+/// [--beispielbau=NR] [--statik] [--verformung] [--auswahl=ID] [--boden] [--pause] [--stunden=N] [--bohren=M,M]"
 /// baut das Spiel ein Beispiel auf, speichert ein Bildschirmfoto und beendet sich. So lassen sich Ansicht und
 /// Raster ohne Klicken pruefen.
 /// </summary>
@@ -26,6 +26,14 @@ public static class Probefoto
         if (laden is not null) Spielstand.Laden(szene.Bauwerk, File.ReadAllText(laden));
         string? beispielbau = args.FirstOrDefault(a => a.StartsWith("--beispielbau="))?["--beispielbau=".Length..];
         if (int.TryParse(beispielbau, out int nummer)) szene.BeispielLaden(nummer);
+        if (args.Contains("--pause")) szene.TempoSetzen(0);
+        if (args.Contains("--boden")) szene.BodenZeigen(true);
+        string? bohren = args.FirstOrDefault(a => a.StartsWith("--bohren="))?["--bohren=".Length..];
+        if (bohren is not null)
+            foreach (var m in bohren.Split(',')) if (int.TryParse(m, out int meter)) szene.Bauwerk.Bohren(meter);
+        string? stunden = args.FirstOrDefault(a => a.StartsWith("--stunden="))?["--stunden=".Length..];
+        if (double.TryParse(stunden, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double h))
+            szene.ZeitVorspulen(h);
         if (args.Contains("--statik")) szene.StatikZeigen(true);
         if (args.Contains("--verformung")) szene.VerformungZeigen(true);
         string? auswahl = args.FirstOrDefault(a => a.StartsWith("--auswahl="))?["--auswahl=".Length..];

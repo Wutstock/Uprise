@@ -1,11 +1,13 @@
 using Godot;
 using Uprise.Core;
+using Uprise.Core.Boden;
 using Uprise.Core.Statik;
+using Uprise.Core.Versagen;
 
 namespace Uprise.Darstellung;
 
 /// <summary>
-/// Bau-Sandkasten (Stufe 0.1) mit Statik-Ansicht (Stufe 0.2): verbindet Kern (Bauwerk, Verlauf, Pruefung, Spielstand) mit Kamera, Ansicht und Leisten.
+/// Bau-Sandkasten (Stufe 0.1) mit Statik-Ansicht (Stufe 0.2), Zeit, Boden und Einsturz (Stufe 0.3): verbindet Kern (Bauwerk, Verlauf, Pruefung, Spielstand) mit Kamera, Ansicht und Leisten.
 /// Steuerung nach Designreferenz 1.8: Linksklick fuehrt aus, Mausrad zoomt, Rechtsklick bleibt frei (Kontextmenue spaeter, OF-029).
 /// </summary>
 public partial class Hauptszene : Node2D
@@ -30,6 +32,10 @@ public partial class Hauptszene : Node2D
     private bool _mitteGedrueckt;
     private Vector2 _mausBildschirm;
     private double _lastTonnen = 1;
+    private int _tiefe = 1;
+    private Zeitlauf _zeit = null!;
+    private bool _nachAenderung;
+    private double _knarzTakt;
 
     /// <summary>Vorschau-Rechnung beim Ziehen nur, solange eine Rechnung schneller ist als das (sonst ruckelt es).</summary>
     private const double VorschauBudgetMs = 30;
@@ -40,6 +46,7 @@ public partial class Hauptszene : Node2D
         _katalog = Materialkatalog.Standard();
         _bauwerk = new Bauwerk(_katalog);
         _verlauf = new Verlauf(_bauwerk);
+        _zeit = new Zeitlauf(_bauwerk);
 
         _kamera = new Kamera();
         AddChild(_kamera);
@@ -61,14 +68,94 @@ public partial class Hauptszene : Node2D
         _ui.BeispielGewaehlt += BeispielLaden;
         _ui.LastGewaehlt += t => { _lastTonnen = t; WaehleWerkzeug(Werkzeug.Testlast); };
         _ui.WaehleLast(_lastTonnen);
+        _ui.TempoGewaehlt += t => { _zeit.SetzeTempo(t); ZeigeUhr(); };
+        _ui.TiefeGewaehlt += t => { _tiefe = t; _ui.WaehleTiefe(t); if (_werkzeug != Werkzeug.Fundament) WaehleWerkzeug(Werkzeug.Fundament); };
+        _ui.WaehleTiefe(_tiefe);
+        _ui.BodenUmgeschaltet += BodenZeigen;
+        _ui.TruemmerRaeumenGedrueckt += () =>
+        {
+            int n = _bauwerk.AlleTruemmerRaeumen();
+            _ui.Meldung(n == 0 ? "Hier liegen keine Trümmer." : $"{n} Trümmerhaufen weggeräumt.");
+        };
+        _ui.ZurStelle += (x, y) => _kamera.Zentriere(Mass.ZuPixel(x, y));
 
         WaehleWerkzeug(Werkzeug.Stuetze);
         _ui.WaehleMaterial(_material);
         _ui.ZeigeZoom(_kamera.Faktor);
         Aktualisieren();
-        _ui.Meldung("Willkommen im Bau-Sandkasten. 1 Kästchen = 1 m, ein Stockwerk = 3 Kästchen. Neu: Statik (T).");
+        ZeigeUhr();
+        _ui.Meldung("Willkommen im Bau-Sandkasten. Neu in Stufe 0.3: Die Zeit läuft (Leertaste = Pause), Überlast bricht, der Boden gibt nach.");
 
         Probefoto.StartenFallsGewuenscht(this, _verlauf, _kamera);
+    }
+
+    // ---------- Zeit (Stufe 0.3) ----------
+
+    public override void _Process(double delta)
+    {
+        if (_nachAenderung)
+        {
+            _nachAenderung = false;
+            Melden(_zeit.NachAenderung());
+        }
+        Melden(_zeit.Takt(delta));
+        ZeigeUhr();
+        // Knarzende Teile blinken mit ihrer Sprechblase: dafuer gelegentlich neu zeichnen.
+        _knarzTakt -= delta;
+        if (_zeit.Gewarnt.Count > 0 && _knarzTakt <= 0)
+        {
+            _knarzTakt = 0.35;
+            _ansicht.Gewarnt = _zeit.Gewarnt;
+            _ansicht.QueueRedraw();
+            if (_ansicht.AuswahlId is not null) Aktualisieren(); // „Hält noch etwa …“ laufend
+
+        }
+    }
+
+    private void Melden(IReadOnlyList<Meldung> meldungen)
+    {
+        if (meldungen.Count == 0) return;
+        // Die wichtigste Meldung oben zeigen: Einsturz vor Warnung vor Schraeglage.
+        var wichtig = meldungen.OrderBy(m => m.Art switch
+        {
+            Meldungsart.Einsturz => 0,
+            Meldungsart.Warnung => 1,
+            Meldungsart.Schraeglage => 2,
+            _ => 3,
+        }).First();
+        _ui.Warnung(wichtig, _zeit.Gebremst);
+        ZeigeUhr();
+        Aktualisieren();
+    }
+
+    private void ZeigeUhr() => _ui.ZeigeUhr(_zeit.Uhrzeit, _zeit.Tempo);
+
+    /// <summary>Neue Uhr nach Laden oder Beispiel: Warnliste und Schraeglage neu, Tempo bleibt.</summary>
+    private void ZeitNeu()
+    {
+        int tempo = _zeit.Tempo;
+        _zeit = new Zeitlauf(_bauwerk);
+        _zeit.SetzeTempo(tempo);
+        _nachAenderung = true;
+        ZeigeUhr();
+    }
+
+    internal Zeitlauf Zeit => _zeit;
+
+    /// <summary>Fuer Probefotos und Eingabeprobe: Spielzeit vorspulen, Meldungen wie im Spiel.</summary>
+    internal void ZeitVorspulen(double stunden) => Melden(_zeit.Voranschreiten(stunden));
+
+    internal void TempoSetzen(int tempo)
+    {
+        _zeit.SetzeTempo(tempo);
+        ZeigeUhr();
+    }
+
+    internal void BodenZeigen(bool an)
+    {
+        _ansicht.BodenZeigen = an;
+        _ui.SetzeBoden(an);
+        Aktualisieren();
     }
 
     // ---------- Werkzeuge ----------
@@ -79,6 +166,7 @@ public partial class Hauptszene : Node2D
         Werkzeug.Traeger => BauteilArt.Traeger,
         Werkzeug.Decke => BauteilArt.Decke,
         Werkzeug.Wand => BauteilArt.Wand,
+        Werkzeug.Fundament => BauteilArt.Fundament,
         _ => null,
     };
 
@@ -155,7 +243,7 @@ public partial class Hauptszene : Node2D
         var (x, y) = MausMeter();
         if (ArtVon(_werkzeug) is { } art)
         {
-            _ziehStart = Fangen.Start(_bauwerk, art, x, y, FangRadius).Punkt;
+            _ziehStart = StartPunkt(art, x, y);
             MausBewegt(_mausBildschirm);
             return;
         }
@@ -164,14 +252,53 @@ public partial class Hauptszene : Node2D
             TestlastKlick(x, y);
             return;
         }
+        if (_werkzeug == Werkzeug.Bohrung)
+        {
+            Bohren(x, y);
+            return;
+        }
         var getroffen = TrifftBild() ?? _bauwerk.AmPunkt(x, y, AuswahlAbstandMeter);
         if (_werkzeug == Werkzeug.Abriss)
         {
             if (getroffen is not null) Abreissen(getroffen.Id);
+            else if (_bauwerk.TruemmerAm(x, y) is { } truemmer)
+            {
+                _bauwerk.TruemmerRaeumen(truemmer.Id);
+                _ui.Meldung("Trümmerhaufen weggeräumt.");
+            }
             return;
         }
         _ansicht.AuswahlId = getroffen?.Id;
         Aktualisieren();
+    }
+
+    /// <summary>Startpunkt beim Aufziehen; ein Fundament liegt immer auf der Bodenlinie.</summary>
+    private Punkt StartPunkt(BauteilArt art, double x, double y)
+    {
+        var p = Fangen.Start(_bauwerk, art, x, y, FangRadius).Punkt;
+        return art == BauteilArt.Fundament ? p with { Y = 0 } : p;
+    }
+
+    private Punkt EndPunkt(BauteilArt art, Punkt start, double x, double y)
+    {
+        var p = Fangen.Ende(_bauwerk, art, start, x, y, FangRadius).Punkt;
+        return art == BauteilArt.Fundament ? p with { Y = 0 } : p;
+    }
+
+    private int TiefeFuer(BauteilArt art) => art == BauteilArt.Fundament ? _tiefe : 0;
+
+    /// <summary>Probebohrung: deckt einen Meter Boden bis 10 m Tiefe auf (Bauplan 4.6).</summary>
+    private void Bohren(double x, double y)
+    {
+        int meter = (int)Math.Floor(x);
+        if (y > 1.5 || meter < 0 || meter >= Raster.BaugelaendeBreiteMeter)
+        {
+            _ui.Meldung("Für eine Probebohrung auf den Boden klicken.", fehler: true);
+            return;
+        }
+        bool neu = _bauwerk.Bohren(meter);
+        _ui.Meldung($"Probebohrung bei {meter} m: " + _bauwerk.Boden.Beschreibung(meter + 0.5, _bauwerk.Regeln)
+            + (neu ? "" : " (hier wurde schon gebohrt)"));
     }
 
     /// <summary>Bauteil, dessen gezeichnete Flaeche unter der Maus liegt (z. B. die untere Haelfte einer dicken Decke).</summary>
@@ -186,7 +313,7 @@ public partial class Hauptszene : Node2D
     {
         if (_ziehStart is not { } start || ArtVon(_werkzeug) is not { } art) return;
         var (x, y) = MausMeter();
-        var ende = Fangen.Ende(_bauwerk, art, start, x, y, FangRadius).Punkt;
+        var ende = EndPunkt(art, start, x, y);
         _ziehStart = null;
         _ansicht.Vorschau = null;
         if (start == ende)
@@ -194,14 +321,24 @@ public partial class Hauptszene : Node2D
             _ansicht.QueueRedraw();
             return; // nur geklickt, nicht gezogen
         }
-        var teil = _verlauf.Setzen(art, _material, start, ende, out var grund);
+        var teil = _verlauf.Setzen(art, _material, start, ende, out var grund, TiefeFuer(art));
         if (teil is null) _ui.Meldung(grund ?? "Geht hier nicht.", fehler: true);
+        else EinsturzMelden(_verlauf.LetzterEinsturz, "Das neue Teil war zu viel:");
         MausBewegt(_mausBildschirm);
     }
 
     private void MausBewegt(Vector2 bildschirm)
     {
         var art = ArtVon(_werkzeug);
+        if (_werkzeug == Werkzeug.Bohrung)
+        {
+            _ansicht.Fang = null;
+            _ansicht.Auflager = null;
+            var (bx, _) = MausMeter();
+            _ui.CursorHinweis($"Probebohrung bei {Math.Floor(bx):0} m", bildschirm, true);
+            _ansicht.QueueRedraw();
+            return;
+        }
         if (_werkzeug == Werkzeug.Testlast)
         {
             var (lx, ly) = MausMeter();
@@ -223,7 +360,7 @@ public partial class Hauptszene : Node2D
         if (_ziehStart is { } start)
         {
             var fang = Fangen.Ende(_bauwerk, art.Value, start, x, y, FangRadius);
-            var ende = fang.Punkt;
+            var ende = EndPunkt(art.Value, start, x, y);
             _ansicht.Fang = fang;
             _ansicht.Auflager = null;
             if (start == ende)
@@ -234,25 +371,27 @@ public partial class Hauptszene : Node2D
             else
             {
                 var (s, e) = Bauwerk.Ordnen(start, ende);
-                var vorschau = new Bauteil(0, art.Value, _material, s, e);
-                var pruefung = _bauwerk.Pruefe(art.Value, _material, start, ende);
+                var vorschau = new Bauteil(0, art.Value, _material, s, e, TiefeFuer(art.Value));
+                var pruefung = _bauwerk.Pruefe(art.Value, _material, start, ende, tiefeMeter: TiefeFuer(art.Value));
                 _ansicht.Vorschau = vorschau;
                 _ansicht.VorschauErlaubt = pruefung.Erlaubt;
-                if (!vorschau.IstSenkrecht)
+                if (!vorschau.IstSenkrecht && !vorschau.IstFundament)
                 {
                     var liste = _bauwerk.Bauteile.ToList();
                     _ansicht.Auflager = Tragpruefung.Auflager(vorschau, liste, Tragpruefung.StehendeBauteile(liste));
                 }
                 _ui.CursorHinweis(pruefung.Erlaubt
-                    ? $"{Mass.Meter(vorschau.LaengeMeter)} · {Mass.Kurz(_katalog.Berechne(vorschau))}" + VorschauAuslastung(vorschau)
+                    ? $"{Mass.Meter(vorschau.LaengeMeter)}" + (vorschau.IstFundament ? $" breit, {vorschau.TiefeMeter} m tief" : "")
+                      + $" · {Mass.Kurz(_katalog.Berechne(vorschau))}" + (vorschau.IstFundament ? "" : VorschauAuslastung(vorschau))
                     : pruefung.Grund, bildschirm, pruefung.Erlaubt);
             }
         }
         else
         {
-            _ansicht.Fang = Fangen.Start(_bauwerk, art.Value, x, y, FangRadius);
+            var fang = Fangen.Start(_bauwerk, art.Value, x, y, FangRadius);
+            _ansicht.Fang = art == BauteilArt.Fundament ? fang with { Punkt = fang.Punkt with { Y = 0 } } : fang;
             _ansicht.Auflager = null;
-            _ui.CursorHinweis(null, bildschirm, true);
+            _ui.CursorHinweis(art == BauteilArt.Fundament ? $"Fundament {_tiefe} m tief: auf der Bodenlinie ziehen" : null, bildschirm, true);
         }
         _ansicht.QueueRedraw();
     }
@@ -285,6 +424,23 @@ public partial class Hauptszene : Node2D
                 break;
             case Key.V:
                 VerformungZeigen(!_ansicht.VerformungZeigen);
+                break;
+            case Key.Space:
+                _zeit.PauseUmschalten();
+                ZeigeUhr();
+                _ui.Meldung(_zeit.Pausiert ? "Pause. Bauen geht weiter." : "Die Zeit läuft wieder.");
+                break;
+            case Key.Key1:
+                _zeit.SetzeTempo(1);
+                ZeigeUhr();
+                break;
+            case Key.Key2:
+                _zeit.SetzeTempo(2);
+                ZeigeUhr();
+                break;
+            case Key.Key3:
+                _zeit.SetzeTempo(4);
+                ZeigeUhr();
                 break;
             case Key.Escape:
                 _ziehStart = null;
@@ -322,7 +478,7 @@ public partial class Hauptszene : Node2D
         {
             var neu = vorschau with { Id = _bauwerk.NaechsteId };
             var liste = _bauwerk.Bauteile.Append(neu).ToList();
-            var ergebnis = Statikrechnung.Berechne(liste, _bauwerk.Testlasten.ToList(), _katalog);
+            var ergebnis = Statikrechnung.Berechne(liste, _bauwerk.Testlasten.ToList(), _katalog, _bauwerk.Setzungen.Funktion(liste));
             if (ergebnis.Fuer(neu.Id) is { AufDemBoden: false } e)
                 text = $"\nAuslastung etwa {Mass.Prozent(e.Auslastung)}" + (e.Auslastung > 1 ? " ⚠ überlastet" : "");
         }
@@ -341,9 +497,13 @@ public partial class Hauptszene : Node2D
         }
         var ort = Fangen.Start(_bauwerk, BauteilArt.Traeger, x, y, FangRadius).Punkt;
         if (_bauwerk.TestlastSetzen(ort, _lastTonnen, out var grund) is null)
+        {
             _ui.Meldung(grund ?? "Geht hier nicht.", fehler: true);
-        else if (!_ansicht.StatikAnsicht)
-            StatikZeigen(true);
+            return;
+        }
+        if (!_ansicht.StatikAnsicht) StatikZeigen(true);
+        // Ueber 150 % bricht es sofort (Bauplan 0.3, Abschnitt 3).
+        EinsturzMelden(Versagensrechnung.Sofort(_bauwerk), "Die Sandsäcke waren zu viel:");
     }
 
     internal void BeispielLaden(int nummer)
@@ -360,6 +520,7 @@ public partial class Hauptszene : Node2D
         }
         _verlauf.Leeren();
         _ansicht.AuswahlId = null;
+        ZeitNeu();
         StatikZeigen(true);
         ZeigeGanzenBau();
         _ui.Meldung(beispiel.Erklaerung);
@@ -368,7 +529,8 @@ public partial class Hauptszene : Node2D
     private void ZeigeGanzenBau()
     {
         if (_bauwerk.Anzahl == 0) return;
-        var rahmen = _bauwerk.Bauteile.Select(BauAnsicht.Flaeche).Aggregate((a, b) => a.Merge(b));
+        var rahmen = _bauwerk.Bauteile.Where(b => !b.IstFundament).DefaultIfEmpty(_bauwerk.Bauteile.First())
+            .Select(BauAnsicht.Flaeche).Aggregate((a, b) => a.Merge(b));
         // Platz fuer Sandsaecke oben und Pfeile unten.
         rahmen = rahmen.GrowIndividual(Mass.PixelJeMeter, 2 * Mass.PixelJeMeter, Mass.PixelJeMeter, 2 * Mass.PixelJeMeter);
         _kamera.Zeige(rahmen);
@@ -382,10 +544,33 @@ public partial class Hauptszene : Node2D
         else _ui.Meldung("Erst ein Bauteil mit „Auswahl“ anklicken.");
     }
 
+    /// <summary>Abriss; stuerzt etwas mit ein, fragt das Spiel vorher (Bauplan 0.3, A3).</summary>
     private void Abreissen(int id)
+    {
+        var mit = _bauwerk.MitEinsturz(id);
+        if (mit.Count == 0)
+        {
+            AbreissenOhneFrage(id);
+            return;
+        }
+        var teil = _bauwerk.Finde(id)!;
+        _ui.Rueckfrage($"Wenn {Bauteil.ArtName(teil.Art)} Nr. {id} weg ist, stürzt mit ein:\n{Bauwerk.Aufzaehlen(mit)}.\n\n" +
+            "Mit Strg+Z lässt sich das zurücknehmen.", () => AbreissenOhneFrage(id));
+    }
+
+    private void AbreissenOhneFrage(int id)
     {
         if (_ansicht.AuswahlId == id) _ansicht.AuswahlId = null;
         if (!_verlauf.Loeschen(id, out var grund)) _ui.Meldung(grund ?? "Geht nicht.", fehler: true);
+        else EinsturzMelden(_verlauf.LetzterEinsturz, "Mit eingestürzt:");
+    }
+
+    private void EinsturzMelden(Einsturz einsturz, string anfang)
+    {
+        if (einsturz.Teile.Count == 0) return;
+        var erstes = einsturz.Teile[0];
+        _ui.Warnung(new Meldung(Meldungsart.Einsturz, $"Krach! {anfang} {Bauwerk.Aufzaehlen(einsturz.Teile)}.",
+            erstes.Start.XMeter, erstes.Start.YMeter), false);
     }
 
     private void Speichern()
@@ -415,6 +600,7 @@ public partial class Hauptszene : Node2D
             }
             Spielstand.Laden(_bauwerk, File.ReadAllText(pfad));
             _verlauf.Leeren();
+            ZeitNeu();
             _ansicht.AuswahlId = null;
             _ui.Meldung($"Geladen ({_bauwerk.Anzahl} Bauteile).");
         }
@@ -438,12 +624,43 @@ public partial class Hauptszene : Node2D
         var statik = _bauwerk.Statik;
         _ansicht.Statik = statik;
         _vorschauStatik = null;
-        _ui.ZeigeInfo(auswahl, _katalog, auswahl is not null && haengend.Contains(auswahl.Id),
-            auswahl is null ? null : statik.Fuer(auswahl.Id));
-        _ui.ZeigeSumme(_bauwerk.Anzahl, _bauwerk.Summe(), haengend.Count, statik);
+        _ansicht.Gewarnt = _zeit.Gewarnt;
+        _ansicht.EinsinkenZeigen = !_bauwerk.Setzungen.Leer;
+        _nachAenderung = true;
+        var teilStatik = auswahl is null ? null : statik.Fuer(auswahl.Id);
+        _ui.ZeigeInfo(auswahl, _katalog, auswahl is not null && haengend.Contains(auswahl.Id), teilStatik,
+            auswahl is null ? null : VersagenText(auswahl, teilStatik), auswahl is null ? null : GruendungText(auswahl));
+        _ui.ZeigeSumme(_bauwerk.Anzahl, _bauwerk.Summe(), haengend.Count, statik, _bauwerk.Truemmer.Count());
         _ui.ZeigeLegende(_ansicht.StatikAnsicht, _ansicht.VerformungZeigen, _ansicht.Ueberhoehung, statik);
         if (!statik.Berechnet) _ui.Meldung(statik.Fehler!, fehler: true);
         _ansicht.QueueRedraw();
+    }
+
+    /// <summary>„Hält noch etwa X Std.“ fuer ueberlastete Teile (Bauplan 0.3, Abschnitt 3).</summary>
+    private string? VersagenText(Bauteil b, TeilErgebnis? e)
+    {
+        if (e is null || e.AufDemBoden) return null;
+        if (Versagensrechnung.Wirksam(e, _bauwerk.Regeln) < _bauwerk.Regeln.WarnungAb) return null;
+        double h = Versagensrechnung.RestStunden(_bauwerk, b, e);
+        if (double.IsInfinity(h)) return null;
+        return h < 1 ? "⚠ Hält nur noch weniger als eine Stunde." : $"⚠ Hält noch etwa {Math.Round(h):0} Std.";
+    }
+
+    /// <summary>Boden unter dem Fundament oder unter dem Fuss des Teils (Emre E-06).</summary>
+    private string? GruendungText(Bauteil b)
+    {
+        var gruendungen = _bauwerk.Gruendungen();
+        Gruendung? g = b.IstFundament
+            ? gruendungen.FirstOrDefault(x => x.FundamentId == b.Id)
+            : b.Start.Y == 0 && b.IstSenkrecht ? gruendungen.FirstOrDefault(x => x.Enthaelt(b.Start.X)) : null;
+        if (g is null) return b.IstFundament ? "Trägt gerade nichts." : null;
+        double setzung = g.FundamentId is { } fid
+            ? Math.Max(_bauwerk.Setzungen.Fundament(fid).Links, _bauwerk.Setzungen.Fundament(fid).Rechts)
+            : _bauwerk.Setzungen.Fuss(b.Start.X);
+        bool bekannt = _ansicht.BodenZeigen;
+        for (int m = g.XVon / 4; m <= (g.XBis - 1) / 4 && !bekannt; m++) bekannt = _bauwerk.Boden.IstGebohrt(m);
+        if (g.XVon == g.XBis) bekannt = bekannt || _bauwerk.Boden.IstGebohrt(g.XVon / 4);
+        return Oberflaeche.GruendungText(g, bekannt, setzung);
     }
 
     /// <summary>Fuer Probefotos: Auswahl setzen, ohne Maus.</summary>

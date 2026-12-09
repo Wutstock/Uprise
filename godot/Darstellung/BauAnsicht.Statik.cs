@@ -93,7 +93,7 @@ public partial class BauAnsicht
         DrawCircle(mitte + new Vector2(0, g * 0.52f), 1.6f / k, Kontur);
     }
 
-    /// <summary>Zickzack quer ueber das Teil: Mauerwerk reisst (ab Stufe 0.3 mit Folgen).</summary>
+    /// <summary>Zickzack quer ueber das Teil: Mauerwerk reisst bzw. Vorwarnung ab 85 % (Stufe 0.3).</summary>
     private void Risszeichen(Bauteil b, Rect2 r)
     {
         float k = Kamera!.Faktor;
@@ -180,10 +180,10 @@ public partial class BauAnsicht
         float k = Kamera!.Faktor;
         var schrift = ThemeDB.FallbackFont;
         float breite = schrift.GetStringSize(text, HorizontalAlignment.Left, -1, groesse).X;
-        DrawSetTransform(welt, 0, Vector2.One / k);
+        DrawSetTransformMatrix(_basis * new Transform2D(0, Vector2.One / k, 0, welt));
         var pos = new Vector2(-breite / 2, 0);
         DrawStringOutline(schrift, pos, text, HorizontalAlignment.Left, -1, groesse, 5, Colors.Black);
         DrawString(schrift, pos, text, HorizontalAlignment.Left, -1, groesse, farbe);
-        DrawSetTransform(Vector2.Zero, 0, Vector2.One);
+        DrawSetTransformMatrix(_basis);
     }
 }

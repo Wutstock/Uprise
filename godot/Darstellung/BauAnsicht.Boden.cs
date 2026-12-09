@@ -1,0 +1,172 @@
+using Godot;
+using Uprise.Core;
+using Uprise.Core.Versagen;
+
+namespace Uprise.Darstellung;
+
+/// <summary>
+/// Stufe 0.3 (Bauplan Abschnitte 2 bis 4): Bodenschichten (nur gebohrt oder mit „Boden zeigen“), Fundamente im Boden,
+/// eingesunkener und schiefer Bau in echter Groesse, Risse und Knarzen als Vorwarnung, Truemmer.
+/// </summary>
+public partial class BauAnsicht
+{
+    private static readonly Color BohrRand = new("f0e6c8");
+
+    /// <summary>Sandkasten-Schalter: alle Bodenschichten aufdecken (A4).</summary>
+    public bool BodenZeigen { get; set; }
+
+    /// <summary>Teile, die gerade knarzen (ueber 100 %); vom Zeitlauf.</summary>
+    public IReadOnlySet<int> Gewarnt { get; set; } = new HashSet<int>();
+
+    /// <summary>Eingesunkenen Bau verschoben zeichnen (nur wenn etwas eingesunken ist).</summary>
+    public bool EinsinkenZeigen { get; set; }
+
+    private Transform2D _basis = Transform2D.Identity;
+
+    /// <summary>Verschiebt die Zeichnung des Teils um sein Einsinken bzw. seine Schraeglage (echte Groesse, nicht ueberhoeht).</summary>
+    private void Versetzen(Bauteil b)
+    {
+        if (!EinsinkenZeigen || Bauwerk is null) return;
+        float m = Mass.PixelJeMeter;
+        Vector2 ps, pe;
+        if (b.IstFundament)
+        {
+            var (l, r) = Bauwerk.Setzungen.Fundament(b.Id);
+            ps = new Vector2(0, (float)l * m);
+            pe = new Vector2(0, (float)r * m);
+        }
+        else if (Statik?.EndVerschiebung(b.Id) is { } v)
+        {
+            ps = new Vector2((float)v.Start.Dx, -(float)v.Start.Dy) * m;
+            pe = new Vector2((float)v.Ende.Dx, -(float)v.Ende.Dy) * m;
+        }
+        else return;
+        if (ps.LengthSquared() < 0.04f && pe.LengthSquared() < 0.04f) return;
+        var a = Mass.ZuPixel(b.Start);
+        var e = Mass.ZuPixel(b.Ende);
+        float winkel = (e - a).AngleTo(e + pe - (a + ps));
+        _basis = new Transform2D(winkel, a + ps) * new Transform2D(0, -a);
+        DrawSetTransformMatrix(_basis);
+    }
+
+    private void Zuruecksetzen()
+    {
+        if (_basis == Transform2D.Identity) return;
+        _basis = Transform2D.Identity;
+        DrawSetTransformMatrix(_basis);
+    }
+
+    /// <summary>Bodenschichten: ganz mit „Boden zeigen“, sonst nur die gebohrten Meter (Probebohrung, Bauplan 4.6).</summary>
+    private void ZeichneBodenschichten(Rect2 sicht)
+    {
+        if (Bauwerk is null || sicht.End.Y <= 0) return;
+        var boden = Bauwerk.Boden;
+        var regeln = Bauwerk.Regeln;
+        float m = Mass.PixelJeMeter, k = Kamera!.Faktor;
+        float tiefe = (float)regeln.BohrtiefeM * m;
+        foreach (var abschnitt in boden.Abschnitte)
+        {
+            for (int meter = abschnitt.VonMeter; meter < abschnitt.BisMeter; meter++)
+            {
+                bool gebohrt = boden.IstGebohrt(meter);
+                if (!BodenZeigen && !gebohrt) continue;
+                // Mit „Boden zeigen“ ganze Abschnitte am Stueck zeichnen, sonst Meter fuer Meter.
+                int bis = BodenZeigen ? abschnitt.BisMeter : meter + 1;
+                float x0 = meter * m, x1 = bis * m;
+                if (x1 < sicht.Position.X || x0 > sicht.End.X) { meter = bis - 1; continue; }
+                double von = 0;
+                foreach (var s in abschnitt.Schichten)
+                {
+                    float y0 = (float)von * m, y1 = Math.Min(tiefe, (float)s.BisTiefeM * m);
+                    if (y1 > y0)
+                    {
+                        var art = regeln.Bodenart(s.ArtId);
+                        DrawRect(new Rect2(x0, y0, x1 - x0, y1 - y0), new Color(art.Farbe));
+                        // Krume, damit man die Bodenart auch ohne Farbe erkennt.
+                        ZeichneBodenmuster(art.Id, new Rect2(x0, y0, x1 - x0, y1 - y0));
+                        if (BodenZeigen && y1 - y0 >= 0.8f * m && (x1 - x0) * k > 60)
+                            Text(new Vector2((x0 + x1) / 2, y0 + 4 / k), art.Name, 13, new Color(1, 1, 1, 0.85f));
+                    }
+                    von = s.BisTiefeM;
+                    if (von * m >= tiefe) break;
+                }
+                if (gebohrt && !BodenZeigen)
+                {
+                    DrawRect(new Rect2(x0, 0, x1 - x0, tiefe), BohrRand, false, 2 / k);
+                    DrawLine(new Vector2(x0 + m / 2, -0.3f * m), new Vector2(x0 + m / 2, 0.1f * m), BohrRand, 3 / k);
+                }
+                meter = bis - 1;
+            }
+        }
+        DrawRect(new Rect2(sicht.Position.X, 0, sicht.Size.X, 4), new Color("5d7a3a"));
+    }
+
+    private void ZeichneBodenmuster(string art, Rect2 r)
+    {
+        float m = Mass.PixelJeMeter;
+        var punkt = new Color(0, 0, 0, 0.18f);
+        switch (art)
+        {
+            case "fels": // Risse im Gestein
+                for (float x = r.Position.X + m * 0.3f; x < r.End.X; x += m * 1.3f)
+                    for (float y = r.Position.Y + m * 0.4f; y < r.End.Y; y += m * 1.1f)
+                        DrawLine(new Vector2(x, y), new Vector2(x + m * 0.4f, y + m * 0.25f), punkt, -1);
+                break;
+            case "moor": // Wellen
+                for (float y = r.Position.Y + m * 0.3f; y < r.End.Y; y += m * 0.6f)
+                    for (float x = r.Position.X; x < r.End.X - m * 0.25f; x += m * 0.5f)
+                        DrawLine(new Vector2(x, y), new Vector2(x + m * 0.25f, y - m * 0.1f), punkt, -1);
+                break;
+            default: // Lehm: Punkte
+                for (float x = r.Position.X + m * 0.25f; x < r.End.X; x += m * 0.5f)
+                    for (float y = r.Position.Y + m * 0.25f; y < r.End.Y; y += m * 0.5f)
+                        DrawRect(new Rect2(x, y, 2, 2), punkt);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Vorwarnung auch ohne Statik-Ansicht (Zahlenpaket 3.4): ab 85 % Risse, ab 100 % Warnzeichen und „*knarz*“.
+    /// </summary>
+    private void ZeichneVorwarnung(Bauteil b)
+    {
+        if (Statik?.Fuer(b.Id) is not { AufDemBoden: false } e || Bauwerk is null) return;
+        double w = Versagensrechnung.Wirksam(e, Bauwerk.Regeln);
+        if (w < Bauwerk.Regeln.RissAb) return;
+        var r = Flaeche(b);
+        Risszeichen(b, r);
+        if (w < Bauwerk.Regeln.WarnungAb) return;
+        Warnzeichen(r.GetCenter(), Rot);
+        // Knarzen als Sprechblase, die immer wieder kurz erscheint (Ton kommt spaeter).
+        ulong takt = Time.GetTicksMsec() / 700 + (ulong)b.Id;
+        if (takt % 3 != 0) return;
+        float k = Kamera!.Faktor;
+        Text(r.GetCenter() + new Vector2(18 / k, -22 / k), "*knarz*", 14, new Color("ffe14d"));
+    }
+
+    /// <summary>Truemmerhaufen auf der Bodenlinie in Materialfarbe.</summary>
+    private void ZeichneTruemmer()
+    {
+        if (Bauwerk is null) return;
+        float m = Mass.PixelJeMeter;
+        foreach (var t in Bauwerk.Truemmer)
+        {
+            var farbe = Bauwerk.Katalog.Gibt(t.MaterialId) ? new Color(Bauwerk.Katalog[t.MaterialId].Farbe) : new Color("777777");
+            float x0 = (float)t.XVonM * m, x1 = (float)t.XBisM * m;
+            float hoehe = Math.Clamp((float)Math.Sqrt(Math.Max(0.1, t.Tonnen)) * 0.25f, 0.2f, 0.9f) * m;
+            var haufen = new[] { new Vector2(x0, 0), new Vector2(x0 + (x1 - x0) * 0.3f, -hoehe), new Vector2(x0 + (x1 - x0) * 0.65f, -hoehe * 0.8f), new Vector2(x1, 0) };
+            DrawColoredPolygon(haufen, farbe.Darkened(0.25f));
+            var zufall = new Random(t.Id);
+            for (int i = 0; i < Math.Max(3, (int)((x1 - x0) / m) * 2); i++)
+            {
+                float x = x0 + (float)zufall.NextDouble() * (x1 - x0);
+                float y = -(float)zufall.NextDouble() * hoehe * 0.8f;
+                float g = (0.12f + (float)zufall.NextDouble() * 0.2f) * m;
+                var brocken = new Rect2(x - g / 2, y - g / 2, g, g * 0.6f);
+                DrawRect(brocken, farbe);
+                DrawRect(brocken, Kontur, false, -1);
+            }
+            DrawPolyline(haufen, Kontur, -1);
+        }
+    }
+}

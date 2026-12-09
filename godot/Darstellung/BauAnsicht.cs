@@ -44,13 +44,21 @@ public partial class BauAnsicht : Node2D
         if (Bauwerk is null || Kamera is null) return;
         var sicht = SichtbarerBereich();
         ZeichneUmgebung(sicht);
+        ZeichneBodenschichten(sicht);
         ZeichneRaster(sicht);
-        // Decken zuletzt, damit Stuetzen darunter hinter der Deckenplatte verschwinden.
-        foreach (var b in Bauwerk.Bauteile.OrderBy(t => t.Art == BauteilArt.Decke ? 1 : 0))
+        // Fundamente zuerst (im Boden), Decken zuletzt, damit Stuetzen darunter hinter der Deckenplatte verschwinden.
+        foreach (var b in Bauwerk.Bauteile.OrderBy(t => t.IstFundament ? 0 : t.Art == BauteilArt.Decke ? 2 : 1))
         {
+            Versetzen(b);
             if (StatikAnsicht) ZeichneStatikTeil(b);
-            else ZeichneBauteil(b, HaengendeIds.Contains(b.Id) ? Haengend : null, 1f);
+            else
+            {
+                ZeichneBauteil(b, HaengendeIds.Contains(b.Id) ? Haengend : null, 1f);
+                ZeichneVorwarnung(b);
+            }
+            Zuruecksetzen();
         }
+        ZeichneTruemmer();
         if (VerformungZeigen) ZeichneVerformung();
         if (StatikAnsicht) ZeichneBodenkraefte();
         ZeichneTestlasten();
@@ -186,6 +194,7 @@ public partial class BauAnsicht : Node2D
         float d = DickeMeter(b.Art) * Mass.PixelJeMeter;
         var a = Mass.ZuPixel(b.Start);
         var e = Mass.ZuPixel(b.Ende);
+        if (b.IstFundament) return new Rect2(a.X, a.Y, e.X - a.X, Math.Max(1, b.TiefeMeter) * Mass.PixelJeMeter);
         if (b.IstSenkrecht) return new Rect2(a.X - d / 2, e.Y, d, a.Y - e.Y);
         return b.Art == BauteilArt.Decke
             ? new Rect2(a.X, a.Y, e.X - a.X, d)

@@ -1,6 +1,8 @@
 using Godot;
 using Uprise.Core;
+using Uprise.Core.Boden;
 using Uprise.Core.Statik;
+using Uprise.Core.Versagen;
 
 namespace Uprise.Darstellung;
 
@@ -11,7 +13,9 @@ public enum Werkzeug
     Traeger,
     Decke,
     Wand,
+    Fundament,
     Testlast,
+    Bohrung,
     Abriss,
 }
 
@@ -33,6 +37,16 @@ public partial class Oberflaeche : CanvasLayer
     private Label _zoom = null!;
     private Label _meldung = null!;
     private Label _cursorHinweis = null!;
+    private Label _uhr = null!;
+    private readonly Dictionary<int, Button> _tempoKnoepfe = new();
+    private readonly Dictionary<int, Button> _tiefeKnoepfe = new();
+    private Button _bodenKnopf = null!;
+    private PanelContainer _warnung = null!;
+    private Label _warnungText = null!;
+    private (double X, double Y)? _warnungOrt;
+    private double _warnungRest;
+    private ConfirmationDialog _rueckfrage = null!;
+    private Action? _rueckfrageJa;
     private PanelContainer _infoFenster = null!;
     private Label _infoText = null!;
     private double _meldungRest;
@@ -46,6 +60,11 @@ public partial class Oberflaeche : CanvasLayer
     public event Action<bool>? VerformungUmgeschaltet;
     public event Action<int>? BeispielGewaehlt;
     public event Action<double>? LastGewaehlt;
+    public event Action<int>? TempoGewaehlt;
+    public event Action<int>? TiefeGewaehlt;
+    public event Action<bool>? BodenUmgeschaltet;
+    public event Action? TruemmerRaeumenGedrueckt;
+    public event Action<double, double>? ZurStelle;
 
     /// <summary>Gewichte der Testlast in Tonnen (Bauplan 0.2, Abschnitt 2).</summary>
     public static readonly double[] Lastgewichte = { 0.5, 1, 5 };
@@ -59,7 +78,7 @@ public partial class Oberflaeche : CanvasLayer
         var obenZeile = new HBoxContainer();
         obenZeile.AddThemeConstantOverride("separation", 24);
         oben.AddChild(obenZeile);
-        obenZeile.AddChild(new Label { Text = "Uprise – Bau-Sandkasten (Stufe 0.2)" });
+        obenZeile.AddChild(new Label { Text = "Uprise – Bau-Sandkasten (Stufe 0.3)" });
         _summe = new Label();
         obenZeile.AddChild(_summe);
         _zoom = new Label();
@@ -67,7 +86,7 @@ public partial class Oberflaeche : CanvasLayer
         obenZeile.AddChild(new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill });
         _statikKnopf = Knopf("Statik (T)",
             "Färbt jedes Teil danach, wie viel Prozent seiner Kraft es gerade braucht:\n" +
-            "grün unter 70 %, gelb bis 85 %, orange bis 100 %, rot = überlastet.\nIn Stufe 0.2 stürzt noch nichts ein.",
+            "grün unter 70 %, gelb bis 85 %, orange bis 100 %, rot = überlastet.\nÜberlastete Teile knarzen und brechen nach einer Weile, über 150 % sofort.",
             () => StatikUmgeschaltet?.Invoke(_statikKnopf.ButtonPressed));
         _statikKnopf.ToggleMode = true;
         obenZeile.AddChild(_statikKnopf);
@@ -95,6 +114,64 @@ public partial class Oberflaeche : CanvasLayer
         obenZeile.AddChild(Knopf("Speichern", "Bau speichern (Strg+S)", () => SpeichernGedrueckt?.Invoke()));
         obenZeile.AddChild(Knopf("Laden", "Gespeicherten Bau laden", () => LadenGedrueckt?.Invoke()));
 
+        // Zeitleiste oben in der Mitte: Uhr, Tempo, Boden zeigen, Truemmer raeumen (Bauplan 0.3, Abschnitt 2).
+        var zeitPanel = NeuesPanel();
+        zeitPanel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
+        zeitPanel.GrowHorizontal = Control.GrowDirection.Both;
+        zeitPanel.OffsetTop = 50;
+        AddChild(zeitPanel);
+        var zeitZeile = new HBoxContainer();
+        zeitZeile.AddThemeConstantOverride("separation", 6);
+        zeitPanel.AddChild(zeitZeile);
+        _uhr = new Label { CustomMinimumSize = new Vector2(120, 0) };
+        zeitZeile.AddChild(_uhr);
+        var tempoGruppe = new ButtonGroup();
+        foreach (var (tempo, name, tipp) in new[]
+        {
+            (0, "⏸", "Pause (Leertaste). Bauen geht auch in der Pause."),
+            (1, "1×", "Normale Geschwindigkeit (Taste 1): 2 Spielminuten je Sekunde"),
+            (2, "2×", "Doppelt so schnell (Taste 2)"),
+            (4, "4×", "Viermal so schnell (Taste 3). Bei einer Warnung geht es auf 1× zurück."),
+        })
+        {
+            int t = tempo;
+            var k = Knopf(name, tipp, () => TempoGewaehlt?.Invoke(t));
+            k.ToggleMode = true;
+            k.ButtonGroup = tempoGruppe;
+            _tempoKnoepfe[t] = k;
+            zeitZeile.AddChild(k);
+        }
+        zeitZeile.AddChild(new VSeparator());
+        _bodenKnopf = Knopf("Boden zeigen", "Nur im Sandkasten: deckt alle Bodenschichten auf.\nIm Spiel sieht man den Boden nur dort, wo man eine Probebohrung gemacht hat.",
+            () => BodenUmgeschaltet?.Invoke(_bodenKnopf.ButtonPressed));
+        _bodenKnopf.ToggleMode = true;
+        zeitZeile.AddChild(_bodenKnopf);
+        zeitZeile.AddChild(Knopf("Trümmer räumen", "Alle Trümmer wegräumen (in Stufe 0.3 kostenlos)", () => TruemmerRaeumenGedrueckt?.Invoke()));
+
+        // Warnmeldung unter der Zeitleiste, mit Sprung zur Stelle (Designreferenz 5.5).
+        _warnung = NeuesPanel();
+        _warnung.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
+        _warnung.GrowHorizontal = Control.GrowDirection.Both;
+        _warnung.OffsetTop = 98;
+        _warnung.Visible = false;
+        AddChild(_warnung);
+        var warnZeile = new HBoxContainer();
+        warnZeile.AddThemeConstantOverride("separation", 10);
+        _warnung.AddChild(warnZeile);
+        _warnungText = new Label();
+        _warnungText.AddThemeColorOverride("font_color", new Color("ffd27a"));
+        warnZeile.AddChild(_warnungText);
+        warnZeile.AddChild(Knopf("Zur Stelle", "Ansicht zur Stelle bewegen", () =>
+        {
+            if (_warnungOrt is { } o) ZurStelle?.Invoke(o.X, o.Y);
+        }));
+        warnZeile.AddChild(Knopf("×", "Meldung schließen", () => _warnung.Visible = false));
+
+        _rueckfrage = new ConfirmationDialog { Title = "Wirklich abreißen?", OkButtonText = "Abreißen", CancelButtonText = "Abbrechen" };
+        _rueckfrage.Confirmed += () => { var ja = _rueckfrageJa; _rueckfrageJa = null; ja?.Invoke(); };
+        _rueckfrage.Canceled += () => _rueckfrageJa = null;
+        AddChild(_rueckfrage);
+
         // Untere Leiste: Werkzeuge und Material.
         var unten = NeuesPanel();
         unten.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomWide);
@@ -114,8 +191,10 @@ public partial class Oberflaeche : CanvasLayer
             (Werkzeug.Traeger, "Träger", "Träger = Balken (schmal). Trägt Last und leitet sie zu den Stützen.\nLiegt auf mindestens zwei Stützen oder Wänden. Rastet auf 25 cm ein."),
             (Werkzeug.Decke, "Decke/Boden", "Decke/Boden = die Fläche, auf der man steht, über die ganze Gebäudetiefe (6 m).\n0,5 m dick, mit Zwischenboden für die Grundversorgung (Leitungen ab Stufe 0.5).\nLiegt auf Trägern, Stützen oder Wänden; Räume brauchen später eine Decke darunter.\nSpringt bevorzugt auf die Stockwerkslinien; die Oberkante ist der Fußboden."),
             (Werkzeug.Wand, "Wand", "Senkrecht, trennt Räume und kann tragen. Rastet auf 1 m ein."),
+            (Werkzeug.Fundament, "Fundament", "Liegt im Boden und verteilt das Gewicht auf mehr Fläche. Auf der Bodenlinie ziehen:\nBreite = gezogene Länge, Tiefe 1, 2 oder 3 m (rechts wählen). Ein tieferes Fundament reicht in eine bessere Bodenschicht.\nAus Mauerwerk (Stein) oder Stahlbeton."),
             (Werkzeug.Testlast, "Testlast", "Sandsäcke zum Ausprobieren: auf einen Träger, eine Decke oder einen Stützenkopf klicken.\nAuf vorhandene Sandsäcke klicken = wieder wegnehmen."),
-            (Werkzeug.Abriss, "Abriss", "Bauteil anklicken und abreißen"),
+            (Werkzeug.Bohrung, "Probebohrung", "Auf den Boden klicken: zeigt die Bodenschichten an dieser Stelle bis 10 m Tiefe.\nKostet später 150 € (ab Stufe 0.4)."),
+            (Werkzeug.Abriss, "Abriss", "Bauteil anklicken und abreißen. Was dann nicht mehr aufliegt, stürzt mit ein (das Spiel fragt vorher).\nAuf Trümmer klicken = wegräumen."),
         })
         {
             var k = Knopf(name, tipp, () => WerkzeugGewaehlt?.Invoke(wz));
@@ -153,9 +232,22 @@ public partial class Oberflaeche : CanvasLayer
             untenZeile.AddChild(k);
         }
 
+        untenZeile.AddChild(new VSeparator());
+        untenZeile.AddChild(new Label { Text = "Tiefe:" });
+        var tiefeGruppe = new ButtonGroup();
+        for (int t = Bauwerk.MinFundamentTiefe; t <= Bauwerk.MaxFundamentTiefe; t++)
+        {
+            int tiefe = t;
+            var k = Knopf($"{t} m", $"Fundament {t} m tief", () => TiefeGewaehlt?.Invoke(tiefe));
+            k.ToggleMode = true;
+            k.ButtonGroup = tiefeGruppe;
+            _tiefeKnoepfe[t] = k;
+            untenZeile.AddChild(k);
+        }
+
         var hilfe = new Label
         {
-            Text = "Linksklick ziehen = bauen (fängt an Enden und Kanten, gelbe Hilfslinien) · Mausrad = Zoom · mittlere Maustaste / WASD / Pfeile = Ansicht verschieben · Entf = löschen · Strg+Z / Strg+Y · Esc = abbrechen · T = Statik · V = Verformung",
+            Text = "Linksklick ziehen = bauen (fängt an Enden und Kanten, gelbe Hilfslinien) · Mausrad = Zoom · mittlere Maustaste / WASD / Pfeile = Ansicht verschieben · Entf = löschen · Strg+Z / Strg+Y · Esc = abbrechen · T = Statik · V = Verformung · Leertaste = Pause · 1 2 3 = Tempo",
         };
         hilfe.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.6f));
         hilfe.AddThemeFontSizeOverride("font_size", 13);
@@ -190,7 +282,7 @@ public partial class Oberflaeche : CanvasLayer
             (BauAnsicht.Gruen, "unter 70 % – entspannt"),
             (BauAnsicht.Gelb, "70 bis 85 % – gut beschäftigt (dünner Rand)"),
             (BauAnsicht.Orange, "85 bis 100 % – am Limit (dicker Rand)"),
-            (BauAnsicht.Rot, "über 100 % – überlastet (⚠)"),
+            (BauAnsicht.Rot, "über 100 % – überlastet (⚠, knarzt, bricht nach einer Weile)"),
         })
         {
             var zeile = new HBoxContainer();
@@ -231,7 +323,50 @@ public partial class Oberflaeche : CanvasLayer
 
     internal Vector2 LastKnopfMitte(double tonnen) => _lastKnoepfe[tonnen].GetGlobalRect().GetCenter();
 
+    internal Vector2 TempoKnopfMitte(int tempo) => _tempoKnoepfe[tempo].GetGlobalRect().GetCenter();
+
+    internal Vector2 TiefeKnopfMitte(int tiefe) => _tiefeKnoepfe[tiefe].GetGlobalRect().GetCenter();
+
+    internal bool RueckfrageOffen => _rueckfrage.Visible;
+
+    internal string WarnungText => _warnung.Visible ? _warnungText.Text : "";
+
+    /// <summary>Fuer die Eingabeprobe: Rueckfrage beantworten wie mit den Knoepfen.</summary>
+    internal void RueckfrageBeantworten(bool ja)
+    {
+        if (ja) _rueckfrage.GetOkButton().EmitSignal(BaseButton.SignalName.Pressed);
+        else _rueckfrage.GetCancelButton().EmitSignal(BaseButton.SignalName.Pressed);
+    }
+
     public void SetzeStatik(bool an) => _statikKnopf.SetPressedNoSignal(an);
+
+    public void ZeigeUhr(string uhrzeit, int tempo)
+    {
+        _uhr.Text = uhrzeit;
+        if (_tempoKnoepfe.TryGetValue(tempo, out var k) && !k.ButtonPressed) k.SetPressedNoSignal(true);
+    }
+
+    public void WaehleTiefe(int tiefe) => _tiefeKnoepfe[tiefe].SetPressedNoSignal(true);
+
+    public void SetzeBoden(bool an) => _bodenKnopf.SetPressedNoSignal(an);
+
+    /// <summary>Rueckfrage vor einem Abriss, bei dem etwas mit einstuerzt (Bauplan 0.3, A3).</summary>
+    public void Rueckfrage(string text, Action ja)
+    {
+        _rueckfrageJa = ja;
+        _rueckfrage.DialogText = text;
+        _rueckfrage.PopupCentered();
+    }
+
+    /// <summary>Warnung, Einsturz oder Schraeglage oben in der Mitte, mit „Zur Stelle“. Bleibt 15 Sekunden.</summary>
+    public void Warnung(Meldung m, bool gebremst)
+    {
+        _warnungText.Text = m.Text + (gebremst ? "  (Zeit auf 1× gebremst)" : "");
+        _warnungText.AddThemeColorOverride("font_color", m.Art == Meldungsart.Einsturz ? new Color("ff8a7a") : new Color("ffd27a"));
+        _warnungOrt = m.XM is { } x && m.YM is { } y ? (x, y) : null;
+        _warnung.Visible = true;
+        _warnungRest = 15;
+    }
 
     public void SetzeVerformung(bool an) => _verformungKnopf.SetPressedNoSignal(an);
 
@@ -244,7 +379,7 @@ public partial class Oberflaeche : CanvasLayer
         var zeilen = new List<string>();
         if (statik)
         {
-            zeilen.Add("Grau = liegt auf dem Boden · Zickzack = Riss im Mauerwerk");
+            zeilen.Add("Grau = liegt auf dem Boden oder im Boden (Fundament) · Zickzack = Riss im Mauerwerk");
             zeilen.Add("Pfeile unten = Gewicht, das in den Boden geht");
             zeilen.Add($"Jede Decke trägt die Last von Gästen und Möbeln ({Statikrechnung.NutzlastDeckeKgJeM2:0} kg je m²).");
         }
@@ -268,26 +403,32 @@ public partial class Oberflaeche : CanvasLayer
             var k = _materialKnoepfe[m.Id];
             bool erlaubt = !testlast && (art is null || m.Erlaubt(art.Value));
             k.Disabled = !erlaubt;
-            k.TooltipText = erlaubt ? "" : (m.Hinweis ?? "Für dieses Bauteil nicht möglich.");
+            k.TooltipText = erlaubt ? "" : art == BauteilArt.Fundament
+                ? "Fundamente gibt es aus Mauerwerk (Stein) oder Stahlbeton."
+                : (m.Hinweis ?? "Für dieses Bauteil nicht möglich.");
         }
     }
 
-    public void ZeigeSumme(int anzahl, Kennzahlen summe, int haengend, Statikergebnis statik)
+    public void ZeigeSumme(int anzahl, Kennzahlen summe, int haengend, Statikergebnis statik, int truemmer = 0)
     {
         var teile = statik.Teile.Values.Where(t => !t.AufDemBoden).ToList();
         int ueberlastet = teile.Count(t => t.Auslastung > 1.0);
         string statikText = !statik.Berechnet ? " · Statik: nicht berechenbar"
             : teile.Count == 0 ? ""
             : $" · höchste Auslastung {Mass.Prozent(teile.Max(t => t.Auslastung))}" + (ueberlastet > 0 ? $" · {ueberlastet} überlastet ⚠" : "");
+        double neigung = statik.GroessteNeigungGrad;
+        string schief = neigung >= 0.1 ? $" · Schräglage {neigung.ToString("0.0", Mass.Deutsch)}°" + (neigung >= 0.5 ? " ⚠" : "") : "";
         _summe.Text = $"{anzahl} Bauteile · {Mass.Euro(summe.PreisEuro)} · {Mass.Gewicht(summe.GewichtKg)}"
-            + (haengend > 0 ? $" · {haengend} hängen in der Luft" : "") + statikText;
-        bool warnung = haengend > 0 || ueberlastet > 0 || !statik.Berechnet;
+            + (haengend > 0 ? $" · {haengend} hängen in der Luft" : "") + statikText + schief
+            + (truemmer > 0 ? $" · {truemmer} Trümmerhaufen" : "");
+        bool warnung = haengend > 0 || ueberlastet > 0 || !statik.Berechnet || neigung >= 0.5;
         _summe.AddThemeColorOverride("font_color", warnung ? new Color("ff8a7a") : Colors.White);
     }
 
     public void ZeigeZoom(float faktor) => _zoom.Text = $"Zoom {faktor * 100:0} %";
 
-    public void ZeigeInfo(Bauteil? b, Materialkatalog katalog, bool haengt, TeilErgebnis? statik = null)
+    public void ZeigeInfo(Bauteil? b, Materialkatalog katalog, bool haengt, TeilErgebnis? statik = null,
+        string? versagen = null, string? gruendung = null)
     {
         _infoFenster.Visible = b is not null;
         if (b is null) return;
@@ -295,13 +436,35 @@ public partial class Oberflaeche : CanvasLayer
         _infoText.Text =
             $"{Bauteil.ArtName(b.Art)} Nr. {b.Id}\n" +
             $"Material: {katalog[b.MaterialId].Name}\n" +
-            $"Länge: {Mass.Meter(b.LaengeMeter)}\n" +
+            (b.IstFundament ? $"Breite: {Mass.Meter(b.LaengeMeter)} · Tiefe: {Mass.Meter(b.TiefeMeter)}\n" : $"Länge: {Mass.Meter(b.LaengeMeter)}\n") +
             $"Von {b.Start} bis {b.Ende}\n" +
             $"Preis: {Mass.Euro(k.PreisEuro)}\n" +
             $"Gewicht: {Mass.Gewicht(k.GewichtKg)}\n" +
             $"Bauzeit: {Mass.Bauzeit(k.BauzeitStunden, k.AushaertenTage)}\n" +
             (haengt ? "Zustand: hängt in der Luft" : "Zustand: steht") +
-            StatikText(statik);
+            (b.IstFundament ? "" : StatikText(statik)) +
+            (versagen is null ? "" : "\n" + versagen) +
+            (gruendung is null ? "" : "\n\n" + gruendung);
+    }
+
+    /// <summary>Boden unter einem Fundament oder Fuss in Alltagssprache (Bauplan 0.3, Abschnitt 2, Punkt 7; Emre E-06).</summary>
+    public static string GruendungText(Gruendung g, bool bodenBekannt, double setzungM)
+    {
+        string boden = !bodenBekannt ? "noch unbekannt (Probebohrung machen)"
+            : g.Links.Id == g.Rechts.Id ? $"{g.Boden.Name} (trägt {Mass.Tonnen(g.Boden.TraegtKNm2 / Statikrechnung.Erdbeschleunigung)} je m²)"
+            : $"links {g.Links.Name}, rechts {g.Rechts.Name}";
+        string wie = g.Anteil switch
+        {
+            < 0.8 => "hält",
+            < 1.0 => "gibt langsam nach",
+            < 1.2 => "gibt nach",
+            _ => "gibt stark nach",
+        };
+        string sinkt = g.CmJeTag > 0 ? $"Sinkt {g.CmJeTag.ToString("0.#", Mass.Deutsch)} cm am Tag ein" : "Sinkt nicht ein";
+        return (g.FundamentId is null ? "Steht ohne Fundament auf dem Boden.\n" : "") +
+            $"Boden: {boden}\n" +
+            $"Bodendruck: {Mass.Prozent(g.Anteil)} von dem, was der Boden trägt – {wie}\n" +
+            $"{sinkt} · bisher {Mass.Zentimeter(setzungM)}";
     }
 
     /// <summary>Statik in Alltagssprache: Auslastung, Druck oder Zug in Tonnen, Durchbiegung (Emre E-04).</summary>
@@ -314,7 +477,7 @@ public partial class Oberflaeche : CanvasLayer
             BauAnsicht.Stufe.Gruen => "entspannt",
             BauAnsicht.Stufe.Gelb => "gut beschäftigt",
             BauAnsicht.Stufe.Orange => "am Limit",
-            _ => "überlastet ⚠ (Einsturz erst ab Stufe 0.3)",
+            _ => "überlastet ⚠",
         };
         double tonnen = Math.Abs(e.NormalkraftKN) / Statikrechnung.Erdbeschleunigung;
         string kraft = tonnen < 0.05 ? "Kaum Druck oder Zug"
@@ -326,7 +489,7 @@ public partial class Oberflaeche : CanvasLayer
         return $"\n\nAuslastung: {auslastung}\n" +
             $"{kraft}\n" +
             $"Biegt sich durch: {Mass.Zentimeter(e.DurchbiegungM)}" +
-            (e.Riss ? "\nDer Riss hat ab Stufe 0.3 Folgen." : "");
+            (e.Riss ? "\nDer Riss zählt wie 100 % Überlast." : "");
     }
 
     public void Meldung(string text, bool fehler = false)
@@ -348,6 +511,11 @@ public partial class Oberflaeche : CanvasLayer
 
     public override void _Process(double delta)
     {
+        if (_warnungRest > 0)
+        {
+            _warnungRest -= delta;
+            if (_warnungRest <= 0) _warnung.Visible = false;
+        }
         if (_meldungRest <= 0) return;
         _meldungRest -= delta;
         if (_meldungRest <= 0) _meldung.Visible = false;

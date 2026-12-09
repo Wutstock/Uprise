@@ -52,6 +52,13 @@ public partial class Kamera : Camera2D
         Begrenzen();
     }
 
+    /// <summary>Ansicht auf einen Weltpunkt (Pixel) setzen, z. B. „Zur Stelle“ bei einer Warnung.</summary>
+    public void Zentriere(Vector2 welt)
+    {
+        Position = welt;
+        Begrenzen();
+    }
+
     public void Verschieben(Vector2 bildschirmPixel)
     {
         Position += bildschirmPixel / Faktor;

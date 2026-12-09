@@ -17,6 +17,7 @@ public static class Eingabeprobe
     {
         s.SpeicherDatei = "user://saves/eingabeprobe.json";
         await Bild(s, 3);
+        s.TempoSetzen(0); // Uhr steht, damit gespeicherter und geladener Stand gleich sind
 
         // 1. Zwei Stuetzen aufziehen (Standardwerkzeug), Ende knapp neben 3 m -> rastet auf 3 m.
         await Ziehen(s, (4, 0), (4.1, 3.05));
@@ -52,7 +53,10 @@ public static class Eingabeprobe
         await Klick(s, s.ZuBildschirm(4.05, 1.5));
         Pruefe("Stütze ausgewählt", s.AuswahlId == 1);
         await Taste(s, Key.Delete);
-        Pruefe("tragende Stütze bleibt stehen", s.Bauwerk.Finde(1) is not null);
+        Pruefe("tragende Stütze: Rückfrage (Träger stürzt mit ein)", s.Ui.RueckfrageOffen);
+        s.Ui.RueckfrageBeantworten(false);
+        await Bild(s, 2);
+        Pruefe("Abbrechen: Stütze bleibt stehen", s.Bauwerk.Finde(1) is not null && !s.Ui.RueckfrageOffen);
         await Klick(s, s.ZuBildschirm(6.5, 3.05));
         await Taste(s, Key.Delete);
         Pruefe("Träger mit Entf abgerissen", s.Bauwerk.Finde(3) is null);
@@ -110,6 +114,69 @@ public static class Eingabeprobe
         // 15. Beispielbau mit ueberlasteter Stuetze.
         s.BeispielLaden(5);
         Pruefe("Beispiel 6 zeigt Überlastung", s.StatikAn && s.Bauwerk.Statik.Teile.Values.Any(t => t.Auslastung > 1));
+
+        // ---- Stufe 0.3: Zeit, Fundament, Bohrung, Abriss mit Rueckfrage, Einsturz ----
+        // 16. Leertaste pausiert, 3 = 4×, Knopf 1× stellt zurueck.
+        s.TempoSetzen(1);
+        await Taste(s, Key.Space);
+        Pruefe("Leertaste pausiert", s.Zeit.Pausiert);
+        string uhr = s.Zeit.Uhrzeit;
+        await Bild(s, 3);
+        Pruefe("in der Pause steht die Uhr", s.Zeit.Uhrzeit == uhr);
+        await Taste(s, Key.Key3);
+        Pruefe("Taste 3 = 4×", s.Zeit.Tempo == 4);
+        await Klick(s, s.Ui.TempoKnopfMitte(1));
+        Pruefe("Knopf 1×", s.Zeit.Tempo == 1);
+        await Taste(s, Key.Space);
+        await Bild(s, 2);
+
+        // 17. Leerer Bau: Fundament 2 m tief, Material springt auf Mauerwerk.
+        s.BeispielLaden(14); // „23 · Halb Fels, halb Moor“: Boden mit zwei Arten
+        await Klick(s, s.Ui.TiefeKnopfMitte(2));
+        Pruefe("Tiefe-Knopf wählt Fundament", s.Ui.MaterialGesperrt("holz") && !s.Ui.MaterialGesperrt("mauerwerk"));
+        await Ziehen(s, (50, 0.2), (53, -0.1));
+        Pruefe("Fundament 2 m tief auf der Bodenlinie", s.Bauwerk.Bauteile.Any(b => b.IstFundament && b.TiefeMeter == 2
+            && b.Start == Punkt.AusMetern(50, 0) && b.Ende == Punkt.AusMetern(53, 0) && b.MaterialId != "holz"));
+
+        // 18. Probebohrung deckt einen Meter auf.
+        await Klick(s, s.Ui.KnopfMitte(Werkzeug.Bohrung));
+        await Klick(s, s.ZuBildschirm(51.5, -1));
+        Pruefe("Probebohrung bei 51 m", s.Bauwerk.Boden.IstGebohrt(51) && !s.Bauwerk.Boden.IstGebohrt(55));
+
+        // 19. Abriss einer Stuetze unter einem Traeger: Rueckfrage, Nein, Ja, Strg+Z.
+        await Klick(s, s.Ui.KnopfMitte(Werkzeug.Stuetze));
+        await Klick(s, s.Ui.KnopfMitte("holz"));
+        await Ziehen(s, (60, 0), (60, 3));
+        await Ziehen(s, (64, 0), (64, 3));
+        await Klick(s, s.Ui.KnopfMitte(Werkzeug.Traeger));
+        await Ziehen(s, (60, 3), (64, 3));
+        int teile = s.Bauwerk.Anzahl;
+        await Klick(s, s.Ui.KnopfMitte(Werkzeug.Abriss));
+        await Klick(s, s.ZuBildschirm(60, 1.5));
+        Pruefe("Rückfrage vor Abriss mit Einsturz", s.Ui.RueckfrageOffen && s.Bauwerk.Anzahl == teile);
+        s.Ui.RueckfrageBeantworten(false);
+        await Bild(s, 2);
+        Pruefe("Abbrechen lässt alles stehen", s.Bauwerk.Anzahl == teile);
+        await Klick(s, s.ZuBildschirm(60, 1.5));
+        s.Ui.RueckfrageBeantworten(true);
+        await Bild(s, 2);
+        Pruefe("Abriss nimmt den Träger mit", s.Bauwerk.Anzahl == teile - 2);
+        Pruefe("Trümmer liegen, Meldung „Krach“", s.Bauwerk.Truemmer.Any() && s.Ui.WarnungText.Contains("Krach"));
+        await Taste(s, Key.Z, strg: true);
+        Pruefe("Strg+Z holt beides zurück, Trümmer weg", s.Bauwerk.Anzahl == teile && !s.Bauwerk.Truemmer.Any());
+        await Taste(s, Key.Y, strg: true);
+        await Klick(s, s.ZuBildschirm(62, 0.2));
+        Pruefe("Abriss-Werkzeug räumt Trümmer", !s.Bauwerk.Truemmer.Any());
+
+        // 20. Ueberlastete Stuetze (Beispiel 6) knarzt und bricht nach etwa 2,7 Spielstunden.
+        s.BeispielLaden(5);
+        s.TempoSetzen(4);
+        await Bild(s, 3);
+        Pruefe("Überlastete Stütze knarzt", s.Zeit.Gewarnt.Count > 0);
+        s.ZeitVorspulen(3);
+        await Bild(s, 2);
+        Pruefe("nach 3 Stunden eingestürzt, Meldung und Bremse", s.Ui.WarnungText.Contains("Krach") && s.Zeit.Tempo == 1
+            && s.Bauwerk.Truemmer.Any());
 
         GD.Print(_fehler == 0 ? "PRUEFUNG OK" : $"PRUEFUNG FEHLER: {_fehler}");
     }
