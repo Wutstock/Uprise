@@ -15,6 +15,7 @@ public partial class Baustellenliste : PanelContainer
     private readonly Dictionary<int, Label> _texte = new();
     private readonly Dictionary<int, Button> _abbrechen = new();
     private string _kennung = "";
+    private readonly Label _kopf;
 
     public event Action<int>? Abbrechen;
 
@@ -28,7 +29,8 @@ public partial class Baustellenliste : PanelContainer
         Visible = false;
         var spalte = new VBoxContainer();
         AddChild(spalte);
-        var kopf = new Label { Text = T("Baufirma (1 Bautrupp)"), TooltipText = T("Die Baufirma baut einen Auftrag nach dem anderen.\nEin Teil trägt erst, wenn es fertig ist.") };
+        _kopf = new Label { Text = T("Baufirma (1 Bautrupp)"), TooltipText = T("Die Baufirma baut einen Auftrag nach dem anderen.\nEin Teil trägt erst, wenn es fertig ist.") };
+        var kopf = _kopf;
         kopf.MouseFilter = MouseFilterEnum.Stop;
         spalte.AddChild(kopf);
         spalte.AddChild(_zeilen);
@@ -39,13 +41,13 @@ public partial class Baustellenliste : PanelContainer
         Visible = art == Spielart.Motel && firma.Auftraege.Count > 0;
         string kennung = string.Join(",", firma.Auftraege.Select(a => a.Id));
         if (kennung != _kennung) Neu(firma, kennung);
-        bool erster = true;
+        _kopf.Text = firma.Trupps > 1 ? T("Baufirma ({0} Bautrupps)", firma.Trupps) : T("Baufirma (1 Bautrupp)");
+        var inArbeit = firma.InArbeit.Select(a => a.Id).ToHashSet();
         foreach (var a in firma.Auftraege)
         {
             if (!_texte.TryGetValue(a.Id, out var text)) continue;
             text.Text = T("{0} · {1} · noch {2}", a.Titel, Mass.Prozent(a.Fortschritt), Mass.Bauzeit(a.RestStunden, 0))
-                + (erster ? "" : T(" (wartet)"));
-            erster = false;
+                + (inArbeit.Contains(a.Id) ? "" : T(" (wartet)"));
         }
     }
 

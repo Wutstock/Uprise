@@ -1,0 +1,56 @@
+using static Uprise.Core.Texte.Sprache;
+using Godot;
+using Uprise.Core.Welt;
+using static Uprise.Darstellung.UiBaukasten;
+
+namespace Uprise.Darstellung;
+
+/// <summary>
+/// Reiter „Dienstleister“ der Verwaltung (UI-Konzept 8): Baufirma mit ihren Bauauftraegen und dem zweiten Bautrupp zum
+/// Dazumieten, dazu Reinigung und Wartung mit ihren Kosten. Die Bauauftraege stehen hier mit drin (Annahme H-A4).
+/// </summary>
+public partial class Dienstleisterseite : VBoxContainer
+{
+    private readonly RichTextLabel _text = new() { BbcodeEnabled = true, FitContent = true, CustomMinimumSize = new Vector2(600, 0) };
+    private readonly Button _trupp;
+
+    /// <summary>Gewuenschte Zahl der Bautrupps.</summary>
+    public event Action<int>? TruppsGewuenscht;
+
+    public Dienstleisterseite()
+    {
+        Name = T("Dienstleister");
+        AddThemeConstantOverride("separation", 8);
+        AddChild(_text);
+        _trupp = Knopf("", T("Ein zweiter Bautrupp baut gleichzeitig an einer anderen Stelle."), () => TruppsGewuenscht?.Invoke(_zweiter ? 1 : 2));
+        AddChild(_trupp);
+    }
+
+    private bool _zweiter;
+
+    public void Fuellen(Spielwelt w)
+    {
+        var f = w.Baufirma;
+        _zweiter = f.Trupps > 1;
+        var s = w.Betriebskosten.Saetze;
+        double k = w.Schwierigkeit.Kosten;
+        _trupp.Text = _zweiter ? T("Zweiten Bautrupp abbestellen") : T("Zweiten Bautrupp mieten ({0} am Tag)", Mass.Euro(s.ZweiterBautruppJeTag * k));
+        var t = new System.Text.StringBuilder();
+        t.AppendLine(T("[b]Baufirma[/b] · {0} Bautrupp(s)", f.Trupps));
+        if (f.Auftraege.Count == 0) t.AppendLine(T("Keine Bauaufträge."));
+        var inArbeit = f.InArbeit.Select(a => a.Id).ToHashSet();
+        foreach (var a in f.Auftraege)
+            t.AppendLine(T("· {0} – {1}, noch {2}{3}", a.Titel, Mass.Prozent(a.Fortschritt), Mass.Bauzeit(a.RestStunden, 0),
+                inArbeit.Contains(a.Id) ? "" : T(" (wartet)")));
+        t.AppendLine();
+        t.AppendLine(T("[b]Wartung[/b] · {0} je Raum am Tag{1}", Mass.Euro(s.WartungJeRaumUndTag * k * (1 - w.Betriebskosten.Wartungsrabatt())),
+            w.Betriebskosten.Wartungsrabatt() > 0 ? T(" (30 % günstiger dank Hausmeister)") : ""));
+        t.AppendLine(T("[b]Reinigung[/b] · {0} je belegter Nacht, {1} je Gemeinschaftsraum am Tag",
+            Mass.Euro(s.ReinigungJeBelegterNacht * k), Mass.Euro(s.ReinigungJeGemeinschaftsraumUndTag * k)));
+        if (w.Forschung.Erforscht("buchhaltung1"))
+            t.AppendLine(T("[color=#9aa]Eigenes Reinigungspersonal und eigene Handwerker kommen in einer späteren Stufe.[/color]"));
+        _text.Text = t.ToString();
+    }
+
+    internal Vector2 TruppKnopfMitte => _trupp.GetGlobalRect().GetCenter();
+}

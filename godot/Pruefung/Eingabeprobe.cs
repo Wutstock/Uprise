@@ -291,6 +291,16 @@ public static class Eingabeprobe
         await Klick(s, s.Ui.Verwaltung.Personal.KnopfMitte(bewerber.Id));
         Pruefe("„Einstellen“ im Reiter Personal holt den Bewerber ins Team", s.Welt.Personal.Team.Contains(bewerber)
             && s.Welt.Personal.Bewerber.Count == 2);
+        s.Ui.Verwaltung.Oeffnen(s.Welt, Verwaltung.PreiseReiter);
+        await Bild(s);
+        await Klick(s, s.Ui.Verwaltung.Preise.TeurerMitte("zimmer_einfach"));
+        Pruefe("Preise sind vor „Buchhaltung 1“ fest", s.Welt.Gaeste.Markt.PreisVon("zimmer_einfach") == 35);
+        s.Ui.Verwaltung.Oeffnen(s.Welt, Verwaltung.DienstleisterReiter);
+        await Bild(s);
+        await Klick(s, s.Ui.Verwaltung.Dienstleister.TruppKnopfMitte);
+        Pruefe("„Zweiten Bautrupp mieten“ im Reiter Dienstleister", s.Welt.Baufirma.Trupps == 2);
+        await Klick(s, s.Ui.Verwaltung.Dienstleister.TruppKnopfMitte);
+        Pruefe("und wieder abbestellen", s.Welt.Baufirma.Trupps == 1);
         s.Ui.Verwaltung.Schliessen();
         await Klick(s, s.Ui.KnopfMitte(Werkzeug.Stuetze));
         Pruefe("Mauerwerk-Stützen im Motel erst nach der Forschung", s.Ui.MaterialGesperrt("mauerwerk") && !s.Ui.MaterialGesperrt("holz"));

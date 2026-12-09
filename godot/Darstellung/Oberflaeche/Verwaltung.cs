@@ -8,12 +8,12 @@ namespace Uprise.Darstellung;
 
 /// <summary>
 /// Verwaltung (UI-Konzept 8; Bauplan 0.4, Abschnitt 14), Taste O: grosses Fenster mit den Reitern Übersicht, Finanzen und
-/// Berichte und Personal. Das Spiel laeuft weiter (F-UI-03). Preise und Dienstleister kommen mit Teil H.
+/// Berichte, Personal, Preise und Dienstleister. Das Spiel laeuft weiter (F-UI-03).
 /// Zeigt nur an und meldet Kredit-Wuensche; rechnen tut der Kern.
 /// </summary>
 public partial class Verwaltung : Control
 {
-    public const int UebersichtReiter = 0, FinanzenReiter = 1, BerichteReiter = 2, PersonalReiter = 3;
+    public const int UebersichtReiter = 0, FinanzenReiter = 1, BerichteReiter = 2, PersonalReiter = 3, PreiseReiter = 4, DienstleisterReiter = 5;
 
     /// <summary>Kredit-Knoepfe: so viel auf einmal.</summary>
     public const double KreditSchritt = 1000;
@@ -30,6 +30,10 @@ public partial class Verwaltung : Control
 
     /// <summary>Reiter Personal (Teil F).</summary>
     internal Personalseite Personal { get; } = new();
+
+    internal Preisseite Preise { get; } = new();
+
+    internal Dienstleisterseite Dienstleister { get; } = new();
 
     /// <summary>Betrag &gt; 0 = Kredit aufnehmen, &lt; 0 = tilgen.</summary>
     public event Action<double>? KreditGewuenscht;
@@ -84,6 +88,8 @@ public partial class Verwaltung : Control
         Personal.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         rollen.AddChild(Personal);
         _reiter.AddChild(rollen);
+        _reiter.AddChild(Preise);
+        _reiter.AddChild(Dienstleister);
     }
 
     public int Reiter => _reiter.CurrentTab;
@@ -109,6 +115,8 @@ public partial class Verwaltung : Control
         _allesTilgen.Disabled = _welt.Kredit.Schuld <= 0;
         BerichteFuellen(_welt.Berichte);
         Personal.Fuellen(_welt);
+        Preise.Fuellen(_welt);
+        Dienstleister.Fuellen(_welt);
     }
 
     internal Vector2 KreditKnopfMitte => _aufnehmen.GetGlobalRect().GetCenter();

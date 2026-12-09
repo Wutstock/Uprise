@@ -4,8 +4,8 @@ using Uprise.Core.Welt;
 namespace Uprise.Darstellung;
 
 /// <summary>
-/// Verbindet Personal und Forschung des Kerns mit der Oberflaeche (Bauplan 0.4, Teil F): Einstellen, Entlassen mit Rueckfrage,
-/// Forschung einreihen und abbrechen, Forschungsfenster (Taste R), Materialien freischalten. Rechnet nichts selbst.
+/// Verbindet Personal, Forschung und Betrieb des Kerns mit der Oberflaeche (Bauplan 0.4, Teile F und H): Einstellen, Entlassen
+/// mit Rueckfrage, Forschung (Taste R), Materialien freischalten, Zimmerpreise, zweiter Bautrupp. Rechnet nichts selbst.
 /// </summary>
 internal sealed class Personalsteuerung
 {
@@ -22,6 +22,18 @@ internal sealed class Personalsteuerung
         ui.EinstellenGewuenscht += Einstellen;
         ui.EntlassenGewuenscht += Entlassen;
         ui.ForschungGewuenscht += Forschen;
+        ui.PreisGewuenscht += (art, euro) =>
+        {
+            if (!welt.PreisSetzen(art, euro, out var grund)) ui.Meldung(grund ?? T("Geht nicht."), fehler: true);
+            Auffrischen();
+        };
+        ui.TruppsGewuenscht += anzahl =>
+        {
+            welt.Baufirma.TruppsSetzen(anzahl);
+            ui.Meldung(anzahl > 1 ? T("Ein zweiter Bautrupp rückt an. Er kostet {0} am Tag.", Mass.Euro(welt.Betriebskosten.Saetze.ZweiterBautruppJeTag * welt.Schwierigkeit.Kosten))
+                : T("Der zweite Bautrupp zieht ab."));
+            Auffrischen();
+        };
     }
 
     /// <summary>Taste R: nur im Motel (im Sandkasten ist alles erforscht).</summary>
