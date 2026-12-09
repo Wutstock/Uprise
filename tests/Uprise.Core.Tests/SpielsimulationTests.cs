@@ -7,7 +7,7 @@ namespace Uprise.Core.Tests;
 /// Dazu der zweite Bautrupp und eigene Preise (Teil H).</summary>
 public class SpielsimulationTests
 {
-    private static Spielwelt Motel(int startzahl)
+    internal static Spielwelt Motel(int startzahl)
     {
         var w = new Spielwelt(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
         w.NeuesMotel(startzahl);
@@ -15,7 +15,7 @@ public class SpielsimulationTests
         return w;
     }
 
-    private static void BisMitternacht(Spielwelt w) =>
+    internal static void BisMitternacht(Spielwelt w) =>
         w.Zeit.Voranschreiten((Kalender.MinutenJeTag - w.Bauwerk.Spielminuten % Kalender.MinutenJeTag) / 60 + 0.01);
 
     /// <summary>Erdgeschoss rechts voll, dann Treppe und Obergeschoss. Gebaut wird, solange danach 300 € uebrig bleiben.</summary>
@@ -30,12 +30,23 @@ public class SpielsimulationTests
     private static Spielwelt Erstes_Jahr(int startzahl)
     {
         var w = Motel(startzahl);
+        ErstesJahrSpielen(w, (_, _) => { });
+        return w;
+    }
+
+    /// <summary>Spielt das erste Jahr mit der Bauliste und liefert die Messwerte je Tag (auch fuer <see cref="BalanceMessung"/>).</summary>
+    internal static List<Messtag> ErstesJahrSpielen(Spielwelt w, Action<int, Spielwelt> nachTag, bool dritteKraft = true)
+    {
         w.Aussenanlagen.HaltestelleBauen(out _);
         w.Instandhaltung.Reparieren(w.Raumplan.Raeume.Single(r => r.Kaputt), out _);
         w.Forschung.Einreihen("mauerwerk", out _);
-        var b = w.Personal.Bewerber.FirstOrDefault(x => x.Rolle == "rezeption") ?? w.Personal.Bewerber.First(x => x.Rolle != "forscher");
-        w.Personal.Einstellen(b.Id, out _);
+        if (dritteKraft)
+        {
+            var b = w.Personal.Bewerber.FirstOrDefault(x => x.Rolle == "rezeption") ?? w.Personal.Bewerber.First(x => x.Rolle != "forscher");
+            w.Personal.Einstellen(b.Id, out _);
+        }
         int naechster = 0;
+        var tage = new List<Messtag>();
         for (int tag = 1; tag <= 28; tag++)
         {
             while (naechster < Bauliste.Length)
@@ -47,9 +58,18 @@ public class SpielsimulationTests
                 Assert.NotNull(w.Raumbau.Bauen(angebot, out _));
                 naechster++;
             }
+            int ankuenfte = w.Gaeste.Ankuenfte.Count;
+            string jahreszeit = w.Kalender.Jahreszeit.ToString();
+            // Kurz vor Mitternacht ablesen, wer weitergezogen ist (wird um Mitternacht geleert).
+            w.Zeit.Voranschreiten((Kalender.MinutenJeTag - 2 - w.Bauwerk.Spielminuten % Kalender.MinutenJeTag) / 60);
+            var gruende = w.Gaeste.Weitergezogen.ToDictionary(x => x.Key, x => x.Value);
             BisMitternacht(w);
+            var belegt = w.Gaeste.Belegung.LastOrDefault();
+            tage.Add(new Messtag(tag, jahreszeit, w.Kasse.Kontostand, w.Kasse.Tagesbilanz(tag),
+                w.Raumplan.Raeume.Count(r => r.ArtId.StartsWith("zimmer") && !r.ImBau), belegt?.Belegt ?? 0, ankuenfte, gruende, w.Bewertung.Ruf));
+            nachTag(tag, w);
         }
-        return w;
+        return tage;
     }
 
     [Fact]
