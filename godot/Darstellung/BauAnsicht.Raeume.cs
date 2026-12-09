@@ -25,6 +25,9 @@ public partial class BauAnsicht
 
     public int? RaumAuswahlId { get; set; }
 
+    /// <summary>Raeume, die dem gerade gezogenen Rahmen im Weg stehen: rot markiert (Norman 09.12.2026, T-15).</summary>
+    public IReadOnlyCollection<int> ImWeg { get; set; } = Array.Empty<int>();
+
     /// <summary>Geld-Ansicht (Bauplan 0.4, Abschnitt 14): je Raum Euro am Tag; null = aus.</summary>
     public IReadOnlyDictionary<int, double>? RaumGeld { get; set; }
 
@@ -97,6 +100,14 @@ public partial class BauAnsicht
         if (Raeume is not null && RaumAuswahlId is { } id && Raeume.Finde(id) is { } gewaehlt)
             DrawRect(RaumFlaeche(gewaehlt.VonM, gewaehlt.BisM, gewaehlt.Stockwerk, Raeume.Katalog.RaumhoeheM).Grow(2 / Kamera!.Faktor),
                 AuswahlFarbe, false, 3 / Kamera.Faktor);
+        if (Raeume is not null)
+            foreach (int weg in ImWeg)
+                if (Raeume.Finde(weg) is { } r)
+                {
+                    var f0 = RaumFlaeche(r.VonM, r.BisM, r.Stockwerk, Raeume.Katalog.RaumhoeheM);
+                    DrawRect(f0, RaumRahmenNein with { A = 0.3f });
+                    DrawRect(f0.Grow(2 / Kamera!.Faktor), RaumRahmenNein, false, 3 / Kamera.Faktor);
+                }
         if (RaumRahmen is not { } rr || Raeume is null) return;
         var f = RaumFlaeche(rr.VonM, rr.BisM, rr.Stockwerk, Raeume.Katalog.RaumhoeheM);
         var farbe = rr.Ok ? RaumRahmenOk : RaumRahmenNein;

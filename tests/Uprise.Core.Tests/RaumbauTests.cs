@@ -66,7 +66,7 @@ public class RaumbauTests
     public void Ohne_Unterbau_geht_es_im_ersten_Stock_nicht()
     {
         var (_, bau, _) = Motel();
-        Assert.Contains("Decke", bau.Anbieten("zimmer_einfach", 20, 23, 1).Grund);
+        Assert.Contains("keinen Halt", bau.Anbieten("zimmer_einfach", 20, 23, 1).Grund);
     }
 
     [Fact]
@@ -113,5 +113,36 @@ public class RaumbauTests
         Assert.Equal(1.0, Raumbau.Hoehenfaktor(2), 6);
         Assert.Equal(1.15, Raumbau.Hoehenfaktor(3), 6);
         Assert.Equal(1.30, Raumbau.Hoehenfaktor(4), 6);
+    }
+
+    /// <summary>Norman 09.12.2026 (T-16): Ein Raum oben darf ueber eine Luecke (z. B. Platz fuer eine Treppe), wenn sein
+    /// Boden wie eine Bruecke zwischen den Stuetzen darunter liegt.</summary>
+    [Theory]
+    [InlineData(22, 26)]
+    [InlineData(16, 22)]
+    public void Raum_ueber_einer_Luecke_bekommt_einen_Boden_als_Bruecke(int von, int bis)
+    {
+        var (welt, bau, _) = Motel();
+        Assert.NotNull(bau.Bauen(bau.Anbieten("zimmer_komfort", 15, 21, 0), out _));
+        Assert.NotNull(bau.Bauen(bau.Anbieten("rezeption", 23, 27, 0), out _));
+        var a = bau.Anbieten("zimmer_einfach", von, bis, 1);
+        Assert.True(a.Moeglich, a.Grund);
+        var boden = Assert.Single(a.NeueTeile, t => t.Art == BauteilArt.Decke && t.Start.Y == Punkt.AusMetern(0, 3).Y);
+        Assert.Equal(Punkt.AusMetern(21, 3), boden.Start);
+        Assert.Equal(Punkt.AusMetern(23, 3), boden.Ende);
+        Assert.NotNull(bau.Bauen(a, out _));
+        Abwarten(welt);
+        var raum = welt.Raumplan.Raeume.Single(r => r.Stockwerk == 1 && r.VonM == von);
+        Assert.True(welt.Raumplan.Getragen(raum));
+    }
+
+    [Fact]
+    public void Boden_ohne_zweite_Stuetze_darunter_sagt_wo_und_was_hilft()
+    {
+        var (_, bau, _) = Motel();
+        var a = bau.Anbieten("zimmer_einfach", 13, 18, 1);
+        Assert.False(a.Moeglich);
+        Assert.Contains("keinen Halt", a.Grund);
+        Assert.Contains("Stütze", a.Grund);
     }
 }

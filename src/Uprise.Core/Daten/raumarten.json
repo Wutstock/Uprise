@@ -10,6 +10,7 @@
     { "id": "zimmer_komfort", "name": "Zimmer Komfort", "gruppe": "zimmer", "minBreiteM": 5, "ausbauEuro": 480, "fensterEuro": 40, "ausbauStunden": 9, "nutzlastKgM2": 200, "braucheFenster": true, "farbe": "#E6C58C" },
     { "id": "rezeption", "name": "Rezeption", "gruppe": "betrieb", "minBreiteM": 3, "ausbauEuro": 250, "ausbauStunden": 6, "nutzlastKgM2": 250, "farbe": "#8FB3A0" },
     { "id": "treppe", "name": "Treppe", "gruppe": "wege", "minBreiteM": 2, "ausbauEuro": 120, "ausbauStunden": 4, "nutzlastKgM2": 350, "farbe": "#A0A0A0" },
+    { "id": "flur", "name": "Flur", "gruppe": "wege", "minBreiteM": 1, "ausbauEuro": 30, "ausbauStunden": 1, "nutzlastKgM2": 300, "farbe": "#B8AE9C" },
     { "id": "gemeinschaftsbad", "name": "Gemeinschaftsbad", "gruppe": "betrieb", "minBreiteM": 3, "ausbauEuro": 400, "ausbauStunden": 8, "nutzlastKgM2": 300, "farbe": "#8DB7D6" },
     { "id": "abstellraum", "name": "Abstellraum", "gruppe": "betrieb", "minBreiteM": 2, "ausbauEuro": 80, "ausbauStunden": 2, "nutzlastKgM2": 500, "farbe": "#9C8C78" },
     { "id": "imbiss", "name": "Kleiner Imbiss", "gruppe": "betrieb", "minBreiteM": 4, "ausbauEuro": 600, "ausbauStunden": 10, "nutzlastKgM2": 300, "farbe": "#D9906A" },

@@ -23,10 +23,12 @@ public class RaumTests
     public void Raumarten_kommen_aus_der_Datei()
     {
         var k = Raumkatalog.Standard();
-        Assert.Equal(9, k.Alle.Count);
+        Assert.Equal(10, k.Alle.Count);
         Assert.Equal(3, k["zimmer_einfach"].MinBreiteM);
         Assert.Equal(520, k["zimmer_komfort"].AusbauEuro + k["zimmer_komfort"].FensterEuro);
         Assert.True(k["treppe"].IstTreppe);
+        Assert.True(k["flur"].IstWeg && k["treppe"].IstWeg && !k["flur"].IstTreppe);
+        Assert.Equal(1, k["flur"].MinBreiteM);
         Assert.Equal(3, k.RaumhoeheM);
     }
 
@@ -46,7 +48,8 @@ public class RaumTests
         var welt = Motel();
         var plan = welt.Raumplan;
         Assert.Contains("mindestens 3 m", plan.Pruefe("zimmer_einfach", 16, 18, 0).Grund);
-        Assert.Contains("schon ein Raum", plan.Pruefe("zimmer_einfach", 13, 17, 0).Grund);
+        Assert.Contains("Hier steht schon: Abstellraum (13–15 m). Der Raum müsste dafür verkleinert oder abgerissen werden.", plan.Pruefe("zimmer_einfach", 13, 17, 0).Grund);
+        Assert.Contains("Diese Räume müssten", plan.Pruefe("treppe", 3, 5, 0).Grund);
         Assert.True(plan.Pruefe("zimmer_einfach", 16, 19, 0).Erlaubt);
         Assert.Contains("Baugelände", plan.Pruefe("zimmer_einfach", 28, 31, 0).Grund);
         Assert.Contains("Decke", plan.Pruefe("zimmer_einfach", 16, 19, 1).Grund);

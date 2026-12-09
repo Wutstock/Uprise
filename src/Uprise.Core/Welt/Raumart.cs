@@ -16,4 +16,7 @@ public sealed record Raumart(
     public bool IstTreppe => Id == "treppe";
 
     public bool IstZimmer => Gruppe == "zimmer";
+
+    /// <summary>Treppe, Flur (später Aufzug): steht im Baumenü unter „Wege“, nicht bei den Räumen (Norman 09.12.2026).</summary>
+    public bool IstWeg => Gruppe == "wege";
 }

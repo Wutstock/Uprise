@@ -404,8 +404,14 @@ public static class Eingabeprobe
         await Klick(s, s.Ui.Leiste.KarteMitte);
         Pruefe("Knopf „Turm“ führt zurück", !s.Ui.Karte.Visible);
         await Klick(s, s.Ui.Leiste.GruppeMitte(Baugruppe.Wege));
-        Pruefe("Gruppe „Wege“ zeigt die Treppe und wählt sie", s.Ui.Leiste.Gruppe == Baugruppe.Wege && s.Ui.Leiste.WerkzeugSichtbar(Werkzeug.Treppe)
+        Pruefe("Gruppe „Wege“ zeigt Treppe und Flur und wählt die Treppe", s.Ui.Leiste.Gruppe == Baugruppe.Wege
+            && s.Ui.Leiste.WerkzeugSichtbar(Werkzeug.Treppe) && s.Ui.Leiste.WerkzeugSichtbar(Werkzeug.Flur)
             && !s.Ui.Leiste.WerkzeugSichtbar(Werkzeug.Stuetze));
+        // T-15 (Norman 09.12.2026): Treppe in bestehende Raeume gezogen: die Raeume im Weg werden rot markiert.
+        await ZiehenHalten(s, (2, 1.5), (5, 1.5));
+        Pruefe("Treppen-Rahmen über Motel-Räumen markiert die Räume im Weg (T-15)", s.ImWeg.Count == 2 && s.RaumRahmen is { Ok: false });
+        await Rechtsklick(s, s.ZuBildschirm(4, 1.5));
+        Pruefe("Abbrechen nimmt die rote Markierung wieder weg", s.ImWeg.Count == 0 && s.RaumRahmen is null);
         await Klick(s, s.Ui.Leiste.GruppeMitte(Baugruppe.Tragwerk));
         Pruefe("Gruppe „Tragwerk“ kehrt zur zuletzt benutzten Stütze zurück", s.Ui.Leiste.WerkzeugSichtbar(Werkzeug.Stuetze)
             && s.Ui.Leiste.Gruppe == Baugruppe.Tragwerk);
@@ -508,6 +514,16 @@ public static class Eingabeprobe
         await Senden(s, new InputEventMouseMotion { Position = punkt, GlobalPosition = punkt });
         await Senden(s, new InputEventMouseButton { Position = punkt, GlobalPosition = punkt, ButtonIndex = MouseButton.Right, Pressed = true, ButtonMask = MouseButtonMask.Right });
         await Senden(s, new InputEventMouseButton { Position = punkt, GlobalPosition = punkt, ButtonIndex = MouseButton.Right, Pressed = false });
+    }
+
+    /// <summary>Wie <see cref="Ziehen"/>, aber die Maustaste bleibt unten (Rahmen noch in der Hand).</summary>
+    private static async Task ZiehenHalten(Hauptszene s, (double X, double Y) von, (double X, double Y) bis)
+    {
+        var a = s.ZuBildschirm(von.X, von.Y);
+        var b = s.ZuBildschirm(bis.X, bis.Y);
+        await Senden(s, new InputEventMouseMotion { Position = a, GlobalPosition = a });
+        await Senden(s, new InputEventMouseButton { Position = a, GlobalPosition = a, ButtonIndex = MouseButton.Left, Pressed = true, ButtonMask = MouseButtonMask.Left });
+        await Senden(s, new InputEventMouseMotion { Position = b, GlobalPosition = b, ButtonMask = MouseButtonMask.Left });
     }
 
     private static async Task Ziehen(Hauptszene s, (double X, double Y) von, (double X, double Y) bis)

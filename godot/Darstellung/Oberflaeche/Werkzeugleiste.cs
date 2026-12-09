@@ -30,13 +30,14 @@ public partial class Werkzeugleiste : PanelContainer
         (Werkzeug.Bohrung, T("Probebohrung"), T("Auf den Boden klicken: zeigt die Bodenschichten an dieser Stelle bis 10 m Tiefe.\nIm Motel kostet sie 150 €, im Sandkasten nichts. Wo schon gebohrt wurde, kostet es nichts.")),
         (Werkzeug.Abriss, T("Abriss"), T("Bauteil anklicken und abreißen. Was dann nicht mehr aufliegt, stürzt mit ein (das Spiel fragt vorher).\nAuf Trümmer klicken = wegräumen.")),
         (Werkzeug.Treppe, T("Treppe"), T("Rahmen ziehen und eine Treppe bauen. Ab dem 1. Stock braucht jedes Stockwerk eine Treppe nach unten.")),
+        (Werkzeug.Flur, T("Flur"), T("Rahmen ziehen und einen Flur bauen: günstiger Durchgang, schon ab 1 m breit. Füllt Lücken zwischen Räumen und Treppe.")),
     };
 
     private static readonly (Baugruppe Gruppe, string Name, string Tipp)[] Gruppen =
     {
         (Baugruppe.Raeume, T("Räume"), T("Zimmer, Rezeption, Bad und mehr: erst die Raumart wählen, dann den Rahmen ziehen")),
         (Baugruppe.Tragwerk, T("Tragwerk"), T("Stützen, Träger, Decken, Wände und Fundamente einzeln bauen")),
-        (Baugruppe.Wege, T("Wege"), T("Treppen (Aufzüge kommen später)")),
+        (Baugruppe.Wege, T("Wege"), T("Treppen und Flure (Aufzüge kommen später)")),
         (Baugruppe.Werkzeuge, T("Werkzeuge"), T("Auswählen, Probebohrung, Abriss")),
     };
 
@@ -44,7 +45,7 @@ public partial class Werkzeugleiste : PanelContainer
     public static Baugruppe GruppeVon(Werkzeug wz) => wz switch
     {
         Werkzeug.Raum => Baugruppe.Raeume,
-        Werkzeug.Treppe => Baugruppe.Wege,
+        Werkzeug.Treppe or Werkzeug.Flur => Baugruppe.Wege,
         Werkzeug.Stuetze or Werkzeug.Traeger or Werkzeug.Decke or Werkzeug.Wand or Werkzeug.Fundament => Baugruppe.Tragwerk,
         _ => Baugruppe.Werkzeuge,
     };
@@ -126,11 +127,11 @@ public partial class Werkzeugleiste : PanelContainer
         Sichtbarkeit();
     }
 
-    /// <summary>Je Raumart (ohne Treppe, die steht unter „Wege“) ein Knopf in der Gruppe Räume.</summary>
+    /// <summary>Je Raumart (ohne Treppe und Flur, die stehen unter „Wege“) ein Knopf in der Gruppe Räume.</summary>
     public void RaumartenSetzen(Uprise.Core.Welt.Raumkatalog katalog)
     {
         var gruppe = new ButtonGroup();
-        foreach (var art in katalog.Alle.Where(a => !a.IstTreppe))
+        foreach (var art in katalog.Alle.Where(a => !a.IstWeg))
         {
             string id = art.Id;
             var k = Gruppenknopf(art.Name, T("{0}: ab {1} m breit, Ausbau {2}. Danach den Rahmen ziehen.", art.Name, art.MinBreiteM,
@@ -184,7 +185,7 @@ public partial class Werkzeugleiste : PanelContainer
     private bool Erlaubt(Werkzeug wz) => wz switch
     {
         Werkzeug.Raum => _motel && _raumartKnoepfe.Count == 0, // sonst stehen die Raumarten selbst in der Leiste
-        Werkzeug.Treppe => _motel,
+        Werkzeug.Treppe or Werkzeug.Flur => _motel,
         Werkzeug.Testlast => !_motel,
         _ => true,
     };

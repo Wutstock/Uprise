@@ -83,6 +83,22 @@
    },
    "wandstueckX": 1728
   },
+  "flur": {
+   "datei": "raeume/flur.png",
+   "spaltenX": {
+    "1": 0,
+    "2": 32,
+    "3": 96,
+    "4": 192,
+    "5": 320,
+    "6": 480,
+    "7": 672,
+    "8": 896,
+    "9": 1152,
+    "10": 1440
+   },
+   "wandstueckX": 1760
+  },
   "gemeinschaftsbad": {
    "datei": "raeume/gemeinschaftsbad.png",
    "spaltenX": {
