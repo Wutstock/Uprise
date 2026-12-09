@@ -26,6 +26,9 @@ public sealed class Betriebskosten
 
     public Schwierigkeit Grad { get; set; } = Schwierigkeit.Normal();
 
+    /// <summary>Bushaltestelle und Parkplatz: Unterhalt je Tag (Zahlenpaket 8.2).</summary>
+    public Aussenanlagen? Aussen { get; set; }
+
     /// <summary>Wer Lohn bekommt (Startteam; Personal mit Bewerbern kommt mit Teil F).</summary>
     public IReadOnlyList<Startkraft> Personal { get; set; } = Array.Empty<Startkraft>();
 
@@ -35,9 +38,22 @@ public sealed class Betriebskosten
     /// <summary>Was ein Raum am Tag kostet (Wartung, Strom und Wasser, Reinigung), ohne Gaeste.</summary>
     public double Raumkosten(Raum r) => Posten().Where(p => p.RaumId == r.Id).Sum(p => p.Betrag);
 
-    public void Buchen(int tag)
+    /// <param name="belegt">Zimmer, in denen in der Nacht ein Gast schlief (Reinigung, Verbrauch, Strom je belegter Nacht).</param>
+    public void Buchen(int tag, IEnumerable<Raum>? belegt = null)
     {
-        foreach (var p in Posten()) _kasse.Buchen(p.Gruppe, p.Text, -p.Betrag, p.RaumId, tag);
+        foreach (var p in Posten().Concat(Nachtkosten(belegt ?? Array.Empty<Raum>()))) _kasse.Buchen(p.Gruppe, p.Text, -p.Betrag, p.RaumId, tag);
+    }
+
+    /// <summary>Kosten je belegter Nacht (Zahlenpaket 7.3): Reinigung 5 €, Verbrauch 2–4 €, Strom und Wasser 2 €.</summary>
+    public IEnumerable<(Buchungsgruppe Gruppe, string Text, double Betrag, int? RaumId)> Nachtkosten(IEnumerable<Raum> belegt)
+    {
+        double f = Grad.Kosten;
+        foreach (var r in belegt)
+        {
+            yield return (Buchungsgruppe.Dienstleister, T("Reinigung"), Saetze.ReinigungJeBelegterNacht * f, r.Id);
+            yield return (Buchungsgruppe.Betrieb, T("Verbrauch"), Saetze.VerbrauchJeBelegterNacht.GetValueOrDefault(r.ArtId) * f, r.Id);
+            yield return (Buchungsgruppe.Betrieb, T("Strom und Wasser"), Saetze.StromWasserJeBelegterNacht * f, r.Id);
+        }
     }
 
     private IEnumerable<(Buchungsgruppe Gruppe, string Text, double Betrag, int? RaumId)> Posten()
@@ -55,5 +71,6 @@ public sealed class Betriebskosten
         double unterhalt = _bw.Bauteile.Where(b => _bw.Katalog.Gibt(b.MaterialId))
             .Sum(b => _bw.Katalog.Berechne(b).PreisEuro * _bw.Katalog[b.MaterialId].UnterhaltJeTag);
         yield return (Buchungsgruppe.Betrieb, T("Materialunterhalt"), unterhalt * f, null);
+        if (Aussen is { UnterhaltJeTag: > 0 } a) yield return (Buchungsgruppe.Betrieb, T("Unterhalt Haltestelle und Parkplatz"), a.UnterhaltJeTag * f, null);
     }
 }

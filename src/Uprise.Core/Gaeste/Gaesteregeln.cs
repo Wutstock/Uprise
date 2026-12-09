@@ -1,0 +1,185 @@
+namespace Uprise.Core.Gaeste;
+
+/// <summary>Ein Zimmertyp fuer Gaeste: Grundpreis je Nacht und Grundkomfort (Zahlenpaket 8.1).</summary>
+public sealed record Zimmertyp(string Art, double Grundpreis, double Komfort);
+
+/// <summary>Gewichte des Wohlfuehlens, zusammen 100 (Zahlenpaket 9.2).</summary>
+public sealed record Gewichte(double Komfort, double Ruhe, double Anbindung, double Internet, double Soziales, double Freizeit,
+    double Gesundheit, double PreisLeistung);
+
+/// <summary>Eine Gaesteklasse (Zahlenpaket 8.1): Zahlungsbereitschaft je Zimmerart, Aufenthalt, Gewichte.</summary>
+public sealed record Gaesteklasse(string Id, string Name, string Mehrzahl, IReadOnlyDictionary<string, double> Faktoren,
+    int NaechteMin, int NaechteMax, Gewichte Gewichte)
+{
+    public double Faktor(string art) => Faktoren.GetValueOrDefault(art);
+}
+
+/// <summary>Alle Gaeste-Zahlen aus <c>Daten/gaeste.json</c> (Bauplan 0.4, Abschnitt 11).</summary>
+public sealed class Gaesteregeln
+{
+    public IReadOnlyList<Zimmertyp> Zimmer { get; init; } = Array.Empty<Zimmertyp>();
+    public double GroesserJeMeter { get; init; } = 0.05;
+    public double GroesserHoechstens { get; init; } = 0.25;
+    public double KomfortJeMeter { get; init; } = 4;
+    public double TiefstpreisAnteil { get; init; } = 0.4;
+    public double MangelhaftHoechstens { get; init; } = 30;
+    public int ZimmerJeBad { get; init; } = 4;
+    public IReadOnlyList<Gaesteklasse> Klassen { get; init; } = Array.Empty<Gaesteklasse>();
+    public AnreiseDto Anreise { get; init; } = new();
+    public RezeptionDto Rezeption { get; init; } = new();
+    public int AbreiseStunde { get; init; } = 10;
+    public ImbissDto Imbiss { get; init; } = new();
+    public AnbindungDto Anbindung { get; init; } = new();
+    public SozialesDto Soziales { get; init; } = new();
+    public double Neutral { get; init; } = 50;
+    public BewertungDto Bewertung { get; init; } = new();
+    public double RufJeTag { get; init; } = 0.05;
+    public AussenDto Aussenanlagen { get; init; } = new();
+
+    public Zimmertyp? ZimmerVon(string art) => Zimmer.FirstOrDefault(z => z.Art == art);
+
+    public Gaesteklasse Klasse(string id) => Klassen.First(k => k.Id == id);
+
+    public static Gaesteregeln Standard() => AusJson(Datenquelle.Text("gaeste.json"));
+
+    public static Gaesteregeln AusJson(string json)
+    {
+        var d = Datenquelle.Json<DateiDto>(json);
+        return new Gaesteregeln
+        {
+            Zimmer = d.Zimmer.Select(z => new Zimmertyp(z.Art, z.Grundpreis, z.Komfort)).ToList(),
+            GroesserJeMeter = d.GroesserJeMeter,
+            GroesserHoechstens = d.GroesserHoechstens,
+            KomfortJeMeter = d.KomfortJeMeter,
+            TiefstpreisAnteil = d.TiefstpreisAnteil,
+            MangelhaftHoechstens = d.MangelhaftHoechstens,
+            ZimmerJeBad = d.ZimmerJeBad,
+            Klassen = d.Klassen.Select(k => new Gaesteklasse(k.Id, k.Name, k.Mehrzahl, k.Faktoren, k.NaechteMin, k.NaechteMax,
+                new Gewichte(k.Gewichte.Komfort, k.Gewichte.Ruhe, k.Gewichte.Anbindung, k.Gewichte.Internet, k.Gewichte.Soziales,
+                    k.Gewichte.Freizeit, k.Gewichte.Gesundheit, k.Gewichte.PreisLeistung))).ToList(),
+            Anreise = d.Anreise,
+            Rezeption = d.Rezeption,
+            AbreiseStunde = d.AbreiseStunde,
+            Imbiss = d.Imbiss,
+            Anbindung = d.Anbindung,
+            Soziales = d.Soziales,
+            Neutral = d.Neutral,
+            Bewertung = d.Bewertung,
+            RufJeTag = d.RufJeTag,
+            Aussenanlagen = d.Aussenanlagen,
+        };
+    }
+
+    public sealed class AnreiseDto
+    {
+        public double ZufallsgaesteJeTag { get; set; } = 1;
+        public double ZufallsRucksackAnteil { get; set; } = 0.5;
+        public List<int> Busse { get; set; } = new() { 8, 12, 16, 20 };
+        public List<int> BusseStufe2 { get; set; } = new() { 8, 11, 14, 17, 20 };
+        public double JeBus { get; set; } = 0.8;
+        public double Stufe2Mehr { get; set; } = 0.1;
+        public double BusRucksackAnteil { get; set; } = 0.9;
+        public double JeStellplatzUndTag { get; set; } = 0.3;
+        public List<double> Bewertung { get; set; } = new() { 0.6, 0.8, 1.0, 1.25, 1.5 };
+        public List<double> Jahreszeit { get; set; } = new() { 1.0, 1.3, 0.9, 0.6 };
+    }
+
+    public sealed class RezeptionDto
+    {
+        public int VonStunde { get; set; } = 6;
+        public int BisStunde { get; set; } = 22;
+        public int CheckinsJeKraft { get; set; } = 12;
+    }
+
+    public sealed class ImbissDto
+    {
+        public double Anteil { get; set; } = 0.6;
+        public double Umsatz { get; set; } = 10;
+        public double Wareneinsatz { get; set; } = 5;
+    }
+
+    public sealed class AnbindungDto
+    {
+        public double Ohne { get; set; } = 20;
+        public double Haltestelle { get; set; } = 50;
+        public double HaltestelleStufe2 { get; set; } = 65;
+        public double Parkplatz { get; set; } = 15;
+    }
+
+    public sealed class SozialesDto
+    {
+        public double OhneImbiss { get; set; } = 35;
+        public double MitImbiss { get; set; } = 75;
+    }
+
+    public sealed class BewertungDto
+    {
+        public List<double> Zufriedenheit { get; set; } = new() { 0, 30, 50, 65, 80, 100 };
+        public List<double> Sterne { get; set; } = new() { 1, 2, 3, 4, 5, 5 };
+        public int Tage { get; set; } = 3;
+        public double Start { get; set; } = 2.0;
+    }
+
+    public sealed class AussenDto
+    {
+        public double Haltestelle { get; set; } = 400;
+        public double HaltestelleStufe2 { get; set; } = 800;
+        public double HaltestelleUnterhalt { get; set; } = 2;
+        public double ParkplatzErste4 { get; set; } = 300;
+        public double ParkplatzJe4 { get; set; } = 200;
+        public int ParkplatzHoechstens { get; set; } = 20;
+        public double StellplatzUnterhalt { get; set; } = 0.5;
+    }
+
+    private sealed class DateiDto
+    {
+        public List<ZimmerDto> Zimmer { get; set; } = new();
+        public double GroesserJeMeter { get; set; } = 0.05;
+        public double GroesserHoechstens { get; set; } = 0.25;
+        public double KomfortJeMeter { get; set; } = 4;
+        public double TiefstpreisAnteil { get; set; } = 0.4;
+        public double MangelhaftHoechstens { get; set; } = 30;
+        public int ZimmerJeBad { get; set; } = 4;
+        public List<KlasseDto> Klassen { get; set; } = new();
+        public AnreiseDto Anreise { get; set; } = new();
+        public RezeptionDto Rezeption { get; set; } = new();
+        public int AbreiseStunde { get; set; } = 10;
+        public ImbissDto Imbiss { get; set; } = new();
+        public AnbindungDto Anbindung { get; set; } = new();
+        public SozialesDto Soziales { get; set; } = new();
+        public double Neutral { get; set; } = 50;
+        public BewertungDto Bewertung { get; set; } = new();
+        public double RufJeTag { get; set; } = 0.05;
+        public AussenDto Aussenanlagen { get; set; } = new();
+    }
+
+    private sealed class ZimmerDto
+    {
+        public string Art { get; set; } = "";
+        public double Grundpreis { get; set; }
+        public double Komfort { get; set; }
+    }
+
+    private sealed class KlasseDto
+    {
+        public string Id { get; set; } = "";
+        public string Name { get; set; } = "";
+        public string Mehrzahl { get; set; } = "";
+        public Dictionary<string, double> Faktoren { get; set; } = new();
+        public int NaechteMin { get; set; } = 1;
+        public int NaechteMax { get; set; } = 3;
+        public GewichteDto Gewichte { get; set; } = new();
+    }
+
+    private sealed class GewichteDto
+    {
+        public double Komfort { get; set; }
+        public double Ruhe { get; set; }
+        public double Anbindung { get; set; }
+        public double Internet { get; set; }
+        public double Soziales { get; set; }
+        public double Freizeit { get; set; }
+        public double Gesundheit { get; set; }
+        public double PreisLeistung { get; set; }
+    }
+}

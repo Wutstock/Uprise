@@ -1,4 +1,5 @@
 using Uprise.Core.Boden;
+using Uprise.Core.Gaeste;
 using Uprise.Core.Geld;
 using Uprise.Core.Versagen;
 
@@ -14,17 +15,25 @@ public sealed class Spielwelt
     private readonly Startwerte _start;
 
     /// <param name="kosten">Laufende Kosten; ohne Angabe aus <c>Daten/kosten.json</c>.</param>
-    public Spielwelt(Bauwerk bauwerk, Startwerte start, Raumkatalog raumarten, Kostensaetze? kosten = null)
+    /// <param name="gaeste">Gaeste-Zahlen; ohne Angabe aus <c>Daten/gaeste.json</c>.</param>
+    public Spielwelt(Bauwerk bauwerk, Startwerte start, Raumkatalog raumarten, Kostensaetze? kosten = null, Gaesteregeln? gaeste = null)
     {
         Bauwerk = bauwerk;
         _start = start;
         kosten ??= Kostensaetze.Standard();
+        gaeste ??= Gaesteregeln.Standard();
         Kasse = new Kasse(() => Kalender.Tag);
         Kredit = new Kredit(Kasse, kosten, () => Ruf);
         Pleite = new Pleitewaechter(Kasse);
         Berichte = new Berichtswesen(Kasse, Kredit);
         Raumplan = new Raumplan(bauwerk, raumarten);
         Betriebskosten = new Betriebskosten(Kasse, bauwerk, Raumplan, kosten);
+        Aussenanlagen = new Aussenanlagen(Kasse, gaeste);
+        Betriebskosten.Aussen = Aussenanlagen;
+        Bewertung = new Bewertungssystem(gaeste);
+        Gaeste = new Gaestesystem(gaeste, Raumplan, Kasse, Aussenanlagen, Bewertung, () => Bauwerk.Spielminuten,
+            () => Bauwerk.Boden.Startzahl, () => Betriebskosten.Personal);
+        Berichte.Gaeste = Gaeste;
         Verlauf = new Verlauf(bauwerk);
         Baufirma = new Baufirma(bauwerk, Raumplan, Verlauf, Kasse);
         Raumbau = new Raumbau(bauwerk, Raumplan, Baufirma);
@@ -35,7 +44,17 @@ public sealed class Spielwelt
         Kalendersystem.Jahreszeitabschluss += Jahreszeitabschluss;
         Zeit.Anmelden(Kalendersystem);
         Zeit.Anmelden(Baufirma);
+        Zeit.Anmelden(Gaeste);
     }
+
+    /// <summary>Gaeste: Anreise, Rezeption, Zimmer, Abreise (Bauplan 0.4, Abschnitt 11).</summary>
+    public Gaestesystem Gaeste { get; }
+
+    /// <summary>Bewertung und Ruf (Bauplan 0.4, Abschnitt 11.3).</summary>
+    public Bewertungssystem Bewertung { get; }
+
+    /// <summary>Bushaltestelle und Parkplatz (Bauplan 0.4, Abschnitt 13).</summary>
+    public Aussenanlagen Aussenanlagen { get; }
 
     /// <summary>Kasse mit allen Buchungen (Bauplan 0.4, Abschnitt 10).</summary>
     public Kasse Kasse { get; }
@@ -51,8 +70,12 @@ public sealed class Spielwelt
     /// <summary>Schwierigkeitsgrad des laufenden Motelspiels.</summary>
     public Schwierigkeit Schwierigkeit { get; private set; } = Schwierigkeit.Normal();
 
-    /// <summary>Ruf des Motels, 0 bis 5 Sterne; bewegt sich ab Teil E (Start 2,0).</summary>
-    public double Ruf { get; set; } = 2.0;
+    /// <summary>Ruf des Motels, 1 bis 5 Sterne (Start 2,0); wandert taeglich zur Bewertung.</summary>
+    public double Ruf
+    {
+        get => Bewertung.Ruf;
+        set => Bewertung.RufSetzen(value);
+    }
 
     /// <summary>Probebohrung im Motel: kostet Geld (Bauplan 0.4; im Sandkasten frei). Wo schon gebohrt wurde, kostet sie nichts.
     /// Ergebnis: true = neu gebohrt; false mit Grund = zu wenig Geld; false ohne Grund = war schon gebohrt.</summary>
@@ -78,7 +101,9 @@ public sealed class Spielwelt
     {
         if (Art != Spielart.Motel) return;
         Instandhaltung.Altern(1);
-        Betriebskosten.Buchen(heute.Tag - 1);
+        Betriebskosten.Buchen(heute.Tag - 1, Gaeste.BelegteZimmer.Select(Raumplan.Finde).OfType<Raum>());
+        Bewertung.Tagesabschluss(heute.Tag - 1);
+        Gaeste.NeuerTag(heute, meldungen);
         Pleite.Tagesabschluss(meldungen);
     }
 
@@ -133,6 +158,7 @@ public sealed class Spielwelt
         Startmotel.Abnutzen(Bauwerk, _start);
         Startmotel.RaeumeEinrichten(Raumplan, _start);
         Beginnen(Spielart.Motel);
+        Gaeste.Beginnen();
     }
 
     /// <summary>Leerer Bau-Sandkasten wie in Stufe 0.3 (64 m, Fels).</summary>
@@ -150,6 +176,7 @@ public sealed class Spielwelt
         GradSetzen(grad);
         Betriebskosten.Personal = art == Spielart.Motel ? _start.Startteam : Array.Empty<Startkraft>();
         Beginnen(art);
+        Gaeste.Beginnen();
     }
 
     private void GradSetzen(Schwierigkeit grad)
@@ -158,6 +185,8 @@ public sealed class Spielwelt
         Kredit.Grad = grad;
         Betriebskosten.Grad = grad;
         Pleite.Grad = grad;
+        Gaeste.Zahlungsfaktor = grad.Zahlungsbereitschaft;
+        Gaeste.Ansprueche = grad.Ansprueche;
     }
 
     private void Leeren()
@@ -170,13 +199,16 @@ public sealed class Spielwelt
         Pleite.Zuruecksetzen();
         Berichte.Leeren();
         Betriebskosten.Personal = Array.Empty<Startkraft>();
-        Ruf = 2.0;
+        Gaeste.Leeren();
+        Bewertung.Leeren();
+        Aussenanlagen.Setzen(0, 0, false);
         Bauwerk.Spielminuten = Bauwerk.Regeln.StartStunde * 60;
     }
 
     private void Beginnen(Spielart art)
     {
         Art = art;
+        Gaeste.Aktiv = art == Spielart.Motel;
         Raumplan.PauschalSetzen(art == Spielart.Sandkasten);
         Baufirma.Sofort = art == Spielart.Sandkasten;
         Zeit.Zuruecksetzen();

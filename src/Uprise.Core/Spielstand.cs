@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Uprise.Core.Boden;
+using Uprise.Core.Gaeste;
 using Uprise.Core.Geld;
 using Uprise.Core.Welt;
 using static Uprise.Core.Texte.Sprache;
@@ -32,7 +33,11 @@ public static class Spielstand
     public static string Speichern(Spielwelt welt)
     {
         var dto = Dto(welt.Bauwerk, welt.Art, welt.Raumplan, welt.Baufirma);
-        if (welt.Art == Spielart.Motel) dto.Geld = GeldDto.Von(welt);
+        if (welt.Art == Spielart.Motel)
+        {
+            dto.Geld = GeldDto.Von(welt);
+            dto.Gaeste = GaesteDto.Von(welt);
+        }
         return JsonSerializer.Serialize(dto, Optionen);
     }
 
@@ -50,9 +55,21 @@ public static class Spielstand
             (geld?.Buchungen ?? new()).Select(b => new Buchung(b.Tag, b.Gruppe, b.Text ?? "", b.Betrag, b.Raum)));
         welt.Kredit.Setzen(geld?.Schuld ?? 0);
         welt.Pleite.Setzen(geld?.TageImMinus ?? 0, geld?.Pleite ?? false, geld?.OhnePleite ?? grad.OhnePleite);
-        welt.Ruf = geld?.Ruf ?? 2.0;
         welt.Berichte.Setzen((geld?.Berichte ?? new()).Select(b => new Bericht(b.Jahr, b.Jahreszeit, b.Von, b.Bis,
-            b.Summen ?? new(), b.Kontostand, b.Schuld)));
+            b.Summen ?? new(), b.Kontostand, b.Schuld, b.Belegung, b.Bewertung)));
+        var g = dto.Gaeste;
+        welt.Aussenanlagen.Setzen(g?.Haltestelle ?? 0, g?.Stellplaetze ?? 0, g?.Stufe2Erlaubt ?? false);
+        welt.Bewertung.Setzen(g?.Bewertung ?? 2.0, g?.Ruf ?? 2.0, (g?.Stimmen ?? new()).Select(s => new Stimme(s.Tag, s.Wert)));
+        if (g is not null)
+        {
+            var klassen = welt.Gaeste.Regeln.Klassen.Select(k => k.Id).ToHashSet();
+            welt.Gaeste.Setzen(
+                (g.Gaeste ?? new()).Where(x => klassen.Contains(x.Klasse ?? "") && welt.Raumplan.Finde(x.Zimmer) is not null)
+                    .Select(x => new Gast(x.Id, x.Klasse!, x.Zimmer, x.Ankunft, x.Abreise, x.Preis, x.Bereitschaft, x.Mangelhaft, x.Art, x.Minute)),
+                (g.Plan ?? new()).Where(a => klassen.Contains(a.Klasse ?? "")).Select(a => new Ankunft(a.Minute, a.Klasse!, a.Art)),
+                g.NaechsteId, g.CheckinsHeute, g.Weitergezogen ?? new(),
+                (g.Belegung ?? new()).Select(b => new Belegungstag(b.Tag, b.Belegt, b.Zimmer)));
+        }
     }
 
     public static string Speichern(Bauwerk bauwerk, Spielart art = Spielart.Sandkasten, Raumplan? raeume = null, Baufirma? firma = null) =>
@@ -215,7 +232,6 @@ public static class Spielstand
         public int TageImMinus { get; set; }
         public bool Pleite { get; set; }
         public bool OhnePleite { get; set; }
-        public double Ruf { get; set; } = 2.0;
         public List<BuchungDto>? Buchungen { get; set; }
         public List<BerichtDto>? Berichte { get; set; }
 
@@ -227,13 +243,13 @@ public static class Spielstand
             TageImMinus = w.Pleite.TageImMinus,
             Pleite = w.Pleite.Pleite,
             OhnePleite = w.Pleite.OhnePleite,
-            Ruf = w.Ruf,
             Buchungen = w.Kasse.Buchungen.Select(b => new BuchungDto { Tag = b.Tag, Gruppe = b.Gruppe, Text = b.Text, Betrag = b.Betrag, Raum = b.RaumId }).ToList(),
             Berichte = w.Berichte.Archiv.Count > 0
                 ? w.Berichte.Archiv.Select(b => new BerichtDto
                 {
                     Jahr = b.Jahr, Jahreszeit = b.Jahreszeit, Von = b.VonTag, Bis = b.BisTag,
                     Summen = b.Summen.ToDictionary(s => s.Key, s => s.Value), Kontostand = b.Kontostand, Schuld = b.Schuld,
+                    Belegung = b.Belegung, Bewertung = b.Bewertung,
                 }).ToList()
                 : null,
         };
@@ -262,6 +278,83 @@ public static class Spielstand
         public Dictionary<Buchungsgruppe, double>? Summen { get; set; }
         public double Kontostand { get; set; }
         public double Schuld { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public double? Belegung { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public double? Bewertung { get; set; }
+    }
+
+    /// <summary>Gaeste, Bewertung, Ruf, Haltestelle und Parkplatz (seit Teil E der Stufe 0.4).</summary>
+    private sealed class GaesteDto
+    {
+        public double Bewertung { get; set; } = 2.0;
+        public double Ruf { get; set; } = 2.0;
+        public int Haltestelle { get; set; }
+        public int Stellplaetze { get; set; }
+        public bool Stufe2Erlaubt { get; set; }
+        public int NaechsteId { get; set; } = 1;
+        public int CheckinsHeute { get; set; }
+        public List<GastDto>? Gaeste { get; set; }
+        public List<AnkunftDto>? Plan { get; set; }
+        public List<StimmeDto>? Stimmen { get; set; }
+        public Dictionary<string, int>? Weitergezogen { get; set; }
+        public List<BelegungDto>? Belegung { get; set; }
+
+        public static GaesteDto Von(Spielwelt w) => new()
+        {
+            Bewertung = w.Bewertung.Bewertung,
+            Ruf = w.Bewertung.Ruf,
+            Haltestelle = w.Aussenanlagen.HaltestelleStufe,
+            Stellplaetze = w.Aussenanlagen.Stellplaetze,
+            Stufe2Erlaubt = w.Aussenanlagen.Stufe2Erlaubt,
+            NaechsteId = w.Gaeste.NaechsteId,
+            CheckinsHeute = w.Gaeste.CheckinsHeute,
+            Gaeste = w.Gaeste.Gaeste.Select(g => new GastDto
+            {
+                Id = g.Id, Klasse = g.KlasseId, Zimmer = g.ZimmerId, Ankunft = g.AnkunftTag, Abreise = g.AbreiseTag, Preis = g.PreisJeNacht,
+                Bereitschaft = g.Bereitschaft, Mangelhaft = g.Mangelhaft, Art = g.Art, Minute = g.AnkunftMinute,
+            }).ToList(),
+            Plan = w.Gaeste.Ankuenfte.Select(a => new AnkunftDto { Minute = a.Minute, Klasse = a.KlasseId, Art = a.Art }).ToList(),
+            Stimmen = w.Bewertung.Stimmen.Select(s => new StimmeDto { Tag = s.Tag, Wert = s.Zufriedenheit }).ToList(),
+            Weitergezogen = w.Gaeste.Weitergezogen.ToDictionary(x => x.Key, x => x.Value),
+            Belegung = w.Gaeste.Belegung.Select(b => new BelegungDto { Tag = b.Tag, Belegt = b.Belegt, Zimmer = b.Zimmer }).ToList(),
+        };
+    }
+
+    private sealed class GastDto
+    {
+        public int Id { get; set; }
+        public string? Klasse { get; set; }
+        public int Zimmer { get; set; }
+        public int Ankunft { get; set; }
+        public int Abreise { get; set; }
+        public double Preis { get; set; }
+        public double Bereitschaft { get; set; }
+        public bool Mangelhaft { get; set; }
+        public Anreiseart Art { get; set; }
+        public double Minute { get; set; }
+    }
+
+    private sealed class AnkunftDto
+    {
+        public double Minute { get; set; }
+        public string? Klasse { get; set; }
+        public Anreiseart Art { get; set; }
+    }
+
+    private sealed class StimmeDto
+    {
+        public int Tag { get; set; }
+        public double Wert { get; set; }
+    }
+
+    private sealed class BelegungDto
+    {
+        public int Tag { get; set; }
+        public int Belegt { get; set; }
+        public int Zimmer { get; set; }
     }
 
     private sealed class BaufirmaDto
@@ -343,6 +436,9 @@ public static class Spielstand
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public GeldDto? Geld { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public GaesteDto? Gaeste { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? NaechsteRaumId { get; set; }

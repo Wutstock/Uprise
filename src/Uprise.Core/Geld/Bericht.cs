@@ -4,7 +4,7 @@ namespace Uprise.Core.Geld;
 
 /// <summary>
 /// Bericht einer Jahreszeit oder eines Jahres (<see cref="Jahreszeit"/> null = Jahresabschluss; Bauplan 0.4, Abschnitt 10).
-/// Summen je Gruppe; Belegung und Bewertung kommen mit Teil E dazu.
+/// Summen je Gruppe, Belegung (Anteil belegter Zimmernaechte) und Bewertung am Ende.
 /// </summary>
 public sealed record Bericht(
     int Jahr,
@@ -13,7 +13,9 @@ public sealed record Bericht(
     int BisTag,
     IReadOnlyDictionary<Buchungsgruppe, double> Summen,
     double Kontostand,
-    double Schuld)
+    double Schuld,
+    double? Belegung = null,
+    double? Bewertung = null)
 {
     public double Einnahmen => Summen.Where(s => s.Key != Buchungsgruppe.Finanzierung && s.Value > 0).Sum(s => s.Value);
 

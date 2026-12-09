@@ -1,0 +1,84 @@
+using Uprise.Core.Welt;
+
+namespace Uprise.Core.Gaeste;
+
+/// <summary>Ein freies Zimmer, wie es ein Gast sieht: Preis, Zahlungsbereitschaft, ob ein Bad erreichbar ist.</summary>
+public sealed record Zimmerangebot(Raum Raum, double Preis, double Bereitschaft, bool Mangelhaft)
+{
+    /// <summary>Wie gern er bucht: Bereitschaft geteilt durch Preis (ueber 1 = guenstig).</summary>
+    public double Verhaeltnis => Preis <= 0 ? 0 : Bereitschaft / Preis;
+}
+
+/// <summary>
+/// Preise, Bad-Versorgung und Zimmerwahl (Bauplan 0.4, Abschnitt 11.2; Zahlenpaket 6, 8.1, 9.1): Grundpreis × Groesse;
+/// ein Bad versorgt bis zu 4 Zimmer auf demselben oder dem Stockwerk direkt darueber oder darunter; ohne Bad nur Tiefstpreis.
+/// </summary>
+public sealed class Zimmermarkt
+{
+    private readonly Raumplan _plan;
+    private readonly Gaesteregeln _regeln;
+
+    public Zimmermarkt(Raumplan plan, Gaesteregeln regeln)
+    {
+        _plan = plan;
+        _regeln = regeln;
+    }
+
+    /// <summary>Benutzbare, erreichbare Zimmer.</summary>
+    public IEnumerable<Raum> Zimmer => _plan.Raeume
+        .Where(r => r.Benutzbar && _plan.Katalog[r.ArtId].IstZimmer && _regeln.ZimmerVon(r.ArtId) is not null && _plan.Erreichbar(r));
+
+    /// <summary>+5 % je Meter ueber der Mindestbreite, hoechstens +25 % (Zahlenpaket 6).</summary>
+    public double Groessenfaktor(Raum r) =>
+        1 + Math.Min(_regeln.GroesserHoechstens, _regeln.GroesserJeMeter * Math.Max(0, r.BreiteM - _plan.Katalog[r.ArtId].MinBreiteM));
+
+    /// <summary>Welche Zimmer ein Bad haben: Baeder der Reihe nach, jedes an die naechsten Zimmer, hoechstens 4.</summary>
+    public IReadOnlySet<int> MitBad()
+    {
+        var zimmer = Zimmer.OrderBy(r => r.Stockwerk).ThenBy(r => r.VonM).ToList();
+        var baeder = _plan.Raeume.Where(r => r.Benutzbar && r.ArtId == "gemeinschaftsbad" && _plan.Erreichbar(r)).OrderBy(r => r.Id).ToList();
+        var frei = baeder.ToDictionary(b => b.Id, _ => _regeln.ZimmerJeBad);
+        var mit = new HashSet<int>();
+        foreach (var z in zimmer)
+        {
+            var bad = baeder.Where(b => frei[b.Id] > 0 && Math.Abs(b.Stockwerk - z.Stockwerk) <= 1)
+                .OrderBy(b => Math.Abs(b.Stockwerk - z.Stockwerk)).ThenBy(b => Math.Abs((b.VonM + b.BisM) - (z.VonM + z.BisM))).FirstOrDefault();
+            if (bad is null) continue;
+            frei[bad.Id]--;
+            mit.Add(z.Id);
+        }
+        return mit;
+    }
+
+    /// <summary>Preis je Nacht (fester Grundpreis bis „Buchhaltung 1“); ohne Bad der Tiefstpreis.</summary>
+    public double Preis(Raum r, bool mangelhaft)
+    {
+        double grund = _regeln.ZimmerVon(r.ArtId)!.Grundpreis;
+        return Math.Round(mangelhaft ? grund * _regeln.TiefstpreisAnteil : grund * Groessenfaktor(r), 2);
+    }
+
+    public double Bereitschaft(Raum r, Gaesteklasse klasse, double zahlungsfaktor) =>
+        _regeln.ZimmerVon(r.ArtId)!.Grundpreis * klasse.Faktor(r.ArtId) * Groessenfaktor(r) * zahlungsfaktor;
+
+    /// <summary>Alle freien Zimmer aus Sicht dieses Gasts.</summary>
+    public IReadOnlyList<Zimmerangebot> Angebote(Gaesteklasse klasse, IReadOnlySet<int> belegt, double zahlungsfaktor)
+    {
+        var mitBad = MitBad();
+        return Zimmer.Where(r => !belegt.Contains(r.Id))
+            .Select(r => new Zimmerangebot(r, Preis(r, !mitBad.Contains(r.Id)), Bereitschaft(r, klasse, zahlungsfaktor), !mitBad.Contains(r.Id)))
+            .ToList();
+    }
+
+    /// <summary>
+    /// Der Gast nimmt das Zimmer mit dem besten Verhaeltnis aus Bereitschaft und Preis. Liegt der Preis darueber, bucht er
+    /// mit sinkender Wahrscheinlichkeit: 10 % zu teuer = 70 %, ab 33 % zu teuer gar nicht (Annahme E-A3).
+    /// </summary>
+    public static Zimmerangebot? Waehlen(IReadOnlyList<Zimmerangebot> angebote, Random zufall)
+    {
+        var bestes = angebote.OrderByDescending(a => a.Verhaeltnis).ThenBy(a => a.Raum.Id).FirstOrDefault();
+        if (bestes is null) return null;
+        double zuTeuer = 1 / bestes.Verhaeltnis - 1;
+        double chance = zuTeuer <= 0 ? 1 : Math.Max(0, 1 - 3 * zuTeuer);
+        return zufall.NextDouble() < chance ? bestes : null;
+    }
+}

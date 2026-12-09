@@ -1,0 +1,304 @@
+using static Uprise.Core.Texte.Sprache;
+using Uprise.Core.Geld;
+using Uprise.Core.Versagen;
+using Uprise.Core.Welt;
+
+namespace Uprise.Core.Gaeste;
+
+/// <summary>Belegung eines Tages fuer die Berichte: belegte Zimmer in der Nacht und vorhandene Zimmer.</summary>
+public sealed record Belegungstag(int Tag, int Belegt, int Zimmer);
+
+/// <summary>
+/// Gaeste im Motel (Bauplan 0.4, Abschnitt 11): Ankunft nach Plan, Check-in an der Rezeption (6–22 Uhr, 12 je Kraft und Tag),
+/// Zimmerwahl, Abreise um 10 Uhr mit Bezahlen und Bewertung. Wer nicht unterkommt, zieht weiter; das meldet der Tagesabschluss
+/// gesammelt. Nur im Motel angemeldet.
+/// </summary>
+public sealed class Gaestesystem : ISpielsystem
+{
+    /// <summary>So lange steht ein neuer Gast sichtbar an der Rezeption (Spielminuten).</summary>
+    public const double RezeptionMinuten = 30;
+
+    private const double Genauigkeit = 1e-6;
+
+    private readonly Gaesteregeln _regeln;
+    private readonly Raumplan _plan;
+    private readonly Kasse _kasse;
+    private readonly Aussenanlagen _aussen;
+    private readonly Bewertungssystem _bewertung;
+    private readonly Zimmermarkt _markt;
+    private readonly Zufriedenheit _zufriedenheit;
+    private readonly Anreise _anreise;
+    private readonly Func<double> _minuten;
+    private readonly Func<int> _startzahl;
+    private readonly Func<IReadOnlyList<Startkraft>> _personal;
+    private readonly List<Gast> _gaeste = new();
+    private readonly List<Ankunft> _heute = new();
+    private readonly Dictionary<string, int> _weitergezogen = new();
+    private readonly List<Belegungstag> _belegung = new();
+
+    public Gaestesystem(Gaesteregeln regeln, Raumplan plan, Kasse kasse, Aussenanlagen aussen, Bewertungssystem bewertung,
+        Func<double> spielminuten, Func<int> startzahl, Func<IReadOnlyList<Startkraft>> personal)
+    {
+        _regeln = regeln;
+        _plan = plan;
+        _kasse = kasse;
+        _aussen = aussen;
+        _bewertung = bewertung;
+        _markt = new Zimmermarkt(plan, regeln);
+        _zufriedenheit = new Zufriedenheit(regeln);
+        _anreise = new Anreise(regeln);
+        _minuten = spielminuten;
+        _startzahl = startzahl;
+        _personal = personal;
+    }
+
+    public Gaesteregeln Regeln => _regeln;
+
+    public Zimmermarkt Markt => _markt;
+
+    public Anreise Anreise => _anreise;
+
+    public Bewertungssystem Bewertung => _bewertung;
+
+    /// <summary>Im Sandkasten aus: keine Gaeste.</summary>
+    public bool Aktiv { get; set; }
+
+    /// <summary>Zahlungsbereitschaft × Schwierigkeit (Zahlenpaket 12).</summary>
+    public double Zahlungsfaktor { get; set; } = 1;
+
+    /// <summary>Ansprueche × Schwierigkeit: wie stark Schlechtes abzieht (Zahlenpaket 12).</summary>
+    public double Ansprueche { get; set; } = 1;
+
+    public IReadOnlyList<Gast> Gaeste => _gaeste;
+
+    /// <summary>Wer heute noch kommt.</summary>
+    public IReadOnlyList<Ankunft> Ankuenfte => _heute;
+
+    public IReadOnlyDictionary<string, int> Weitergezogen => _weitergezogen;
+
+    public IReadOnlyList<Belegungstag> Belegung => _belegung;
+
+    public int NaechsteId { get; private set; } = 1;
+
+    public int CheckinsHeute { get; private set; }
+
+    public int Stellplaetzebelegt => _gaeste.Count(g => g.Art == Anreiseart.Auto);
+
+    public IReadOnlySet<int> BelegteZimmer => _gaeste.Select(g => g.ZimmerId).ToHashSet();
+
+    /// <summary>Vermietbare Zimmer (benutzbar und erreichbar).</summary>
+    public int ZimmerAnzahl => _markt.Zimmer.Count();
+
+    public event Action? Geaendert;
+
+    private Kalender Jetzt => new(_minuten());
+
+    // ---------- Rezeption ----------
+
+    public int Rezeptionskraefte => _personal().Count(k => k.Rolle == "rezeption");
+
+    /// <summary>Gibt es eine benutzbare, erreichbare Rezeption?</summary>
+    public bool RezeptionDa => _plan.Raeume.Any(r => r.ArtId == "rezeption" && r.Benutzbar && _plan.Erreichbar(r));
+
+    /// <summary>Besetzt? Eine Kraft arbeitet 6–22 Uhr, ab zwei Kraeften rund um die Uhr.</summary>
+    public bool RezeptionOffen(int stunde) =>
+        Rezeptionskraefte >= 2 || Rezeptionskraefte == 1 && stunde >= _regeln.Rezeption.VonStunde && stunde < _regeln.Rezeption.BisStunde;
+
+    public int CheckinsMoeglich => Rezeptionskraefte * _regeln.Rezeption.CheckinsJeKraft;
+
+    /// <summary>Laeuft der Imbiss (Raum da und eine Imbisskraft)?</summary>
+    public bool ImbissOffen => _personal().Any(k => k.Rolle == "imbiss")
+        && _plan.Raeume.Any(r => r.ArtId == "imbiss" && r.Benutzbar && _plan.Erreichbar(r));
+
+    /// <summary>Gaeste, die gerade an der Rezeption stehen (fuer die Anzeige).</summary>
+    public IEnumerable<Gast> AnDerRezeption
+    {
+        get
+        {
+            var k = Jetzt;
+            double imTag = k.Spielminuten % Kalender.MinutenJeTag;
+            return _gaeste.Where(g => g.AnkunftTag == k.Tag && imTag - g.AnkunftMinute < RezeptionMinuten && imTag >= g.AnkunftMinute);
+        }
+    }
+
+    // ---------- Tag ----------
+
+    /// <summary>Neues Spiel oder Laden mitten am Tag: Plan fuer heute, nur Ankuenfte nach jetzt.</summary>
+    public void Beginnen()
+    {
+        if (!Aktiv) return;
+        var k = Jetzt;
+        double imTag = k.Spielminuten % Kalender.MinutenJeTag;
+        _heute.Clear();
+        _heute.AddRange(PlanFuer(k).Where(a => a.Minute >= imTag));
+        Geaendert?.Invoke();
+    }
+
+    /// <summary>Um 0:00, nach den laufenden Kosten: Belegung und Imbiss von gestern, Meldung ueber Weitergezogene, Plan fuer heute.</summary>
+    public void NeuerTag(Kalender heute, List<Meldung> meldungen)
+    {
+        if (!Aktiv) return;
+        int gestern = heute.Tag - 1;
+        _belegung.Add(new Belegungstag(gestern, _gaeste.Count, ZimmerAnzahl));
+        _belegung.RemoveAll(b => b.Tag < gestern - Kasse.AufbewahrenTage);
+        ImbissBuchen(gestern);
+        if (WeitergezogenText() is { } text) meldungen.Add(new Meldung(Meldungsart.Hinweis, text));
+        _weitergezogen.Clear();
+        CheckinsHeute = 0;
+        _heute.Clear();
+        _heute.AddRange(PlanFuer(heute));
+        Geaendert?.Invoke();
+    }
+
+    private List<Ankunft> PlanFuer(Kalender k) => _anreise.Plan(_startzahl(), k.Tag, k.Jahreszeit, _bewertung.Bewertung,
+        _aussen.HaltestelleStufe, Math.Max(0, _aussen.Stellplaetze - Stellplaetzebelegt));
+
+    private void ImbissBuchen(int tag)
+    {
+        if (!ImbissOffen || _gaeste.Count == 0) return;
+        var z = Zufall.Fuer(_startzahl(), tag, -1);
+        int kaeufer = _gaeste.Count(_ => z.NextDouble() < _regeln.Imbiss.Anteil);
+        if (kaeufer == 0) return;
+        _kasse.Buchen(Buchungsgruppe.Imbiss, T("Imbiss: {0} Gäste", kaeufer), kaeufer * _regeln.Imbiss.Umsatz, tag: tag);
+        _kasse.Buchen(Buchungsgruppe.Imbiss, T("Imbiss: Wareneinsatz"), -kaeufer * _regeln.Imbiss.Wareneinsatz, tag: tag);
+    }
+
+    /// <summary>„Gestern sind 3 Gäste weitergezogen: 2× kein Zimmer frei, 1× Rezeption nachts zu.“</summary>
+    public string? WeitergezogenText()
+    {
+        int n = _weitergezogen.Values.Sum();
+        if (n == 0) return null;
+        string gruende = string.Join(", ", _weitergezogen.OrderByDescending(w => w.Value).Select(w => T("{0}× {1}", w.Value, w.Key)));
+        return n == 1 ? T("Gestern ist 1 Gast weitergezogen: {0}.", gruende) : T("Gestern sind {0} Gäste weitergezogen: {1}.", n, gruende);
+    }
+
+    // ---------- Uhr ----------
+
+    public double StundenBisZumNaechstenTermin
+    {
+        get
+        {
+            if (!Aktiv) return double.PositiveInfinity;
+            var k = Jetzt;
+            double imTag = k.Spielminuten % Kalender.MinutenJeTag;
+            double naechste = double.PositiveInfinity;
+            if (_heute.Count > 0) naechste = _heute[0].Minute;
+            double abreise = _regeln.AbreiseStunde * 60;
+            if (imTag < abreise && _gaeste.Any(g => g.AbreiseTag <= k.Tag)) naechste = Math.Min(naechste, abreise);
+            return double.IsPositiveInfinity(naechste) ? naechste : Math.Max(0, (naechste - imTag) / 60);
+        }
+    }
+
+    public void Fortschreiten(double stunden, List<Meldung> meldungen)
+    {
+        if (!Aktiv) return;
+        var k = Jetzt;
+        double imTag = k.Spielminuten % Kalender.MinutenJeTag;
+        bool geaendert = Rauswerfen(k.Tag, meldungen);
+        if (imTag + Genauigkeit >= _regeln.AbreiseStunde * 60)
+            foreach (var g in _gaeste.Where(g => g.AbreiseTag <= k.Tag).ToList())
+            {
+                Abreisen(g, k.Tag);
+                geaendert = true;
+            }
+        while (_heute.Count > 0 && _heute[0].Minute <= imTag + Genauigkeit)
+        {
+            var a = _heute[0];
+            _heute.RemoveAt(0);
+            Ankommen(a, k);
+            geaendert = true;
+        }
+        if (geaendert) Geaendert?.Invoke();
+    }
+
+    public void Zuruecksetzen() { }
+
+    // ---------- Gaeste ----------
+
+    private void Ankommen(Ankunft a, Kalender k)
+    {
+        var klasse = _regeln.Klasse(a.KlasseId);
+        string? grund = !RezeptionDa ? T("keine Rezeption")
+            : !RezeptionOffen(k.Stunde) ? T("Rezeption nicht besetzt")
+            : CheckinsHeute >= CheckinsMoeglich ? T("Rezeption überlastet")
+            : null;
+        Zimmerangebot? wahl = null;
+        if (grund is null)
+        {
+            var angebote = _markt.Angebote(klasse, BelegteZimmer, Zahlungsfaktor);
+            if (angebote.Count == 0) grund = T("kein Zimmer frei");
+            else
+            {
+                wahl = Zimmermarkt.Waehlen(angebote, Zufall.Fuer(_startzahl(), k.Tag, NaechsteId * 7919 + (int)a.Minute));
+                if (wahl is null) grund = T("zu teuer");
+            }
+        }
+        if (grund is not null || wahl is null)
+        {
+            _weitergezogen[grund!] = _weitergezogen.GetValueOrDefault(grund!) + 1;
+            return;
+        }
+        var z = Zufall.Fuer(_startzahl(), k.Tag, NaechsteId);
+        int naechte = z.Next(klasse.NaechteMin, klasse.NaechteMax + 1);
+        _gaeste.Add(new Gast(NaechsteId++, klasse.Id, wahl.Raum.Id, k.Tag, k.Tag + naechte, wahl.Preis, wahl.Bereitschaft, wahl.Mangelhaft, a.Art, a.Minute));
+        CheckinsHeute++;
+    }
+
+    private void Abreisen(Gast g, int tag)
+    {
+        _gaeste.Remove(g);
+        var raum = _plan.Finde(g.ZimmerId);
+        if (raum is null) return;
+        var klasse = _regeln.Klasse(g.KlasseId);
+        _kasse.Buchen(Buchungsgruppe.Zimmer, g.Naechte == 1 ? T("Übernachtung {0}", klasse.Name) : T("{0} Nächte {1}", g.Naechte, klasse.Name),
+            g.PreisJeNacht * g.Naechte, raum.Id);
+        _bewertung.Eintragen(tag, Zufriedenheit(g, raum));
+    }
+
+    /// <summary>Zufriedenheit dieses Gasts, wenn er jetzt abreisen wuerde (auch fuer das Infofenster).</summary>
+    public double Zufriedenheit(Gast g, Raum raum)
+    {
+        var e = _zufriedenheit.Erfuellung(raum, Math.Max(0, raum.BreiteM - _plan.Katalog[raum.ArtId].MinBreiteM), g.PreisJeNacht,
+            g.Bereitschaft, _aussen.HaltestelleStufe, _aussen.Stellplaetze, ImbissOffen);
+        return _zufriedenheit.Wert(_regeln.Klasse(g.KlasseId), e, g.Mangelhaft, Ansprueche);
+    }
+
+    /// <summary>Zimmer abgerissen oder kaputt: der Gast geht sofort, ohne zu zahlen, und ist sehr unzufrieden.</summary>
+    private bool Rauswerfen(int tag, List<Meldung> meldungen)
+    {
+        var weg = _gaeste.Where(g => _plan.Finde(g.ZimmerId) is not { Benutzbar: true }).ToList();
+        foreach (var g in weg)
+        {
+            _gaeste.Remove(g);
+            _bewertung.Eintragen(tag, 0);
+            meldungen.Add(new Meldung(Meldungsart.Hinweis, T("Ein Gast ist ohne zu zahlen gegangen: Sein Zimmer gibt es nicht mehr.")));
+        }
+        return weg.Count > 0;
+    }
+
+    // ---------- Laden ----------
+
+    public void Leeren()
+    {
+        _gaeste.Clear();
+        _heute.Clear();
+        _weitergezogen.Clear();
+        _belegung.Clear();
+        NaechsteId = 1;
+        CheckinsHeute = 0;
+        Geaendert?.Invoke();
+    }
+
+    public void Setzen(IEnumerable<Gast> gaeste, IEnumerable<Ankunft> heute, int naechsteId, int checkinsHeute,
+        IEnumerable<KeyValuePair<string, int>> weitergezogen, IEnumerable<Belegungstag> belegung)
+    {
+        Leeren();
+        _gaeste.AddRange(gaeste);
+        _heute.AddRange(heute.OrderBy(a => a.Minute));
+        NaechsteId = naechsteId;
+        CheckinsHeute = checkinsHeute;
+        foreach (var w in weitergezogen) _weitergezogen[w.Key] = w.Value;
+        _belegung.AddRange(belegung);
+        Geaendert?.Invoke();
+    }
+}

@@ -17,6 +17,9 @@ public sealed class Berichtswesen
 
     public IReadOnlyList<Bericht> Archiv => _archiv;
 
+    /// <summary>Fuer Belegung und Bewertung im Bericht (Teil E).</summary>
+    public Gaeste.Gaestesystem? Gaeste { get; set; }
+
     /// <summary>Ein neuer Bericht liegt vor (die Oberflaeche zeigt ihn an).</summary>
     public event Action<Bericht>? Erstellt;
 
@@ -25,13 +28,15 @@ public sealed class Berichtswesen
     {
         int bis = neu.Tag - 1, von = bis - Kalender.TageJeJahreszeit + 1;
         var alt = new Kalender((bis - 1) * (double)Kalender.MinutenJeTag);
-        var bericht = new Bericht(alt.Jahr, alt.Jahreszeit, von, bis, Summen(von, bis), _kasse.Kontostand, _kredit.Schuld);
+        var bericht = new Bericht(alt.Jahr, alt.Jahreszeit, von, bis, Summen(von, bis), _kasse.Kontostand, _kredit.Schuld,
+            Belegung(von, bis), Gaeste?.Bewertung.Bewertung);
         _archiv.Add(bericht);
         if (alt.Jahreszeit == Jahreszeit.Winter)
         {
             var jahr = _archiv.Where(b => b.Jahr == alt.Jahr && b.Jahreszeit is not null).ToList();
             var summen = jahr.SelectMany(b => b.Summen).GroupBy(s => s.Key).ToDictionary(g => g.Key, g => g.Sum(s => s.Value));
-            var abschluss = new Bericht(alt.Jahr, null, jahr.Min(b => b.VonTag), bis, summen, _kasse.Kontostand, _kredit.Schuld);
+            var abschluss = new Bericht(alt.Jahr, null, jahr.Min(b => b.VonTag), bis, summen, _kasse.Kontostand, _kredit.Schuld,
+                Belegung(jahr.Min(b => b.VonTag), bis), Gaeste?.Bewertung.Bewertung);
             _archiv.Add(abschluss);
             Erstellt?.Invoke(abschluss);
         }
@@ -49,6 +54,13 @@ public sealed class Berichtswesen
     {
         _archiv.Clear();
         _archiv.AddRange(berichte);
+    }
+
+    private double? Belegung(int von, int bis)
+    {
+        var tage = Gaeste?.Belegung.Where(b => b.Tag >= von && b.Tag <= bis).ToList();
+        if (tage is null || tage.Sum(b => b.Zimmer) == 0) return null;
+        return (double)tage.Sum(b => b.Belegt) / tage.Sum(b => b.Zimmer);
     }
 
     private Dictionary<Buchungsgruppe, double> Summen(int von, int bis) =>

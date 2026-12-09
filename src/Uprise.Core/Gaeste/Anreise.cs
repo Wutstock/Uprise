@@ -1,0 +1,48 @@
+using Uprise.Core.Welt;
+
+namespace Uprise.Core.Gaeste;
+
+/// <summary>
+/// Wer an einem Tag kommt (Bauplan 0.4, Abschnitt 11.1; Zahlenpaket 8.2): Zufallsgaeste, Busse zu festen Zeiten, Autos je freiem
+/// Stellplatz. Alles × Bewertung (1★ ×0,6 … 5★ ×1,5) × Jahreszeit. Wiederholbar aus Startzahl und Tag.
+/// </summary>
+public sealed class Anreise
+{
+    private readonly Gaesteregeln _regeln;
+
+    public Anreise(Gaesteregeln regeln) => _regeln = regeln;
+
+    /// <summary>Faktor aus Bewertung (gleitend zwischen den ganzen Sternen) und Jahreszeit.</summary>
+    public double Faktor(double bewertung, Jahreszeit jahreszeit)
+    {
+        var b = _regeln.Anreise.Bewertung;
+        double s = Math.Clamp(bewertung, 1, b.Count) - 1;
+        int i = Math.Min(b.Count - 2, (int)Math.Floor(s));
+        double fb = b[i] + (b[i + 1] - b[i]) * (s - i);
+        return fb * _regeln.Anreise.Jahreszeit[(int)jahreszeit];
+    }
+
+    /// <summary>Plan fuer einen Tag, nach Uhrzeit sortiert. <paramref name="freieStellplaetze"/> zaehlt zu Tagesbeginn.</summary>
+    public List<Ankunft> Plan(int startzahl, int tag, Jahreszeit jahreszeit, double bewertung, int haltestelleStufe, int freieStellplaetze)
+    {
+        var a = _regeln.Anreise;
+        var z = Zufall.Fuer(startzahl, tag);
+        double f = Faktor(bewertung, jahreszeit);
+        var plan = new List<Ankunft>();
+        string Klasse(double rucksackAnteil) => z.NextDouble() < rucksackAnteil ? "rucksack" : "standard";
+
+        for (int i = Zufall.Poisson(z, a.ZufallsgaesteJeTag * f); i > 0; i--)
+            plan.Add(new Ankunft(z.Next(0, 24 * 60), Klasse(a.ZufallsRucksackAnteil), Anreiseart.Zufall));
+        if (haltestelleStufe > 0)
+        {
+            var busse = haltestelleStufe >= 2 ? a.BusseStufe2 : a.Busse;
+            double jeBus = a.JeBus * f * (haltestelleStufe >= 2 ? 1 + a.Stufe2Mehr : 1);
+            foreach (int stunde in busse)
+                for (int i = Zufall.Poisson(z, jeBus); i > 0; i--)
+                    plan.Add(new Ankunft(stunde * 60 + i, Klasse(a.BusRucksackAnteil), Anreiseart.Bus));
+        }
+        for (int i = Math.Min(freieStellplaetze, Zufall.Poisson(z, a.JeStellplatzUndTag * freieStellplaetze * f)); i > 0; i--)
+            plan.Add(new Ankunft(z.Next(9 * 60, 21 * 60), "standard", Anreiseart.Auto));
+        return plan.OrderBy(x => x.Minute).ToList();
+    }
+}
