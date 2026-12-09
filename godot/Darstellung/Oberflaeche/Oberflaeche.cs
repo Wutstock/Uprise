@@ -14,6 +14,7 @@ public partial class Oberflaeche : CanvasLayer
 {
     private readonly Kopfleiste _kopf = new();
     private readonly Uhranzeige _uhr = new();
+    private readonly Pauseanzeige _pause = new();
     private readonly Warnkarte _warnung = new();
     private readonly Rueckfrage _rueckfrage = new();
     private readonly Werkzeugleiste _werkzeuge = new();
@@ -92,19 +93,27 @@ public partial class Oberflaeche : CanvasLayer
         AddChild(Turm);
         AddChild(_kopf);
         AddChild(_uhr);
+        AddChild(_pause);
         AddChild(_warnung);
         AddChild(_rueckfrage);
+        // Oben links stapeln sich Tipp, „Raum einrichten“ und Statik-Legende untereinander, statt sich zu verdecken (T-23).
+        var linksOben = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        linksOben.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopLeft);
+        linksOben.OffsetLeft = 12;
+        linksOben.OffsetTop = 56;
+        linksOben.AddThemeConstantOverride("separation", 8);
         _werkzeuge.Aufbauen(katalog);
         AddChild(_werkzeuge);
+        AddChild(linksOben); // unter den Infofenstern, damit diese anklickbar bleiben, wenn sie darueber liegen
         AddChild(_info);
         AddChild(_angeheftet);
         _info.AnheftenGedrueckt += Anheften;
-        AddChild(_legende);
         AddChild(_meldung);
         AddChild(_hinweis);
         AddChild(_baustellen);
-        AddChild(_raumfenster);
-        AddChild(Tipp);
+        linksOben.AddChild(Tipp);
+        linksOben.AddChild(_raumfenster);
+        linksOben.AddChild(_legende);
         AddChild(Kontextmenue);
         AddChild(_verwaltung);
         AddChild(_forschung);
@@ -143,7 +152,13 @@ public partial class Oberflaeche : CanvasLayer
 
     // ---------- Anzeigen ----------
 
-    public void ZeigeUhr(string uhrzeit, int tempo) => _uhr.ZeigeUhr(uhrzeit, tempo);
+    public void ZeigeUhr(string uhrzeit, int tempo)
+    {
+        _uhr.ZeigeUhr(uhrzeit, tempo);
+        _pause.Zeigen(tempo == 0 && !MenueOffen);
+    }
+
+    internal bool PauseSichtbar => _pause.Visible;
     public void ZeigeGeld(double kontostand, double bilanz, bool vorschau) => _uhr.ZeigeGeld(kontostand, bilanz, vorschau);
     internal Vector2 GeldMitte => _uhr.GeldMitte;
     public void ZeigeGaeste(double halbeSterne, int belegt, int zimmer) => _uhr.ZeigeGaeste(halbeSterne, belegt, zimmer);
@@ -172,19 +187,20 @@ public partial class Oberflaeche : CanvasLayer
         if (Turm.Visible) Turm.Zeigen(bw, plan, gewarnt);
     }
 
-    private void TurmSichtbar()
-    {
-        Turm.Visible = _turmGewuenscht && !_karte.Visible;
-        _info.OffsetRight = Turm.Visible ? -Turmuebersicht.Breite - 24 : -12;
-        _angeheftet.OffsetRight = _info.OffsetRight - Math.Max(_info.Size.X, 420) - 12;
-    }
+    private void TurmSichtbar() => Turm.Visible = _turmGewuenscht && !_karte.Visible;
 
-    /// <summary>Kopie des Infofensters links daneben, die offen bleibt (UI-Konzept 5).</summary>
+    /// <summary>Kopie des Infofensters bleibt, wo es steht (UI-Konzept 5); das Infofenster selbst rueckt daneben.</summary>
     private void Anheften()
     {
         _angeheftet.Uebernehmen(_info);
-        TurmSichtbar();
+        _info.Daneben(_angeheftet.GetGlobalRect());
     }
+
+    /// <summary>Infofenster schraeg ueber dem gewaehlten Ding oeffnen (Bildschirmpixel), neben einem angehefteten (T-05).</summary>
+    public void InfoPlatzieren(Rect2 ziel) =>
+        _info.Platzieren(ziel, _angeheftet.Visible ? _angeheftet.GetGlobalRect() : null);
+
+    public event Action? InfoSchliessenGedrueckt { add => _info.SchliessenGedrueckt += value; remove => _info.SchliessenGedrueckt -= value; }
 
     internal Infofenster Angeheftet => _angeheftet;
 

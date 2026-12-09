@@ -24,6 +24,7 @@ internal static class Tastenbelegung
     public const string Verwaltung = "verwaltung";
     public const string Forschung = "forschung";
     public const string Karte = "karte";
+    public const string Vollbild = "vollbild";
     public const string KameraLinks = "kamera_links";
     public const string KameraRechts = "kamera_rechts";
     public const string KameraHoch = "kamera_hoch";
@@ -46,6 +47,7 @@ internal static class Tastenbelegung
         (Verwaltung, Key.O, false),
         (Forschung, Key.R, false),
         (Karte, Key.M, false),
+        (Vollbild, Key.F11, false),
         (KameraLinks, Key.A, false), (KameraLinks, Key.Left, false),
         (KameraRechts, Key.D, false), (KameraRechts, Key.Right, false),
         (KameraHoch, Key.W, false), (KameraHoch, Key.Up, false),

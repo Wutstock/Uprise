@@ -17,7 +17,8 @@ internal sealed class Raumwerkzeug : IWerkzeug
 
     private readonly Werkzeugkontext _k;
     private readonly string? _nurArt;
-    private (int X, int Stockwerk)? _start;
+    /// <summary>Startpunkt des Rahmens: Meter waagrecht (gerundet) und Hoehe in Metern.</summary>
+    private (int X, double Y)? _start;
 
     /// <param name="nurArt">Nur diese Raumart anbieten (Werkzeug „Treppe“ in der Gruppe Wege).</param>
     public Raumwerkzeug(Werkzeugkontext kontext, string? nurArt = null)
@@ -35,7 +36,7 @@ internal sealed class Raumwerkzeug : IWerkzeug
     public void Gedrueckt(Mauspunkt p)
     {
         var (x, y) = p.Meter;
-        _start = ((int)Math.Round(x), Math.Max(0, (int)Math.Floor(y / Plan.Katalog.RaumhoeheM)));
+        _start = ((int)Math.Round(x), y);
         Bewegt(p);
     }
 
@@ -50,9 +51,10 @@ internal sealed class Raumwerkzeug : IWerkzeug
             return;
         }
         var (von, bis) = Strecke(s.X, p);
-        string? grund = bis - von < 1 ? null : EinfachsterGrund(von, bis, s.Stockwerk);
-        _k.Ansicht.RaumRahmen = (von, bis, s.Stockwerk, grund is null);
-        _k.Ui.CursorHinweis(grund is null ? T("{0} m breit, {1}, Tragwerk aus {2}", bis - von, Infotexte.Stockwerk(s.Stockwerk), _k.Katalog[Material].Name)
+        int stockwerk = Stockwerk(s.Y, p);
+        string? grund = bis - von < 1 ? null : EinfachsterGrund(von, bis, stockwerk);
+        _k.Ansicht.RaumRahmen = (von, bis, stockwerk, grund is null);
+        _k.Ui.CursorHinweis(grund is null ? T("{0} m breit, {1}, Tragwerk aus {2}", bis - von, Infotexte.Stockwerk(stockwerk), _k.Katalog[Material].Name)
             : grund, p.Bildschirm, grund is null);
         _k.Ansicht.QueueRedraw();
     }
@@ -61,18 +63,27 @@ internal sealed class Raumwerkzeug : IWerkzeug
     {
         if (_start is not { } s) return;
         var (von, bis) = Strecke(s.X, p);
+        int stockwerk = Stockwerk(s.Y, p);
         Abbrechen();
         if (bis - von < 1) return;
-        Anbieten(von, bis, s.Stockwerk, _nurArt);
+        // War der Rahmen rot, gibt es nichts einzurichten: Grund melden statt eines Fensters ohne Bauen (T-03).
+        if (EinfachsterGrund(von, bis, stockwerk) is { } grund)
+        {
+            _k.Ui.CursorHinweis(null, p.Bildschirm, true);
+            _k.Ui.Meldung(grund, fehler: true);
+            return;
+        }
+        Anbieten(von, bis, stockwerk, _nurArt);
     }
 
     /// <summary>Fenster „Raum einrichten“ fuer diese Stelle oeffnen (auch aus dem Rechtsklick-Menue); mit <paramref name="nurArt"/>
     /// nur diese Raumart.</summary>
     public void Anbieten(int von, int bis, int stockwerk, string? nurArt = null, Stuetzenplan? stuetzen = null)
     {
-        _k.Ansicht.RaumRahmen = (von, bis, stockwerk, true);
         var angebote = Plan.Katalog.Alle.Where(a => nurArt is null || a.Id == nurArt)
             .Select(a => _k.Raumbau.Anbieten(a.Id, von, bis, stockwerk, Material, stuetzen)).ToList();
+        // Gruen nur, wenn hier wirklich etwas gebaut werden kann (T-03).
+        _k.Ansicht.RaumRahmen = (von, bis, stockwerk, angebote.Any(a => a.Moeglich));
         _k.Ansicht.RaumAngebot = angebote.FirstOrDefault(a => a.Moeglich);
         _k.Ansicht.EngstellenZeigen = _k.Welt.StatikWarnzeichen;
         _k.Ui.RaumAnbieten(Plan, angebote, Bauen, () =>
@@ -110,6 +121,11 @@ internal sealed class Raumwerkzeug : IWerkzeug
         var p = _k.Raumbau.Anbieten("abstellraum", von, bis, stockwerk, Material);
         return p.Moeglich || p.Grund is null || p.Grund.Contains(Plan.Katalog["abstellraum"].Name) ? null : p.Grund;
     }
+
+    /// <summary>Stockwerk nach der Mitte des gezogenen Rahmens: Wer von links oben nach rechts unten zieht, beginnt oft
+    /// knapp ueber der Decke und meint trotzdem das Stockwerk darunter (T-04).</summary>
+    private int Stockwerk(double startY, Mauspunkt p) =>
+        Math.Max(0, (int)Math.Floor((startY + p.Meter.Y) / 2 / Plan.Katalog.RaumhoeheM));
 
     private static (int Von, int Bis) Strecke(int start, Mauspunkt p)
     {

@@ -1,6 +1,6 @@
 # Testrückmeldung Stufe 0.4 – geordnete Liste
 
-**Fassung:** 1.0 · **Datum:** 09.12.2026 · **Quelle:** Normans erster Test am PC (09.12.2026, 16 Bildschirmfotos)
+**Fassung:** 1.1 · **Datum:** 09.12.2026 · **Quelle:** Normans erster Test am PC (09.12.2026, 16 Bildschirmfotos)
 **Zusammengestellt:** Felix (Technik) · **Gegengeprüft:** Emre (Form, Verständlichkeit) ✅, Leyla (Inhalt, Regeln) ✅
 **Statuszeichen:** ✅ erledigt · 🟡 halboffen · 🔴 offen · ⏸ zurückgestellt · ⚪ nicht mehr benötigt
 
@@ -18,20 +18,20 @@ Dazu **D**: Dinge, die dem Team beim Durchsehen der Bilder selbst aufgefallen si
 
 | Nr. | Was Norman gesehen hat | Ursache (Felix) | Behebung | Status |
 |---|---|---|---|---|
-| T-01 | Spiel startet im Fenster statt im Vollbild | Fenstermodus ist nicht eingestellt | Start im Vollbild; Alt+Enter wechselt (Vollbild an/aus kommt später ins Optionsmenü) | 🔴 |
-| T-02 | Rahmen aus Versehen gezogen: Rechtsklick öffnet „Raum hier bauen“, statt abzubrechen. Esc schließt nur das Kontextmenü, der Rahmen bleibt | Rechtsklick bricht nur das Ziehen ab, nicht das schon offene Fenster „Raum einrichten“ | Rechtsklick und Esc brechen einen gezogenen Rahmen samt Fenster ab; das Kontextmenü kommt erst beim nächsten Rechtsklick | 🔴 |
-| T-03 | Nach dem Loslassen wird der Rahmen grün, obwohl dort nichts gebaut werden kann; Stützen lassen sich wählen, Bauen aber nicht | Das Fenster färbt den Rahmen immer grün | Rahmen bleibt rot, oben im Fenster steht in Rot, warum es nicht geht; Stützen-Knöpfe nur, wenn gebaut werden kann | 🔴 |
-| T-04 | Ziehen von links oben nach rechts unten landet ein Stockwerk zu hoch | Das Stockwerk wird nur vom Startpunkt bestimmt (oberer Rand liegt oft schon im Stockwerk darüber) | Stockwerk nach der Mitte des gezogenen Rahmens | 🔴 |
-| T-05 | Infofenster eines Raums (rechts oben): kein ✕, schließt nicht bei Klick daneben, lässt sich nicht verschieben, steht weit weg vom Raum | So gebaut nach UI-Konzept 5 (fest rechts) | ✕-Knopf; Linksklick daneben schließt es (angeheftete bleiben); es öffnet sich schräg über dem Raum; an der Kopfzeile verschiebbar | 🔴 |
-| T-06 | Neue Stützen im Fenster „Raum einrichten“ sieht man kaum | Neue Teile sind nur halb durchsichtig gezeichnet | Neue Teile gestrichelt umrandet und kräftiger | 🔴 |
+| T-01 | Spiel startet im Fenster statt im Vollbild | Fenstermodus ist nicht eingestellt | Start im Vollbild; Alt+Enter wechselt (Vollbild an/aus kommt später ins Optionsmenü) | ✅ 09.12. |
+| T-02 | Rahmen aus Versehen gezogen: Rechtsklick öffnet „Raum hier bauen“, statt abzubrechen. Esc schließt nur das Kontextmenü, der Rahmen bleibt | Rechtsklick bricht nur das Ziehen ab, nicht das schon offene Fenster „Raum einrichten“ | Rechtsklick und Esc brechen einen gezogenen Rahmen samt Fenster ab; das Kontextmenü kommt erst beim nächsten Rechtsklick | ✅ 09.12. |
+| T-03 | Nach dem Loslassen wird der Rahmen grün, obwohl dort nichts gebaut werden kann; Stützen lassen sich wählen, Bauen aber nicht | Das Fenster färbt den Rahmen immer grün | Rahmen bleibt rot, oben im Fenster steht in Rot, warum es nicht geht; Stützen-Knöpfe nur, wenn gebaut werden kann | ✅ 09.12. |
+| T-04 | Ziehen von links oben nach rechts unten landet ein Stockwerk zu hoch | Das Stockwerk wird nur vom Startpunkt bestimmt (oberer Rand liegt oft schon im Stockwerk darüber) | Stockwerk nach der Mitte des gezogenen Rahmens | ✅ 09.12. |
+| T-05 | Infofenster eines Raums (rechts oben): kein ✕, schließt nicht bei Klick daneben, lässt sich nicht verschieben, steht weit weg vom Raum | So gebaut nach UI-Konzept 5 (fest rechts) | ✕-Knopf; Linksklick daneben schließt es (angeheftete bleiben); es öffnet sich schräg über dem Raum; an der Kopfzeile verschiebbar | ✅ 09.12. |
+| T-06 | Neue Stützen im Fenster „Raum einrichten“ sieht man kaum | Neue Teile sind nur halb durchsichtig gezeichnet | Neue Teile gestrichelt umrandet und kräftiger | ✅ 09.12. |
 
 ## B Kleine Verbesserungen an der Bedienung
 
 | Nr. | Wunsch | Vorschlag | Wer | Status |
 |---|---|---|---|---|
-| T-07 | „(kaputt)“ beim Raumnamen in Rot | Nur die Schrift rot, wie gewünscht | Emre | 🔴 |
-| T-08 | Tempo und Pause deutlicher | Gewähltes Tempo als heller Knopf; bei Pause ein großes „PAUSE“ oben in der Mitte | Emre | 🔴 |
-| T-09 | Leertaste springt zum Ereignis: Stelle kurz hervorheben | Kamera zentriert schon; dazu blinkt an der Stelle 2 Sekunden ein Rahmen | Emre | 🔴 |
+| T-07 | „(kaputt)“ beim Raumnamen in Rot | Nur die Schrift rot, wie gewünscht | Emre | ✅ 09.12. |
+| T-08 | Tempo und Pause deutlicher | Gewähltes Tempo als heller Knopf; bei Pause ein großes „PAUSE“ oben in der Mitte | Emre | ✅ 09.12. |
+| T-09 | Leertaste springt zum Ereignis: Stelle kurz hervorheben | Kamera zentriert schon; dazu blinkt an der Stelle 2 Sekunden ein Rahmen | Emre | ✅ 09.12. |
 | T-10 | Raster im Hintergrund und Hilfslinien am Mauszeiger nur beim Bauen | Siehe Frage R1-2 (hängt am „Baumodus“) | Emre | 🔴 Frage |
 | T-11 | Raumart zuerst wählen, dann ziehen | Siehe Frage R1-2. So stand es auch im Bauplan 0.4 (Ablauf 2), umgesetzt wurde es anders | Felix | 🔴 Frage |
 | T-12 | Woher kommen die „−2 €/Tag“ je Raum, was kann ich tun? | Erklärung in der Info am Mauszeiger (T-13): leere Zimmer kosten Wartung, Reinigung und Strom, belegte bringen Miete. Upgrades/Ausstattung gibt es in 0.4 noch nicht | Leyla | 🔴 |
@@ -54,12 +54,21 @@ Dazu **D**: Dinge, die dem Team beim Durchsehen der Bilder selbst aufgefallen si
 
 | Nr. | Beobachtung | Vorschlag | Status |
 |---|---|---|---|
-| T-22 | Der Hinweis am Mauszeiger („Rahmen ziehen: Treppe bauen“) bleibt irgendwo stehen, wenn die Maus über Leisten oder Fenster fährt | Hinweis ausblenden, sobald die Maus die Spielfläche verlässt | 🔴 Fehler |
-| T-23 | Erwins Tipp liegt über der Statik-Legende (beide oben links) | Tipp unter die Legende oder nach unten links | 🔴 Fehler |
+| T-22 | Der Hinweis am Mauszeiger („Rahmen ziehen: Treppe bauen“) bleibt irgendwo stehen, wenn die Maus über Leisten oder Fenster fährt | Hinweis ausblenden, sobald die Maus die Spielfläche verlässt | ✅ 09.12. |
+| T-23 | Erwins Tipp liegt über der Statik-Legende (beide oben links) | Tipp unter die Legende oder nach unten links | ✅ 09.12. |
 | T-24 | Oben steht „−2.236 €/Tag“: Das ist die Bilanz von Tag 1 mit allen Baukosten, wirkt wie laufende Kosten | Oben nur laufenden Betrieb zeigen (ohne Bau und Forschung), Baukosten getrennt in der Verwaltung | 🔴 Leyla |
 | T-25 | Auf deinem Bildschirm (3840 × 2100) ist alles sehr klein: Schrift, Knöpfe, Raumnamen | Die Oberfläche wächst mit der Bildschirmgröße mit (bei 4K doppelt so groß), Regler im Optionsmenü | 🔴 Frage |
 
 ---
+
+## Entscheidungen
+
+| Datum | Frage | Entscheidung Norman |
+|---|---|---|
+| 09.12.2026 | R1-1 Reihenfolge | ✅ Ja: Rückmeldungen als **Stufe 0.4b vor 0.5**. Fehler und Kleinigkeiten zuerst, dazu Info am Mauszeiger und Ansicht „Zustand“. Große Konzeptpunkte in Designreferenz und OFFEN.md |
+| 09.12.2026 | R1-2 Baumodus | ✅ Ja: Gruppe → Raumart wählen → Rahmen ziehen → Fenster nur noch Stützen, Preis, Bauen. Raster und Hilfslinien nur bei offener Baugruppe; ohne Gruppe = Auswählen. Treppe nur unter „Wege“ |
+
+**Umsetzung 09.12.2026 (Felix, geprüft von Emre):** T-01 bis T-09, T-22 und T-23 sind gebaut, Kern-Tests und Eingabeprobe grün (neue Prüfschritte für T-02 bis T-05, T-08, T-09). Vollbild: F11 schaltet um. Das Infofenster lässt sich an der Kopfzeile „⠿ Info“ verschieben.
 
 ## Fragerunden an Norman
 

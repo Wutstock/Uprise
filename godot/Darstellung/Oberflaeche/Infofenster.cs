@@ -8,8 +8,10 @@ using static Uprise.Darstellung.UiBaukasten;
 namespace Uprise.Darstellung;
 
 /// <summary>
-/// Infofenster rechts zum ausgewaehlten Bauteil oder Raum, in Alltagssprache (Bauplan 0.2, Emre E-04/E-06). „Anheften“
-/// (UI-Konzept 5) legt eine Kopie daneben, die offen bleibt, waehrend man weiterklickt; so lassen sich zwei Dinge vergleichen.
+/// Infofenster zum ausgewaehlten Bauteil oder Raum, in Alltagssprache (Bauplan 0.2, Emre E-04/E-06). „Anheften“
+/// (UI-Konzept 5) legt eine Kopie hin, die offen bleibt, waehrend man weiterklickt; so lassen sich zwei Dinge vergleichen.
+/// Seit Normans Test (T-05, 09.12.2026): oeffnet sich schraeg ueber dem Ding, hat ein „×“ und laesst sich an der
+/// Kopfzeile verschieben. Wann es zugeht (Klick daneben), entscheidet die Hauptszene.
 /// </summary>
 public partial class Infofenster : PanelContainer
 {
@@ -17,16 +19,27 @@ public partial class Infofenster : PanelContainer
     private readonly Button _reparieren;
 
     /// <summary>Bei Raeumen: Reiter Ueberblick, Bau, Geld (UI-Konzept 5). Geld erst im Motel (U3).</summary>
-    private readonly TabContainer _reiter = new() { Visible = false, CustomMinimumSize = new Vector2(420, 0) };
-    private readonly Label _ueberblick = new() { Name = T("Überblick"), AutowrapMode = TextServer.AutowrapMode.WordSmart };
-    private readonly Label _bau = new() { Name = T("Bau"), AutowrapMode = TextServer.AutowrapMode.WordSmart };
-    private readonly Label _geld = new() { Name = T("Geld"), AutowrapMode = TextServer.AutowrapMode.WordSmart };
+    /// <summary>Feste Breite der Reiter: Ohne sie rechnet der Zeilenumbruch mit 1 Pixel Breite und das Fenster wird riesig hoch.</summary>
+    private const float ReiterBreite = 420;
+
+    private readonly TabContainer _reiter = new() { Visible = false, CustomMinimumSize = new Vector2(ReiterBreite, 0) };
+    private readonly Label _ueberblick = new() { Name = T("Überblick"), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(ReiterBreite, 0) };
+    private readonly Label _bau = new() { Name = T("Bau"), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(ReiterBreite, 0) };
+    private readonly Label _geld = new() { Name = T("Geld"), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(ReiterBreite, 0) };
 
     public const int UeberblickReiter = 0, BauReiter = 1, GeldReiter = 2;
 
     public event Action? AbreissenGedrueckt;
     public event Action? ReparierenGedrueckt;
     public event Action? AnheftenGedrueckt;
+
+    /// <summary>„×“ am nicht angehefteten Fenster: Auswahl aufheben.</summary>
+    public event Action? SchliessenGedrueckt;
+
+    /// <summary>Abstand zu Statusleiste oben und Hauptleiste unten (Bildschirmpixel).</summary>
+    private const float RandOben = 56, RandUnten = 64, Rand = 12, Abstand = 16;
+
+    private bool _ziehen;
 
     /// <summary>Angeheftete Kopie: Stand beim Anheften, nur „×“ zum Schliessen, keine Knoepfe zum Bauen.</summary>
     public bool Angeheftet { get; }
@@ -37,22 +50,24 @@ public partial class Infofenster : PanelContainer
     {
         Angeheftet = angeheftet;
         Gestalten(this);
-        ObenRechts(this, 152);
+        SetAnchorsAndOffsetsPreset(LayoutPreset.TopLeft);
+        Position = new Vector2(Rand, 152);
         Visible = false;
         var spalte = new VBoxContainer();
         AddChild(spalte);
-        var kopf = new HBoxContainer();
-        kopf.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        var kopf = new HBoxContainer { MouseFilter = MouseFilterEnum.Stop, TooltipText = T("Zum Verschieben hier ziehen") };
+        kopf.GuiInput += KopfZiehen;
+        kopf.AddChild(new Label { Text = angeheftet ? T("⠿ angeheftet") : T("⠿ Info"), MouseFilter = MouseFilterEnum.Pass });
+        kopf.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Pass });
         if (angeheftet)
-        {
-            kopf.AddChild(new Label { Text = T("angeheftet") });
             kopf.AddChild(Knopf("×", T("Angeheftetes Fenster schließen"), () => Visible = false));
-        }
         else
         {
             _anheften = Knopf(T("Anheften"), T("Fenster bleibt offen. Dann etwas anderes anklicken, um beides zu vergleichen."),
                 () => AnheftenGedrueckt?.Invoke());
             kopf.AddChild(_anheften);
+            _schliessen = Knopf("×", T("Schließen (oder einfach daneben klicken)"), () => SchliessenGedrueckt?.Invoke());
+            kopf.AddChild(_schliessen);
         }
         spalte.AddChild(kopf);
         spalte.AddChild(_text);
@@ -67,8 +82,50 @@ public partial class Infofenster : PanelContainer
     }
 
     private readonly Button? _anheften;
+    private readonly Button? _schliessen;
 
     internal Vector2 AnheftenMitte => _anheften!.GetGlobalRect().GetCenter();
+    internal Vector2 SchliessenMitte => _schliessen!.GetGlobalRect().GetCenter();
+
+    /// <summary>Fenster an der Kopfzeile mit gedrueckter linker Maustaste verschieben; bleibt im Bild.</summary>
+    private void KopfZiehen(InputEvent e)
+    {
+        if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left } knopf) _ziehen = knopf.Pressed;
+        else if (e is InputEventMouseMotion bewegung && _ziehen) Position = ImBild(Position + bewegung.Relative, Size);
+        else return;
+        AcceptEvent();
+    }
+
+    /// <summary>Schraeg ueber dem Ding oeffnen (<paramref name="ziel"/> in Bildschirmpixeln), sonst darunter; nie ueber
+    /// <paramref name="meiden"/> (angeheftetes Fenster) und nie aus dem Bild (T-05).</summary>
+    public void Platzieren(Rect2 ziel, Rect2? meiden = null)
+    {
+        Size = Vector2.Zero;
+        var g = GetCombinedMinimumSize();
+        var pos = new Vector2(ziel.Position.X + ziel.Size.X * 0.6f, ziel.Position.Y - g.Y - Abstand);
+        if (pos.Y < RandOben) pos.Y = ziel.End.Y + Abstand;
+        Position = ImBild(pos, g);
+        if (meiden is { } m && new Rect2(Position, g).Intersects(m)) Daneben(m, ziel.GetCenter().X);
+    }
+
+    /// <summary>Neben <paramref name="m"/>: auf der Seite, die Platz hat und naeher an <paramref name="nahX"/> liegt.</summary>
+    public void Daneben(Rect2 m, float? nahX = null)
+    {
+        var g = GetCombinedMinimumSize();
+        var rechts = ImBild(new Vector2(m.End.X + Rand, Position.Y), g);
+        var links = ImBild(new Vector2(m.Position.X - g.X - Rand, Position.Y), g);
+        bool rechtsFrei = rechts.X >= m.End.X, linksFrei = links.X + g.X <= m.Position.X;
+        float ziel = nahX ?? m.End.X;
+        bool nimmLinks = linksFrei && (!rechtsFrei || Math.Abs(links.X + g.X / 2 - ziel) < Math.Abs(rechts.X + g.X / 2 - ziel));
+        Position = nimmLinks ? links : rechts;
+    }
+
+    private Vector2 ImBild(Vector2 pos, Vector2 groesse)
+    {
+        var bild = GetViewportRect().Size;
+        return new Vector2(Math.Clamp(pos.X, Rand, Math.Max(Rand, bild.X - groesse.X - Rand)),
+            Math.Clamp(pos.Y, RandOben, Math.Max(RandOben, bild.Y - groesse.Y - RandUnten)));
+    }
 
     /// <summary>Inhalt eines anderen Infofensters uebernehmen (fuers Anheften), samt gewaehltem Reiter.</summary>
     public void Uebernehmen(Infofenster quelle)
@@ -81,6 +138,8 @@ public partial class Infofenster : PanelContainer
         _geld.Text = quelle._geld.Text;
         _reiter.SetTabHidden(GeldReiter, quelle._reiter.IsTabHidden(GeldReiter));
         _reiter.CurrentTab = quelle._reiter.CurrentTab;
+        Size = Vector2.Zero;
+        Position = quelle.Position;
         Visible = true;
     }
 

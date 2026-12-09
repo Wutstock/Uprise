@@ -18,9 +18,8 @@ public partial class Tippkarte : PanelContainer
     public Tippkarte()
     {
         Gestalten(this);
-        SetAnchorsAndOffsetsPreset(LayoutPreset.TopLeft);
-        OffsetLeft = 12;
-        OffsetTop = 56;
+        // Ganz oben im Stapel links oben (ueber Raumfenster und Legende), behaelt die eigene Breite.
+        SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
         Visible = false;
         var spalte = new VBoxContainer();
         AddChild(spalte);

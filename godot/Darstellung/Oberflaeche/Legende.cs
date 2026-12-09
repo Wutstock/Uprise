@@ -13,9 +13,8 @@ public partial class Legende : PanelContainer
     public Legende()
     {
         Gestalten(this);
-        SetAnchorsAndOffsetsPreset(LayoutPreset.TopLeft);
-        OffsetTop = 56;
-        OffsetLeft = 12;
+        // Steht oben links im Stapel der Oberflaeche (unter Tipp und Raumfenster), behaelt die eigene Breite.
+        SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
         Visible = false;
         var spalte = new VBoxContainer();
         AddChild(spalte);

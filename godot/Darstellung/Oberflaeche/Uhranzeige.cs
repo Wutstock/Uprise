@@ -36,7 +36,7 @@ public partial class Uhranzeige : PanelContainer
         var gruppe = new ButtonGroup();
         foreach (var (tempo, name, tipp) in new[]
         {
-            (0, "⏸", T("Pause an/aus (Taste Q). Das Spiel startet in Pause. Bauen geht auch in der Pause.")),
+            (0, "II", T("Pause an/aus (Taste Q). Das Spiel startet in Pause. Bauen geht auch in der Pause.")),
             (1, "1×", T("Normale Geschwindigkeit (Taste 1): 2 Spielminuten je Sekunde")),
             (2, "2×", T("Doppelt so schnell (Taste 2)")),
             (4, "4×", T("Viermal so schnell (Taste 3). Bei einer Warnung geht es auf 1× zurück.")),
@@ -44,6 +44,15 @@ public partial class Uhranzeige : PanelContainer
         {
             int t = tempo;
             _tempoKnoepfe[t] = Gruppenknopf(name, tipp, gruppe, () => TempoGewaehlt?.Invoke(t));
+            // Das laufende Tempo deutlich hervorheben (Norman, T-08): groesser, gelbe Schrift, gelber Rahmen.
+            var aktiv = new StyleBoxFlat { BgColor = new Color(0.35f, 0.27f, 0.08f), BorderColor = Warngelb, ContentMarginLeft = 6, ContentMarginRight = 6 };
+            aktiv.SetBorderWidthAll(2);
+            _tempoKnoepfe[t].AddThemeFontSizeOverride("font_size", 18);
+            _tempoKnoepfe[t].CustomMinimumSize = new Vector2(40, 0); // gleich breit, auch mit dem breiteren Rahmen
+            _tempoKnoepfe[t].AddThemeColorOverride("font_pressed_color", Warngelb);
+            _tempoKnoepfe[t].AddThemeColorOverride("font_hover_pressed_color", Warngelb);
+            _tempoKnoepfe[t].AddThemeStyleboxOverride("pressed", aktiv);
+            _tempoKnoepfe[t].AddThemeStyleboxOverride("hover_pressed", aktiv);
             zeile.AddChild(_tempoKnoepfe[t]);
         }
         zeile.AddChild(new VSeparator());

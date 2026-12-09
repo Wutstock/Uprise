@@ -10,6 +10,8 @@ public partial class BauAnsicht
     private static readonly Color RaumKaputt = new("5a2a22");
     private static readonly Color RaumRahmenOk = new(0.5f, 0.95f, 0.5f, 0.9f);
     private static readonly Color RaumRahmenNein = new(1f, 0.4f, 0.35f, 0.9f);
+    private static readonly Color KaputtSchrift = new("ff5a48");
+    private static readonly Color NeuesTeilRand = new(1f, 1f, 1f, 0.95f);
 
     public Raumplan? Raeume { get; set; }
 
@@ -55,11 +57,13 @@ public partial class BauAnsicht
             if (!bild) DrawRect(flaeche, farbe with { A = 0.55f });
             else if (geld is not null) DrawRect(flaeche, farbe with { A = 0.5f });
             DrawRect(flaeche, Kontur with { A = 0.5f }, false, 1 / Kamera!.Faktor);
-            string name = r.Kaputt ? T("{0} (kaputt)", art.Name) : art.Name;
             float platz = flaeche.Size.X * Kamera.Faktor - 6;
             // Mit Grafik steht der Name klein oben im Raum, damit Moebel und Gaeste frei bleiben.
-            if (bild) Text(new Vector2(flaeche.GetCenter().X, flaeche.Position.Y + 14 / Kamera.Faktor), Passend(name, platz, 11), 11, Colors.White);
-            else Text(flaeche.GetCenter() + new Vector2(0, -6 / Kamera.Faktor), Passend(name, platz, 13), 13, Colors.White);
+            var namensOrt = bild ? new Vector2(flaeche.GetCenter().X, flaeche.Position.Y + 14 / Kamera.Faktor)
+                : flaeche.GetCenter() + new Vector2(0, -6 / Kamera.Faktor);
+            Text(namensOrt, Passend(art.Name, platz, bild ? 11 : 13), bild ? 11 : 13, Colors.White);
+            // „kaputt“ in roter Schrift unter dem Namen, damit man es sofort sieht (Norman, T-07).
+            if (r.Kaputt) Text(namensOrt + new Vector2(0, 14 / Kamera.Faktor), Passend(T("kaputt"), platz, 13), 13, KaputtSchrift);
             if (geld is { } euro)
                 Text(flaeche.GetCenter() + new Vector2(0, 12 / Kamera.Faktor),
                     Passend(T("{0} {1}/Tag", euro < 0 ? "▼" : "▲", Mass.EuroVorzeichen(euro)), platz, 12), 12, euro < 0 ? new Color("ffb0a0") : new Color("c8f0c0"));
@@ -73,7 +77,12 @@ public partial class BauAnsicht
     {
         if (RaumAngebot is { } angebot && Bauwerk is not null)
         {
-            foreach (var t in angebot.NeueTeile) ZeichneBauteil(t, null, 0.5f);
+            // Neue Teile kraeftig und gestrichelt umrandet, damit man sieht, wo die Stuetzen stehen wuerden (T-06).
+            foreach (var t in angebot.NeueTeile)
+            {
+                ZeichneBauteil(t, null, 0.8f);
+                GestricheltUmranden(Flaeche(t).Grow(2 / Kamera!.Faktor), NeuesTeilRand);
+            }
             foreach (int mitId in angebot.MitgenutzteTeile)
                 if (Bauwerk.Finde(mitId) is { } teil)
                     DrawRect(Flaeche(teil).Grow(3 / Kamera!.Faktor), new Color(0.85f, 0.85f, 0.85f, 0.9f), false, 2 / Kamera.Faktor);
@@ -94,6 +103,13 @@ public partial class BauAnsicht
         DrawRect(f, farbe with { A = 0.18f });
         DrawRect(f, farbe, false, 2 / Kamera!.Faktor);
         Text(f.GetCenter(), T("{0} m", rr.BisM - rr.VonM), 14, Colors.White);
+    }
+
+    private void GestricheltUmranden(Rect2 f, Color farbe)
+    {
+        float k = Kamera!.Faktor;
+        var ecken = new[] { f.Position, new Vector2(f.End.X, f.Position.Y), f.End, new Vector2(f.Position.X, f.End.Y), f.Position };
+        for (int i = 0; i < 4; i++) DrawDashedLine(ecken[i], ecken[i + 1], farbe, 2 / k, 5 / k);
     }
 
     /// <summary>Geplante, noch nicht gebaute Teile: blass mit gelbem Geruest-Rahmen; das Teil in Arbeit etwas kraeftiger.</summary>

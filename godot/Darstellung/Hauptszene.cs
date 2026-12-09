@@ -62,6 +62,7 @@ public partial class Hauptszene : Node2D
 
         _meldungen = new Meldungszentrale(_ui, _kamera, () => _zeit.Gebremst);
         _meldungen.Gemeldet += () => { ZeigeUhr(); Aktualisieren(); };
+        _meldungen.Gesprungen += (x, y) => _ansicht.Hervorheben(Mass.ZuPixel(x, y));
         _kontext = new Werkzeugkontext
         {
             Bauwerk = _bauwerk, Welt = _welt, Raeume = _welt.Raumplan, Raumbau = _welt.Raumbau, Baufirma = _welt.Baufirma, Verlauf = _verlauf, Katalog = _katalog, Ansicht = _ansicht, Ui = _ui, Kamera = _kamera,
@@ -87,7 +88,10 @@ public partial class Hauptszene : Node2D
         _ui.ZeigeZoom(_kamera.Faktor);
         // Pruefhilfen starten gleich im Sandkasten, sonst kommt zuerst das Hauptmenue.
         _welt.Sandkasten();
-        if (!Probefoto.StartenFallsGewuenscht(this, _verlauf, _kamera)) _ui.Hauptmenue.Zeigen(_datei.Vorhanden);
+        if (Probefoto.StartenFallsGewuenscht(this, _verlauf, _kamera)) return;
+        // Spieler starten im Vollbild (Norman, T-01); Pruefhilfen bleiben im Fenster. F11 schaltet um.
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Fullscreen);
+        _ui.Hauptmenue.Zeigen(_datei.Vorhanden);
     }
 
     private void WerkzeugeAnlegen()
@@ -124,6 +128,7 @@ public partial class Hauptszene : Node2D
         _ui.LadenGedrueckt += () => Laden();
         _ui.AbreissenGedrueckt += _abriss.Auswahl;
         _ui.ReparierenGedrueckt += Reparieren;
+        _ui.InfoSchliessenGedrueckt += AuswahlAufheben;
         _ui.AnsichtenGedrueckt += () => _ansichten.ListeZeigen(_ui.AnsichtKnopfUnten);
         _ui.VerformungUmgeschaltet += VerformungZeigen;
         _ui.BeispielGewaehlt += BeispielLaden;
@@ -141,7 +146,11 @@ public partial class Hauptszene : Node2D
             int n = _bauwerk.Grundstueck.AlleTruemmerRaeumen();
             _ui.Meldung(n == 0 ? T("Hier liegen keine Trümmer.") : T("{0} Trümmerhaufen weggeräumt.", n));
         };
-        _ui.ZurStelle += (x, y) => _kamera.Zentriere(Mass.ZuPixel(x, y));
+        _ui.ZurStelle += (x, y) =>
+        {
+            _kamera.Zentriere(Mass.ZuPixel(x, y));
+            _ansicht.Hervorheben(Mass.ZuPixel(x, y));
+        };
     }
 
     private void MenuesVerbinden()
@@ -177,6 +186,7 @@ public partial class Hauptszene : Node2D
         _ui.ForschungGedrueckt += _personal.ForschungUmschalten;
         _tasten.Belegen(Tastenbelegung.Forschung, _personal.ForschungUmschalten);
         _tasten.Belegen(Tastenbelegung.Karte, _gaeste.KarteUmschalten);
+        _tasten.Belegen(Tastenbelegung.Vollbild, VollbildUmschalten);
     }
 
     // ---------- Zeit (Stufe 0.3) ----------
@@ -192,6 +202,9 @@ public partial class Hauptszene : Node2D
         ZeigeUhr();
         _tipps.Weiter(delta, _ui.MenueOffen || _gaeste.KarteOffen);
         _ansichten.Weiter(delta, _mausBildschirm);
+        _ansicht.HervorhebungWeiter(delta);
+        // Ueber Leisten und Fenstern gehoert der Hinweis am Mauszeiger nicht hin (T-22).
+        if (GetViewport().GuiGetHoveredControl() is not null) _ui.CursorHinweis(null, Vector2.Zero, true);
         // Gaeste an der Rezeption gehen nach einer halben Spielstunde aufs Zimmer: solange jemand dort steht, neu zeichnen.
         bool amTresen = _welt.Gaeste.Aktiv && _welt.Gaeste.AnDerRezeption.Any();
         if (amTresen || _amTresen) _ansicht.QueueRedraw();
@@ -212,6 +225,9 @@ public partial class Hauptszene : Node2D
         _ui.ZeigeUhr(_welt.Uhrzeit, _zeit.Tempo);
         _ui.ZeigeBaustellen(_welt.Baufirma, _welt.Art);
     }
+
+    private static void VollbildUmschalten() => DisplayServer.WindowSetMode(
+        DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Fullscreen ? DisplayServer.WindowMode.Maximized : DisplayServer.WindowMode.Fullscreen);
 
     private void PauseUmschalten()
     {
@@ -316,11 +332,11 @@ public partial class Hauptszene : Node2D
                 _mitteGedrueckt = mitte.Pressed;
                 break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true } when !_ui.MenueOffen:
-                _werkzeug.Abbrechen();
-                _kontextaktionen.Oeffnen(Maus());
+                // Laeuft gerade ein Rahmen oder ist „Raum einrichten“ offen, bricht der Rechtsklick nur ab (T-02).
+                if (!AufziehenVerwerfen()) _kontextaktionen.Oeffnen(Maus());
                 break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left } links:
-                if (links.Pressed) _werkzeug.Gedrueckt(Maus());
+                if (links.Pressed) LinksGedrueckt();
                 else _werkzeug.Losgelassen(Maus());
                 break;
             case InputEventMouseMotion bewegung:
@@ -346,10 +362,38 @@ public partial class Hauptszene : Node2D
 
     private Mauspunkt Maus() => new(_mausBildschirm, GetCanvasTransform().AffineInverse() * _mausBildschirm);
 
+    /// <summary>Linksklick auf die Spielflaeche: Ein offenes Infofenster schliesst sich (angeheftete bleiben, T-05);
+    /// das Auswahlwerkzeug waehlt dabei gleich das Neue aus.</summary>
+    private void LinksGedrueckt()
+    {
+        if (_werkzeug.Art != Werkzeug.Auswahl && (_ansicht.AuswahlId is not null || _ansicht.RaumAuswahlId is not null))
+            AuswahlAufheben();
+        _werkzeug.Gedrueckt(Maus());
+    }
+
+    private void AuswahlAufheben()
+    {
+        _ansicht.AuswahlId = null;
+        _ansicht.RaumAuswahlId = null;
+        Aktualisieren();
+    }
+
+    /// <summary>Gezogenen Rahmen und offenes „Raum einrichten“ verwerfen; true, wenn es etwas zu verwerfen gab (T-02).</summary>
+    private bool AufziehenVerwerfen()
+    {
+        bool beschaeftigt = _werkzeug.Beschaeftigt;
+        _werkzeug.Abbrechen();
+        bool fenster = _ui.RaumfensterSchliessen();
+        if (beschaeftigt || fenster) _ui.CursorHinweis(null, Vector2.Zero, true);
+        return beschaeftigt || fenster;
+    }
+
     /// <summary>Esc: Aufziehen und Auswahl verwerfen; ist nichts zu verwerfen, oeffnet sich das Pause-Menue.</summary>
     private void Abbrechen()
     {
-        if (_ui.Kontextmenue.Schliessen()) return;
+        // Esc schliesst das Kontextmenue und zugleich einen gezogenen Rahmen samt „Raum einrichten“ (T-02).
+        bool menue = _ui.Kontextmenue.Schliessen();
+        if (AufziehenVerwerfen() || menue) return;
         if (_ui.Verwaltung.Visible)
         {
             _ui.Verwaltung.Schliessen();
@@ -365,7 +409,6 @@ public partial class Hauptszene : Node2D
             _gaeste.KarteUmschalten();
             return;
         }
-        if (_ui.RaumfensterSchliessen()) return;
         if (!_werkzeug.Beschaeftigt && _ansicht.AuswahlId is null && _ansicht.RaumAuswahlId is null)
         {
             PausemenueOeffnen();
@@ -493,12 +536,30 @@ public partial class Hauptszene : Node2D
             _ui.ZeigeReparatur(_welt.Instandhaltung.ReparaturEuro(raum));
         }
         else if (_ansicht.RaumAuswahlId is not null) _ansicht.RaumAuswahlId = null;
+        InfoPlatzieren(auswahl);
         _ui.ZeigeTurm(_bauwerk, _welt.Raumplan, _zeit.Gewarnt, _welt.Art == Spielart.Motel);
         AusschnittMelden();
         _ui.ZeigeSumme(_bauwerk.Anzahl, _bauwerk.Summe(), haengend.Count, statik, _bauwerk.Grundstueck.Truemmer.Count());
         _ui.ZeigeLegende(_ansicht.StatikAnsicht, _ansicht.VerformungZeigen, _ansicht.Ueberhoehung, statik);
         if (!statik.Berechnet) _ui.Meldung(statik.Fehler!, fehler: true);
         _ansicht.QueueRedraw();
+    }
+
+    /// <summary>Wofuer das Infofenster zuletzt platziert wurde („t5“ = Bauteil 5, „r3“ = Raum 3).</summary>
+    private string? _infoFuer;
+
+    /// <summary>Bei neuer Auswahl das Infofenster schraeg ueber das Ausgewaehlte setzen (T-05); danach bleibt es, wo es ist
+    /// oder wohin es verschoben wurde.</summary>
+    private void InfoPlatzieren(Bauteil? auswahl)
+    {
+        var raum = auswahl is null && _ansicht.RaumAuswahlId is { } rid ? _welt.Raumplan.Finde(rid) : null;
+        string? fuer = auswahl is not null ? $"t{auswahl.Id}" : raum is not null ? $"r{raum.Id}" : null;
+        if (fuer == _infoFuer) return;
+        _infoFuer = fuer;
+        if (fuer is null) return;
+        var flaeche = auswahl is not null ? BauAnsicht.Flaeche(auswahl)
+            : BauAnsicht.RaumFlaeche(raum!.VonM, raum.BisM, raum.Stockwerk, _welt.Raumplan.Katalog.RaumhoeheM);
+        _ui.InfoPlatzieren(GetCanvasTransform() * flaeche);
     }
 
     /// <summary>Sichtbaren Ausschnitt (Meter) an die Turmuebersicht geben.</summary>
@@ -526,6 +587,16 @@ public partial class Hauptszene : Node2D
     internal int? AuswahlId => _ansicht.AuswahlId;
     internal bool StatikAn => _ansicht.StatikAnsicht;
     internal bool VerformungAn => _ansicht.VerformungZeigen;
+    internal (int VonM, int BisM, int Stockwerk, bool Ok)? RaumRahmen => _ansicht.RaumRahmen;
+    internal int? RaumAuswahl => _ansicht.RaumAuswahlId;
+    internal bool HebtHervor => _ansicht.HebtHervor;
+
+    /// <summary>Raum in Bildschirmpixeln.</summary>
+    internal Rect2 RaumImBild(int id)
+    {
+        var r = _welt.Raumplan.Finde(id)!;
+        return GetCanvasTransform() * BauAnsicht.RaumFlaeche(r.VonM, r.BisM, r.Stockwerk, _welt.Raumplan.Katalog.RaumhoeheM);
+    }
 
     /// <summary>Bildschirmpunkt eines Weltpunkts.</summary>
     internal Vector2 ZuBildschirm(double xMeter, double yMeter) => GetCanvasTransform() * Mass.ZuPixel(xMeter, yMeter);

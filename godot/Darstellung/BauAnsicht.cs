@@ -85,6 +85,7 @@ public partial class BauAnsicht : Node2D
         ZeichneGeplanteTeile();
         ZeichneRaumRahmen();
         if (Fang is { } fang) ZeichneFang(fang, sicht);
+        ZeichneHervorhebung();
     }
 
     private void ZeichneFang(Fangergebnis fang, Rect2 sicht)

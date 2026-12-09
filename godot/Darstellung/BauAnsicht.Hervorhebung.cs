@@ -1,0 +1,48 @@
+using Godot;
+
+namespace Uprise.Darstellung;
+
+/// <summary>
+/// Kurzes Blinken an einer Stelle, z. B. nach dem Sprung mit der Leertaste zu einer Meldung (Norman, T-09):
+/// zwei Sekunden ein pulsierender gelber Ring, damit man sofort sieht, worum es geht.
+/// </summary>
+public partial class BauAnsicht
+{
+    public const double HervorhebungSekunden = 2.0;
+    private const float RingRadiusPx = 46;
+
+    private Vector2? _hervorhebung;
+    private double _hervorhebungRest;
+
+    /// <summary>Blinken an diesem Weltpunkt (Pixel) beginnen.</summary>
+    public void Hervorheben(Vector2 welt)
+    {
+        _hervorhebung = welt;
+        _hervorhebungRest = HervorhebungSekunden;
+        QueueRedraw();
+    }
+
+    /// <summary>Laeuft gerade ein Blinken? Fuer die Eingabeprobe.</summary>
+    internal bool HebtHervor => _hervorhebung is not null;
+
+    /// <summary>Zeit weiterzaehlen und neu zeichnen, solange es blinkt.</summary>
+    public void HervorhebungWeiter(double delta)
+    {
+        if (_hervorhebung is null) return;
+        _hervorhebungRest -= delta;
+        if (_hervorhebungRest <= 0) _hervorhebung = null;
+        QueueRedraw();
+    }
+
+    private void ZeichneHervorhebung()
+    {
+        if (_hervorhebung is not { } ort || Kamera is null) return;
+        float k = Kamera.Faktor;
+        // Drei Pulse in zwei Sekunden: der Ring zieht sich zusammen und blendet dabei auf.
+        float phase = (float)((HervorhebungSekunden - _hervorhebungRest) * 1.5 % 1.0);
+        float radius = RingRadiusPx * (1.4f - 0.6f * phase) / k;
+        var farbe = AuswahlFarbe with { A = 0.35f + 0.6f * phase };
+        DrawArc(ort, radius, 0, Mathf.Tau, 48, Colors.Black with { A = farbe.A * 0.6f }, 7 / k);
+        DrawArc(ort, radius, 0, Mathf.Tau, 48, farbe, 4 / k);
+    }
+}

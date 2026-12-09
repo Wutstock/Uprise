@@ -277,7 +277,7 @@ public partial class Werkzeugleiste : PanelContainer
     {
         var hilfe = new Label
         {
-            Text = T("Linksklick ziehen = bauen (fängt an Enden und Kanten, gelbe Hilfslinien) · Mausrad = Zoom · mittlere Maustaste / WASD / Pfeile = Ansicht verschieben · Entf = löschen · Strg+Z / Strg+Y · Esc = abbrechen · T = Ansicht (halten = Liste) · V = Verformung · Q = Pause · 1 2 3 = Tempo · Leertaste = zur letzten Meldung"),
+            Text = T("Linksklick ziehen = bauen (fängt an Enden und Kanten, gelbe Hilfslinien) · Mausrad = Zoom · mittlere Maustaste / WASD / Pfeile = Ansicht verschieben · Entf = löschen · Strg+Z / Strg+Y · Esc = abbrechen · T = Ansicht (halten = Liste) · V = Verformung · Q = Pause · 1 2 3 = Tempo · Leertaste = zur letzten Meldung · F11 = Vollbild"),
         };
         hilfe.ClipText = true; // lange Tastenhilfe schneidet ab, statt die Leiste breiter als den Bildschirm zu machen
         hilfe.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;

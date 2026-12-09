@@ -195,6 +195,7 @@ public static class Eingabeprobe
         await Taste(s, Key.Space);
         var mitte = Mass.ZuMeter(s.Kamera.Position);
         Pruefe("Leertaste zentriert auf die Meldung", mitte.X >= ziel.XVonM - 1.5 && mitte.X <= ziel.XBisM + 1.5 && Math.Abs(mitte.Y) < 6);
+        Pruefe("und lässt die Stelle kurz blinken (T-09)", s.HebtHervor);
 
         await MenueUndMotel(s);
 
@@ -261,6 +262,18 @@ public static class Eingabeprobe
             s.Ui.Raumfenster.Visible && s.Ui.Raumfenster.Gesperrt("zimmer_komfort") && !s.Ui.Raumfenster.Gesperrt("zimmer_einfach"));
         await Taste(s, Key.Escape);
         Pruefe("Esc schließt „Raum einrichten“ ohne Raum", !s.Ui.Raumfenster.Visible && s.Welt.Raumplan.Anzahl == 5 && !s.Ui.Pausemenue.Visible);
+        // Testrückmeldung 0.4 (T-02 bis T-04): Rechtsklick bricht ab, roter Rahmen öffnet nichts, Stockwerk nach Rahmenmitte.
+        await Ziehen(s, (1, 4), (5, 4));
+        await Rechtsklick(s, s.ZuBildschirm(24, 4.5));
+        Pruefe("Rechtsklick bricht „Raum einrichten“ samt Rahmen ab, ohne Kontextmenü (T-02)",
+            !s.Ui.Raumfenster.Visible && !s.Ui.Kontextmenue.Visible && s.RaumRahmen is null);
+        await Ziehen(s, (20, 7), (24, 7));
+        Pruefe("Rahmen ohne Decke darunter: kein Fenster, Grund als Meldung (T-03)", !s.Ui.Raumfenster.Visible && s.RaumRahmen is null);
+        await Ziehen(s, (1, 6.1), (5, 3.4));
+        Pruefe("von links oben nach rechts unten gezogen: Stockwerk nach der Rahmenmitte (T-04)",
+            s.Ui.Raumfenster.Visible && s.RaumRahmen is { Stockwerk: 1, Ok: true });
+        await Taste(s, Key.Escape);
+        Pruefe("Esc räumt auch den Rahmen weg", s.RaumRahmen is null && !s.Ui.Raumfenster.Visible);
         await Ziehen(s, (1, 4), (5, 4));
         await Klick(s, s.Ui.Raumfenster.StuetzeDazuMitte);
         Pruefe("„+ Stütze“ rechnet das Angebot mit einer Mittelstütze neu", s.Ui.Raumfenster.Visible
@@ -302,11 +315,22 @@ public static class Eingabeprobe
         var anderer = s.Welt.Raumplan.Raeume.First(r => r.Id != kaputt.Id && !r.ImBau);
         s.RaumAuswaehlen(anderer.Id);
         await Bild(s);
-        Pruefe("angeheftetes Fenster bleibt beim nächsten Raum stehen", s.Ui.Angeheftet.Visible && s.Ui.Info.Visible
-            && s.Ui.Angeheftet.GetGlobalRect().End.X <= s.Ui.Info.GetGlobalRect().Position.X + 1);
+        Pruefe("angeheftetes Fenster bleibt beim nächsten Raum stehen, beide überdecken sich nicht", s.Ui.Angeheftet.Visible && s.Ui.Info.Visible
+            && !s.Ui.Angeheftet.GetGlobalRect().Intersects(s.Ui.Info.GetGlobalRect()));
+        await Klick(s, s.Ui.Info.SchliessenMitte);
+        Pruefe("„×“ schließt das Infofenster und hebt die Auswahl auf (T-05)", !s.Ui.Info.Visible && s.RaumAuswahl is null && s.Ui.Angeheftet.Visible);
         s.Ui.Angeheftet.Visible = false;
         s.Ui.Info.Reiter = Infofenster.UeberblickReiter;
+        s.RaumAuswaehlen(anderer.Id);
+        await Bild(s);
+        Pruefe("Infofenster öffnet sich schräg über dem Raum (T-05)", s.Ui.Info.GetGlobalRect().Grow(60).Intersects(s.RaumImBild(anderer.Id)));
+        await WerkzeugKlick(s, Werkzeug.Stuetze);
+        await Klick(s, s.ZuBildschirm(28.5, 20));
+        Pruefe("Linksklick daneben schließt das Infofenster (T-05)", !s.Ui.Info.Visible && s.RaumAuswahl is null);
         s.Auswaehlen(null);
+        s.TempoSetzen(0);
+        await Bild(s);
+        Pruefe("Pause ist groß oben zu sehen (T-08)", s.Ui.PauseSichtbar);
 
         // 24e. Rechtsklick-Menue (UI-Konzept 4): Raum, freie Flaeche; Esc und Klick daneben schliessen; Abriss fragt nach.
         var oben = s.Welt.Raumplan.Raeume.First(r => r.Stockwerk == 1 && !r.ImBau);

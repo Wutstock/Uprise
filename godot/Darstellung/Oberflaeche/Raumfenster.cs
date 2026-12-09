@@ -25,10 +25,8 @@ public partial class Raumfenster : PanelContainer
     public Raumfenster()
     {
         Gestalten(this);
-        // Oben links, damit der gezogene Rahmen sichtbar bleibt (der steht meist mittig am Gebaeude).
-        SetAnchorsAndOffsetsPreset(LayoutPreset.TopLeft);
-        OffsetLeft = 12;
-        OffsetTop = 56;
+        // Oben links im Stapel der Oberflaeche (unter dem Tipp), damit der gezogene Rahmen sichtbar bleibt; eigene Breite.
+        SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
         Visible = false;
         var spalte = new VBoxContainer();
         spalte.AddThemeConstantOverride("separation", 6);
@@ -54,8 +52,12 @@ public partial class Raumfenster : PanelContainer
         _abgebrochen = abgebrochen;
         var erstes = angebote[0];
         _kopf.Text = T("Raum einrichten: {0} m breit, {1}", erstes.BisM - erstes.VonM, Infotexte.Stockwerk(erstes.Stockwerk));
+        bool baubar = angebote.Any(a => a.Moeglich);
         _tragwerk.Text = TragwerkText(angebote.FirstOrDefault(a => a.Moeglich) ?? erstes, material);
-        StuetzenZeigen(erstes.Stuetzenplan, stuetzenGeaendert);
+        // Geht hier gar nichts, steht der Grund rot oben und es gibt keine Stuetzen zum Verschieben (T-03).
+        if (baubar) _tragwerk.RemoveThemeColorOverride("font_color");
+        else _tragwerk.AddThemeColorOverride("font_color", Fehlerrot);
+        StuetzenZeigen(erstes.Stuetzenplan, baubar ? stuetzenGeaendert : null);
         foreach (var k in _liste.GetChildren()) k.QueueFree();
         _knoepfe.Clear();
         foreach (var a in angebote)

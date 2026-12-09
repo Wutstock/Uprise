@@ -26,6 +26,9 @@ internal sealed class Meldungszentrale
         _gebremst = gebremst;
     }
 
+    /// <summary>Leertaste ist zu einer Stelle gesprungen (Meter); die Ansicht laesst sie kurz blinken (T-09).</summary>
+    public event Action<double, double>? Gesprungen;
+
     /// <summary>Nach dem Anzeigen neuer Meldungen (Uhr und Leisten neu fuellen).</summary>
     public event Action? Gemeldet;
 
@@ -68,6 +71,7 @@ internal sealed class Meldungszentrale
         _sprungIndex = (_sprungIndex + 1) % _ereignisse.Count;
         var m = _ereignisse[_sprungIndex];
         _kamera.Zentriere(Mass.ZuPixel(m.XM!.Value, m.YM!.Value));
+        Gesprungen?.Invoke(m.XM.Value, m.YM.Value);
         _ui.Meldung($"({_sprungIndex + 1}/{_ereignisse.Count}) {m.Text}", fehler: m.Art == Meldungsart.Einsturz);
     }
 
