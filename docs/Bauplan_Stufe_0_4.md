@@ -1,0 +1,348 @@
+# Bauplan Stufe 0.4 – Das Motel
+
+**Fassung:** 0.1 · **Datum:** 09.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 17 und 18
+**Status:** 🟡 Entwurf zur Freigabe. Norman hat am 09.12.2026 Stufe 0.4 freigegeben, „Bauplan zuerst“. Gebaut wird erst, wenn die zwei Fragen in Abschnitt 19 beantwortet sind; den **Umbau (Teil A)** beginnen wir schon vorher, weil er für Spieler nichts ändert.
+**Grundlage:** Designreferenz v0.24 (Abschnitte 1.2, 1.6, 1.7, 2.3, 3.1, 3.3, 3.8, 7.3, 7.4, 8.1–8.7, 9, 10, 13; Leitplanke L12), `Zahlenpaket_v0_3.md` (Abschnitte 3.2, 3.3, 4, 6–12), `UI-Konzept_v0_4.md` (freigegeben, OF-029 ✅), `docs/Code-Richtlinie.md`, `docs/Code-Pruefung_Stufe_0_3.md`.
+
+**Statuszeichen:** ✅ erledigt · 🟡 halboffen · 🔴 offen · ⏸ zurückgestellt · ⚪ nicht mehr benötigt
+
+---
+
+## 1. Kurz für Norman
+
+Bis 0.3 war Uprise ein **Bau-Sandkasten mit echter Statik**. Ab 0.4 wird daraus ein **Spiel**: Du übernimmst ein heruntergekommenes Holzmotel mit einem einzigen bewohnbaren Bett und musst es zum Laufen bringen.
+
+- **Räume bauen:** Rahmen aufziehen, im Popup Material wählen, „Bauen“. Eine externe Baufirma baut dann sichtbar, Stück für Stück.
+- **Gäste kommen:** Rucksacktouristen (meist mit dem Bus) und Standardgäste (oft mit dem Auto). Sie zahlen, schlafen, sind zufrieden oder nicht und geben eine Bewertung ab.
+- **Geld zählt:** Einnahmen, Löhne, Reinigung, Wartung, Strom. Das Startmotel verliert am Anfang etwa 50 € am Tag (so entschieden, N1). Es gibt einen Bankkredit; wer zu lange im Minus bleibt, ist pleite.
+- **Kalender:** 4 Jahreszeiten mit je 7 Tagen. Am Ende jeder Jahreszeit gibt es einen Bericht.
+- **Außenwelt im Kleinen:** Bushaltestelle und Parkplatz bringen mehr Gäste.
+- **Personal:** Startteam aus Rezeptionskraft und Hausmeister. Weitere Leute aus einem Bewerberpool, Planungsbüro mit Forscher.
+- **Die Statik bleibt voll wirksam.** Wer schlecht baut, dem knarzt das Motel unter den Gästen weg.
+
+**Vorher räumen wir auf (Teil A):** Wie in der Code-Prüfung beschrieben, bauen wir die vier zu großen Programmteile um. Das sieht man im Spiel nicht, macht aber alles Weitere schneller und sicherer. Zusätzlich kommen alle Texte in eine Sprachdatei und alle Tasten in eine Tastentabelle (Voraussetzung für Englisch und Tastenbelegung).
+
+**Noch nicht dabei:** Strom-, Wasser- und Heizleitungen (0.5), Wärme und Lärm (0.6), großer Forschungsbaum (0.7), Wetter, Brand, weitere Gästeklassen, animierte Bauarbeiter.
+
+---
+
+## 2. Was du in Stufe 0.4 tun kannst
+
+| # | Du kannst … | Wie |
+|---|---|---|
+| 1 | ein neues Spiel starten | Hauptmenü → **Neues Spiel**: Schwierigkeit (Entspannt/Normal/Anspruchsvoll), Name des Motels. Das Spiel startet pausiert |
+| 2 | Räume bauen | Baumenü → Gruppe **Räume** → Raumart wählen → Rahmen ziehen → Popup → **Bauen** |
+| 3 | Tragwerk weiter selbst bauen | Gruppe **Tragwerk** wie im Sandkasten (Stütze, Träger, Decke, Wand, Fundament) |
+| 4 | zusehen, wie gebaut wird | Baustelle mit Gerüst und Fortschritt; Rechtsklick → **Vorziehen** oder **Bau abbrechen** |
+| 5 | das kaputte Zimmer reparieren | Rechtsklick auf das Zimmer → **Reparieren (90 €)** |
+| 6 | Gäste beobachten | Gäste kommen an, checken an der Rezeption ein, gehen auf ihr Zimmer, reisen ab. Infofenster zeigt Belegung und Zufriedenheit |
+| 7 | Geld im Blick haben | Statusleiste: Kontostand mit Tagesbilanz; Ansicht **Geld** zeigt Gewinn/Verlust je Raum |
+| 8 | die Verwaltung öffnen | Knopf **Verwaltung**: Übersicht, Finanzen (mit Kredit), Berichte, Preise, Personal, Dienstleister, Bauaufträge |
+| 9 | Personal einstellen und entlassen | Verwaltung → Personal: 3 Bewerber je Jahreszeit |
+| 10 | forschen | Planungsbüro bauen, Forscher einstellen, Forschung wählen (einfache Liste, siehe Frage F2) |
+| 11 | Bushaltestelle und Parkplatz bauen | Knopf **Karte** → Draufsicht aufs Grundstück → Popup |
+| 12 | speichern und laden | Esc → Pause-Menü (ein Speicherplatz) |
+| 13 | weiterhin den Sandkasten nutzen | Hauptmenü → **Sandkasten** (siehe Frage F1) |
+
+---
+
+## 3. Reihenfolge der Arbeit
+
+| Teil | Inhalt | Spielbar danach |
+|---|---|---|
+| **A Umbau** (U1–U5) | Code nach Richtlinie aufteilen, Sprachdatei, Tastentabelle. Kein neues Verhalten | Sandkasten wie 0.3, alle Prüfungen grün |
+| **B Grundgerüst** | Spielwelt mit Kalender, Startmotel, Grundstück 30 m, Hauptmenü, Pause-Menü, Statusleiste | Startmotel steht, Zeit läuft, Kalender zählt |
+| **C Räume und Bau** | Raumarten, Raum-bauen-Popup, Baufirma mit Warteschlange, Zustand und Reparatur | Motel ausbauen ohne Gäste |
+| **D Geld** | Kasse, laufende Kosten, Kredit, Pleite, Bericht je Jahreszeit, Geld-Ansicht | Motel verliert Geld wie geplant |
+| **E Gäste** | Anreise, Rezeption, Belegung, Zahlungsbereitschaft, Zufriedenheit, Bewertung, Ruf | **erste echte Spielrunde** – Zwischenprüfung durch Norman |
+| **F Personal und Forschung** | Startteam, Bewerberpool, Hausmeister, Planungsbüro, Forschungsliste | |
+| **G Außenwelt** | Mini-Ebene 2 mit Bushaltestelle und Parkplatz | |
+| **H Rest-UI** | Kontextmenü, Infofenster mit Reitern, Tipp-Kärtchen, Turmübersicht | Stufe 0.4 vollständig |
+
+Jeder Teil endet mit grünem `pruefen.cmd`, Commit, Push und einem Eintrag im Prüfprotokoll.
+
+---
+
+## 4. Teil A – Umbau nach Code-Richtlinie
+
+Grundlage: `docs/Code-Pruefung_Stufe_0_3.md` (Befunde C-01 bis C-11). Jeder Schritt einzeln, ohne neues Verhalten.
+
+| Schritt | Was | Ergebnis |
+|---|---|---|
+| **U1** Werkzeuge (C-01, C-10) | Aus `Hauptszene.cs` werden Klassen: `IWerkzeug` mit `Bauwerkzeug`, `Auswahlwerkzeug`, `Abrisswerkzeug`, `Testlastwerkzeug`, `Bohrwerkzeug`, `Fundamentwerkzeug`. Dazu `Eingabesteuerung` (Tasten), `Meldungsverlauf` (Leertaste), `SpielstandDienst` (Speichern/Laden). Prüfhilfen nach `godot/Pruefung/` | `Hauptszene` setzt nur noch zusammen, unter 250 Zeilen |
+| **U2** Oberfläche (C-02) | Aus `Oberflaeche.cs` werden Bausteine: `Werkzeugleiste`, `Uhranzeige`, `Infofenster`, `Legende`, `Warnkarte`, `Rueckfrage`. Jeder Baustein eine Klasse, Verbindung über Ereignisse | Platz für Statusleiste, Baumenü, Verwaltung |
+| **U3** Statik (C-03) | `Statikrechnung` aufteilen in `Statikmodell` (Knoten und Stäbe aus Bauteilen), `Lastaufstellung`, `Skylineloeser` (vorhanden), `Auswertung`. Die Rechenschleifen bleiben, wie sie sind | gleiche Ergebnisse in allen 123 Tests, Zeit bei 10.000 Teilen weiter unter 100 ms |
+| **U4** Spielwelt (C-04, C-05, C-08) | `Bauwerk` nur noch Tragwerk. Neu: `Grundstueck` (Boden, Setzungen, Trümmer), `Spielwelt` (hält alles, ein Takt), `Spieluhr` mit Kalender, Schnittstelle `ISpielsystem` (`Versagenssystem`, `Setzungssystem`; ab Teil C/D/E kommen `Bausystem`, `Kasse`, `Gaestesystem` dazu). Regelwerk über Konstruktor | Neue Systeme stecken sich nur noch an |
+| **U5** Texte und Tasten (C-06, C-07) | Alle Spieler-Texte in `godot/texte/de.csv` (Godot-Übersetzung, Schlüssel wie `MELDUNG_EINSTURZ`). Kern liefert Meldungen als Schlüssel + Werte. Alle Tasten als benannte Aktionen in der Godot-Eingabetabelle (`tempo_pause`, `tempo_1`, `zur_meldung`, `ansicht_statik` …) | Englisch und Tastenbelegung später ohne Code-Änderung |
+
+**Absicherung:** Vor U1 werden 5 Probefotos aufgenommen (Beispiele 1, 6, 12, 13, 14); nach jedem Schritt müssen Probefotos, 123 Kern-Tests und die Eingabeprobe (40 Schritte) gleich bleiben.
+
+**Neu für T-Taste (UI-Konzept 6):** Mit U5 wird „T antippen = zuletzt benutzte Ansicht, T halten = Auswahlliste“ eingebaut, weil die Tastentabelle das ohnehin neu verdrahtet.
+
+---
+
+## 5. Spielwelt, Kalender und Grundstück (DR 1.7, Zahlenpaket 0, 7.1)
+
+- **Zeit:** 1 Spielstunde = 30 Sekunden bei 1×. 1 Tag = 24 Stunden. **1 Jahreszeit = 7 Tage**, **1 Jahr = 28 Tage**, Reihenfolge Frühling, Sommer, Herbst, Winter. Start: Frühling, Tag 1, 8:00 Uhr.
+- **Anzeige:** „Frühling · Tag 3/7 · 14:20“ in der Statusleiste. Wetter und Temperatur kommen später (⏸).
+- **Tagesabschluss** um 0:00: Kosten buchen, Bewertung und Ruf fortschreiben, Hausmeister repariert.
+- **Jahreszeitabschluss:** Zinsen, Bericht, neuer Bewerberpool.
+- **Grundstück:** 30 m breit (statt 64 m im Sandkasten). Das Motel steht auf 14 m, 16 m sind frei. Höhe zunächst 60 m wie im Sandkasten. Boden des Startgrundstücks: Lehm, an einer zufälligen Stelle eine Moorlinse (Startzahl), damit Probebohrung und Fundament schon am Anfang Sinn haben.
+
+---
+
+## 6. Das Startmotel (Zahlenpaket 7.1)
+
+Ein Stockwerk Holz, **Zustand 60 %**:
+
+| Raum | Breite | Zustand |
+|---|---|---|
+| Rezeption | 3 m | bewohnbar |
+| Zimmer Einfach („das eine Bett“) | 3 m | bewohnbar |
+| Zimmer Einfach | 3 m | **kaputt**, Reparatur 90 € |
+| Gemeinschaftsbad | 3 m | in Ordnung |
+| Abstellraum | 2 m | in Ordnung |
+
+- Das Tragwerk ist echt (Holzstützen, Holzträger, Holzdecke) und wird von der Statik gerechnet. Mit Zustand 60 % trägt es nur 80 % (Zahlenpaket 3.3). Es ist so ausgelegt, dass es **trägt, aber ein zweites Stockwerk Holz darauf knapp wird** – ein erster Anlass, über Verstärkung nachzudenken.
+- **Start-Bewertung 2 Sterne, Ruf 2,0.** Keine Bushaltestelle: etwa 1 Zufallsgast am Tag.
+
+---
+
+## 7. Räume (DR 3.1, 3.3; Zahlenpaket 4, 6; UI-Konzept 3.3)
+
+### 7.1 Raumarten
+
+| Raumart | Mindestbreite | Ausbau | Ausbauzeit | Nutzlast |
+|---|---|---|---|---|
+| Zimmer Einfach | 3 m | 180 € | 4 Std. | 200 kg/m² |
+| Zimmer Standard | 4 m | 300 € | 6 Std. | 200 kg/m² |
+| Zimmer Komfort | 5 m + Fenster | 480 € + 40 € | 9 Std. | 200 kg/m² |
+| Rezeption | 3 m | 250 € | 6 Std. | 250 kg/m² |
+| Treppe (je Stockwerk) | 2 m | 120 € | 4 Std. | 350 kg/m² |
+| Gemeinschaftsbad | 3 m | 400 € | 8 Std. | 300 kg/m² |
+| Abstellraum | 2 m | 80 € | 2 Std. | 500 kg/m² |
+| Kleiner Imbiss | 4 m | 600 € | 10 Std. | 300 kg/m² |
+| Planungsbüro | 4 m | 500 € | 8 Std. | 250 kg/m² |
+
+Alle Werte stehen in `Daten/raumarten.json`, nicht im Code. **Raumhöhe** fest 3 m (ein Stockwerk). Größer bauen: +5 % Zahlungsbereitschaft je Meter über Mindestbreite, höchstens +25 %.
+
+### 7.2 Regeln
+
+- Ein Raum braucht eine **tragende Decke darunter** (oder Boden bzw. Fundament im Erdgeschoss) und belastet sie mit seiner Nutzlast (× 6 m Gebäudetiefe). Damit löst die neue Raumlast die bisherige Platzhalter-Nutzlast von 200 kg/m² ab.
+- Räume überlappen nicht. Höhere Stockwerke brauchen eine **Treppe** im Gebäude, die das Stockwerk erreicht; sonst ist der Raum „nicht erreichbar“ und wird nicht belegt.
+- **Gemeinschaftsbad** versorgt bis zu 4 Zimmer auf demselben oder dem direkt angrenzenden Stockwerk. Zimmer ohne Bad: nur Tiefstpreis (40 %).
+- **Komfortzimmer** braucht ein Fenster an einer Außenwand. In 0.4 gilt: Der Raum berührt die linke oder rechte Gebäudekante.
+- **Rezeption** ist Pflicht; ohne Rezeption checkt niemand ein.
+- **Reißt** man einen Raum ab, gibt es 30 % des Ausbaupreises zurück (Annahme A4). Das Tragwerk bleibt stehen.
+
+### 7.3 Bauen (Ablauf aus UI-Konzept 3.3)
+
+1. **Rahmen ziehen** – Breite und Höhe am Mauszeiger, rot bei zu klein oder ohne Decke darunter, mit Grund im Text.
+2. **Popup „Raum einrichten“** neben dem Rahmen: Material für Boden/Decke, Stützen, Wände (Holz; Mauerwerk erst nach Forschung). **Standard-Tragwerk** vorausgewählt: Boden, Decke, Stützen an den Ecken. **Vorhandene Teile werden mitgenutzt** und in grau gezeigt, die Kosten sagen, wie viel gespart wird. Dazu Bauzeit, Gewicht und wie viele Baustellen davor warten.
+3. **Verschieben** von Stützen in der Vorschau kommt als zweiter Schritt in Teil H (UI-Konzept F-02).
+4. **Bauen** → der Raum wird als Baustelle eingereiht.
+
+**Statikprüfung vor dem Bauen:** Das Popup rechnet die Statik mit dem fertigen Raum einmal durch. Würde etwas über 100 % kommen, steht dort „⚠ Das wird knapp“ (ohne Zahlen, solange „Statik-Grundlagen“ nicht erforscht ist; danach mit Stelle). Bauen bleibt erlaubt – Fehler sind Teil des Spiels.
+
+---
+
+## 8. Bauzeit und Baufirma (DR 3.8; Zahlenpaket 3.2)
+
+- **Ein Bautrupp** der externen Baufirma arbeitet die **Bauaufträge** nacheinander ab. Bezahlt wird beim Auftrag (Preis enthält die Baufirma).
+- Bauzeit = Tragwerk (Holz 0,5 Std./m, Mauerwerk 1,5, Stahl 2, Stahlbeton 3 + 2 Tage Aushärten) + Ausbauzeit des Raums. Ab dem 3. Stockwerk +15 % je Stockwerk.
+- **Sichtbar:** Baustelle mit Gerüst, Teile erscheinen nacheinander (erst Stützen, dann Decke, dann Ausbau). Ein Teil zählt für die Statik **erst, wenn es fertig ist**.
+- Einzelne Tragwerksteile (Gruppe Tragwerk) gehen ebenfalls über die Baufirma. **Im Sandkasten** bleibt alles sofort.
+- **Zweiter Bautrupp** dazumieten: 40 €/Tag (Verwaltung → Dienstleister).
+- **Bau abbrechen:** Geld für nicht gebaute Teile kommt voll zurück, für gebaute 50 % (Annahme A4).
+- Im **Minus** werden keine neuen Bauaufträge angenommen; laufende werden fertig gebaut.
+
+---
+
+## 9. Zustand, Alterung, Wartung (Zahlenpaket 3.3, 7.3; DR 8.4)
+
+- Jedes Bauteil und jeder Raum hat einen **Zustand** 0–100 %. Tragkraft = Grundwert × (0,5 + 0,5 × Zustand).
+- Alterung je Jahr: Holz 8 %, Mauerwerk 2 %, Stahl 3 %, Stahlbeton 1 % (täglich anteilig). Regen ⏸ bis Wetter.
+- **Wartung extern:** 1,50 € je Raum und Tag; Reparatur auf Auftrag nach Aufwand (1 % Zustand = 0,5 % des Baupreises), Rechtsklick → **Reparieren**.
+- **Hausmeister:** +2 % Zustand am Tag am schlechtesten Raum, senkt die externen Wartungskosten um 30 %.
+- **Sichtbar:** unter 40 % Zustand dunkler gefärbt (Platzhalter für Moos und Farbe, OF-041).
+- **Reinigung extern:** 5 € je belegter Nacht + 3 €/Tag für Gemeinschaftsräume. Sauberkeit ist in 0.4 immer erfüllt (Schmutzfaktor der Gäste wirkt auf die Reinigungskosten).
+
+---
+
+## 10. Geld (DR 8.1–8.7; Zahlenpaket 7.2, 7.3, 12)
+
+| Posten | Wert („Normal“) | Wann gebucht |
+|---|---|---|
+| Startgeld | 3.000 € | Start |
+| Zimmerpreis | Grundpreis (35 / 55 / 85 €) | bei Abreise je Nacht |
+| Imbiss | 10 € Umsatz, 5 € Wareneinsatz | täglich |
+| Löhne | je Person, Tagesgehalt | 0:00 |
+| Pacht | 10 €/Tag | 0:00 |
+| Wartung, Reinigung, Verbrauch, Strom/Wasser pauschal | Zahlenpaket 7.3 | 0:00 |
+| Materialunterhalt | 0,25 % (Holz) … 0,05 % (Stahlbeton) vom Baupreis je Tag | 0:00 |
+| Bushaltestelle, Parkplatz Unterhalt | 2 €/Tag, 0,50 € je Stellplatz | 0:00 |
+| Kredit | Rahmen 5.000 € (+1.000 € je ganzem Ruf-Stern über 2), Zinsen 2 % je Jahreszeit, Tilgung frei | Zinsen am Jahreszeitende |
+| Pleite | nach 7 Tagen im Minus; Warnungen am 1., 4. und 6. Tag | – |
+
+- **Kasse** führt jede Buchung mit Tag, Gruppe (Einnahmen Zimmer, Imbiss; Ausgaben Personal, Dienstleister, Betrieb, Bau, Kredit) und Raum. Daraus entstehen Statusleiste, Geld-Ansicht, Finanzen und Berichte.
+- **Bericht je Jahreszeit:** Einnahmen und Ausgaben nach Gruppen, Belegung, Bewertung, Vergleich zur vorigen Jahreszeit. **Jahresabschluss** nach Winter mit Vorjahresvergleich. Archiv in der Verwaltung.
+- **Pleite:** Meldung, Spiel endet mit Jahresbericht; „Weiter mit letztem Spielstand“ oder Hauptmenü. Bei „Entspannt“ ist „ohne Pleite“ vorausgewählt.
+- **Preise** kann man erst mit der Forschung „Buchhaltung 1“ ändern (Zahlenpaket 11). Davor zeigt der Reiter „Preise“ die festen Grundpreise mit Schloss.
+- **Schwierigkeitsgrade** aus Zahlenpaket 12 in `Daten/schwierigkeit.json`. Feinregler ⏸ (kommt mit dem Optionsmenü).
+
+---
+
+## 11. Gäste (DR 7.3; Zahlenpaket 8)
+
+### 11.1 Anreise
+
+- **Ohne Bushaltestelle:** etwa 1 Zufallsgast am Tag (zufällige Uhrzeit, Startzahl).
+- **Bushaltestelle:** 4 Busse (8, 12, 16, 20 Uhr), je im Schnitt 0,8 Interessenten; 90 % Rucksacktouristen, 10 % Standardgäste.
+- **Parkplatz:** je Stellplatz 0,3 Standardgäste am Tag; Stellplatz belegt, solange der Gast bleibt.
+- **Multiplikatoren:** Bewertung (1★ ×0,6 … 5★ ×1,5), Jahreszeit (Frühling ×1,0, Sommer ×1,3, Herbst ×0,9, Winter ×0,6).
+
+### 11.2 Ablauf eines Gasts
+
+1. Kommt an, geht zur **Rezeption**. Ist sie besetzt (Rezeptionskraft 6–22 Uhr, 12 Check-ins am Tag) und ein passendes Zimmer frei, wird eingecheckt; sonst zieht er weiter (humorvolle Meldung, einmal am Tag gesammelt).
+2. **Zimmerwahl:** das Zimmer mit dem besten Verhältnis aus Zahlungsbereitschaft (Grundpreis × Faktor der Gästeklasse) und Preis. Liegt der Preis über der Zahlungsbereitschaft, bucht er mit sinkender Wahrscheinlichkeit.
+3. **Bleibt** 1–3 Nächte (Rucksack) bzw. 2–4 (Standard). Bezahlt bei Abreise.
+4. **Bewertet** bei Abreise mit seiner Zufriedenheit.
+
+**Sichtbar:** Gäste als einfache Pixelfiguren (Platzhalter), die zur Rezeption und zum Zimmer laufen. Die Wege sind in 0.4 einfach (gerade Linie, Treppe senkrecht), echte Wegfindung ⏸.
+
+### 11.3 Zufriedenheit, Bewertung, Ruf (DR 1.6, 7.4; Zahlenpaket 9)
+
+- **Pflicht:** Wasser und Strom gelten in 0.4 als erfüllt, Wärme ab 0.5. Fehlt das **Bad**, gilt das Zimmer als mangelhaft.
+- **Wohlfühlen** nach Gewichten aus Zahlenpaket 9.2. In 0.4 gerechnet: **Komfort** (Zimmerstufe, Größe, Zustand), **Anbindung** (20 ohne alles, 50 Haltestelle, +15 Parkplatz), **Soziales** (Imbiss vorhanden), **Preis-Leistung** (Preis unter Zahlungsbereitschaft). Ruhe, Internet, Freizeit, Gesundheit zählen neutral 50.
+- **Bewertung** = Durchschnitt der Zufriedenheit der letzten 3 Tage, als Kommazahl 1,0–5,0 (30 → 2,0; 50 → 3,0; 65 → 4,0; 80 → 5,0); angezeigt in halben Sternen.
+- **Ruf** wandert täglich um 5 % des Abstands zur Bewertung.
+- **Erwartung (gewollt):** In 0.4 sind höchstens etwa 4 Sterne erreichbar.
+
+---
+
+## 12. Personal und Forschung (DR 9, 10; Zahlenpaket 10, 11)
+
+- **Startteam:** 1 Rezeptionskraft (22 €/Tag), 1 Hausmeister (20 €/Tag), je Stufe 1, mit Name und Eigenschaft (Personalakte, humorvolle Texte von Leyla).
+- **Bewerberpool:** 3 Bewerber je Jahreszeit (Rezeption, Hausmeister, Imbisskraft, Forscher gemischt). Eigenschaften fleißig, langsam, gründlich.
+- **Einstellen und Entlassen** mit Rückfrage (U9). Aufstieg, Zufriedenheit und Kündigung ⏸ bis 0.6 (zu wenig Spielzeit in 0.4, um sie zu prüfen).
+- **Zweite Rezeptionskraft** deckt die Nacht ab.
+- **Imbisskraft** (22 €/Tag) nötig für den Imbiss.
+- **Forschung:** Grundforschung 0,5 FP je Mitarbeiter und Tag, Forscher im Planungsbüro 3 FP/Tag (Stufe 1, 80 €/Tag). Eine Forschung läuft zur Zeit, sie kostet FP und Geld (beim Start bezahlt).
+- **Forschungen in 0.4:** Statik-Grundlagen, Haltestelle Stufe 2, Mauerwerk, Buchhaltung 1, Stahl, Stahlbeton (Zahlenpaket 11). Material-Freischaltung wirkt im Baumenü und Popup.
+- **Boost durch Tun:** je 100 m verbautes Holz +5 FP auf Mauerwerk usw. (Zahlenpaket 11).
+
+---
+
+## 13. Außenwelt im Kleinen (DR 2.3; OF-035; UI-Konzept 10)
+
+- Knopf **Karte** (Taste M) wechselt in eine **Draufsicht** des eigenen Grundstücks mit Straße davor. Fog of War, Nachbargrundstücke und Straßenausbau ⏸ (spätere Stufe).
+- **Bushaltestelle:** 400 €, Popup mit Bild, Preis, Wirkung. Ausbau auf Stufe 2 (+800 €) erst nach Forschung.
+- **Parkplatz:** erste 4 Stellplätze 300 €, je weitere 4 200 €, höchstens 20.
+- Zurück mit Knopf **Turm** oder Esc. Statusleiste und Meldungen bleiben.
+
+---
+
+## 14. Bedienung und Oberfläche (UI-Konzept v0.4, Abschnitt 16)
+
+| Teil | In 0.4 | Teil der Arbeit |
+|---|---|---|
+| Sprachdatei, Tastentabelle | alle Texte und Tasten | A (U5) |
+| Hauptmenü | Weiterspielen · Neues Spiel · Sandkasten · Laden · Optionen (nur Auto-Bremse und Währung) · Beenden | B |
+| Pause-Menü (Esc) | Weiter · Speichern · Laden · Hauptmenü (ein Speicherplatz, OF-056) | B |
+| Statusleiste | Kontostand + Tagesbilanz, Sterne, Belegung, Kalender, Tempo, Menü | B, D, E |
+| Baumenü | Gruppen Räume, Tragwerk, Wege (Treppe), Werkzeuge; Kacheln mit Kurzinfo; Schloss für die nächste Forschung | C |
+| Raum-bauen-Popup | Material, Standard-Tragwerk, geteilte Teile, Kosten, Bauzeit; Verschieben als zweiter Schritt | C, H |
+| Meldungskärtchen | Info, Hinweis, Warnung; stapeln unten rechts; Klick springt hin; Leertaste reihum (Warnungen vor Hinweisen vor Infos) | E |
+| Verwaltung | Übersicht, Finanzen, Berichte, Preise, Personal, Dienstleister, Bauaufträge | D, E, F |
+| Geld-Ansicht | Gewinn/Verlust je Raum, grün/rot mit ▲▼ | D |
+| Karte | Draufsicht mit Popups | G |
+| Kontextmenü (Liste) | Einträge nach UI-Konzept 4, Gefährliches unten und rot | H |
+| Infofenster mit Reitern | Überblick, Bau, Geld (Bedürfnisse ab 0.6, Versorgung ab 0.5) | H |
+| Turmübersicht | rechter Rand, Warnungen als rote Punkte | H |
+| Tipp-Kärtchen | vom Hausmeister, abschaltbar | H |
+
+---
+
+## 15. Spielstand
+
+- Speichert zusätzlich: Kalender, Kasse mit Buchungen, Kredit, Räume, Baustellen, Gäste, Personal, Forschung, Außenanlagen, Bewertung, Ruf, Startzahl.
+- **Rückwärtskompatibel:** Ein Spielstand aus 0.3 lädt weiter als Sandkasten.
+- Ein Speicherplatz (OF-056); mehrere Plätze ⏸.
+
+---
+
+## 16. Prüffälle (automatische Tests im Kern)
+
+| Fall | Prüft | Erwartung |
+|---|---|---|
+| 30 | Kalender | 7 Tage = 1 Jahreszeit, 28 Tage = 1 Jahr, Tagesabschluss genau einmal je Tag auch bei 4× |
+| 31 | Startmotel | 5 Räume, Zustand 60 %, Statik ohne Warnung |
+| 32 | Raum setzen | Mindestbreite, Decke darunter, keine Überlappung, Treppe nötig ab 1. OG |
+| 33 | Geteiltes Tragwerk | Nachbarzimmer billiger als Einzelzimmer, nie teurer als Tabellenwert |
+| 34 | Baufirma | Reihenfolge, Bauzeit je Material, Höhenaufschlag, Teil zählt erst fertig für die Statik |
+| 35 | Zustand | Tragkraft bei 60 % = 80 %, Alterung je Jahr, Reparaturkosten |
+| 36 | Kasse | Startmotel ohne Ausbau: −40 bis −60 € am Tag (Ziel Z2) |
+| 37 | Erster Ausbau | Rechenprobe 7.4: 2.360 € kaufbar, danach +40 bis +90 € am Tag |
+| 38 | Kredit und Pleite | Rahmen, Zinsen je Jahreszeit, Warnungen Tag 1/4/6, Pleite Tag 7, „ohne Pleite“ |
+| 39 | Anreise | Bus bei 3★ im Frühling ≈ 3 Interessenten am Tag (Mittel über 100 Tage mit fester Startzahl) |
+| 40 | Rezeption | nachts kein Check-in, 12 je Kraft und Tag |
+| 41 | Bad | 5. Zimmer am selben Bad gilt als mangelhaft |
+| 42 | Zufriedenheit, Bewertung, Ruf | Eckwerte 30/50/65/80, Ruf-Weg von 2,0 auf 3,0 in rund 58 Tagen |
+| 43 | Personal, Forschung | Grundforschung, Forscher 3 FP, Mauerwerk mit Forscher nach ≈ 8 Tagen |
+| 44 | Schwierigkeit | Startgeld, Kreditrahmen, Pleite-Frist je Grad |
+| 45 | Spielstand | Speichern und Laden ergibt denselben Zustand; 0.3-Spielstand lädt |
+| 46 | Ziel Z1/Z4 | Spielsimulation „ordentlicher Spieler“ (feste Bauliste) über 28 Tage: im Plus, 8–12 Zimmer möglich |
+
+Dazu wird die **Eingabeprobe** um jeden neuen Bedienschritt erweitert (Raum bauen, Popup, Verwaltung, Karte, Kontextmenü, Pause-Menü).
+
+---
+
+## 17. Prüfung Emre (Verständlichkeit, Bedienung) ✅ 09.12.2026
+
+| # | Befund | Erledigt |
+|---|---|---|
+| E-01 | Der Plan nannte die Teile A–H nur mit Fachwörtern. Abschnitt 3 sagt jetzt je Teil, was man danach spielen kann. | ✅ |
+| E-02 | „Bau abbrechen“ und „Raum abreißen“ müssen zeigen, wie viel Geld zurückkommt (U9). | ✅ in 7.2 und 8, im Popup der Rückfrage |
+| E-03 | Gäste, die weiterziehen, könnten viele Meldungen erzeugen. Jetzt einmal am Tag gesammelt. | ✅ 11.2 |
+| E-04 | Leertaste soll nach UI-Konzept 7 Warnungen vor Hinweisen vor Infos anspringen; 0.3 springt nach Zeit. In 0.4 umstellen. | ✅ 14 |
+| E-05 | Ohne Wegfindung könnten Gäste durch Wände laufen. Für 0.4 als Platzhalter in Ordnung, aber ehrlich als ⏸ vermerken. | ✅ 11.2 |
+
+## 18. Prüfung Leyla (Spielregeln, Zahlen) ✅ 09.12.2026
+
+| # | Befund | Erledigt |
+|---|---|---|
+| L-01 | Ohne Moor am Startgrundstück wird das Fundament aus Z3 nie gebraucht. Moorlinse ergänzt. | ✅ 5 |
+| L-02 | Fall 36 prüft das Ziel −50 €/Tag; mit Rechenprobe 7.4 abgeglichen (Löhne 42 + Pacht 10 + Wartung 7,5 + 13 + 2 = 74,5; Einnahmen ≈ 21). | ✅ |
+| L-03 | Aufstieg und Kündigung von Personal brauchen mehrere Jahreszeiten Spielzeit; in 0.4 nicht prüfbar. ⏸ bis 0.6 vorgeschlagen. | ✅ 12 |
+| L-04 | Rückgabe beim Abriss und Bauabbruch steht nicht im Zahlenpaket. Als Annahme A4 vermerkt, Nachtrag im Zahlenpaket v0.4. | 🟡 A4 |
+| L-05 | Sauberkeit hat in 0.4 keine Folgen; Schmutzfaktor wirkt nur auf Reinigungskosten. Genügt für 0.4. | ✅ 9 |
+
+---
+
+## 19. Annahmen des Teams und Fragen an Norman
+
+**Annahmen (Team entscheidet, Norman kann widersprechen):**
+
+| Nr. | Annahme |
+|---|---|
+| A1 | Grundstück 30 m, Startboden Lehm mit Moorlinse |
+| A2 | Raumhöhe fest 3 m, Fenster in 0.4 = Raum an der Gebäudekante |
+| A3 | Gäste ohne echte Wegfindung (Platzhalter) |
+| A4 | Abriss gibt 30 % des Ausbaus zurück; Bauabbruch: Ungebautes 100 %, Gebautes 50 % |
+| A5 | Personal-Aufstieg und Kündigung ⏸ bis 0.6 |
+| A6 | Wetter und Temperatur in der Statusleiste ⏸ |
+
+**Fragen an Norman (Runde 1, zwei Punkte):**
+
+| Nr. | Frage | Vorschlag |
+|---|---|---|
+| F1 | **Sandkasten behalten?** Der Bau-Sandkasten aus 0.1–0.3 (alles frei, kein Geld, sofort gebaut, Beispielbauten) bleibt als eigener Eintrag im Hauptmenü. | **Ja**, als „Sandkasten“ im Hauptmenü. Gut zum Ausprobieren und für unsere Tests |
+| F2 | **Forschung in 0.4:** Laut Plan kommt der große Forschungsbaum erst in 0.7. Ohne Forschung gibt es in 0.4 aber nur Holz. | **Einfache Liste** mit den 6 ersten Forschungen in der Verwaltung; der richtige Baum kommt in 0.7 |
+
+---
+
+## Änderungsverlauf
+
+| Fassung | Datum | Änderung |
+|---|---|---|
+| 0.1 | 09.12.2026 | Erste Fassung nach Normans Freigabe von 0.4; Umbau nach Code-Richtlinie als Teil A; Prüfung Emre und Leyla eingearbeitet |
