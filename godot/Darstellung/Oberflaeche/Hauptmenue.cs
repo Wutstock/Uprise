@@ -20,6 +20,7 @@ public partial class Hauptmenue : Menue
     public event Action? SandkastenGedrueckt;
     public event Action? BeendenGedrueckt;
     public event Action? GroesseGedrueckt;
+    public event Action? SchriftGedrueckt;
 
     public Hauptmenue() : base("Uprise", 0.55f)
     {
@@ -33,6 +34,7 @@ public partial class Hauptmenue : Menue
         NeuesSpiel = Eintrag(T("Neues Spiel"), T("Mit dem alten Holzmotel anfangen: Frühling, Tag 1"), () => NeuesSpielGedrueckt?.Invoke());
         Sandkasten = Eintrag(T("Sandkasten"), T("Frei bauen ohne Geld, mit Beispielbauten zum Ausprobieren der Statik"), () => SandkastenGedrueckt?.Invoke());
         _groesse = Eintrag(T("Oberflächengröße: {0} %", 100), T("Größer oder kleiner: Schrift, Knöpfe und Bild. Wächst schon von selbst mit dem Bildschirm mit (bei 4K doppelt so groß)."), () => GroesseGedrueckt?.Invoke());
+        _schrift = Eintrag(T("Schriftgröße: {0} %", 100), T("Nur die Texte kleiner oder größer, Knöpfe und Bild bleiben. Das Spielfeld zoomst du mit dem Mausrad."), () => SchriftGedrueckt?.Invoke());
         var optionen = Eintrag(T("Optionen"), T("Kommt mit einer späteren Fassung (Auto-Bremse, Währung)"), () => { });
         optionen.Disabled = true;
         Eintrag(T("Beenden"), T("Spiel beenden"), () => BeendenGedrueckt?.Invoke());
@@ -44,6 +46,12 @@ public partial class Hauptmenue : Menue
     public Schwierigkeit Schwierigkeit => _grade[Math.Max(0, _grad.Selected)];
 
     internal Button Sandkasten { get; }
+
+    private readonly Button _schrift;
+
+    internal Button Schrift => _schrift;
+
+    public void SchriftAnzeigen(string text) => _schrift.Text = text;
 
     public void GroesseAnzeigen(string text) => _groesse.Text = text;
 

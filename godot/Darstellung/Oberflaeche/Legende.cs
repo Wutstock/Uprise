@@ -32,7 +32,7 @@ public partial class Legende : PanelContainer
             zeile.AddChild(new Label { Text = text });
             spalte.AddChild(zeile);
         }
-        _text.AddThemeFontSizeOverride("font_size", 13);
+        SchriftSetzen(_text, 13);
         _text.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.8f));
         spalte.AddChild(_text);
     }

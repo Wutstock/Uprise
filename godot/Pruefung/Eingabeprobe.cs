@@ -217,6 +217,12 @@ public static class Eingabeprobe
         Pruefe("Esc schließt zuerst die offene Baugruppe, kein Pause-Menü (T-35)", warOffen && s.Ui.Leiste.Gruppe is null && !s.Ui.Pausemenue.Visible);
         await Taste(s, Key.Escape);
         Pruefe("Esc öffnet das Pause-Menü und hält die Zeit an", s.Ui.Pausemenue.Visible && s.Zeit.Pausiert);
+        // T-39 (Norman 09.12.2026, R5-2): eigener Regler „Schriftgröße“; einmal ganz durchklicken, damit er wieder auf 100 % steht.
+        int grundSchrift = ThemeDB.FallbackFontSize;
+        await Klick(s, Menue.Mitte(s.Ui.Pausemenue.Schrift));
+        Pruefe("„Schriftgröße“ macht nur die Schrift größer (T-39)", s.Ui.Pausemenue.Schrift.Text.Contains("115") && ThemeDB.FallbackFontSize > grundSchrift);
+        for (int i = 0; i < 5; i++) await Klick(s, Menue.Mitte(s.Ui.Pausemenue.Schrift));
+        Pruefe("nach einer Runde wieder 100 %", s.Ui.Pausemenue.Schrift.Text.Contains("100") && ThemeDB.FallbackFontSize == grundSchrift);
         await Taste(s, Key.Key3);
         Pruefe("Tempotasten wirken nicht, solange das Menü offen ist", s.Zeit.Pausiert);
         await Taste(s, Key.Escape);
@@ -264,15 +270,22 @@ public static class Eingabeprobe
             && s.Welt.Kasse.Tagesbilanz(1) < -60);
 
         // 24a. Raum oben auf der Motel-Decke (Baumodus, Norman 09.12.2026): erst Raumart unten waehlen, dann Rahmen ziehen.
-        await RaumartKlick(s, "zimmer_komfort");
-        Pruefe("Gruppe „Räume“ zeigt die Raumarten, ohne Treppe", s.Ui.Leiste.Gruppe == Baugruppe.Raeume
-            && s.Ui.Leiste.RaumartSichtbar("zimmer_einfach") && s.Ui.Leiste.RaumartSichtbar("rezeption") && s.RasterAn);
-        await Ziehen(s, (1, 4), (5, 4));
-        Pruefe("Komfort mit 4 m ist zu schmal: Rahmen rot, kein Fenster", !s.Ui.Raumfenster.Visible && s.Welt.Raumplan.Anzahl == 5);
-        await RaumartKlick(s, "zimmer_einfach");
+        await RaumartKlick(s, "imbiss");
+        Pruefe("Gruppe „Räume“: ein Eintrag „Gästezimmer“ statt drei Zimmerstufen, ohne Treppe (T-38)", s.Ui.Leiste.Gruppe == Baugruppe.Raeume
+            && s.Ui.Leiste.RaumartSichtbar(Uprise.Core.Welt.Raumkatalog.Gaestezimmer) && s.Ui.Leiste.RaumartSichtbar("rezeption")
+            && !s.Ui.Leiste.HatRaumart("zimmer_einfach") && s.RasterAn);
+        await Ziehen(s, (1, 4), (4, 4));
+        Pruefe("Imbiss mit 3 m ist zu schmal: Rahmen rot, kein Fenster", !s.Ui.Raumfenster.Visible && s.Welt.Raumplan.Anzahl == 5);
         await Ziehen(s, (1, 4), (5, 4));
         Pruefe("Rahmen mit gewählter Art öffnet „Raum einrichten“ nur für diese Art",
-            s.Ui.Raumfenster.Visible && !s.Ui.Raumfenster.Gesperrt("zimmer_einfach") && s.Ui.Raumfenster.Arten.SequenceEqual(new[] { "zimmer_einfach" }));
+            s.Ui.Raumfenster.Visible && !s.Ui.Raumfenster.Gesperrt("imbiss") && s.Ui.Raumfenster.Arten.SequenceEqual(new[] { "imbiss" }));
+        await Taste(s, Key.Escape);
+        await RaumartKlick(s, Uprise.Core.Welt.Raumkatalog.Gaestezimmer);
+        await Ziehen(s, (1, 4), (5, 4));
+        Pruefe("„Gästezimmer“: nach dem Ziehen Einfach, Standard, Komfort; Komfort grau mit Grund darunter (T-38)",
+            s.Ui.Raumfenster.Visible && s.Ui.Raumfenster.Arten.SequenceEqual(new[] { "zimmer_einfach", "zimmer_standard", "zimmer_komfort" })
+            && !s.Ui.Raumfenster.Gesperrt("zimmer_einfach") && s.Ui.Raumfenster.Gesperrt("zimmer_komfort")
+            && s.Ui.Raumfenster.GrundText("zimmer_komfort").Length > 0 && s.Ui.Raumfenster.GrundText("zimmer_einfach").Length == 0);
         await Taste(s, Key.Escape);
         Pruefe("Esc schließt „Raum einrichten“ ohne Raum", !s.Ui.Raumfenster.Visible && s.Welt.Raumplan.Anzahl == 5 && !s.Ui.Pausemenue.Visible);
         // Testrückmeldung 0.4 (T-02 bis T-04): Rechtsklick bricht ab, roter Rahmen öffnet nichts, Stockwerk nach Rahmenmitte.

@@ -11,6 +11,28 @@ internal static class UiBaukasten
     public static readonly Color Warngelb = new("ffd27a");
     public static readonly Color Okgruen = new("c8f0c0");
 
+    /// <summary>Regler „Schriftgröße“ in Prozent (T-39); setzt <see cref="Schriftgroesse"/>, gilt fuer alle Texte.</summary>
+    public static int SchriftRegler { get; set; } = Uprise.Core.Einstellungen.Schriftmassstab.Standard;
+
+    /// <summary>Schriftgröße in Punkt nach dem Regler (fuer selbst gezeichnete Texte).</summary>
+    public static int Schrift(int grundPunkt) => Uprise.Core.Einstellungen.Schriftmassstab.Groesse(grundPunkt, SchriftRegler);
+
+    private const string SchriftMeta = "schrift_grund";
+
+    /// <summary>Eigene Schriftgröße fuer ein Element; folgt dem Regler „Schriftgröße“, auch wenn er spaeter verstellt wird.</summary>
+    public static void SchriftSetzen(Control c, int grundPunkt)
+    {
+        c.SetMeta(SchriftMeta, grundPunkt);
+        c.AddThemeFontSizeOverride("font_size", Schrift(grundPunkt));
+    }
+
+    /// <summary>Nach dem Verstellen des Reglers: alle Elemente mit eigener Schriftgröße neu setzen.</summary>
+    public static void SchriftenAuffrischen(Node wurzel)
+    {
+        if (wurzel is Control c && c.HasMeta(SchriftMeta)) c.AddThemeFontSizeOverride("font_size", Schrift(c.GetMeta(SchriftMeta).AsInt32()));
+        foreach (var kind in wurzel.GetChildren()) SchriftenAuffrischen(kind);
+    }
+
     /// <summary>Dunkles Panel mit Holzrand.</summary>
     public static void Gestalten(PanelContainer panel)
     {

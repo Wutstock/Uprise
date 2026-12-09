@@ -153,7 +153,7 @@ public partial class BauAnsicht
             DrawColoredPolygon(new[] { spitze, spitze + new Vector2(-g, -g * 1.4f * richtung), spitze + new Vector2(g, -g * 1.4f * richtung) }, PfeilFarbe);
             // Beschriftung nur, wenn sie nicht in die vorige hineinragt (bei kleinem Zoom).
             string text = (zieht ? T("zieht ") : "") + Mass.Tonnen(Math.Abs(b.Tonnen));
-            float breite = (ThemeDB.FallbackFont.GetStringSize(text, HorizontalAlignment.Left, -1, 14).X + 8) / k;
+            float breite = (ThemeDB.FallbackFont.GetStringSize(text, HorizontalAlignment.Left, -1, UiBaukasten.Schrift(14)).X + 8) / k;
             if (unten.X - breite / 2 < letzteBeschriftung) continue;
             Text(unten + new Vector2(0, 16 / k), text, 14, Colors.White);
             letzteBeschriftung = unten.X + breite / 2;
@@ -178,6 +178,7 @@ public partial class BauAnsicht
     /// <summary>Text in fester Bildschirmgroesse an einem Weltpunkt, mittig, mit dunklem Rand.</summary>
     private void Text(Vector2 welt, string text, int groesse, Color farbe)
     {
+        groesse = UiBaukasten.Schrift(groesse); // Regler „Schriftgröße“ (T-39)
         float k = Kamera!.Faktor;
         var schrift = ThemeDB.FallbackFont;
         float breite = schrift.GetStringSize(text, HorizontalAlignment.Left, -1, groesse).X;

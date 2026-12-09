@@ -1,6 +1,6 @@
 # Testrückmeldung Stufe 0.4b – geordnete Liste
 
-**Fassung:** 1.0 · **Datum:** 09.12.2026 · **Quelle:** Normans zweiter Test am PC (09.12.2026 abends, 15 Bildschirmfotos)
+**Fassung:** 1.1 · **Datum:** 09.12.2026 · **Quelle:** Normans zweiter Test am PC (09.12.2026 abends, 15 Bildschirmfotos)
 **Zusammengestellt:** Felix (Technik) · **Gegengeprüft:** Emre (Form, Verständlichkeit) ✅, Leyla (Inhalt, Regeln) ✅
 **Statuszeichen:** ✅ erledigt · 🟡 halboffen · 🔴 offen · ⏸ zurückgestellt · ⚪ nicht mehr benötigt
 
@@ -38,8 +38,8 @@ Die Nummern schließen an die erste Liste an (`Testrueckmeldung_Stufe_0_4.md`, T
 
 | Nr. | Wunsch | Vorschlag Team | Status |
 |---|---|---|---|
-| T-38 | Raumgruppe „Gästezimmer“: erst Rahmen ziehen, dann Einfach/Standard/Komfort wählen | Ja: unter „Räume“ ein Eintrag „Gästezimmer“; im Fenster nach dem Ziehen drei Knöpfe mit Preis, was nicht passt (z. B. Komfort ohne Fenster), ist grau mit Grund | 🔴 Runde 5 |
-| T-39 | Spielfeld und Texte getrennt skalieren (Texte sind jetzt zu groß) | Ja: zwei Regler „Oberflächengröße“ und „Schriftgröße“; der Spielfeld-Zoom bleibt beim Mausrad | 🔴 Runde 5 |
+| T-38 | Raumgruppe „Gästezimmer“: erst Rahmen ziehen, dann Einfach/Standard/Komfort wählen | Ja: unter „Räume“ ein Eintrag „Gästezimmer“; im Fenster nach dem Ziehen drei Knöpfe mit Preis, was nicht passt (z. B. Komfort ohne Fenster), ist grau mit Grund | ✅ 09.12. (Norman R5-1: ja) |
+| T-39 | Spielfeld und Texte getrennt skalieren (Texte sind jetzt zu groß) | Ja: zwei Regler „Oberflächengröße“ und „Schriftgröße“; der Spielfeld-Zoom bleibt beim Mausrad | ✅ 09.12. (Norman R5-2: ja) |
 | T-40 | Hotelname beim Spielstart, oben angezeigt | Eingabe im Fenster „Neues Spiel“ mit Zufallsvorschlag, oben links in der Statusleiste | 🔴 |
 | T-41 | Wege zu Bad und Imbiss beeinflussen Komfort und Preis | Mit echtem Laufen der Gäste (gehört zu Flur/Wege, später) | 🔴 |
 | T-42 | Bedürfnisse mit Warteschlange und Plätzen je Raum; Imbiss bringt Geld | Gehört zu Stufe 0.5/0.6 (Versorgung, Bedürfnisse) | 🔴 |
@@ -68,6 +68,17 @@ Die Nummern schließen an die erste Liste an (`Testrueckmeldung_Stufe_0_4.md`, T
 | T-53 | Stellenakte „UI-/UX-Experte“ für Sabine – nur zur Überlegung, projektübergreifend (auch Mining Inc.) | Entwurf im Ordner `00_Personal_Allgemein` | ✅ 09.12. |
 
 ---
+
+## Entscheidungen
+
+| Datum | Frage | Entscheidung Norman |
+|---|---|---|
+| 09.12.2026 | R5-1 Gästezimmer als ein Eintrag (T-38) | ✅ Ja: Rahmen ziehen, dann Einfach/Standard/Komfort mit Preis wählen; was nicht passt, grau mit Grund |
+| 09.12.2026 | R5-2 Schrift getrennt skalieren (T-39) | ✅ Ja: eigener Regler „Schriftgröße“ neben „Oberflächengröße“, Spielfeld-Zoom mit dem Mausrad |
+
+**Umsetzung 09.12.2026, Runde 5 (Felix, geprüft von Emre):**
+- **T-38:** In der Gruppe „Räume“ steht vorne „Gästezimmer“ statt drei Zimmerknöpfen. Nach dem Ziehen zeigt „Raum einrichten“ Einfach, Standard und Komfort mit Preis und Bauzeit. Was nicht passt, ist grau, der Grund steht klein direkt darunter. Der Rahmen ist grün, sobald eine Stufe passt.
+- **T-39:** Pause- und Hauptmenü haben „Schriftgröße“ mit 70 / 80 / 90 / 100 / 115 / 130 % (Klick = nächste Stufe). Es ändert nur die Texte, auch die im Spielfeld und auf der Karte; Knöpfe und Bild bleiben bei der Oberflächengröße. Der Wert bleibt gespeichert.
 
 ## Fragerunden an Norman
 

@@ -73,7 +73,7 @@ public partial class Personalseite : VBoxContainer
     private static Label Ueberschrift(string text)
     {
         var l = new Label { Text = text };
-        l.AddThemeFontSizeOverride("font_size", 17);
+        SchriftSetzen(l, 17);
         return l;
     }
 

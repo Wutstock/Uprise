@@ -31,7 +31,7 @@ public abstract partial class Menue : Control
         _spalte.AddThemeConstantOverride("separation", 10);
         panel.AddChild(_spalte);
         _titel.Text = titel;
-        _titel.AddThemeFontSizeOverride("font_size", 30);
+        SchriftSetzen(_titel, 30);
         _spalte.AddChild(_titel);
         _untertitel.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.65f));
         _spalte.AddChild(_untertitel);

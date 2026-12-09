@@ -30,6 +30,7 @@ public partial class Hauptszene : Node2D
     private Kontextaktionen _kontextaktionen = null!;
     private Tippsteuerung _tipps = null!;
     private Oberflaechengroesse _groesse = null!;
+    private Schriftgroesse _schrift = null!;
     private Kurzinfosteuerung _kurzinfo = null!;
     private Ansichtswahl _ansichten = null!;
     private Geldsteuerung _geld = null!;
@@ -88,6 +89,12 @@ public partial class Hauptszene : Node2D
             _ansicht.QueueRedraw();
             // Solange noch nicht gespielt wird, sitzt die Bodenlinie wieder unten (Vollbild kommt erst nach dem Start).
             if (_ui.Hauptmenue.Visible) _kamera.Startansicht();
+        };
+        _schrift = new Schriftgroesse(_ui); // Texte getrennt von der Oberflaeche (T-39)
+        _schrift.Geaendert += () =>
+        {
+            _ansicht.QueueRedraw();
+            _ui.Karte.QueueRedraw();
         };
         _ansichten = new Ansichtswahl(_welt, _ui, StatikSchalten, _geld.GeldAnsichtZeigen, an =>
         {

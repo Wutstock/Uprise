@@ -193,6 +193,7 @@ public partial class BauAnsicht
     /// <summary>Kuerzt einen Namen mit „…“, bis er in die Raumbreite (Bildschirmpixel) passt.</summary>
     private static string Passend(string text, float breitePx, int groesse)
     {
+        groesse = UiBaukasten.Schrift(groesse);
         var schrift = ThemeDB.FallbackFont;
         if (schrift.GetStringSize(text, HorizontalAlignment.Left, -1, groesse).X <= breitePx) return text;
         for (int n = text.Length - 1; n > 1; n--)

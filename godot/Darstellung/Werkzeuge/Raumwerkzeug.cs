@@ -101,7 +101,7 @@ internal sealed class Raumwerkzeug : IWerkzeug
         }
         if (_start is not { } s)
         {
-            _k.Ui.CursorHinweis(_nurArt is null ? T("Rahmen ziehen: Raum bauen") : T("Rahmen ziehen: {0} bauen", Plan.Katalog[_nurArt].Name),
+            _k.Ui.CursorHinweis(_nurArt is null ? T("Rahmen ziehen: Raum bauen") : T("Rahmen ziehen: {0} bauen", Plan.Katalog.AuswahlName(_nurArt)),
                 p.Bildschirm, true);
             _k.Ansicht.QueueRedraw();
             return;
@@ -142,8 +142,9 @@ internal sealed class Raumwerkzeug : IWerkzeug
     /// nur diese Raumart.</summary>
     public void Anbieten(int von, int bis, int stockwerk, string? nurArt = null, Stuetzenplan? stuetzen = null)
     {
-        // Ohne gewaehlte Art alle Raumarten ausser Treppe und Flur (die stehen unter „Wege“, Norman 09.12.2026).
-        var angebote = Plan.Katalog.Alle.Where(a => nurArt is null ? !a.IstWeg : a.Id == nurArt)
+        // Ohne gewaehlte Art alle Raumarten ausser Treppe und Flur (die stehen unter „Wege“, Norman 09.12.2026);
+        // „Gästezimmer“ bietet alle drei Stufen an, was nicht passt, ist grau mit Grund (T-38).
+        var angebote = Plan.Katalog.Auswahl(nurArt)
             .Select(a => _k.Raumbau.Anbieten(a.Id, von, bis, stockwerk, Material, stuetzen)).ToList();
         // Gruen nur, wenn hier wirklich etwas gebaut werden kann (T-03).
         _k.Ansicht.RaumRahmen = (von, bis, stockwerk, angebote.Any(a => a.Moeglich));
@@ -190,12 +191,13 @@ internal sealed class Raumwerkzeug : IWerkzeug
         _k.Aktualisieren();
     }
 
-    /// <summary>Grund, warum die gewaehlte Raumart hier nicht geht (auch zu schmal); ohne Art wie <see cref="EinfachsterGrund"/>.</summary>
+    /// <summary>Grund, warum die gewaehlte Raumart (oder keine Zimmerstufe) hier nicht geht (auch zu schmal); ohne Art wie <see cref="EinfachsterGrund"/>.</summary>
     private string? Grund(int von, int bis, int stockwerk)
     {
         if (_nurArt is null) return EinfachsterGrund(von, bis, stockwerk);
-        var a = _k.Raumbau.Anbieten(_nurArt, von, bis, stockwerk, Material);
-        return a.Moeglich ? null : a.Grund ?? T("Geht hier nicht.");
+        // Bei „Gästezimmer“ ist der Rahmen gruen, sobald eine Stufe passt; sonst der Grund der einfachsten Stufe.
+        var angebote = Plan.Katalog.Auswahl(_nurArt).Select(a => _k.Raumbau.Anbieten(a.Id, von, bis, stockwerk, Material)).ToList();
+        return angebote.Any(a => a.Moeglich) ? null : angebote[0].Grund ?? T("Geht hier nicht.");
     }
 
     /// <summary>Grund, warum hier gar kein Raum passt (Ueberlappung, kein Unterbau, Gelaende); die Breite prueft das Fenster je Art.</summary>

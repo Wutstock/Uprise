@@ -140,8 +140,8 @@ public partial class Kartenansicht : Control
         DrawRect(R(-4, -3, Breite + 8, 3), Gehweg);
         DrawRect(R(0, 0, Breite, TiefeM), Colors.White, false, 2);
         DrawString(ThemeDB.FallbackFont, P(0.3f, TiefeM - 0.3f) + new Vector2(0, 16), T("Dein Grundstück ({0} m)", Breite),
-            HorizontalAlignment.Left, -1, 16, Colors.White);
-        DrawString(ThemeDB.FallbackFont, P(Breite - 9, -8.5f), T("Landstraße"), HorizontalAlignment.Left, -1, 15, Markierung);
+            HorizontalAlignment.Left, -1, Schrift(16), Colors.White);
+        DrawString(ThemeDB.FallbackFont, P(Breite - 9, -8.5f), T("Landstraße"), HorizontalAlignment.Left, -1, Schrift(15), Markierung);
 
         // Motel als Dach von oben, Zufahrt
         var (von, bis) = Motel();
@@ -149,7 +149,7 @@ public partial class Kartenansicht : Control
         DrawRect(motel, Dach);
         DrawLine(new Vector2(motel.Position.X, motel.GetCenter().Y), new Vector2(motel.End.X, motel.GetCenter().Y), Dach.Darkened(0.35f), 2);
         DrawRect(motel, Dach.Darkened(0.5f), false, 2);
-        DrawString(ThemeDB.FallbackFont, motel.GetCenter() + new Vector2(-30, 6), T("Motel"), HorizontalAlignment.Left, -1, 17, Colors.White);
+        DrawString(ThemeDB.FallbackFont, motel.GetCenter() + new Vector2(-30, 6), T("Motel"), HorizontalAlignment.Left, -1, Schrift(17), Colors.White);
         DrawRect(R(von + 1, 0, 3, 3), Gehweg.Darkened(0.15f));
 
         ZeichneHaltestelle();
@@ -157,7 +157,7 @@ public partial class Kartenansicht : Control
         if (_unterMaus is { } u && u != _gewaehlt) DrawRect(Flaeche(u).Grow(3), Hervorhebung, false, 2);
         if (_gewaehlt is { } g) DrawRect(Flaeche(g).Grow(3), Hervorhebung, false, 3);
         DrawString(ThemeDB.FallbackFont, new Vector2(P(-4, 0).X, P(0, -9).Y + 26), T("Klick auf Haltestelle oder Parkplatz zum Bauen · M oder Esc = zurück zum Turm"),
-            HorizontalAlignment.Left, -1, 15, Colors.White);
+            HorizontalAlignment.Left, -1, Schrift(15), Colors.White);
     }
 
     private void ZeichneHaltestelle()
@@ -168,14 +168,14 @@ public partial class Kartenansicht : Control
         {
             DrawDashedLine(f.Position, f.Position + new Vector2(f.Size.X, 0), Markierung, 2, 6);
             DrawDashedLine(f.Position + new Vector2(0, f.Size.Y), f.End, Markierung, 2, 6);
-            DrawString(ThemeDB.FallbackFont, f.Position + new Vector2(4, f.Size.Y / 2 + 6), T("+ Haltestelle"), HorizontalAlignment.Left, -1, 14, Markierung);
+            DrawString(ThemeDB.FallbackFont, f.Position + new Vector2(4, f.Size.Y / 2 + 6), T("+ Haltestelle"), HorizontalAlignment.Left, -1, Schrift(14), Markierung);
             return;
         }
         DrawRect(R(1, -6, 6, 2.5f), new Color("c8b020") with { A = 0.55f }); // Busbucht
         DrawRect(f, stufe >= 2 ? new Color("3a6ea8") : new Color("6c7a88"));
         DrawRect(f, Colors.White, false, 1);
         DrawString(ThemeDB.FallbackFont, f.Position + new Vector2(4, f.Size.Y / 2 + 6), stufe >= 2 ? T("🚌 Haltestelle ★") : T("🚌 Haltestelle"),
-            HorizontalAlignment.Left, -1, 14, Colors.White);
+            HorizontalAlignment.Left, -1, Schrift(14), Colors.White);
     }
 
     private void ZeichneParkplatz(int bis)
@@ -185,7 +185,7 @@ public partial class Kartenansicht : Control
         if (plaetze == 0)
         {
             DrawRect(f, Markierung, false, 2);
-            DrawString(ThemeDB.FallbackFont, f.Position + new Vector2(6, 22), T("+ Parkplatz"), HorizontalAlignment.Left, -1, 14, Markierung);
+            DrawString(ThemeDB.FallbackFont, f.Position + new Vector2(6, 22), T("+ Parkplatz"), HorizontalAlignment.Left, -1, Schrift(14), Markierung);
             return;
         }
         DrawRect(f, Asphalt);
@@ -198,7 +198,7 @@ public partial class Kartenansicht : Control
             if (i < belegt) DrawRect(platz.Grow(-platz.Size.X * 0.18f), new Color("b04a3a"));
         }
         DrawString(ThemeDB.FallbackFont, f.Position + new Vector2(4, -6), T("Parkplatz: {0} Stellplätze, {1} belegt", plaetze, belegt),
-            HorizontalAlignment.Left, -1, 14, Colors.White);
+            HorizontalAlignment.Left, -1, Schrift(14), Colors.White);
     }
 
     // ---------- Eingabe ----------

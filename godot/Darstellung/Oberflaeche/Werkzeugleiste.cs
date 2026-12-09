@@ -102,7 +102,7 @@ public partial class Werkzeugleiste : PanelContainer
         foreach (var (g, name, tipp) in Gruppen)
         {
             _gruppenKnoepfe[g] = Gruppenknopf(name, tipp, gruppen, () => GruppeGewaehlt(g));
-            _gruppenKnoepfe[g].AddThemeFontSizeOverride("font_size", 17);
+            SchriftSetzen(_gruppenKnoepfe[g], 17);
             _kopf.AddChild(_gruppenKnoepfe[g]);
         }
         _kopf.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
@@ -127,15 +127,21 @@ public partial class Werkzeugleiste : PanelContainer
         Sichtbarkeit();
     }
 
-    /// <summary>Je Raumart (ohne Treppe und Flur, die stehen unter „Wege“) ein Knopf in der Gruppe Räume.</summary>
+    /// <summary>Knoepfe der Gruppe Räume: „Gästezimmer“ (Stufe erst nach dem Ziehen, Norman 09.12.2026, T-38), dann die
+    /// uebrigen Raumarten; Treppe und Flur stehen unter „Wege“.</summary>
     public void RaumartenSetzen(Uprise.Core.Welt.Raumkatalog katalog)
     {
         var gruppe = new ButtonGroup();
-        foreach (var art in katalog.Alle.Where(a => !a.IstWeg))
+        foreach (string id in katalog.Bauleiste())
         {
-            string id = art.Id;
-            var k = Gruppenknopf(art.Name, T("{0}: ab {1} m breit, Ausbau {2}. Danach den Rahmen ziehen.", art.Name, art.MinBreiteM,
-                Mass.Euro(art.AusbauEuro + art.FensterEuro)), gruppe, () => RaumartGewaehlt?.Invoke(id));
+            var arten = katalog.Auswahl(id);
+            string name = katalog.AuswahlName(id);
+            double abEuro = arten.Min(a => a.AusbauEuro + a.FensterEuro);
+            string tipp = id == Uprise.Core.Welt.Raumkatalog.Gaestezimmer
+                ? T("{0}: erst den Rahmen ziehen, dann {1} wählen. Ausbau ab {2}.", name,
+                    string.Join(", ", arten.Select(a => a.Name)), Mass.Euro(abEuro))
+                : T("{0}: ab {1} m breit, Ausbau {2}. Danach den Rahmen ziehen.", name, arten[0].MinBreiteM, Mass.Euro(abEuro));
+            var k = Gruppenknopf(name, tipp, gruppe, () => RaumartGewaehlt?.Invoke(id));
             _raumartKnoepfe[id] = k;
             _raumarten.AddChild(k);
         }
@@ -180,6 +186,7 @@ public partial class Werkzeugleiste : PanelContainer
     }
 
     internal bool RaumartSichtbar(string id) => _raumartKnoepfe[id].IsVisibleInTree();
+    internal bool HatRaumart(string id) => _raumartKnoepfe.ContainsKey(id);
     internal Vector2 RaumartMitte(string id) => _raumartKnoepfe[id].GetGlobalRect().GetCenter();
 
     private bool Erlaubt(Werkzeug wz) => wz switch
@@ -349,7 +356,7 @@ public partial class Werkzeugleiste : PanelContainer
         hilfe.ClipText = true; // lange Tastenhilfe schneidet ab, statt die Leiste breiter als den Bildschirm zu machen
         hilfe.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         hilfe.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.6f));
-        hilfe.AddThemeFontSizeOverride("font_size", 13);
+        SchriftSetzen(hilfe, 13);
         return hilfe;
     }
 }

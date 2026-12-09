@@ -24,7 +24,7 @@ public partial class Pauseanzeige : PanelContainer
             HorizontalAlignment = HorizontalAlignment.Center,
             MouseFilter = MouseFilterEnum.Ignore,
         };
-        text.AddThemeFontSizeOverride("font_size", 30);
+        SchriftSetzen(text, 30);
         text.AddThemeColorOverride("font_color", Warngelb);
         AddChild(text);
     }
