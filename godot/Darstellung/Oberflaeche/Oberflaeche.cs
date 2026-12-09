@@ -35,6 +35,8 @@ public partial class Oberflaeche : CanvasLayer
     internal Forschungsfenster Forschung => _forschung;
     internal Kartenansicht Karte => _karte;
     internal Kontextmenue Kontextmenue { get; } = new();
+    internal Turmuebersicht Turm { get; } = new();
+    private bool _turmGewuenscht;
     internal bool MaterialKnopfSichtbar => _werkzeuge.Visible;
 
     public event Action<Werkzeug>? WerkzeugGewaehlt { add => _werkzeuge.WerkzeugGewaehlt += value; remove => _werkzeuge.WerkzeugGewaehlt -= value; }
@@ -69,6 +71,7 @@ public partial class Oberflaeche : CanvasLayer
     public void Aufbauen(Materialkatalog katalog)
     {
         AddChild(_karte); // ganz unten: Statusleiste, Meldungen und Fenster bleiben darueber sichtbar
+        AddChild(Turm);
         AddChild(_kopf);
         AddChild(_uhr);
         AddChild(_warnung);
@@ -103,6 +106,7 @@ public partial class Oberflaeche : CanvasLayer
         if (an) _karte.Oeffnen(welt);
         else _karte.Schliessen();
         foreach (var c in new Control[] { _werkzeuge, _legende, _hinweis, _baustellen }) c.Visible = !an;
+        TurmSichtbar();
         if (an)
         {
             _info.Visible = false;
@@ -136,6 +140,22 @@ public partial class Oberflaeche : CanvasLayer
     public void ZeigeRaum(string ueberblick, string bau, string? geld) => _info.ZeigeRaum(ueberblick, bau, geld);
     internal Infofenster Info => _info;
     public void ZeigeBaustellen(Baufirma firma, Spielart art) => _baustellen.Zeigen(firma, art);
+
+    /// <summary>Turmuebersicht (nur im Motel, nicht auf der Karte); das Infofenster rueckt dann nach links.</summary>
+    public void ZeigeTurm(Bauwerk bw, Raumplan plan, IReadOnlySet<int> gewarnt, bool motel)
+    {
+        _turmGewuenscht = motel;
+        TurmSichtbar();
+        if (Turm.Visible) Turm.Zeigen(bw, plan, gewarnt);
+    }
+
+    private void TurmSichtbar()
+    {
+        Turm.Visible = _turmGewuenscht && !_karte.Visible;
+        _info.OffsetRight = Turm.Visible ? -Turmuebersicht.Breite - 24 : -12;
+    }
+
+    public event Action<double, double>? TurmSprung { add => Turm.Springen += value; remove => Turm.Springen -= value; }
     internal Baustellenliste Baustellen => _baustellen;
     public void Meldung(string text, bool fehler = false) => _meldung.Zeigen(text, fehler);
     public void CursorHinweis(string? text, Vector2 position, bool ok) => _hinweis.Zeigen(text, position, ok);

@@ -293,6 +293,9 @@ public static class Eingabeprobe
         Pruefe("Rechtsklick auf freie Fläche: „Raum hier bauen“", menue.Visible && menue.Texte.SequenceEqual(new[] { "Raum hier bauen" }));
         await Klick(s, s.ZuBildschirm(12, 12));
         Pruefe("Klick daneben schließt das Menü und baut nichts", !menue.Visible && s.Welt.Baufirma.Auftraege.Count == 0);
+        var kameraVorher = s.Kamera.Position;
+        await Klick(s, s.Ui.Turm.GlobalVon(3, 1));
+        Pruefe("Turmübersicht rechts: Klick springt dorthin", s.Ui.Turm.Visible && s.Kamera.Position.X < kameraVorher.X - 100);
 
         // 24d. Verwaltung mit O: Kredit aufnehmen; am Ende des Fruehlings kommt der Bericht; Esc schliesst die Verwaltung.
         await Taste(s, Key.O);

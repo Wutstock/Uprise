@@ -107,7 +107,8 @@ public partial class Hauptszene : Node2D
 
     private void LeistenVerbinden()
     {
-        _kamera.Bewegt += () => { _ui.ZeigeZoom(_kamera.Faktor); _ansicht.QueueRedraw(); };
+        _kamera.Bewegt += () => { _ui.ZeigeZoom(_kamera.Faktor); _ansicht.QueueRedraw(); AusschnittMelden(); };
+        _ui.TurmSprung += (x, y) => _kamera.Zentriere(Mass.ZuPixel(x, y));
         _bauwerk.Geaendert += Aktualisieren;
         _welt.Raumplan.Geaendert += Aktualisieren;
         _welt.Baufirma.Geaendert += () => { _ui.ZeigeBaustellen(_welt.Baufirma, _welt.Art); _ansicht.QueueRedraw(); };
@@ -466,10 +467,23 @@ public partial class Hauptszene : Node2D
             _ui.ZeigeReparatur(_welt.Instandhaltung.ReparaturEuro(raum));
         }
         else if (_ansicht.RaumAuswahlId is not null) _ansicht.RaumAuswahlId = null;
+        _ui.ZeigeTurm(_bauwerk, _welt.Raumplan, _zeit.Gewarnt, _welt.Art == Spielart.Motel);
+        AusschnittMelden();
         _ui.ZeigeSumme(_bauwerk.Anzahl, _bauwerk.Summe(), haengend.Count, statik, _bauwerk.Grundstueck.Truemmer.Count());
         _ui.ZeigeLegende(_ansicht.StatikAnsicht, _ansicht.VerformungZeigen, _ansicht.Ueberhoehung, statik);
         if (!statik.Berechnet) _ui.Meldung(statik.Fehler!, fehler: true);
         _ansicht.QueueRedraw();
+    }
+
+    /// <summary>Sichtbaren Ausschnitt (Meter) an die Turmuebersicht geben.</summary>
+    private void AusschnittMelden()
+    {
+        if (!_ui.Turm.Visible) return;
+        var inv = GetCanvasTransform().AffineInverse();
+        var bild = GetViewportRect().Size;
+        var (x1, y1) = Mass.ZuMeter(inv * Vector2.Zero);
+        var (x2, y2) = Mass.ZuMeter(inv * bild);
+        _ui.Turm.Ausschnitt(new Rect2((float)Math.Min(x1, x2), (float)Math.Min(y1, y2), (float)Math.Abs(x2 - x1), (float)Math.Abs(y2 - y1)));
     }
 
     // ---------- Zugriffe fuer Eingabeprobe und Probefoto (godot/Pruefung) ----------
