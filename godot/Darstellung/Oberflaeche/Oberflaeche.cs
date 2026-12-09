@@ -25,6 +25,7 @@ public partial class Oberflaeche : CanvasLayer
     private readonly Baustellenliste _baustellen = new();
     private readonly Verwaltung _verwaltung = new();
     private readonly Forschungsfenster _forschung = new();
+    private readonly Kartenansicht _karte = new();
 
     /// <summary>Menues liegen ueber allem; die Hauptszene verbindet ihre Knoepfe direkt.</summary>
     internal Hauptmenue Hauptmenue { get; } = new();
@@ -32,6 +33,8 @@ public partial class Oberflaeche : CanvasLayer
     internal Pleitefenster Pleitefenster { get; } = new();
     internal Verwaltung Verwaltung => _verwaltung;
     internal Forschungsfenster Forschung => _forschung;
+    internal Kartenansicht Karte => _karte;
+    internal bool MaterialKnopfSichtbar => _werkzeuge.Visible;
 
     public event Action<Werkzeug>? WerkzeugGewaehlt { add => _werkzeuge.WerkzeugGewaehlt += value; remove => _werkzeuge.WerkzeugGewaehlt -= value; }
     public event Action<string>? MaterialGewaehlt { add => _werkzeuge.MaterialGewaehlt += value; remove => _werkzeuge.MaterialGewaehlt -= value; }
@@ -52,8 +55,9 @@ public partial class Oberflaeche : CanvasLayer
     public event Action? GeldGedrueckt { add => _uhr.GeldGedrueckt += value; remove => _uhr.GeldGedrueckt -= value; }
     public event Action<bool>? GeldAnsichtUmgeschaltet { add => _uhr.GeldAnsichtUmgeschaltet += value; remove => _uhr.GeldAnsichtUmgeschaltet -= value; }
     public event Action<double>? KreditGewuenscht { add => _verwaltung.KreditGewuenscht += value; remove => _verwaltung.KreditGewuenscht -= value; }
-    public event Action? HaltestelleGewuenscht { add => _verwaltung.HaltestelleGewuenscht += value; remove => _verwaltung.HaltestelleGewuenscht -= value; }
-    public event Action? StellplaetzeGewuenscht { add => _verwaltung.StellplaetzeGewuenscht += value; remove => _verwaltung.StellplaetzeGewuenscht -= value; }
+    public event Action? HaltestelleGewuenscht { add => _karte.HaltestelleGewuenscht += value; remove => _karte.HaltestelleGewuenscht -= value; }
+    public event Action? StellplaetzeGewuenscht { add => _karte.StellplaetzeGewuenscht += value; remove => _karte.StellplaetzeGewuenscht -= value; }
+    public event Action? KarteGedrueckt { add => _uhr.KarteGedrueckt += value; remove => _uhr.KarteGedrueckt -= value; }
     public event Action<int>? EinstellenGewuenscht { add => _verwaltung.Personal.EinstellenGewuenscht += value; remove => _verwaltung.Personal.EinstellenGewuenscht -= value; }
     public event Action<int>? EntlassenGewuenscht { add => _verwaltung.Personal.EntlassenGewuenscht += value; remove => _verwaltung.Personal.EntlassenGewuenscht -= value; }
     public event Action<string, bool>? ForschungGewuenscht { add => _forschung.Gewuenscht += value; remove => _forschung.Gewuenscht -= value; }
@@ -61,6 +65,7 @@ public partial class Oberflaeche : CanvasLayer
     /// <summary>Bausteine einhaengen; die Reihenfolge bestimmt, was oben liegt.</summary>
     public void Aufbauen(Materialkatalog katalog)
     {
+        AddChild(_karte); // ganz unten: Statusleiste, Meldungen und Fenster bleiben darueber sichtbar
         AddChild(_kopf);
         AddChild(_uhr);
         AddChild(_warnung);
@@ -86,6 +91,20 @@ public partial class Oberflaeche : CanvasLayer
         _kopf.ZeigeSpielart(art);
         _uhr.ZeigeSpielart(art);
         _werkzeuge.ZeigeSpielart(art);
+    }
+
+    /// <summary>Karte (Ebene 2) zeigen oder zurueck zum Turm: Bauleiste, Infofenster und Raumfenster verschwinden solange.</summary>
+    public void KarteZeigen(Spielwelt welt, bool an)
+    {
+        if (an) _karte.Oeffnen(welt);
+        else _karte.Schliessen();
+        foreach (var c in new Control[] { _werkzeuge, _legende, _hinweis, _baustellen }) c.Visible = !an;
+        if (an)
+        {
+            _info.Visible = false;
+            _raumfenster.Schliessen();
+        }
+        _uhr.SetzeKarte(an);
     }
 
     /// <summary>Ist ein Menue offen? Dann gehen Maus und Tasten nicht an den Bau.</summary>

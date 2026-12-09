@@ -274,11 +274,17 @@ public static class Eingabeprobe
         double vorKredit = s.Welt.Kasse.Kontostand;
         await Klick(s, s.Ui.Verwaltung.KreditKnopfMitte);
         Pruefe("„+1.000 € Kredit“ bucht Geld und Schuld", s.Welt.Kredit.Schuld == 1000 && s.Welt.Kasse.Kontostand == vorKredit + 1000);
-        s.Ui.Verwaltung.Oeffnen(s.Welt, Verwaltung.AussenReiter);
+        s.Ui.Verwaltung.Schliessen();
+        await Taste(s, Key.M);
         await Bild(s);
-        await Klick(s, s.Ui.Verwaltung.HaltestelleKnopfMitte);
-        Pruefe("„Bushaltestelle bauen“ in der Verwaltung kostet 400 €", s.Welt.Aussenanlagen.HaltestelleStufe == 1
+        Pruefe("M öffnet die Karte, die Bauleiste verschwindet", s.Ui.Karte.Visible && !s.Ui.MaterialKnopfSichtbar);
+        await Klick(s, s.Ui.Karte.Mitte(Kartenansicht.Anlage.Haltestelle));
+        Pruefe("Klick auf die Haltestelle zeigt Preis und Wirkung", s.Ui.Karte.PopupOffen && s.Ui.Karte.PopupText.Contains("4 Busse"));
+        await Klick(s, s.Ui.Karte.BauenKnopfMitte);
+        Pruefe("„Bauen“ stellt die Bushaltestelle für 400 € auf", s.Welt.Aussenanlagen.HaltestelleStufe == 1
             && s.Welt.Kasse.Buchungen.Any(b => b.Betrag == -400));
+        await Taste(s, Key.Escape);
+        Pruefe("Esc führt von der Karte zurück zum Turm", !s.Ui.Karte.Visible && s.Ui.MaterialKnopfSichtbar && !s.Ui.Pausemenue.Visible);
         s.Ui.Verwaltung.Oeffnen(s.Welt, Verwaltung.PersonalReiter);
         await Bild(s);
         var bewerber = s.Welt.Personal.Bewerber[0];

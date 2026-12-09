@@ -19,6 +19,10 @@ Mauerwerk gibt es nach der Forschung.";
 "
 Mit diesem Raum wäre etwas am Tragwerk überlastet. Bauen geht trotzdem.";
 "
+Stufe 2 braucht die Forschung „Haltestelle Stufe 2“ (Taste R).";
+"
+Unterhalt der Außenanlagen: {0} am Tag.";
+"
 Warteschlange: {0} von {1} Plätzen. Bezahlt wird beim Einreihen; Abbrechen gibt das Geld zurück.";
 "
 {0} vorhandene Teile mitgenutzt, spart {1}";
@@ -48,6 +52,8 @@ Warteschlange: {0} von {1} Plätzen. Bezahlt wird beim Einreihen; Abbrechen gibt
  ⚠ Kein Bad in Reichweite: nur Tiefstpreis (ein Bad reicht für 4 Zimmer);
  ⚠ überlastet;
 *knarz*;
++ Haltestelle;
++ Parkplatz;
 +4 Stellplätze ({0});
 +{0} Kredit;
 1 Decke;
@@ -84,13 +90,14 @@ Auf 100 % reparieren lassen (1 % Zustand kostet 0,5 % des Baupreises);
 "Auf den Boden klicken: zeigt die Bodenschichten an dieser Stelle bis 10 m Tiefe.
 Im Motel kostet sie 150 €, im Sandkasten nichts. Wo schon gebohrt wurde, kostet es nichts.";
 Ausbau {0}, Tragwerk {1}. Ab {2} m breit, Last {3:0} kg je m².;
+Ausbauen ({0});
 Auswahl;
-Außenanlagen;
 Außerhalb des Baugeländes.;
 Bau;
 Bau abbrechen: Nicht Gebautes gibt es voll zurück, schon Gebautes zur Hälfte. Was steht, bleibt stehen.;
 Bau speichern (Strg+S);
 Bauauftrag {0};
+Bauen ({0});
 Baufirma (1 Bautrupp);
 Baufirma beauftragt: {0} ({1}, fertig in etwa {2}).;
 Baustelle „{0}“ abgebrochen. Zurück: {1}.;
@@ -128,12 +135,13 @@ Braucht zuerst: {0}.;
 "Breite: {0} · Tiefe: {1}
 ";
 Bushaltestelle;
+"Bushaltestelle
+4 Busse am Tag. Stufe 2 (überdacht, mit Fahrplan) bringt einen fünften Bus und mehr Gäste je Bus.";
+"Bushaltestelle
+Ohne sie kommt etwa 1 Gast am Tag zufällig vorbei. Mit Haltestelle halten 4 Busse am Tag (8, 12, 16, 20 Uhr), vor allem mit Rucksacktouristen. Die Anbindung steigt von 20 auf 50.";
 Bushaltestelle Stufe 2;
-Bushaltestelle bauen ({0});
-Bushaltestelle: Stufe 2, überdacht mit Fahrplan. 5 Busse am Tag.;
-Bushaltestelle: keine. Ohne sie kommt etwa 1 Gast am Tag zufällig vorbei.;
-Bushaltestelle: vorhanden. 4 Busse am Tag (8, 12, 16, 20 Uhr).;
-Busse bringen Gäste, vor allem Rucksacktouristen. Hebt die Anbindung.;
+"Bushaltestelle Stufe 2
+5 Busse am Tag. Weiter ausbauen geht in dieser Stufe nicht.";
 Check-in to Skyline;
 Dafür reicht das Geld nicht.;
 Darunter fehlt eine Decke, auf der der Raum stehen kann.;
@@ -147,6 +155,7 @@ Decke/Boden;
 Liegt auf Trägern, Stützen oder Wänden; Räume brauchen später eine Decke darunter.
 Springt bevorzugt auf die Stockwerkslinien; die Oberkante ist der Fußboden.";
 Decken mit Gästelast so weit wie möglich ohne Stütze in der Mitte: Holz 5 m, Stahlbeton 10 m, Stahl 12 m. Alle knapp unter 100 %.;
+Dein Grundstück ({0} m);
 Den ganzen Kredit zurückzahlen;
 Den gespeicherten Stand laden;
 Den zuletzt gespeicherten Stand laden;
@@ -180,6 +189,7 @@ Dieser Bau ist beweglich und lässt sich nicht berechnen. Er braucht mehr Halt.;
 Dieses Bauteil abreißen;
 Dieses Bauteil gibt es nicht.;
 Doppelt so schnell (Taste 2);
+Draufsicht aufs Grundstück mit Bushaltestelle und Parkplatz (Taste M);
 Drei Holzstützen unter einer Decke. Reiß die mittlere ab (Werkzeug Abriss): Die Decke liegt dann nur noch außen auf, kommt auf etwa 110 %, knarzt und bricht nach ein paar Spielstunden. Strg+Z holt die Stütze zurück.;
 Dreimal derselbe Bau mit 4 m Spannweite: Holz, Stahlbeton, Stahl. Holz ist am stärksten ausgelastet, Stahl am wenigsten.;
 Ein 6 m langer Stahlträger mit 2 t in der Mitte. In der Mitte biegt er sich am stärksten durch.;
@@ -208,6 +218,7 @@ Erst ein Bauteil mit „Auswahl“ anklicken.;
 Erstattung {0};
 Es gibt nichts zu tilgen.;
 Es gibt noch keinen gespeicherten Bau.;
+Fertig ausgebaut;
 Fertig gebaut: {0}.;
 Fertigen Bau zu einem Prüffall laden (ersetzt den jetzigen Bau);
 Finanzen;
@@ -244,8 +255,6 @@ Gestern sind {0} Gäste weitergezogen: {1}.;
 "Gewicht: {0}
 ";
 Grau = liegt auf dem Boden oder im Boden (Fundament) · Zickzack = Riss im Mauerwerk;
-Haltestelle Stufe 2 ({0});
-Haltestelle fertig ausgebaut;
 Hauptmenü;
 Herbst;
 Hier ist schon ein Raum ({0}).;
@@ -264,9 +273,10 @@ Imbiss: Wareneinsatz;
 Imbiss: {0} Gäste;
 Jahresabschluss Jahr {0};
 Jede Decke trägt die Last von Gästen und Möbeln ({0:0} kg je m²).;
-Jeder Stellplatz bringt etwa 0,3 Standardgäste am Tag, solange er frei ist.;
+Karte;
 Kaum Druck oder Zug;
 Keinen Raum bauen (Esc);
+Klick auf Haltestelle oder Parkplatz zum Bauen · M oder Esc = zurück zum Turm;
 Kommt mit einer späteren Fassung (Auto-Bremse, Währung);
 Kontostand am Ende: {0} · Kredit: {1};
 Kontostand und Bilanz des letzten Tages. Klick öffnet die Verwaltung (Taste O).;
@@ -282,6 +292,7 @@ Kredit: {0} von {1} Rahmen;
 Kreditzinsen;
 Laden;
 Laden ging nicht: {0};
+Landstraße;
 "Last auf dem Boden: {0:0} kg je m²
 ";
 "Liegt im Boden und verteilt das Gewicht auf mehr Fläche. Auf der Bodenlinie ziehen:
@@ -302,6 +313,7 @@ Meldung schließen;
 Mit Strg+Z lässt sich das zurücknehmen.;
 Mit dem alten Holzmotel anfangen: Frühling, Tag 1;
 Mit eingestürzt:;
+Motel;
 Neues Spiel;
 Nichts mehr rückgängig zu machen.;
 Nichts zu wiederholen.;
@@ -313,8 +325,9 @@ Normale Geschwindigkeit (Taste 1): 2 Spielminuten je Sekunde;
 Im Spiel sieht man den Boden nur dort, wo man eine Probebohrung gemacht hat.";
 Optionen;
 Pacht;
-Parkplatz voll ausgebaut;
-Parkplatz: {0} von {1} Stellplätzen, {2} gerade belegt.;
+"Parkplatz
+{0} von {1} Stellplätzen, {2} gerade belegt. Jeder freie Stellplatz bringt etwa 0,3 Standardgäste am Tag; sie zahlen mehr als Rucksacktouristen und bleiben länger.";
+Parkplatz: {0} Stellplätze, {1} belegt;
 Pause;
 Pause an/aus (Taste Q). Das Spiel startet in Pause. Bauen geht auch in der Pause.;
 Pause. Bauen geht weiter.;
@@ -349,6 +362,7 @@ Sandsäcke mit {0};
 "Sandsäcke zum Ausprobieren: auf einen Träger, eine Decke oder einen Stützenkopf klicken.
 Auf vorhandene Sandsäcke klicken = wieder wegnehmen.";
 Sandsäcke {0};
+Schließen;
 Schließen (O oder Esc);
 Schließen (R oder Esc);
 Schon erforscht.;
@@ -371,7 +385,6 @@ Statik: Wie viel Kraft braucht jedes Teil?;
 Steht schon in der Warteschlange.;
 Steht sicher;
 Strom und Wasser;
-Stufe 2 braucht die Forschung „Haltestelle Stufe 2“.;
 Stufe 2 braucht erst die Forschung „Haltestelle Stufe 2“.;
 Stütze;
 Tag {0} · {1:00}:{2:00};
@@ -393,16 +406,17 @@ Trägt gerade nichts.;
 Trümmer Nr. {0} gibt es schon.;
 Trümmer räumen;
 Trümmerhaufen weggeräumt.;
+Turm;
 Türme aus einem Material: Holz 4 Stockwerke, Mauerwerk (mit Holzdecken) 5, Stahlbeton 18. Noch eins mehr wäre überlastet.;
 Unbekanntes Material „{0}“.;
 Unterhalt Haltestelle und Parkplatz;
-Unterhalt: {0} am Tag.;
 Uprise – Bau-Sandkasten;
 Uprise – Motel (Stufe 0.4);
 Verbrauch;
 Verformung (V);
 Verwaltung;
 Viermal so schnell (Taste 3). Bei einer Warnung geht es auf 1× zurück.;
+Voll ausgebaut;
 "Von {0} bis {1}
 ";
 Wand;
@@ -433,6 +447,7 @@ Zur Stelle;
 Zurück ins Hauptmenü;
 Zurück ins Hauptmenü. Nicht gespeicherter Fortschritt geht verloren.;
 Zurück ins Spiel (Esc);
+Zurück zur Seitenansicht (Taste M oder Esc);
 Zustand: {0};
 Zweimal dasselbe Holzhaus, oben liegen 2 m Moor, darunter Lehm. Links 1 m tiefe Fundamente: Sie stehen noch im Moor und sinken ein. Rechts 3 m tief: Sie reichen in den Lehm, das Haus bleibt, wo es ist. Probebohrung zeigt die Schichten.;
 [b]Bilanz der letzten Tage[/b];
@@ -440,7 +455,6 @@ Zweimal dasselbe Holzhaus, oben liegen 2 m Moor, darunter Lehm. Links 1 m tiefe 
 [b]Gewinn diese Jahreszeit: {0}[/b];
 [b]Gewinn: {0}[/b];
 [b]Kredit[/b];
-[color=#9aa]Bis die Karte kommt, baust du Haltestelle und Parkplatz hier.[/color];
 [color=#9aa]Die dringendsten Probleme mit Sprung-Knopf kommen mit dem Rest der Oberfläche.[/color];
 [color=#ff8a7a]Im Minus seit {0} Tagen: noch {1} Tage bis zur Pleite.[/color];
 [color=#ffd27a]Heute weitergezogen: {0} ({1})[/color];
@@ -548,3 +562,5 @@ Der letzte Bericht steht in der Verwaltung.";
 "⚠ Steht auf keiner Decke mehr.
 ";
 ✓ {0} · erforscht;
+🚌 Haltestelle;
+🚌 Haltestelle ★;

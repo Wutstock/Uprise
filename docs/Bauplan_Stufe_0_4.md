@@ -1,6 +1,6 @@
 # Bauplan Stufe 0.4 – Das Motel
 
-**Fassung:** 1.4 · **Datum:** 09.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 17 und 18
+**Fassung:** 1.5 · **Datum:** 09.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 17 und 18
 **Status:** ✅ freigegeben (Norman 09.12.2026: F1 ja, F2 ja). Früher: 🟡 Entwurf zur Freigabe. Norman hat am 09.12.2026 Stufe 0.4 freigegeben, „Bauplan zuerst“. Gebaut wird erst, wenn die zwei Fragen in Abschnitt 19 beantwortet sind; den **Umbau (Teil A)** beginnen wir schon vorher, weil er für Spieler nichts ändert.
 **Grundlage:** Designreferenz v0.24 (Abschnitte 1.2, 1.6, 1.7, 2.3, 3.1, 3.3, 3.8, 7.3, 7.4, 8.1–8.7, 9, 10, 13; Leitplanke L12), `Zahlenpaket_v0_3.md` (Abschnitte 3.2, 3.3, 4, 6–12), `UI-Konzept_v0_4.md` (freigegeben, OF-029 ✅), `docs/Code-Richtlinie.md`, `docs/Code-Pruefung_Stufe_0_3.md`.
 
@@ -56,7 +56,7 @@ Bis 0.3 war Uprise ein **Bau-Sandkasten mit echter Statik**. Ab 0.4 wird daraus 
 | **D Geld** | Kasse, laufende Kosten, Kredit, Pleite, Bericht je Jahreszeit, Geld-Ansicht | Motel verliert Geld wie geplant · ✅ 09.12.2026, siehe Abschnitt 10a |
 | **E Gäste** | Anreise, Rezeption, Belegung, Zahlungsbereitschaft, Zufriedenheit, Bewertung, Ruf | **erste echte Spielrunde** – Zwischenprüfung durch Norman · ✅ gebaut 09.12.2026, siehe Abschnitt 11a; 🔴 Zwischenprüfung durch Norman steht aus |
 | **F Personal und Forschung** | Startteam, Bewerberpool, Hausmeister, Planungsbüro, Forschungsliste | ✅ 09.12.2026, siehe Abschnitt 12a |
-| **G Außenwelt** | Mini-Ebene 2 mit Bushaltestelle und Parkplatz | |
+| **G Außenwelt** | Mini-Ebene 2 mit Bushaltestelle und Parkplatz | ✅ 09.12.2026, siehe Abschnitt 13a |
 | **H Rest-UI** | Kontextmenü, Infofenster mit Reitern, Tipp-Kärtchen, Turmübersicht | Stufe 0.4 vollständig |
 
 Jeder Teil endet mit grünem `pruefen.cmd`, Commit, Push und einem Eintrag im Prüfprotokoll.
@@ -312,7 +312,7 @@ Alle Werte stehen in `Daten/raumarten.json`, nicht im Code. **Raumhöhe** fest 3
 - **E-A3** Ist der Preis höher als die Zahlungsbereitschaft, bucht der Gast mit der Wahrscheinlichkeit 1 − 3 × (Preis/Bereitschaft − 1), also ab einem Drittel zu teuer gar nicht mehr.
 - **E-A4** Ein Bad versorgt 4 Zimmer im selben oder im Nachbar-Stockwerk; die nächstgelegenen Zimmer bekommen es zuerst.
 - **E-A5** Die Gäste laufen noch nicht: Sie stehen eine halbe Spielstunde an der Rezeption und dann im Zimmer. Laufwege ⏸ (kommt mit der Grafik).
-- **E-A6** Haltestelle und Parkplatz baut man vorerst im Reiter „Außenanlagen“ der Verwaltung; mit Teil G wandern sie auf die kleine Außenkarte.
+- **E-A6** Haltestelle und Parkplatz baut man vorerst im Reiter „Außenanlagen“ der Verwaltung; mit Teil G wandern sie auf die kleine Außenkarte. ✅ Mit Teil G erledigt, der Reiter ist wieder weg.
 - **E-A7** Verliert ein Gast sein Zimmer (Abriss, kaputt), geht er sofort ohne zu zahlen und bewertet mit 0.
 - **E-A8** Die Anreise eines Tages ist aus Startzahl und Tag fest berechnet: Wer dasselbe Spiel neu lädt, bekommt dieselben Gäste.
 
@@ -355,6 +355,17 @@ Alle Werte stehen in `Daten/raumarten.json`, nicht im Code. **Raumhöhe** fest 3
 - **Bushaltestelle:** 400 €, Popup mit Bild, Preis, Wirkung. Ausbau auf Stufe 2 (+800 €) erst nach Forschung.
 - **Parkplatz:** erste 4 Stellplätze 300 €, je weitere 4 200 €, höchstens 20.
 - Zurück mit Knopf **Turm** oder Esc. Statusleiste und Meldungen bleiben.
+
+### 13a. Stand Teil G (09.12.2026, Felix) ✅
+
+**Was jetzt geht:** Taste **M** oder der Knopf **Karte** in der Statusleiste zeigt das Grundstück von oben: Motel als Dach, Zufahrt, Gehweg, Landstraße. Klick auf die Haltestelle oder den Parkplatz öffnet ein kleines Fenster mit Wirkung, Preis und „Bauen“. Gebaute Stellplätze sieht man einzeln, belegte mit Auto. Der Knopf heißt dann **Turm**; M oder Esc führen zurück. Statusleiste und Meldungen bleiben sichtbar, die Bauleiste verschwindet solange. Der Reiter „Außenanlagen“ in der Verwaltung ist dafür wieder weg.
+
+**Annahmen des Teams (zur Gegenprüfung, Emre):** 🟡
+- **G-A1** Die Karte ist eine schlichte Platzhalter-Zeichnung (Flächen und Linien), keine Pixelgrafik. Grundstück 22 m tief, Motel 6 m tief nah an der Straße, Parkplatz rechts neben dem Motel, Haltestelle auf dem Gehweg vorne links.
+- **G-A2** Die Karte pausiert das Spiel nicht (wie die Verwaltung, F-UI-03). Tempo-Tasten gehen weiter.
+- **G-A3** Der Knopf „Karte“ sitzt vorerst in der Statusleiste neben „Geld-Ansicht“, nicht unten rechts, weil die Hauptleiste unten erst mit Teil H umgebaut wird.
+
+**Noch nicht drin:** Fog of War, Nachbargrundstücke, Straßenausbau (spätere Stufe) · Bilder im Popup (Grafik).
 
 ---
 
@@ -467,3 +478,4 @@ Dazu wird die **Eingabeprobe** um jeden neuen Bedienschritt erweitert (Raum baue
 | 1.2 | 09.12.2026 | Teil D fertig (Abschnitt 10a); Annahmen D-A1 bis D-A8 zur Gegenprüfung |
 | 1.3 | 09.12.2026 | Teil E fertig (Abschnitt 11a); Annahmen E-A1 bis E-A8 und Prüffall 37 zur Gegenprüfung; Zwischenprüfung durch Norman steht aus |
 | 1.4 | 09.12.2026 | Teil F fertig (Abschnitt 12a); Annahmen F-A1 bis F-A6 zur Gegenprüfung |
+| 1.5 | 09.12.2026 | Teil G fertig (Abschnitt 13a); Annahmen G-A1 bis G-A3 zur Gegenprüfung |

@@ -8,12 +8,12 @@ namespace Uprise.Darstellung;
 
 /// <summary>
 /// Verwaltung (UI-Konzept 8; Bauplan 0.4, Abschnitt 14), Taste O: grosses Fenster mit den Reitern Übersicht, Finanzen und
-/// Berichte. Das Spiel laeuft weiter (F-UI-03). Preise, Personal und Dienstleister kommen mit den Teilen E und F.
+/// Berichte und Personal. Das Spiel laeuft weiter (F-UI-03). Preise und Dienstleister kommen mit Teil H.
 /// Zeigt nur an und meldet Kredit-Wuensche; rechnen tut der Kern.
 /// </summary>
 public partial class Verwaltung : Control
 {
-    public const int UebersichtReiter = 0, FinanzenReiter = 1, BerichteReiter = 2, AussenReiter = 3, PersonalReiter = 4;
+    public const int UebersichtReiter = 0, FinanzenReiter = 1, BerichteReiter = 2, PersonalReiter = 3;
 
     /// <summary>Kredit-Knoepfe: so viel auf einmal.</summary>
     public const double KreditSchritt = 1000;
@@ -23,9 +23,6 @@ public partial class Verwaltung : Control
     private readonly RichTextLabel _finanzen = Textfeld();
     private readonly RichTextLabel _bericht = Textfeld();
     private readonly OptionButton _berichtWahl = new();
-    private readonly RichTextLabel _aussen = Textfeld();
-    private readonly Button _haltestelle;
-    private readonly Button _stellplaetze;
     private readonly Button _aufnehmen;
     private readonly Button _tilgen;
     private readonly Button _allesTilgen;
@@ -36,12 +33,6 @@ public partial class Verwaltung : Control
 
     /// <summary>Betrag &gt; 0 = Kredit aufnehmen, &lt; 0 = tilgen.</summary>
     public event Action<double>? KreditGewuenscht;
-
-    /// <summary>Bushaltestelle bauen oder ausbauen (bis die Karte kommt, Teil G).</summary>
-    public event Action? HaltestelleGewuenscht;
-
-    /// <summary>4 Stellplaetze dazubauen.</summary>
-    public event Action? StellplaetzeGewuenscht;
 
     public Verwaltung()
     {
@@ -89,14 +80,6 @@ public partial class Verwaltung : Control
         berichte.AddChild(_bericht);
         _reiter.AddChild(berichte);
 
-        var aussen = Seite(T("Außenanlagen"), _aussen);
-        var knoepfe = Zeile(6);
-        _haltestelle = Knopf("", T("Busse bringen Gäste, vor allem Rucksacktouristen. Hebt die Anbindung."), () => HaltestelleGewuenscht?.Invoke());
-        _stellplaetze = Knopf("", T("Jeder Stellplatz bringt etwa 0,3 Standardgäste am Tag, solange er frei ist."), () => StellplaetzeGewuenscht?.Invoke());
-        knoepfe.AddChild(_haltestelle);
-        knoepfe.AddChild(_stellplaetze);
-        aussen.AddChild(knoepfe);
-        _reiter.AddChild(aussen);
         var rollen = new ScrollContainer { Name = T("Personal"), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         Personal.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         rollen.AddChild(Personal);
@@ -125,35 +108,7 @@ public partial class Verwaltung : Control
         _tilgen.Disabled = _welt.Kredit.Schuld <= 0;
         _allesTilgen.Disabled = _welt.Kredit.Schuld <= 0;
         BerichteFuellen(_welt.Berichte);
-        var a = _welt.Aussenanlagen;
-        _aussen.Text = AussenText(_welt);
-        _haltestelle.Text = a.HaltestellePreis is { } hp
-            ? (a.HaltestelleStufe == 0 ? T("Bushaltestelle bauen ({0})", Mass.Euro(hp)) : T("Haltestelle Stufe 2 ({0})", Mass.Euro(hp)))
-            : T("Haltestelle fertig ausgebaut");
-        _haltestelle.Disabled = a.HaltestellePreis is null || a.HaltestelleStufe == 1 && !a.Stufe2Erlaubt;
-        _stellplaetze.Text = a.StellplatzPreis is { } sp ? T("+4 Stellplätze ({0})", Mass.Euro(sp)) : T("Parkplatz voll ausgebaut");
-        _stellplaetze.Disabled = a.StellplatzPreis is null;
         Personal.Fuellen(_welt);
-    }
-
-    internal Vector2 HaltestelleKnopfMitte => _haltestelle.GetGlobalRect().GetCenter();
-
-    private static string AussenText(Spielwelt w)
-    {
-        var a = w.Aussenanlagen;
-        var t = new System.Text.StringBuilder();
-        t.AppendLine(T("[color=#9aa]Bis die Karte kommt, baust du Haltestelle und Parkplatz hier.[/color]"));
-        t.AppendLine();
-        t.AppendLine(a.HaltestelleStufe switch
-        {
-            0 => T("Bushaltestelle: keine. Ohne sie kommt etwa 1 Gast am Tag zufällig vorbei."),
-            1 => T("Bushaltestelle: vorhanden. 4 Busse am Tag (8, 12, 16, 20 Uhr)."),
-            _ => T("Bushaltestelle: Stufe 2, überdacht mit Fahrplan. 5 Busse am Tag."),
-        });
-        if (a.HaltestelleStufe == 1 && !a.Stufe2Erlaubt) t.AppendLine(T("Stufe 2 braucht die Forschung „Haltestelle Stufe 2“."));
-        t.AppendLine(T("Parkplatz: {0} von {1} Stellplätzen, {2} gerade belegt.", a.Stellplaetze, a.HoechstensStellplaetze, w.Gaeste.Stellplaetzebelegt));
-        t.AppendLine(T("Unterhalt: {0} am Tag.", Mass.Euro(a.UnterhaltJeTag)));
-        return t.ToString();
     }
 
     internal Vector2 KreditKnopfMitte => _aufnehmen.GetGlobalRect().GetCenter();

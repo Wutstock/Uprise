@@ -167,6 +167,7 @@ public partial class Hauptszene : Node2D
         _tasten.Belegen(Tastenbelegung.Abbrechen, Abbrechen);
         _tasten.Belegen(Tastenbelegung.Verwaltung, _geld.VerwaltungUmschalten);
         _tasten.Belegen(Tastenbelegung.Forschung, _personal.ForschungUmschalten);
+        _tasten.Belegen(Tastenbelegung.Karte, _gaeste.KarteUmschalten);
     }
 
     // ---------- Zeit (Stufe 0.3) ----------
@@ -225,6 +226,7 @@ public partial class Hauptszene : Node2D
         _geld.NeuesSpiel();
         _gaeste.Auffrischen();
         _ui.Forschung.Schliessen();
+        if (_gaeste.KarteOffen) _ui.KarteZeigen(_welt, false);
         MaterialienPruefen();
         _kamera.GelaendeBreiteMeter = _bauwerk.Grundstueck.BreiteMeter;
         if (_welt.Art == Spielart.Motel) BodenZeigen(false);
@@ -332,6 +334,11 @@ public partial class Hauptszene : Node2D
         if (_ui.Forschung.Visible)
         {
             _ui.Forschung.Schliessen();
+            return;
+        }
+        if (_gaeste.KarteOffen)
+        {
+            _gaeste.KarteUmschalten();
             return;
         }
         if (_ui.RaumfensterSchliessen()) return;

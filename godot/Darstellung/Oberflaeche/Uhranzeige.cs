@@ -13,6 +13,7 @@ public partial class Uhranzeige : PanelContainer
     private readonly Label _uhr = new() { CustomMinimumSize = new Vector2(120, 0) };
     private readonly Button _geld;
     private readonly Button _geldAnsicht;
+    private readonly Button _karte;
     private readonly Label _gaeste = new() { TooltipText = T("Bewertung der Gäste der letzten 3 Tage und belegte Zimmer") , MouseFilter = MouseFilterEnum.Pass };
     private readonly Dictionary<int, Button> _tempoKnoepfe = new();
     private readonly Button _bodenKnopf;
@@ -22,6 +23,9 @@ public partial class Uhranzeige : PanelContainer
     public event Action? TruemmerRaeumenGedrueckt;
     public event Action? GeldGedrueckt;
     public event Action<bool>? GeldAnsichtUmgeschaltet;
+
+    /// <summary>Knopf „Karte“ bzw. „Turm“ (Taste M).</summary>
+    public event Action? KarteGedrueckt;
 
     public Uhranzeige()
     {
@@ -56,6 +60,8 @@ public partial class Uhranzeige : PanelContainer
             () => GeldAnsichtUmgeschaltet?.Invoke(_geldAnsicht!.ButtonPressed));
         _geldAnsicht.ToggleMode = true;
         zeile.AddChild(_geldAnsicht);
+        _karte = Knopf(T("Karte"), T("Draufsicht aufs Grundstück mit Bushaltestelle und Parkplatz (Taste M)"), () => KarteGedrueckt?.Invoke());
+        zeile.AddChild(_karte);
         zeile.AddChild(Knopf(T("Trümmer räumen"), T("Alle Trümmer wegräumen (in Stufe 0.3 kostenlos)"), () => TruemmerRaeumenGedrueckt?.Invoke()));
     }
 
@@ -66,6 +72,7 @@ public partial class Uhranzeige : PanelContainer
         _geld.Visible = motel;
         _gaeste.Visible = motel;
         _geldAnsicht.Visible = motel;
+        _karte.Visible = motel;
         if (!motel) _geldAnsicht.SetPressedNoSignal(false);
     }
 
@@ -100,6 +107,14 @@ public partial class Uhranzeige : PanelContainer
     }
 
     public void SetzeBoden(bool an) => _bodenKnopf.SetPressedNoSignal(an);
+
+    public void SetzeKarte(bool offen)
+    {
+        _karte.Text = offen ? T("Turm") : T("Karte");
+        _karte.TooltipText = offen ? T("Zurück zur Seitenansicht (Taste M oder Esc)") : T("Draufsicht aufs Grundstück mit Bushaltestelle und Parkplatz (Taste M)");
+    }
+
+    internal Vector2 KarteMitte => _karte.GetGlobalRect().GetCenter();
 
     public void SetzeGeldAnsicht(bool an) => _geldAnsicht.SetPressedNoSignal(an);
 }
