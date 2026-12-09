@@ -261,6 +261,13 @@ public static class Eingabeprobe
         await Bild(s);
         await Klick(s, s.Ui.ReparierenMitte);
         Pruefe("„Reparieren“ macht das kaputte Zimmer wieder benutzbar", s.Welt.Raumplan.Finde(kaputt.Id) is { Kaputt: false, Zustand: 1 });
+        await Klick(s, s.Ui.Info.ReiterMitte(Infofenster.BauReiter));
+        Pruefe("Infofenster eines Raums hat Reiter; „Bau“ zeigt das Tragwerk", s.Ui.Info.Reiter == Infofenster.BauReiter
+            && s.Ui.Info.ReiterText(Infofenster.BauReiter).Contains("Tragwerk dieses Raums") && s.Ui.Info.ReiterText(Infofenster.BauReiter).Contains("Stütze"));
+        await Klick(s, s.Ui.Info.ReiterMitte(Infofenster.GeldReiter));
+        Pruefe("„Geld“ zeigt Einnahmen und Kosten des Raums", s.Ui.Info.Reiter == Infofenster.GeldReiter
+            && s.Ui.Info.ReiterText(Infofenster.GeldReiter).Contains("Einnahmen heute") && s.Ui.Info.ReiterText(Infofenster.GeldReiter).Contains("Reparaturen"));
+        s.Ui.Info.Reiter = Infofenster.UeberblickReiter;
         s.Auswaehlen(null);
 
         // 24e. Rechtsklick-Menue (UI-Konzept 4): Raum, freie Flaeche; Esc und Klick daneben schliessen; Abriss fragt nach.

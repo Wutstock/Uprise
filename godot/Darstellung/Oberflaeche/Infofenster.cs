@@ -13,6 +13,14 @@ public partial class Infofenster : PanelContainer
     private readonly Label _text = new();
     private readonly Button _reparieren;
 
+    /// <summary>Bei Raeumen: Reiter Ueberblick, Bau, Geld (UI-Konzept 5). Geld erst im Motel (U3).</summary>
+    private readonly TabContainer _reiter = new() { Visible = false, CustomMinimumSize = new Vector2(420, 0) };
+    private readonly Label _ueberblick = new() { Name = T("Überblick"), AutowrapMode = TextServer.AutowrapMode.WordSmart };
+    private readonly Label _bau = new() { Name = T("Bau"), AutowrapMode = TextServer.AutowrapMode.WordSmart };
+    private readonly Label _geld = new() { Name = T("Geld"), AutowrapMode = TextServer.AutowrapMode.WordSmart };
+
+    public const int UeberblickReiter = 0, BauReiter = 1, GeldReiter = 2;
+
     public event Action? AbreissenGedrueckt;
     public event Action? ReparierenGedrueckt;
 
@@ -24,6 +32,10 @@ public partial class Infofenster : PanelContainer
         var spalte = new VBoxContainer();
         AddChild(spalte);
         spalte.AddChild(_text);
+        _reiter.AddChild(_ueberblick);
+        _reiter.AddChild(_bau);
+        _reiter.AddChild(_geld);
+        spalte.AddChild(_reiter);
         _reparieren = Knopf("", T("Auf 100 % reparieren lassen (1 % Zustand kostet 0,5 % des Baupreises)"), () => ReparierenGedrueckt?.Invoke());
         spalte.AddChild(_reparieren);
         spalte.AddChild(Knopf(T("Abreißen (Entf)"), T("Dieses Bauteil abreißen"), () => AbreissenGedrueckt?.Invoke()));
@@ -42,14 +54,37 @@ public partial class Infofenster : PanelContainer
     public void ZeigeText(string text)
     {
         Visible = true;
+        _reiter.Visible = false;
+        _text.Visible = true;
         _text.Text = text;
     }
+
+    /// <summary>Raum mit Reitern; <paramref name="geld"/> null = Reiter Geld ausblenden.</summary>
+    public void ZeigeRaum(string ueberblick, string bau, string? geld)
+    {
+        Visible = true;
+        _text.Visible = false;
+        _reiter.Visible = true;
+        _ueberblick.Text = ueberblick;
+        _bau.Text = bau;
+        _geld.Text = geld ?? "";
+        _reiter.SetTabHidden(GeldReiter, geld is null);
+        if (geld is null && _reiter.CurrentTab == GeldReiter) _reiter.CurrentTab = UeberblickReiter;
+    }
+
+    internal int Reiter { get => _reiter.CurrentTab; set => _reiter.CurrentTab = value; }
+
+    internal string ReiterText(int reiter) => reiter switch { BauReiter => _bau.Text, GeldReiter => _geld.Text, _ => _ueberblick.Text };
+
+    internal Vector2 ReiterMitte(int reiter) => _reiter.GetTabBar().GetTabRect(reiter).GetCenter() + _reiter.GetTabBar().GlobalPosition;
 
     public void Zeigen(Bauteil? b, Materialkatalog katalog, bool haengt, TeilErgebnis? statik, string? versagen, string? gruendung,
         string? zustand = null)
     {
         Visible = b is not null;
         if (b is null) return;
+        _reiter.Visible = false;
+        _text.Visible = true;
         var k = katalog.Berechne(b);
         _text.Text =
             T("{0} Nr. {1}\n", Bauteil.ArtName(b.Art), b.Id) +

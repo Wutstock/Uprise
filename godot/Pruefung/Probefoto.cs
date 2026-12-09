@@ -5,7 +5,7 @@ namespace Uprise.Darstellung;
 
 /// <summary>
 /// Pruefhilfe fuer das Team (nicht fuer Spieler): Mit "-- --probefoto=PFAD [--zoom=STUFE] [--beispiel]
-/// [--beispielbau=NR] [--motel=STARTZAHL] [--menue] [--pausemenue] [--statik] [--verformung] [--auswahl=ID] [--boden] [--pause] [--raumbau=VON,BIS,STOCK] [--stunden=N] [--bohren=M,M] [--normal] [--geldansicht] [--verwaltung=REITER] [--haltestelle] [--forschen=ID] [--forschung] [--karte] [--stellplaetze=N] [--kontext=X,Y]"
+/// [--beispielbau=NR] [--motel=STARTZAHL] [--menue] [--pausemenue] [--statik] [--verformung] [--auswahl=ID] [--boden] [--pause] [--raumbau=VON,BIS,STOCK] [--stunden=N] [--bohren=M,M] [--normal] [--geldansicht] [--verwaltung=REITER] [--haltestelle] [--forschen=ID] [--forschung] [--karte] [--stellplaetze=N] [--kontext=X,Y] [--inforeiter=N]"
 /// baut das Spiel ein Beispiel auf, speichert ein Bildschirmfoto und beendet sich. So lassen sich Ansicht und
 /// Raster ohne Klicken pruefen.
 /// </summary>
@@ -48,6 +48,8 @@ public static class Probefoto
         if (int.TryParse(auswahl, out int id)) szene.Auswaehlen(id);
         string? raum = args.FirstOrDefault(a => a.StartsWith("--raum="))?["--raum=".Length..];
         if (int.TryParse(raum, out int raumId)) szene.RaumAuswaehlen(raumId);
+        string? inforeiter = args.FirstOrDefault(a => a.StartsWith("--inforeiter="))?["--inforeiter=".Length..];
+        if (int.TryParse(inforeiter, out int ir)) szene.Ui.Info.Reiter = ir;
         string? anbieten = args.FirstOrDefault(a => a.StartsWith("--raumfenster="))?["--raumfenster=".Length..];
         if (anbieten?.Split(',').Select(int.Parse).ToArray() is [var rv, var rb, var rs]) szene.RaumAnbieten(rv, rb, rs);
         string? zoom = args.FirstOrDefault(a => a.StartsWith("--zoom="))?["--zoom=".Length..];

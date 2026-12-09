@@ -460,7 +460,9 @@ public partial class Hauptszene : Node2D
         _ui.ZeigeReparatur(auswahl is null || _welt.Art != Spielart.Motel ? null : _welt.Instandhaltung.ReparaturEuro(auswahl));
         if (auswahl is null && _ansicht.RaumAuswahlId is { } rid && _welt.Raumplan.Finde(rid) is { } raum)
         {
-            _ui.ZeigeRaum(Infotexte.Raum(_welt.Raumplan, raum) + (_welt.Art == Spielart.Motel ? Infotexte.Gaeste(_welt.Gaeste, raum) : ""));
+            bool motel = _welt.Art == Spielart.Motel;
+            _ui.ZeigeRaum(Infotexte.Raum(_welt.Raumplan, raum) + (motel ? Infotexte.Gaeste(_welt.Gaeste, raum) : ""),
+                Infotexte.RaumBau(_bauwerk, _welt.Raumplan, raum), motel ? Infotexte.RaumGeld(_welt, raum) : null);
             _ui.ZeigeReparatur(_welt.Instandhaltung.ReparaturEuro(raum));
         }
         else if (_ansicht.RaumAuswahlId is not null) _ansicht.RaumAuswahlId = null;

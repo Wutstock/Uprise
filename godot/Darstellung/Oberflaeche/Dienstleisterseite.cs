@@ -28,6 +28,8 @@ public partial class Dienstleisterseite : VBoxContainer
 
     private bool _zweiter;
 
+    private const char Zeilenende = (char)10;
+
     public void Fuellen(Spielwelt w)
     {
         var f = w.Baufirma;
@@ -36,19 +38,19 @@ public partial class Dienstleisterseite : VBoxContainer
         double k = w.Schwierigkeit.Kosten;
         _trupp.Text = _zweiter ? T("Zweiten Bautrupp abbestellen") : T("Zweiten Bautrupp mieten ({0} am Tag)", Mass.Euro(s.ZweiterBautruppJeTag * k));
         var t = new System.Text.StringBuilder();
-        t.AppendLine(T("[b]Baufirma[/b] · {0} Bautrupp(s)", f.Trupps));
-        if (f.Auftraege.Count == 0) t.AppendLine(T("Keine Bauaufträge."));
+        t.Append(T("[b]Baufirma[/b] · {0} Bautrupp(s)", f.Trupps)).Append('\n');
+        if (f.Auftraege.Count == 0) t.Append(T("Keine Bauaufträge.")).Append('\n');
         var inArbeit = f.InArbeit.Select(a => a.Id).ToHashSet();
         foreach (var a in f.Auftraege)
-            t.AppendLine(T("· {0} – {1}, noch {2}{3}", a.Titel, Mass.Prozent(a.Fortschritt), Mass.Bauzeit(a.RestStunden, 0),
-                inArbeit.Contains(a.Id) ? "" : T(" (wartet)")));
-        t.AppendLine();
-        t.AppendLine(T("[b]Wartung[/b] · {0} je Raum am Tag{1}", Mass.Euro(s.WartungJeRaumUndTag * k * (1 - w.Betriebskosten.Wartungsrabatt())),
-            w.Betriebskosten.Wartungsrabatt() > 0 ? T(" (30 % günstiger dank Hausmeister)") : ""));
-        t.AppendLine(T("[b]Reinigung[/b] · {0} je belegter Nacht, {1} je Gemeinschaftsraum am Tag",
-            Mass.Euro(s.ReinigungJeBelegterNacht * k), Mass.Euro(s.ReinigungJeGemeinschaftsraumUndTag * k)));
+            t.Append(T("· {0} – {1}, noch {2}{3}", a.Titel, Mass.Prozent(a.Fortschritt), Mass.Bauzeit(a.RestStunden, 0),
+                inArbeit.Contains(a.Id) ? "" : T(" (wartet)"))).Append(Zeilenende);
+        t.Append('\n');
+        t.Append(T("[b]Wartung[/b] · {0} je Raum am Tag{1}", Mass.Euro(s.WartungJeRaumUndTag * k * (1 - w.Betriebskosten.Wartungsrabatt())),
+            w.Betriebskosten.Wartungsrabatt() > 0 ? T(" (30 % günstiger dank Hausmeister)") : "")).Append(Zeilenende);
+        t.Append(T("[b]Reinigung[/b] · {0} je belegter Nacht, {1} je Gemeinschaftsraum am Tag",
+            Mass.Euro(s.ReinigungJeBelegterNacht * k), Mass.Euro(s.ReinigungJeGemeinschaftsraumUndTag * k))).Append(Zeilenende);
         if (w.Forschung.Erforscht("buchhaltung1"))
-            t.AppendLine(T("[color=#9aa]Eigenes Reinigungspersonal und eigene Handwerker kommen in einer späteren Stufe.[/color]"));
+            t.Append(T("[color=#9aa]Eigenes Reinigungspersonal und eigene Handwerker kommen in einer späteren Stufe.[/color]")).Append('\n');
         _text.Text = t.ToString();
     }
 

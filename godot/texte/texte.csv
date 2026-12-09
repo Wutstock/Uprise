@@ -15,6 +15,10 @@ Dann ist niemand mehr an der Rezeption: Es checkt kein Gast mehr ein.";
 "
 Der Riss zählt wie 100 % Überlast.";
 "
+Einzelne Teile: mit „Auswahl“ anklicken oder Rechtsklick → Info.";
+"
+Genauere Zahlen gibt es mit der Forschung „Buchhaltung 1“.";
+"
 Ist der Preis höher als das, was ein Gast zahlen will, bucht er seltener; ein Drittel darüber gar nicht mehr.";
 "
 Mauerwerk gibt es nach der Forschung.";
@@ -90,6 +94,7 @@ Abriss;
 Abriss {0};
 Alle Trümmer wegräumen (in Stufe 0.3 kostenlos);
 Alles tilgen;
+Am stärksten belastet: {0} Nr. {1} mit {2};
 Ansicht zur Stelle bewegen (Leertaste);
 Auf 100 % reparieren lassen (1 % Zustand kostet 0,5 % des Baupreises);
 "Auf den Boden klicken: zeigt die Bodenschichten an dieser Stelle bis 10 m Tiefe.
@@ -102,6 +107,7 @@ Bau;
 Bau abbrechen: Nicht Gebautes gibt es voll zurück, schon Gebautes zur Hälfte. Was steht, bleibt stehen.;
 Bau abbrechen…;
 Bau speichern (Strg+S);
+Bau und Reparaturen bisher: {0};
 Bauauftrag {0};
 Bauen ({0});
 Baufirma (1 Bautrupp);
@@ -222,6 +228,8 @@ Eine Holzstütze unter 27 t (etwa 110 %): Sie knarzt, die Warnmeldung kommt, und
 Eine Stahlbetonstütze mit 5 t Sandsäcken obendrauf. Alles, was oben drückt, kommt unten im Boden an.;
 Eine {0} steht senkrecht.;
 Einen Teil des Kredits zurückzahlen;
+"Einnahmen heute: {0}
+";
 Einnahmen {0} · Ausgaben {1};
 Einreihen ({0});
 Einstellen;
@@ -259,6 +267,7 @@ Gast: {0}, reist an Tag {1} ab · zufrieden zu {2:0} von 100;
 Geht hier nicht.;
 Geht nicht.;
 Geladen ({0} Bauteile).;
+Geld;
 Geld von der Bank leihen. Zinsen am Ende jeder Jahreszeit.;
 Geld-Ansicht;
 Gerade keine. Zur nächsten Jahreszeit kommen neue.;
@@ -268,6 +277,7 @@ Gespeicherten Bau laden;
 Gespeicherten Stand laden;
 Gestern ist 1 Gast weitergezogen: {0}.;
 Gestern sind {0} Gäste weitergezogen: {1}.;
+Gewicht zusammen: {0};
 "Gewicht: {0}
 ";
 Gleichen Raum daneben bauen;
@@ -285,6 +295,8 @@ Im Minus nimmt niemand Aufträge an. Erst Geld beschaffen (Kredit in der Verwalt
 Im Minus! Noch 1 Tag bis zur Pleite. Kredit aufnehmen oder Kosten senken.;
 Im Minus! Noch {0} Tage bis zur Pleite. Kredit aufnehmen oder Kosten senken.;
 Im Sandkasten ist alles erforscht.;
+"Im Schnitt am Tag: {0}{1}
+";
 Imbiss;
 Imbiss: Wareneinsatz;
 Imbiss: {0} Gäste;
@@ -293,6 +305,7 @@ Jahresabschluss Jahr {0};
 Jede Decke trägt die Last von Gästen und Möbeln ({0:0} kg je m²).;
 Karte;
 Kaum Druck oder Zug;
+Kein Tragwerk gefunden.;
 Keine Bauaufträge.;
 Keinen Raum bauen (Esc);
 Klick auf Haltestelle oder Parkplatz zum Bauen · M oder Esc = zurück zum Turm;
@@ -313,6 +326,10 @@ Laden;
 Laden ging nicht: {0};
 Landstraße;
 "Last auf dem Boden: {0:0} kg je m²
+";
+"Laufende Kosten heute (Wartung, Strom und Wasser): {0}
+";
+"Letzte {0} Tage: {1} ein, {2} aus
 ";
 "Liegt im Boden und verteilt das Gewicht auf mehr Fläche. Auf der Bodenlinie ziehen:
 Breite = gezogene Länge, Tiefe 1, 2 oder 3 m (rechts wählen). Ein tieferes Fundament reicht in eine bessere Bodenschicht.
@@ -386,6 +403,7 @@ Sandsäcke mit {0};
 "Sandsäcke zum Ausprobieren: auf einen Träger, eine Decke oder einen Stützenkopf klicken.
 Auf vorhandene Sandsäcke klicken = wieder wegnehmen.";
 Sandsäcke {0};
+Schlechtester Zustand im Tragwerk: {0};
 Schließen;
 Schließen (O oder Esc);
 Schließen (R oder Esc);
@@ -425,6 +443,8 @@ Teurer;
 Tiefe:;
 Tilgen geht jederzeit, eine Pflichtrate gibt es nicht.;
 Tragwerk aus Holz neu: {0} ({1}, {2});
+"Tragwerk dieses Raums:
+";
 Tragwerk: alles schon da;
 Träger;
 "Träger = Balken (schmal). Trägt Last und leitet sie zu den Stützen.
@@ -584,6 +604,8 @@ Der letzte Bericht steht in der Verwaltung.";
 {0}: {1} · {2};
 {0}× {1};
 · {0} – {1}, noch {2}{3};
+· {0}× {1} aus {2};
+Überblick;
 Überlappt mit {0} Nr. {1}.;
 Übernachtung {0};
 Übersicht;

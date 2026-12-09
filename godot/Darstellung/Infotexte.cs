@@ -59,6 +59,48 @@ internal static class Infotexte
         return text + T("Gast: {0}, reist an Tag {1} ab · zufrieden zu {2:0} von 100", klasse.Name, gast.AbreiseTag, g.Zufriedenheit(gast, r));
     }
 
+    /// <summary>Reiter „Bau“ eines Raums (UI-Konzept 5): das Tragwerk im Raum und unter ihm, Material, Gewicht, Auslastung.</summary>
+    public static string RaumBau(Bauwerk bw, Raumplan plan, Raum r)
+    {
+        int h = plan.Katalog.RaumhoeheM;
+        double boden = r.BodenM(h), decke = boden + h;
+        var teile = bw.Bauteile.Where(b => !b.IstFundament
+            && Math.Max(b.Start.XMeter, b.Ende.XMeter) >= r.VonM && Math.Min(b.Start.XMeter, b.Ende.XMeter) <= r.BisM
+            && Math.Max(b.Start.YMeter, b.Ende.YMeter) >= boden && Math.Min(b.Start.YMeter, b.Ende.YMeter) <= decke).ToList();
+        if (teile.Count == 0) return T("Kein Tragwerk gefunden.");
+        var sb = new System.Text.StringBuilder(T("Tragwerk dieses Raums:\n"));
+        foreach (var g in teile.GroupBy(b => (b.Art, b.MaterialId)).OrderBy(g => g.Key.Art))
+            sb.Append(T("· {0}× {1} aus {2}", g.Count(), Bauteil.ArtName(g.Key.Art), bw.Katalog[g.Key.MaterialId].Name)).Append('\n');
+        sb.Append(T("Gewicht zusammen: {0}", Mass.Gewicht(teile.Sum(b => bw.Katalog.Berechne(b).GewichtKg)))).Append('\n');
+        var statik = bw.Statik;
+        var hoechste = teile.Select(b => (Teil: b, E: statik.Fuer(b.Id))).Where(x => x.E is { AufDemBoden: false })
+            .OrderByDescending(x => x.E!.Auslastung).FirstOrDefault();
+        if (hoechste.E is { } e)
+            sb.Append(T("Am stärksten belastet: {0} Nr. {1} mit {2}", Bauteil.ArtName(hoechste.Teil.Art), hoechste.Teil.Id, Mass.Prozent(e.Auslastung))).Append('\n');
+        double schlechtester = teile.Min(b => bw.ZustandVon(b.Id));
+        sb.Append(T("Schlechtester Zustand im Tragwerk: {0}", Mass.Prozent(schlechtester)));
+        sb.Append(T("\nEinzelne Teile: mit „Auswahl“ anklicken oder Rechtsklick → Info."));
+        return sb.ToString();
+    }
+
+    /// <summary>Reiter „Geld“ eines Raums (UI-Konzept 5): was er die letzten 7 Tage gebracht und gekostet hat, was er heute kostet.</summary>
+    public static string RaumGeld(Spielwelt w, Raum r)
+    {
+        int heute = w.Kalender.Tag, von = Math.Max(1, heute - Uprise.Core.Geld.Raumbilanz.Tage);
+        var buchungen = w.Kasse.Buchungen.Where(b => b.RaumId == r.Id).ToList();
+        double ein = buchungen.Where(b => b.Tag >= von && b.Tag < heute && b.Betrag > 0).Sum(b => b.Betrag);
+        double aus = buchungen.Where(b => b.Tag >= von && b.Tag < heute && b.Betrag < 0 && b.Gruppe != Uprise.Core.Geld.Buchungsgruppe.Bau).Sum(b => b.Betrag);
+        double bau = buchungen.Where(b => b.Gruppe == Uprise.Core.Geld.Buchungsgruppe.Bau).Sum(b => b.Betrag);
+        double einHeute = buchungen.Where(b => b.Tag == heute && b.Betrag > 0).Sum(b => b.Betrag);
+        double bilanz = Uprise.Core.Geld.Raumbilanz.JeTag(w.Kasse, w.Betriebskosten, new[] { r }, heute).GetValueOrDefault(r.Id);
+        return T("Einnahmen heute: {0}\n", Mass.Euro(einHeute))
+            + T("Letzte {0} Tage: {1} ein, {2} aus\n", heute - von, Mass.Euro(ein), Mass.Euro(-aus))
+            + T("Im Schnitt am Tag: {0}{1}\n", bilanz >= 0 ? "+" : "", Mass.Euro(bilanz))
+            + T("Laufende Kosten heute (Wartung, Strom und Wasser): {0}\n", Mass.Euro(w.Betriebskosten.Raumkosten(r)))
+            + T("Bau und Reparaturen bisher: {0}", Mass.Euro(Math.Abs(bau)))
+            + (w.Forschung.Erforscht("buchhaltung1") ? "" : T("\nGenauere Zahlen gibt es mit der Forschung „Buchhaltung 1“."));
+    }
+
     public static string Raum(Raumplan plan, Raum r)
     {
         var art = plan.Katalog[r.ArtId];
