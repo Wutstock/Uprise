@@ -31,6 +31,7 @@ public partial class Hauptszene : Node2D
     private Tippsteuerung _tipps = null!;
     private Oberflaechengroesse _groesse = null!;
     private Schriftgroesse _schrift = null!;
+    private Warnsteuerung _warnungen = null!;
     private Kurzinfosteuerung _kurzinfo = null!;
     private Ansichtswahl _ansichten = null!;
     private Geldsteuerung _geld = null!;
@@ -83,6 +84,11 @@ public partial class Hauptszene : Node2D
         TastenBelegen();
         _welt.Neubeginn += NachNeuemSpiel;
         _tipps = new Tippsteuerung(_welt, _ui);
+        _warnungen = new Warnsteuerung(_welt, _ui, (x, y) =>
+        {
+            _kamera.Zentriere(Mass.ZuPixel(x, y));
+            _ansicht.Hervorheben(Mass.ZuPixel(x, y));
+        });
         _groesse = new Oberflaechengroesse(GetWindow(), _ui);
         _groesse.Geaendert += () =>
         {
@@ -182,7 +188,8 @@ public partial class Hauptszene : Node2D
     private void MenuesVerbinden()
     {
         var haupt = _ui.Hauptmenue;
-        haupt.NeuesSpielGedrueckt += () => NeuesMotel(System.Random.Shared.Next(1, 1_000_000), haupt.Schwierigkeit);
+        haupt.Vorschlag = () => _welt.NamensVorschlag(System.Random.Shared.Next());
+        haupt.NeuesSpielGedrueckt += () => NeuesMotel(System.Random.Shared.Next(1, 1_000_000), haupt.Schwierigkeit, haupt.Hotelname);
         haupt.SandkastenGedrueckt += () => { haupt.Visible = false; _welt.Sandkasten(); };
         haupt.WeiterspielenGedrueckt += () => { if (Laden()) haupt.Visible = false; };
         haupt.BeendenGedrueckt += () => GetTree().Quit();
@@ -227,6 +234,7 @@ public partial class Hauptszene : Node2D
         _meldungen.Melden(_zeit.Takt(delta));
         ZeigeUhr();
         _tipps.Weiter(delta, _ui.MenueOffen || _gaeste.KarteOffen);
+        _warnungen.Weiter(delta);
         _ansichten.Weiter(delta, _mausBildschirm);
         _ansicht.HervorhebungWeiter(delta);
         // Ueber Leisten und Fenstern gehoert der Hinweis am Mauszeiger nicht hin (T-22).
@@ -269,10 +277,10 @@ public partial class Hauptszene : Node2D
 
     // ---------- Spiel beginnen, Menues (Stufe 0.4, Teil B) ----------
 
-    internal void NeuesMotel(int startzahl, Uprise.Core.Geld.Schwierigkeit? grad = null)
+    internal void NeuesMotel(int startzahl, Uprise.Core.Geld.Schwierigkeit? grad = null, string? name = null)
     {
         _ui.Hauptmenue.Visible = false;
-        _welt.NeuesMotel(startzahl, grad);
+        _welt.NeuesMotel(startzahl, grad, name);
     }
 
     /// <summary>Nach neuem Spiel, Sandkasten oder Laden: Ansicht, Leisten und Uhr passend zur Spielart.</summary>
@@ -280,7 +288,7 @@ public partial class Hauptszene : Node2D
     {
         _verlauf.Leeren();
         _ansicht.AuswahlId = null;
-        _ui.ZeigeSpielart(_welt.Art);
+        _ui.ZeigeSpielart(_welt.Art, _welt.Hotelname);
         _geld.NeuesSpiel();
         _gaeste.Auffrischen();
         _ui.Forschung.Schliessen();
@@ -459,6 +467,11 @@ public partial class Hauptszene : Node2D
         if (_ui.Forschung.Visible)
         {
             _ui.Forschung.Schliessen();
+            return;
+        }
+        if (_ui.Warnungen.Visible)
+        {
+            _ui.Warnungen.Visible = false;
             return;
         }
         if (_gaeste.KarteOffen)
@@ -658,6 +671,7 @@ public partial class Hauptszene : Node2D
     internal (int VonM, int BisM, int Stockwerk, bool Ok)? RaumRahmen => _ansicht.RaumRahmen;
     internal int? RaumAuswahl => _ansicht.RaumAuswahlId;
     internal bool HebtHervor => _ansicht.HebtHervor;
+    internal Warnsteuerung Warnungen => _warnungen;
     internal IReadOnlyCollection<int> ImWeg => _ansicht.ImWeg;
 
     /// <summary>Raum in Bildschirmpixeln.</summary>

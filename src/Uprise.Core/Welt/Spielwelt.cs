@@ -207,9 +207,11 @@ public sealed class Spielwelt
     public string Uhrzeit => Art == Spielart.Motel ? Kalender.Anzeige : Zeit.Uhrzeit;
 
     /// <summary>Neues Motelspiel: 30-m-Grundstueck mit Moorlinse, Startmotel, Fruehling Tag 1, 8:00, Startgeld nach Schwierigkeit.</summary>
-    public void NeuesMotel(int startzahl, Schwierigkeit? grad = null)
+    /// <param name="name">Name des Hauses aus dem Hauptmenue; leer = Zufallsvorschlag (T-40).</param>
+    public void NeuesMotel(int startzahl, Schwierigkeit? grad = null, string? name = null)
     {
         Leeren();
+        Hotelname = Welt.Hotelname.Bereinigen(name, NamensVorschlag(startzahl));
         GradSetzen(grad ?? Schwierigkeit.Normal());
         Kasse.Leeren(Schwierigkeit.Startgeld, unbegrenzt: false);
         Pleite.OhnePleite = Schwierigkeit.OhnePleite;
@@ -222,6 +224,18 @@ public sealed class Spielwelt
         Beginnen(Spielart.Motel);
         Gaeste.Beginnen();
     }
+
+    /// <summary>Warnsymbol oben: ausgeblendete Probleme (T-45).</summary>
+    public Hilfe.Warnliste Warnungen { get; } = new();
+
+    /// <summary>Name des eigenen Hauses, oben links angezeigt (Norman 09.12.2026, T-40).</summary>
+    public string Hotelname { get; private set; } = Welt.Hotelname.Ohne;
+
+    /// <summary>Zufallsvorschlag fuer den Namen („Pension Seeblick“).</summary>
+    public string NamensVorschlag(int zahl) => Welt.Hotelname.Vorschlag(_start, zahl);
+
+    /// <summary>Name nach dem Laden setzen (alte Staende ohne Namen heissen „Motel“).</summary>
+    public void HotelnameSetzen(string? name) => Hotelname = Welt.Hotelname.Bereinigen(name, Welt.Hotelname.Ohne);
 
     /// <summary>Leerer Bau-Sandkasten wie in Stufe 0.3 (64 m, Fels).</summary>
     public void Sandkasten()
@@ -257,6 +271,7 @@ public sealed class Spielwelt
 
     private void Leeren()
     {
+        Warnungen.Leeren();
         Bauwerk.Leeren(1, 1, 1);
         Raumplan.Leeren();
         Baufirma.Leeren();

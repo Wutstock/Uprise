@@ -29,6 +29,10 @@ public sealed class Startwerte
     /// <summary>Startteam: Rezeptionskraft und Hausmeister (Zahlenpaket 10).</summary>
     public IReadOnlyList<Startkraft> Startteam { get; init; } = Array.Empty<Startkraft>();
 
+    /// <summary>Bausteine fuer den Namensvorschlag beim neuen Spiel (<see cref="Hotelname"/>).</summary>
+    public IReadOnlyList<string> HotelArten { get; init; } = new[] { "Motel" };
+    public IReadOnlyList<string> HotelNamen { get; init; } = new[] { "Abendrot" };
+
     /// <summary>Breite des Motels = Summe der Raeume.</summary>
     public int MotelBreiteM => Raeume.Sum(r => r.BreiteM);
 
@@ -57,6 +61,8 @@ public sealed class Startwerte
             MotelZustand = m.Zustand,
             Raeume = (m.Raeume ?? new()).Select(r => new Startraum(r.Art, r.BreiteM, r.Kaputt)).ToList(),
             Startteam = (d.Startteam ?? new()).Select(k => new Startkraft(k.Rolle, k.Name, k.LohnJeTag)).ToList(),
+            HotelArten = d.Hotelnamen?.Arten is { Count: > 0 } a ? a : new List<string> { "Motel" },
+            HotelNamen = d.Hotelnamen?.Namen is { Count: > 0 } n ? n : new List<string> { "Abendrot" },
         };
     }
 
@@ -65,6 +71,13 @@ public sealed class Startwerte
         public GrundstueckDto? Grundstueck { get; set; }
         public MotelDto? Motel { get; set; }
         public List<KraftDto>? Startteam { get; set; }
+        public HotelnamenDto? Hotelnamen { get; set; }
+    }
+
+    private sealed class HotelnamenDto
+    {
+        public List<string>? Arten { get; set; }
+        public List<string>? Namen { get; set; }
     }
 
     private sealed class KraftDto

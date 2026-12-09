@@ -73,6 +73,15 @@ public partial class Oberflaeche : CanvasLayer
     public event Action<int>? BauAbbrechen { add => _baustellen.Abbrechen += value; remove => _baustellen.Abbrechen -= value; }
     public event Action? ReparierenGedrueckt { add => _info.ReparierenGedrueckt += value; remove => _info.ReparierenGedrueckt -= value; }
     public event Action? GeldGedrueckt { add => _uhr.GeldGedrueckt += value; remove => _uhr.GeldGedrueckt -= value; }
+    public event Action? WarnungenGedrueckt { add => _uhr.WarnungenGedrueckt += value; remove => _uhr.WarnungenGedrueckt -= value; }
+
+    /// <summary>Liste unter dem Warnsymbol (T-45).</summary>
+    public Warnanzeige Warnungen { get; } = new();
+
+    public void ZeigeWarnzahl(int anzahl) => _uhr.ZeigeWarnzahl(anzahl);
+    internal Vector2 WarnKnopfMitte => _uhr.WarnKnopfMitte;
+    internal string WarnKnopfText => _uhr.WarnKnopfText;
+    internal string KopfTitel => _kopf.Titel;
     public event Action<double>? KreditGewuenscht { add => _verwaltung.KreditGewuenscht += value; remove => _verwaltung.KreditGewuenscht -= value; }
     public event Action? HaltestelleGewuenscht { add => _karte.HaltestelleGewuenscht += value; remove => _karte.HaltestelleGewuenscht -= value; }
     public event Action? StellplaetzeGewuenscht { add => _karte.StellplaetzeGewuenscht += value; remove => _karte.StellplaetzeGewuenscht -= value; }
@@ -112,6 +121,7 @@ public partial class Oberflaeche : CanvasLayer
         AddChild(_hinweis);
         AddChild(Kurzinfo);
         AddChild(_baustellen);
+        AddChild(Warnungen);
         linksOben.AddChild(Tipp);
         linksOben.AddChild(_raumfenster);
         linksOben.AddChild(_legende);
@@ -124,9 +134,10 @@ public partial class Oberflaeche : CanvasLayer
     }
 
     /// <summary>Was nur im Sandkasten gebraucht wird (Beispiele, Boden zeigen), verschwindet im Motel.</summary>
-    public void ZeigeSpielart(Spielart art)
+    public void ZeigeSpielart(Spielart art, string hotelname = "")
     {
-        _kopf.ZeigeSpielart(art);
+        _kopf.ZeigeSpielart(art, hotelname);
+        if (art != Spielart.Motel) Warnungen.Visible = false;
         _uhr.ZeigeSpielart(art);
         _werkzeuge.ZeigeSpielart(art);
     }

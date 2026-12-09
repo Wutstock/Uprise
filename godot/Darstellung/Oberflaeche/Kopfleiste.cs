@@ -50,11 +50,16 @@ public partial class Kopfleiste : PanelContainer
         zeile.AddChild(Knopf(T("Laden"), T("Gespeicherten Bau laden"), () => LadenGedrueckt?.Invoke()));
     }
 
-    public void ZeigeSpielart(Spielart art)
+    /// <param name="hotelname">Name des eigenen Hauses, steht im Motel vorne (Norman 09.12.2026, T-40).</param>
+    public void ZeigeSpielart(Spielart art, string hotelname = "")
     {
-        _titel.Text = art == Spielart.Motel ? T("Uprise – Motel (Stufe 0.4)") : T("Uprise – Bau-Sandkasten");
+        _titel.Text = art == Spielart.Motel ? hotelname : T("Uprise – Bau-Sandkasten");
+        if (art == Spielart.Motel) SchriftSetzen(_titel, 20);
+        else SchriftSetzen(_titel, 16);
         _beispiele.Visible = art == Spielart.Sandkasten;
     }
+
+    internal string Titel => _titel.Text;
 
     internal Vector2 StatikKnopfMitte => _statikKnopf.GetGlobalRect().GetCenter();
 
