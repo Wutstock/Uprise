@@ -1,7 +1,7 @@
 # Bauplan Stufe 0.5 – Versorgung
 
-**Fassung:** 0.1 · **Datum:** 09.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 17 und 18
-**Status:** 🟡 Entwurf zur Freigabe. **Programmiert wird erst, wenn Norman diesen Plan freigegeben und Stufe 0.4 selbst getestet hat.** Bis dahin ändert sich am Spiel nichts.
+**Fassung:** 1.0 · **Datum:** 09.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 17 und 18
+**Status:** ✅ freigegeben (Norman 09.12.2026: „Beides freigegeben“, F1 ja, F2 ja mit kleinem Ofenfeuer). **Programmiert wird erst, wenn Norman Stufe 0.4 selbst getestet hat.** Teil 0 (Balance V1–V4) ist schon erledigt. Früher: 🟡 Entwurf zur Freigabe.
 **Grundlage:** Designreferenz v0.24 (Abschnitte 4.1–4.4, 4.8, 3.2, 3.4, 7.4; Fahrplan-Zeile „0.5 Versorgung“), `OFFEN.md` (OF-001, OF-008, OF-023), `Zahlenpaket_v0_3.md` (3.3 Brand, 7.3 Strom und Wasser pauschal, 9.1 Pflicht-Bedürfnisse), `UI-Konzept_v0_4.md` (Baumenü-Gruppe „Versorgung“, Ansicht „Versorgung“, Reiter „Versorgung“ im Infofenster, Kontextmenü „Leitung“), `docs/Bauplan_Stufe_0_4.md`, `docs/Balance_Stufe_0_4.md`, `docs/Code-Richtlinie.md`.
 
 **Statuszeichen:** ✅ erledigt · 🟡 halboffen · 🔴 offen · ⏸ zurückgestellt · ⚪ nicht mehr benötigt
@@ -45,7 +45,7 @@ Bis 0.4 kamen Strom und Wasser „einfach so“ aus der Wand; das Spiel hat daf�
 
 | Teil | Inhalt | Spielbar danach |
 |---|---|---|
-| **0 Vorarbeit** | Falls Norman die Balance-Vorschläge V1–V4 freigibt: Werte in `kosten.json`, `gaeste.json`, `anreise` ändern, Prüffall 46 anpassen. Sonst entfällt dieser Teil | Stufe 0.4 mit besserer Balance |
+| **0 Vorarbeit** | Balance-Vorschläge V1–V4: Werte in `kosten.json`, `gaeste.json`, `anreise` ändern, Prüffall 46 anpassen | Stufe 0.4 mit besserer Balance · ✅ 09.12.2026 (Norman freigegeben) |
 | **A Netz im Kern** | Leitungsstücke, Netz je Medium, Anschluss je Raum, Lastrechnung, Überlast. Nur Kern und Tests, nichts zu sehen | alle Prüfungen grün, Spiel wie 0.4 |
 | **B Leitungen bauen** | Baumenü-Gruppe, Ziehen mit Einrasten, Platz in Decke und Wand, Installationswand, Zwischendecke, Kosten je Meter, Baufirma, Abriss | Leitungen verlegen, aber noch ohne Folgen |
 | **C Anschluss und Folgen** | Hausanschluss, Verbrauch je Raumart, Pflicht-Bedürfnisse Strom und Wasser, Kosten nach Verbrauch statt Pauschale, Sicherung und Tröpfeln, Startmotel mit Altleitungen | **Räume ohne Anschluss funktionieren nicht** – Zwischenprüfung durch Norman |
@@ -198,7 +198,7 @@ Leyla hat nachgerechnet: Beim Startmotel liegt das **weniger als 1 € am Tag** 
 - **Holz:** 1,50 € je Ofen und Tag, an dem er brennt. Ein Zimmerofen brennt nur, wenn das Zimmer belegt ist; Rezeption, Bad, Imbiss und Büro brennen jeden Tag. Im Frühling und Sommer brennt kein Ofen.
 - **Nachlegen:** Der Hausmeister braucht 15 Spielminuten je Ofen und Tag. Ist er voll ausgelastet, gehen die Öfen mit dem schlechtesten Zustand zuerst aus (Meldung „Ofen in Zimmer 3 kalt – Hausmeister schafft es nicht“).
 - **Holzlager:** In 0.5 reicht der vorhandene Abstellraum als Holzlager. Ohne Abstellraum kostet das Holz 50 % mehr (Lieferung in kleinen Mengen). Das Holzlager darf neben Zimmern liegen, mit leicht erhöhtem Brandrisiko (OF-002, Prüfung L-07).
-- **Kleines Ofenfeuer** (siehe Frage F2): Je Ofen und Brenntag 0,3 % Chance, bei Ofenzustand unter 40 % 1 %, neben dem Holzlager +0,2 %. Folge: Der Raum ist **1 Tag gesperrt**, der Gast zieht kostenlos um oder reist ab, Raumzustand −20 %, Bewertungsabzug für diesen Gast, Meldung mit Augenzwinkern („Der Ofen in Zimmer 2 hat beschlossen, das Zimmer selbst zu heizen“). **Kein Übergreifen** auf Nachbarräume und keine Folge für die Statik in 0.5; der große Brand kommt später.
+- **Kleines Ofenfeuer** (✅ Norman 09.12.2026, F2): Je Ofen und Brenntag 0,3 % Chance, bei Ofenzustand unter 40 % 1 %, neben dem Holzlager +0,2 %. Folge: Der Raum ist **1 Tag gesperrt**, der Gast zieht kostenlos um oder reist ab, Raumzustand −20 %, Bewertungsabzug für diesen Gast, Meldung mit Augenzwinkern („Der Ofen in Zimmer 2 hat beschlossen, das Zimmer selbst zu heizen“). **Kein Übergreifen** auf Nachbarräume und keine Folge für die Statik in 0.5; der große Brand kommt später.
 
 Die Zahlen sind Vorschläge von Leyla und gehen als Nachtrag zu OF-023 in das Zahlenpaket v0.4.
 
@@ -334,10 +334,12 @@ Stufe 0.5 gilt als fertig, wenn:
 
 ## 16. Fragen an Norman (Runde 1, höchstens zwei Punkte)
 
+Beantwortet am 09.12.2026: „Beides freigegeben“, beide Vorschläge gelten.
+
 | Nr. | Frage | Vorschlag |
 |---|---|---|
-| F1 | **Diesen Plan freigeben?** Programmiert wird ohnehin erst nach deinem Test von 0.4. | **Ja**, mit den Annahmen A1–A10; Änderungen nach deinem 0.4-Test fließen noch ein |
-| F2 | **Ofenfeuer schon in 0.5?** Das Zahlenpaket hat Brandwahrscheinlichkeiten für 0.5 vorgemerkt. Möglich ist ein kleines Feuer, das nur den einen Raum für einen Tag sperrt, oder gar kein Feuer bis zum großen Brand später. | **Ja, klein**: ein Raum, ein Tag, kein Übergreifen, mit Augenzwinkern. Macht Holzöfen zu einer echten Abwägung |
+| F1 ✅ | **Diesen Plan freigeben?** Programmiert wird ohnehin erst nach deinem Test von 0.4. | **Ja**, mit den Annahmen A1–A10; Änderungen nach deinem 0.4-Test fließen noch ein |
+| F2 ✅ | **Ofenfeuer schon in 0.5?** Das Zahlenpaket hat Brandwahrscheinlichkeiten für 0.5 vorgemerkt. Möglich ist ein kleines Feuer, das nur den einen Raum für einen Tag sperrt, oder gar kein Feuer bis zum großen Brand später. | **Ja, klein**: ein Raum, ein Tag, kein Übergreifen, mit Augenzwinkern. Macht Holzöfen zu einer echten Abwägung |
 
 ---
 
@@ -370,3 +372,4 @@ Stufe 0.5 gilt als fertig, wenn:
 | Fassung | Datum | Änderung |
 |---|---|---|
 | 0.1 | 09.12.2026 | Erste Fassung (Felix) nach Fahrplan DR v0.24 und OFFEN.md; Prüfung Emre und Leyla eingearbeitet; Fragen F1–F2 an Norman |
+| 1.0 | 09.12.2026 | Norman: F1 ja (Plan freigegeben), F2 ja (kleines Ofenfeuer). Teil 0 (Balance V1–V4) umgesetzt. Programmierung startet nach Normans Test von 0.4 |

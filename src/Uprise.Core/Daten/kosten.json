@@ -2,7 +2,7 @@
   "quelle": "Zahlenpaket v0.3, Abschnitte 7.2, 7.3 und 10 (Bauplan 0.4, Abschnitt 10). Werte für „Normal“, die Schwierigkeit rechnet ×Kosten.",
   "pachtJeTag": 10,
   "wartungJeRaumUndTag": 1.5,
-  "reinigungJeBelegterNacht": 5,
+  "reinigungJeBelegterNacht": 3,
   "reinigungJeGemeinschaftsraumUndTag": 3,
   "gemeinschaftsraeume": [ "gemeinschaftsbad", "imbiss" ],
   "verbrauchJeBelegterNacht": { "zimmer_einfach": 2, "zimmer_standard": 3, "zimmer_komfort": 4 },

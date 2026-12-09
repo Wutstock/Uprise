@@ -38,7 +38,7 @@ public class GaesteTests
         Assert.InRange(bus, 2.8, 3.6);
         double ohne = Enumerable.Range(1, 100).Average(tag => anreise.Plan(42, tag, Jahreszeit.Fruehling, 2.0, 0, 0).Count);
         Assert.InRange(ohne, 0.6, 1.0); // ~1 Zufallsgast × 0,8 bei 2 Sternen
-        Assert.Equal(1.25 * 0.6, anreise.Faktor(4, Jahreszeit.Winter), 6);
+        Assert.Equal(1.25 * 0.75, anreise.Faktor(4, Jahreszeit.Winter), 6);
         Assert.Equal(anreise.Plan(7, 5, Jahreszeit.Sommer, 3, 1, 4), anreise.Plan(7, 5, Jahreszeit.Sommer, 3, 1, 4));
     }
 
@@ -52,14 +52,14 @@ public class GaesteTests
         var gast = Assert.Single(g.Gaeste);
         var zimmer = welt.Raumplan.Finde(gast.ZimmerId)!;
         Assert.Equal("zimmer_einfach", zimmer.ArtId);
-        Assert.Equal(35, gast.PreisJeNacht);
+        Assert.Equal(40, gast.PreisJeNacht);
         Assert.False(gast.Mangelhaft);
         double vorher = welt.Kasse.Summe(1, 99, b => b.Gruppe == Buchungsgruppe.Zimmer);
         for (int i = 0; i < gast.Naechte; i++) BisMitternacht(welt);
         welt.Zeit.Voranschreiten(10.01);
         Assert.DoesNotContain(g.Gaeste, x => x.Id == gast.Id);
-        Assert.Equal(35 * gast.Naechte, welt.Kasse.Summe(1, 99, b => b.Gruppe == Buchungsgruppe.Zimmer && b.RaumId == zimmer.Id) - vorher, 2);
-        Assert.Contains(welt.Kasse.Buchungen, b => b.Text == "Reinigung" && b.RaumId == zimmer.Id && b.Betrag == -5);
+        Assert.Equal(40 * gast.Naechte, welt.Kasse.Summe(1, 99, b => b.Gruppe == Buchungsgruppe.Zimmer && b.RaumId == zimmer.Id) - vorher, 2);
+        Assert.Contains(welt.Kasse.Buchungen, b => b.Text == "Reinigung" && b.RaumId == zimmer.Id && b.Betrag == -3);
         Assert.NotEmpty(welt.Bewertung.Stimmen);
     }
 
@@ -97,7 +97,7 @@ public class GaesteTests
         Assert.Equal(4, markt.MitBad().Count);
         var ohne = markt.Zimmer.Single(z => !markt.MitBad().Contains(z.Id));
         Assert.Equal(21, ohne.VonM); // das am weitesten entfernte
-        Assert.Equal(35 * 0.4, markt.Preis(ohne, true), 6);
+        Assert.Equal(40 * 0.4, markt.Preis(ohne, true), 6);
         var klasse = welt.Gaeste.Regeln.Klasse("rucksack");
         var z = new Zufriedenheit(welt.Gaeste.Regeln);
         var e = z.Erfuellung(ohne, 0, 14, 38.5, 0, 0, false);

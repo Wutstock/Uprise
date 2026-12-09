@@ -2,7 +2,7 @@
 
 **Fassung:** 1.0 · **Datum:** 09.12.2026 · **Rolle:** Leyla (Inhalt, Spielregeln und Zahlen) · **Gegenprüfung:** Felix (Technik) ✅, Abschnitt 7
 **Grundlage:** `Zahlenpaket_v0_3.md` (Ziele Z1–Z4, Abschnitte 7.2–7.4, 8), Bauplan 0.4 (Prüffall 46, Annahme H-A1), Messung mit `tests/Uprise.Core.Tests/BalanceMessung.cs`
-**Status:** 🟡 Vorschläge warten auf Normans Okay. An den Spielwerten ist noch nichts geändert.
+**Status:** ✅ Norman 09.12.2026: „Beides freigegeben“ – V1–V4 umgesetzt (Commit folgt diesem Eintrag). Früher: 🟡 Vorschläge warten auf Normans Okay.
 
 **Statuszeichen:** ✅ erledigt · 🟡 halboffen · 🔴 offen · ⏸ zurückgestellt · ⚪ nicht mehr benötigt
 
@@ -68,10 +68,10 @@ Weitergezogen sind im Jahr rund 40 Gäste, weil kein Zimmer frei war, 7, weil di
 
 | Nr. | Datei | Wert alt → neu | Wirkung | Status |
 |---|---|---|---|---|
-| V1 | `Daten/kosten.json` | `reinigungJeBelegterNacht` 5 → **3** | +2 € je belegter Nacht, Reinigung ist dann nicht mehr teurer als Strom | 🟡 wartet auf Norman |
-| V2 | `Daten/gaeste.json` | `zimmer_einfach.grundpreis` 35 → **40** | +5 € je Nacht bei Rucksacktouristen (zahlen dann bis 44 €), kaum mehr „zu teuer“ | 🟡 wartet auf Norman |
-| V3 | `Daten/gaeste.json` | `anreise.jahreszeit` Winter 0,6 → **0,75** | Winter halb voll statt unter der Hälfte | 🟡 wartet auf Norman |
-| V4 | Prüffall 46 (Annahme H-A1) | Testspieler stellt **keine** dritte Kraft ein | Testspielweise wie ein ordentlicher Spieler | 🟡 wartet auf Norman |
+| V1 | `Daten/kosten.json` | `reinigungJeBelegterNacht` 5 → **3** | +2 € je belegter Nacht, Reinigung ist dann nicht mehr teurer als Strom | ✅ umgesetzt 09.12.2026 |
+| V2 | `Daten/gaeste.json` | `zimmer_einfach.grundpreis` 35 → **40** | +5 € je Nacht bei Rucksacktouristen (zahlen dann bis 44 €), kaum mehr „zu teuer“ | ✅ umgesetzt 09.12.2026 |
+| V3 | `Daten/gaeste.json` | `anreise.jahreszeit` Winter 0,6 → **0,75** | Winter halb voll statt unter der Hälfte | ✅ umgesetzt 09.12.2026 |
+| V4 | Prüffall 46 (Annahme H-A1) | Testspieler stellt **keine** dritte Kraft ein | Testspielweise wie ein ordentlicher Spieler | ✅ umgesetzt 09.12.2026 |
 
 **Nachgemessen** (Jahresende, Mittel 6 Startzahlen):
 
@@ -112,3 +112,4 @@ Z2 bleibt mit allen Vorschlägen bei −58 € (ohne alles) bzw. −26 € (Halt
 | Fassung | Datum | Änderung |
 |---|---|---|
 | 1.0 | 09.12.2026 | Erste Auswertung (Leyla), Gegenprüfung Felix; Vorschläge V1–V4 warten auf Norman |
+| 1.1 | 09.12.2026 | Norman: freigegeben. V1–V3 in `kosten.json`/`gaeste.json`, V4 in Prüffall 46; Tests und Eingabeprobe an neue Werte angepasst (Einzelzimmer 40 €, Preisgrenzen 20–80 €, Reinigung 3 €, Winter 0,75). Offen: Nachtrag im Zahlenpaket (Drive, Leyla) |

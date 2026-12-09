@@ -50,7 +50,7 @@ public sealed class Betriebskosten
         foreach (var p in Posten().Concat(Nachtkosten(belegt ?? Array.Empty<Raum>()))) _kasse.Buchen(p.Gruppe, p.Text, -p.Betrag, p.RaumId, tag);
     }
 
-    /// <summary>Kosten je belegter Nacht (Zahlenpaket 7.3): Reinigung 5 €, Verbrauch 2–4 €, Strom und Wasser 2 €.</summary>
+    /// <summary>Kosten je belegter Nacht (Zahlenpaket 7.3): Reinigung 3 € (V1, Norman 09.12.2026), Verbrauch 2–4 €, Strom und Wasser 2 €.</summary>
     public IEnumerable<(Buchungsgruppe Gruppe, string Text, double Betrag, int? RaumId)> Nachtkosten(IEnumerable<Raum> belegt)
     {
         double f = Grad.Kosten;

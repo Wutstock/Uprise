@@ -30,7 +30,7 @@ public class SpielsimulationTests
     private static Spielwelt Erstes_Jahr(int startzahl)
     {
         var w = Motel(startzahl);
-        ErstesJahrSpielen(w, (_, _) => { });
+        ErstesJahrSpielen(w, (_, _) => { }, dritteKraft: false); // V4 (Norman 09.12.2026): ordentlicher Spieler ohne dritte Kraft
         return w;
     }
 
@@ -82,7 +82,7 @@ public class SpielsimulationTests
             Assert.True(w.Forschung.Erforscht("mauerwerk"));
             Assert.False(w.Pleite.Pleite);
         }
-        // Stand Teil H: im Mittel knapp im Plus (rund +250 €), der Winter drueckt die letzte Woche ins Minus. Hinweis an Leyla, Abschnitt 14a.
+        // Mit V1–V4 (Balance 0.4, Norman 09.12.2026) rund 12 Zimmer und im Mittel gut 400 € im Plus.
         Assert.True(welten.Average(w => w.Kasse.Kontostand) > 0);
     }
 
@@ -130,7 +130,7 @@ public class SpielsimulationTests
         var zimmer = w.Raumplan.Raeume.First(r => r.ArtId == "zimmer_einfach");
         Assert.Equal(45, w.Gaeste.Markt.Preis(zimmer, false));
         w.PreisSetzen("zimmer_einfach", 500, out _);
-        Assert.Equal(70, w.Gaeste.Markt.PreisVon("zimmer_einfach"));
+        Assert.Equal(80, w.Gaeste.Markt.PreisVon("zimmer_einfach"));
         w.PreisSetzen("zimmer_einfach", 1, out _);
         Assert.Equal(20, w.Gaeste.Markt.PreisVon("zimmer_einfach"));
         var json = Spielstand.Speichern(w);

@@ -1,7 +1,7 @@
 {
   "quelle": "Zahlenpaket v0.3, Abschnitte 6, 8 und 9 (Bauplan 0.4, Abschnitt 11). Komfortwerte, Soziales und Preis-Leistung als Kurve sind Annahmen des Teams (E-A1, E-A2).",
   "zimmer": [
-    { "art": "zimmer_einfach", "grundpreis": 35, "komfort": 45 },
+    { "art": "zimmer_einfach", "grundpreis": 40, "komfort": 45 },
     { "art": "zimmer_standard", "grundpreis": 55, "komfort": 65 },
     { "art": "zimmer_komfort", "grundpreis": 85, "komfort": 85 }
   ],
@@ -35,7 +35,7 @@
     "busRucksackAnteil": 0.9,
     "jeStellplatzUndTag": 0.3,
     "bewertung": [ 0.6, 0.8, 1.0, 1.25, 1.5 ],
-    "jahreszeit": [ 1.0, 1.3, 0.9, 0.6 ]
+    "jahreszeit": [ 1.0, 1.3, 0.9, 0.75 ]
   },
   "rezeption": { "vonStunde": 6, "bisStunde": 22, "checkinsJeKraft": 12 },
   "abreiseStunde": 10,

@@ -388,7 +388,7 @@ public static class Eingabeprobe
         s.Ui.Verwaltung.Oeffnen(s.Welt, Verwaltung.PreiseReiter);
         await Bild(s);
         await Klick(s, s.Ui.Verwaltung.Preise.TeurerMitte("zimmer_einfach"));
-        Pruefe("Preise sind vor „Buchhaltung 1“ fest", s.Welt.Gaeste.Markt.PreisVon("zimmer_einfach") == 35);
+        Pruefe("Preise sind vor „Buchhaltung 1“ fest", s.Welt.Gaeste.Markt.PreisVon("zimmer_einfach") == 40);
         s.Ui.Verwaltung.Oeffnen(s.Welt, Verwaltung.DienstleisterReiter);
         await Bild(s);
         await Klick(s, s.Ui.Verwaltung.Dienstleister.TruppKnopfMitte);
