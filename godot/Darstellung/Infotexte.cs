@@ -46,6 +46,19 @@ internal static class Infotexte
     public static string Stockwerk(int stockwerk) => stockwerk == 0 ? T("Erdgeschoss") : T("{0}. Stock", stockwerk);
 
     /// <summary>Infotext zu einem Raum (Bauplan 0.4, Abschnitt 7).</summary>
+    /// <summary>Gaeste-Zeilen fuer ein Zimmer im Motel: Preis, Bad, wer gerade wohnt (Bauplan 0.4, Abschnitt 11).</summary>
+    public static string Gaeste(Uprise.Core.Gaeste.Gaestesystem g, Raum r)
+    {
+        if (g.Regeln.ZimmerVon(r.ArtId) is null || !r.Benutzbar) return "";
+        bool mitBad = g.Markt.MitBad().Contains(r.Id);
+        string text = "\n" + T("Preis: {0} je Nacht", Mass.Euro(g.Markt.Preis(r, !mitBad)))
+            + (mitBad ? "" : T(" ⚠ Kein Bad in Reichweite: nur Tiefstpreis (ein Bad reicht für 4 Zimmer)")) + "\n";
+        var gast = g.Gaeste.FirstOrDefault(x => x.ZimmerId == r.Id);
+        if (gast is null) return text + T("Frei");
+        var klasse = g.Regeln.Klasse(gast.KlasseId);
+        return text + T("Gast: {0}, reist an Tag {1} ab · zufrieden zu {2:0} von 100", klasse.Name, gast.AbreiseTag, g.Zufriedenheit(gast, r));
+    }
+
     public static string Raum(Raumplan plan, Raum r)
     {
         var art = plan.Katalog[r.ArtId];

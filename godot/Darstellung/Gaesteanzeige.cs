@@ -1,0 +1,40 @@
+using static Uprise.Core.Texte.Sprache;
+using Uprise.Core.Welt;
+
+namespace Uprise.Darstellung;
+
+/// <summary>
+/// Verbindet die Gaeste des Kerns mit der Oberflaeche (Bauplan 0.4, Teil E): Sterne und Belegung in der Statusleiste,
+/// Figuren in der Ansicht, Haltestelle und Parkplatz aus der Verwaltung. Rechnet nichts selbst.
+/// </summary>
+internal sealed class Gaesteanzeige
+{
+    private readonly Spielwelt _welt;
+    private readonly Oberflaeche _ui;
+    private readonly BauAnsicht _ansicht;
+
+    public Gaesteanzeige(Spielwelt welt, Oberflaeche ui, BauAnsicht ansicht)
+    {
+        _welt = welt;
+        _ui = ui;
+        _ansicht = ansicht;
+        welt.Gaeste.Geaendert += Auffrischen;
+        welt.Bewertung.Geaendert += Auffrischen;
+        welt.Raumplan.Geaendert += Auffrischen;
+        welt.Aussenanlagen.Geaendert += () => { Auffrischen(); ui.Verwaltung.Auffrischen(); };
+        ui.HaltestelleGewuenscht += () => Melden(welt.Aussenanlagen.HaltestelleBauen(out var grund), grund,
+            T("Die Bushaltestelle steht. Ab morgen halten hier Busse."));
+        ui.StellplaetzeGewuenscht += () => Melden(welt.Aussenanlagen.StellplaetzeBauen(out var grund), grund,
+            T("4 neue Stellplätze. Jetzt sind es {0}.", welt.Aussenanlagen.Stellplaetze));
+    }
+
+    public void Auffrischen()
+    {
+        if (_welt.Art == Spielart.Motel)
+            _ui.ZeigeGaeste(_welt.Bewertung.HalbeSterne, _welt.Gaeste.Gaeste.Count, _welt.Gaeste.ZimmerAnzahl);
+        _ui.Verwaltung.Auffrischen();
+        _ansicht.QueueRedraw();
+    }
+
+    private void Melden(bool ok, string? grund, string erfolg) => _ui.Meldung(ok ? erfolg : grund ?? T("Geht nicht."), fehler: !ok);
+}

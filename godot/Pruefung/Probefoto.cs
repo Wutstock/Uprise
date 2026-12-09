@@ -5,7 +5,7 @@ namespace Uprise.Darstellung;
 
 /// <summary>
 /// Pruefhilfe fuer das Team (nicht fuer Spieler): Mit "-- --probefoto=PFAD [--zoom=STUFE] [--beispiel]
-/// [--beispielbau=NR] [--motel=STARTZAHL] [--menue] [--pausemenue] [--statik] [--verformung] [--auswahl=ID] [--boden] [--pause] [--raumbau=VON,BIS,STOCK] [--stunden=N] [--bohren=M,M] [--normal] [--geldansicht] [--verwaltung=REITER]"
+/// [--beispielbau=NR] [--motel=STARTZAHL] [--menue] [--pausemenue] [--statik] [--verformung] [--auswahl=ID] [--boden] [--pause] [--raumbau=VON,BIS,STOCK] [--stunden=N] [--bohren=M,M] [--normal] [--geldansicht] [--verwaltung=REITER] [--haltestelle]"
 /// baut das Spiel ein Beispiel auf, speichert ein Bildschirmfoto und beendet sich. So lassen sich Ansicht und
 /// Raster ohne Klicken pruefen.
 /// </summary>
@@ -34,6 +34,7 @@ public static class Probefoto
         string? bohren = args.FirstOrDefault(a => a.StartsWith("--bohren="))?["--bohren=".Length..];
         if (bohren is not null)
             foreach (var m in bohren.Split(',')) if (int.TryParse(m, out int meter)) szene.Bauwerk.Grundstueck.Bohren(meter);
+        if (args.Contains("--haltestelle")) szene.Welt.Aussenanlagen.HaltestelleBauen(out _);
         foreach (var raumbau in args.Where(a => a.StartsWith("--raumbau=")).Select(a => a["--raumbau=".Length..]))
             if (raumbau.Split(',').Select(int.Parse).ToArray() is [var bv, var bb, var bs])
                 szene.Welt.Raumbau.Bauen(szene.Welt.Raumbau.Anbieten("zimmer_einfach", bv, bb, bs), out _);

@@ -47,6 +47,7 @@ public partial class BauAnsicht : Node2D
         ZeichneBodenschichten(sicht);
         ZeichneRaster(sicht);
         ZeichneRaeume();
+        ZeichneGaeste();
         // Fundamente zuerst (im Boden), Decken zuletzt, damit Stuetzen darunter hinter der Deckenplatte verschwinden.
         foreach (var b in Bauwerk.Bauteile.OrderBy(t => t.IstFundament ? 0 : t.Art == BauteilArt.Decke ? 2 : 1))
         {

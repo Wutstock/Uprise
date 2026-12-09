@@ -13,7 +13,7 @@ namespace Uprise.Darstellung;
 /// </summary>
 public partial class Verwaltung : Control
 {
-    public const int UebersichtReiter = 0, FinanzenReiter = 1, BerichteReiter = 2;
+    public const int UebersichtReiter = 0, FinanzenReiter = 1, BerichteReiter = 2, AussenReiter = 3;
 
     /// <summary>Kredit-Knoepfe: so viel auf einmal.</summary>
     public const double KreditSchritt = 1000;
@@ -23,6 +23,9 @@ public partial class Verwaltung : Control
     private readonly RichTextLabel _finanzen = Textfeld();
     private readonly RichTextLabel _bericht = Textfeld();
     private readonly OptionButton _berichtWahl = new();
+    private readonly RichTextLabel _aussen = Textfeld();
+    private readonly Button _haltestelle;
+    private readonly Button _stellplaetze;
     private readonly Button _aufnehmen;
     private readonly Button _tilgen;
     private readonly Button _allesTilgen;
@@ -30,6 +33,12 @@ public partial class Verwaltung : Control
 
     /// <summary>Betrag &gt; 0 = Kredit aufnehmen, &lt; 0 = tilgen.</summary>
     public event Action<double>? KreditGewuenscht;
+
+    /// <summary>Bushaltestelle bauen oder ausbauen (bis die Karte kommt, Teil G).</summary>
+    public event Action? HaltestelleGewuenscht;
+
+    /// <summary>4 Stellplaetze dazubauen.</summary>
+    public event Action? StellplaetzeGewuenscht;
 
     public Verwaltung()
     {
@@ -76,6 +85,15 @@ public partial class Verwaltung : Control
         berichte.AddChild(_berichtWahl);
         berichte.AddChild(_bericht);
         _reiter.AddChild(berichte);
+
+        var aussen = Seite(T("Außenanlagen"), _aussen);
+        var knoepfe = Zeile(6);
+        _haltestelle = Knopf("", T("Busse bringen Gäste, vor allem Rucksacktouristen. Hebt die Anbindung."), () => HaltestelleGewuenscht?.Invoke());
+        _stellplaetze = Knopf("", T("Jeder Stellplatz bringt etwa 0,3 Standardgäste am Tag, solange er frei ist."), () => StellplaetzeGewuenscht?.Invoke());
+        knoepfe.AddChild(_haltestelle);
+        knoepfe.AddChild(_stellplaetze);
+        aussen.AddChild(knoepfe);
+        _reiter.AddChild(aussen);
     }
 
     public int Reiter => _reiter.CurrentTab;
@@ -100,6 +118,34 @@ public partial class Verwaltung : Control
         _tilgen.Disabled = _welt.Kredit.Schuld <= 0;
         _allesTilgen.Disabled = _welt.Kredit.Schuld <= 0;
         BerichteFuellen(_welt.Berichte);
+        var a = _welt.Aussenanlagen;
+        _aussen.Text = AussenText(_welt);
+        _haltestelle.Text = a.HaltestellePreis is { } hp
+            ? (a.HaltestelleStufe == 0 ? T("Bushaltestelle bauen ({0})", Mass.Euro(hp)) : T("Haltestelle Stufe 2 ({0})", Mass.Euro(hp)))
+            : T("Haltestelle fertig ausgebaut");
+        _haltestelle.Disabled = a.HaltestellePreis is null || a.HaltestelleStufe == 1 && !a.Stufe2Erlaubt;
+        _stellplaetze.Text = a.StellplatzPreis is { } sp ? T("+4 Stellplätze ({0})", Mass.Euro(sp)) : T("Parkplatz voll ausgebaut");
+        _stellplaetze.Disabled = a.StellplatzPreis is null;
+    }
+
+    internal Vector2 HaltestelleKnopfMitte => _haltestelle.GetGlobalRect().GetCenter();
+
+    private static string AussenText(Spielwelt w)
+    {
+        var a = w.Aussenanlagen;
+        var t = new System.Text.StringBuilder();
+        t.AppendLine(T("[color=#9aa]Bis die Karte kommt, baust du Haltestelle und Parkplatz hier.[/color]"));
+        t.AppendLine();
+        t.AppendLine(a.HaltestelleStufe switch
+        {
+            0 => T("Bushaltestelle: keine. Ohne sie kommt etwa 1 Gast am Tag zufällig vorbei."),
+            1 => T("Bushaltestelle: vorhanden. 4 Busse am Tag (8, 12, 16, 20 Uhr)."),
+            _ => T("Bushaltestelle: Stufe 2, überdacht mit Fahrplan. 5 Busse am Tag."),
+        });
+        if (a.HaltestelleStufe == 1 && !a.Stufe2Erlaubt) t.AppendLine(T("Stufe 2 braucht die Forschung „Haltestelle Stufe 2“."));
+        t.AppendLine(T("Parkplatz: {0} von {1} Stellplätzen, {2} gerade belegt.", a.Stellplaetze, a.HoechstensStellplaetze, w.Gaeste.Stellplaetzebelegt));
+        t.AppendLine(T("Unterhalt: {0} am Tag.", Mass.Euro(a.UnterhaltJeTag)));
+        return t.ToString();
     }
 
     internal Vector2 KreditKnopfMitte => _aufnehmen.GetGlobalRect().GetCenter();
@@ -119,7 +165,11 @@ public partial class Verwaltung : Control
         var t = new System.Text.StringBuilder();
         t.AppendLine(T("[font_size=20]Kontostand: {0}[/font_size]", Farbig(w.Kasse.Kontostand, Mass.Euro(w.Kasse.Kontostand))));
         t.AppendLine(T("Kredit: {0} von {1} Rahmen", Mass.Euro(w.Kredit.Schuld), Mass.Euro(w.Kredit.Rahmen)));
-        t.AppendLine(T("Ruf: {0:0.0} · Schwierigkeit: {1}", w.Ruf, w.Schwierigkeit.Name));
+        t.AppendLine(T("Bewertung: {0:0.0} Sterne · Ruf: {1:0.0} · Schwierigkeit: {2}", w.Bewertung.Bewertung, w.Ruf, w.Schwierigkeit.Name));
+        t.AppendLine(T("Belegt: {0} von {1} Zimmern · heute eingecheckt: {2}", w.Gaeste.Gaeste.Count, w.Gaeste.ZimmerAnzahl, w.Gaeste.CheckinsHeute));
+        if (w.Gaeste.Weitergezogen.Values.Sum() is > 0 and var weg)
+            t.AppendLine(T("[color=#ffd27a]Heute weitergezogen: {0} ({1})[/color]", weg,
+                string.Join(", ", w.Gaeste.Weitergezogen.Select(x => T("{0}× {1}", x.Value, x.Key)))));
         if (w.Kasse.ImMinus) t.AppendLine(Pleitezeile(w));
         t.AppendLine();
         t.AppendLine(T("[b]Bilanz der letzten Tage[/b]"));
@@ -130,7 +180,7 @@ public partial class Verwaltung : Control
             t.AppendLine(T("Tag {0}: {1}", tag, Farbig(b, Mass.EuroVorzeichen(b))));
         }
         t.AppendLine();
-        t.AppendLine(T("[color=#9aa]Bewertung, Belegung und die dringendsten Probleme kommen mit den Gästen dazu.[/color]"));
+        t.AppendLine(T("[color=#9aa]Die dringendsten Probleme mit Sprung-Knopf kommen mit dem Rest der Oberfläche.[/color]"));
         return t.ToString();
     }
 
@@ -201,7 +251,10 @@ public partial class Verwaltung : Control
         string gewinnVorher = vorher is null ? "" : T("   [color=#9aa](vorher {0})[/color]", Mass.EuroVorzeichen(vorher.Gewinn));
         t.AppendLine(T("[b]Gewinn: {0}[/b]", Farbig(b.Gewinn, Mass.EuroVorzeichen(b.Gewinn))) + gewinnVorher);
         t.AppendLine(T("Kontostand am Ende: {0} · Kredit: {1}", Mass.Euro(b.Kontostand), Mass.Euro(b.Schuld)));
-        t.AppendLine(T("[color=#9aa]Belegung und Bewertung stehen hier, sobald Gäste kommen.[/color]"));
+        if (b.Belegung is { } belegung) t.AppendLine(T("Belegung: {0}", Mass.Prozent(belegung))
+            + (vorher?.Belegung is { } vb ? T("   [color=#9aa](vorher {0})[/color]", Mass.Prozent(vb)) : ""));
+        if (b.Bewertung is { } sterne) t.AppendLine(T("Bewertung am Ende: {0:0.0} Sterne", sterne)
+            + (vorher?.Bewertung is { } vs ? T("   [color=#9aa](vorher {0:0.0})[/color]", vs) : ""));
         return t.ToString();
     }
 

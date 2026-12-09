@@ -50,6 +50,8 @@ public partial class Oberflaeche : CanvasLayer
     public event Action? GeldGedrueckt { add => _uhr.GeldGedrueckt += value; remove => _uhr.GeldGedrueckt -= value; }
     public event Action<bool>? GeldAnsichtUmgeschaltet { add => _uhr.GeldAnsichtUmgeschaltet += value; remove => _uhr.GeldAnsichtUmgeschaltet -= value; }
     public event Action<double>? KreditGewuenscht { add => _verwaltung.KreditGewuenscht += value; remove => _verwaltung.KreditGewuenscht -= value; }
+    public event Action? HaltestelleGewuenscht { add => _verwaltung.HaltestelleGewuenscht += value; remove => _verwaltung.HaltestelleGewuenscht -= value; }
+    public event Action? StellplaetzeGewuenscht { add => _verwaltung.StellplaetzeGewuenscht += value; remove => _verwaltung.StellplaetzeGewuenscht -= value; }
 
     /// <summary>Bausteine einhaengen; die Reihenfolge bestimmt, was oben liegt.</summary>
     public void Aufbauen(Materialkatalog katalog)
@@ -88,6 +90,8 @@ public partial class Oberflaeche : CanvasLayer
     public void ZeigeUhr(string uhrzeit, int tempo) => _uhr.ZeigeUhr(uhrzeit, tempo);
     public void ZeigeGeld(double kontostand, double bilanz, bool vorschau) => _uhr.ZeigeGeld(kontostand, bilanz, vorschau);
     internal Vector2 GeldMitte => _uhr.GeldMitte;
+    public void ZeigeGaeste(double halbeSterne, int belegt, int zimmer) => _uhr.ZeigeGaeste(halbeSterne, belegt, zimmer);
+    internal string GaesteText => _uhr.GaesteText;
     internal string GeldText => _uhr.GeldText;
     public void ZeigeZoom(float faktor) => _kopf.ZeigeZoom(faktor);
     public void ZeigeSumme(int anzahl, Kennzahlen summe, int haengend, Statikergebnis statik, int truemmer = 0) =>

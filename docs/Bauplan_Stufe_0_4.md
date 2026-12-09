@@ -1,6 +1,6 @@
 # Bauplan Stufe 0.4 – Das Motel
 
-**Fassung:** 1.2 · **Datum:** 09.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 17 und 18
+**Fassung:** 1.3 · **Datum:** 09.12.2026 · **Rolle:** Felix (Entwicklung) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Leyla (Spielregeln, Zahlen) ✅, siehe Abschnitte 17 und 18
 **Status:** ✅ freigegeben (Norman 09.12.2026: F1 ja, F2 ja). Früher: 🟡 Entwurf zur Freigabe. Norman hat am 09.12.2026 Stufe 0.4 freigegeben, „Bauplan zuerst“. Gebaut wird erst, wenn die zwei Fragen in Abschnitt 19 beantwortet sind; den **Umbau (Teil A)** beginnen wir schon vorher, weil er für Spieler nichts ändert.
 **Grundlage:** Designreferenz v0.24 (Abschnitte 1.2, 1.6, 1.7, 2.3, 3.1, 3.3, 3.8, 7.3, 7.4, 8.1–8.7, 9, 10, 13; Leitplanke L12), `Zahlenpaket_v0_3.md` (Abschnitte 3.2, 3.3, 4, 6–12), `UI-Konzept_v0_4.md` (freigegeben, OF-029 ✅), `docs/Code-Richtlinie.md`, `docs/Code-Pruefung_Stufe_0_3.md`.
 
@@ -54,7 +54,7 @@ Bis 0.3 war Uprise ein **Bau-Sandkasten mit echter Statik**. Ab 0.4 wird daraus 
 | **B Grundgerüst** | Spielwelt mit Kalender, Startmotel, Grundstück 30 m, Hauptmenü, Pause-Menü, Statusleiste | Startmotel steht, Zeit läuft, Kalender zählt · ✅ 09.12.2026, siehe Abschnitt 5a |
 | **C Räume und Bau** | Raumarten, Raum-bauen-Popup, Baufirma mit Warteschlange, Zustand und Reparatur | Motel ausbauen ohne Gäste · ✅ 09.12.2026, siehe Abschnitt 9a |
 | **D Geld** | Kasse, laufende Kosten, Kredit, Pleite, Bericht je Jahreszeit, Geld-Ansicht | Motel verliert Geld wie geplant · ✅ 09.12.2026, siehe Abschnitt 10a |
-| **E Gäste** | Anreise, Rezeption, Belegung, Zahlungsbereitschaft, Zufriedenheit, Bewertung, Ruf | **erste echte Spielrunde** – Zwischenprüfung durch Norman |
+| **E Gäste** | Anreise, Rezeption, Belegung, Zahlungsbereitschaft, Zufriedenheit, Bewertung, Ruf | **erste echte Spielrunde** – Zwischenprüfung durch Norman · ✅ gebaut 09.12.2026, siehe Abschnitt 11a; 🔴 Zwischenprüfung durch Norman steht aus |
 | **F Personal und Forschung** | Startteam, Bewerberpool, Hausmeister, Planungsbüro, Forschungsliste | |
 | **G Außenwelt** | Mini-Ebene 2 mit Bushaltestelle und Parkplatz | |
 | **H Rest-UI** | Kontextmenü, Infofenster mit Reitern, Tipp-Kärtchen, Turmübersicht | Stufe 0.4 vollständig |
@@ -100,7 +100,7 @@ Grundlage: `docs/Code-Pruefung_Stufe_0_3.md` (Befunde C-01 bis C-11). Jeder Schr
 | Startmotel | ✅ Tragwerk aus 6 Holzstützen und einer Holzdecke über 14 m, höchste Auslastung 28 %. Räume und Zustand 60 % kommen mit Teil C |
 | Hauptmenü | ✅ Weiterspielen · Neues Spiel · Sandkasten · Optionen (gesperrt, kommt später) · Beenden. „Laden“ steht nicht extra da, weil es mit einem Speicherplatz dasselbe ist wie „Weiterspielen“ |
 | Pause-Menü | ✅ Esc, wenn nichts aufgezogen oder ausgewählt ist: Weiter · Speichern · Laden · Hauptmenü; die Zeit steht, solange es offen ist |
-| Statusleiste | 🟡 Kalender und Tempo ✅; Kontostand und Tagesbilanz ✅ (Teil D); Sterne und Belegung mit Teil E |
+| Statusleiste | 🟡 Kalender und Tempo ✅; Kontostand und Tagesbilanz ✅ (Teil D); Sterne und Belegung ✅ (Teil E) |
 | Spielstand | ✅ speichert die Spielart; alte Stände laden als Sandkasten |
 | Prüfung | 142 Kern-Tests, Eingabeprobe um 9 Schritte erweitert (Menüs, neues Spiel, Grenze 30 m, Kalender, Speichern und Laden) |
 
@@ -298,6 +298,26 @@ Alle Werte stehen in `Daten/raumarten.json`, nicht im Code. **Raumhöhe** fest 3
 - **Ruf** wandert täglich um 5 % des Abstands zur Bewertung.
 - **Erwartung (gewollt):** In 0.4 sind höchstens etwa 4 Sterne erreichbar.
 
+### 11a. Stand Teil E (09.12.2026, Felix) ✅
+
+**Was jetzt geht:** Gäste kommen an (ohne Haltestelle etwa einer am Tag, mit Haltestelle per Bus, mit Parkplatz per Auto), checken an der Rezeption ein, wohnen im Zimmer und zahlen bei der Abreise um 10 Uhr. Wer nicht unterkommt, zieht weiter; das meldet der Morgen gesammelt („Gestern sind 3 Gäste weitergezogen: 2× kein Zimmer frei, 1× zu teuer.“). Jede belegte Nacht kostet Reinigung, Verbrauch und Strom. Bewertung und Ruf bewegen sich. Oben steht „★★☆☆☆ · 2/3 belegt“. In der Verwaltung zeigt die Übersicht Bewertung, Ruf und Belegung, der Bericht Belegung und Bewertung, und ein neuer Reiter **Außenanlagen** baut Haltestelle und Parkplatz. Ein Klick auf ein Zimmer zeigt Preis, Bad und den Gast mit seiner Zufriedenheit. Die Gäste stehen als einfache Figuren im Zimmer oder kurz an der Rezeption. Alles wird gespeichert.
+
+**Gemessen (Tests):** Startmotel mit Gästen im Schnitt −40 bis −60 € am Tag (Prüffall 36 ✅). Bus bei 3 Sternen im Frühling etwa 3 Interessenten am Tag (39 ✅). Rezeption nachts zu, 12 Check-ins je Kraft (40 ✅). Fünftes Zimmer am selben Bad ist mangelhaft, Zufriedenheit höchstens 30 (41 ✅). Eckwerte der Bewertung und rund 58 Tage von 2 auf 3 Sterne (42 ✅). 
+
+**Für Leyla zur Gegenprüfung (Prüffall 37):** Nach dem ersten Ausbau (Haltestelle, Reparatur, 4 Einfachzimmer, zweites Bad) messe ich etwa **+38 €** am Tag statt der geplanten +40 bis +90 €. Belegung rund 80 %, Einnahmen rund 170 €, Kosten rund 130 € (geplant etwa 115 €). Der Unterschied ist vor allem die Wartung, die der Hausmeister erst ab Teil F um 30 % senkt. Der Test lässt vorerst +30 zu. 🟡
+
+**Annahmen des Teams (zur Gegenprüfung, Leyla und Emre):** 🟡
+- **E-A1** Komfortwerte der Zimmerstufen (Einfach 35, Standard 55, Komfort 85) und +4 je Meter über der Mindestbreite; der Zustand zählt zur Hälfte mit.
+- **E-A2** Soziales: 35 ohne Imbiss, 75 mit laufendem Imbiss (Raum plus Imbisskraft). Im Startteam gibt es noch keine Imbisskraft, der Imbiss bringt also erst mit Teil F Geld.
+- **E-A3** Ist der Preis höher als die Zahlungsbereitschaft, bucht der Gast mit der Wahrscheinlichkeit 1 − 3 × (Preis/Bereitschaft − 1), also ab einem Drittel zu teuer gar nicht mehr.
+- **E-A4** Ein Bad versorgt 4 Zimmer im selben oder im Nachbar-Stockwerk; die nächstgelegenen Zimmer bekommen es zuerst.
+- **E-A5** Die Gäste laufen noch nicht: Sie stehen eine halbe Spielstunde an der Rezeption und dann im Zimmer. Laufwege ⏸ (kommt mit der Grafik).
+- **E-A6** Haltestelle und Parkplatz baut man vorerst im Reiter „Außenanlagen“ der Verwaltung; mit Teil G wandern sie auf die kleine Außenkarte.
+- **E-A7** Verliert ein Gast sein Zimmer (Abriss, kaputt), geht er sofort ohne zu zahlen und bewertet mit 0.
+- **E-A8** Die Anreise eines Tages ist aus Startzahl und Tag fest berechnet: Wer dasselbe Spiel neu lädt, bekommt dieselben Gäste.
+
+**Noch nicht drin, kommt mit späteren Teilen:** Preise selbst einstellen (Reiter Preise, Teil H) · Imbisskraft und weitere Rezeptionskräfte einstellen (Teil F) · „3 dringendste Probleme“ mit Sprung-Knopf (Teil H) · laufende Figuren. Die Spielzeit liegt weiterhin im Bauwerk (siehe Abschnitt 5); die Gäste lesen sie über die Spielwelt, ein Umzug bleibt eine Stelle.
+
 ---
 
 ## 12. Personal und Forschung (DR 9, 10; Zahlenpaket 10, 11)
@@ -429,3 +449,4 @@ Dazu wird die **Eingabeprobe** um jeden neuen Bedienschritt erweitert (Raum baue
 | 1.0 | 09.12.2026 | Norman: F1 ja (Sandkasten im Hauptmenü), F2 ja (einfache Forschungsliste). Teil A fertig, Teil B beginnt |
 | 1.1 | 09.12.2026 | Teil B und C fertig (Abschnitte 5a und 9a); Annahmen C-A1 bis C-A4 zur Gegenprüfung, Messung zum Startmotel für Leyla |
 | 1.2 | 09.12.2026 | Teil D fertig (Abschnitt 10a); Annahmen D-A1 bis D-A8 zur Gegenprüfung |
+| 1.3 | 09.12.2026 | Teil E fertig (Abschnitt 11a); Annahmen E-A1 bis E-A8 und Prüffall 37 zur Gegenprüfung; Zwischenprüfung durch Norman steht aus |

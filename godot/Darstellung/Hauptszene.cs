@@ -28,6 +28,8 @@ public partial class Hauptszene : Node2D
     private Werkzeugkontext _kontext = null!;
     private Abrissaktion _abriss = null!;
     private Geldsteuerung _geld = null!;
+    private Gaesteanzeige _gaeste = null!;
+    private bool _amTresen;
     private readonly SpielstandDatei _datei = new();
     private readonly Tastenbefehle _tasten = new();
     private readonly Dictionary<Werkzeug, IWerkzeug> _werkzeuge = new();
@@ -48,7 +50,7 @@ public partial class Hauptszene : Node2D
 
         _kamera = new Kamera();
         AddChild(_kamera);
-        _ansicht = new BauAnsicht { Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Baufirma = _welt.Baufirma, Kamera = _kamera };
+        _ansicht = new BauAnsicht { Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Baufirma = _welt.Baufirma, Gaeste = _welt.Gaeste, Kamera = _kamera };
         AddChild(_ansicht);
         _ui = new Oberflaeche();
         AddChild(_ui);
@@ -63,6 +65,7 @@ public partial class Hauptszene : Node2D
         };
         _abriss = new Abrissaktion(_kontext);
         _geld = new Geldsteuerung(_welt, _ui, _ansicht, _datei, Laden);
+        _gaeste = new Gaesteanzeige(_welt, _ui, _ansicht);
         WerkzeugeAnlegen();
         LeistenVerbinden();
         MenuesVerbinden();
@@ -174,6 +177,10 @@ public partial class Hauptszene : Node2D
         }
         _meldungen.Melden(_zeit.Takt(delta));
         ZeigeUhr();
+        // Gaeste an der Rezeption gehen nach einer halben Spielstunde aufs Zimmer: solange jemand dort steht, neu zeichnen.
+        bool amTresen = _welt.Gaeste.Aktiv && _welt.Gaeste.AnDerRezeption.Any();
+        if (amTresen || _amTresen) _ansicht.QueueRedraw();
+        _amTresen = amTresen;
         // Knarzende Teile blinken mit ihrer Sprechblase: dafuer gelegentlich neu zeichnen.
         _knarzTakt -= delta;
         if (_zeit.Gewarnt.Count > 0 && _knarzTakt <= 0)
@@ -213,6 +220,7 @@ public partial class Hauptszene : Node2D
         _ansicht.AuswahlId = null;
         _ui.ZeigeSpielart(_welt.Art);
         _geld.NeuesSpiel();
+        _gaeste.Auffrischen();
         _kamera.GelaendeBreiteMeter = _bauwerk.Grundstueck.BreiteMeter;
         if (_welt.Art == Spielart.Motel) BodenZeigen(false);
         _nachAenderung = true;
@@ -418,7 +426,7 @@ public partial class Hauptszene : Node2D
         _ui.ZeigeReparatur(auswahl is null || _welt.Art != Spielart.Motel ? null : _welt.Instandhaltung.ReparaturEuro(auswahl));
         if (auswahl is null && _ansicht.RaumAuswahlId is { } rid && _welt.Raumplan.Finde(rid) is { } raum)
         {
-            _ui.ZeigeRaum(Infotexte.Raum(_welt.Raumplan, raum));
+            _ui.ZeigeRaum(Infotexte.Raum(_welt.Raumplan, raum) + (_welt.Art == Spielart.Motel ? Infotexte.Gaeste(_welt.Gaeste, raum) : ""));
             _ui.ZeigeReparatur(_welt.Instandhaltung.ReparaturEuro(raum));
         }
         else if (_ansicht.RaumAuswahlId is not null) _ansicht.RaumAuswahlId = null;

@@ -214,6 +214,7 @@ public static class Eingabeprobe
             && s.Welt.Art == Uprise.Core.Welt.Spielart.Motel && s.Bauwerk.Grundstueck.BreiteMeter == 30
             && s.Bauwerk.Anzahl == 7 && s.Zeit.Pausiert && s.Welt.Uhrzeit.StartsWith("Frühling · Tag 1/7"));
         Pruefe("Statusleiste zeigt 3.000 € und die geschätzten Tageskosten", s.Ui.GeldText.StartsWith("3.000 €") && s.Ui.GeldText.Contains("(geschätzt)"));
+        Pruefe("Statusleiste zeigt 2 Sterne und 1 vermietbares Zimmer", s.Ui.GaesteText.StartsWith("★★☆☆☆") && s.Ui.GaesteText.EndsWith("/1 belegt"));
 
         // 24. Hinter 30 m wird nicht gebaut; die Zeit laeuft ueber Mitternacht in Tag 2.
         await Klick(s, s.Ui.KnopfMitte(Werkzeug.Stuetze));
@@ -273,8 +274,15 @@ public static class Eingabeprobe
         double vorKredit = s.Welt.Kasse.Kontostand;
         await Klick(s, s.Ui.Verwaltung.KreditKnopfMitte);
         Pruefe("„+1.000 € Kredit“ bucht Geld und Schuld", s.Welt.Kredit.Schuld == 1000 && s.Welt.Kasse.Kontostand == vorKredit + 1000);
+        s.Ui.Verwaltung.Oeffnen(s.Welt, Verwaltung.AussenReiter);
+        await Bild(s);
+        await Klick(s, s.Ui.Verwaltung.HaltestelleKnopfMitte);
+        Pruefe("„Bushaltestelle bauen“ in der Verwaltung kostet 400 €", s.Welt.Aussenanlagen.HaltestelleStufe == 1
+            && s.Welt.Kasse.Buchungen.Any(b => b.Betrag == -400));
         s.Ui.Verwaltung.Schliessen();
         s.ZeitVorspulen(24 * 6);
+        Pruefe("in sechs Tagen mit Haltestelle haben Gäste gewohnt und bezahlt",
+            s.Welt.Kasse.Buchungen.Any(b => b.Gruppe == Uprise.Core.Geld.Buchungsgruppe.Zimmer) && s.Welt.Gaeste.Belegung.Any(b => b.Belegt > 0));
         Pruefe("nach Tag 7 liegt der Bericht „Frühling“ in der Verwaltung", s.Ui.Verwaltung.Visible
             && s.Ui.Verwaltung.Reiter == Verwaltung.BerichteReiter && s.Ui.Verwaltung.Text(Verwaltung.BerichteReiter).Contains("Frühling, Jahr 1")
             && s.Welt.Kasse.Buchungen.Any(b => b.Gruppe == Uprise.Core.Geld.Buchungsgruppe.Kredit));

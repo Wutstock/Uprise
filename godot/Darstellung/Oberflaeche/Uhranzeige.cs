@@ -13,6 +13,7 @@ public partial class Uhranzeige : PanelContainer
     private readonly Label _uhr = new() { CustomMinimumSize = new Vector2(120, 0) };
     private readonly Button _geld;
     private readonly Button _geldAnsicht;
+    private readonly Label _gaeste = new() { TooltipText = T("Bewertung der Gäste der letzten 3 Tage und belegte Zimmer") , MouseFilter = MouseFilterEnum.Pass };
     private readonly Dictionary<int, Button> _tempoKnoepfe = new();
     private readonly Button _bodenKnopf;
 
@@ -31,6 +32,7 @@ public partial class Uhranzeige : PanelContainer
         _geld = Knopf("", T("Kontostand und Bilanz des letzten Tages. Klick öffnet die Verwaltung (Taste O)."), () => GeldGedrueckt?.Invoke());
         _geld.Flat = true;
         zeile.AddChild(_geld);
+        zeile.AddChild(_gaeste);
         zeile.AddChild(_uhr);
         var gruppe = new ButtonGroup();
         foreach (var (tempo, name, tipp) in new[]
@@ -62,6 +64,7 @@ public partial class Uhranzeige : PanelContainer
         bool motel = art == Uprise.Core.Welt.Spielart.Motel;
         _bodenKnopf.Visible = !motel;
         _geld.Visible = motel;
+        _gaeste.Visible = motel;
         _geldAnsicht.Visible = motel;
         if (!motel) _geldAnsicht.SetPressedNoSignal(false);
     }
@@ -73,6 +76,17 @@ public partial class Uhranzeige : PanelContainer
         _geld.Text = T("{0}  {1} {2}/Tag", Mass.Euro(kontostand), pfeil, Mass.EuroVorzeichen(bilanz)) + (vorschau ? T(" (geschätzt)") : "");
         _geld.AddThemeColorOverride("font_color", kontostand < 0 ? Fehlerrot : bilanz < 0 ? Warngelb : Okgruen);
     }
+
+    /// <summary>„★★½☆☆ · 3/6 belegt“ (UI-Konzept, Statusleiste A).</summary>
+    public void ZeigeGaeste(double halbeSterne, int belegt, int zimmer)
+    {
+        int voll = (int)Math.Floor(halbeSterne);
+        bool halb = halbeSterne - voll >= 0.5;
+        string sterne = new string('★', voll) + (halb ? "½" : "") + new string('☆', Math.Max(0, 5 - voll - (halb ? 1 : 0)));
+        _gaeste.Text = T("{0} · {1}/{2} belegt", sterne, belegt, zimmer);
+    }
+
+    internal string GaesteText => _gaeste.Text;
 
     internal Vector2 GeldMitte => _geld.GetGlobalRect().GetCenter();
     internal string GeldText => _geld.Text;
