@@ -38,7 +38,11 @@ public class Balance05Tests
                 double bedarf = _w.Raumplan.Raeume.Where(r => !r.Kaputt).Sum(r => _w.Versorgung.Regeln.Bedarf(r.ArtId, m))
                     + _w.Versorgung.Regeln.Bedarf(art, m);
                 double grenze = m == Medium.Wasser ? 2 : 1; // Wasser darf troepfeln (ab 50 % gilt es als da)
-                if (bedarf > _w.Versorgung.Haus.Kapazitaet(m) * grenze) return false;
+                if (bedarf > _w.Versorgung.Haus.Kapazitaet(m) * grenze)
+                {
+                    if (Protokoll.Count < 3) Protokoll.Add($"Tag {_w.Kalender.Tag}: {art} gesperrt, {m} {bedarf:0.#} > {_w.Versorgung.Haus.Kapazitaet(m) * grenze}");
+                    return false;
+                }
             }
             return true;
         }
@@ -62,14 +66,10 @@ public class Balance05Tests
                 Start();
                 return;
             }
-            if (tag is 3 or 6) Protokoll.Add($"Tag {tag}: " + string.Join(" | ", _w.Raumplan.Raeume.Select(r =>
-                $"{r.ArtId}@{r.VonM}/{r.Stockwerk}{(r.ImBau ? " Bau" : "")}{(r.Kaputt ? " kaputt" : "")} S{_w.Versorgung.Anteil(r, Medium.Strom):0.##} W{_w.Versorgung.Anteil(r, Medium.Wasser):0.##} V{_w.Gaeste.Versorgt(r)}"))
-                + " || " + string.Join(", ", _w.Leitungen.Alle.Select(l => $"{l.MaterialId} {l.Start.XMeter}-{l.Ende.XMeter}@{l.Start.YMeter}{(l.Fertig ? "" : "*")}"))
-                + $" || raus {string.Join(",", _w.Versorgung.SicherungRaus)} Haus {Haus.XMeter}/{Haus.YMeter}");
             Anschluss(Medium.Strom);
             Anschluss(Medium.Wasser);
-            if (!_umgebaut.Contains(Medium.Strom) && _w.Forschung.Erforscht("elektrik1")) Umbauen(Medium.Strom);
-            if (!_umgebaut.Contains(Medium.Wasser) && _w.Forschung.Erforscht("sanitaer1")) Umbauen(Medium.Wasser);
+            foreach (var (m, f) in new[] { (Medium.Strom, "elektrik1"), (Medium.Wasser, "sanitaer1") })
+                if (!_umgebaut.Contains(m) && _w.Forschung.Erforscht(f) && _w.Versorgung.Ergebnis(m).Ueberlastet.Count > 0) Umbauen(m);
             Verlaengern();
             if (tag >= 10) Oefen();
             if (Heizung.Heizzeit(_w.Kalender.Jahreszeit) && _w.Heizung.Kalt.Count > 0 && _w.Personal.Anzahl("hausmeister") < 2
@@ -82,7 +82,6 @@ public class Balance05Tests
         {
             foreach (var l in _w.Leitungen.Alle.Where(l => l.MaterialId == "blei").ToList()) _w.LeitungAbreissen(l.Id);
             Legen("verzinkt", Haus, Haus with { X = MotelEnde });
-            _w.Forschung.Einreihen("elektrik1", out string? _);
         }
 
         private void Anschluss(Medium m)
@@ -160,14 +159,6 @@ public class Balance05Tests
             var tage = SpielsimulationTests.ErstesJahrSpielen(w, (_, _) => { }, dritteKraft: false, vorTag: (tag, _) => v.Tag(tag), bauenErlaubt: v.BauenErlaubt);
             double bau = -w.Kasse.Buchungen.Where(b => b.Gruppe == Geld.Buchungsgruppe.Bau && b.Betrag < 0).Sum(b => b.Betrag);
             ergebnisse.Add((w, v.LeitungsEuro, bau));
-            if (startzahl == 1)
-            {
-                foreach (var t in tage.Take(12)) _aus.WriteLine($"  T{t.Tag}: Konto {t.Konto:0}, Bilanz {t.Bilanz:0}, Zimmer {t.Zimmer}, belegt {t.Belegt}, Ankünfte {t.Ankuenfte}, weiter {string.Join(";", t.Gruende.Select(g => g.Key + "=" + g.Value))}");
-                var gruppen = w.Kasse.Buchungen.Where(b => b.Tag <= 10 && b.Betrag < 0 && b.Gruppe != Geld.Buchungsgruppe.Bau).GroupBy(b => b.Text)
-                    .Select(g => $"{g.Key} {g.Sum(b => b.Betrag):0}");
-                _aus.WriteLine("  Kosten T1-10: " + string.Join(", ", gruppen));
-                foreach (var z in v.Protokoll.Take(6)) _aus.WriteLine("  " + z);
-            }
             var winter = tage.Where(t => t.Jahreszeit == nameof(Jahreszeit.Winter)).ToList();
             _aus.WriteLine($"Start {startzahl}: Zimmer {tage[^1].Zimmer}, Kasse {w.Kasse.Kontostand:0} €, Leitungen {v.LeitungsEuro:0} € von Bau {bau:0} €, " +
                 $"Mauerwerk {w.Forschung.Erforscht("mauerwerk")}, E1 {w.Forschung.Erforscht("elektrik1")}, S1 {w.Forschung.Erforscht("sanitaer1")}, " +

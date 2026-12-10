@@ -23,9 +23,9 @@ public class VersorgungsfolgenTests
     public void Daten_Verbrauch_und_Hausanschluss_aus_der_Datei()
     {
         var r = Versorgungsregeln.Standard();
-        Assert.Equal(20, r.Bedarf("gemeinschaftsbad", Medium.Wasser));
+        Assert.Equal(10, r.Bedarf("gemeinschaftsbad", Medium.Wasser));
         Assert.Equal(0, r.Bedarf("rezeption", Medium.Wasser));
-        Assert.Equal(10, r.StufenStrom[0].Kapazitaet);
+        Assert.Equal(12, r.StufenStrom[0].Kapazitaet);
         Assert.Equal(150, r.StufenWasser[1].Kapazitaet);
     }
 
@@ -59,18 +59,18 @@ public class VersorgungsfolgenTests
         Assert.Empty(v.Ergebnis(Medium.Strom).Ueberlastet);
         Assert.Empty(v.Ergebnis(Medium.Wasser).Ueberlastet);
         Assert.Empty(v.SicherungRaus);
-        // Kabel fuer Rezeption und Zimmer 2,0 kW (nach Reparatur 3,0), Kabel fuer Bad und Abstellraum 2,2 kW.
+        // Kabel fuer Rezeption und Zimmer 1,5 kW (nach Reparatur 2,0), Kabel fuer Bad und Abstellraum 1,7 kW.
         var last = v.Ergebnis(Medium.Strom).Last;
-        Assert.Contains(last.Values, x => Math.Abs(x - 2.0) < 1e-6);
-        Assert.Contains(last.Values, x => Math.Abs(x - 2.2) < 1e-6);
+        Assert.Contains(last.Values, x => Math.Abs(x - 1.5) < 1e-6);
+        Assert.Contains(last.Values, x => Math.Abs(x - 1.7) < 1e-6);
 
-        // Nach der Reparatur des kaputten Zimmers: Strom reicht (3,0 von 3,5 kW), das Bleirohr troepfelt (30 von 25 l/min).
+        // Nach der Reparatur des kaputten Zimmers: Strom reicht (2,0 von 5 kW).
         var kaputt = Art(w, "zimmer_einfach", kaputt: true);
         w.Raumplan.Aendern(kaputt with { Kaputt = false, Zustand = 1 });
         var heil = w.Raumplan.Finde(kaputt.Id)!;
         Assert.True(v.HatStrom(heil));
-        Assert.Contains(v.Ergebnis(Medium.Strom).Last.Values, x => Math.Abs(x - 3.0) < 1e-6);
-        Assert.True(v.WasserSchwach(heil));
+        Assert.Contains(v.Ergebnis(Medium.Strom).Last.Values, x => Math.Abs(x - 2.0) < 1e-6);
+        Assert.False(v.WasserSchwach(heil)); // seit Wertesatz V5 (Bad 10 l/min) reicht das Bleirohr auch nach der Reparatur
         Assert.True(v.Erfuellt(heil));
     }
 
@@ -106,9 +106,9 @@ public class VersorgungsfolgenTests
     {
         var w = Motel();
         var kaputt = Art(w, "zimmer_einfach", kaputt: true);
-        w.Raumplan.Aendern(kaputt with { Kaputt = false });
+        w.Raumplan.Aendern(kaputt with { Kaputt = false, ArtId = "zimmer_komfort" });
         var rez = Art(w, "rezeption");
-        // Eine Rezeption mehr Last: Imbiss statt Rezeption am kurzen Kabel (4 kW) → 6,0 kW auf 3,5 kW.
+        // Mehr Last: Komfortzimmer und Imbiss statt Rezeption am kurzen Kabel → 4 + 1 + 0,5 = 5,5 kW auf 5 kW.
         w.Raumplan.Aendern(rez with { ArtId = "imbiss" });
         Assert.NotEmpty(w.Versorgung.Ergebnis(Medium.Strom).Ueberlastet);
         Assert.NotEmpty(w.Versorgung.SicherungRaus);

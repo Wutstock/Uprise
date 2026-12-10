@@ -2,7 +2,7 @@ using static Uprise.Core.Texte.Sprache;
 
 namespace Uprise.Darstellung.Werkzeuge;
 
-/// <summary>Holzofen in einen Raum klicken (Bauplan 0.5, Abschnitt 7): 80 €, 1 Spielstunde ueber die Baufirma.</summary>
+/// <summary>Holzofen in einen Raum klicken (Bauplan 0.5, Abschnitt 7): Preis aus heizung.json, 1 Spielstunde ueber die Baufirma.</summary>
 internal sealed class Ofenwerkzeug : IWerkzeug
 {
     private readonly Werkzeugkontext _k;

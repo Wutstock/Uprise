@@ -60,6 +60,7 @@ public sealed class Spielwelt
         Gaeste.OhneStromFaktor = versorgungsregeln.RezeptionOhneStrom;
         Heizung = new Heizung(Heizregeln.Standard(), Raumplan);
         Gaeste.Versorgt = r => Art != Spielart.Motel || Versorgung.Erfuellt(r) && Heizung.Warm(r, Kalender.Jahreszeit);
+        Raumplan.OfenpreisFuer = art => Heizung.BrauchtWaerme(art) ? Heizung.Regeln.EinbauEuro : 0;
         Auskunft = new Versorgungsauskunft(Versorgung, Heizung, Leitungen, Raumplan);
         Betriebskosten.Heizung = (belegt, f) => Heizung.Posten(Gestern.Jahreszeit, belegt.Select(r => r.Id).ToHashSet(), f);
         Betriebskosten.Bautrupps = () => Baufirma.Trupps;

@@ -10,6 +10,8 @@ internal static class Versorgungshilfe
     {
         w.Gaeste.Versorgt = _ => true;
         w.Betriebskosten.Versorgung = null;
+        w.Betriebskosten.Heizung = null;       // kein Holz
+        w.Raumplan.OfenpreisFuer = _ => 0;     // kein Ofen im Raumpreis
         return w;
     }
 }

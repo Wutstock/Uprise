@@ -52,7 +52,7 @@ public class VersorgungsbedienungTests
         Assert.Contains("Last", info);
         Assert.Contains("Versorgt", info);
         string haus = w.Auskunft.Hausanschluss();
-        Assert.Contains("von 10 kW", haus);
+        Assert.Contains("von 12 kW", haus);
         Assert.Contains("von 60 l/min", haus);
     }
 
