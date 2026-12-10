@@ -41,7 +41,7 @@ public class LeitungsbauTests
         Assert.Equal(wand.PreisEuro * 1.6, iw.PreisEuro, 6);
         Assert.Equal(wand.GewichtKg * 1.5, iw.GewichtKg, 6);
         Assert.True(Bauteil.IstSenkrechteArt(BauteilArt.Installationswand));
-        Assert.Equal(Punkt.ViertelJeMeter, Raster.Schritt(BauteilArt.Installationswand));
+        Assert.Equal(Punkt.ViertelJeMeter / 2, Raster.Schritt(BauteilArt.Installationswand)); // 0,5 m, direkt neben die Wand (T-88)
         Assert.NotNull(k["mauerwerk"].QuerschnittFuer(BauteilArt.Installationswand));
     }
 
@@ -49,9 +49,12 @@ public class LeitungsbauTests
     public void Fall47_Platz_in_Decke_Wand_und_Installationswand()
     {
         var w = Gestell();
-        for (int i = 0; i < 4; i++) Assert.NotNull(Lege(w, i % 2 == 0 ? "kupfer_duenn" : "verzinkt", (1, 3), (11, 3), out _));
+        // Je Decke oder Wand nur eine Leitung je Art (Norman 10.12.2026, T-97).
+        Assert.NotNull(Lege(w, "kupfer_duenn", (1, 3), (11, 3), out _));
+        Assert.NotNull(Lege(w, "verzinkt", (1, 3), (11, 3), out _));
         Assert.Null(Lege(w, "kupfer_duenn", (2, 3), (3, 3), out var voll));
-        Assert.Contains("Kein Platz", voll);
+        Assert.Contains("schon ein Stromkabel", voll);
+        Assert.NotNull(Lege(w, "kupfer_duenn", (11, 3), (12, 3), out _)); // anschließen ans Ende geht
 
         Assert.Null(Lege(w, "kupfer_dick", (4, 0), (4, 3), out var dick));
         Assert.Contains("normale Wand", dick);
@@ -59,8 +62,10 @@ public class LeitungsbauTests
         Assert.Null(Lege(w, "verzinkt", (4, 1), (4, 2), out var wandVoll));
         Assert.Contains("Kein Platz", wandVoll);
 
-        for (int i = 0; i < 6; i++) Assert.NotNull(Lege(w, "kupfer_dick", (8, 0), (8, 3), out _));
-        Assert.Null(Lege(w, "kupfer_duenn", (8, 0), (8, 1), out _));
+        Assert.NotNull(Lege(w, "kupfer_dick", (8, 0), (8, 3), out _));
+        Assert.NotNull(Lege(w, "verzinkt_dick", (8, 0), (8, 3), out _));
+        Assert.Null(Lege(w, "kupfer_duenn", (8, 0), (8, 1), out var iwStrom));
+        Assert.Contains("schon ein Stromkabel", iwStrom);
 
         Assert.Null(Lege(w, "kupfer_duenn", (1, 5), (3, 5), out var luft));
         Assert.Contains("nicht frei in der Luft", luft);
@@ -83,8 +88,9 @@ public class LeitungsbauTests
         Assert.Contains(w.Raumplan.LastenVon(w.Raumplan.Finde(raum.Id)!), l => l.Ort.Y == P(0, 3).Y);
 
         double y = 2.75;
-        for (int i = 0; i < 6; i++) Assert.NotNull(Lege(w, "kupfer_duenn", (4, y), (8, y), out _));
-        Assert.Null(Lege(w, "kupfer_duenn", (4, y), (5, y), out _));
+        Assert.NotNull(Lege(w, "kupfer_duenn", (4, y), (8, y), out _));
+        Assert.NotNull(Lege(w, "verzinkt", (4, y), (8, y), out _));
+        Assert.Null(Lege(w, "kupfer_duenn", (4, y), (5, y), out _)); // eine je Art
         Assert.Null(Lege(w, "kupfer_duenn", (3, y), (5, y), out _)); // ragt aus dem Raum
 
         w.RaumAbreissen(raum.Id);

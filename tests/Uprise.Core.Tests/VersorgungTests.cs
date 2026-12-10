@@ -14,17 +14,20 @@ public class VersorgungTests
     private static Leitung L(int id, string mat, (double, double) a, (double, double) b, bool fertig = true) =>
         Leitung.Gerade(id, Regeln[mat].Medium, mat, P(a.Item1, a.Item2), P(b.Item1, b.Item2), fertig: fertig);
 
-    private static Lastergebnis Rechne(Medium m, IEnumerable<Leitung> leitungen, double haus, params Raum[] raeume)
+    private static Lastergebnis Rechne(Medium m, IEnumerable<Leitung> leitungen, double haus, params Raum[] raeume) =>
+        RechneMit(m, 1.5, leitungen, haus, raeume);
+
+    private static Lastergebnis RechneMit(Medium m, double bedarf, IEnumerable<Leitung> leitungen, double haus, params Raum[] raeume)
     {
         var liste = leitungen.ToList();
-        var verbraucher = raeume.Select(r => new Verbraucher(r.Id, Anschlusspruefung.Anschlusspunkte(r, 3, liste), 1.5)).ToList();
+        var verbraucher = raeume.Select(r => new Verbraucher(r.Id, Anschlusspruefung.Anschlusspunkte(r, 3, liste), bedarf)).ToList();
         return Lastrechnung.Rechne(m, liste, P(0, 3), haus, Regeln.Kapazitaet, verbraucher);
     }
 
     [Fact]
     public void Daten_Leitungen_aus_der_Datei()
     {
-        Assert.Equal(5, Regeln["kupfer_duenn"].Kapazitaet);
+        Assert.Equal(12, Regeln["kupfer_duenn"].Kapazitaet); // = Hausanschluss, je Decke nur ein Kabel (T-97)
         Assert.Equal(Medium.Wasser, Regeln["blei"].Medium);
         Assert.False(Regeln["blei"].Kaufbar);
         Assert.Equal(4, Regeln.PlatzDecke);
@@ -62,10 +65,10 @@ public class VersorgungTests
         Assert.Equal(4.5, e.Last[1], 6);
         Assert.Equal(1.5, e.Last[2], 6);
         Assert.Equal(4.5, e.HausanschlussLast, 6);
-        Assert.Equal(4.5 / 5, e.Auslastung[1], 6);
+        Assert.Equal(4.5 / Regeln["kupfer_duenn"].Kapazitaet, e.Auslastung[1], 6);
         Assert.DoesNotContain(1, e.Ueberlastet);
-        var d = new Raum(4, "zimmer_einfach", 6, 10, 0); // vierter Raum: 6,0 kW auf 5 kW
-        Assert.Contains(1, Rechne(Medium.Strom, new[] { haupt, hoch }, 10, a, b, c, d).Ueberlastet);
+        var d = new Raum(4, "zimmer_einfach", 6, 10, 0); // vier Räume mit je 3,5 kW: 14 kW auf 12 kW
+        Assert.Contains(1, RechneMit(Medium.Strom, 3.5, new[] { haupt, hoch }, 20, a, b, c, d).Ueberlastet);
 
         // Ring: zweiter Weg ist laenger und traegt nichts.
         var ringOben = L(3, "kupfer_duenn", (0, 3), (0, 9));
@@ -95,12 +98,12 @@ public class VersorgungTests
     [Fact]
     public void Fall52_Wasser_troepfelt_bei_Ueberlast()
     {
-        var rohr = L(1, "verzinkt", (0, 3), (20, 3)); // 40 l/min
+        var rohr = L(1, "verzinkt", (0, 3), (20, 3)); // 60 l/min
         var raum = new Raum(1, "zimmer_einfach", 2, 6, 0);
         var liste = new[] { rohr };
-        var v = new List<Verbraucher> { new(1, Anschlusspruefung.Anschlusspunkte(raum, 3, liste), 60) };
+        var v = new List<Verbraucher> { new(1, Anschlusspruefung.Anschlusspunkte(raum, 3, liste), 90) };
         var e = Lastrechnung.Rechne(Medium.Wasser, liste, P(0, 3), 150, Regeln.Kapazitaet, v);
-        Assert.Equal(40.0 / 60, e.Anteil[1], 6); // 150 % Last → 67 %
+        Assert.Equal(60.0 / 90, e.Anteil[1], 6); // 150 % Last → 67 %
         Assert.Contains(1, e.Ueberlastet);
     }
 

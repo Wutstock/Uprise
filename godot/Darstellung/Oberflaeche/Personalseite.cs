@@ -21,6 +21,11 @@ public partial class Personalseite : VBoxContainer
     public event Action<int>? EinstellenGewuenscht;
 
     /// <summary>Personalakte öffnen (Id, Team oder Bewerbung; T-77).</summary>
+    private readonly Dictionary<int, TextureButton> _bilder = new();
+
+    /// <summary>Mitte des Bildes (Eingabeprobe T-89).</summary>
+    internal Vector2? BildMitte(int id) => _bilder.TryGetValue(id, out var b) && b.IsInsideTree() ? b.GetGlobalRect().GetCenter() : null;
+
     public event Action<int>? AkteGewuenscht;
 
     /// <summary>Entlassen gewuenscht (Id); die Rueckfrage stellt die Oberflaeche.</summary>
@@ -46,6 +51,7 @@ public partial class Personalseite : VBoxContainer
                 ? T("\n⚠ {0} Forscher ohne Arbeitsplatz: Das Planungsbüro braucht 2 m je Platz.", ohne) : "");
         _knoepfe.Clear();
         _namen.Clear();
+        _bilder.Clear();
         Leeren(_team);
         foreach (var m in p.Team) _team.AddChild(Akte(p.Regeln, m, T("Entlassen"), () => EntlassenGewuenscht?.Invoke(m.Id)));
         Leeren(_bewerber);
@@ -66,11 +72,16 @@ public partial class Personalseite : VBoxContainer
         var zeile = Zeile(8);
         string eigenschaft = r.Eigenschaft(m.Eigenschaft)?.Name is { } e ? " · " + e : "";
         // T-77: Bild und Name sind ein Knopf, der die Personalakte öffnet.
-        zeile.AddChild(new TextureRect
+        // T-89: auch ein Klick aufs Bild öffnet die Akte.
+        var bild = new TextureButton
         {
-            Texture = Portraitmaler.Bild(m), CustomMinimumSize = new Vector2(24, 30), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Nearest,
-        });
+            TextureNormal = Portraitmaler.Bild(m), CustomMinimumSize = new Vector2(24, 30), IgnoreTextureSize = true,
+            StretchMode = TextureButton.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Nearest,
+            TooltipText = T("Personalakte öffnen"), MouseDefaultCursorShape = CursorShape.PointingHand,
+        };
+        bild.Pressed += () => AkteGewuenscht?.Invoke(m.Id);
+        _bilder[m.Id] = bild;
+        zeile.AddChild(bild);
         var text = Knopf(T("{0} · {1} · Stufe {2}{3} · {4}/Tag", m.Name, r.Rolle(m.Rolle).Name, m.Stufe, eigenschaft, Mass.Euro(m.LohnJeTag)),
             T("Personalakte öffnen. {0}", r.Rolle(m.Rolle).Aufgabe), () => AkteGewuenscht?.Invoke(m.Id));
         text.Flat = true;

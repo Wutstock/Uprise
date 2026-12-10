@@ -336,7 +336,7 @@ public static class Eingabeprobe
             && s.Welt.Art == Uprise.Core.Welt.Spielart.Motel && s.Bauwerk.Grundstueck.BreiteMeter == 30
             && s.Bauwerk.Anzahl == 7 && s.Zeit.Pausiert && s.Welt.Uhrzeit.StartsWith("Frühling · Tag 1/7"));
         Pruefe("Motel startet ohne offene Baugruppe: Auswahl, kein Raster (Baumodus)", s.Ui.Leiste.Gruppe is null && !s.RasterAn);
-        Pruefe("Statusleiste zeigt 3.000 € und die geschätzten Tageskosten", s.Ui.GeldText.StartsWith("3.000 €") && s.Ui.GeldText.Contains("(geschätzt)"));
+        Pruefe("Statusleiste zeigt 3.000 € und die Hochrechnung für heute (T-95)", s.Ui.GeldText.StartsWith("3.000 €") && s.Ui.GeldText.Contains("≈"));
         s.Tipps.SetzeAn(true);
         s.Tipps.Jetzt();
         await Bild(s, 2);
@@ -365,7 +365,7 @@ public static class Eingabeprobe
         s.ZeitVorspulen(20);
         Pruefe("Kalender zählt in Tag 2, die Stütze steht", s.Welt.Uhrzeit.StartsWith("Frühling · Tag 2/7")
             && s.Bauwerk.Anzahl == 8 && !s.Ui.Baustellen.Visible);
-        Pruefe("um Mitternacht sind die laufenden Kosten gebucht", !s.Ui.GeldText.Contains("(geschätzt)") && s.Ui.GeldText.Contains("▼")
+        Pruefe("um Mitternacht sind die laufenden Kosten gebucht", s.Ui.GeldText.Contains("▼")
             && s.Welt.Kasse.Tagesbilanz(1) < -60);
 
         // 24a. Raum oben auf der Motel-Decke (Baumodus, Norman 09.12.2026): erst Raumart unten waehlen, dann Rahmen ziehen.
@@ -633,6 +633,16 @@ public static class Eingabeprobe
             && s.Ui.Personalakte.Text.Contains("Stufe 1 von 5") && s.Ui.Personalakte.Text.Contains("Angestellt seit Tag 1"));
         await Taste(s, Key.Escape);
         Pruefe("Esc schließt die Akte, die Verwaltung bleibt", !s.Ui.Personalakte.Visible && s.Ui.Verwaltung.Visible);
+        // T-89: auch das Bild öffnet die Akte.
+        await Klick(s, s.Ui.Verwaltung.Personal.BildMitte(doris.Id) ?? Vector2.Zero);
+        Pruefe("Klick aufs Bild öffnet die Personalakte (T-89)", s.Ui.Personalakte.Visible && s.Ui.Personalakte.PersonId == doris.Id);
+        await Taste(s, Key.Escape);
+        // T-91: Mausrad über der Verwaltung zoomt nicht das Spielfeld.
+        float zoomVorher = s.Kamera.Faktor;
+        var vMitte = s.Ui.Verwaltung.GetGlobalRect().GetCenter();
+        await Senden(s, new InputEventMouseButton { Position = vMitte, GlobalPosition = vMitte, ButtonIndex = MouseButton.WheelUp, Pressed = true });
+        await Senden(s, new InputEventMouseButton { Position = vMitte, GlobalPosition = vMitte, ButtonIndex = MouseButton.WheelUp, Pressed = false });
+        Pruefe("Mausrad über der Verwaltung zoomt nicht das Spielfeld (T-91)", s.Kamera.Faktor == zoomVorher);
         s.Ui.Verwaltung.Oeffnen(s.Welt, Verwaltung.PreiseReiter);
         await Bild(s);
         await Klick(s, s.Ui.Verwaltung.Preise.TeurerMitte("zimmer_einfach"));

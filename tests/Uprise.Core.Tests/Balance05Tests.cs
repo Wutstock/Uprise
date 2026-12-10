@@ -98,21 +98,19 @@ public class Balance05Tests
             if (knapp && Leisten(naechste.Preis)) _w.Versorgung.Haus.Vergroessern(m, _w.Kasse, _w.Forschung.Erforscht, out _);
         }
 
-        /// <summary>Nach der Forschung: Leitungen des Mediums raus, zwei dicke Straenge (bis Motelende und bis ganz rechts).</summary>
+        /// <summary>Nach der Forschung: Leitungen des Mediums raus, ein dicker Strang bis ganz rechts (je Decke nur einer, T-97).</summary>
         private void Umbauen(Medium m)
         {
             int rechts = RechtsEnde;
             string dick = m == Medium.Strom ? "kupfer_dick" : "verzinkt_dick";
-            double kosten = (MotelEnde - Haus.X + rechts - Haus.X) / (double)Punkt.ViertelJeMeter * _w.Leitungen.Regeln[dick].PreisJeMeter;
+            double kosten = (rechts - Haus.X) / (double)Punkt.ViertelJeMeter * _w.Leitungen.Regeln[dick].PreisJeMeter;
             if (!Leisten(kosten)) return;
             foreach (var l in _w.Leitungen.Alle.Where(l => l.Medium == m && l.Start.Y == DeckeY && !l.IstSenkrecht).ToList()) _w.LeitungAbreissen(l.Id);
-            Legen(dick, Haus, Haus with { X = MotelEnde });
             Legen(dick, Haus, Haus with { X = rechts });
             _umgebaut.Add(m);
         }
 
-        /// <summary>Den Strang, der am weitesten rechts endet, bis an den letzten fertigen Raum verlaengern; Strom bekommt
-        /// vor Elektrik 1 einen eigenen duennen Strang ab dem Hausanschluss (die Altkabel sind schon ausgelastet).</summary>
+        /// <summary>Den Strang bis an den letzten fertigen Raum verlaengern (je Decke nur einer je Art, T-97).</summary>
         private void Verlaengern()
         {
             int rechts = RechtsEnde;
@@ -122,11 +120,6 @@ public class Balance05Tests
                 int ende = liste.Select(l => l.Ende.X).DefaultIfEmpty(Haus.X).Max();
                 if (ende >= rechts) continue;
                 bool umgebaut = _umgebaut.Contains(m);
-                if (!umgebaut && m == Medium.Strom && ende <= MotelEnde)
-                {
-                    Legen("kupfer_duenn", Haus, Haus with { X = rechts });
-                    continue;
-                }
                 string material = umgebaut ? (m == Medium.Strom ? "kupfer_dick" : "verzinkt_dick") : m == Medium.Strom ? "kupfer_duenn" : "verzinkt";
                 Legen(material, Haus with { X = ende }, Haus with { X = rechts });
             }

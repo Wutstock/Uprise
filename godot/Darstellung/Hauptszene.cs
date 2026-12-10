@@ -272,12 +272,13 @@ public partial class Hauptszene : Node2D
             _meldungen.Melden(_welt.Versorgung.MeldungenAbholen()); // Sicherung raus sofort (Teil E)
             GaesteMelden();
             _schweben.Auffrischen();
+            _geld.Takt(_welt.Kalender.Spielminuten);
         }
         ZeigeUhr();
         _tipps.Weiter(delta, _ui.MenueOffen || _gaeste.KarteOffen);
         _warnungen.Weiter(delta);
         _ansichten.Weiter(delta, _mausBildschirm);
-        _ansicht.HervorhebungWeiter(delta);
+        _ansicht.HervorhebungWeiter(delta, _zeit.Tempo);
         // Ueber Leisten und Fenstern gehoert der Hinweis am Mauszeiger nicht hin (T-22).
         bool ueberFenster = GetViewport().GuiGetHoveredControl() is not null;
         if (ueberFenster) _ui.CursorHinweis(null, Vector2.Zero, true);
@@ -430,10 +431,10 @@ public partial class Hauptszene : Node2D
         if (ereignis is InputEventMouse maus) _mausBildschirm = maus.Position;
         switch (ereignis)
         {
-            case InputEventMouseButton { ButtonIndex: MouseButton.WheelUp, Pressed: true } rad:
+            case InputEventMouseButton { ButtonIndex: MouseButton.WheelUp, Pressed: true } rad when !_ui.MausAufFenster(rad.Position):
                 _kamera.ZoomUm(+1, rad.Position);
                 break;
-            case InputEventMouseButton { ButtonIndex: MouseButton.WheelDown, Pressed: true } rad:
+            case InputEventMouseButton { ButtonIndex: MouseButton.WheelDown, Pressed: true } rad when !_ui.MausAufFenster(rad.Position):
                 _kamera.ZoomUm(-1, rad.Position);
                 break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Middle } mitte:
