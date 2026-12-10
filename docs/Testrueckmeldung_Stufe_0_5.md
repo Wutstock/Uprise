@@ -60,9 +60,9 @@ Die Nummern schließen an die Liste 0.4b an (bis T-54). Gruppen wie dort:
 
 | Nr. | Beobachtung / Wunsch | Team | Stand |
 |---|---|---|---|
-| T-83 | ⚠-Knopf oben Mitte ok, anderes Design später; die Liste soll **unter/neben dem Knopf** erscheinen | Liste „Dringend“ klappt unter dem Knopf auf; Design → Emre später | 🔴 |
+| T-83 | ⚠-Knopf oben Mitte ok, anderes Design später; die Liste soll **unter/neben dem Knopf** erscheinen | Liste „Dringend“ klappt unter dem Knopf auf; Design → Emre später | ✅ PR 27: Liste unter ⚠, schließt sich, wenn nichts mehr ansteht; Design ⏸ (T-100) |
 | T-84 | Leiste rechts: grauer Griff soll beim Überfahren leicht **herausfahren** | Griff gleitet heraus | ✅ PR 26: fährt beim Überfahren 10 px heraus |
-| T-85 | Meldungen oben rechts **überlagern sich** (Foto 2: Meilenstein hinter „Dringend“) | Meldungen in eine gemeinsame Spalte | 🔴 |
+| T-85 | Meldungen oben rechts **überlagern sich** (Foto 2: Meilenstein hinter „Dringend“) | Meldungen in eine gemeinsame Spalte | ✅ PR 27: Hinweise (Meilenstein, Forschung fertig) gehen unter ℹ, oben rechts bleibt nur die Statik-Warnkarte |
 | T-86 | Listen: beim Überfahren **sanfte Umrandung** statt großem Kreuz, überall (auch Personalliste) | Gemeinsamer Hover-Stil für alle klickbaren Zeilen | 🔴 |
 | T-87 | Ziehen in Listen: sieht nicht, wo es einrastet → **Animation**, andere rutschen weg; sonst Pfeile ↑↓ (Umschalt = Anfang/Ende, Strg = 5 Plätze) | Beides: Rutsch-Animation + Pfeile | 🔴 |
 | T-88 | **Installationswand** nicht direkt neben eine Wand setzbar (nur darauf oder 1 m daneben, Foto 3) | IW rastet auf 0,5 m | ✅ PR 26: IW rastet frei auf 0,5 m (nicht mehr auf Wand-Enden) |
@@ -71,7 +71,7 @@ Die Nummern schließen an die Liste 0.4b an (bis T-54). Gruppen wie dort:
 | T-91 | Verwaltung → Turm: Mausrad **zoomt im Hintergrund** das Spiel | Mausrad über Fenstern nicht ans Spielfeld | ✅ PR 26 |
 | T-92 | Verwaltung: **Grafiken** (Finanzen, Personal, Gäste: Verlauf, Kosten, Kuchen) | R13-1 ✅ ja (Norman 10.12.) | 🔴 |
 | T-93 | Versorgung: warum links rot, rechts grün? Sollte es nicht vom Verteiler weg schlechter werden? | Antwort: Farbe = Auslastung des Stücks; Stück am Verteiler trägt alles (Bleirohr 120 %). Ankommende Stärke (Wasser 83 %) künftig als Punkt am Raum | 🔴 |
-| T-94 | „Gast zieht weiter“ = kurze Meldung, die verschwindet; kurze Meldungen weg von unten, eigenes **ℹ-Symbol** oben, blendet sich aus; **Rechtsklick auf ℹ löscht alle** | Paket 2 | 🔴 |
+| T-94 | „Gast zieht weiter“ = kurze Meldung, die verschwindet; kurze Meldungen weg von unten, eigenes **ℹ-Symbol** oben, blendet sich aus; **Rechtsklick auf ℹ löscht alle** | Paket 2 | ✅ PR 27: runder ℹ-Knopf neben ⚠ mit Zahl, Liste darunter (Klick springt hin), Rechtsklick löscht alle, Meldungen verschwinden nach 2 Spielstunden (in der Pause nicht); Ankunft, Abreise, „zieht weiter“ (einzeln mit Grund) statt Laufschrift unten links und statt Dauerwarnung |
 | T-95 | „5/5 belegt, aber −110 €/Tag“ irreführend → öfter nachrechnen, z. B. alle 5 Spielminuten | Hochrechnung „heute“ statt Ergebnis von gestern | ✅ PR 26: „≈ … €/Tag“ = Gäste im Haus je Nacht − Löhne − Betrieb, alle 5 Spielminuten neu |
 | T-96 | Docs übersichtlich: Ordner je Mitarbeiter, Einstieg „was gilt jetzt“, regelmäßige Volldurchsicht; welches Dokument für Screenshots? | Antwort: Foto-Checkliste Teil 1. Ordnung = R13-2 ✅ ja, dazu in Stellenakten festschreiben, wo/wie/wann jede Rolle liest und dokumentiert | 🔴 |
 | T-97 | Je Decke/Wand nur **eine Leitung je Art** (Strom, Wasser, Klima …); voll → größere Ausführung, zweite Wand/Schacht oder dickere Decke (Ausbau, gleiche Höhe) | Regel ab sofort; Decken-Ausbau später | ✅ PR 26: Regel gilt in Decke, Wand, IW, Zwischendecke. Startmotel: ein Kabel, ein Rohr. Damit eine Leitung den Hausanschluss tragen kann: dünnes Kupfer 5→12 kW, verzinkt 40→60 l/min, dick 11→25 kW / 70→150 l/min (Leyla, Fall 60: 9 Zimmer, Kasse +300–780 €). Dickere Decke ⏸ später |

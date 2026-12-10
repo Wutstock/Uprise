@@ -22,6 +22,7 @@ internal sealed class Warnsteuerung
         _ui.WarnungenGedrueckt += () =>
         {
             _ui.Warnungen.Umschalten();
+            if (_ui.Warnungen.Visible) _ui.Infos.Visible = false; // nur eine Liste unter den Knöpfen
             Auffrischen();
         };
         _ui.Warnungen.Gewaehlt += p =>
@@ -50,5 +51,6 @@ internal sealed class Warnsteuerung
         var aktuell = _welt.Warnungen.Aktuell(Problemliste.Alle(_welt), _welt.Bauwerk.Spielminuten);
         _ui.ZeigeWarnzahl(aktuell.Count);
         if (_ui.Warnungen.Visible) _ui.Warnungen.Zeigen(aktuell);
+        if (aktuell.Count == 0) _ui.Warnungen.Visible = false; // ohne Knopf keine leere Liste (T-83)
     }
 }

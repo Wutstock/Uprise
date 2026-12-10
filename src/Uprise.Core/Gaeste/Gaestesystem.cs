@@ -275,6 +275,15 @@ public sealed class Gaestesystem : ISpielsystem
     public sealed record Bewegung(double Minute, bool Ankunft, int RaumId);
 
     private readonly List<Bewegung> _bewegungen = new();
+    private readonly List<(string Klasse, string Grund)> _weiterNeu = new();
+
+    /// <summary>Wer seit dem letzten Abholen weitergezogen ist (Klasse, Grund): kurze Meldung statt Dauerwarnung (T-94).</summary>
+    public IReadOnlyList<(string Klasse, string Grund)> WeitergezogenAbholen()
+    {
+        var neu = _weiterNeu.ToList();
+        _weiterNeu.Clear();
+        return neu;
+    }
     private int _bewegungenAbgeholt;
 
     private void Merken(bool ankunft, int raumId)
@@ -332,6 +341,7 @@ public sealed class Gaestesystem : ISpielsystem
         if (grund is not null || wahl is null)
         {
             _weitergezogen[grund!] = _weitergezogen.GetValueOrDefault(grund!) + 1;
+            _weiterNeu.Add((klasse.Name, grund!));
             return;
         }
         var z = Zufall.Fuer(_startzahl(), k.Tag, NaechsteId);

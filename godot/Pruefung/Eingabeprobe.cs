@@ -316,8 +316,12 @@ public static class Eingabeprobe
         await Bild(s);
         Pruefe("Rechtsklick blendet den Eintrag einen Spieltag aus", s.Ui.Warnungen.Texte.Count == warnVorher - 1
             && s.Ui.WarnKnopfText == $"⚠ {warnVorher - 1}" && !s.Ui.Kontextmenue.Visible);
-        await Taste(s, Key.Escape);
-        Pruefe("Esc schließt die Liste, nicht das Pause-Menü", !s.Ui.Warnungen.Visible && !s.Ui.Pausemenue.Visible);
+        if (warnVorher > 1)
+        {
+            await Taste(s, Key.Escape);
+            Pruefe("Esc schließt die Liste, nicht das Pause-Menü", !s.Ui.Warnungen.Visible && !s.Ui.Pausemenue.Visible);
+        }
+        else Pruefe("Steht nichts mehr an, gehen Liste und ⚠ von selbst zu (T-83)", !s.Ui.Warnungen.Visible && s.Ui.WarnKnopfText == "⚠ 0");
         s.Welt.Warnungen.Leeren();
         // T-44: Klapp-Übersicht rechts, zum Start zugeklappt; Klick klappt „Personal“ auf.
         // T-66: Sie ist am Rand versteckt; die Lasche klappt sie heraus.
@@ -684,6 +688,18 @@ public static class Eingabeprobe
         Pruefe("Verwaltung, Reiter „Turm“: Bauteile, Bestwert Gäste, Meilenstein „Der erste Gast“ erreicht (T-71)",
             s.Ui.Verwaltung.Turm.Text.Contains("Bauteile: ") && s.Ui.Verwaltung.Turm.Text.Contains("Gäste gleichzeitig: ")
             && s.Ui.Verwaltung.Turm.Text.Contains("✅ Der erste Gast"));
+        // T-94: kurze Meldungen hinter dem ℹ-Knopf; Klick öffnet die Liste darunter, Rechtsklick löscht alle.
+        s.Ui.Verwaltung.Schliessen();
+        s.Ui.Infos.AlleLoeschen();
+        s.Ui.Infos.Melden("Probe: Gast zieht weiter", UiBaukasten.Warngelb);
+        await Bild(s);
+        Pruefe("ℹ-Knopf erscheint mit „ℹ 1“ (T-94)", s.Ui.Infos.Knopf.Visible && s.Ui.Infos.Anzahl == 1);
+        await Klick(s, s.Ui.Infos.KnopfMitte);
+        Pruefe("Klick auf ℹ öffnet die Liste direkt darunter (T-83)", s.Ui.Infos.Visible && !s.Ui.Warnungen.Visible
+            && s.Ui.Infos.GetGlobalRect().Position.Y > s.Ui.Infos.Knopf.GetGlobalRect().End.Y - 1);
+        await Rechtsklick(s, s.Ui.Infos.KnopfMitte);
+        Pruefe("Rechtsklick auf ℹ löscht alle, der Knopf verschwindet (T-94)", s.Ui.Infos.Anzahl == 0 && !s.Ui.Infos.Knopf.Visible
+            && !s.Ui.Infos.Visible && !s.Ui.Kontextmenue.Visible);
         // T-74: Geld für einen Raum steigt als „+85 €“ über ihm auf; in den Optionen abschaltbar.
         int schwebRaum = s.Welt.Raumplan.Raeume.First().Id;
         s.Ui.Optionen.Schwebend.ButtonPressed = true;

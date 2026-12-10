@@ -27,8 +27,8 @@ public partial class Oberflaeche : CanvasLayer
     private readonly Mauszeigerhinweis _hinweis = new();
     private readonly Kurzhinweis _zoomHinweis = new();
 
-    /// <summary>Kurze Meldungen zu Gästen links unten (T-78).</summary>
-    public Gaestemeldungen Gaestemeldungen { get; } = new();
+    /// <summary>Kurze Meldungen hinter dem ℹ-Knopf oben (T-94; ersetzt die Laufschrift links unten, T-78).</summary>
+    public Infoanzeige Infos { get; } = new();
     private readonly Raumfenster _raumfenster = new();
     private readonly Baustellenliste _baustellen = new();
     private readonly Verwaltung _verwaltung = new();
@@ -125,6 +125,7 @@ public partial class Oberflaeche : CanvasLayer
         _uhr.InKopfleiste();
         _kopf.Mitte.AddChild(_uhr); // T-69: Statusleiste oben in der Kopfleiste
         AddChild(_uhr.Warnknopf); // T-67: rundes Warnsymbol, eigenes Element
+        AddChild(Infos.Knopf); // T-94: ℹ daneben
         AddChild(_pause);
         AddChild(_warnung);
         AddChild(_rueckfrage);
@@ -149,8 +150,9 @@ public partial class Oberflaeche : CanvasLayer
         AddChild(Seite.Lasche); // T-66: Übersicht am Rand versteckt
         AddChild(_zoomHinweis);
         AddChild(Schwebetexte); // unter allen Fenstern (T-74)
-        AddChild(Gaestemeldungen);
-        AddChild(Warnungen);
+        AddChild(Warnungen); // T-83: Listen unter ⚠ und ℹ
+        AddChild(Infos);
+        Infos.Geoeffnet += () => Warnungen.Visible = false;
         linksOben.AddChild(Tipp);
         linksOben.AddChild(_raumfenster);
         linksOben.AddChild(_legende);
@@ -187,6 +189,8 @@ public partial class Oberflaeche : CanvasLayer
     {
         _kopf.ZeigeSpielart(art, hotelname);
         if (art != Spielart.Motel) Warnungen.Visible = false;
+        Infos.Erlaubt = art == Spielart.Motel;
+        if (art != Spielart.Motel) Infos.AlleLoeschen();
         _uhr.ZeigeSpielart(art);
         _werkzeuge.ZeigeSpielart(art);
     }

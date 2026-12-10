@@ -40,14 +40,12 @@ public static class Problemliste
             yield return An(kaputt, T("{0} ist kaputt und bringt nichts. Reparieren lohnt sich.", plan.Katalog[kaputt.ArtId].Name), "kaputt");
         if (plan.Raeume.FirstOrDefault(r => r.Benutzbar && !plan.Erreichbar(r)) is { } weg)
             yield return An(weg, T("{0} ist nicht erreichbar: Es fehlt eine Treppe darunter.", plan.Katalog[weg.ArtId].Name), "unerreichbar");
-        if (w.Gaeste.Weitergezogen.Values.Sum() is > 0 and var n)
-        {
-            string grund = w.Gaeste.Weitergezogen.OrderByDescending(x => x.Value).First().Key;
-            string text = n == 1 ? T("Heute ist 1 Gast weitergezogen, wegen: {0}.", grund) : T("Heute {0} Gäste weitergezogen, meist wegen: {1}.", n, grund);
-            // Nachts zu: eine zweite Kraft hält die Rezeption rund um die Uhr offen (T-98).
-            if (grund == w.Gaeste.RezeptionZuGrund) text += " " + T("Eine zweite Kraft an der Rezeption arbeitet nachts.");
-            yield return new Problem(text, Schluessel: "weitergezogen");
-        }
+        // Weitergezogene Gäste sind keine Dauerwarnung mehr, sondern eine kurze Meldung unter ℹ (Norman 10.12.2026, T-94).
+        // Steht die Rezeption nachts leer, sagt das die Liste aber weiter, damit man eine zweite Kraft einstellt (T-98).
+        if (w.Gaeste.Weitergezogen.GetValueOrDefault(w.Gaeste.RezeptionZuGrund) is > 0 and var nachts)
+            yield return new Problem(nachts == 1
+                ? T("Heute ist 1 Gast nachts an der leeren Rezeption weitergezogen. Eine zweite Kraft arbeitet nachts.")
+                : T("Heute sind {0} Gäste nachts an der leeren Rezeption weitergezogen. Eine zweite Kraft arbeitet nachts.", nachts), Schluessel: "nachts");
         var mitBad = w.Gaeste.Markt.MitBad();
         var ohneBad = w.Gaeste.Markt.Zimmer.Where(z => !mitBad.Contains(z.Id)).ToList();
         if (ohneBad.Count > 0)

@@ -6,7 +6,7 @@ using static Uprise.Darstellung.UiBaukasten;
 namespace Uprise.Darstellung;
 
 /// <summary>
-/// Liste unter dem Warnsymbol oben (Norman 09.12.2026, R6-2, T-45): die dringenden Probleme, dringendstes zuerst.
+/// Liste direkt unter dem runden Warnsymbol oben (T-83) (Norman 09.12.2026, R6-2, T-45): die dringenden Probleme, dringendstes zuerst.
 /// Linksklick springt zur Stelle, Rechtsklick blendet den Eintrag einen Spieltag aus. Nur Anzeige; was ein Problem ist,
 /// sagt <see cref="Problemliste"/>, was ausgeblendet ist, <see cref="Warnliste"/>.
 /// </summary>
@@ -24,7 +24,7 @@ public partial class Warnanzeige : PanelContainer
     public Warnanzeige()
     {
         Gestalten(this);
-        ObenRechts(this, 100);
+        Infoanzeige.Unter(this); // T-83: direkt unter dem ⚠-Knopf
         Visible = false;
         var spalte = new VBoxContainer();
         AddChild(spalte);
