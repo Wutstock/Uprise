@@ -42,6 +42,7 @@ public static class Spielstand
             dto.Gaeste = GaesteDto.Von(welt);
             dto.Personal = PersonalDto.Von(welt);
             dto.Forschung = ForschungDto.Von(welt);
+            dto.Meilensteine = MeilensteineDto.Von(welt);
         }
         return JsonSerializer.Serialize(dto, Optionen);
     }
@@ -89,6 +90,11 @@ public static class Spielstand
         var f = dto.Forschung;
         welt.Forschung.Setzen(f?.Fertig ?? new(), f?.Punkte ?? new(), f?.Boost ?? new(), f?.Schlange ?? new(), f?.LetzteRate ?? 0);
         if (welt.Forschung.Erforscht("haltestelle2")) welt.Aussenanlagen.Stufe2Erlaubt = true;
+        // Bestwerte und Meilensteine (T-71); ältere Stände haben keine und fangen bei null an.
+        var m = dto.Meilensteine;
+        welt.Meilensteine.Uebernehmen(
+            (m?.Rekorde ?? new()).Select(r => KeyValuePair.Create(r.Wert ?? "", new Rekord(r.Hoechst, r.Tag))),
+            m?.Erreicht ?? new());
     }
 
     public static string Speichern(Bauwerk bauwerk, Spielart art = Spielart.Sandkasten, Raumplan? raeume = null, Baufirma? firma = null) =>
@@ -403,6 +409,27 @@ public static class Spielstand
         };
     }
 
+    /// <summary>Bestwerte und Meilensteine (Spieltest 0.5, T-71).</summary>
+    private sealed class MeilensteineDto
+    {
+        public List<RekordDto>? Rekorde { get; set; }
+        public Dictionary<string, int>? Erreicht { get; set; }
+
+        public static MeilensteineDto Von(Spielwelt w) => new()
+        {
+            Rekorde = w.Meilensteine.Rekorde.OrderBy(r => r.Key, StringComparer.Ordinal)
+                .Select(r => new RekordDto { Wert = r.Key, Hoechst = r.Value.Hoechst, Tag = r.Value.Tag }).ToList(),
+            Erreicht = w.Meilensteine.Erreicht.OrderBy(e => e.Key, StringComparer.Ordinal).ToDictionary(e => e.Key, e => e.Value),
+        };
+    }
+
+    private sealed class RekordDto
+    {
+        public string? Wert { get; set; }
+        public double Hoechst { get; set; }
+        public int Tag { get; set; }
+    }
+
     private sealed class GastDto
     {
         public int Id { get; set; }
@@ -622,6 +649,7 @@ public static class Spielstand
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public ForschungDto? Forschung { get; set; }
+        public MeilensteineDto? Meilensteine { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? NaechsteRaumId { get; set; }
