@@ -118,6 +118,22 @@ public sealed class Gaestesystem : ISpielsystem
         _plan.Raeume.Any(r => r.ArtId == "rezeption" && r.Benutzbar) && !_plan.Raeume.Any(r => r.ArtId == "rezeption" && r.Benutzbar && Versorgt(r))
             ? OhneStromFaktor : 1;
 
+    /// <summary>
+    /// Warum ein Raum gerade geschlossen ist (Norman 10.12.2026, T-57: Absperrband): Imbiss ohne Strom/Wasser oder ohne
+    /// Imbisskraft, Bad ohne Wasser. null = offen (oder ein Raum, der nicht schliesst, z. B. ein Zimmer zum Tiefstpreis).
+    /// </summary>
+    public string? GeschlossenWeil(Raum r)
+    {
+        if (!r.Benutzbar) return null;
+        return r.ArtId switch
+        {
+            "imbiss" when !Versorgt(r) => Texte.Sprache.T("kein Strom oder Wasser"),
+            "imbiss" when !_personal().Any(k => k.Rolle == "imbiss") => Texte.Sprache.T("kein Personal"),
+            "gemeinschaftsbad" when !Versorgt(r) => Texte.Sprache.T("kein Wasser oder Strom"),
+            _ => null,
+        };
+    }
+
     /// <summary>Laeuft der Imbiss (Raum da und eine Imbisskraft)?</summary>
     public bool ImbissOffen => _personal().Any(k => k.Rolle == "imbiss")
         && _plan.Raeume.Any(r => r.ArtId == "imbiss" && r.Benutzbar && _plan.Erreichbar(r) && Versorgt(r));

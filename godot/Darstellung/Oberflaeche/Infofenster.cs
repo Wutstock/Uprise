@@ -52,6 +52,14 @@ public partial class Infofenster : PanelContainer
 
     public Infofenster() : this(false) { }
 
+    private readonly Label _titel;
+    private readonly string _kopfText;
+
+    /// <summary>Kopfzeile „Info · Zimmer Komfort“, damit man immer weiß, was offen ist (Norman 10.12.2026, T-60).</summary>
+    private void TitelSetzen(string? name) => _titel.Text = name is null ? _kopfText : _kopfText + " · " + name;
+
+    internal string Titel => _titel.Text;
+
     public Infofenster(bool angeheftet)
     {
         Angeheftet = angeheftet;
@@ -63,7 +71,9 @@ public partial class Infofenster : PanelContainer
         AddChild(spalte);
         var kopf = new HBoxContainer { MouseFilter = MouseFilterEnum.Stop, TooltipText = T("Zum Verschieben hier ziehen") };
         kopf.GuiInput += KopfZiehen;
-        kopf.AddChild(new Label { Text = angeheftet ? T("⠿ angeheftet") : T("⠿ Info"), MouseFilter = MouseFilterEnum.Pass });
+        _kopfText = angeheftet ? T("⠿ angeheftet") : T("⠿ Info");
+        _titel = new Label { Text = _kopfText, MouseFilter = MouseFilterEnum.Pass };
+        kopf.AddChild(_titel);
         kopf.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Pass });
         if (angeheftet)
             kopf.AddChild(Knopf("×", T("Angeheftetes Fenster schließen"), () => Visible = false));
@@ -169,6 +179,7 @@ public partial class Infofenster : PanelContainer
     /// <summary>Fertiger Text (z. B. zu einem Raum, <see cref="Infotexte.Raum"/>).</summary>
     public void ZeigeText(string text)
     {
+        TitelSetzen(null);
         Visible = true;
         _reiter.Visible = false;
         _text.Visible = true;
@@ -176,8 +187,10 @@ public partial class Infofenster : PanelContainer
     }
 
     /// <summary>Raum mit Reitern; <paramref name="geld"/>, <paramref name="zufrieden"/> bzw. <paramref name="versorgung"/> null = Reiter ausblenden.</summary>
-    public void ZeigeRaum(string ueberblick, string bau, string? geld, string? zufrieden = null, string? versorgung = null)
+    public void ZeigeRaum(string ueberblick, string bau, string? geld, string? zufrieden = null, string? versorgung = null,
+        string? name = null)
     {
+        TitelSetzen(name);
         _versorgung.Text = versorgung ?? "";
         _reiter.SetTabHidden(VersorgungReiter, versorgung is null);
         if (versorgung is null && _reiter.CurrentTab == VersorgungReiter) _reiter.CurrentTab = UeberblickReiter;
@@ -208,6 +221,7 @@ public partial class Infofenster : PanelContainer
     {
         Visible = b is not null;
         if (b is null) return;
+        TitelSetzen(Bauteil.ArtName(b.Art));
         _reiter.Visible = false;
         _text.Visible = true;
         var k = katalog.Berechne(b);

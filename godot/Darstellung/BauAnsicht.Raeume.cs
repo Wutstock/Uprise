@@ -87,6 +87,12 @@ public partial class BauAnsicht
             if (eingestuerzt) ZeichneEinsturzKreuz(flaeche);
             if (r.Kaputt)
                 Text(namensOrt + new Vector2(0, 14 / Kamera.Faktor), Passend(eingestuerzt ? T("eingestürzt") : T("kaputt"), platz, 13), 13, KaputtSchrift);
+            else if (Geschlossen?.Invoke(r) is { } weil)
+            {
+                // Raum arbeitet gerade nicht: Absperrband und Grund (Norman 10.12.2026, T-57).
+                ZeichneAbsperrband(flaeche);
+                Text(flaeche.GetCenter() + new Vector2(0, 2 / Kamera.Faktor), Passend(T("geschlossen: {0}", weil), platz, 12), 12, KaputtSchrift);
+            }
             else if (r.Gesperrt)
             {
                 // Nach einem Ofenfeuer (Stufe 0.5): Russ an den Waenden, 1 Tag gesperrt.
@@ -101,6 +107,28 @@ public partial class BauAnsicht
                     Passend(T("{0} {1}/Tag", euro < 0 ? "▼" : "▲", Mass.EuroVorzeichen(euro)), platz, 12), 12, euro < 0 ? new Color("ffb0a0") : new Color("c8f0c0"));
             else if (!Raeume.Erreichbar(r))
                 Text(flaeche.GetCenter() + new Vector2(0, 12 / Kamera.Faktor), Passend(T("nicht erreichbar"), platz, 12), 12, new Color("ffb0a0"));
+        }
+    }
+
+    /// <summary>Warum ein Raum gerade geschlossen ist (null = offen); setzt die Hauptszene aus den Gaesteregeln (T-57).</summary>
+    public Func<Raum, string?>? Geschlossen { get; set; }
+
+    /// <summary>Zwei gekreuzte gelb-schwarze Absperrbaender quer durch den Raum (T-57).</summary>
+    private void ZeichneAbsperrband(Rect2 f)
+    {
+        float breite = 0.22f * Mass.PixelJeMeter, stueck = 0.35f * Mass.PixelJeMeter;
+        var gelb = new Color("f2c230");
+        var schwarz = new Color("1c1c1c");
+        foreach (var (von, bis) in new[]
+        {
+            (new Vector2(f.Position.X, f.Position.Y + f.Size.Y * 0.35f), new Vector2(f.End.X, f.Position.Y + f.Size.Y * 0.7f)),
+            (new Vector2(f.Position.X, f.Position.Y + f.Size.Y * 0.7f), new Vector2(f.End.X, f.Position.Y + f.Size.Y * 0.35f)),
+        })
+        {
+            float laenge = von.DistanceTo(bis);
+            int teile = Math.Max(2, (int)(laenge / stueck));
+            for (int i = 0; i < teile; i++)
+                DrawLine(von.Lerp(bis, i / (float)teile), von.Lerp(bis, (i + 1) / (float)teile), i % 2 == 0 ? gelb : schwarz, breite);
         }
     }
 

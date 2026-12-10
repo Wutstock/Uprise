@@ -37,12 +37,14 @@ public class HeizungTests
     }
 
     [Fact]
-    public void Fall55_Holz_nur_an_Brenntagen_Zimmer_nur_belegt_Rezeption_immer()
+    public void Fall55_Holz_nur_an_Brenntagen_Zimmer_nur_belegt_Rezeption_braucht_keinen()
     {
+        // Norman 10.12.2026 (T-64): Ofen nur noch in Gaestezimmern; ein alter Ofen in der Rezeption brennt nicht.
         var (_, h) = Haus(Zimmer(1, 0), Zimmer(2, 3), new Raum(3, "rezeption", 6, 9, 0, Ofen: true), new Raum(4, "abstellraum", 9, 11, 0));
+        Assert.False(h.BrauchtWaerme("rezeption"));
         Assert.Empty(h.Posten(Jahreszeit.Sommer, new HashSet<int> { 1, 2 }, 1));
         var winter = h.Posten(Jahreszeit.Winter, new HashSet<int> { 1 }, 1).ToList();
-        Assert.Equal(new int?[] { 1, 3 }, winter.Select(p => p.RaumId).OrderBy(i => i).ToArray());
+        Assert.Equal(new int?[] { 1 }, winter.Select(p => p.RaumId).OrderBy(i => i).ToArray());
         Assert.All(winter, p => Assert.Equal(Regeln.HolzJeBrenntag, p.Betrag, 6)); // Holzlager vorhanden
     }
 
@@ -83,8 +85,8 @@ public class HeizungTests
     [Fact]
     public void Fall56_Ofenfeuer_Haeufigkeit_ueber_10000_Ofentage()
     {
-        var (plan, h) = Haus(Zimmer(1, 0), new Raum(2, "rezeption", 10, 13, 0, Ofen: true));
-        var belegt = new HashSet<int> { 1 };
+        var (plan, h) = Haus(Zimmer(1, 0), Zimmer(2, 10)); // zwei belegte Zimmer (seit T-64 nur Zimmer mit Ofen)
+        var belegt = new HashSet<int> { 1, 2 };
         var z = new Random(4711);
         int feuer = 0;
         for (int tag = 0; tag < 5000; tag++)

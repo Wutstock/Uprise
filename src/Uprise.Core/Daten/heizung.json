@@ -1,7 +1,8 @@
 {
   "_hinweis": "Bauplan 0.5, Abschnitt 7 (Vorschlagswerte Leyla, Nachtrag OF-023 im Zahlenpaket v0.4).",
-  "waermePflicht": [ "zimmer_einfach", "zimmer_standard", "zimmer_komfort", "rezeption", "gemeinschaftsbad", "imbiss", "planungsbuero" ],
-  "immerAn": [ "rezeption", "gemeinschaftsbad", "imbiss", "planungsbuero" ],
+  "_waermePflicht": "Norman 10.12.2026 (T-64): Ofen nur noch in Gästezimmern; Rezeption, Bad, Imbiss und Büro brauchen keinen.",
+  "waermePflicht": [ "zimmer_einfach", "zimmer_standard", "zimmer_komfort" ],
+  "immerAn": [ ],
   "einbauEuro": 40,
   "einbauStunden": 1,
   "holzJeBrenntag": 1.0,

@@ -119,6 +119,27 @@ public class GeldTests
     }
 
     [Fact]
+    public void T56_Abriss_zwischen_zwei_Raeumen_laesst_einen_Flur_stehen_am_Rand_nicht()
+    {
+        var welt = Motel();
+        var bad = welt.Raumplan.Raeume.Single(r => r.ArtId == "gemeinschaftsbad");
+        Assert.True(welt.Raumplan.Eingebettet(bad));
+        double vorher = welt.Kasse.Kontostand;
+        Assert.True(welt.RaumAbreissen(bad.Id));
+        var flur = Assert.Single(welt.Raumplan.Raeume, r => r.VonM == bad.VonM && r.Stockwerk == bad.Stockwerk);
+        Assert.Equal("flur", flur.ArtId);
+        Assert.Equal(bad.BisM, flur.BisM);
+        Assert.True(welt.Kasse.Kontostand > vorher); // nur Erstattung, der Flur kostet nichts
+
+        var lager = welt.Raumplan.Raeume.Single(r => r.ArtId == "abstellraum");
+        Assert.False(welt.Raumplan.Eingebettet(lager)); // Rand des Motels
+        Assert.True(welt.RaumAbreissen(lager.Id));
+        Assert.DoesNotContain(welt.Raumplan.Raeume, r => r.VonM == lager.VonM && r.Stockwerk == lager.Stockwerk);
+        Assert.True(welt.RaumAbreissen(flur.Id)); // ein Flur selbst verschwindet ganz
+        Assert.DoesNotContain(welt.Raumplan.Raeume, r => r.VonM == bad.VonM && r.Stockwerk == bad.Stockwerk);
+    }
+
+    [Fact]
     public void Pruefung_38_Kredit_Rahmen_Zinsen_Tilgung()
     {
         var welt = Motel();

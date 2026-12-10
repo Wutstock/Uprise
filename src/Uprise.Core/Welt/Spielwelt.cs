@@ -167,12 +167,19 @@ public sealed class Spielwelt
         return Bauwerk.Grundstueck.Bohren(meter);
     }
 
-    /// <summary>Raum abreissen: 30 % des Ausbaus zurueck (Annahme A4), das Tragwerk bleibt.</summary>
+    /// <summary>
+    /// Raum abreissen: 30 % des Ausbaus zurueck (Annahme A4), das Tragwerk bleibt. Lag er zwischen zwei Raeumen, bleibt an
+    /// seiner Stelle ein leerer Flur stehen, kostenlos, statt eines Lochs im Haus (Norman 10.12.2026, T-56).
+    /// </summary>
     public bool RaumAbreissen(int id)
     {
         var raum = Raumplan.Finde(id);
+        bool luecke = raum is not null && !raum.ImBau && Raumplan.Eingebettet(raum);
         double zurueck = Raumplan.Abreissen(id);
         if (zurueck < 0 || raum is null) return false;
+        if (luecke)
+            Raumplan.Einsetzen(new Raum(Raumplan.NaechsteId, Raumplan.LueckenArt, raum.VonM, raum.BisM, raum.Stockwerk,
+                Zustand: raum.Zustand, Zwischendecke: raum.Zwischendecke));
         if (raum.Zwischendecke) zurueck += Baufirma.ZwischendeckePreis(raum) * Leitungen.Regeln.AbrissErstattung;
         Kasse.Buchen(Buchungsgruppe.Bau, Texte.Sprache.T("Abriss {0}", Raumplan.Katalog[raum.ArtId].Name), zurueck);
         return true;

@@ -22,6 +22,16 @@ public sealed class Versorgungsauskunft
         _plan = plan;
     }
 
+    /// <summary>Was dem Raum gerade fehlt („Strom“, „Wasser“, „Wärme“), leer = alles da (T-60).</summary>
+    public IReadOnlyList<string> Fehlt(Raum r, Jahreszeit jetzt)
+    {
+        var fehlt = new List<string>();
+        if (_versorgung.Regeln.Bedarf(r.ArtId, Medium.Strom) > 0 && !_versorgung.HatStrom(r)) fehlt.Add(T("Strom"));
+        if (_versorgung.Regeln.Bedarf(r.ArtId, Medium.Wasser) > 0 && !_versorgung.HatWasser(r)) fehlt.Add(T("Wasser"));
+        if (_heizung.BrauchtWaerme(r.ArtId) && !_heizung.Warm(r, jetzt)) fehlt.Add(T("Wärme"));
+        return fehlt;
+    }
+
     /// <summary>Strom ja/nein, Wasser ja/nein, Waerme ja/nein/„nicht nötig“ und die Leitungen, an denen der Raum haengt.</summary>
     public string Raum(Raum r, Jahreszeit jetzt)
     {

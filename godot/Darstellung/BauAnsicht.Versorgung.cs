@@ -58,13 +58,16 @@ public partial class BauAnsicht
         foreach (var l in liste)
         {
             int platz = liste.Count(x => x.Id < l.Id && x.IstSenkrecht == l.IstSenkrecht && Gemeinsam(x, l));
-            Color? farbe = null;
+            // T-58: Die Leitung behaelt ihre Medienfarbe (Strom gelb, Wasser blau); die Auslastung zeigt der Rand.
+            Color? rand = null, farbe = null;
             if (l.Fertig && Versorgung is not null)
             {
                 var e = Versorgung.Ergebnis(l.Medium);
-                farbe = Versorgung.SicherungRaus.Contains(l.Id) ? SicherungRaus : Lastfarbe(e.Auslastung.GetValueOrDefault(l.Id));
+                bool raus = Versorgung.SicherungRaus.Contains(l.Id);
+                if (raus) farbe = SicherungRaus;
+                rand = raus ? LastRot : Lastfarbe(e.Auslastung.GetValueOrDefault(l.Id));
             }
-            ZeichneLeitung(l, platz, l.Fertig ? 1f : 0.45f, farbe);
+            ZeichneLeitung(l, platz, l.Fertig ? 1f : 0.45f, farbe, rand: rand);
         }
         if (LeitungVorschau is { } v)
             ZeichneLeitung(v, liste.Count(x => x.IstSenkrecht == v.IstSenkrecht && Gemeinsam(x, v)), 0.8f,
@@ -83,9 +86,15 @@ public partial class BauAnsicht
         var w = Versorgung.Ergebnis(Medium.Wasser);
         var rahmen = new Rect2(p.X - g, p.Y - g, 2 * g, 2 * g);
         DrawRect(rahmen, new Color(0.18f, 0.2f, 0.24f));
-        DrawRect(new Rect2(rahmen.Position, new Vector2(g, 2 * g)).Grow(-2 / Kamera.Faktor),
-            Versorgung.SicherungRaus.Contains(Lastergebnis.HausanschlussId) ? SicherungRaus : Lastfarbe(e.HausanschlussAuslastung));
-        DrawRect(new Rect2(rahmen.Position + new Vector2(g, 0), new Vector2(g, 2 * g)).Grow(-2 / Kamera.Faktor), Lastfarbe(w.HausanschlussAuslastung));
+        // T-58: links Strom (gelb), rechts Wasser (blau); der Rand jeder Haelfte zeigt die Auslastung, Text am Mauszeiger.
+        float r2 = 2 / Kamera.Faktor;
+        var strom = new Rect2(rahmen.Position, new Vector2(g, 2 * g)).Grow(-r2);
+        var wasser = new Rect2(rahmen.Position + new Vector2(g, 0), new Vector2(g, 2 * g)).Grow(-r2);
+        bool raus = Versorgung.SicherungRaus.Contains(Lastergebnis.HausanschlussId);
+        DrawRect(strom, raus ? SicherungRaus : StromFarbe);
+        DrawRect(strom, raus ? LastRot : Lastfarbe(e.HausanschlussAuslastung), false, 2 * r2);
+        DrawRect(wasser, WasserFarbe);
+        DrawRect(wasser, Lastfarbe(w.HausanschlussAuslastung), false, 2 * r2);
         DrawRect(rahmen, Kontur, false, 2 / Kamera.Faktor);
     }
 
@@ -172,7 +181,7 @@ public partial class BauAnsicht
         ? a.Start.X == b.Start.X && a.Start.Y < b.Ende.Y && b.Start.Y < a.Ende.Y
         : a.Start.Y == b.Start.Y && a.Start.X < b.Ende.X && b.Start.X < a.Ende.X;
 
-    private void ZeichneLeitung(Leitung l, int platz, float deckkraft, Color? farbe, bool duenn = false)
+    private void ZeichneLeitung(Leitung l, int platz, float deckkraft, Color? farbe, bool duenn = false, Color? rand = null)
     {
         var a = Mass.ZuPixel(l.Start);
         var e = Mass.ZuPixel(l.Ende);
@@ -183,7 +192,8 @@ public partial class BauAnsicht
         else versatz = new Vector2(0, (-0.03f + platz * 0.03f) * m); // Zwischendecke
         var f = (farbe ?? Farbe(l.Medium)) with { A = deckkraft };
         float breite = duenn ? Math.Max(1f, 0.03f * m) : Math.Max(2f, 0.05f * m);
-        DrawLine(a + versatz, e + versatz, f.Darkened(0.5f), breite + 2 / (Kamera?.Faktor ?? 1));
+        float randBreite = (rand is null ? 2 : 4) / (Kamera?.Faktor ?? 1);
+        DrawLine(a + versatz, e + versatz, (rand ?? f.Darkened(0.5f)) with { A = deckkraft }, breite + randBreite);
         DrawLine(a + versatz, e + versatz, f, breite);
     }
 }

@@ -34,6 +34,17 @@ internal sealed class Kurzinfosteuerung
             return;
         }
         var (x, y) = p.Meter;
+        // T-58: Hausanschluss (ueberall) und Leitungen (in der Versorgungsansicht) erklaeren sich am Mauszeiger.
+        var ort = _welt.Versorgung.Haus.Ort;
+        bool amHaus = _welt.Art == Spielart.Motel && Math.Abs(ort.XMeter - x) <= 0.5 && Math.Abs(ort.YMeter - y) <= 0.5;
+        var leitung = !amHaus && _ansicht() == Ansicht.Versorgung ? _welt.Leitungen.Am(x, y, 0.3) : null;
+        if (amHaus || leitung is not null)
+        {
+            _verweilen.Weiter(amHaus ? "h" : "l" + leitung!.Id, sekunden);
+            _karte.Zeigen(p.Bildschirm, _verweilen.Offen ? 1 : _verweilen.Fortschritt,
+                !_verweilen.Offen ? null : amHaus ? _welt.Auskunft.Hausanschluss() : _welt.Auskunft.Leitung(leitung!));
+            return;
+        }
         var teil = _k.TeilImBild(p);
         var raum = teil is null ? _welt.Raumplan.RaumAm(x, y) : null;
         // In den Ansichten Statik und Zustand zaehlen die Bauteile, sonst zuerst der Raum.
