@@ -22,7 +22,7 @@ public class VersorgungTests
     [Fact]
     public void Daten_Leitungen_aus_der_Datei()
     {
-        Assert.Equal(3.5, Regeln["kupfer_duenn"].Kapazitaet);
+        Assert.Equal(5, Regeln["kupfer_duenn"].Kapazitaet);
         Assert.Equal(Medium.Wasser, Regeln["blei"].Medium);
         Assert.False(Regeln["blei"].Kaufbar);
         Assert.Equal(4, Regeln.PlatzDecke);
@@ -60,8 +60,10 @@ public class VersorgungTests
         Assert.Equal(4.5, e.Last[1], 6);
         Assert.Equal(1.5, e.Last[2], 6);
         Assert.Equal(4.5, e.HausanschlussLast, 6);
-        Assert.Equal(4.5 / 3.5, e.Auslastung[1], 6);
-        Assert.Contains(1, e.Ueberlastet);
+        Assert.Equal(4.5 / 5, e.Auslastung[1], 6);
+        Assert.DoesNotContain(1, e.Ueberlastet);
+        var d = new Raum(4, "zimmer_einfach", 6, 10, 0); // vierter Raum: 6,0 kW auf 5 kW
+        Assert.Contains(1, Rechne(Medium.Strom, new[] { haupt, hoch }, 10, a, b, c, d).Ueberlastet);
 
         // Ring: zweiter Weg ist laenger und traegt nichts.
         var ringOben = L(3, "kupfer_duenn", (0, 3), (0, 9));

@@ -102,7 +102,7 @@ public sealed class Raumplan
         var p = Pruefe(artId, vonM, bisM, stockwerk, deckePruefen: !imBau);
         grund = p.Grund;
         if (!p.Erlaubt) return null;
-        var raum = new Raum(NaechsteId++, artId, vonM, bisM, stockwerk, ImBau: imBau);
+        var raum = new Raum(NaechsteId++, artId, vonM, bisM, stockwerk, ImBau: imBau, Ofen: OfenpreisFuer(artId) > 0);
         _raeume.Add(raum.Id, raum);
         LastenWeitergeben();
         return raum;
@@ -151,6 +151,10 @@ public sealed class Raumplan
 
     /// <summary>Ausbaupreis eines Raums dieser Art (ohne Tragwerk).</summary>
     public double Kosten(string artId) => Katalog[artId].AusbauEuro + Katalog[artId].FensterEuro;
+
+    /// <summary>Holzofen, der mit dem Raum gebaut wird (Norman 10.12.2026: „Ofen kommt mit“): Preis je Raumart, 0 = keiner.
+    /// Setzt die Spielwelt aus den Heizregeln; der Raumplan selbst kennt die Heizung nicht.</summary>
+    public Func<string, double> OfenpreisFuer { get; set; } = _ => 0;
 
     /// <summary>Ein Raum oben ist nur erreichbar, wenn auf jedem Stockwerk darunter eine Treppe steht.</summary>
     public bool Erreichbar(Raum raum) =>

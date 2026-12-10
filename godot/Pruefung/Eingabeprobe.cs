@@ -502,8 +502,8 @@ public static class Eingabeprobe
         await Rechtsklick(s, s.ZuBildschirm(oben.VonM + 0.5, 4.5));
         var menue = s.Ui.Kontextmenue;
         Pruefe("Rechtsklick auf ein Zimmer: Info, Preis…, Holzofen, Gleichen Raum daneben bauen, Abreißen… ganz unten", menue.Visible
-            && menue.Texte.Count == 5 && menue.Texte[0] == "Info" && menue.Texte[1] == "Preis…" && menue.Texte[2].StartsWith("Holzofen")
-            && menue.Texte[3] == "Gleichen Raum daneben bauen" && menue.Texte[4] == "Abreißen…");
+            && menue.Texte.Count == 5 && menue.Texte[0] == "Info" && menue.Texte[1] == "Preis…" && menue.Texte.Contains("Gleichen Raum daneben bauen")
+            && menue.Texte.Any(t => t.StartsWith("Holzofen")) && menue.Texte[4] == "Abreißen…"); // neue Raeume haben den Ofen schon (A21): „ausbauen…“ steht bei den gefaehrlichen Eintraegen unten
         await Taste(s, Key.Escape);
         Pruefe("Esc schließt das Menü, nicht das Pause-Menü", !menue.Visible && !s.Ui.Pausemenue.Visible);
         await Rechtsklick(s, s.ZuBildschirm(oben.VonM + 0.5, 4.5));

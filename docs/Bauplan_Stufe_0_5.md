@@ -120,7 +120,7 @@ Strom und Wasser kommen über den **Hausanschluss** an der Grundstücksgrenze zu
 
 | Anschluss | Stufe 1 (Start) | Stufe 2 | Grundgebühr |
 |---|---|---|---|
-| Strom | 10 kW | 25 kW für 400 € (nach Elektrik 1) | 1,50 € am Tag |
+| Strom | 10 kW (seit 10.12.2026: 12 kW, Abschnitt 7a) | 25 kW für 400 € (nach Elektrik 1) | 1,50 € am Tag |
 | Wasser | 60 l/min | 150 l/min für 300 € (nach Sanitär 1) | 1,00 € am Tag |
 
 Der Hausanschluss ist der einzige **Erzeuger** in 0.5. Eigene Erzeuger (Generator, Brunnen, Photovoltaik) kommen später (⏸, Annahme A5).
@@ -130,6 +130,8 @@ Der Hausanschluss ist der einzige **Erzeuger** in 0.5. Eigene Erzeuger (Generato
 Ein Raum ist an ein Medium angeschlossen, wenn eine **fertige** Leitung dieses Mediums durch die Decke über ihm, die Decke unter ihm oder eine seiner Seitenwände läuft **und** diese Leitung mit dem Hausanschluss verbunden ist. Kein extra Steckdosen-Teil, kein extra Klick.
 
 ### 5.3 Verbrauch je Raumart
+
+> **Nachtrag 10.12.2026:** Einige Werte wurden für den Jahrestest gesenkt (Wertesatz V5, siehe Abschnitt 7a). Die Tabelle zeigt die ursprünglichen Planwerte.
 
 Die Werte sind die **Spitzenlast**, also was gleichzeitig gebraucht wird. Sie stehen in `versorgung.json`.
 
@@ -201,6 +203,24 @@ Leyla hat nachgerechnet: Beim Startmotel liegt das **weniger als 1 € am Tag** 
 - **Kleines Ofenfeuer** (✅ Norman 09.12.2026, F2): Je Ofen und Brenntag 0,3 % Chance, bei Ofenzustand unter 40 % 1 %, neben dem Holzlager +0,2 %. Folge: Der Raum ist **1 Tag gesperrt**, der Gast zieht kostenlos um oder reist ab, Raumzustand −20 %, Bewertungsabzug für diesen Gast, Meldung mit Augenzwinkern („Der Ofen in Zimmer 2 hat beschlossen, das Zimmer selbst zu heizen“). **Kein Übergreifen** auf Nachbarräume und keine Folge für die Statik in 0.5; der große Brand kommt später.
 
 Die Zahlen sind Vorschläge von Leyla und gehen als Nachtrag zu OF-023 in das Zahlenpaket v0.4.
+
+### 7a Wertesatz V5 nach dem Jahrestest (Fall 60, 10.12.2026)
+
+Mit den Planwerten schaffte der Testspieler im ersten Jahr nur 4–7 Zimmer, die Kasse stand bei etwa 0 €. Norman hat entschieden: **Ziel bleibt 8–12 Zimmer** (10.12.2026). Außerdem: **Neue Räume bekommen den Holzofen gleich mit** (Norman 10.12.2026, Annahme A21). Leyla hat dafür diese Werte geändert (Felix gegengeprüft); die alten Werte oben bleiben zum Nachlesen stehen:
+
+| Wert | Plan | V5 |
+|---|---|---|
+| Strom Zimmer Einfach / Standard / Komfort | 1,0 / 1,5 / 2,0 kW | 0,5 / 0,75 / 1,0 kW |
+| Gemeinschaftsbad | 2,0 kW, 20 l/min | 1,5 kW, 10 l/min |
+| Hausanschluss Strom (Start) | 10 kW | 12 kW |
+| Strom- und Wasserkosten je belegter Nacht | je 1,00 € | je 0,50 € |
+| Kupferkabel dünn trägt | 3,5 kW | 5 kW |
+| Holzofen Einbau | 80 € | 40 € (steckt im Raumpreis) |
+| Holz je Brenntag | 1,50 € | 1,00 € |
+| Hausmeister je Ofen | 15 min (8 Öfen am Tag) | 10 min (12 Öfen am Tag) |
+| Übung: Meter Holz je 5 Forschungspunkte auf Mauerwerk | 100 m | 80 m |
+
+**Ergebnis Jahrestest (6 Startzahlen):** 8–9 Zimmer, Kasse am Jahresende +300 bis +640 €, Mauerwerk erforscht, kein Raum unversorgt, ein Hausmeister reicht, Leitungen etwa 8 % der Baukosten (Ziel höchstens 10 %).
 
 ---
 
@@ -339,6 +359,7 @@ Stufe 0.5 gilt als fertig, wenn:
 | A18 | (10.12.2026, Teil D) Ein Hausmeister schafft 120 Minuten Nachlegen am Tag (8 Öfen). Eingeteilt wird um 0:00: zuerst Rezeption, Bad, Imbiss, Büro und belegte Zimmer (schlechtester Zustand bleibt zuerst kalt), danach freie Zimmer, falls sie im Lauf des Tages belegt werden. Ein kalter Raum gilt als unversorgt (kalte Rezeption halbiert die Check-ins wie ohne Strom). Welche Öfen kalt sind, wird nicht gespeichert, sondern am nächsten Morgen neu eingeteilt |
 | A19 | (10.12.2026, Teil E) Der Hinweis „Noch ohne Anschluss“ im Fenster „Raum einrichten“ prüft nur, ob der geplante Raum an einer fertigen Leitung liegt, und nennt statt einer genauen Schätzung die Meterpreise der günstigsten Leitung (Kabel ab 3 €, Rohr ab 6 €). „Dicker verlegen“ im Kontextmenü der Leitung kommt später; bis dahin: Leitung entfernen und mit dickerem Material neu ziehen |
 | A20 | (10.12.2026, Teil E) Die Versorgungsansicht springt beim Öffnen der Gruppe Versorgung an und geht beim Schließen der Gruppe wieder aus (sonst bleibt alles grau). Das Kontextmenü einer Leitung gibt es nur in der Versorgungsansicht (sonst trifft der Rechtsklick die Decke); die Decke bietet dafür den Eintrag „Versorgungsansicht“ an. Holzofen ausbauen geht sofort und ohne Erstattung |
+| A21 | (10.12.2026, Norman) Neue Räume, die Wärme brauchen, werden **mit Holzofen** gebaut; der Ofenpreis (40 €) steckt im Ausbaupreis des Angebots. Ausbauen per Rechtsklick bleibt möglich. Reparatur und Abriss rechnen ohne Ofen |
 
 ---
 
@@ -388,3 +409,4 @@ Beantwortet am 09.12.2026: „Beides freigegeben“, beide Vorschläge gelten.
 | 1.3 | 10.12.2026 | Teil D umgesetzt (Holzöfen, Holzkosten an Brenntagen, Hausmeister-Zeit, kleines Ofenfeuer mit 1 Tag Sperre; Prüffälle 55, 56); Annahme A18 |
 | 1.4 | 10.12.2026 | Teil E umgesetzt (Versorgungsansicht, Reiter Versorgung, Kontextmenüs Leitung/Hausanschluss/Ofen, Werkzeug Holzofen, Hinweis im Raumfenster, Meldungen sofort, Tipps „versorgung“/„winter“, Forschung Elektrik 1 und Sanitär 1, Eingabeprobe 19c); Annahmen A19, A20 |
 | 1.5 | 10.12.2026 | Grafik (Emre), erster Teil: Installationswand mit Schacht, Zwischendecke, Hausanschlusskasten, Ruß nach Ofenfeuer, Leitungen in der normalen Ansicht nur angedeutet. Öfen zeigt schon die Raumgrafik aus 0.4 (Frage an Norman: Ofen gleich mitbauen) |
+| 1.6 | 10.12.2026 | Teil F Balance (Leyla, gegengeprüft Felix): Jahrestest Fall 60 mit Versorgung, Wertesatz V5 (Abschnitt 7a), Ofen kommt mit dem Raum (A21) |

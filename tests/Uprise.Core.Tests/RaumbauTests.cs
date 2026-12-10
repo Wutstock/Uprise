@@ -27,8 +27,18 @@ public class RaumbauTests
         Assert.Empty(a.MitgenutzteTeile);
         Assert.Equal(0, a.GespartEuro, 6);
         Assert.True(a.TragwerkEuro > 0);
-        Assert.Equal(180, a.AusbauEuro);
+        Assert.Equal(180 + 40, a.AusbauEuro); // Ausbau 180 € plus Holzofen 40 € (Norman 10.12.2026: Ofen kommt mit)
         Assert.False(a.Knapp);
+    }
+
+    [Fact]
+    public void Neues_Zimmer_hat_den_Ofen_schon_Abstellraum_nicht()
+    {
+        var (w, _, _) = Motel();
+        var zimmer = w.Raumplan.Einrichten("zimmer_einfach", 20, 23, 0, out _, imBau: true)!;
+        Assert.True(zimmer.Ofen); // A21, Norman 10.12.2026
+        var lager = Motel().Welt.Raumplan.Einrichten("abstellraum", 20, 23, 0, out var grund, imBau: true);
+        Assert.True(lager is not null, grund); Assert.False(lager!.Ofen); // braucht keine Waerme
     }
 
     [Fact]

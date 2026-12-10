@@ -1,7 +1,7 @@
 {
   "_hinweis": "Bauplan 0.5, Abschnitt 4 (Vorschlagswerte Leyla, Nachtrag Zahlenpaket v0.4, OF-008). Kapazitaet: Strom in kW, Wasser in l/min.",
   "materialien": [
-    { "id": "kupfer_duenn", "name": "Kupferkabel dünn", "medium": "Strom", "preisJeMeter": 3, "kapazitaet": 3.5, "verlust": 0, "dick": false, "kaufbar": true },
+    { "id": "kupfer_duenn", "name": "Kupferkabel dünn", "medium": "Strom", "preisJeMeter": 3, "kapazitaet": 5, "verlust": 0, "dick": false, "kaufbar": true },
     { "id": "kupfer_dick", "name": "Kupferkabel dick", "medium": "Strom", "preisJeMeter": 7, "kapazitaet": 11, "verlust": 0, "dick": true, "kaufbar": true, "forschung": "elektrik1" },
     { "id": "blei", "name": "Bleirohr", "medium": "Wasser", "preisJeMeter": 0, "kapazitaet": 25, "verlust": 0.03, "dick": false, "kaufbar": false },
     { "id": "verzinkt", "name": "Verzinktes Eisenrohr", "medium": "Wasser", "preisJeMeter": 6, "kapazitaet": 40, "verlust": 0.01, "dick": false, "kaufbar": true },

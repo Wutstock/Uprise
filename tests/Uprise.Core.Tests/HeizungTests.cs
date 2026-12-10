@@ -56,17 +56,17 @@ public class HeizungTests
     [Fact]
     public void Fall55_Hausmeister_reicht_oder_Ofen_geht_aus()
     {
-        var raeume = Enumerable.Range(1, 10).Select(i => Zimmer(i, (i - 1) * 3, zustand: 1 - i * 0.01)).ToArray();
+        var raeume = Enumerable.Range(1, 14).Select(i => Zimmer(i, (i - 1) * 3, zustand: 1 - i * 0.01)).ToArray();
         var (plan, h) = Haus(raeume);
         var alle = raeume.Select(r => r.Id).ToHashSet();
-        Assert.Equal(8, h.Schafft(1)); // 120 min / 15 min
+        Assert.Equal(12, h.Schafft(1)); // 120 min / 10 min
 
         var meldungen = new List<Meldung>();
         h.NeuerTag(Jahreszeit.Winter, Jahreszeit.Winter, Keiner, alle, 1, new Random(1), meldungen);
         Assert.Equal(2, h.Kalt.Count);
-        Assert.Contains(10, h.Kalt); // schlechtester Zustand zuerst kalt
-        Assert.Contains(9, h.Kalt);
-        Assert.False(h.Warm(plan.Finde(10)!, Jahreszeit.Winter));
+        Assert.Contains(14, h.Kalt); // schlechtester Zustand zuerst kalt
+        Assert.Contains(13, h.Kalt);
+        Assert.False(h.Warm(plan.Finde(14)!, Jahreszeit.Winter));
         Assert.Single(meldungen);
 
         meldungen.Clear();
@@ -75,7 +75,7 @@ public class HeizungTests
         Assert.Empty(meldungen);
 
         h.NeuerTag(Jahreszeit.Winter, Jahreszeit.Winter, Keiner, Keiner, 0, new Random(1), meldungen);
-        Assert.Equal(10, h.Kalt.Count); // niemand legt nach: auch freie Zimmer bleiben kalt
+        Assert.Equal(14, h.Kalt.Count); // niemand legt nach: auch freie Zimmer bleiben kalt
         h.NeuerTag(Jahreszeit.Winter, Jahreszeit.Sommer, Keiner, alle, 0, new Random(1), meldungen);
         Assert.Empty(h.Kalt); // im Sommer wird nicht geheizt
     }

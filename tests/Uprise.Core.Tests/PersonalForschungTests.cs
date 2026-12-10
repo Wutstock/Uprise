@@ -175,7 +175,7 @@ public class PersonalForschungTests
     {
         var f = new Forschungsabteilung(Forschungsregeln.Standard(), new Kasse(() => 1));
         var meldungen = new List<Versagen.Meldung>();
-        f.Tagesabschluss(0, new Dictionary<string, double> { ["holz"] = 250 }, meldungen);
+        f.Tagesabschluss(0, new Dictionary<string, double> { ["holz"] = 160 }, meldungen);
         Assert.Equal(10, f.PunkteVon("mauerwerk"), 6);
         f.Tagesabschluss(0, new Dictionary<string, double> { ["holz"] = 1000 }, meldungen);
         Assert.Equal(15, f.PunkteVon("mauerwerk"), 6); // Haelfte von 30
