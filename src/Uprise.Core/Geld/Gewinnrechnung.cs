@@ -35,7 +35,7 @@ public sealed record Gewinnrechnung(IReadOnlyList<GuvPosten> Ertraege, IReadOnly
     }
 
     /// <summary>„Zimmererlöse“, „Löhne“ … – Namen wie in einer GuV.</summary>
-    private static string Name(Buchungsgruppe g, bool ertrag) => (g, ertrag) switch
+    internal static string Name(Buchungsgruppe g, bool ertrag) => (g, ertrag) switch
     {
         (Buchungsgruppe.Zimmer, true) => T("Zimmererlöse"),
         (Buchungsgruppe.Imbiss, true) => T("Imbisserlöse"),

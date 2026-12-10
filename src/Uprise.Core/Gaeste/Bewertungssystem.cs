@@ -43,7 +43,8 @@ public sealed class Bewertungssystem
         var letzte = _stimmen.Where(s => s.Tag > gestern - tage && s.Tag <= gestern).ToList();
         if (letzte.Count > 0) Bewertung = Sterne(letzte.Average(s => s.Zufriedenheit));
         Ruf += _regeln.RufJeTag * (Bewertung - Ruf);
-        _stimmen.RemoveAll(s => s.Tag <= gestern - tage);
+        // Stimmen bleiben so lange wie die Buchungen, fuer die Grafik „Zufriedenheit je Tag“ (T-92).
+        _stimmen.RemoveAll(s => s.Tag < gestern - Geld.Kasse.AufbewahrenTage);
         Geaendert?.Invoke();
     }
 
