@@ -45,6 +45,7 @@ public partial class BauAnsicht : Node2D
     public override void _Draw()
     {
         if (Bauwerk is null || Kamera is null) return;
+        WarntGerade = false;
         var sicht = SichtbarerBereich();
         ZeichneUmgebung(sicht);
         ZeichneBodenschichten(sicht);
@@ -55,7 +56,11 @@ public partial class BauAnsicht : Node2D
         foreach (var b in Bauwerk.Bauteile.OrderBy(t => t.IstFundament ? 0 : t.Art == BauteilArt.Decke ? 2 : 1))
         {
             Versetzen(b);
-            if (StatikAnsicht) ZeichneStatikTeil(b);
+            if (StatikAnsicht)
+            {
+                ZeichneStatikTeil(b);
+                ZeichneBruchwarnung(b);
+            }
             else
             {
                 ZeichneBauteil(b, HaengendeIds.Contains(b.Id) ? Haengend : null, 1f);

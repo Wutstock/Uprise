@@ -25,6 +25,8 @@ internal sealed class Raumwerkzeug : IWerkzeug
     private (int X, double Y)? _start;
     /// <summary>Rahmen, fuer den „Raum einrichten“ gerade offen ist: seine Raender lassen sich noch ziehen (T-14).</summary>
     private (int Von, int Bis, int Stockwerk, string? NurArt)? _offen;
+    /// <summary>Offener Rahmen, der beim Ziehen eines neuen verworfen wird (T-32a: nicht mehr still verlieren).</summary>
+    private (int Von, int Bis, int Stockwerk, string? NurArt)? _verworfen;
     /// <summary>Beim Ziehen an einem Rand bleibt das Stockwerk fest.</summary>
     private int? _festesStockwerk;
 
@@ -68,6 +70,7 @@ internal sealed class Raumwerkzeug : IWerkzeug
         }
         else
         {
+            _verworfen = _offen;
             _start = ((int)Math.Round(x), y);
             _festesStockwerk = null;
         }
@@ -122,19 +125,26 @@ internal sealed class Raumwerkzeug : IWerkzeug
         var (von, bis) = Strecke(s.X, p);
         int stockwerk = _festesStockwerk ?? Stockwerk(s.Y, p);
         var vorher = _offen;
+        var verworfen = _verworfen;
+        _verworfen = null;
         Abbrechen();
         if (bis - von < 1)
         {
-            if (vorher is { } v) Anbieten(v.Von, v.Bis, v.Stockwerk, v.NurArt); // Rand zu weit gezogen: alter Rahmen bleibt
+            if (vorher is { } v) Anbieten(v.Von, v.Bis, v.Stockwerk, v.NurArt); // Rand zu weit gezogen oder nur geklickt: alter Rahmen bleibt
             return;
         }
         // War der Rahmen rot, gibt es nichts einzurichten: Grund melden statt eines Fensters ohne Bauen (T-03).
+        // Ein offener alter Rahmen bleibt dann stehen (T-32a).
         if (Grund(von, bis, stockwerk) is { } grund)
         {
             _k.Ui.CursorHinweis(null, p.Bildschirm, true);
-            _k.Ui.Meldung(grund, fehler: true);
+            if (verworfen is { } bleibt) Anbieten(bleibt.Von, bleibt.Bis, bleibt.Stockwerk, bleibt.NurArt);
+            _k.Ui.Meldung(verworfen is null ? grund : grund + " " + T("Der vorige Rahmen bleibt offen."), fehler: true);
             return;
         }
+        // Ein neuer Rahmen ersetzt den alten, nicht gebauten: sagen statt still verlieren (Norman 10.12.2026, T-32a).
+        if (verworfen is { } alt)
+            _k.Ui.Meldung(T("Voriger Rahmen ({0} m, {1}) nicht gebaut, verworfen.", alt.Bis - alt.Von, Infotexte.Stockwerk(alt.Stockwerk)));
         Anbieten(von, bis, stockwerk, _nurArt);
     }
 
@@ -167,6 +177,7 @@ internal sealed class Raumwerkzeug : IWerkzeug
     public void Abbrechen()
     {
         _start = null;
+        _verworfen = null;
         _offen = null;
         _festesStockwerk = null;
         _k.Ansicht.RaumGriffe = false;

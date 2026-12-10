@@ -136,13 +136,31 @@ public partial class BauAnsicht
         if (w < Bauwerk.Regeln.RissAb) return;
         var r = Flaeche(b);
         Risszeichen(b, r);
-        if (w < Bauwerk.Regeln.WarnungAb) return;
-        Warnzeichen(r.GetCenter(), Rot);
+        if (!ZeichneBruchwarnung(b)) return;
+        float k = Kamera!.Faktor;
         // Knarzen als Sprechblase, die immer wieder kurz erscheint (Ton kommt spaeter).
         ulong takt = Time.GetTicksMsec() / 700 + (ulong)b.Id;
         if (takt % 3 != 0) return;
-        float k = Kamera!.Faktor;
         Text(r.GetCenter() + new Vector2(18 / k, -22 / k), T("*knarz*"), 14, new Color("ffe14d"));
+    }
+
+    /// <summary>
+    /// Deutlich, bevor es bricht (Norman 10.12.2026, T-37): ueberlastete Teile blinken rot, mit Warnzeichen und der
+    /// Restzeit direkt am Teil; in jeder Ansicht. false, wenn das Teil nicht ueberlastet ist.
+    /// </summary>
+    private bool ZeichneBruchwarnung(Bauteil b)
+    {
+        if (Statik?.Fuer(b.Id) is not { AufDemBoden: false } e || Bauwerk is null || Kamera is null) return false;
+        if (Versagensrechnung.Wirksam(e, Bauwerk.Regeln) < Bauwerk.Regeln.WarnungAb) return false;
+        WarntGerade = true;
+        var r = Flaeche(b);
+        float k = Kamera.Faktor;
+        float puls = 0.5f + 0.5f * Mathf.Sin((float)(Time.GetTicksMsec() / 1000.0 * Mathf.Tau * 1.2));
+        DrawRect(r.Grow(3 / k), Rot with { A = 0.25f + 0.5f * puls });
+        Warnzeichen(r.GetCenter(), Rot);
+        if (Versagensrechnung.BrichtInText(Versagensrechnung.RestStunden(Bauwerk, b, e)) is { } rest)
+            Text(r.GetCenter() + new Vector2(0, 34 / k), rest, 15, Rot.Lightened(0.35f));
+        return true;
     }
 
     /// <summary>Truemmerhaufen auf der Bodenlinie in Materialfarbe.</summary>

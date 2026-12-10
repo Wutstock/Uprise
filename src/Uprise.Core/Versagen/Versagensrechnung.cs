@@ -1,4 +1,5 @@
 using Uprise.Core.Statik;
+using static Uprise.Core.Texte.Sprache;
 
 namespace Uprise.Core.Versagen;
 
@@ -19,6 +20,18 @@ public static class Versagensrechnung
         if (w > bw.Regeln.SofortAb) return 0;
         double h = bw.Regeln.HaltezeitStunden(w, teil.MaterialId);
         return double.IsInfinity(h) ? h : Math.Max(0, (1 - bw.SchadenVon(teil.Id)) * h);
+    }
+
+    /// <summary>
+    /// Kurzer Text direkt am ueberlasteten Teil (Norman 10.12.2026, T-37): „bricht in ~3 Std.“, unter einer Stunde
+    /// „bricht gleich!“; null, wenn es nicht bricht. Ab 24 Std. in Tagen.
+    /// </summary>
+    public static string? BrichtInText(double stunden)
+    {
+        if (double.IsInfinity(stunden) || double.IsNaN(stunden)) return null;
+        if (stunden < 1) return T("bricht gleich!");
+        if (stunden < 24) return T("bricht in ~{0:0} Std.", Math.Round(stunden));
+        return T("bricht in ~{0:0} Tagen", Math.Round(stunden / 24));
     }
 
     /// <summary>Teile, die gerade so stark ueberlastet sind, dass sie sofort brechen (ueber 150 %).</summary>

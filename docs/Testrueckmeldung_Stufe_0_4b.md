@@ -55,8 +55,8 @@ Die Nummern schließen an die erste Liste an (`Testrueckmeldung_Stufe_0_4.md`, T
 
 | Nr. | Wunsch | Umsetzung | Status |
 |---|---|---|---|
-| T-32a | Ein gezogener, nicht bestätigter Rahmen geht beim nächsten Ziehen still verloren | Hinweis „Rahmen nicht gebaut“ oder Rückfrage | 🔴 |
-| T-37 | Überlastete Teile deutlicher, bevor sie brechen | Rote, blinkende Anzeige mit Restzeit am Teil | 🔴 |
+| T-32a | Ein gezogener, nicht bestätigter Rahmen geht beim nächsten Ziehen still verloren | Gebaut: Meldung „Voriger Rahmen … nicht gebaut, verworfen“; ist der neue Rahmen rot, bleibt der alte offen | ✅ 10.12. |
+| T-37 | Überlastete Teile deutlicher, bevor sie brechen | Gebaut: Teil blinkt rot (auch in der Pause, in jeder Ansicht), am Teil steht „bricht in ~3 Std.“ bzw. „bricht gleich!“ | ✅ 10.12. |
 | T-49 | Höchstens eine Nachkommastelle, lieber keine | Meterangaben jetzt mit höchstens einer Stelle; Geld und Prozent ohne Stelle | ✅ 09.12. |
 | T-50 | Karte am Mauszeiger: aktueller Gewinn/Verlust und dringendstes Bedürfnis | Gewinn/Verlust steht jetzt auch in der normalen Ansicht. Das dringendste Bedürfnis steht jetzt auch in der Karte („Fehlt am meisten“) | ✅ 09.12. |
 
@@ -103,3 +103,4 @@ Die Nummern schließen an die erste Liste an (`Testrueckmeldung_Stufe_0_4.md`, T
 - **Runde 8 (09.12., Norman: beides ja):** R8-1 Reiter „Zufriedenheit“ im Rauminfo (T-47) ✅ · R8-2 Reihenfolge von Bau- und Forschungsliste ziehen (T-46) ✅
 
 Antworten werden hier und in der Designreferenz mit Datum eingetragen.
+- **Runde 9 (10.12., Norman: beides ja):** R9-1 Meldung bei verworfenem Rahmen (T-32a) ✅ · R9-2 Blinken mit Restzeit am Teil (T-37) ✅

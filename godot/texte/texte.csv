@@ -225,6 +225,7 @@ Der Spielstand ist leer.;
 Der Spielstand stammt aus einer neueren Fassung (Format {0}).;
 Der Träger;
 Der ganze Turm im Kleinen. Klick = dorthin springen. Rote Punkte = Probleme.;
+Der vorige Rahmen bleibt offen.;
 Der zweite Bautrupp zieht ab.;
 Der Überstand von {0:0.##} m hält nicht{1}. Kürzer bauen oder eine Stütze darunter setzen.;
 "Die Baufirma baut einen Auftrag nach dem anderen.
@@ -589,6 +590,7 @@ Viermal so schnell (Taste 3). Bei einer Warnung geht es auf 1× zurück.;
 Voll ausgebaut;
 "Von {0} bis {1}
 ";
+Voriger Rahmen ({0} m, {1}) nicht gebaut, verworfen.;
 Wand;
 Warteschlange (zum Umsortieren ziehen):;
 Warteschlange:;
@@ -663,6 +665,9 @@ Zweiter Bautrupp;
 ab {0:0.#} m {1};
 am Limit;
 braucht {0};
+bricht gleich!;
+bricht in ~{0:0} Std.;
+bricht in ~{0:0} Tagen;
 dringend reparieren;
 eingestürzt;
 entspannt;

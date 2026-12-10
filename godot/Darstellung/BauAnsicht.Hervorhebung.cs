@@ -25,9 +25,13 @@ public partial class BauAnsicht
     /// <summary>Laeuft gerade ein Blinken? Fuer die Eingabeprobe.</summary>
     internal bool HebtHervor => _hervorhebung is not null;
 
-    /// <summary>Zeit weiterzaehlen und neu zeichnen, solange es blinkt.</summary>
+    /// <summary>Beim letzten Zeichnen war ein Teil kurz vor dem Bruch: weiter neu zeichnen, damit es blinkt (T-37).</summary>
+    internal bool WarntGerade { get; private set; }
+
+    /// <summary>Zeit weiterzaehlen und neu zeichnen, solange es blinkt (auch in der Pause).</summary>
     public void HervorhebungWeiter(double delta)
     {
+        if (WarntGerade) QueueRedraw();
         if (_hervorhebung is null) return;
         _hervorhebungRest -= delta;
         if (_hervorhebungRest <= 0) _hervorhebung = null;

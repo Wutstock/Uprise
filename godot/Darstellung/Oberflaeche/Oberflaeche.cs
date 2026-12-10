@@ -273,5 +273,6 @@ public partial class Oberflaeche : CanvasLayer
     internal Vector2 TempoKnopfMitte(int tempo) => _uhr.TempoKnopfMitte(tempo);
     internal bool RueckfrageOffen => _rueckfrage.Visible;
     internal string WarnungText => _warnung.Text;
+    internal string MeldungText => _meldung.Text;
     internal void RueckfrageBeantworten(bool ja) => _rueckfrage.Beantworten(ja);
 }
