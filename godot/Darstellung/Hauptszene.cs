@@ -678,6 +678,7 @@ public partial class Hauptszene : Node2D
     internal (int VonM, int BisM, int Stockwerk, bool Ok)? RaumRahmen => _ansicht.RaumRahmen;
     internal int? RaumAuswahl => _ansicht.RaumAuswahlId;
     internal bool HebtHervor => _ansicht.HebtHervor;
+    internal bool WarntGerade => _ansicht.WarntGerade;
     internal Warnsteuerung Warnungen => _warnungen;
     internal IReadOnlyCollection<int> ImWeg => _ansicht.ImWeg;
 

@@ -184,6 +184,7 @@ public static class Eingabeprobe
         s.TempoSetzen(4);
         await Bild(s, 3);
         Pruefe("Überlastete Stütze knarzt", s.Zeit.Gewarnt.Count > 0);
+        Pruefe("Überlastete Stütze blinkt rot mit Restzeit am Teil (T-37)", s.WarntGerade);
         s.ZeitVorspulen(3);
         await Bild(s, 2);
         Pruefe("nach 3 Stunden eingestürzt, Meldung und Bremse", s.Ui.WarnungText.Contains("Krach") && s.Zeit.Tempo == 1
@@ -337,6 +338,12 @@ public static class Eingabeprobe
             s.Ui.Raumfenster.Visible && s.RaumRahmen is { VonM: 9, BisM: 13, Stockwerk: 1 });
         await Ziehen(s, (9, 4.2), (10, 5.9));
         Pruefe("linken Rand gezogen: 10–13 m, Stockwerk bleibt", s.Ui.Raumfenster.Visible && s.RaumRahmen is { VonM: 10, BisM: 13, Stockwerk: 1 });
+        var vorT32 = s.RaumRahmen;
+        await Ziehen(s, (15, 4.2), (17, 4.2)); // neuer Rahmen rechts daneben
+        string t32 = s.Ui.MeldungText;
+        Pruefe("neuer Rahmen über offenem: Meldung „verworfen“ oder alter bleibt offen (T-32a) [" + t32 + "]",
+            (t32.Contains("verworfen") && s.RaumRahmen is { VonM: 15, BisM: 17 })
+            || (t32.Contains("vorige Rahmen bleibt offen") && s.RaumRahmen == vorT32 && s.Ui.Raumfenster.Visible));
         await Taste(s, Key.Escape);
         s.Kamera.Position = kameraT14;
         await Bild(s);

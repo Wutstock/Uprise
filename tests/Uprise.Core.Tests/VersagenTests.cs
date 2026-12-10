@@ -242,4 +242,13 @@ public class VersagenTests
         Assert.True(Versagensrechnung.Wirksam(t, Regeln) >= 1.0);
         Assert.Equal(3, Versagensrechnung.RestStunden(bw, mauer, t), 6); // 6 Std. × 0,5 (spröde)
     }
+
+    [Fact]
+    public void T37_Restzeit_am_Teil_kurz_und_klar()
+    {
+        Assert.Null(Versagensrechnung.BrichtInText(double.PositiveInfinity));
+        Assert.Equal("bricht gleich!", Versagensrechnung.BrichtInText(0.4));
+        Assert.Equal("bricht in ~3 Std.", Versagensrechnung.BrichtInText(2.7));
+        Assert.Equal("bricht in ~2 Tagen", Versagensrechnung.BrichtInText(50));
+    }
 }
