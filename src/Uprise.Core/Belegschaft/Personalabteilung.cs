@@ -48,8 +48,9 @@ public sealed class Personalabteilung
         _team.Clear();
         foreach (var k in start)
         {
-            var (name, eigenschaft) = Regeln.Startteam.TryGetValue(k.Rolle, out var s) ? s : (k.Name, null);
-            _team.Add(new Mitarbeiter(NaechsteId++, k.Rolle, name, 1, eigenschaft, k.LohnJeTag));
+            var (name, eigenschaft, alter) = Regeln.Startteam.TryGetValue(k.Rolle, out var s) ? s : (k.Name, null, 40);
+            int id = NaechsteId++;
+            _team.Add(new Mitarbeiter(id, k.Rolle, name, 1, eigenschaft, k.LohnJeTag, alter, 1, AussehenFuer(id)));
         }
         Geaendert?.Invoke();
     }
@@ -59,6 +60,8 @@ public sealed class Personalabteilung
     {
         _bewerber.Clear();
         var z = Zufall.Fuer(_startzahl(), k.Tag, -77);
+        // Eigener Zufall fuer Alter und Aussehen (T-77), damit Rolle, Stufe und Eigenschaft der Bewerber gleich bleiben.
+        var akte = Zufall.Fuer(_startzahl(), k.Tag, -78);
         for (int i = 0; i < Regeln.BewerberJeJahreszeit; i++)
         {
             // Die ersten drei decken nach Moeglichkeit verschiedene Aufgaben ab.
@@ -69,12 +72,14 @@ public sealed class Personalabteilung
             string? eigenschaft = z.NextDouble() < Regeln.OhneEigenschaftAnteil || Regeln.Eigenschaften.Count == 0
                 ? null : Regeln.Eigenschaften[z.Next(Regeln.Eigenschaften.Count)].Id;
             string name = $"{Regeln.Vornamen[z.Next(Regeln.Vornamen.Count)]} {Regeln.Nachnamen[z.Next(Regeln.Nachnamen.Count)]}";
-            _bewerber.Add(new Mitarbeiter(NaechsteId++, rolle, name, stufe, eigenschaft, Regeln.Lohn(rolle, stufe, eigenschaft)));
+            _bewerber.Add(new Mitarbeiter(NaechsteId++, rolle, name, stufe, eigenschaft, Regeln.Lohn(rolle, stufe, eigenschaft),
+                akte.Next(Regeln.AlterVon, Regeln.AlterBis + 1), k.Tag, akte.Next()));
         }
         Geaendert?.Invoke();
     }
 
-    public bool Einstellen(int bewerberId, out string? grund)
+    /// <summary>Einstellen; heute = Spieltag (steht als „angestellt seit“ in der Personalakte).</summary>
+    public bool Einstellen(int bewerberId, out string? grund, int heute = 1)
     {
         grund = null;
         var b = _bewerber.FirstOrDefault(x => x.Id == bewerberId);
@@ -84,7 +89,7 @@ public sealed class Personalabteilung
             return false;
         }
         _bewerber.Remove(b);
-        _team.Add(b);
+        _team.Add(b with { SeitTag = heute });
         Geaendert?.Invoke();
         return true;
     }
@@ -117,4 +122,7 @@ public sealed class Personalabteilung
         NaechsteId = naechsteId;
         Geaendert?.Invoke();
     }
+
+    /// <summary>Feste Zahl fürs Aussehen aus der Kennung (Startteam, alte Spielstände).</summary>
+    public static int AussehenFuer(int id) => unchecked(id * 7919 + 104729) & 0x7fffffff;
 }

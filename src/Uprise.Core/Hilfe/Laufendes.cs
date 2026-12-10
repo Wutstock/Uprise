@@ -4,7 +4,8 @@ using static Uprise.Core.Texte.Sprache;
 namespace Uprise.Core.Hilfe;
 
 /// <summary>Eine Zeile der Klapp-Übersicht; <paramref name="Anteil"/> 0 bis 1 fuer einen Fortschrittsbalken, null = ohne.</summary>
-public sealed record Laufzeile(string Text, double? Anteil = null);
+/// <summary>Eine Zeile der Übersicht; PersonId = Klick öffnet die Personalakte (T-77).</summary>
+public sealed record Laufzeile(string Text, double? Anteil = null, int? PersonId = null);
 
 /// <summary>
 /// Inhalt der Klapp-Übersicht rechts (Norman 09.12.2026, R7-1, T-44): was gerade gebaut wird, was geforscht wird, wer im
@@ -21,5 +22,5 @@ public static class Laufendes
             Math.Clamp(w.Forschung.PunkteVon(x.Projekt.Id) / x.Projekt.Fp, 0, 1))).ToList();
 
     public static IReadOnlyList<Laufzeile> Personal(Spielwelt w) => w.Personal.Team
-        .Select(m => new Laufzeile(T("{0} · {1}", m.Name, w.Personal.Regeln.Rolle(m.Rolle).Name))).ToList();
+        .Select(m => new Laufzeile(T("{0} · {1}", m.Name, w.Personal.Regeln.Rolle(m.Rolle).Name), PersonId: m.Id)).ToList();
 }

@@ -84,7 +84,8 @@ public static class Spielstand
         {
             var rollen = welt.Personal.Regeln.Rollen.Select(r => r.Id).ToHashSet();
             IEnumerable<Mitarbeiter> Liste(List<MitarbeiterDto>? l) => (l ?? new()).Where(m => rollen.Contains(m.Rolle ?? ""))
-                .Select(m => new Mitarbeiter(m.Id, m.Rolle!, m.Name ?? "", Math.Clamp(m.Stufe, 1, 5), m.Eigenschaft, m.Lohn));
+                .Select(m => new Mitarbeiter(m.Id, m.Rolle!, m.Name ?? "", Math.Clamp(m.Stufe, 1, 5), m.Eigenschaft, m.Lohn,
+                    m.Alter > 0 ? m.Alter : 40, Math.Max(1, m.Seit), m.Aussehen != 0 ? m.Aussehen : Personalabteilung.AussehenFuer(m.Id)));
             welt.Personal.Setzen(Liste(p.Team), Liste(p.Bewerber), p.NaechsteId);
         }
         var f = dto.Forschung;
@@ -384,9 +385,15 @@ public static class Spielstand
         public string? Eigenschaft { get; set; }
         public double Lohn { get; set; }
 
+        /// <summary>Personalakte (T-77); ältere Stände haben 0 und bekommen Ersatzwerte.</summary>
+        public int Alter { get; set; }
+        public int Seit { get; set; }
+        public int Aussehen { get; set; }
+
         public static MitarbeiterDto Von(Mitarbeiter m) => new()
         {
             Id = m.Id, Rolle = m.Rolle, Name = m.Name, Stufe = m.Stufe, Eigenschaft = m.Eigenschaft, Lohn = m.LohnJeTag,
+            Alter = m.Alter, Seit = m.SeitTag, Aussehen = m.Aussehen,
         };
     }
 

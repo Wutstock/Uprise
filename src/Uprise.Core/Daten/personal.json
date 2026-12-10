@@ -10,9 +10,14 @@
   "eigenschaften": [
     { "id": "fleissig", "name": "fleißig", "tempo": 0.15, "qualitaet": 0, "lohn": 0 },
     { "id": "langsam", "name": "langsam", "tempo": -0.15, "qualitaet": 0, "lohn": -0.10 },
-    { "id": "gruendlich", "name": "gründlich", "tempo": -0.05, "qualitaet": 0.15, "lohn": 0 }
+    { "id": "gruendlich", "name": "gründlich", "tempo": -0.05, "qualitaet": 0.15, "lohn": 0 },
+    { "id": "freundlich", "name": "freundlich", "tempo": 0, "qualitaet": 0, "lohn": 0.05, "zufriedenheit": 0.05 }
   ],
+  "_freundlich": "Norman 10.12.2026 (R10-1): freundlich an der Rezeption = +5 % Zufriedenheit aller Gäste, kostet 5 % mehr Lohn.",
   "ohneEigenschaftAnteil": 0.4,
+  "_stimmung": "Personalakte (T-77, Team-Annahme A-P1): Stimmung aus der Arbeit je Kraft. Bis 70 % = entspannt, bis 100 % = ausgelastet, darüber überlastet. Arbeit: Rezeption und Imbiss = Gäste im Haus, Hausmeister = Räume. Wirkung auf die Arbeit kommt später (Stufe 0.6).",
+  "stimmung": { "rezeption": 12, "imbiss": 15, "hausmeister": 8 },
+  "alter": [19, 64],
   "bewerberJeJahreszeit": 3,
   "stufe2Anteil": 0.2,
   "grundforschungJeKopf": 0.5,
@@ -22,8 +27,8 @@
   "hausmeisterJeTag": 0.02,
   "hausmeisterWartungsrabatt": 0.3,
   "startteam": {
-    "rezeption": { "name": "Doris Klingel", "eigenschaft": null },
-    "hausmeister": { "name": "Erwin Schraube", "eigenschaft": "gruendlich" }
+    "rezeption": { "name": "Doris Klingel", "eigenschaft": null, "alter": 54 },
+    "hausmeister": { "name": "Erwin Schraube", "eigenschaft": "gruendlich", "alter": 61 }
   },
   "vornamen": ["Anke", "Bruno", "Cem", "Dana", "Egon", "Fiona", "Gregor", "Hilde", "Ilias", "Jana", "Kalle", "Lotte", "Mehmet", "Nele", "Otto", "Paula", "Rudi", "Sanne", "Timo", "Uschi", "Vito", "Wiebke"],
   "nachnamen": ["Bettlaken", "Kaffeefleck", "Schlüsselbund", "Fußmatte", "Klingelknopf", "Zimmerpflanze", "Wasserhahn", "Treppenlift", "Notausgang", "Schaumstoff", "Heizkörper", "Lattenrost"]

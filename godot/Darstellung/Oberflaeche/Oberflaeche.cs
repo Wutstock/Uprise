@@ -39,6 +39,7 @@ public partial class Oberflaeche : CanvasLayer
     internal Pausemenue Pausemenue { get; } = new();
     internal Optionsfenster Optionen { get; } = new();
     internal Schwebetexte Schwebetexte { get; } = new();
+    internal Personalakte Personalakte { get; } = new();
     internal Pleitefenster Pleitefenster { get; } = new();
     internal Verwaltung Verwaltung => _verwaltung;
     internal Forschungsfenster Forschung => _forschung;
@@ -99,6 +100,13 @@ public partial class Oberflaeche : CanvasLayer
     public event Action? VerwaltungGedrueckt { add => _werkzeuge.VerwaltungGedrueckt += value; remove => _werkzeuge.VerwaltungGedrueckt -= value; }
     public event Action? ForschungGedrueckt { add => _werkzeuge.ForschungGedrueckt += value; remove => _werkzeuge.ForschungGedrueckt -= value; }
     internal Werkzeugleiste Leiste => _werkzeuge;
+    /// <summary>Klick auf einen Namen (Verwaltung oder Übersicht): Personalakte öffnen (T-77).</summary>
+    public event Action<int>? AkteGewuenscht
+    {
+        add { _verwaltung.Personal.AkteGewuenscht += value; Seite.AkteGewuenscht += value; }
+        remove { _verwaltung.Personal.AkteGewuenscht -= value; Seite.AkteGewuenscht -= value; }
+    }
+
     public event Action<int>? EinstellenGewuenscht { add => _verwaltung.Personal.EinstellenGewuenscht += value; remove => _verwaltung.Personal.EinstellenGewuenscht -= value; }
     public event Action<int>? EntlassenGewuenscht { add => _verwaltung.Personal.EntlassenGewuenscht += value; remove => _verwaltung.Personal.EntlassenGewuenscht -= value; }
     public event Action<string, double>? PreisGewuenscht { add => _verwaltung.Preise.PreisGewuenscht += value; remove => _verwaltung.Preise.PreisGewuenscht -= value; }
@@ -148,6 +156,7 @@ public partial class Oberflaeche : CanvasLayer
         AddChild(Kontextmenue);
         AddChild(_verwaltung);
         AddChild(_forschung);
+        AddChild(Personalakte); // über Verwaltung und Übersicht (T-77)
         AddChild(Pausemenue);
         AddChild(Pleitefenster);
         AddChild(Hauptmenue);

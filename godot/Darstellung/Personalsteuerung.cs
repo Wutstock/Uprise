@@ -20,6 +20,7 @@ internal sealed class Personalsteuerung
         welt.Forschung.Geaendert += Auffrischen;
         welt.Forschung.Abgeschlossen += _ => materialienPruefen();
         ui.EinstellenGewuenscht += Einstellen;
+        ui.AkteGewuenscht += id => ui.Personalakte.Zeigen(welt, id);
         ui.EntlassenGewuenscht += Entlassen;
         ui.ForschungGewuenscht += Forschen;
         ui.ForschungVerschieben += (id, platz) =>
@@ -58,7 +59,7 @@ internal sealed class Personalsteuerung
     private void Einstellen(int id)
     {
         var b = _welt.Personal.Bewerber.FirstOrDefault(x => x.Id == id);
-        if (_welt.Personal.Einstellen(id, out var grund))
+        if (_welt.Personal.Einstellen(id, out var grund, _welt.Kalender.Tag))
             _ui.Meldung(T("{0} fängt morgen an. Lohn: {1} am Tag.", b!.Name, Mass.Euro(b.LohnJeTag)));
         else _ui.Meldung(grund ?? T("Geht nicht."), fehler: true);
     }

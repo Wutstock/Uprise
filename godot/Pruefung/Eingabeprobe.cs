@@ -621,8 +621,18 @@ public static class Eingabeprobe
         await Bild(s);
         var bewerber = s.Welt.Personal.Bewerber[0];
         await Klick(s, s.Ui.Verwaltung.Personal.KnopfMitte(bewerber.Id));
-        Pruefe("„Einstellen“ im Reiter Personal holt den Bewerber ins Team", s.Welt.Personal.Team.Contains(bewerber)
+        Pruefe("„Einstellen“ im Reiter Personal holt den Bewerber ins Team", s.Welt.Personal.Team.Any(m => m.Id == bewerber.Id && m.SeitTag == s.Welt.Kalender.Tag)
             && s.Welt.Personal.Bewerber.Count == 2);
+        // T-77: Klick auf den Namen öffnet die Personalakte; Esc schließt nur sie.
+        var doris = s.Welt.Personal.Team.First(m => m.Rolle == "rezeption");
+        s.Ui.Verwaltung.Auffrischen();
+        await Bild(s, 2);
+        await Klick(s, s.Ui.Verwaltung.Personal.NameMitte(doris.Id));
+        Pruefe("Klick auf „Doris Klingel“ öffnet ihre Personalakte mit Alter, Erfahrung und „angestellt seit“ (T-77)",
+            s.Ui.Personalakte.Visible && s.Ui.Personalakte.PersonId == doris.Id && s.Ui.Personalakte.Text.Contains("54 Jahre")
+            && s.Ui.Personalakte.Text.Contains("Stufe 1 von 5") && s.Ui.Personalakte.Text.Contains("Angestellt seit Tag 1"));
+        await Taste(s, Key.Escape);
+        Pruefe("Esc schließt die Akte, die Verwaltung bleibt", !s.Ui.Personalakte.Visible && s.Ui.Verwaltung.Visible);
         s.Ui.Verwaltung.Oeffnen(s.Welt, Verwaltung.PreiseReiter);
         await Bild(s);
         await Klick(s, s.Ui.Verwaltung.Preise.TeurerMitte("zimmer_einfach"));
