@@ -38,6 +38,9 @@ public sealed class Betriebskosten
     /// <summary>Stufe 0.5: Strom und Wasser nach echtem Netz statt Pauschale (Bauplan 0.5, 6.2); null = alte Pauschale.</summary>
     public Versorgung.Versorgungssystem? Versorgung { get; set; }
 
+    /// <summary>Holz fuer die Oefen der letzten Nacht (Stufe 0.5 Teil D): belegte Zimmer, Kostenfaktor → Posten.</summary>
+    public Func<IEnumerable<Raum>, double, IEnumerable<(Buchungsgruppe Gruppe, string Text, double Betrag, int? RaumId)>>? Heizung { get; set; }
+
     /// <summary>Anteil, um den die externe Wartung billiger wird (Hausmeister: 30 %, Zahlenpaket 10).</summary>
     public Func<double> Wartungsrabatt { get; set; } = () => 0;
 
@@ -65,6 +68,8 @@ public sealed class Betriebskosten
         }
         if (Versorgung is not null)
             foreach (var p in Versorgung.Nachtposten(belegt, f)) yield return p;
+        if (Heizung is not null)
+            foreach (var p in Heizung(belegt, f)) yield return p;
     }
 
     private IEnumerable<(Buchungsgruppe Gruppe, string Text, double Betrag, int? RaumId)> Posten()

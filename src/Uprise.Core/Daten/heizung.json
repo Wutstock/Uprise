@@ -1,0 +1,13 @@
+{
+  "_hinweis": "Bauplan 0.5, Abschnitt 7 (Vorschlagswerte Leyla, Nachtrag OF-023 im Zahlenpaket v0.4).",
+  "waermePflicht": [ "zimmer_einfach", "zimmer_standard", "zimmer_komfort", "rezeption", "gemeinschaftsbad", "imbiss", "planungsbuero" ],
+  "immerAn": [ "rezeption", "gemeinschaftsbad", "imbiss", "planungsbuero" ],
+  "einbauEuro": 80,
+  "einbauStunden": 1,
+  "holzJeBrenntag": 1.5,
+  "ohneHolzlagerAufschlag": 0.5,
+  "holzlager": "abstellraum",
+  "nachlegenMinuten": 15,
+  "hausmeisterMinutenJeTag": 120,
+  "feuer": { "chance": 0.003, "chanceAlt": 0.01, "altUnter": 0.4, "nebenHolzlager": 0.002, "zustandMinus": 0.2 }
+}

@@ -6,9 +6,11 @@ namespace Uprise.Core.Welt;
 /// </summary>
 /// <param name="LeitungId">Stufe 0.5: dieser Schritt verlegt die (geplante) Leitung mit dieser ID.</param>
 /// <param name="ZwischendeckeRaumId">Stufe 0.5: dieser Schritt baut eine Zwischendecke in den Raum.</param>
-public sealed record Bauschritt(Bauteil? Teil, double Stunden, double PreisEuro, int? LeitungId = null, int? ZwischendeckeRaumId = null)
+/// <param name="OfenRaumId">Stufe 0.5: dieser Schritt baut einen Holzofen in den Raum.</param>
+public sealed record Bauschritt(Bauteil? Teil, double Stunden, double PreisEuro, int? LeitungId = null, int? ZwischendeckeRaumId = null,
+    int? OfenRaumId = null)
 {
-    public bool IstAusbau => Teil is null && LeitungId is null && ZwischendeckeRaumId is null;
+    public bool IstAusbau => Teil is null && LeitungId is null && ZwischendeckeRaumId is null && OfenRaumId is null;
 }
 
 /// <summary>

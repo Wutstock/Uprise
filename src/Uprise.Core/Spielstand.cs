@@ -103,7 +103,7 @@ public static class Spielstand
             Spielart = art == Spielart.Motel ? art : null,
             NaechsteRaumId = raeume is { Anzahl: > 0 } ? raeume.NaechsteId : null,
             Raeume = raeume is { Anzahl: > 0 }
-                ? raeume.Raeume.Select(r => new RaumDto { Id = r.Id, Art = r.ArtId, Von = r.VonM, Bis = r.BisM, Stockwerk = r.Stockwerk, Zustand = r.Zustand, Kaputt = r.Kaputt, ImBau = r.ImBau, Zwischendecke = r.Zwischendecke }).ToList()
+                ? raeume.Raeume.Select(r => new RaumDto { Id = r.Id, Art = r.ArtId, Von = r.VonM, Bis = r.BisM, Stockwerk = r.Stockwerk, Zustand = r.Zustand, Kaputt = r.Kaputt, ImBau = r.ImBau, Zwischendecke = r.Zwischendecke, Ofen = r.Ofen, Gesperrt = r.Gesperrt }).ToList()
                 : null,
             Baufirma = firma is { Auftraege.Count: > 0 } ? BaufirmaDto.Von(firma) : null,
             Spielminuten = bauwerk.Spielminuten,
@@ -228,7 +228,7 @@ public static class Spielstand
             raeume.Leeren(dto.NaechsteRaumId ?? 1);
             foreach (var r in dto.Raeume ?? new())
                 if (raeume.Katalog.Gibt(r.Art ?? ""))
-                    raeume.Einsetzen(new Raum(r.Id, r.Art!, r.Von, r.Bis, r.Stockwerk, Math.Clamp(r.Zustand, 0, 1), r.Kaputt, r.ImBau, r.Zwischendecke));
+                    raeume.Einsetzen(new Raum(r.Id, r.Art!, r.Von, r.Bis, r.Stockwerk, Math.Clamp(r.Zustand, 0, 1), r.Kaputt, r.ImBau, r.Zwischendecke, r.Ofen, r.Gesperrt));
         }
         if (firma is not null)
         {
@@ -461,6 +461,7 @@ public static class Spielstand
                     Teil = s.Teil is { } t ? BauteilDto.Von(t) : null,
                     Leitung = s.LeitungId,
                     Zwischendecke = s.ZwischendeckeRaumId,
+                    Ofen = s.OfenRaumId,
                 }).ToList(),
             }).ToList(),
         };
@@ -478,7 +479,7 @@ public static class Spielstand
         public double Stunden { get; set; }
         public List<SchrittDto> Schritte { get; set; } = new();
 
-        public Bauauftrag Auftrag() => new(Id, Titel, Schritte.Select(s => new Bauschritt(s.Teil?.Teil(), s.Stunden, s.Preis, s.Leitung, s.Zwischendecke)).ToList(), RaumId);
+        public Bauauftrag Auftrag() => new(Id, Titel, Schritte.Select(s => new Bauschritt(s.Teil?.Teil(), s.Stunden, s.Preis, s.Leitung, s.Zwischendecke, s.Ofen)).ToList(), RaumId);
     }
 
     private sealed class SchrittDto
@@ -494,6 +495,9 @@ public static class Spielstand
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? Zwischendecke { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public int? Ofen { get; set; }
     }
 
     /// <summary>Strom- und Wasserleitungen (Stufe 0.5). Unbekannte Materialien werden beim Laden uebergangen.</summary>
@@ -533,7 +537,11 @@ public static class Spielstand
             else
             {
                 welt.Leitungen.Leeren();
-                if (art == Spielart.Motel) Startmotel.LeitungenVerlegen(welt.Leitungen, welt.Start);
+                if (art == Spielart.Motel)
+                {
+                    Startmotel.LeitungenVerlegen(welt.Leitungen, welt.Start);
+                    welt.Heizung.OefenEinbauen(); // Stand aus 0.4: jeder Raum, der Waerme braucht, hat einen Ofen
+                }
             }
             welt.Leitungen.Aufraeumen();
             welt.Versorgung.SicherungenSetzen(dto?.SicherungRaus ?? new List<int>());
@@ -579,6 +587,12 @@ public static class Spielstand
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public bool Zwischendecke { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public bool Ofen { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public bool Gesperrt { get; set; }
     }
 
     private sealed class DateiDto

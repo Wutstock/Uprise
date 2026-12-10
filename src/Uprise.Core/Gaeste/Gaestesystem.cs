@@ -270,6 +270,24 @@ public sealed class Gaestesystem : ISpielsystem
         _bewertung.Eintragen(tag, Zufriedenheit(g, raum));
     }
 
+    /// <summary>
+    /// Ofenfeuer im Zimmer (Bauplan 0.5, 7): Der Gast reist heute ab (zahlt nur die Naechte bis heute) und bewertet das
+    /// Zimmer als mangelhaft (hoechstens 30). Gibt die Zahl der betroffenen Gaeste.
+    /// </summary>
+    public int FeuerImZimmer(int raumId, int heute)
+    {
+        int n = 0;
+        for (int i = 0; i < _gaeste.Count; i++)
+        {
+            var g = _gaeste[i];
+            if (g.ZimmerId != raumId || g.AbreiseTag <= heute) continue;
+            _gaeste[i] = g with { AbreiseTag = Math.Max(g.AnkunftTag + 1, heute), Mangelhaft = true };
+            n++;
+        }
+        if (n > 0) Geaendert?.Invoke();
+        return n;
+    }
+
     /// <summary>Zufriedenheit dieses Gasts, wenn er jetzt abreisen wuerde (auch fuer das Infofenster).</summary>
     public double Zufriedenheit(Gast g, Raum raum) =>
         _zufriedenheit.Wert(_regeln.Klasse(g.KlasseId), Erfuellung(raum, g.PreisJeNacht, g.Bereitschaft), g.Mangelhaft, Ansprueche);
