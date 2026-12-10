@@ -336,6 +336,7 @@ Stufe 0.5 gilt als fertig, wenn:
 | A15 | (10.12.2026, Teil C) Der Hausanschluss sitzt an der linken Außenwand auf Höhe der ersten Decke (3 m); jede Leitung, die dort beginnt oder vorbeiläuft, hängt am Netz |
 | A16 | (10.12.2026, Teil C) Zwei Kabel nebeneinander in derselben Decke sind nicht verbunden; verbunden ist nur, wo eines quer auf ein anderes trifft oder es verlängert. Liegen mehrere Kabel über einem Raum, hängt er am kürzesten |
 | A17 | (10.12.2026, Teil C) Nur fertige, heile Räume ziehen Strom und Wasser; ein kaputtes Zimmer braucht erst nach der Reparatur etwas. Darum tröpfelt im Startmotel nach der Reparatur das Bleirohr leicht (30 von 25 l/min) – ein sanfter Anstoß, es zu ersetzen |
+| A18 | (10.12.2026, Teil D) Ein Hausmeister schafft 120 Minuten Nachlegen am Tag (8 Öfen). Eingeteilt wird um 0:00: zuerst Rezeption, Bad, Imbiss, Büro und belegte Zimmer (schlechtester Zustand bleibt zuerst kalt), danach freie Zimmer, falls sie im Lauf des Tages belegt werden. Ein kalter Raum gilt als unversorgt (kalte Rezeption halbiert die Check-ins wie ohne Strom). Welche Öfen kalt sind, wird nicht gespeichert, sondern am nächsten Morgen neu eingeteilt |
 
 ---
 
@@ -382,3 +383,4 @@ Beantwortet am 09.12.2026: „Beides freigegeben“, beide Vorschläge gelten.
 | 1.0 | 09.12.2026 | Norman: F1 ja (Plan freigegeben), F2 ja (kleines Ofenfeuer). Teil 0 (Balance V1–V4) umgesetzt. Programmierung startet nach Normans Test von 0.4 |
 | 1.1 | 10.12.2026 | Teil A (Netz, Prüffälle 49–52, 59) und Teil B (Leitungen bauen, Prüffälle 47–48) umgesetzt (Felix); Annahmen A11–A14 ergänzt, geprüft von Leyla (Regeln/Zahlen) und Emre (Bedienung) |
 | 1.2 | 10.12.2026 | Teil C umgesetzt (Hausanschluss, Verbrauch, Pflicht, Kosten statt Pauschale, Altleitungen; Prüffälle 53, 54, 57, 58); Annahmen A15–A17 |
+| 1.3 | 10.12.2026 | Teil D umgesetzt (Holzöfen, Holzkosten an Brenntagen, Hausmeister-Zeit, kleines Ofenfeuer mit 1 Tag Sperre; Prüffälle 55, 56); Annahme A18 |

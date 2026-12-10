@@ -72,7 +72,7 @@ public sealed class Baufirma : ISpielsystem
         foreach (var s in a.Schritte)
         {
             if (s.LeitungId is { } lid && _leitungen.Finde(lid) is { } l) xs.AddRange(new[] { l.Start.XMeter, l.Ende.XMeter });
-            if (s.ZwischendeckeRaumId is { } zid && _plan.Finde(zid) is { } z) xs.AddRange(new double[] { z.VonM, z.BisM });
+            if ((s.ZwischendeckeRaumId ?? s.OfenRaumId) is { } zid && _plan.Finde(zid) is { } z) xs.AddRange(new double[] { z.VonM, z.BisM });
         }
         return xs.Count == 0 ? (0, 0) : (xs.Min(), xs.Max());
     }
@@ -204,6 +204,29 @@ public sealed class Baufirma : ISpielsystem
         double stunden = r.BreiteM * _leitungen.Regeln.ZwischendeckeStundenJeMeter * Raumbau.Hoehenfaktor(r.Stockwerk);
         Einreihen(new Bauauftrag(NaechsteAuftragId++, T("Zwischendecke bei {0}–{1} m", r.VonM, r.BisM),
             new[] { new Bauschritt(null, stunden, preis, ZwischendeckeRaumId: raumId) }));
+        return true;
+    }
+
+    /// <summary>Einen Holzofen in einen Raum einbauen (Bauplan 0.5, Abschnitt 7): 80 €, 1 Stunde. Im Sandkasten sofort.</summary>
+    public bool Ofen(int raumId, Heizregeln regeln, out string? grund)
+    {
+        grund = null;
+        var r = _plan.Finde(raumId);
+        if (r is null) return false;
+        if (!regeln.WaermePflicht.Contains(r.ArtId))
+            grund = T("Dieser Raum braucht keinen Ofen.");
+        else if (r.Ofen || _auftraege.Any(a => a.Schritte.Skip(a.Index).Any(s => s.OfenRaumId == raumId)))
+            grund = T("Der Raum hat schon einen Ofen.");
+        if (grund is not null) return false;
+        if (!_kasse.Bezahlen(Buchungsgruppe.Bau, T("Bauauftrag {0}", T("Holzofen")), regeln.EinbauEuro, out grund, r.Id)) return false;
+        if (Sofort)
+        {
+            _plan.Aendern(r with { Ofen = true });
+            Geaendert?.Invoke();
+            return true;
+        }
+        Einreihen(new Bauauftrag(NaechsteAuftragId++, T("Holzofen bei {0}–{1} m", r.VonM, r.BisM),
+            new[] { new Bauschritt(null, regeln.EinbauStunden * Raumbau.Hoehenfaktor(r.Stockwerk), regeln.EinbauEuro, OfenRaumId: raumId) }));
         return true;
     }
 
@@ -372,6 +395,15 @@ public sealed class Baufirma : ISpielsystem
                 return false;
             }
             _plan.ZwischendeckeSetzen(zid, true);
+        }
+        else if (schritt.OfenRaumId is { } oid)
+        {
+            if (_plan.Finde(oid) is not { } raum)
+            {
+                meldungen.Add(new Meldung(Meldungsart.Warnung, T("Baustelle „{0}“ abgebrochen: Den Raum gibt es nicht mehr.", a.Titel)));
+                return false;
+            }
+            _plan.Aendern(raum with { Ofen = true });
         }
         else if (a.RaumId is { } raumId) _plan.Fertigstellen(raumId);
         a.Index++;

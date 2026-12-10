@@ -58,7 +58,9 @@ public sealed class Spielwelt
         Versorgung = new Versorgungssystem(versorgungsregeln, Leitungen, Raumplan, new Hausanschluss(versorgungsregeln));
         Betriebskosten.Versorgung = Versorgung;
         Gaeste.OhneStromFaktor = versorgungsregeln.RezeptionOhneStrom;
-        Gaeste.Versorgt = r => Art != Spielart.Motel || Versorgung.Erfuellt(r);
+        Heizung = new Heizung(Heizregeln.Standard(), Raumplan);
+        Gaeste.Versorgt = r => Art != Spielart.Motel || Versorgung.Erfuellt(r) && Heizung.Warm(r, Kalender.Jahreszeit);
+        Betriebskosten.Heizung = (belegt, f) => Heizung.Posten(Gestern.Jahreszeit, belegt.Select(r => r.Id).ToHashSet(), f);
         Betriebskosten.Bautrupps = () => Baufirma.Trupps;
         Raumbau = new Raumbau(bauwerk, Raumplan, Baufirma);
         Zeit = new Zeitlauf(bauwerk);
@@ -191,9 +193,13 @@ public sealed class Spielwelt
         Hausmeistern();
         if (Personal.Anzahl("hausmeister") > 0) Versorgung.Hausmeistern();
         meldungen.AddRange(Versorgung.MeldungenAbholen());
-        Betriebskosten.Buchen(heute.Tag - 1, Gaeste.BelegteZimmer.Select(Raumplan.Finde).OfType<Raum>());
+        var belegtGestern = Gaeste.BelegteZimmer;
+        Betriebskosten.Buchen(heute.Tag - 1, belegtGestern.Select(Raumplan.Finde).OfType<Raum>());
         Bewertung.Tagesabschluss(heute.Tag - 1);
         Gaeste.NeuerTag(heute, meldungen);
+        var feuer = Heizung.NeuerTag(Gestern.Jahreszeit, heute.Jahreszeit, belegtGestern, Gaeste.BelegteZimmer,
+            Personal.Anzahl("hausmeister"), Zufall.Fuer(Bauwerk.Boden.Startzahl, heute.Tag, -2), meldungen);
+        foreach (var r in feuer) Gaeste.FeuerImZimmer(r.Id, heute.Tag);
         Forschung.Tagesabschluss(Forschungsrate, Bauwerk.Bauteile.GroupBy(b => b.MaterialId)
             .ToDictionary(g => g.Key, g => g.Sum(b => b.LaengeMeter)), meldungen);
         Pleite.Tagesabschluss(meldungen);
@@ -239,6 +245,12 @@ public sealed class Spielwelt
     /// <summary>Hausanschluss, Netze, Pflicht und Kosten fuer Strom und Wasser (Stufe 0.5).</summary>
     public Versorgungssystem Versorgung { get; }
 
+    /// <summary>Holzoefen: Waerme im Herbst und Winter, Nachlegen durch den Hausmeister, kleines Ofenfeuer (Stufe 0.5 Teil D).</summary>
+    public Heizung Heizung { get; }
+
+    /// <summary>Kalender eine Minute vor jetzt; im Tagesabschluss (0:00) ist das der gestrige Tag.</summary>
+    private Kalender Gestern => new(Math.Max(0, Bauwerk.Spielminuten - 1));
+
     /// <summary>Standard-Tragwerk und Kosten fuer neue Raeume.</summary>
     public Raumbau Raumbau { get; }
 
@@ -274,6 +286,7 @@ public sealed class Spielwelt
         Startmotel.RaeumeEinrichten(Raumplan, _start);
         Versorgung.Haus.Setzen(Startmotel.HausanschlussOrt(_start));
         Startmotel.LeitungenVerlegen(Leitungen, _start);
+        Heizung.OefenEinbauen();
         Personal.Startteam(_start.Startteam);
         Personal.NeueBewerber(Kalender);
         Beginnen(Spielart.Motel);
@@ -333,6 +346,7 @@ public sealed class Spielwelt
         Baufirma.Leeren();
         Leitungen.Leeren();
         Versorgung.SicherungenSetzen(Array.Empty<int>());
+        Heizung.KaltSetzen(Array.Empty<int>());
         Verlauf.Leeren();
         Kredit.Setzen(0);
         Pleite.Zuruecksetzen();
