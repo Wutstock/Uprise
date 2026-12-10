@@ -29,6 +29,12 @@ Stufe 2 braucht die Forschung „Haltestelle Stufe 2“ (Taste R).";
 "
 Unterhalt der Außenanlagen: {0} am Tag.";
 "
+Versorgt alle {0} Gästezimmer im Haus (hell umrandet).";
+"
+Versorgt gerade kein Gästezimmer.";
+"
+Versorgt {0} von höchstens {1} Gästezimmern (hell umrandet).";
+"
 Warteschlange: {0} von {1} Plätzen. Bezahlt wird beim Einreihen; Abbrechen gibt das Geld zurück.";
 "
 Wo genau, zeigt die Forschung „Statik-Grundlagen“ (Taste R).";
@@ -591,6 +597,7 @@ Schon erforscht.;
 Schriftgröße;
 Schräglage {0}° ⚠;
 Schuld {0} · frei {1} · Zinsen {2} je Jahreszeit (nächste: {3});
+Schwebende Anzeigen;
 Schwierigkeit: {0};
 Senkrecht, trennt Räume und kann tragen. Rastet auf 1 m ein.;
 Senkrecht. Steht auf dem Boden oder auf einem Träger bzw. einer Decke. Rastet auf 25 cm ein.;
@@ -739,6 +746,8 @@ Zoom {0:0} %;
 Zu kurz.;
 Zu wenig Geld: Es fehlen {0}.;
 Zufriedenheit;
+Zufriedenheit ▲;
+Zufriedenheit ▼;
 Zum Verschieben hier ziehen;
 Zur Stelle;
 Zurück;
@@ -824,6 +833,7 @@ start.json fehlt im Kern.;
 unbesetzt;
 unter 1 mm;
 unter 70 % – entspannt;
+versorgt;
 wartet auf Platz {0};
 zieht ;
 zu teuer;
@@ -932,6 +942,7 @@ Der letzte Bericht steht in der Verwaltung.";
 {0}× {1};
 · {0} – {1}, noch {2}{3};
 · {0}× {1} aus {2};
+Über Räumen kurz aufsteigend: Geld (+85 €) und Zufriedenheit (▲ ▼);
 Überblick;
 Überlappt mit {0} Nr. {1}.;
 Übernachtung {0};

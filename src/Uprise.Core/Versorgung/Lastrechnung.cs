@@ -28,6 +28,9 @@ public sealed class Lastergebnis
 
     public int AnzahlAngeschlossen => Knoten.Count;
 
+    /// <summary>Wo der Raum am Netz hängt (Punkt auf der Leitung), für die Stichleitung in der Ansicht (T-81).</summary>
+    public Punkt? Anschluss(int raumId) => Knoten.TryGetValue(raumId, out var k) ? k.Punkt : null;
+
     /// <summary>Die Leitungen auf dem Weg des Raums zum Hausanschluss (leer, wenn nicht angeschlossen).</summary>
     public IReadOnlyList<int> Weg(int raumId) => Knoten.TryGetValue(raumId, out var k)
         ? Baum.Weg(k).Select(s => s.LeitungId).Distinct().ToList() : Array.Empty<int>();

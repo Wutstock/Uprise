@@ -134,6 +134,17 @@ public sealed class Gaestesystem : ISpielsystem
         };
     }
 
+    /// <summary>
+    /// Wirkbereich (Norman 10.12.2026, Spieltest 0.5, T-75): welche Gästezimmer dieser Raum versorgt. Ein Bad versorgt
+    /// bis zu 4 Zimmer auf seinem und den Nachbarstockwerken, der Imbiss alle erreichbaren Zimmer. Andere Räume: leer.
+    /// </summary>
+    public IReadOnlyList<int> Wirkbereich(Raum raum) => raum.ArtId switch
+    {
+        "gemeinschaftsbad" => _markt.BadZuteilung().Where(z => z.Value == raum.Id).Select(z => z.Key).OrderBy(id => id).ToList(),
+        "imbiss" when raum.Benutzbar && _plan.Erreichbar(raum) => _markt.Zimmer.Select(z => z.Id).OrderBy(id => id).ToList(),
+        _ => Array.Empty<int>(),
+    };
+
     /// <summary>Laeuft der Imbiss (Raum da und eine Imbisskraft)?</summary>
     public bool ImbissOffen => _personal().Any(k => k.Rolle == "imbiss")
         && _plan.Raeume.Any(r => r.ArtId == "imbiss" && r.Benutzbar && _plan.Erreichbar(r) && Versorgt(r));

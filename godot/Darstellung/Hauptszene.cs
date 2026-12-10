@@ -30,6 +30,7 @@ public partial class Hauptszene : Node2D
     private Abrissaktion _abriss = null!;
     private Kontextaktionen _kontextaktionen = null!;
     private Tippsteuerung _tipps = null!;
+    private Schwebeanzeigen _schweben = null!;
     private Oberflaechengroesse _groesse = null!;
     private Schriftgroesse _schrift = null!;
     private Warnsteuerung _warnungen = null!;
@@ -61,7 +62,10 @@ public partial class Hauptszene : Node2D
         AddChild(_kamera);
         _ansicht = new BauAnsicht { Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Baufirma = _welt.Baufirma, Gaeste = _welt.Gaeste, PersonalZahl = rolle => _welt.Personal.Anzahl(rolle), Leitungen = _welt.Leitungen, Versorgung = _welt.Versorgung,
             Kalt = r => _welt.Art == Spielart.Motel && !_welt.Heizung.Warm(r, _welt.Kalender.Jahreszeit),
-            Geschlossen = r => _welt.Art == Spielart.Motel ? _welt.Gaeste.GeschlossenWeil(r) : null, Kamera = _kamera, Grafik = Grafiksatz.Laden() };
+            Beheizt = r => _welt.Art == Spielart.Motel && Uprise.Core.Versorgung.Heizung.Heizzeit(_welt.Kalender.Jahreszeit)
+                && _welt.Heizung.BrauchtWaerme(r.ArtId) && r.Ofen && !_welt.Heizung.Kalt.Contains(r.Id),
+            Geschlossen = r => _welt.Art == Spielart.Motel ? _welt.Gaeste.GeschlossenWeil(r) : null,
+            Wirkbereich = r => _welt.Art == Spielart.Motel ? _welt.Gaeste.Wirkbereich(r) : System.Array.Empty<int>(), Kamera = _kamera, Grafik = Grafiksatz.Laden() };
         AddChild(_ansicht);
         _ui = new Oberflaeche();
         AddChild(_ui);
@@ -88,6 +92,7 @@ public partial class Hauptszene : Node2D
         TastenBelegen();
         _welt.Neubeginn += NachNeuemSpiel;
         _tipps = new Tippsteuerung(_welt, _ui);
+        _schweben = new Schwebeanzeigen(_welt, _ui, ZuBildschirm);
         _ui.Seite.Welt = _welt;
         _warnungen = new Warnsteuerung(_welt, _ui, (x, y) =>
         {
@@ -266,6 +271,7 @@ public partial class Hauptszene : Node2D
         {
             _meldungen.Melden(_welt.Versorgung.MeldungenAbholen()); // Sicherung raus sofort (Teil E)
             GaesteMelden();
+            _schweben.Auffrischen();
         }
         ZeigeUhr();
         _tipps.Weiter(delta, _ui.MenueOffen || _gaeste.KarteOffen);
@@ -665,7 +671,7 @@ public partial class Hauptszene : Node2D
             ? Infotexte.Mangel(_welt.Auskunft.Fehlt(raum, _welt.Kalender.Jahreszeit), _welt.Gaeste.Regeln.ZimmerVon(raum.ArtId) is not null,
                 _welt.Gaeste.Regeln.MangelhaftHoechstens)
             : null;
-        _ui.ZeigeRaum((mangel is null ? "" : mangel + "\n") + Infotexte.Raum(_welt.Raumplan, raum) + (motel ? Infotexte.Gaeste(_welt.Gaeste, raum) : ""),
+        _ui.ZeigeRaum((mangel is null ? "" : mangel + "\n") + Infotexte.Raum(_welt.Raumplan, raum) + (motel ? Infotexte.Wirkbereich(_welt.Gaeste, raum) + Infotexte.Gaeste(_welt.Gaeste, raum) : ""),
             Infotexte.RaumBau(_bauwerk, _welt.Raumplan, raum), motel ? Infotexte.RaumGeld(_welt, raum) : null,
             motel ? Infotexte.Zufriedenheit(_welt.Gaeste, raum, mangel) : null, _welt.Auskunft.Raum(raum, _welt.Kalender.Jahreszeit),
             Infotexte.Raumname(_welt.Raumplan, raum));

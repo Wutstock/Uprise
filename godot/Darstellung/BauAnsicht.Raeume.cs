@@ -113,6 +113,11 @@ public partial class BauAnsicht
     /// <summary>Warum ein Raum gerade geschlossen ist (null = offen); setzt die Hauptszene aus den Gaesteregeln (T-57).</summary>
     public Func<Raum, string?>? Geschlossen { get; set; }
 
+    /// <summary>Welche Zimmer der ausgewählte Raum versorgt (Bad, Imbiss; T-75). Werden hell umrandet.</summary>
+    public Func<Raum, IReadOnlyList<int>>? Wirkbereich { get; set; }
+
+    private static readonly Color WirkFarbe = new("7fd8ff");
+
     /// <summary>Zwei gekreuzte gelb-schwarze Absperrbaender quer durch den Raum (T-57).</summary>
     private void ZeichneAbsperrband(Rect2 f)
     {
@@ -164,6 +169,16 @@ public partial class BauAnsicht
                     Text(ort + new Vector2(0, 6 / Kamera.Faktor), "!", 16, Colors.White);
                 }
         }
+        if (Raeume is not null && RaumAuswahlId is { } wid && Raeume.Finde(wid) is { } quelle && Wirkbereich?.Invoke(quelle) is { Count: > 0 } versorgt)
+            foreach (int zid in versorgt)
+                if (Raeume.Finde(zid) is { } z)
+                {
+                    // T-75: versorgte Zimmer hell getönt, gestrichelt wirkt zu unruhig, daher dünner Rand
+                    var fz = RaumFlaeche(z.VonM, z.BisM, z.Stockwerk, Raeume.Katalog.RaumhoeheM);
+                    DrawRect(fz, WirkFarbe with { A = 0.16f });
+                    DrawRect(fz.Grow(1 / Kamera!.Faktor), WirkFarbe, false, 2 / Kamera.Faktor);
+                    Text(new Vector2(fz.GetCenter().X, fz.End.Y - 10 / Kamera.Faktor), T("versorgt"), 13, WirkFarbe);
+                }
         if (Raeume is not null && RaumAuswahlId is { } id && Raeume.Finde(id) is { } gewaehlt)
             DrawRect(RaumFlaeche(gewaehlt.VonM, gewaehlt.BisM, gewaehlt.Stockwerk, Raeume.Katalog.RaumhoeheM).Grow(2 / Kamera!.Faktor),
                 AuswahlFarbe, false, 3 / Kamera.Faktor);

@@ -22,6 +22,7 @@ public partial class Optionsfenster : Menue
     public event Action<int>? SchriftGeaendert;
     public event Action<bool>? TippsGeaendert;
     public event Action<bool>? VollbildGeaendert;
+    public event Action<bool>? SchwebendGeaendert;
 
     public Optionsfenster() : base(T("Optionen"), 0.55f)
     {
@@ -38,6 +39,7 @@ public partial class Optionsfenster : Menue
 
         var spiel = Seite(T("Spiel"));
         Tipps = Schalter(spiel, T("Tipps vom Hausmeister"), T("Tipp-Kärtchen ein- oder ausschalten"), an => TippsGeaendert?.Invoke(an));
+        Schwebend = Schalter(spiel, T("Schwebende Anzeigen"), T("Über Räumen kurz aufsteigend: Geld (+85 €) und Zufriedenheit (▲ ▼)"), an => SchwebendGeaendert?.Invoke(an));
         Hinweis(spiel, T("Weitere Einstellungen (z. B. Auto-Bremse, Währung) kommen mit späteren Stufen."));
 
         var ton = Seite(T("Ton"));
@@ -51,6 +53,7 @@ public partial class Optionsfenster : Menue
     internal HSlider Schrift { get; }
     internal CheckButton Tipps { get; }
     internal CheckButton Vollbild { get; }
+    internal CheckButton Schwebend { get; }
     internal Button Zurueck { get; }
     internal TabContainer Reiter => _reiter;
 
@@ -58,6 +61,7 @@ public partial class Optionsfenster : Menue
     public void SchriftAnzeigen(int prozent) => Setzen(Schrift, prozent);
     public void TippsAnzeigen(bool an) => Tipps.SetPressedNoSignal(an);
     public void VollbildAnzeigen(bool an) => Vollbild.SetPressedNoSignal(an);
+    public void SchwebendAnzeigen(bool an) => Schwebend.SetPressedNoSignal(an);
 
     /// <summary>Text neben dem Regler, z. B. „105 %“ (für die Eingabeprobe).</summary>
     internal string Wert(HSlider regler) => _werte[regler].Text;

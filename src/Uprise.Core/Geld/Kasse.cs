@@ -28,6 +28,9 @@ public sealed class Kasse
 
     public event Action? Geaendert;
 
+    /// <summary>Eine neue Buchung (z. B. für die schwebenden Anzeigen über dem Raum, T-74).</summary>
+    public event Action<Buchung>? Gebucht;
+
     /// <summary>Geht diese Ausgabe? Im Minus und ohne Deckung nicht (Annahme D-A1).</summary>
     public string? Grund(double betrag)
     {
@@ -50,8 +53,10 @@ public sealed class Kasse
     public void Buchen(Buchungsgruppe gruppe, string text, double betrag, int? raumId = null, int? tag = null)
     {
         if (Unbegrenzt || Math.Abs(betrag) < 0.005) return;
-        _buchungen.Add(new Buchung(tag ?? _heute(), gruppe, text, Math.Round(betrag, 2), raumId));
+        var buchung = new Buchung(tag ?? _heute(), gruppe, text, Math.Round(betrag, 2), raumId);
+        _buchungen.Add(buchung);
         Kontostand = Math.Round(Kontostand + betrag, 2);
+        Gebucht?.Invoke(buchung);
         Geaendert?.Invoke();
     }
 
