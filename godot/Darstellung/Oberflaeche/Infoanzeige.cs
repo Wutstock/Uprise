@@ -97,8 +97,7 @@ public partial class Infoanzeige : PanelContainer
         {
             if (xM is { } x && yM is { } y) ZurStelle?.Invoke(x, y);
         });
-        k.Flat = true;
-        k.Alignment = HorizontalAlignment.Left;
+        Zeilenstil(k); // T-86
         SchriftSetzen(k, 14);
         k.AddThemeColorOverride("font_color", farbe);
         _liste.AddChild(k);

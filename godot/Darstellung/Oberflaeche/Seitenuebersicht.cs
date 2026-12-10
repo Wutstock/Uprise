@@ -128,8 +128,7 @@ public partial class Seitenuebersicht : PanelContainer
             _inhalt = inhalt;
             _akte = akte;
             Kopf = UiBaukasten.Knopf("", T("Klick: auf- oder zuklappen"), Umschalten);
-            Kopf.Flat = true;
-            Kopf.Alignment = HorizontalAlignment.Left;
+            UiBaukasten.Zeilenstil(Kopf); // T-86
             Inhalt.Visible = false;
         }
 
@@ -183,8 +182,7 @@ public partial class Seitenuebersicht : PanelContainer
             if (z.PersonId is { } id && akte is not null)
             {
                 var k = UiBaukasten.Knopf("👤 " + text, T("Personalakte öffnen"), () => akte(id));
-                k.Flat = true;
-                k.Alignment = HorizontalAlignment.Left;
+                UiBaukasten.Zeilenstil(k); // T-86
                 SchriftSetzen(k, 13);
                 spalte.AddChild(k);
                 return spalte;

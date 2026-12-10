@@ -11,6 +11,30 @@ internal static class UiBaukasten
     public static readonly Color Warngelb = new("ffd27a");
     public static readonly Color Okgruen = new("c8f0c0");
 
+    /// <summary>Sanfte Umrandung klickbarer Zeilen beim Überfahren (Norman 10.12.2026, T-86).</summary>
+    public static readonly Color ZeileHover = new(1, 1, 1, 0.06f);
+    public static readonly Color ZeileRand = new(0.75f, 0.85f, 1, 0.55f);
+
+    /// <summary>
+    /// Klickbare Listenzeile (T-86): ohne Kasten, beim Überfahren eine sanfte Umrandung. Gilt für alle Listen
+    /// (Personal, Übersicht, Meldungen, Warnungen), damit man überall gleich sieht, was anklickbar ist.
+    /// </summary>
+    public static void Zeilenstil(Button k)
+    {
+        k.Flat = false;
+        k.Alignment = HorizontalAlignment.Left;
+        var leer = new StyleBoxEmpty { ContentMarginLeft = 6, ContentMarginRight = 6, ContentMarginTop = 2, ContentMarginBottom = 2 };
+        var rand = new StyleBoxFlat { BgColor = ZeileHover, BorderColor = ZeileRand, ContentMarginLeft = 6, ContentMarginRight = 6, ContentMarginTop = 2, ContentMarginBottom = 2 };
+        rand.SetBorderWidthAll(1);
+        rand.SetCornerRadiusAll(4);
+        k.AddThemeStyleboxOverride("normal", leer);
+        k.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
+        k.AddThemeStyleboxOverride("hover", rand);
+        k.AddThemeStyleboxOverride("pressed", rand);
+        k.AddThemeStyleboxOverride("hover_pressed", rand);
+        k.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
+    }
+
     /// <summary>Regler „Schriftgröße“ in Prozent (T-39); setzt <see cref="Schriftgroesse"/>, gilt fuer alle Texte.</summary>
     public static int SchriftRegler { get; set; } = Uprise.Core.Einstellungen.Schriftmassstab.Standard;
 

@@ -91,6 +91,7 @@ public partial class Baustellenliste : PanelContainer
             var knopf = Knopf("✕", T("Bau abbrechen: Nicht Gebautes gibt es voll zurück, schon Gebautes zur Hälfte. Was steht, bleibt stehen."),
                 () => Abbrechen?.Invoke(id));
             zeile.AddChild(text);
+            zeile.PfeileAnhaengen(firma.Auftraege.Count); // T-87
             zeile.AddChild(knopf);
             _zeilen.AddChild(zeile);
             _texte[id] = text;
@@ -100,6 +101,9 @@ public partial class Baustellenliste : PanelContainer
 
     /// <summary>Eingabeprobe: Zeile <paramref name="von"/> auf Platz <paramref name="nach"/> legen.</summary>
     internal void Ziehen(int von, int nach) => _ziehzeilen[nach].Ablegen(von);
+
+    /// <summary>Eingabeprobe: Pfeil an Zeile <paramref name="zeile"/> (T-87).</summary>
+    internal void Pfeil(int zeile, int richtung, bool umschalt = false) => _ziehzeilen[zeile].Pfeil(richtung, _ziehzeilen.Count, umschalt, false);
 
     internal Vector2 AbbrechenMitte(int auftragId) => _abbrechen[auftragId].GetGlobalRect().GetCenter();
 }
