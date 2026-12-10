@@ -170,7 +170,7 @@ public partial class Hauptszene : Node2D
     {
         _kamera.Bewegt += () => { _ui.ZeigeZoom(_kamera.Faktor); _ansicht.QueueRedraw(); AusschnittMelden(); };
         _ui.TurmSprung += (x, y) => _kamera.Zentriere(Mass.ZuPixel(x, y));
-        _ui.Gaestemeldungen.ZurStelle += (x, y) => { _kamera.Zentriere(Mass.ZuPixel(x, y)); _ansicht.Hervorheben(Mass.ZuPixel(x, y)); };
+        _ui.Infos.ZurStelle += (x, y) => { _kamera.Zentriere(Mass.ZuPixel(x, y)); _ansicht.Hervorheben(Mass.ZuPixel(x, y)); };
         _bauwerk.Geaendert += Aktualisieren;
         _welt.Raumplan.Geaendert += Aktualisieren;
         _welt.Baufirma.Geaendert += () => { _ui.ZeigeBaustellen(_welt.Baufirma, _welt.Art); _ansicht.QueueRedraw(); };
@@ -532,9 +532,10 @@ public partial class Hauptszene : Node2D
             _ui.Forschung.Schliessen();
             return;
         }
-        if (_ui.Warnungen.Visible)
+        if (_ui.Warnungen.Visible || _ui.Infos.Visible)
         {
             _ui.Warnungen.Visible = false;
+            _ui.Infos.Visible = false;
             return;
         }
         if (_gaeste.KarteOffen)
@@ -621,6 +622,8 @@ public partial class Hauptszene : Node2D
     }
 
     /// <summary>Wer gekommen und gegangen ist, als kurze Meldung links unten (Norman 10.12.2026, T-78).</summary>
+    private double _infoMinute;
+
     private void GaesteMelden()
     {
         foreach (var b in _welt.Gaeste.BewegungenAbholen())
@@ -632,8 +635,15 @@ public partial class Hauptszene : Node2D
                 ? T("{0} zieht ein: {1}", gast is null ? T("Gast") : _welt.Gaeste.Regeln.Klasse(gast.KlasseId).Name, zimmer)
                 : T("Gast reist ab: {0}", zimmer);
             int hoehe = _welt.Raumplan.Katalog.RaumhoeheM;
-            _ui.Gaestemeldungen.Melden(text, b.Ankunft, (raum.VonM + raum.BisM) / 2.0, raum.BodenM(hoehe) + hoehe / 2.0);
+            _ui.Infos.Melden((b.Ankunft ? "→ " : "← ") + text, b.Ankunft ? UiBaukasten.Okgruen : new Color("c8c8c8"),
+                (raum.VonM + raum.BisM) / 2.0, raum.BodenM(hoehe) + hoehe / 2.0);
         }
+        // Weitergezogene Gäste: kurze Meldung, verschwindet von selbst (Norman 10.12.2026, T-94).
+        foreach (var (klasse, grund) in _welt.Gaeste.WeitergezogenAbholen())
+            _ui.Infos.Melden(T("✗ {0} zieht weiter: {1}", klasse, grund), UiBaukasten.Warngelb);
+        double jetzt = _welt.Bauwerk.Spielminuten;
+        _ui.Infos.Weiter(Math.Max(0, jetzt - _infoMinute));
+        _infoMinute = jetzt;
     }
 
     private void Speichern()

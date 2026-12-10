@@ -36,15 +36,17 @@ internal sealed class Meldungszentrale
     public void Melden(IReadOnlyList<Meldung> meldungen)
     {
         if (meldungen.Count == 0) return;
+        // Hinweise (Meilenstein, Sicherung wieder an …) kommen unter ℹ, nicht in die Warnkarte oben rechts (T-85, T-94).
+        foreach (var h in meldungen.Where(m => m.Art == Meldungsart.Hinweis))
+            _ui.Infos.Melden(h.Text, Infoanzeige.Infoblau, h.XM, h.YM);
         // Einsturz vor Warnung vor Schraeglage.
-        var wichtig = meldungen.OrderBy(m => m.Art switch
+        var wichtig = meldungen.Where(m => m.Art != Meldungsart.Hinweis).OrderBy(m => m.Art switch
         {
             Meldungsart.Einsturz => 0,
             Meldungsart.Warnung => 1,
-            Meldungsart.Schraeglage => 2,
-            _ => 3,
-        }).First();
-        _ui.Warnung(wichtig, _gebremst());
+            _ => 2,
+        }).FirstOrDefault();
+        if (wichtig is not null) _ui.Warnung(wichtig, _gebremst());
         foreach (var m in meldungen) Merken(m);
         Gemeldet?.Invoke();
     }
