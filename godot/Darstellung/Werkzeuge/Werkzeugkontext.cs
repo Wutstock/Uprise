@@ -28,6 +28,9 @@ internal sealed class Werkzeugkontext
     /// <summary>Statik-Ansicht ein- oder ausschalten (Testlast schaltet sie ein).</summary>
     public required Action<bool> StatikZeigen { get; init; }
 
+    /// <summary>Versorgungsansicht einschalten (Kontextmenue eines Bauteils mit Leitungen).</summary>
+    public Action? VersorgungZeigen { get; set; }
+
     /// <summary>Gewaehltes Material (Id aus dem Katalog).</summary>
     public string Material { get; set; } = "holz";
 

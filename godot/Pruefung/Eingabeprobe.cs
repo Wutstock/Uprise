@@ -111,7 +111,7 @@ public static class Eingabeprobe
         Pruefe("V schaltet Verformung ein", s.VerformungAn);
         await Klick(s, s.Ui.StatikKnopfMitte);
         Pruefe("Knopf „Ansicht ▾“ öffnet die Liste Normal/Statik", s.Ui.Kontextmenue.Visible
-            && s.Ui.Kontextmenue.Texte.SequenceEqual(new[] { "Normal", "Statik ✓" }));
+            && s.Ui.Kontextmenue.Texte.SequenceEqual(new[] { "Normal", "Statik ✓", "Versorgung" }));
         await Klick(s, s.Ui.Kontextmenue.EintragMitte("Normal"));
         Pruefe("„Normal“ schaltet die Statik aus", !s.StatikAn && !s.Ui.Kontextmenue.Visible);
         await Senden(s, new InputEventKey { Keycode = Key.T, Pressed = true });
@@ -191,7 +191,9 @@ public static class Eingabeprobe
         await WerkzeugKlick(s, Werkzeug.Stromkabel);
         Pruefe("Gruppe Versorgung mit Stromkabel, Wasserrohr, Installationswand, Zwischendecke",
             s.Ui.Leiste.Gruppe == Baugruppe.Versorgung && s.Ui.Leiste.WerkzeugSichtbar(Werkzeug.Wasserrohr)
-            && s.Ui.Leiste.WerkzeugSichtbar(Werkzeug.Installationswand) && s.Ui.Leiste.WerkzeugSichtbar(Werkzeug.Zwischendecke));
+            && s.Ui.Leiste.WerkzeugSichtbar(Werkzeug.Installationswand) && s.Ui.Leiste.WerkzeugSichtbar(Werkzeug.Zwischendecke)
+            && s.Ui.Leiste.WerkzeugSichtbar(Werkzeug.Holzofen));
+        Pruefe("Gruppe Versorgung schaltet die Versorgungsansicht ein (Teil E)", s.VersorgungAn);
         await Ziehen(s, (40.6, 3.1), (45.4, 3.2));
         Pruefe("Stromkabel in der Decke, rastet auf 1 m", s.Welt.Leitungen.Alle.Any(l => l.Medium == Uprise.Core.Versorgung.Medium.Strom
             && l.Start == Punkt.AusMetern(41, 3) && l.Ende == Punkt.AusMetern(45, 3) && l.Fertig));
@@ -207,6 +209,27 @@ public static class Eingabeprobe
         await WerkzeugKlick(s, Werkzeug.Installationswand);
         await Ziehen(s, (43.2, 0), (43.2, 3));
         Pruefe("Installationswand gebaut", s.Bauwerk.Bauteile.Any(b => b.Art == BauteilArt.Installationswand && b.Start == Punkt.AusMetern(43, 0)));
+        // 19c. Teil E: Rechtsklick schliesst erst die Gruppe (Ansicht zurueck auf Normal); die Decke mit Kabel bietet die
+        // Versorgungsansicht an; dort hat das Kabel ein eigenes Kontextmenue mit Info und Entfernen.
+        await Rechtsklick(s, s.ZuBildschirm(42, 3.1));
+        Pruefe("Gruppe zu: Versorgungsansicht wieder aus", s.Ui.Leiste.Gruppe is null && !s.VersorgungAn);
+        await Rechtsklick(s, s.ZuBildschirm(42, 3.1));
+        Pruefe("Decke mit Kabel: Eintrag „Versorgungsansicht“", s.Ui.Kontextmenue.Visible && s.Ui.Kontextmenue.Texte.Any(t => t.StartsWith("Versorgungsansicht")));
+        await Klick(s, s.Ui.Kontextmenue.EintragMitte("Versorgungsansicht"));
+        Pruefe("… schaltet die Versorgungsansicht ein", s.VersorgungAn);
+        await Rechtsklick(s, s.ZuBildschirm(42, 3.1));
+        Pruefe("Kabel in der Versorgungsansicht: Info und Entfernen…", s.Ui.Kontextmenue.Visible
+            && s.Ui.Kontextmenue.Titel.StartsWith("Kupferkabel") && s.Ui.Kontextmenue.Texte.Contains("Entfernen…"));
+        await Klick(s, s.Ui.Kontextmenue.EintragMitte("Info"));
+        Pruefe("Kabel-Info zeigt die Last", s.Ui.Info.Visible && s.Ui.Info.Text.Contains("Last"));
+        s.Kamera.Zentriere(Mass.ZuPixel(3, 2));
+        await Bild(s, 2);
+        await Rechtsklick(s, s.ZuBildschirm(0, 3));
+        Pruefe("Hausanschluss: Info und Vergrößern", s.Ui.Kontextmenue.Visible && s.Ui.Kontextmenue.Titel == "Hausanschluss"
+            && s.Ui.Kontextmenue.Texte.Any(t => t.StartsWith("Strom vergrößern")));
+        s.Ui.Kontextmenue.Schliessen();
+        await Taste(s, Key.T);
+        Pruefe("T antippen: zurück zu Normal", !s.VersorgungAn);
         await WerkzeugKlick(s, Werkzeug.Abriss);
         var wand = s.Bauwerk.Bauteile.First(b => b.Art == BauteilArt.Wand && b.Start == Punkt.AusMetern(40, 0));
         await Klick(s, s.ZuBildschirm(40, 1.5));
@@ -438,6 +461,17 @@ public static class Eingabeprobe
                 && (s.Ui.Info.ReiterText(Infofenster.ZufriedenReiter).Contains("✔") || s.Ui.Info.ReiterText(Infofenster.ZufriedenReiter).Contains("✘")));
             await Klick(s, s.Ui.Info.ReiterMitte(Infofenster.GeldReiter));
         }
+        await Klick(s, s.Ui.Info.ReiterMitte(Infofenster.VersorgungReiter));
+        Pruefe("Reiter „Versorgung“ zeigt Strom, Wasser, Wärme (Stufe 0.5)", s.Ui.Info.Reiter == Infofenster.VersorgungReiter
+            && s.Ui.Info.ReiterText(Infofenster.VersorgungReiter).Contains("Strom:") && s.Ui.Info.ReiterText(Infofenster.VersorgungReiter).Contains("Wärme:"));
+        var unten = s.RaumImBild(kaputt.Id);
+        var stelle = new Vector2(unten.Position.X + 12, unten.End.Y - 12);
+        await Rechtsklick(s, stelle);
+        if (!s.Ui.Kontextmenue.Visible) await Rechtsklick(s, stelle); // erst schloss der Rechtsklick die offene Baugruppe
+        Pruefe("Kontextmenü Zimmer: „Holzofen ausbauen…“ (Startmotel hat Öfen)", s.Ui.Kontextmenue.Visible
+            && s.Ui.Kontextmenue.Texte.Contains("Holzofen ausbauen…"));
+        s.Ui.Kontextmenue.Schliessen();
+        await Klick(s, s.Ui.Info.ReiterMitte(Infofenster.GeldReiter));
         await Klick(s, s.Ui.Info.AnheftenMitte);
         Pruefe("„Anheften“ legt eine Kopie daneben (gleicher Reiter)", s.Ui.Angeheftet.Visible
             && s.Ui.Angeheftet.Reiter == Infofenster.GeldReiter && s.Ui.Angeheftet.Text == s.Ui.Info.Text);
@@ -467,8 +501,9 @@ public static class Eingabeprobe
         var oben = s.Welt.Raumplan.Raeume.First(r => r.Stockwerk == 1 && !r.ImBau);
         await Rechtsklick(s, s.ZuBildschirm(oben.VonM + 0.5, 4.5));
         var menue = s.Ui.Kontextmenue;
-        Pruefe("Rechtsklick auf ein Zimmer: Info, Preis…, Gleichen Raum daneben bauen, Abreißen… ganz unten", menue.Visible
-            && menue.Texte.SequenceEqual(new[] { "Info", "Preis…", "Gleichen Raum daneben bauen", "Abreißen…" }));
+        Pruefe("Rechtsklick auf ein Zimmer: Info, Preis…, Holzofen, Gleichen Raum daneben bauen, Abreißen… ganz unten", menue.Visible
+            && menue.Texte.Count == 5 && menue.Texte[0] == "Info" && menue.Texte[1] == "Preis…" && menue.Texte[2].StartsWith("Holzofen")
+            && menue.Texte[3] == "Gleichen Raum daneben bauen" && menue.Texte[4] == "Abreißen…");
         await Taste(s, Key.Escape);
         Pruefe("Esc schließt das Menü, nicht das Pause-Menü", !menue.Visible && !s.Ui.Pausemenue.Visible);
         await Rechtsklick(s, s.ZuBildschirm(oben.VonM + 0.5, 4.5));

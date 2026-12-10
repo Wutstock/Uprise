@@ -199,8 +199,8 @@ public partial class Oberflaeche : CanvasLayer
 
     public void ZeigeReparatur(double? euro) => _info.Reparatur(euro);
     internal Vector2 ReparierenMitte => _info.ReparierenMitte;
-    public void ZeigeRaum(string ueberblick, string bau, string? geld, string? zufrieden = null) =>
-        _info.ZeigeRaum(ueberblick, bau, geld, zufrieden);
+    public void ZeigeRaum(string ueberblick, string bau, string? geld, string? zufrieden = null, string? versorgung = null) =>
+        _info.ZeigeRaum(ueberblick, bau, geld, zufrieden, versorgung);
     internal Infofenster Info => _info;
     public void ZeigeBaustellen(Baufirma firma, Spielart art) => _baustellen.Zeigen(firma, art);
 
@@ -236,8 +236,8 @@ public partial class Oberflaeche : CanvasLayer
     public void Warnung(Meldung m, bool gebremst) => _warnung.Zeigen(m, gebremst);
     public void Rueckfrage(string text, Action ja) => _rueckfrage.Fragen(text, ja);
     public void RaumAnbieten(Raumplan plan, IReadOnlyList<Raumangebot> angebote, Action<Raumangebot> gewaehlt, Action abgebrochen,
-        bool mitStelle = true, string material = "Holz", Action<Stuetzenplan>? stuetzenGeaendert = null) =>
-        _raumfenster.Anbieten(plan, angebote, gewaehlt, abgebrochen, mitStelle, material, stuetzenGeaendert);
+        bool mitStelle = true, string material = "Holz", Action<Stuetzenplan>? stuetzenGeaendert = null, string? versorgung = null) =>
+        _raumfenster.Anbieten(plan, angebote, gewaehlt, abgebrochen, mitStelle, material, stuetzenGeaendert, versorgung);
 
     /// <summary>Offenes Raumfenster schliessen (Esc); true, wenn eines offen war.</summary>
     public bool RaumfensterSchliessen()

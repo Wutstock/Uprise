@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 using Godot;
 using Uprise.Core;
 using Uprise.Core.Versorgung;
@@ -7,7 +8,8 @@ namespace Uprise.Darstellung;
 /// <summary>
 /// Leitungen und Zwischendecken zeichnen (Bauplan 0.5, Teil B): Strom gelb, Wasser blau, Baustellen halb durchsichtig.
 /// Mehrere Leitungen im selben Bauteil liegen leicht versetzt nebeneinander, damit man sie zaehlen kann.
-/// Die eigene Versorgungsansicht mit Auslastungsfarben folgt in Teil E.
+/// Versorgungsansicht (Teil E, DR 4.2): alles andere grau, Leitungen nach Auslastung gefaerbt (gruen bis 70 %, gelb bis
+/// 100 %, rot darueber, grau mit Sicherung raus), Hausanschluss als Kasten, Raeume ohne Strom/Wasser/Waerme mit rotem Zeichen.
 /// </summary>
 public partial class BauAnsicht
 {
@@ -27,6 +29,88 @@ public partial class BauAnsicht
 
     /// <summary>Einrastpunkt des Leitungswerkzeugs.</summary>
     public Punkt? LeitungsFang { get; set; }
+
+    /// <summary>Versorgungsansicht an (Taste T, Ansicht „Versorgung“; springt beim Oeffnen der Gruppe Versorgung an).</summary>
+    public bool VersorgungAnsicht { get; set; }
+
+    /// <summary>Netz, Lasten und Hausanschluss fuer die Versorgungsansicht.</summary>
+    public Versorgungssystem? Versorgung { get; set; }
+
+    /// <summary>Raeume, die gerade nicht warm sind (fuer das Ofen-Zeichen); null = keine Waermepruefung.</summary>
+    public Func<Uprise.Core.Welt.Raum, bool>? Kalt { get; set; }
+
+    private static readonly Color Grauschleier = new(0.12f, 0.13f, 0.16f, 0.62f);
+    private static readonly Color LastGruen = new(0.35f, 0.85f, 0.40f);
+    private static readonly Color LastGelb = new(0.98f, 0.82f, 0.25f);
+    private static readonly Color LastRot = new(0.95f, 0.28f, 0.22f);
+    private static readonly Color SicherungRaus = new(0.55f, 0.55f, 0.58f);
+
+    /// <summary>Farbe nach Auslastung (0 = leer, 1 = voll).</summary>
+    public static Color Lastfarbe(double auslastung) =>
+        auslastung > 1 + 1e-9 ? LastRot : auslastung > 0.7 ? LastGelb : LastGruen;
+
+    private void ZeichneVersorgungsAnsicht(Rect2 sicht)
+    {
+        DrawRect(sicht, Grauschleier);
+        ZeichneZwischendecken();
+        if (Leitungen is null || Kamera is null) return;
+        var liste = Leitungen.Alle;
+        foreach (var l in liste)
+        {
+            int platz = liste.Count(x => x.Id < l.Id && x.IstSenkrecht == l.IstSenkrecht && Gemeinsam(x, l));
+            Color? farbe = null;
+            if (l.Fertig && Versorgung is not null)
+            {
+                var e = Versorgung.Ergebnis(l.Medium);
+                farbe = Versorgung.SicherungRaus.Contains(l.Id) ? SicherungRaus : Lastfarbe(e.Auslastung.GetValueOrDefault(l.Id));
+            }
+            ZeichneLeitung(l, platz, l.Fertig ? 1f : 0.45f, farbe);
+        }
+        if (LeitungVorschau is { } v)
+            ZeichneLeitung(v, liste.Count(x => x.IstSenkrecht == v.IstSenkrecht && Gemeinsam(x, v)), 0.8f,
+                LeitungVorschauErlaubt ? null : Haengend);
+        if (LeitungsFang is { } f) DrawCircle(Mass.ZuPixel(f), 4 / Kamera.Faktor, new Color(1, 0.95f, 0.4f));
+        ZeichneHausanschluss();
+        ZeichneVersorgungsZeichen();
+    }
+
+    private void ZeichneHausanschluss()
+    {
+        if (Versorgung is null || Kamera is null) return;
+        var p = Mass.ZuPixel(Versorgung.Haus.Ort);
+        float g = 0.35f * Mass.PixelJeMeter;
+        var e = Versorgung.Ergebnis(Medium.Strom);
+        var w = Versorgung.Ergebnis(Medium.Wasser);
+        var rahmen = new Rect2(p.X - g, p.Y - g, 2 * g, 2 * g);
+        DrawRect(rahmen, new Color(0.18f, 0.2f, 0.24f));
+        DrawRect(new Rect2(rahmen.Position, new Vector2(g, 2 * g)).Grow(-2 / Kamera.Faktor),
+            Versorgung.SicherungRaus.Contains(Lastergebnis.HausanschlussId) ? SicherungRaus : Lastfarbe(e.HausanschlussAuslastung));
+        DrawRect(new Rect2(rahmen.Position + new Vector2(g, 0), new Vector2(g, 2 * g)).Grow(-2 / Kamera.Faktor), Lastfarbe(w.HausanschlussAuslastung));
+        DrawRect(rahmen, Kontur, false, 2 / Kamera.Faktor);
+    }
+
+    /// <summary>Rotes Schild in jedem benutzbaren Raum, dem Strom, Wasser oder Waerme fehlt („fehlt: Strom, Wasser“).</summary>
+    private void ZeichneVersorgungsZeichen()
+    {
+        if (Versorgung is null || Raeume is null || Kamera is null) return;
+        var schrift = ThemeDB.FallbackFont;
+        int groesse = Math.Max(8, (int)(0.32f * Mass.PixelJeMeter));
+        int hoehe = Raeume.Katalog.RaumhoeheM;
+        foreach (var r in Raeume.Raeume.Where(r => r.Benutzbar))
+        {
+            var fehlt = new List<string>();
+            if (Versorgung.Regeln.Bedarf(r.ArtId, Medium.Strom) > 0 && !Versorgung.HatStrom(r)) fehlt.Add(T("Strom"));
+            if (Versorgung.Regeln.Bedarf(r.ArtId, Medium.Wasser) > 0 && !Versorgung.HatWasser(r)) fehlt.Add(T("Wasser"));
+            if (Kalt?.Invoke(r) == true) fehlt.Add(T("Wärme"));
+            if (fehlt.Count == 0) continue;
+            string text = T("fehlt: {0}", string.Join(", ", fehlt));
+            var mass = schrift.GetStringSize(text, HorizontalAlignment.Left, -1, groesse);
+            var mitte = Mass.ZuPixel((r.VonM + r.BisM) / 2.0, r.BodenM(hoehe) + hoehe / 2.0);
+            var rect = new Rect2(mitte.X - mass.X / 2 - 4, mitte.Y - mass.Y / 2 - 2, mass.X + 8, mass.Y + 4);
+            DrawRect(rect, LastRot with { A = 0.9f });
+            DrawString(schrift, new Vector2(rect.Position.X + 4, mitte.Y + groesse * 0.35f), text, HorizontalAlignment.Left, -1, groesse, Colors.White);
+        }
+    }
 
     public static Color Farbe(Medium m) => m == Medium.Strom ? StromFarbe : WasserFarbe;
 

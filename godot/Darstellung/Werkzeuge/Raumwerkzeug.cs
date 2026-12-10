@@ -169,7 +169,8 @@ internal sealed class Raumwerkzeug : IWerkzeug
             _k.Ansicht.RaumAngebot = null;
             _k.Ansicht.QueueRedraw();
         }, _k.Welt.StatikWarnzeichen, _k.Katalog[Material].Name,
-            neu => Anbieten(von, bis, stockwerk, nurArt, neu)); // neu gerechnet nach jedem Klick (UI-Konzept 3.3, F-03)
+            neu => Anbieten(von, bis, stockwerk, nurArt, neu), // neu gerechnet nach jedem Klick (UI-Konzept 3.3, F-03)
+            _k.Welt.Art == Uprise.Core.Welt.Spielart.Motel ? _k.Welt.Auskunft.Vorschau(angebote[0].ArtId, von, bis, stockwerk) : null);
         _offen = (von, bis, stockwerk, nurArt);
         _k.Ansicht.RaumGriffe = true;
     }

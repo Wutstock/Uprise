@@ -36,6 +36,7 @@ public partial class Werkzeugleiste : PanelContainer
         (Werkzeug.Wasserrohr, T("Wasserrohr"), T("Rohr ziehen: waagrecht in einer Decke oder Zwischendecke, senkrecht in einer Wand. Rastet auf 1 m ein.\nEine Decke fasst 4 Leitungen, eine normale Wand nur 1 dünne.")),
         (Werkzeug.Installationswand, T("Installationswand"), T("Dicke Wand (0,5 m) mit Platz für 6 Leitungen. Wird gezogen wie eine Wand und trägt mit.\nKostet das 1,6-Fache und wiegt das 1,5-Fache einer Wand.")),
         (Werkzeug.Zwischendecke, T("Zwischendecke"), T("In einen fertigen Raum klicken: hängt 0,25 m unter der Decke und fasst 6 Leitungen.\nKostet 25 € je Meter Raumbreite.")),
+        (Werkzeug.Holzofen, T("Holzofen"), T("In einen Raum klicken: Holzofen für 80 €. Im Herbst und Winter brauchen Zimmer, Rezeption, Bad, Imbiss und Büro Wärme.\nDer Hausmeister legt Holz nach (8 Öfen am Tag).")),
     };
 
     private static readonly (Baugruppe Gruppe, string Name, string Tipp)[] Gruppen =
@@ -43,7 +44,7 @@ public partial class Werkzeugleiste : PanelContainer
         (Baugruppe.Raeume, T("Räume"), T("Zimmer, Rezeption, Bad und mehr: erst die Raumart wählen, dann den Rahmen ziehen")),
         (Baugruppe.Tragwerk, T("Tragwerk"), T("Stützen, Träger, Decken, Wände und Fundamente einzeln bauen")),
         (Baugruppe.Wege, T("Wege"), T("Treppen und Flure (Aufzüge kommen später)")),
-        (Baugruppe.Versorgung, T("Versorgung"), T("Stromkabel, Wasserrohre, Installationswand und Zwischendecke")),
+        (Baugruppe.Versorgung, T("Versorgung"), T("Stromkabel, Wasserrohre, Installationswand, Zwischendecke und Holzofen")),
         (Baugruppe.Werkzeuge, T("Werkzeuge"), T("Auswählen, Probebohrung, Abriss")),
     };
 
@@ -52,7 +53,7 @@ public partial class Werkzeugleiste : PanelContainer
     {
         Werkzeug.Raum => Baugruppe.Raeume,
         Werkzeug.Treppe or Werkzeug.Flur => Baugruppe.Wege,
-        Werkzeug.Stromkabel or Werkzeug.Wasserrohr or Werkzeug.Installationswand or Werkzeug.Zwischendecke => Baugruppe.Versorgung,
+        Werkzeug.Stromkabel or Werkzeug.Wasserrohr or Werkzeug.Installationswand or Werkzeug.Zwischendecke or Werkzeug.Holzofen => Baugruppe.Versorgung,
         Werkzeug.Stuetze or Werkzeug.Traeger or Werkzeug.Decke or Werkzeug.Wand or Werkzeug.Fundament => Baugruppe.Tragwerk,
         _ => Baugruppe.Werkzeuge,
     };

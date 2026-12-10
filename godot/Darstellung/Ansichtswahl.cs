@@ -4,8 +4,8 @@ using Uprise.Core.Welt;
 
 namespace Uprise.Darstellung;
 
-/// <summary>Die Ansichten von Stufe 0.4 (UI-Konzept 6): Normal, Statik, Geld und Zustand (beide nur im Motel; Zustand: T-21).</summary>
-internal enum Ansicht { Normal, Statik, Geld, Zustand }
+/// <summary>Die Ansichten (UI-Konzept 6): Normal, Statik, Geld und Zustand (beide nur im Motel; Zustand: T-21), Versorgung (Stufe 0.5).</summary>
+internal enum Ansicht { Normal, Statik, Geld, Zustand, Versorgung }
 
 /// <summary>
 /// Waehlt die Ansicht (UI-Konzept 6, F-UI-05): T kurz antippen springt zwischen Normal und der zuletzt benutzten Ansicht,
@@ -21,10 +21,15 @@ internal sealed class Ansichtswahl
     private readonly Action<bool> _statik;
     private readonly Action<bool> _geld;
     private readonly Action<bool> _zustand;
+    private readonly Action<bool> _versorgung;
     private double? _gehalten;
 
-    public Ansichtswahl(Spielwelt welt, Oberflaeche ui, Action<bool> statik, Action<bool> geld, Action<bool> zustand)
+    /// <summary>Ansicht vor dem automatischen Wechsel in die Versorgungsansicht (Gruppe Versorgung geoeffnet).</summary>
+    private Ansicht? _vorGruppe;
+
+    public Ansichtswahl(Spielwelt welt, Oberflaeche ui, Action<bool> statik, Action<bool> geld, Action<bool> zustand, Action<bool> versorgung)
     {
+        _versorgung = versorgung;
         _zustand = zustand;
         _welt = welt;
         _ui = ui;
@@ -38,13 +43,15 @@ internal sealed class Ansichtswahl
     public Ansicht Zuletzt { get; private set; } = Ansicht.Statik;
 
     public IEnumerable<Ansicht> Verfuegbar =>
-        _welt.Art == Spielart.Motel ? new[] { Ansicht.Normal, Ansicht.Statik, Ansicht.Geld, Ansicht.Zustand } : new[] { Ansicht.Normal, Ansicht.Statik };
+        _welt.Art == Spielart.Motel ? new[] { Ansicht.Normal, Ansicht.Statik, Ansicht.Geld, Ansicht.Zustand, Ansicht.Versorgung }
+            : new[] { Ansicht.Normal, Ansicht.Statik, Ansicht.Versorgung };
 
     public static string Name(Ansicht a) => a switch
     {
         Ansicht.Statik => T("Statik"),
         Ansicht.Geld => T("Geld"),
         Ansicht.Zustand => T("Zustand"),
+        Ansicht.Versorgung => T("Versorgung"),
         _ => T("Normal"),
     };
 
@@ -56,7 +63,26 @@ internal sealed class Ansichtswahl
         _statik(a == Ansicht.Statik);
         _geld(a == Ansicht.Geld);
         _zustand(a == Ansicht.Zustand);
+        _versorgung(a == Ansicht.Versorgung);
         _ui.SetzeAnsicht(Name(a));
+    }
+
+    /// <summary>
+    /// Gruppe Versorgung auf oder zu (Bauplan 0.5, Abschnitt 9): beim Oeffnen springt die Versorgungsansicht an, beim
+    /// Schliessen kommt die vorige Ansicht zurueck – aber nur, wenn der Spieler nicht selbst umgeschaltet hat.
+    /// </summary>
+    public void GruppeVersorgung(bool offen)
+    {
+        if (offen && Aktuell != Ansicht.Versorgung && _vorGruppe is null)
+        {
+            _vorGruppe = Aktuell;
+            Setzen(Ansicht.Versorgung);
+        }
+        else if (!offen && _vorGruppe is { } vorher)
+        {
+            _vorGruppe = null;
+            if (Aktuell == Ansicht.Versorgung) Setzen(vorher);
+        }
     }
 
     public void Antippen() => Setzen(Aktuell == Ansicht.Normal ? Zuletzt : Ansicht.Normal);

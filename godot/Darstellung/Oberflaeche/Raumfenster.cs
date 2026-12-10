@@ -47,7 +47,7 @@ public partial class Raumfenster : PanelContainer
 
     /// <param name="mitStelle">Nach „Statik-Grundlagen“ (im Sandkasten immer): welches Teil wie stark ueberlastet waere.</param>
     public void Anbieten(Raumplan plan, IReadOnlyList<Raumangebot> angebote, Action<Raumangebot> gewaehlt, Action abgebrochen, bool mitStelle = true,
-        string material = "Holz", Action<Stuetzenplan>? stuetzenGeaendert = null)
+        string material = "Holz", Action<Stuetzenplan>? stuetzenGeaendert = null, string? versorgung = null)
     {
         _gewaehlt = gewaehlt;
         _abgebrochen = abgebrochen;
@@ -55,6 +55,7 @@ public partial class Raumfenster : PanelContainer
         _kopf.Text = T("Raum einrichten: {0} m breit, {1}", erstes.BisM - erstes.VonM, Infotexte.Stockwerk(erstes.Stockwerk));
         bool baubar = angebote.Any(a => a.Moeglich);
         _tragwerk.Text = TragwerkText(angebote.FirstOrDefault(a => a.Moeglich) ?? erstes, material);
+        if (baubar && versorgung is not null) _tragwerk.Text += "\n" + versorgung; // Stufe 0.5: „Noch ohne Anschluss“
         // Geht hier gar nichts, steht der Grund rot oben und es gibt keine Stuetzen zum Verschieben (T-03).
         if (baubar) _tragwerk.RemoveThemeColorOverride("font_color");
         else _tragwerk.AddThemeColorOverride("font_color", Fehlerrot);
