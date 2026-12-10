@@ -118,6 +118,15 @@ public sealed class Raumplan
         LastenWeitergeben();
     }
 
+    /// <summary>Art des leeren Raums, der nach einem Abriss zwischen zwei Raeumen stehen bleibt (Norman 10.12.2026, T-56).</summary>
+    public const string LueckenArt = "flur";
+
+    /// <summary>Liegt der Raum auf seinem Stockwerk links und rechts an anderen Raeumen? Dann bleibt beim Abriss ein Flur (T-56).</summary>
+    public bool Eingebettet(Raum r) =>
+        r.ArtId != LueckenArt && Katalog.Gibt(LueckenArt)
+        && _raeume.Values.Any(o => o.Id != r.Id && o.Stockwerk == r.Stockwerk && o.BisM == r.VonM)
+        && _raeume.Values.Any(o => o.Id != r.Id && o.Stockwerk == r.Stockwerk && o.VonM == r.BisM);
+
     /// <summary>Reisst einen Raum ab; das Tragwerk bleibt. Gibt die Erstattung in Euro zurueck (Annahme A4), -1 = gibt es nicht.</summary>
     public double Abreissen(int id)
     {

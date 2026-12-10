@@ -27,7 +27,8 @@ internal sealed class Abrissaktion
         if (_k.Raeume.Finde(id) is not { } raum) return;
         var art = _k.Raeume.Katalog[raum.ArtId];
         double zurueck = _k.Raeume.Kosten(raum.ArtId) * _k.Raeume.Katalog.AbrissErstattung;
-        _k.Ui.Rueckfrage(T("{0} abreißen? Es gibt {1} zurück. Das Tragwerk bleibt stehen.", art.Name, Mass.Euro(zurueck)), () =>
+        string flur = _k.Raeume.Eingebettet(raum) ? " " + T("An seiner Stelle bleibt ein leerer Flur.") : "";
+        _k.Ui.Rueckfrage(T("{0} abreißen? Es gibt {1} zurück. Das Tragwerk bleibt stehen.", art.Name, Mass.Euro(zurueck)) + flur, () =>
         {
             _k.Welt.RaumAbreissen(id);
             if (_k.Ansicht.RaumAuswahlId == id) _k.Ansicht.RaumAuswahlId = null;

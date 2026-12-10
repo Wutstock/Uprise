@@ -60,7 +60,8 @@ public partial class Hauptszene : Node2D
         _kamera = new Kamera();
         AddChild(_kamera);
         _ansicht = new BauAnsicht { Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Baufirma = _welt.Baufirma, Gaeste = _welt.Gaeste, Leitungen = _welt.Leitungen, Versorgung = _welt.Versorgung,
-            Kalt = r => _welt.Art == Spielart.Motel && !_welt.Heizung.Warm(r, _welt.Kalender.Jahreszeit), Kamera = _kamera, Grafik = Grafiksatz.Laden() };
+            Kalt = r => _welt.Art == Spielart.Motel && !_welt.Heizung.Warm(r, _welt.Kalender.Jahreszeit),
+            Geschlossen = r => _welt.Art == Spielart.Motel ? _welt.Gaeste.GeschlossenWeil(r) : null, Kamera = _kamera, Grafik = Grafiksatz.Laden() };
         AddChild(_ansicht);
         _ui = new Oberflaeche();
         AddChild(_ui);
@@ -221,7 +222,7 @@ public partial class Hauptszene : Node2D
         haupt.BeendenGedrueckt += () => GetTree().Quit();
         var pause = _ui.Pausemenue;
         pause.WeiterGedrueckt += PausemenueSchliessen;
-        pause.SpeichernGedrueckt += () => { Speichern(); PausemenueSchliessen(); };
+        pause.SpeichernGedrueckt += Speichern; // T-59: nach dem Speichern bleibt das Pausemenue offen
         pause.LadenGedrueckt += () => { if (Laden()) pause.Visible = false; };
         pause.HauptmenueGedrueckt += () => { pause.Visible = false; _ui.Hauptmenue.Zeigen(_datei.Vorhanden); };
     }
@@ -635,9 +636,14 @@ public partial class Hauptszene : Node2D
             return;
         }
         bool motel = _welt.Art == Spielart.Motel;
-        _ui.ZeigeRaum(Infotexte.Raum(_welt.Raumplan, raum) + (motel ? Infotexte.Gaeste(_welt.Gaeste, raum) : ""),
+        string? mangel = motel && raum.Benutzbar
+            ? Infotexte.Mangel(_welt.Auskunft.Fehlt(raum, _welt.Kalender.Jahreszeit), _welt.Gaeste.Regeln.ZimmerVon(raum.ArtId) is not null,
+                _welt.Gaeste.Regeln.MangelhaftHoechstens)
+            : null;
+        _ui.ZeigeRaum((mangel is null ? "" : mangel + "\n") + Infotexte.Raum(_welt.Raumplan, raum) + (motel ? Infotexte.Gaeste(_welt.Gaeste, raum) : ""),
             Infotexte.RaumBau(_bauwerk, _welt.Raumplan, raum), motel ? Infotexte.RaumGeld(_welt, raum) : null,
-            motel ? Infotexte.Zufriedenheit(_welt.Gaeste, raum) : null, _welt.Auskunft.Raum(raum, _welt.Kalender.Jahreszeit));
+            motel ? Infotexte.Zufriedenheit(_welt.Gaeste, raum, mangel) : null, _welt.Auskunft.Raum(raum, _welt.Kalender.Jahreszeit),
+            Infotexte.Raumname(_welt.Raumplan, raum));
         _ui.ZeigeReparatur(_welt.Instandhaltung.ReparaturEuro(raum));
     }
 

@@ -21,7 +21,9 @@ public class VersorgungsbedienungTests
         string text = w.Auskunft.Raum(bad, Jahreszeit.Winter);
         Assert.Contains("Strom: ✔", text);
         Assert.Contains("Wasser:", text);
-        Assert.Contains("Wärme: ✔ Ofen brennt", text);
+        Assert.Contains("Wärme: nicht nötig", text); // T-64: Bad braucht keinen Ofen mehr
+        var zimmer = w.Raumplan.Raeume.First(r => r.ArtId.StartsWith("zimmer") && r.Benutzbar && r.Ofen);
+        Assert.Contains("Wärme: ✔ Ofen brennt", w.Auskunft.Raum(zimmer, Jahreszeit.Winter));
         Assert.Contains("Hängt an:", text);
         Assert.Contains("Bleirohr", text);
 

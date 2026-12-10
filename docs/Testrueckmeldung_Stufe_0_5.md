@@ -1,0 +1,65 @@
+# Testrückmeldung Stufe 0.5 – geordnete Liste
+
+**Fassung:** 1.0 · **Datum:** 10.12.2026 · **Quelle:** Normans Test von Stufe 0.5 am PC (10.12.2026, 16 Bildschirmfotos, Kopie unter `/mnt/project-files/stufe-0-5-test/fotos/01.png` … `16.png`)
+**Zusammengestellt:** Emre (Form) · **Gegengeprüft:** Felix (Technik) ✅, Leyla (Inhalt, Regeln) ✅
+**Statuszeichen:** ✅ erledigt · 🟡 halboffen · 🔴 offen · ⏸ zurückgestellt · ⚪ nicht mehr benötigt
+
+Die Nummern schließen an die Liste 0.4b an (bis T-54). Gruppen wie dort:
+
+- **A Fehler:** werden direkt behoben.
+- **B Fragen von Norman:** werden beantwortet.
+- **C Größere Wünsche ans Konzept:** brauchen eine Entscheidung von Norman (Fragerunden unten), dann Designreferenz und OFFEN.md.
+- **D Kleinigkeiten und klare Wünsche:** werden umgesetzt, ändern nichts Grundsätzliches am Konzept.
+
+---
+
+## A Fehler
+
+| Nr. | Was Norman gesehen hat (Foto) | Ursache (Felix) | Behebung | Status |
+|---|---|---|---|---|
+| T-55 | Schriftgröße 70 %: Leiste oben wird kleiner, aber Statik-Legende und Baufirma-Kasten nicht (Fotos 1, 2) | Diese beiden Kästen setzen ihre Schrift selbst und fragen den Regler nicht | Alle Kästen nehmen die Schriftgröße aus dem Regler | 🔴 |
+| T-56 | Abgerissene zweite Rezeption hinterlässt ein Loch im Haus (Foto 7) | Abriss entfernt den Raum ganz; das Tragwerk bleibt, sonst nichts | Norman: Liegt der Raum zwischen anderen, bleibt ein **leerer Flur** stehen (kostenlos, kein Ausbau) | 🔴 |
+| T-57 | Imbiss ohne Strom zeigt nicht, dass er geschlossen ist (Fotos 13, 14) | Die Regel „Imbiss ohne Strom/Wasser geschlossen“ wirkt, wird aber nicht gezeichnet | Räume, die gerade nicht arbeiten (Imbiss, Bad, Rezeption ohne Strom, gesperrt), bekommen **Absperrband** und das Wort „geschlossen“ | 🔴 |
+| T-58 | Versorgungsansicht: zwei Balken am Hausanschluss ohne Erklärung beim Drüberfahren; Leitungen grün/rot/lila schwer auseinanderzuhalten, gleiche Leitung auf zwei Höhen (Fotos 3, 14, 15) | Die Farbe zeigt die Auslastung und überdeckt, ob Strom oder Wasser; der Hausanschluss hat keine Mauskarte | Leitung in ihrer **Medienfarbe** (Strom gelb, Wasser blau), Auslastung als schmaler Rand (grün/gelb/rot); Mauskarte am Hausanschluss „Strom: x von 12 kW“ / „Wasser: …“ | 🔴 |
+| T-59 | Nach dem Speichern soll man im Pausemenü bleiben | Speichern schloss das Pausemenü | Speichern bleibt im Pausemenü, Meldung „Gespeichert“ | 🔴 |
+| T-60 | Komfortzimmer ohne Strom und Wasser: Reiter Zufriedenheit nennt nur „Soziales“ (Fotos 9, 10, 11) | Ohne Versorgung ist die Zufriedenheit auf 30 gedeckelt (Bauplan 0.5, 6.1), das stand aber nirgends | Überblick und Zufriedenheit zeigen „⚠ Kein Strom, kein Wasser – höchstens 30 zufrieden, nur Tiefstpreis“ als Erstes | 🔴 |
+
+## B Fragen von Norman
+
+| Nr. | Frage | Antwort | Status |
+|---|---|---|---|
+| T-61 | Warum kann ich zweimal Kabel ziehen? (Foto 5) | Jede Leitung ist ein eigener Strang mit eigener Sicherung. Zwei Kabel nebeneinander sind **nicht** verbunden (A16), jedes versorgt die Räume, die an ihm am kürzesten hängen. So verteilt man Last. Normans Gedanke passt schon: In der Zwischendecke ist der **Platz begrenzt** (Platz je Viertelmeter, dicke Leitungen brauchen mehr). Ist sie voll, geht es nur über eine **Installationswand** senkrecht weiter (Steigleitung) | ✅ |
+| T-62 | Wofür ist der Abstellraum? | In 0.5 ist er das **Holzlager** (ohne ihn kostet Holz 50 % mehr). Normans Bild (Müll sammeln, Reinigung holt ab; nur feste Bewohner tragen Müll selbst hin, Touristenzimmer reinigt das Personal) **widerspricht dem Konzept nicht**: DR 4.6 Müll und 8.4 Reinigung passen dazu. Wird so in die Designreferenz eingetragen (kommt mit Müll, nach 0.5) | ✅ |
+| T-63 | Warum fällt fast das ganze Haus aus, als der Imbiss gebaut ist? (Fotos 13, 14) | Der Imbiss braucht 4 kW und hing am selben dünnen Kabel wie 5 andere Räume (137 %). Die **Sicherung fliegt** und alles an diesem Kabel ist ohne Strom. Abhilfe: eigenes Kabel für den Imbiss oder dickes Kabel (Elektrik 1). Dass das nicht auffiel, beheben T-57 (Absperrband) und T-60 | ✅ |
+| T-64 | Ofen in Rezeption, Planungsbüro usw. weglassen? | Leyla: einverstanden, spielerisch zählt die Wärme im Gästezimmer. Ofen-Pflicht nur noch in **Gästezimmern**; Rezeption, Bad, Imbiss, Büro brauchen keinen mehr (ändert Normans Runde-19-Regel, DR 4.8 mit Datum) | 🔴 umsetzen |
+
+## C Größere Wünsche (Fragerunden)
+
+| Nr. | Wunsch | Vorschlag Team | Status |
+|---|---|---|---|
+| T-65 | **Optionen im Hauptmenü** mit Reitern (Grafik, Anzeige …), links Name, rechts Schieberegler in 5-%-Schritten (Oberflächen-, Schriftgröße) | Reiter „Anzeige“, „Grafik“, „Spiel“, „Ton“ (leer bis Ton kommt); Regler 70–130 % in 5-%-Schritten; auch aus dem Pausemenü erreichbar | 🔴 |
+| T-66 | Übersicht rechts (gebaut/geforscht/Personal) **am Bildschirmrand versteckt**, Knopf zum Ausklappen | Schmale Lasche am rechten Rand, Klick fährt die Liste heraus | 🔴 |
+| T-67 | **Warnsymbol** als eigenes Symbol (Kreis/Quadrat mit Zeichen), nicht nur das Dreieck in der Leiste | Runder Knopf mit ⚠ und Zahl unter der Leiste, pulsiert bei neuer Warnung | 🔴 |
+| T-68 | Baufirma-Kasten links unten weg, steht schon in „Wird gebaut“ | Weg; Ziehen zum Sortieren geht in „Wird gebaut“ | 🔴 |
+| T-69 | Leiste (Geld, Sterne, Belegung, Zeit, Tempo) **als eigener Balken weiter oben**, Schrift ruhig enger | Eine Leiste ganz oben über die volle Breite; die bisherige Kopfzeile wird schlanker | 🔴 |
+| T-70 | **Zoomstufe** oben weg, nur kurz am Mauszeiger beim Zoomen | So umsetzen | 🔴 |
+| T-71 | Bauteile/Gewicht/Auslastung oben weg → **Turm-Übersicht** mit Rohdaten und **Meilensteinen** (Höchststand Gäste, höchster Gewinn …) | Fenster „Turm“ (Knopf unten rechts): Rohdaten + Meilensteine; Vorschläge siehe unten | 🔴 |
+| T-72 | **Bewohnerzahl** mit Pfeil (mehr/weniger) und kleiner Zahl; Maus drüber = Änderung der letzten 24 Std. | „👤 12 ▲2“; Mauskarte: angekommen/abgereist seit gestern | 🔴 |
+| T-73 | Belegung auch in **Prozent**, Klick schaltet um | So umsetzen | 🔴 |
+| T-74 | **Schwebende Anzeigen** über Räumen („Komfort ▲“, „+85 €“), steigen auf und verblassen; in den Optionen abschaltbar | So umsetzen (Option „Schwebende Anzeigen“) | 🔴 |
+| T-75 | **Wirkbereich** des Imbiss im Infofenster als Blöcke sehen (über Treppen/Wege) | Beim Auswählen des Imbiss werden betroffene Räume hell umrandet | 🔴 |
+| T-76 | **Personal sichtbar** in Rezeption, Büro usw. (steht einfach da); fehlt jemand, sieht man das | Figur am Tresen; fehlt sie, leerer Tresen + kleines Schild „unbesetzt“ | 🔴 |
+| T-77 | **Personalakte**: Klick auf „Doris Klingel“ öffnet Akte mit Name, Alter, Bild im Spielstil, Erfahrungsstufe, Kosten, angestellt seit | Dazu Vorschläge: Lieblingsspruch, Stärke (z. B. „freundlich“: +5 % Zufriedenheit an der Rezeption), Stimmung/Müdigkeit | 🔴 |
+| T-78 | **Kurze Meldungen** „3 Gäste angekommen, 1 abgereist“, „Zimmer 4 belegt“, Klick springt hin, verschwindet von selbst | Kleine graue Meldungen links unten, 6 Sekunden | 🔴 |
+| T-79 | Rahmen und Kästen schöner, weniger kantig (nicht jetzt) | Emre: eigener Stil für Fenster (runde Ecken, Holz/Messing-Rand passend zum Motel) | ⏸ später |
+| T-80 | Bewohner bewegen sich etwas im Raum (links/rechts drehen, andere Stelle) | So umsetzen, ohne neue Grafik (Spiegeln + Versetzen) | 🔴 |
+| T-81 | Versorgungsansicht: senkrechte **Verbindung** Leitung → Raum zeigen; Raum leuchtet je Medium (gelb Strom, blau Wasser, grün Müll, rot Wärme) | Kurze Stichleitung vom Kabel in den Raum; kleiner Farbpunkt je Medium in der Raumecke | 🔴 |
+| T-82 | **Breitenwachstum**: Grundstück seitlich dazukaufen, freigeschaltet über Forschung/Ruf/Meilenstein und Geld | DR hat schon „Grundstückskauf auf Ebene 2“. Ergänzung: Kauf erst ab Ruf-Stufe oder Meilenstein, Preis steigt je Kauf. Kommt mit Ebene 2 | 🔴 |
+
+## Abgleich mit der Foto-Checkliste (Emre)
+
+Die Fotos treffen keine der offenen Zeilen 11–16 (Boden, Fundament, Abriss-Rückfrage, Leertaste). Für 0.5 gab es noch keine Fotobitten; die Fotos decken ab: Versorgungsansicht mit „fehlt: Strom“ (Fotos 3, 14) ✅, Reiter Versorgung mit „Hängt an“ (Fotos 8, 13) ✅, Sicherung raus bei Überlast (Foto 13) ✅, Hausmeister-Tipp Versorgung (Foto 3) ✅. Neu in die Foto-Checkliste: Abschnitt 1.5 Stufe 0.5.
+
+## Fragerunden an Norman
+
+- **Runde 10:** R10-1 Optionen-Menü (T-65) · R10-2 Oberfläche aufräumen: Leiste oben, Übersicht am Rand, Baufirma weg, Zoom und Bauteile weg (T-66, T-68–T-71)

@@ -102,6 +102,18 @@ public class VersorgungsfolgenTests
     }
 
     [Fact]
+    public void T57_Bad_ohne_Versorgung_ist_geschlossen_Zimmer_nicht()
+    {
+        var w = Motel();
+        var bad = Art(w, "gemeinschaftsbad");
+        var zimmer = w.Raumplan.Raeume.First(r => r.ArtId.StartsWith("zimmer") && r.Benutzbar);
+        Assert.Null(w.Gaeste.GeschlossenWeil(bad));
+        w.Gaeste.Versorgt = _ => false;
+        Assert.NotNull(w.Gaeste.GeschlossenWeil(bad));
+        Assert.Null(w.Gaeste.GeschlossenWeil(zimmer)); // Zimmer laeuft weiter, nur zum Tiefstpreis
+    }
+
+    [Fact]
     public void Sicherung_fliegt_bei_Ueberlast_und_laesst_sich_erst_bei_passender_Last_einschalten()
     {
         var w = Motel();

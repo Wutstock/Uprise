@@ -60,15 +60,25 @@ internal static class Infotexte
     }
 
     /// <summary>
+    /// Warnzeile, wenn dem Raum Strom, Wasser oder Waerme fehlt (Norman 10.12.2026, T-60): steht im Ueberblick und im Reiter
+    /// Zufriedenheit ganz oben. Im Gaestezimmer mit der Folge (Bauplan 0.5, 6.1). null = alles da.
+    /// </summary>
+    public static string? Mangel(IReadOnlyList<string> fehlt, bool gaestezimmer, double hoechstens) =>
+        fehlt.Count == 0 ? null
+        : gaestezimmer ? T("⚠ Fehlt: {0} – Gäste höchstens {1:0} zufrieden, nur Tiefstpreis.", string.Join(", ", fehlt), hoechstens)
+        : T("⚠ Fehlt: {0} – der Raum arbeitet nicht richtig (Reiter Versorgung).", string.Join(", ", fehlt));
+
+    /// <summary>
     /// Reiter „Zufriedenheit“ eines Zimmers (Norman 09.12.2026, T-47): jedes Beduerfnis gruen (passt) oder rot (fehlt),
     /// das wichtigste fuer diesen Gast zuerst, dazu was am meisten fehlt und was dagegen hilft. null = kein Gaestezimmer.
     /// </summary>
-    public static string? Zufriedenheit(Uprise.Core.Gaeste.Gaestesystem g, Raum r)
+    public static string? Zufriedenheit(Uprise.Core.Gaeste.Gaestesystem g, Raum r, string? mangel = null)
     {
         if (g.Regeln.ZimmerVon(r.ArtId) is null || !r.Benutzbar) return null;
         var gast = g.Gaeste.FirstOrDefault(x => x.ZimmerId == r.Id);
         var punkte = g.Beduerfnisse(r, gast);
         var sb = new System.Text.StringBuilder();
+        if (mangel is not null) sb.AppendLine($"[color=#ff6b6b]{mangel}[/color]");
         sb.AppendLine(gast is null
             ? T("Frei. Das bietet dieses Zimmer dem nächsten Gast:")
             : T("[b]{0}[/b] · zufrieden zu {1:0} von 100", g.Regeln.Klasse(gast.KlasseId).Name, g.Zufriedenheit(gast, r)));
@@ -136,6 +146,9 @@ internal static class Infotexte
             + T("Bau und Reparaturen bisher: {0}", Mass.Euro(Math.Abs(bau)))
             + (w.Forschung.Erforscht("buchhaltung1") ? "" : T("\nGenauere Zahlen gibt es mit der Forschung „Buchhaltung 1“."));
     }
+
+    /// <summary>Name im Kopf des Infofensters (T-60): „Zimmer Komfort“.</summary>
+    public static string Raumname(Raumplan plan, Raum r) => plan.Katalog[r.ArtId].Name;
 
     public static string Raum(Raumplan plan, Raum r)
     {

@@ -15,6 +15,8 @@ internal sealed class Schriftgroesse
     /// <summary>Godots eingebaute Grundschrift in Punkt (Texte ohne eigene Größe).</summary>
     private const int GrundPunkt = 16;
     private readonly Oberflaeche _ui;
+    /// <summary>Gemeinsames Thema der obersten Bausteine (eine CanvasLayer gibt kein Thema weiter).</summary>
+    private static readonly Theme Thema = new();
 
     public Schriftgroesse(Oberflaeche ui)
     {
@@ -43,6 +45,11 @@ internal sealed class Schriftgroesse
     {
         UiBaukasten.SchriftRegler = Regler;
         ThemeDB.FallbackFontSize = UiBaukasten.Schrift(GrundPunkt);
+        // T-55: Die Ersatzgroesse wirkt nur beim Start. Texte ohne eigene Groesse (Legende, Baufirma, Listen) folgen dem
+        // Regler ueber ein eigenes Thema an der Oberflaeche.
+        Thema.DefaultFontSize = UiBaukasten.Schrift(GrundPunkt);
+        foreach (var kind in _ui.GetChildren())
+            if (kind is Control c && c.Theme is null) c.Theme = Thema;
         UiBaukasten.SchriftenAuffrischen(_ui);
         _ui.PropagateNotification((int)Control.NotificationThemeChanged);
         string text = T("Schriftgröße: {0} %", Regler);
