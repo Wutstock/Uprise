@@ -12,7 +12,11 @@ public partial class Uhranzeige : PanelContainer
 {
     private readonly Label _uhr = new() { CustomMinimumSize = new Vector2(120, 0) };
     private readonly Button _geld;
-    private readonly Label _gaeste = new() { TooltipText = T("Bewertung der Gäste der letzten 3 Tage und belegte Zimmer") , MouseFilter = MouseFilterEnum.Pass };
+    private readonly Label _gaeste = new() { TooltipText = T("Bewertung der Gäste der letzten 3 Tage") , MouseFilter = MouseFilterEnum.Pass };
+    /// <summary>Gäste im Haus mit Pfeil (T-72) und Belegung, Klick schaltet Zahl/Prozent um (T-73).</summary>
+    private readonly Button _belegung = new() { Flat = true, FocusMode = FocusModeEnum.None };
+    private bool _prozent;
+    private (double Sterne, int Belegt, int Zimmer, int Gaeste, int An, int Ab) _letzte;
     private readonly Dictionary<int, Button> _tempoKnoepfe = new();
     private readonly Button _bodenKnopf;
     private readonly Button _warnKnopf;
@@ -24,6 +28,13 @@ public partial class Uhranzeige : PanelContainer
     public event Action? WarnungenGedrueckt;
 
 
+    /// <summary>In die Kopfleiste setzen (T-69): ohne eigenen Kasten, die Leiste ist der Kasten.</summary>
+    public void InKopfleiste()
+    {
+        AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
+        SetAnchorsAndOffsetsPreset(LayoutPreset.TopLeft);
+    }
+
     public Uhranzeige()
     {
         Gestalten(this);
@@ -33,12 +44,29 @@ public partial class Uhranzeige : PanelContainer
         // Warnsymbol mit Zahl der dringenden Probleme (Norman 09.12.2026, T-45); Klick oeffnet die Liste.
         _warnKnopf = Knopf("⚠ 0", T("Dringende Probleme: Klick öffnet die Liste. Dort springt ein Klick zur Stelle, Rechtsklick blendet einen Eintrag einen Spieltag aus."),
             () => WarnungenGedrueckt?.Invoke());
-        _warnKnopf.Flat = true;
-        zeile.AddChild(_warnKnopf);
+        // T-67 (Norman 10.12.2026): eigenes rundes Symbol unter der Leiste, das bei Problemen aufpoppt; die Oberfläche
+        // hängt es selbst ein (Warnknopf).
+        var rund = new StyleBoxFlat { BgColor = new Color(0.55f, 0.12f, 0.08f), BorderColor = Warngelb };
+        rund.SetBorderWidthAll(3);
+        rund.SetCornerRadiusAll(28);
+        rund.SetContentMarginAll(10);
+        foreach (var zustand in new[] { "normal", "hover", "pressed", "focus" }) _warnKnopf.AddThemeStyleboxOverride(zustand, rund);
+        SchriftSetzen(_warnKnopf, 22);
+        _warnKnopf.CustomMinimumSize = new Vector2(56, 56);
+        _warnKnopf.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
+        _warnKnopf.GrowHorizontal = GrowDirection.Both;
+        _warnKnopf.OffsetTop = 54;
+        _warnKnopf.Visible = false;
         _geld = Knopf("", T("Kontostand und was der laufende Betrieb gestern gebracht hat (Einnahmen minus laufende Kosten, ohne Bauen und Forschung). Klick öffnet die Verwaltung (Taste O)."), () => GeldGedrueckt?.Invoke());
         _geld.Flat = true;
         zeile.AddChild(_geld);
         zeile.AddChild(_gaeste);
+        _belegung.Pressed += () =>
+        {
+            _prozent = !_prozent;
+            ZeigeGaeste(_letzte.Sterne, _letzte.Belegt, _letzte.Zimmer, _letzte.Gaeste, _letzte.An, _letzte.Ab);
+        };
+        zeile.AddChild(_belegung);
         zeile.AddChild(_uhr);
         var gruppe = new ButtonGroup();
         foreach (var (tempo, name, tipp) in new[]
@@ -76,14 +104,33 @@ public partial class Uhranzeige : PanelContainer
         _bodenKnopf.Visible = !motel;
         _geld.Visible = motel;
         _gaeste.Visible = motel;
-        _warnKnopf.Visible = motel;
+        _belegung.Visible = motel;
+        _motel = motel;
+        _warnKnopf.Visible = motel && _warnzahl > 0;
     }
+
+    private bool _motel;
+    private int _warnzahl;
+
+    /// <summary>Das runde Warnsymbol (T-67); die Oberfläche hängt es als eigenes Element ein.</summary>
+    internal Button Warnknopf => _warnKnopf;
 
     /// <summary>„⚠ 3“ in Gelb, bei 0 grau.</summary>
     public void ZeigeWarnzahl(int anzahl)
     {
         _warnKnopf.Text = $"⚠ {anzahl}";
-        _warnKnopf.AddThemeColorOverride("font_color", anzahl > 0 ? Warngelb : new Color("8a8a8a"));
+        _warnKnopf.AddThemeColorOverride("font_color", Warngelb);
+        bool neu = anzahl > _warnzahl;
+        _warnzahl = anzahl;
+        _warnKnopf.Visible = _motel && anzahl > 0;
+        if (neu && _warnKnopf.IsInsideTree())
+        {
+            // Kurz aufpoppen, wenn ein Problem dazukommt.
+            _warnKnopf.PivotOffset = _warnKnopf.Size / 2;
+            var t = _warnKnopf.CreateTween();
+            t.TweenProperty(_warnKnopf, "scale", new Vector2(1.35f, 1.35f), 0.15);
+            t.TweenProperty(_warnKnopf, "scale", Vector2.One, 0.25);
+        }
     }
 
     internal Vector2 WarnKnopfMitte => _warnKnopf.GetGlobalRect().GetCenter();
@@ -98,15 +145,26 @@ public partial class Uhranzeige : PanelContainer
     }
 
     /// <summary>„★★½☆☆ · 3/6 belegt“ (UI-Konzept, Statusleiste A).</summary>
-    public void ZeigeGaeste(double halbeSterne, int belegt, int zimmer)
+    /// <param name="gaeste">Gäste im Haus; <paramref name="an"/>/<paramref name="ab"/> = gekommen/gegangen in 24 Std. (T-72).</param>
+    public void ZeigeGaeste(double halbeSterne, int belegt, int zimmer, int gaeste = 0, int an = 0, int ab = 0)
     {
+        _letzte = (halbeSterne, belegt, zimmer, gaeste, an, ab);
         int voll = (int)Math.Floor(halbeSterne);
         bool halb = halbeSterne - voll >= 0.5;
         string sterne = new string('★', voll) + (halb ? "½" : "") + new string('☆', Math.Max(0, 5 - voll - (halb ? 1 : 0)));
-        _gaeste.Text = T("{0} · {1}/{2} belegt", sterne, belegt, zimmer);
+        _gaeste.Text = sterne;
+        int saldo = an - ab;
+        string pfeil = saldo > 0 ? $" ▲{saldo}" : saldo < 0 ? $" ▼{-saldo}" : "";
+        string belegung = _prozent && zimmer > 0
+            ? T("{0} belegt", Mass.Prozent((double)belegt / zimmer))
+            : T("{0}/{1} belegt", belegt, zimmer);
+        _belegung.Text = T("Gäste {0}{1} · {2}", gaeste, pfeil, belegung);
+        _belegung.AddThemeColorOverride("font_color", saldo < 0 ? new Color("ffb0a0") : saldo > 0 ? Okgruen : Colors.White);
+        _belegung.TooltipText = T("Gäste im Haus und belegte Zimmer. Letzte 24 Std.: {0} angekommen, {1} abgereist.", an, ab)
+            + "\n" + T("Klick: zwischen Anzahl und Prozent umschalten.");
     }
 
-    internal string GaesteText => _gaeste.Text;
+    internal string GaesteText => _gaeste.Text + " · " + _belegung.Text;
 
     internal Vector2 GeldMitte => _geld.GetGlobalRect().GetCenter();
     internal string GeldText => _geld.Text;

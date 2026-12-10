@@ -11,7 +11,9 @@ namespace Uprise.Darstellung;
 public partial class Kopfleiste : PanelContainer
 {
     private readonly Label _summe = new();
-    private readonly Label _zoom = new();
+    /// <summary>Platz in der Mitte der Leiste (Statusleiste).</summary>
+    public HBoxContainer Mitte { get; } = new();
+    private bool _motel;
     private readonly Label _titel = new();
     private readonly OptionButton _beispiele;
     private readonly Button _statikKnopf;
@@ -31,9 +33,16 @@ public partial class Kopfleiste : PanelContainer
         var zeile = Zeile(24);
         AddChild(zeile);
         zeile.AddChild(_titel);
+        // Die Zusammenfassung darf schrumpfen (mit „…“), damit die Knöpfe rechts nie aus dem Bild rutschen (T-69).
+        _summe.ClipText = true;
+        _summe.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        _summe.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _summe.MouseFilter = MouseFilterEnum.Pass;
         zeile.AddChild(_summe);
-        zeile.AddChild(_zoom);
-        zeile.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        // Mitte: die Statusleiste (Geld, Sterne, Belegung, Uhr, Tempo) sitzt im Motel hier oben (Norman 10.12.2026, T-69).
+        Mitte.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        Mitte.Alignment = BoxContainer.AlignmentMode.Center;
+        zeile.AddChild(Mitte);
         _statikKnopf = Knopf(T("Ansicht: Normal ▾"),
             T("Ansichten wählen: Normal, Statik und im Motel Geld.\nT kurz antippen = zwischen Normal und der letzten Ansicht wechseln, T halten = Liste.\n") +
             T("Statik färbt jedes Teil danach, wie viel Prozent seiner Kraft es braucht:\ngrün unter 70 %, gelb bis 85 %, orange bis 100 %, rot = überlastet."),
@@ -53,10 +62,11 @@ public partial class Kopfleiste : PanelContainer
     /// <param name="hotelname">Name des eigenen Hauses, steht im Motel vorne (Norman 09.12.2026, T-40).</param>
     public void ZeigeSpielart(Spielart art, string hotelname = "")
     {
-        _titel.Text = art == Spielart.Motel ? hotelname : T("Uprise – Bau-Sandkasten");
+        _titel.Text = art == Spielart.Motel ? hotelname : T("Bau-Sandkasten");
         if (art == Spielart.Motel) SchriftSetzen(_titel, 20);
         else SchriftSetzen(_titel, 16);
         _beispiele.Visible = art == Spielart.Sandkasten;
+        _motel = art == Spielart.Motel;
     }
 
     internal string Titel => _titel.Text;
@@ -68,8 +78,6 @@ public partial class Kopfleiste : PanelContainer
     internal Vector2 AnsichtKnopfUnten => _statikKnopf.GetGlobalRect().Position + new Vector2(0, _statikKnopf.Size.Y);
 
     public void SetzeVerformung(bool an) => _verformungKnopf.SetPressedNoSignal(an);
-
-    public void ZeigeZoom(float faktor) => _zoom.Text = T("Zoom {0:0} %", faktor * 100);
 
     public void ZeigeSumme(int anzahl, Kennzahlen summe, int haengend, Statikergebnis statik, int truemmer)
     {
@@ -85,6 +93,19 @@ public partial class Kopfleiste : PanelContainer
             + (truemmer > 0 ? T(" · {0} Trümmerhaufen", truemmer) : "");
         bool warnung = haengend > 0 || ueberlastet > 0 || !statik.Berechnet || neigung >= 0.5;
         _summe.AddThemeColorOverride("font_color", warnung ? Fehlerrot : Colors.White);
+        // Im Motel stehen Bauteile, Preis und Gewicht nicht mehr oben (T-71), nur noch Warnungen.
+        if (_motel)
+        {
+            _summe.Text = string.Join(" · ", new[]
+            {
+                haengend > 0 ? T("{0} hängen in der Luft", haengend) : null,
+                ueberlastet > 0 ? T("{0} überlastet ⚠", ueberlastet) : null,
+                !statik.Berechnet ? T("Statik: nicht berechenbar") : null,
+                neigung >= 0.5 ? T("Schräglage {0}° ⚠", neigung.ToString("0.0", Mass.Deutsch)) : null,
+                truemmer > 0 ? T("{0} Trümmerhaufen", truemmer) : null,
+            }.Where(t => t is not null));
+        }
+        _summe.TooltipText = _summe.Text; // gekürzter Text: ganz beim Drüberfahren
     }
 
     private OptionButton Beispielauswahl()
@@ -95,9 +116,9 @@ public partial class Kopfleiste : PanelContainer
             TooltipText = T("Fertigen Bau zu einem Prüffall laden (ersetzt den jetzigen Bau)"),
             FitToLongestItem = false,
             ClipText = true,
-            CustomMinimumSize = new Vector2(190, 0),
+            CustomMinimumSize = new Vector2(120, 0), // schmal, damit Speichern/Laden in die Leiste passen (T-69)
         };
-        auswahl.AddItem(T("Beispiel laden …"));
+        auswahl.AddItem(T("Beispiele"));
         foreach (var b in Beispielbauten.Alle) auswahl.AddItem(b.Name);
         auswahl.ItemSelected += i =>
         {

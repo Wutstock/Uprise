@@ -59,7 +59,7 @@ public partial class Hauptszene : Node2D
 
         _kamera = new Kamera();
         AddChild(_kamera);
-        _ansicht = new BauAnsicht { Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Baufirma = _welt.Baufirma, Gaeste = _welt.Gaeste, Leitungen = _welt.Leitungen, Versorgung = _welt.Versorgung,
+        _ansicht = new BauAnsicht { Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Baufirma = _welt.Baufirma, Gaeste = _welt.Gaeste, PersonalZahl = rolle => _welt.Personal.Anzahl(rolle), Leitungen = _welt.Leitungen, Versorgung = _welt.Versorgung,
             Kalt = r => _welt.Art == Spielart.Motel && !_welt.Heizung.Warm(r, _welt.Kalender.Jahreszeit),
             Geschlossen = r => _welt.Art == Spielart.Motel ? _welt.Gaeste.GeschlossenWeil(r) : null, Kamera = _kamera, Grafik = Grafiksatz.Laden() };
         AddChild(_ansicht);
@@ -165,6 +165,7 @@ public partial class Hauptszene : Node2D
     {
         _kamera.Bewegt += () => { _ui.ZeigeZoom(_kamera.Faktor); _ansicht.QueueRedraw(); AusschnittMelden(); };
         _ui.TurmSprung += (x, y) => _kamera.Zentriere(Mass.ZuPixel(x, y));
+        _ui.Gaestemeldungen.ZurStelle += (x, y) => { _kamera.Zentriere(Mass.ZuPixel(x, y)); _ansicht.Hervorheben(Mass.ZuPixel(x, y)); };
         _bauwerk.Geaendert += Aktualisieren;
         _welt.Raumplan.Geaendert += Aktualisieren;
         _welt.Baufirma.Geaendert += () => { _ui.ZeigeBaustellen(_welt.Baufirma, _welt.Art); _ansicht.QueueRedraw(); };
@@ -259,7 +260,11 @@ public partial class Hauptszene : Node2D
             _meldungen.Melden(_zeit.NachAenderung());
         }
         _meldungen.Melden(_zeit.Takt(delta));
-        if (_welt.Art == Spielart.Motel) _meldungen.Melden(_welt.Versorgung.MeldungenAbholen()); // Sicherung raus sofort (Teil E)
+        if (_welt.Art == Spielart.Motel)
+        {
+            _meldungen.Melden(_welt.Versorgung.MeldungenAbholen()); // Sicherung raus sofort (Teil E)
+            GaesteMelden();
+        }
         ZeigeUhr();
         _tipps.Weiter(delta, _ui.MenueOffen || _gaeste.KarteOffen);
         _warnungen.Weiter(delta);
@@ -597,6 +602,22 @@ public partial class Hauptszene : Node2D
         // Platz fuer Sandsaecke oben und Pfeile unten.
         rahmen = rahmen.GrowIndividual(Mass.PixelJeMeter, 2 * Mass.PixelJeMeter, Mass.PixelJeMeter, 2 * Mass.PixelJeMeter);
         _kamera.Zeige(rahmen);
+    }
+
+    /// <summary>Wer gekommen und gegangen ist, als kurze Meldung links unten (Norman 10.12.2026, T-78).</summary>
+    private void GaesteMelden()
+    {
+        foreach (var b in _welt.Gaeste.BewegungenAbholen())
+        {
+            if (_welt.Raumplan.Finde(b.RaumId) is not { } raum) continue;
+            string zimmer = _welt.Raumplan.Katalog[raum.ArtId].Name;
+            var gast = b.Ankunft ? _welt.Gaeste.Gaeste.LastOrDefault(g => g.ZimmerId == raum.Id) : null;
+            string text = b.Ankunft
+                ? T("{0} zieht ein: {1}", gast is null ? T("Gast") : _welt.Gaeste.Regeln.Klasse(gast.KlasseId).Name, zimmer)
+                : T("Gast reist ab: {0}", zimmer);
+            int hoehe = _welt.Raumplan.Katalog.RaumhoeheM;
+            _ui.Gaestemeldungen.Melden(text, b.Ankunft, (raum.VonM + raum.BisM) / 2.0, raum.BodenM(hoehe) + hoehe / 2.0);
+        }
     }
 
     private void Speichern()

@@ -64,6 +64,27 @@ public class GaesteTests
     }
 
     [Fact]
+    public void T72_Kommen_und_Gehen_der_letzten_24_Stunden()
+    {
+        var welt = Motel();
+        var g = welt.Gaeste;
+        g.Setzen(Array.Empty<Gast>(), new[] { Um(9) }, 1, 0, Array.Empty<KeyValuePair<string, int>>(), Array.Empty<Belegungstag>());
+        Assert.Equal((0, 0), g.Veraenderung());
+        welt.Zeit.Voranschreiten(1.01);
+        var gast = Assert.Single(g.Gaeste);
+        Assert.Equal((1, 0), g.Veraenderung());
+        var neu = Assert.Single(g.BewegungenAbholen());
+        Assert.True(neu.Ankunft);
+        Assert.Equal(gast.ZimmerId, neu.RaumId);
+        Assert.Empty(g.BewegungenAbholen()); // schon abgeholt
+        for (int i = 0; i < gast.Naechte; i++) BisMitternacht(welt);
+        welt.Zeit.Voranschreiten(10.01);
+        Assert.Empty(g.Gaeste);
+        Assert.Equal(1, g.Veraenderung().Gegangen);
+        Assert.Equal(gast.Naechte > 1 ? 0 : 1, g.Veraenderung().Angekommen); // nur die letzten 24 Std. zaehlen
+    }
+
+    [Fact]
     public void Pruefung_40_Rezeption_nachts_zu_und_12_Check_ins_je_Kraft()
     {
         var welt = Motel();

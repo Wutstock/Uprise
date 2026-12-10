@@ -13,18 +13,46 @@ namespace Uprise.Darstellung;
 public partial class Seitenuebersicht : PanelContainer
 {
     private const double Takt = 0.5;
+    /// <summary>Unter der Turmübersicht am rechten Rand.</summary>
+    private const float LascheOben = Turmuebersicht.Oben + 84, LascheBreite = 28;
     private readonly List<Bereich> _bereiche = new();
     private double _bisNaechstes;
 
     /// <summary>Die laufende Spielwelt; ohne Welt oder im Sandkasten bleibt die Übersicht verborgen.</summary>
     public Spielwelt? Welt { get; set; }
 
+    /// <summary>
+    /// Lasche am rechten Bildschirmrand (Norman 10.12.2026, T-66): Die Übersicht ist versteckt und fährt per Klick heraus.
+    /// Wird von der Oberfläche neben die Übersicht gehängt.
+    /// </summary>
+    public Button Lasche { get; }
+
+    /// <summary>Ist die Übersicht ausgeklappt?</summary>
+    public bool Ausgeklappt { get; private set; }
+
+    public void Ausklappen(bool an)
+    {
+        Ausgeklappt = an;
+        Auffrischen();
+    }
+
+    /// <summary>Die echte Bauliste der Baufirma (✕, Ziehen) steht unter „Wird gebaut“ (T-68).</summary>
+    public void BaulisteEinsetzen(Control liste) => _bereiche[0].Eigene(liste);
+
     public Seitenuebersicht()
     {
         Gestalten(this);
-        ObenRechts(this, Turmuebersicht.Oben);
-        OffsetRight = -(Turmuebersicht.Breite + 24);
+        ObenRechts(this, LascheOben);
+        OffsetRight = -(LascheBreite + 4);
         Visible = false;
+        Lasche = UiBaukasten.Knopf("◂", T("Übersicht: was gebaut und geforscht wird, Personal. Klick klappt sie heraus oder weg."),
+            () => Ausklappen(!Ausgeklappt));
+        Lasche.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
+        Lasche.GrowHorizontal = GrowDirection.Begin;
+        Lasche.OffsetTop = LascheOben;
+        Lasche.OffsetRight = 0;
+        Lasche.CustomMinimumSize = new Vector2(LascheBreite, 96);
+        Lasche.Visible = false;
         var spalte = new VBoxContainer();
         spalte.AddThemeConstantOverride("separation", 2);
         AddChild(spalte);
@@ -52,7 +80,10 @@ public partial class Seitenuebersicht : PanelContainer
 
     public void Auffrischen()
     {
-        Visible = Welt is { Art: Spielart.Motel };
+        bool motel = Welt is { Art: Spielart.Motel };
+        Lasche.Visible = motel && IsProcessing();
+        Lasche.Text = Ausgeklappt ? "▸" : "◂";
+        Visible = motel && Ausgeklappt && IsProcessing();
         if (!Visible) return;
         foreach (var b in _bereiche) b.Zeigen(Welt!);
     }
@@ -62,6 +93,7 @@ public partial class Seitenuebersicht : PanelContainer
     internal bool Offen(int i) => _bereiche[i].Inhalt.Visible;
     internal string KopfText(int i) => _bereiche[i].Kopf.Text;
     internal int Zeilen(int i) => _bereiche[i].Inhalt.GetChildCount();
+    internal Vector2 LascheMitte => Lasche.GetGlobalRect().GetCenter();
 
     /// <summary>Ein aufklappbarer Bereich: Kopf „▸ Wird gebaut (2)“ und darunter die Zeilen mit Fortschrittsbalken.</summary>
     private sealed class Bereich
@@ -82,6 +114,19 @@ public partial class Seitenuebersicht : PanelContainer
 
         public Button Kopf { get; }
         public VBoxContainer Inhalt { get; } = new();
+        private Control? _eigene;
+        private readonly Label _nichts = new() { Text = T("– nichts –") };
+
+        /// <summary>Statt einfacher Zeilen ein eigenes Element zeigen (Bauliste mit ✕ und Ziehen).</summary>
+        public void Eigene(Control c)
+        {
+            foreach (var k in Inhalt.GetChildren()) k.QueueFree();
+            _eigene = c;
+            SchriftSetzen(_nichts, 13);
+            Inhalt.AddChild(_nichts);
+            c.GetParent()?.RemoveChild(c);
+            Inhalt.AddChild(c);
+        }
 
         private void Umschalten()
         {
@@ -97,6 +142,11 @@ public partial class Seitenuebersicht : PanelContainer
             bool gleich = neu.Select(z => z.Text).SequenceEqual(_zuletzt.Select(z => z.Text));
             _zuletzt = neu;
             KopfSetzen();
+            if (_eigene is not null)
+            {
+                _nichts.Visible = neu.Count == 0;
+                return;
+            }
             if (gleich && Inhalt.GetChildCount() > 0) return;
             foreach (var k in Inhalt.GetChildren()) k.QueueFree();
             if (neu.Count == 0) Inhalt.AddChild(Zeile(T("– nichts –"), null));
