@@ -35,10 +35,13 @@ public class SpielsimulationTests
     }
 
     /// <summary>Spielt das erste Jahr mit der Bauliste und liefert die Messwerte je Tag (auch fuer <see cref="BalanceMessung"/>).</summary>
-    internal static List<Messtag> ErstesJahrSpielen(Spielwelt w, Action<int, Spielwelt> nachTag, bool dritteKraft = true)
+    /// <param name="vorTag">Stufe 0.5 (Fall 60): was der Spieler morgens vor dem Bauen erledigt (Leitungen, Oefen).</param>
+    internal static List<Messtag> ErstesJahrSpielen(Spielwelt w, Action<int, Spielwelt> nachTag, bool dritteKraft = true,
+        Action<int, Spielwelt>? vorTag = null, Func<string, bool>? bauenErlaubt = null)
     {
         w.Aussenanlagen.HaltestelleBauen(out _);
         w.Instandhaltung.Reparieren(w.Raumplan.Raeume.Single(r => r.Kaputt), out _);
+        vorTag?.Invoke(0, w); // Stufe 0.5: Vorbereitung vor dem ersten Tag (z. B. Elektrik 1 zuerst forschen)
         w.Forschung.Einreihen("mauerwerk", out _);
         if (dritteKraft)
         {
@@ -49,12 +52,13 @@ public class SpielsimulationTests
         var tage = new List<Messtag>();
         for (int tag = 1; tag <= 28; tag++)
         {
+            vorTag?.Invoke(tag, w);
             while (naechster < Bauliste.Length)
             {
                 var (art, von, bis, stock) = Bauliste[naechster];
                 var angebot = w.Raumbau.Anbieten(art, von, bis, stock);
                 Assert.True(angebot.Moeglich, angebot.Grund);
-                if (w.Kasse.Kontostand - angebot.GesamtEuro < 300) break;
+                if (w.Kasse.Kontostand - angebot.GesamtEuro < 300 || bauenErlaubt?.Invoke(art) == false) break;
                 Assert.NotNull(w.Raumbau.Bauen(angebot, out _));
                 naechster++;
             }
