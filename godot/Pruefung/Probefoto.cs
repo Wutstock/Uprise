@@ -74,6 +74,8 @@ public static class Probefoto
         if (args.Contains("--versorgungsansicht")) szene.AnsichtSetzen(Ansicht.Versorgung);
         string? verwaltung = args.FirstOrDefault(a => a.StartsWith("--verwaltung="))?["--verwaltung=".Length..];
         if (int.TryParse(verwaltung, out int reiter)) szene.Ui.Verwaltung.Oeffnen(szene.Welt, reiter);
+        string? akte = args.FirstOrDefault(a => a.StartsWith("--akte="))?["--akte=".Length..]; // T-77
+        if (int.TryParse(akte, out int person)) szene.Ui.Personalakte.Zeigen(szene.Welt, person);
         foreach (var f in args.Where(a => a.StartsWith("--forschen="))) szene.Welt.Forschung.Einreihen(f["--forschen=".Length..], out _);
         if (args.Contains("--forschung")) szene.Ui.Forschung.Oeffnen(szene.Welt);
         if (args.Contains("--karte")) szene.Ui.KarteZeigen(szene.Welt, true);

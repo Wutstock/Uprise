@@ -516,6 +516,11 @@ public partial class Hauptszene : Node2D
         // Esc schliesst das Kontextmenue und zugleich einen gezogenen Rahmen samt „Raum einrichten“ (T-02).
         bool menue = _ui.Kontextmenue.Schliessen();
         if (AufziehenVerwerfen() || menue) return;
+        if (_ui.Personalakte.Visible) // T-77: Akte liegt über der Verwaltung
+        {
+            _ui.Personalakte.Visible = false;
+            return;
+        }
         if (_ui.Verwaltung.Visible)
         {
             _ui.Verwaltung.Schliessen();

@@ -63,12 +63,15 @@ public partial class Seitenuebersicht : PanelContainer
             (T("Personal"), Laufendes.Personal),
         })
         {
-            var b = new Bereich(titel, inhalt);
+            var b = new Bereich(titel, inhalt, id => AkteGewuenscht?.Invoke(id));
             _bereiche.Add(b);
             spalte.AddChild(b.Kopf);
             spalte.AddChild(b.Inhalt);
         }
     }
+
+    /// <summary>Klick auf eine Person unter „Personal“: Personalakte öffnen (T-77).</summary>
+    public event Action<int>? AkteGewuenscht;
 
     public override void _Process(double delta)
     {
@@ -102,10 +105,13 @@ public partial class Seitenuebersicht : PanelContainer
         private readonly Func<Spielwelt, IReadOnlyList<Laufzeile>> _inhalt;
         private IReadOnlyList<Laufzeile> _zuletzt = Array.Empty<Laufzeile>();
 
-        public Bereich(string titel, Func<Spielwelt, IReadOnlyList<Laufzeile>> inhalt)
+        private readonly Action<int> _akte;
+
+        public Bereich(string titel, Func<Spielwelt, IReadOnlyList<Laufzeile>> inhalt, Action<int> akte)
         {
             _titel = titel;
             _inhalt = inhalt;
+            _akte = akte;
             Kopf = UiBaukasten.Knopf("", T("Klick: auf- oder zuklappen"), Umschalten);
             Kopf.Flat = true;
             Kopf.Alignment = HorizontalAlignment.Left;
@@ -150,12 +156,24 @@ public partial class Seitenuebersicht : PanelContainer
             if (gleich && Inhalt.GetChildCount() > 0) return;
             foreach (var k in Inhalt.GetChildren()) k.QueueFree();
             if (neu.Count == 0) Inhalt.AddChild(Zeile(T("– nichts –"), null));
-            foreach (var z in neu) Inhalt.AddChild(Zeile(z.Text, z.Anteil));
+            foreach (var z in neu) Inhalt.AddChild(Zeile(z, _akte));
         }
 
-        private static Control Zeile(string text, double? anteil)
+        private static Control Zeile(string text, double? anteil) => Zeile(new Laufzeile(text, anteil), null);
+
+        private static Control Zeile(Laufzeile z, Action<int>? akte)
         {
+            var (text, anteil) = (z.Text, z.Anteil);
             var spalte = new VBoxContainer();
+            if (z.PersonId is { } id && akte is not null)
+            {
+                var k = UiBaukasten.Knopf("👤 " + text, T("Personalakte öffnen"), () => akte(id));
+                k.Flat = true;
+                k.Alignment = HorizontalAlignment.Left;
+                SchriftSetzen(k, 13);
+                spalte.AddChild(k);
+                return spalte;
+            }
             var l = new Label { Text = text };
             SchriftSetzen(l, 13);
             spalte.AddChild(l);

@@ -77,6 +77,19 @@ public sealed class Spielwelt
         Zeit.Anmelden(Meilensteine);
         Raumanzeigen = new Hilfe.Raumanzeigen(Kasse, Gaeste, Raumplan, () => Art == Spielart.Motel, () => Bauwerk.Spielminuten);
         Zeit.Anmelden(Raumanzeigen);
+        Gaeste.Freundlichkeit = () => Personal.Team.Where(m => m.Rolle == "rezeption")
+            .Select(m => Personal.Regeln.Eigenschaft(m.Eigenschaft)?.Zufriedenheit ?? 0).DefaultIfEmpty(0).Max();
+    }
+
+    /// <summary>
+    /// Stimmung einer Kraft für die Personalakte (T-77, Team-Annahme A-P1): Rezeption und Imbiss nach Gästen im Haus,
+    /// Hausmeister nach Räumen, je Kraft ihrer Rolle. Null für Rollen ohne Stimmung (Forschung) und im Sandkasten.
+    /// </summary>
+    public Belegschaft.Stimmung? Stimmung(Belegschaft.Mitarbeiter m)
+    {
+        if (Art != Spielart.Motel) return null;
+        double arbeit = m.Rolle == "hausmeister" ? Raumplan.Raeume.Count(r => r.Benutzbar) : Gaeste.Gaeste.Count;
+        return Personal.Regeln.StimmungBei(m.Rolle, arbeit, Personal.Anzahl(m.Rolle));
     }
 
     /// <summary>Was über Räumen kurz aufsteigt: Geld, Zufriedenheit (T-74).</summary>

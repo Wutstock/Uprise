@@ -20,6 +20,9 @@ public partial class Personalseite : VBoxContainer
     /// <summary>Einstellen gewuenscht (Id des Bewerbers).</summary>
     public event Action<int>? EinstellenGewuenscht;
 
+    /// <summary>Personalakte öffnen (Id, Team oder Bewerbung; T-77).</summary>
+    public event Action<int>? AkteGewuenscht;
+
     /// <summary>Entlassen gewuenscht (Id); die Rueckfrage stellt die Oberflaeche.</summary>
     public event Action<int>? EntlassenGewuenscht;
 
@@ -42,6 +45,7 @@ public partial class Personalseite : VBoxContainer
             + (p.ForscherOhnePlatz(w.Forscherplaetze) is > 0 and var ohne
                 ? T("\n⚠ {0} Forscher ohne Arbeitsplatz: Das Planungsbüro braucht 2 m je Platz.", ohne) : "");
         _knoepfe.Clear();
+        _namen.Clear();
         Leeren(_team);
         foreach (var m in p.Team) _team.AddChild(Akte(p.Regeln, m, T("Entlassen"), () => EntlassenGewuenscht?.Invoke(m.Id)));
         Leeren(_bewerber);
@@ -51,18 +55,28 @@ public partial class Personalseite : VBoxContainer
 
     internal Vector2 KnopfMitte(int id) => _knoepfe[id].GetGlobalRect().GetCenter();
 
+    private readonly Dictionary<int, Button> _namen = new();
+
+    /// <summary>Eingabeprobe: Mitte des Namens (öffnet die Akte).</summary>
+    internal Vector2 NameMitte(int id) => _namen[id].GetGlobalRect().GetCenter();
+
     /// <summary>„Doris Klingel · Rezeption · Stufe 1 · gründlich · 22 €/Tag“, Aufgabe als Tipp.</summary>
     private Control Akte(Personalregeln r, Mitarbeiter m, string knopf, Action gedrueckt)
     {
         var zeile = Zeile(8);
         string eigenschaft = r.Eigenschaft(m.Eigenschaft)?.Name is { } e ? " · " + e : "";
-        var text = new Label
+        // T-77: Bild und Name sind ein Knopf, der die Personalakte öffnet.
+        zeile.AddChild(new TextureRect
         {
-            Text = T("{0} · {1} · Stufe {2}{3} · {4}/Tag", m.Name, r.Rolle(m.Rolle).Name, m.Stufe, eigenschaft, Mass.Euro(m.LohnJeTag)),
-            TooltipText = r.Rolle(m.Rolle).Aufgabe,
-            MouseFilter = MouseFilterEnum.Pass,
-            SizeFlagsHorizontal = SizeFlags.ExpandFill,
-        };
+            Texture = Portraitmaler.Bild(m), CustomMinimumSize = new Vector2(24, 30), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Nearest,
+        });
+        var text = Knopf(T("{0} · {1} · Stufe {2}{3} · {4}/Tag", m.Name, r.Rolle(m.Rolle).Name, m.Stufe, eigenschaft, Mass.Euro(m.LohnJeTag)),
+            T("Personalakte öffnen. {0}", r.Rolle(m.Rolle).Aufgabe), () => AkteGewuenscht?.Invoke(m.Id));
+        text.Flat = true;
+        text.Alignment = HorizontalAlignment.Left;
+        text.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _namen[m.Id] = text;
         zeile.AddChild(text);
         var k = Knopf(knopf, "", gedrueckt);
         _knoepfe[m.Id] = k;

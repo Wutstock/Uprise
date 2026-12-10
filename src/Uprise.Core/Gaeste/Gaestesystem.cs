@@ -358,8 +358,12 @@ public sealed class Gaestesystem : ISpielsystem
     }
 
     /// <summary>Zufriedenheit dieses Gasts, wenn er jetzt abreisen wuerde (auch fuer das Infofenster).</summary>
-    public double Zufriedenheit(Gast g, Raum raum) =>
-        _zufriedenheit.Wert(_regeln.Klasse(g.KlasseId), Erfuellung(raum, g.PreisJeNacht, g.Bereitschaft), g.Mangelhaft, Ansprueche);
+    public double Zufriedenheit(Gast g, Raum raum) => Math.Min(100,
+        _zufriedenheit.Wert(_regeln.Klasse(g.KlasseId), Erfuellung(raum, g.PreisJeNacht, g.Bereitschaft), g.Mangelhaft, Ansprueche)
+        * (1 + Freundlichkeit()));
+
+    /// <summary>Aufschlag auf die Zufriedenheit durch freundliches Rezeptionspersonal (R10-1, z. B. 0,05 = +5 %).</summary>
+    public Func<double> Freundlichkeit { get; set; } = () => 0;
 
     /// <summary>Beduerfnisse einzeln (T-47): mit Gast nach seinen Gewichten, ohne Gast was das Zimmer bietet (ohne Preis-Leistung).</summary>
     public IReadOnlyList<Beduerfnisstand> Beduerfnisse(Raum raum, Gast? g)
