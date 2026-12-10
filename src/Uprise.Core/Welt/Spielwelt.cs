@@ -73,6 +73,30 @@ public sealed class Spielwelt
         Zeit.Anmelden(Kalendersystem);
         Zeit.Anmelden(Baufirma);
         Zeit.Anmelden(Gaeste);
+        Meilensteine = new Meilensteine(Welt.Meilensteine.Standard(), Messwerte, () => Bauwerk.Spielminuten);
+        Zeit.Anmelden(Meilensteine);
+    }
+
+    /// <summary>Bestwerte und Meilensteine der Turm-Übersicht (T-71).</summary>
+    public Meilensteine Meilensteine { get; }
+
+    /// <summary>Was die Meilensteine messen; im Sandkasten nichts.</summary>
+    private IReadOnlyDictionary<string, double> Messwerte()
+    {
+        if (Art != Spielart.Motel) return new Dictionary<string, double>();
+        int gestern = Kalender.Tag - 1;
+        var ohne = new[] { Buchungsgruppe.Bau, Buchungsgruppe.Forschung, Buchungsgruppe.Finanzierung, Buchungsgruppe.Kredit };
+        var werte = new Dictionary<string, double>
+        {
+            [Welt.Meilensteine.Gaeste] = Gaeste.Gaeste.Count,
+            [Welt.Meilensteine.Zimmer] = Gaeste.ZimmerAnzahl,
+            [Welt.Meilensteine.Sterne] = Bewertung.HalbeSterne,
+            [Welt.Meilensteine.Stockwerke] = Raumplan.Raeume.Count() == 0 ? 0 : Raumplan.Raeume.Max(r => r.Stockwerk) + 1,
+            [Welt.Meilensteine.Kasse] = Kasse.Kontostand,
+        };
+        // Gewinn eines ganzen Tages gibt es erst ab Tag 2 (gestern war ein voller Tag).
+        if (gestern >= 1) werte[Welt.Meilensteine.Tagesgewinn] = Kasse.Summe(gestern, gestern, b => !ohne.Contains(b.Gruppe));
+        return werte;
     }
 
     /// <summary>Team und Bewerber (Bauplan 0.4, Abschnitt 12).</summary>
@@ -374,6 +398,7 @@ public sealed class Spielwelt
         Personal.Leeren();
         Forschung.Leeren();
         Gaeste.Leeren();
+        Meilensteine.Zuruecksetzen();
         Gaeste.Markt.PreiseSetzen(Array.Empty<KeyValuePair<string, double>>());
         Bewertung.Leeren();
         Aussenanlagen.Setzen(0, 0, false);

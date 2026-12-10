@@ -1,0 +1,20 @@
+{
+  "_hinweis": "Meilensteine der Turm-Übersicht (Norman 10.12.2026, Spieltest 0.5, T-71). wert = was gemessen wird: gaeste (gleichzeitig im Haus), zimmer (vermietbare Gästezimmer), sterne (Bewertung), stockwerke, kasse (Kontostand €), tagesgewinn (Betriebsergebnis eines Tages ohne Bau, Forschung, Kredit €).",
+  "meilensteine": [
+    { "id": "erster_gast", "text": "Der erste Gast", "wert": "gaeste", "schwelle": 1 },
+    { "id": "gaeste_5", "text": "5 Gäste gleichzeitig im Haus", "wert": "gaeste", "schwelle": 5 },
+    { "id": "gaeste_10", "text": "10 Gäste gleichzeitig im Haus", "wert": "gaeste", "schwelle": 10 },
+    { "id": "gaeste_25", "text": "25 Gäste gleichzeitig im Haus", "wert": "gaeste", "schwelle": 25 },
+    { "id": "zimmer_5", "text": "5 Gästezimmer", "wert": "zimmer", "schwelle": 5 },
+    { "id": "zimmer_10", "text": "10 Gästezimmer", "wert": "zimmer", "schwelle": 10 },
+    { "id": "zimmer_20", "text": "20 Gästezimmer", "wert": "zimmer", "schwelle": 20 },
+    { "id": "sterne_3", "text": "3 Sterne", "wert": "sterne", "schwelle": 3 },
+    { "id": "sterne_4", "text": "4 Sterne", "wert": "sterne", "schwelle": 4 },
+    { "id": "sterne_5", "text": "5 Sterne", "wert": "sterne", "schwelle": 5 },
+    { "id": "stockwerke_2", "text": "Das erste Obergeschoss", "wert": "stockwerke", "schwelle": 2 },
+    { "id": "stockwerke_5", "text": "5 Stockwerke", "wert": "stockwerke", "schwelle": 5 },
+    { "id": "gewinn_100", "text": "100 € Gewinn an einem Tag", "wert": "tagesgewinn", "schwelle": 100 },
+    { "id": "gewinn_500", "text": "500 € Gewinn an einem Tag", "wert": "tagesgewinn", "schwelle": 500 },
+    { "id": "kasse_10000", "text": "10.000 € in der Kasse", "wert": "kasse", "schwelle": 10000 }
+  ]
+}

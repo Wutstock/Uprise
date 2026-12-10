@@ -658,6 +658,12 @@ public static class Eingabeprobe
         Pruefe("nach Tag 7 liegt der Bericht „Frühling“ in der Verwaltung", s.Ui.Verwaltung.Visible
             && s.Ui.Verwaltung.Reiter == Verwaltung.BerichteReiter && s.Ui.Verwaltung.Text(Verwaltung.BerichteReiter).Contains("Frühling, Jahr 1")
             && s.Welt.Kasse.Buchungen.Any(b => b.Gruppe == Uprise.Core.Geld.Buchungsgruppe.Kredit));
+        // T-71: Reiter „Turm“ mit Rohdaten, Bestwerten und Meilensteinen.
+        s.Ui.Verwaltung.Oeffnen(s.Welt, Verwaltung.TurmReiter);
+        await Bild(s);
+        Pruefe("Verwaltung, Reiter „Turm“: Bauteile, Bestwert Gäste, Meilenstein „Der erste Gast“ erreicht (T-71)",
+            s.Ui.Verwaltung.Turm.Text.Contains("Bauteile: ") && s.Ui.Verwaltung.Turm.Text.Contains("Gäste gleichzeitig: ")
+            && s.Ui.Verwaltung.Turm.Text.Contains("✅ Der erste Gast"));
         await Taste(s, Key.Escape);
 
         // 25. Speichern und ueber das Pause-Menue laden: wieder Motel mit derselben Uhr.

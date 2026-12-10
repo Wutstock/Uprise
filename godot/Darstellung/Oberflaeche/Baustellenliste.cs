@@ -63,6 +63,7 @@ public partial class Baustellenliste : PanelContainer
             if (!_texte.TryGetValue(a.Id, out var text)) continue;
             text.Text = T("{0} · {1} · noch {2}", a.Titel, Mass.Prozent(a.Fortschritt), Mass.Bauzeit(a.RestStunden, 0))
                 + (inArbeit.Contains(a.Id) ? "" : T(" (wartet)"));
+            text.TooltipText = text.Text;
         }
     }
 
@@ -80,7 +81,13 @@ public partial class Baustellenliste : PanelContainer
             var zeile = new Ziehzeile { Liste = "baustellen", Platz = _ziehzeilen.Count, Vorschau = a.Titel };
             zeile.Abgelegt += (von, nach) => Verschieben?.Invoke(_ids[von], nach);
             _ziehzeilen.Add(zeile);
-            var text = new Label { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            // Text kürzt sich mit „…“: Sonst wird die Zeile breiter, sobald sich Prozent oder Restzeit ändern, und das „✕“
+            // rutscht unter der Maus weg (fiel in der Eingabeprobe auf, betrifft auch Spieler).
+            var text = new Label
+            {
+                SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipText = true, CustomMinimumSize = new Vector2(220, 0),
+                TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis, MouseFilter = MouseFilterEnum.Pass,
+            };
             var knopf = Knopf("✕", T("Bau abbrechen: Nicht Gebautes gibt es voll zurück, schon Gebautes zur Hälfte. Was steht, bleibt stehen."),
                 () => Abbrechen?.Invoke(id));
             zeile.AddChild(text);
