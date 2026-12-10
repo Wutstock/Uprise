@@ -13,7 +13,7 @@ namespace Uprise.Darstellung;
 /// </summary>
 public partial class Verwaltung : Control
 {
-    public const int UebersichtReiter = 0, FinanzenReiter = 1, BerichteReiter = 2, PersonalReiter = 3, PreiseReiter = 4, DienstleisterReiter = 5, TurmReiter = 6;
+    public const int UebersichtReiter = 0, FinanzenReiter = 1, BerichteReiter = 2, PersonalReiter = 3, PreiseReiter = 4, DienstleisterReiter = 5, TurmReiter = 6, GrafikReiter = 7;
 
     /// <summary>Kredit-Knoepfe: so viel auf einmal.</summary>
     public const double KreditSchritt = 1000;
@@ -43,6 +43,9 @@ public partial class Verwaltung : Control
     /// <summary>Reiter Turm: Rohdaten, Bestwerte, Meilensteine (T-71).</summary>
     internal Turmseite Turm { get; } = new();
 
+    /// <summary>Reiter Grafiken: Finanzen, Gäste, Personal (T-92).</summary>
+    internal Grafikseite Grafiken { get; } = new();
+
     /// <summary>Betrag &gt; 0 = Kredit aufnehmen, &lt; 0 = tilgen.</summary>
     public event Action<double>? KreditGewuenscht;
 
@@ -57,7 +60,7 @@ public partial class Verwaltung : Control
         var mitte = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
         mitte.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(mitte);
-        var panel = new PanelContainer { CustomMinimumSize = new Vector2(640, 460) };
+        var panel = new PanelContainer { CustomMinimumSize = new Vector2(800, 560) };
         Gestalten(panel);
         mitte.AddChild(panel);
         var spalte = new VBoxContainer();
@@ -101,6 +104,7 @@ public partial class Verwaltung : Control
         _reiter.AddChild(Preise);
         _reiter.AddChild(Dienstleister);
         _reiter.AddChild(Turm);
+        _reiter.AddChild(Grafiken);
     }
 
     public int Reiter => _reiter.CurrentTab;
@@ -130,6 +134,7 @@ public partial class Verwaltung : Control
         Preise.Fuellen(_welt);
         Dienstleister.Fuellen(_welt);
         Turm.Fuellen(_welt);
+        Grafiken.Fuellen(_welt);
     }
 
     internal Vector2 KreditKnopfMitte => _aufnehmen.GetGlobalRect().GetCenter();

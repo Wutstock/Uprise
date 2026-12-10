@@ -691,6 +691,12 @@ public static class Eingabeprobe
         Pruefe("Verwaltung, Reiter „Turm“: Bauteile, Bestwert Gäste, Meilenstein „Der erste Gast“ erreicht (T-71)",
             s.Ui.Verwaltung.Turm.Text.Contains("Bauteile: ") && s.Ui.Verwaltung.Turm.Text.Contains("Gäste gleichzeitig: ")
             && s.Ui.Verwaltung.Turm.Text.Contains("✅ Der erste Gast"));
+        // T-92: Reiter „Grafiken“ nach sieben Spieltagen mit Linien und Kuchen.
+        s.Ui.Verwaltung.Oeffnen(s.Welt, Verwaltung.GrafikReiter);
+        await Bild(s);
+        var g = s.Ui.Verwaltung.Grafiken;
+        Pruefe("Verwaltung, Reiter „Grafiken“: Geld je Tag, Ausgaben-Kuchen, Belegung und Löhne (T-92)",
+            g.Geld.Punkte >= 12 && g.Wofuer.Stuecke >= 2 && g.Gaeste.Punkte >= 6 && g.Loehne.Stuecke >= 1);
         // T-94: kurze Meldungen hinter dem ℹ-Knopf; Klick öffnet die Liste darunter, Rechtsklick löscht alle.
         s.Ui.Verwaltung.Schliessen();
         s.Ui.Infos.AlleLoeschen();
