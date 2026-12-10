@@ -122,6 +122,8 @@ Ansicht: {0} ▾;
 "Ansichten wählen: Normal, Statik und im Motel Geld.
 T kurz antippen = zwischen Normal und der letzten Ansicht wechseln, T halten = Liste.
 ";
+Anzeige;
+Anzeige, Grafik, Spiel und Ton einstellen;
 Auf 100 % reparieren lassen (1 % Zustand kostet 0,5 % des Baupreises);
 "Auf den Boden klicken: zeigt die Bodenschichten an dieser Stelle bis 10 m Tiefe.
 Im Motel kostet sie 150 €, im Sandkasten nichts. Wo schon gebohrt wurde, kostet es nichts.";
@@ -341,6 +343,7 @@ Fundament {0} m tief: auf der Bodenlinie ziehen;
 Fundamente gibt es aus Mauerwerk (Stein) oder Stahlbeton.;
 Für dieses Bauteil nicht möglich.;
 Für eine Probebohrung auf den Boden klicken.;
+Ganzer Bildschirm oder Fenster (auch mit F11);
 Gast;
 Gast reist ab: {0};
 Gast: {0}, reist an Tag {1} ab · zufrieden zu {2:0} von 100;
@@ -364,6 +367,7 @@ Gewicht zusammen: {0};
 "Gewicht: {0}
 ";
 Gleichen Raum daneben bauen;
+Grafik;
 Grau = liegt auf dem Boden oder im Boden (Fundament) · Zickzack = Riss im Mauerwerk;
 Größer oder kleiner: Schrift, Knöpfe und Bild. Wächst schon von selbst mit dem Bildschirm mit (bei 4K doppelt so groß).;
 Gäste im Haus und belegte Zimmer. Letzte 24 Std.: {0} angekommen, {1} abgereist.;
@@ -447,7 +451,6 @@ Klick: hinspringen · Rechtsklick: einen Spieltag ausblenden;
 Klick: zum Zimmer springen;
 Klick: zwischen Anzahl und Prozent umschalten.;
 Komfort;
-Kommt mit einer späteren Fassung (Auto-Bremse, Währung);
 Kontostand am Ende: {0} · Kredit: {1};
 Kontostand und was der laufende Betrieb gestern gebracht hat (Einnahmen minus laufende Kosten, ohne Bauen und Forschung). Klick öffnet die Verwaltung (Taste O).;
 Krach! {0} Nr. {1} ist eingestürzt.;
@@ -512,9 +515,10 @@ Normale Geschwindigkeit (Taste 1): 2 Spielminuten je Sekunde;
 Nur die Texte kleiner oder größer, Knöpfe und Bild bleiben. Das Spielfeld zoomst du mit dem Mausrad.;
 "Nur im Sandkasten: deckt alle Bodenschichten auf.
 Im Spiel sieht man den Boden nur dort, wo man eine Probebohrung gemacht hat.";
-Oberflächengröße: {0} %;
+Oberflächengröße;
 Ofen in „{0}“ kalt – der Hausmeister schafft es nicht ({1} Öfen zu viel).;
 Optionen;
+Optionen schließen (Esc);
 Pacht;
 "Parkplatz
 {0} von {1} Stellplätzen, {2} gerade belegt. Jeder freie Stellplatz bringt etwa 0,3 Standardgäste am Tag; sie zahlen mehr als Rucksacktouristen und bleiben länger.";
@@ -577,7 +581,7 @@ Schließen (R oder Esc);
 Schließen (oder einfach daneben klicken);
 Schlägt 3 m vor. Breiter oder schmaler: mit dem Werkzeug „Raum“ einen Rahmen ziehen.;
 Schon erforscht.;
-Schriftgröße: {0} %;
+Schriftgröße;
 Schräglage {0}° ⚠;
 Schuld {0} · frei {1} · Zinsen {2} je Jahreszeit (nächste: {3});
 Schwierigkeit: {0};
@@ -597,6 +601,7 @@ Sonstige Erträge: {0};
 Soziales;
 Speichern;
 Speichern ging nicht: {0};
+Spiel;
 Spiel beenden;
 Spiel speichern (Strg+S);
 Standard;
@@ -638,8 +643,9 @@ Tipp ohne Bedingung: {0};
 Tipp schließen;
 Tipp-Kärtchen ein- oder ausschalten;
 Tipps aus;
-Tipps vom Hausmeister: an;
-Tipps vom Hausmeister: aus;
+Tipps vom Hausmeister;
+Ton;
+Ton und Musik kommen mit einer späteren Stufe.;
 Tragwerk;
 Tragwerk aus {0} neu: {1} ({2}, {3});
 Tragwerk belastet bis {0};
@@ -671,6 +677,7 @@ Verwaltung;
 Verwaltung schließen und dorthin springen;
 Viermal so schnell (Taste 3). Bei einer Warnung geht es auf 1× zurück.;
 Voll ausgebaut;
+Vollbild;
 "Von {0} bis {1}
 ";
 Voriger Rahmen ({0} m, {1}) nicht gebaut, verworfen.;
@@ -686,6 +693,7 @@ Wasserrohr;
 Wege;
 Weiter;
 Weiter mit letztem Spielstand;
+Weitere Einstellungen (z. B. Auto-Bremse, Währung) kommen mit späteren Stufen.;
 Weiterspielen;
 "Wenn {0} Nr. {1} weg ist, stürzt mit ein:
 {2}.
@@ -725,6 +733,7 @@ Zu wenig Geld: Es fehlen {0}.;
 Zufriedenheit;
 Zum Verschieben hier ziehen;
 Zur Stelle;
+Zurück;
 Zurück ins Hauptmenü;
 Zurück ins Hauptmenü. Nicht gespeicherter Fortschritt geht verloren.;
 Zurück ins Spiel (Esc);
@@ -815,6 +824,7 @@ zu teuer;
 {0:0} kW;
 {0:0} l/min;
 {0}  {1} {2}/Tag;
+{0} %;
 "{0} (Raum Nr. {1})
 ";
 {0} (trägt {1} je m²);

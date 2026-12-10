@@ -5,6 +5,8 @@ using Uprise.Core.Welt;
 namespace Uprise.Core.Tests;
 
 /// <summary>Bauplan 0.5, Teil A: Netz, Anschluss, Lastrechnung, Ueberlast (Prueffaelle 49–52, 59).</summary>
+// Fall 59 misst Zeit: läuft allein, nicht neben anderen Testklassen (sonst zu langsam auf vollem Prüfrechner).
+[Collection(Zeitmessung.Name)]
 public class VersorgungTests
 {
     private static readonly Leitungsregeln Regeln = Leitungsregeln.Standard();

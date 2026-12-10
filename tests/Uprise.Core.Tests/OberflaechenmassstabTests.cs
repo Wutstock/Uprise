@@ -17,12 +17,13 @@ public class OberflaechenmassstabTests
         Assert.Equal(erwartet, Oberflaechenmassstab.Automatisch(b, h));
 
     [Fact]
-    public void Regler_veraendert_den_Massstab_in_Stufen_und_springt_am_Ende_zurueck()
+    public void Regler_veraendert_den_Massstab_in_5_Prozent_Schritten()
     {
         Assert.Equal(2.5, Oberflaechenmassstab.Gesamt(3840, 2160, 125));
         Assert.Equal(0.75, Oberflaechenmassstab.Gesamt(1920, 1080, 75));
-        Assert.Equal(125, Oberflaechenmassstab.Naechste(100));
-        Assert.Equal(75, Oberflaechenmassstab.Naechste(150));
-        Assert.Equal(100, Oberflaechenmassstab.Gueltig(333));
+        Assert.Equal(1.05, Oberflaechenmassstab.Gesamt(1920, 1080, 105), 3);
+        Assert.Equal(110, Oberflaechenmassstab.Gueltig(108));
+        Assert.Equal(150, Oberflaechenmassstab.Gueltig(333));
+        Assert.Equal(75, Oberflaechenmassstab.Gueltig(10));
     }
 }

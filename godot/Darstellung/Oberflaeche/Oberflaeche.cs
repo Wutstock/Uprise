@@ -37,6 +37,7 @@ public partial class Oberflaeche : CanvasLayer
     /// <summary>Menues liegen ueber allem; die Hauptszene verbindet ihre Knoepfe direkt.</summary>
     internal Hauptmenue Hauptmenue { get; } = new();
     internal Pausemenue Pausemenue { get; } = new();
+    internal Optionsfenster Optionen { get; } = new();
     internal Pleitefenster Pleitefenster { get; } = new();
     internal Verwaltung Verwaltung => _verwaltung;
     internal Forschungsfenster Forschung => _forschung;
@@ -148,6 +149,25 @@ public partial class Oberflaeche : CanvasLayer
         AddChild(Pausemenue);
         AddChild(Pleitefenster);
         AddChild(Hauptmenue);
+        AddChild(Optionen); // über beiden Menüs (T-65)
+        Pausemenue.OptionenGedrueckt += OptionenZeigen;
+        Hauptmenue.OptionenGedrueckt += OptionenZeigen;
+        // Das Menü darunter scheint durch das Panel; solange die Optionen offen sind, steht es nicht da (T-65).
+        Optionen.VisibilityChanged += () =>
+        {
+            if (!Optionen.Visible && _optionenVon is not null) _optionenVon.Visible = true;
+        };
+    }
+
+    private Menue? _optionenVon;
+
+    /// <summary>Vor dem Öffnen den Vollbild-Schalter auf den echten Stand bringen (F11 schaltet auch ohne Fenster um).</summary>
+    internal void OptionenZeigen()
+    {
+        _optionenVon = Pausemenue.Visible ? Pausemenue : Hauptmenue.Visible ? Hauptmenue : null;
+        if (_optionenVon is not null) _optionenVon.Visible = false;
+        Optionen.VollbildAnzeigen(DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Fullscreen);
+        Optionen.Visible = true;
     }
 
     /// <summary>Was nur im Sandkasten gebraucht wird (Beispiele, Boden zeigen), verschwindet im Motel.</summary>
@@ -182,7 +202,7 @@ public partial class Oberflaeche : CanvasLayer
     /// <summary>Info am Mauszeiger (T-13).</summary>
     internal Kurzinfokarte Kurzinfo { get; } = new();
 
-    public bool MenueOffen => Hauptmenue.Visible || Pausemenue.Visible || Pleitefenster.Visible;
+    public bool MenueOffen => Hauptmenue.Visible || Pausemenue.Visible || Pleitefenster.Visible || Optionen.Visible;
 
     // ---------- Anzeigen ----------
 

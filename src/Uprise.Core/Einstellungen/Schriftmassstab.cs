@@ -7,8 +7,8 @@ namespace Uprise.Core.Einstellungen;
 /// </summary>
 public static class Schriftmassstab
 {
-    /// <summary>Stufen des Reglers in Prozent; 100 % = Schrift wie bisher.</summary>
-    public static readonly IReadOnlyList<int> Stufen = new[] { 70, 80, 90, 100, 115, 130 };
+    /// <summary>Regler 70–130 % in 5-%-Schritten (T-65); 100 % = Schrift wie bisher.</summary>
+    public static readonly Prozentregler Regler = new(70, 130, 100);
 
     public const int Standard = 100;
 
@@ -19,13 +19,6 @@ public static class Schriftmassstab
     public static int Groesse(int grundPunkt, int reglerProzent) =>
         Math.Max(Kleinste, (int)Math.Round(grundPunkt * Gueltig(reglerProzent) / 100.0));
 
-    /// <summary>Nächste Reglerstufe (nach der größten wieder die kleinste).</summary>
-    public static int Naechste(int reglerProzent)
-    {
-        int i = Stufen.ToList().IndexOf(Gueltig(reglerProzent));
-        return Stufen[(i + 1) % Stufen.Count];
-    }
-
-    /// <summary>Unbekannter Wert (z. B. aus einer alten Datei) wird zu 100 %.</summary>
-    public static int Gueltig(int reglerProzent) => Stufen.Contains(reglerProzent) ? reglerProzent : Standard;
+    /// <summary>Unbekannter Wert wird in den Bereich geholt und auf 5 % gerundet.</summary>
+    public static int Gueltig(int reglerProzent) => Regler.Gueltig(reglerProzent);
 }

@@ -7,8 +7,8 @@ namespace Uprise.Core.Einstellungen;
 /// </summary>
 public static class Oberflaechenmassstab
 {
-    /// <summary>Stufen des Reglers in Prozent; 100 % = so groß, wie es für den Bildschirm passt.</summary>
-    public static readonly IReadOnlyList<int> Stufen = new[] { 75, 100, 125, 150 };
+    /// <summary>Regler 75–150 % in 5-%-Schritten (T-65); 100 % = so groß, wie es für den Bildschirm passt.</summary>
+    public static readonly Prozentregler Regler = new(75, 150, 100);
 
     public const int Standard = 100;
 
@@ -27,13 +27,7 @@ public static class Oberflaechenmassstab
     public static double Gesamt(int breitePx, int hoehePx, int reglerProzent) =>
         Math.Max(0.5, Automatisch(breitePx, hoehePx) * Gueltig(reglerProzent) / 100.0);
 
-    /// <summary>Nächste Reglerstufe (nach der größten wieder die kleinste).</summary>
-    public static int Naechste(int reglerProzent)
-    {
-        int i = Stufen.ToList().IndexOf(Gueltig(reglerProzent));
-        return Stufen[(i + 1) % Stufen.Count];
-    }
 
-    /// <summary>Unbekannter Wert (z. B. aus einer alten Datei) wird zu 100 %.</summary>
-    public static int Gueltig(int reglerProzent) => Stufen.Contains(reglerProzent) ? reglerProzent : Standard;
+    /// <summary>Unbekannter Wert wird in den Bereich geholt und auf 5 % gerundet.</summary>
+    public static int Gueltig(int reglerProzent) => Regler.Gueltig(reglerProzent);
 }

@@ -27,7 +27,7 @@ internal sealed class Tippsteuerung
             Schliessen();
             SetzeAn(false);
         };
-        ui.Pausemenue.TippsGedrueckt += () => SetzeAn(_tipps.Aus);
+        ui.Optionen.TippsGeaendert += SetzeAn;
         Laden();
     }
 
@@ -50,7 +50,7 @@ internal sealed class Tippsteuerung
     {
         _tipps.Aus = !an;
         if (!an) _ui.Tipp.Visible = false;
-        _ui.Pausemenue.TippsAnzeigen(an);
+        _ui.Optionen.TippsAnzeigen(an);
         Speichern();
     }
 
@@ -93,7 +93,7 @@ internal sealed class Tippsteuerung
             foreach (var id in (string[])datei.GetValue("tipps", "gesehen", System.Array.Empty<string>())) _tipps.Merken(id);
         }
         else _tipps.Aus = false;
-        _ui.Pausemenue.TippsAnzeigen(!_tipps.Aus);
+        _ui.Optionen.TippsAnzeigen(!_tipps.Aus);
     }
 
     private void Speichern()

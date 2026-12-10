@@ -248,6 +248,8 @@ public partial class Hauptszene : Node2D
         _tasten.Belegen(Tastenbelegung.Forschung, _personal.ForschungUmschalten);
         _tasten.Belegen(Tastenbelegung.Karte, _gaeste.KarteUmschalten);
         _tasten.Belegen(Tastenbelegung.Vollbild, VollbildUmschalten);
+        _ui.Optionen.VollbildGeaendert += an => DisplayServer.WindowSetMode(
+            an ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Maximized);
     }
 
     // ---------- Zeit (Stufe 0.3) ----------
@@ -445,7 +447,9 @@ public partial class Hauptszene : Node2D
                 _werkzeug.Bewegt(Maus());
                 break;
             case InputEventKey { Pressed: true, Echo: false } taste when _ui.MenueOffen:
-                if (_ui.Pausemenue.Visible && taste.IsActionPressed(Tastenbelegung.Abbrechen)) PausemenueSchliessen();
+                // Esc schließt zuerst die Optionen, dann das Pausemenü (T-65).
+                if (_ui.Optionen.Visible && taste.IsActionPressed(Tastenbelegung.Abbrechen)) _ui.Optionen.Visible = false;
+                else if (_ui.Pausemenue.Visible && taste.IsActionPressed(Tastenbelegung.Abbrechen)) PausemenueSchliessen();
                 break;
             case InputEventKey { Echo: false } t when t.IsAction(Tastenbelegung.StatikAnsicht):
                 // T antippen = Normal/letzte Ansicht, T halten = Auswahlliste (UI-Konzept 6, F-UI-05).
