@@ -3,6 +3,7 @@ using Uprise.Core.Boden;
 using Uprise.Core.Gaeste;
 using Uprise.Core.Geld;
 using Uprise.Core.Versagen;
+using Uprise.Core.Versorgung;
 using Uprise.Core.Wissen;
 
 namespace Uprise.Core.Welt;
@@ -44,7 +45,15 @@ public sealed class Spielwelt
         Forschung.Abgeschlossen += id => { if (id == "haltestelle2") Aussenanlagen.Stufe2Erlaubt = true; };
         Berichte.Gaeste = Gaeste;
         Verlauf = new Verlauf(bauwerk);
-        Baufirma = new Baufirma(bauwerk, Raumplan, Verlauf, Kasse);
+        var leitungsregeln = Leitungsregeln.Standard();
+        Raumplan.ZwischendeckeKgM2 = leitungsregeln.ZwischendeckeKgM2;
+        Leitungen = new Leitungsplan(leitungsregeln, new Leitungsplatz(bauwerk, Raumplan, leitungsregeln))
+        {
+            Erforscht = id => Art != Spielart.Motel || Forschung.Erforscht(id),
+        };
+        bauwerk.Geaendert += () => Leitungen.Aufraeumen();
+        Raumplan.Geaendert += () => Leitungen.Aufraeumen();
+        Baufirma = new Baufirma(bauwerk, Raumplan, Verlauf, Kasse, Leitungen);
         Betriebskosten.Bautrupps = () => Baufirma.Trupps;
         Raumbau = new Raumbau(bauwerk, Raumplan, Baufirma);
         Zeit = new Zeitlauf(bauwerk);
@@ -138,7 +147,18 @@ public sealed class Spielwelt
         var raum = Raumplan.Finde(id);
         double zurueck = Raumplan.Abreissen(id);
         if (zurueck < 0 || raum is null) return false;
+        if (raum.Zwischendecke) zurueck += Baufirma.ZwischendeckePreis(raum) * Leitungen.Regeln.AbrissErstattung;
         Kasse.Buchen(Buchungsgruppe.Bau, Texte.Sprache.T("Abriss {0}", Raumplan.Katalog[raum.ArtId].Name), zurueck);
+        return true;
+    }
+
+    /// <summary>Leitung abreissen: 30 % des Preises zurueck (Bauplan 0.5, 4.3).</summary>
+    public bool LeitungAbreissen(int id)
+    {
+        var l = Leitungen.Finde(id);
+        double zurueck = Leitungen.Abreissen(id);
+        if (zurueck < 0 || l is null) return false;
+        Kasse.Buchen(Buchungsgruppe.Bau, Texte.Sprache.T("Abriss {0}", Leitungen.Regeln[l.MaterialId].Name), zurueck);
         return true;
     }
 
@@ -185,6 +205,9 @@ public sealed class Spielwelt
 
     /// <summary>Die Baufirma: Bauauftraege mit Bauzeit (Bauplan 0.4, Abschnitt 8).</summary>
     public Baufirma Baufirma { get; }
+
+    /// <summary>Strom- und Wasserleitungen (Stufe 0.5).</summary>
+    public Leitungsplan Leitungen { get; }
 
     /// <summary>Standard-Tragwerk und Kosten fuer neue Raeume.</summary>
     public Raumbau Raumbau { get; }
@@ -275,6 +298,7 @@ public sealed class Spielwelt
         Bauwerk.Leeren(1, 1, 1);
         Raumplan.Leeren();
         Baufirma.Leeren();
+        Leitungen.Leeren();
         Verlauf.Leeren();
         Kredit.Setzen(0);
         Pleite.Zuruecksetzen();

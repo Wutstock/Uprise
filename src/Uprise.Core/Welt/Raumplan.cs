@@ -204,11 +204,31 @@ public sealed class Raumplan
     /// </summary>
     public IEnumerable<Testlast> LastenVon(Raum r)
     {
-        if (r.Stockwerk == 0 || r.ImBau) yield break;
+        if (r.ImBau) yield break;
+        if (r.Zwischendecke)
+        {
+            // Haengt an der Decke ueber dem Raum (Bauplan 0.5, 4.2: 25 kg/m²).
+            double haengend = ZwischendeckeKgM2 * Materialkatalog.GebaeudetiefeMeter / 1000;
+            int oben = r.DeckeM(Katalog.RaumhoeheM) * Punkt.ViertelJeMeter;
+            for (int m = r.VonM; m < r.BisM; m++)
+                yield return new Testlast(-(r.Id * 1000 + 500 + m), new Punkt(m * Punkt.ViertelJeMeter + 2, oben), haengend);
+        }
+        if (r.Stockwerk == 0) yield break;
         double tonnen = Katalog[r.ArtId].NutzlastKgM2 * Materialkatalog.GebaeudetiefeMeter / 1000;
         int y = r.BodenM(Katalog.RaumhoeheM) * Punkt.ViertelJeMeter;
         for (int m = r.VonM; m < r.BisM; m++)
             yield return new Testlast(-(r.Id * 1000 + m), new Punkt(m * Punkt.ViertelJeMeter + 2, y), tonnen);
+    }
+
+    /// <summary>Gewicht einer Zwischendecke je m² (aus <c>leitungen.json</c>, setzt die Spielwelt).</summary>
+    public double ZwischendeckeKgM2 { get; set; } = 25;
+
+    /// <summary>Die Baufirma hat eine Zwischendecke eingebaut (oder sie wird entfernt).</summary>
+    public void ZwischendeckeSetzen(int id, bool vorhanden)
+    {
+        if (!_raeume.TryGetValue(id, out var r) || r.Zwischendecke == vorhanden) return;
+        _raeume[id] = r with { Zwischendecke = vorhanden };
+        LastenWeitergeben();
     }
 
     /// <summary>Gibt die Raumlasten an das Bauwerk in der Mitte des Meters (Gebaeudetiefe 6 m).</summary>

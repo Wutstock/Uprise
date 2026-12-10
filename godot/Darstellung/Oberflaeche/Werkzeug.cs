@@ -15,6 +15,10 @@ public enum Werkzeug
     Abriss,
     Treppe,
     Flur,
+    Installationswand,
+    Stromkabel,
+    Wasserrohr,
+    Zwischendecke,
 }
 
 /// <summary>Gruppen des Baumenues (UI-Konzept 2 B und 3): oben die Gruppe, darunter ihre Eintraege.</summary>
@@ -23,5 +27,6 @@ public enum Baugruppe
     Raeume,
     Tragwerk,
     Wege,
+    Versorgung,
     Werkzeuge,
 }

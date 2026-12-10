@@ -1,0 +1,117 @@
+namespace Uprise.Core.Versorgung;
+
+/// <summary>Ein Raum, der aus dem Netz versorgt werden will: wo er anschliessen kann und wie viel er braucht.</summary>
+public sealed record Verbraucher(int Id, IReadOnlyList<Punkt> Anschlusspunkte, double Bedarf);
+
+/// <summary>
+/// Last je Leitung und Versorgung je Raum fuer ein Medium (Bauplan 0.5, Abschnitte 5.4 und 5.5).
+/// Last eines Stuecks = Summe aller Raeume dahinter; Auslastung = Last / Kapazitaet; der Hausanschluss zaehlt mit.
+/// </summary>
+public sealed class Lastergebnis
+{
+    /// <summary>Kennung des Hausanschlusses in <see cref="Ueberlastet"/> und bei Sicherungen.</summary>
+    public const int HausanschlussId = 0;
+
+    public required IReadOnlyDictionary<int, double> Last { get; init; }
+    public required IReadOnlyDictionary<int, double> Auslastung { get; init; }
+    public required double HausanschlussLast { get; init; }
+    public required double HausanschlussAuslastung { get; init; }
+    /// <summary>Je Raum 0–1: wie viel von seinem Bedarf ankommt (0 = nicht angeschlossen oder Sicherung raus).</summary>
+    public required IReadOnlyDictionary<int, double> Anteil { get; init; }
+    internal Wegbaum Baum { get; init; } = null!;
+    /// <summary>Je angeschlossenem Raum sein Anschlusspunkt im Netz.</summary>
+    internal IReadOnlyDictionary<int, Punkt> Knoten { get; init; } = new Dictionary<int, Punkt>();
+    /// <summary>Leitungen (und <see cref="HausanschlussId"/>) mit mehr als 100 %, gerechnet ohne ausgeloeste Sicherungen.</summary>
+    public required IReadOnlySet<int> Ueberlastet { get; init; }
+
+    public bool Angeschlossen(int raumId) => Knoten.ContainsKey(raumId);
+
+    public int AnzahlAngeschlossen => Knoten.Count;
+
+    /// <summary>Die Leitungen auf dem Weg des Raums zum Hausanschluss (leer, wenn nicht angeschlossen).</summary>
+    public IReadOnlyList<int> Weg(int raumId) => Knoten.TryGetValue(raumId, out var k)
+        ? Baum.Weg(k).Select(s => s.LeitungId).Distinct().ToList() : Array.Empty<int>();
+}
+
+/// <summary>
+/// Rechnet ein Netz durch (Bauplan 0.5, Abschnitt 5.4/5.5; Ziel unter 5 ms bei 1.000 Stuecken). Strom: hinter einer
+/// ausgeloesten Sicherung kommt nichts an. Wasser: hinter einem ueberlasteten Stueck „troepfelt“ es (Kapazitaet / Last).
+/// Wird nur gerechnet, wenn sich Netz oder Raeume aendern (Aufrufer entscheidet).
+/// </summary>
+public static class Lastrechnung
+{
+    public static Lastergebnis Rechne(Medium medium, IEnumerable<Leitung> leitungen, Punkt hausanschluss, double hausKapazitaet,
+        Func<Leitung, double> kapazitaet, IReadOnlyList<Verbraucher> verbraucher, IReadOnlySet<int>? sicherungenRaus = null)
+    {
+        sicherungenRaus ??= new HashSet<int>();
+        var netz = new Leitungsnetz(leitungen, verbraucher.SelectMany(v => v.Anschlusspunkte).Append(hausanschluss));
+        var baum = netz.Wege(hausanschluss);
+        bool hausAmNetz = netz.Leitungen.Any(l => l.Enthaelt(hausanschluss));
+        var kap = netz.Leitungen.ToDictionary(l => l.Id, kapazitaet);
+
+        // Je Raum der naechste erreichbare Anschlusspunkt.
+        var knotenVon = new Dictionary<int, Punkt>();
+        if (hausAmNetz)
+            foreach (var v in verbraucher)
+            {
+                Punkt? best = null;
+                foreach (var p in v.Anschlusspunkte)
+                    if (baum.Erreichbar(p) && (best is null || baum.Abstand(p) < baum.Abstand(best.Value))) best = p;
+                if (best is { } b) knotenVon[v.Id] = b;
+            }
+
+        // Last: Bedarf am Knoten, dann von aussen nach innen zum Vorgaenger aufsummieren (Teilbaum-Summen).
+        var reihenfolge = baum.NachAbstand().ToList();
+        var knotenLast = new Dictionary<Punkt, double>();
+        foreach (var v in verbraucher)
+            if (knotenVon.TryGetValue(v.Id, out var k)) knotenLast[k] = knotenLast.GetValueOrDefault(k) + v.Bedarf;
+        var last = netz.Leitungen.ToDictionary(l => l.Id, _ => 0.0);
+        for (int i = reihenfolge.Count - 1; i > 0; i--)
+        {
+            var knoten = reihenfolge[i];
+            if (baum.Vorgaenger(knoten) is not { } vor) continue;
+            double l = knotenLast.GetValueOrDefault(knoten);
+            if (l <= 0) continue;
+            knotenLast[vor.Von] = knotenLast.GetValueOrDefault(vor.Von) + l;
+            last[vor.LeitungId] = Math.Max(last[vor.LeitungId], l); // staerkstes Teilstueck der Leitung
+        }
+        var auslastung = last.ToDictionary(x => x.Key, x => kap[x.Key] <= 0 ? 0 : x.Value / kap[x.Key]);
+        double hausLast = verbraucher.Where(v => knotenVon.ContainsKey(v.Id)).Sum(v => v.Bedarf);
+        double hausAus = hausKapazitaet <= 0 ? 0 : hausLast / hausKapazitaet;
+        var ueber = auslastung.Where(x => x.Value > 1 + 1e-9).Select(x => x.Key).ToHashSet();
+        if (hausAus > 1 + 1e-9) ueber.Add(Lastergebnis.HausanschlussId);
+
+        // Was ankommt, von innen nach aussen: Strom 0 hinter einer ausgeloesten Sicherung, Wasser Kapazitaet / Last.
+        bool hausRaus = medium == Medium.Strom && sicherungenRaus.Contains(Lastergebnis.HausanschlussId);
+        var knotenAnteil = new Dictionary<Punkt, double>();
+        foreach (var knoten in reihenfolge)
+        {
+            if (baum.Vorgaenger(knoten) is not { } vor)
+            {
+                knotenAnteil[knoten] = hausRaus ? 0 : medium == Medium.Wasser && hausAus > 1 ? 1 / hausAus : 1;
+                continue;
+            }
+            double a = knotenAnteil[vor.Von];
+            if (medium == Medium.Strom) { if (sicherungenRaus.Contains(vor.LeitungId)) a = 0; }
+            else
+            {
+                double l = knotenLast.GetValueOrDefault(knoten);
+                if (l > kap[vor.LeitungId]) a = Math.Min(a, kap[vor.LeitungId] / l);
+            }
+            knotenAnteil[knoten] = a;
+        }
+        var anteil = verbraucher.ToDictionary(v => v.Id, v => knotenVon.TryGetValue(v.Id, out var k) ? knotenAnteil[k] : 0);
+
+        return new Lastergebnis
+        {
+            Last = last,
+            Auslastung = auslastung,
+            HausanschlussLast = hausLast,
+            HausanschlussAuslastung = hausAus,
+            Anteil = anteil,
+            Baum = baum,
+            Knoten = knotenVon,
+            Ueberlastet = ueber,
+        };
+    }
+}

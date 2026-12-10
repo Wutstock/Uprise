@@ -329,6 +329,10 @@ Stufe 0.5 gilt als fertig, wenn:
 | A8 | Der Hausmeister schaltet eine Sicherung selbst wieder ein, sobald die Last passt; der Spieler kann es sofort per Klick |
 | A9 | Leitungen kosten nur Geld, kein Lagermaterial (DR 4.3 nennt „Geld und Material“; ein Materiallager gibt es noch nicht) |
 | A10 | Abriss einer Leitung gibt 30 % zurück, wie beim Raum |
+| A11 | (10.12.2026, Teil B) Die Zwischendecke reicht immer über die ganze Raumbreite; Bauzeit 0,5 Stunden je Meter mit Höhenaufschlag |
+| A12 | (10.12.2026, Teil B) Die Installationswand rechnet in der Statik wie die Wand mit dem 1,5-Fachen an Material (so viel, wie sie mehr wiegt) |
+| A13 | (10.12.2026, Teil B) Strg+Z holt beim Sandkasten-Abriss nur das Bauteil zurück, nicht die Leitungen darin |
+| A14 | (10.12.2026, Teil B) Eine einzelne Leitung entfernt man über das Rechtsklick-Menü (kommt mit Teil E); das Abriss-Werkzeug trifft weiter das Bauteil |
 
 ---
 
@@ -373,3 +377,4 @@ Beantwortet am 09.12.2026: „Beides freigegeben“, beide Vorschläge gelten.
 |---|---|---|
 | 0.1 | 09.12.2026 | Erste Fassung (Felix) nach Fahrplan DR v0.24 und OFFEN.md; Prüfung Emre und Leyla eingearbeitet; Fragen F1–F2 an Norman |
 | 1.0 | 09.12.2026 | Norman: F1 ja (Plan freigegeben), F2 ja (kleines Ofenfeuer). Teil 0 (Balance V1–V4) umgesetzt. Programmierung startet nach Normans Test von 0.4 |
+| 1.1 | 10.12.2026 | Teil A (Netz, Prüffälle 49–52, 59) und Teil B (Leitungen bauen, Prüffälle 47–48) umgesetzt (Felix); Annahmen A11–A14 ergänzt, geprüft von Leyla (Regeln/Zahlen) und Emre (Bedienung) |

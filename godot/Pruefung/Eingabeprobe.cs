@@ -179,6 +179,43 @@ public static class Eingabeprobe
         await Klick(s, s.ZuBildschirm(62, 0.2));
         Pruefe("Abriss-Werkzeug räumt Trümmer", !s.Bauwerk.Grundstueck.Truemmer.Any());
 
+        // ---- Stufe 0.5, Teil B: Leitungen bauen ----
+        // 19b. Gruppe „Versorgung“: Kabel in die Decke, Rohr in die Wand, dickes Kabel nicht in die normale Wand, Installationswand.
+        s.Kamera.Zentriere(Mass.ZuPixel(43, 2));
+        await Bild(s, 2);
+        await WerkzeugKlick(s, Werkzeug.Wand);
+        await Ziehen(s, (40.2, 0), (40.2, 3));
+        await Ziehen(s, (46.2, 0), (46.2, 3));
+        await WerkzeugKlick(s, Werkzeug.Decke);
+        await Ziehen(s, (40, 3), (46, 3));
+        await WerkzeugKlick(s, Werkzeug.Stromkabel);
+        Pruefe("Gruppe Versorgung mit Stromkabel, Wasserrohr, Installationswand, Zwischendecke",
+            s.Ui.Leiste.Gruppe == Baugruppe.Versorgung && s.Ui.Leiste.WerkzeugSichtbar(Werkzeug.Wasserrohr)
+            && s.Ui.Leiste.WerkzeugSichtbar(Werkzeug.Installationswand) && s.Ui.Leiste.WerkzeugSichtbar(Werkzeug.Zwischendecke));
+        await Ziehen(s, (40.6, 3.1), (45.4, 3.2));
+        Pruefe("Stromkabel in der Decke, rastet auf 1 m", s.Welt.Leitungen.Alle.Any(l => l.Medium == Uprise.Core.Versorgung.Medium.Strom
+            && l.Start == Punkt.AusMetern(41, 3) && l.Ende == Punkt.AusMetern(45, 3) && l.Fertig));
+        await WerkzeugKlick(s, Werkzeug.Wasserrohr);
+        await Ziehen(s, (40.1, 0.2), (40.1, 2.9));
+        Pruefe("Wasserrohr senkrecht in der Wand", s.Welt.Leitungen.Alle.Any(l => l.Medium == Uprise.Core.Versorgung.Medium.Wasser && l.IstSenkrecht));
+        await WerkzeugKlick(s, Werkzeug.Stromkabel);
+        int leitungen = s.Welt.Leitungen.Alle.Count;
+        await Ziehen(s, (46.1, 0.2), (46.1, 2.9));
+        await WerkzeugKlick(s, Werkzeug.Stromkabel);
+        await Ziehen(s, (46.1, 0.2), (46.1, 2.9));
+        Pruefe("Normale Wand fasst nur eine Leitung (zweite abgelehnt)", s.Welt.Leitungen.Alle.Count == leitungen + 1);
+        await WerkzeugKlick(s, Werkzeug.Installationswand);
+        await Ziehen(s, (43.2, 0), (43.2, 3));
+        Pruefe("Installationswand gebaut", s.Bauwerk.Bauteile.Any(b => b.Art == BauteilArt.Installationswand && b.Start == Punkt.AusMetern(43, 0)));
+        await WerkzeugKlick(s, Werkzeug.Abriss);
+        var wand = s.Bauwerk.Bauteile.First(b => b.Art == BauteilArt.Wand && b.Start == Punkt.AusMetern(40, 0));
+        await Klick(s, s.ZuBildschirm(40, 1.5));
+        Pruefe("Abriss fragt nach den Leitungen in der Wand", s.Ui.RueckfrageOffen);
+        s.Ui.RueckfrageBeantworten(true);
+        await Bild(s, 2);
+        Pruefe("Rohr mit der Wand abgerissen", s.Bauwerk.Finde(wand.Id) is null
+            && !s.Welt.Leitungen.Alle.Any(l => l.Medium == Uprise.Core.Versorgung.Medium.Wasser));
+
         // 20. Ueberlastete Stuetze (Beispiel 6) knarzt und bricht nach etwa 2,7 Spielstunden.
         s.BeispielLaden(5);
         s.TempoSetzen(4);

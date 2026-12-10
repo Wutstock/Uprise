@@ -39,14 +39,34 @@ internal sealed class Abrissaktion
     public void Abreissen(int id)
     {
         var mit = _k.Bauwerk.MitEinsturz(id);
-        if (mit.Count == 0)
+        var teil = _k.Bauwerk.Finde(id);
+        if (teil is null) return;
+        var leitungen = _k.Welt.Leitungen.Im(teil);
+        if (mit.Count == 0 && leitungen.Count == 0)
         {
             OhneFrage(id);
             return;
         }
-        var teil = _k.Bauwerk.Finde(id)!;
-        _k.Ui.Rueckfrage(T("Wenn {0} Nr. {1} weg ist, stürzt mit ein:\n{2}.\n\n", Bauteil.ArtName(teil.Art), id, Bauwerk.Aufzaehlen(mit)) +
-            T("Mit Strg+Z lässt sich das zurücknehmen."), () => OhneFrage(id));
+        string text = mit.Count == 0 ? "" : T("Wenn {0} Nr. {1} weg ist, stürzt mit ein:\n{2}.\n\n", Bauteil.ArtName(teil.Art), id, Bauwerk.Aufzaehlen(mit));
+        if (leitungen.Count > 0)
+            text += T("In diesem Bauteil liegen {0} Stromkabel und {1} Wasserrohre. Sie werden mit abgerissen.\n\n",
+                leitungen.Count(l => l.Medium == Uprise.Core.Versorgung.Medium.Strom), leitungen.Count(l => l.Medium == Uprise.Core.Versorgung.Medium.Wasser));
+        _k.Ui.Rueckfrage(text + T("Mit Strg+Z lässt sich das zurücknehmen."), () => OhneFrage(id));
+    }
+
+    /// <summary>Leitung abreissen (Bauplan 0.5, 4.3): 30 % zurueck, ohne Rueckfrage (kleiner Betrag).</summary>
+    public void LeitungAbreissen(int id)
+    {
+        if (_k.Welt.Leitungen.Finde(id) is not { } l) return;
+        string name = _k.Welt.Leitungen.Regeln[l.MaterialId].Name;
+        if (!l.Fertig)
+        {
+            _k.Ui.Meldung(T("Die Leitung ist noch Baustelle – in der Baustellenliste abbrechen."), fehler: true);
+            return;
+        }
+        _k.Welt.LeitungAbreissen(id);
+        _k.Ui.Meldung(T("{0} abgerissen.", name));
+        _k.Aktualisieren();
     }
 
     private void OhneFrage(int id)

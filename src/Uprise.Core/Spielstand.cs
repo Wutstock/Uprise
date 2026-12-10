@@ -4,6 +4,7 @@ using Uprise.Core.Belegschaft;
 using Uprise.Core.Boden;
 using Uprise.Core.Gaeste;
 using Uprise.Core.Geld;
+using Uprise.Core.Versorgung;
 using Uprise.Core.Welt;
 using static Uprise.Core.Texte.Sprache;
 
@@ -34,6 +35,7 @@ public static class Spielstand
     public static string Speichern(Spielwelt welt)
     {
         var dto = Dto(welt.Bauwerk, welt.Art, welt.Raumplan, welt.Baufirma);
+        dto.Leitungen = LeitungenDto.Von(welt.Leitungen);
         if (welt.Art == Spielart.Motel)
         {
             dto.Geld = GeldDto.Von(welt);
@@ -48,6 +50,7 @@ public static class Spielstand
     public static void Laden(Spielwelt welt, string json)
     {
         var dto = Uebernehmen(welt.Bauwerk, json, welt.Raumplan, welt.Baufirma);
+        (dto.Leitungen ?? new LeitungenDto()).Einsetzen(welt.Leitungen);
         var art = dto.Spielart ?? Spielart.Sandkasten;
         var geld = dto.Geld;
         var grad = Schwierigkeit.Finde(geld?.Grad ?? "normal");
@@ -100,7 +103,7 @@ public static class Spielstand
             Spielart = art == Spielart.Motel ? art : null,
             NaechsteRaumId = raeume is { Anzahl: > 0 } ? raeume.NaechsteId : null,
             Raeume = raeume is { Anzahl: > 0 }
-                ? raeume.Raeume.Select(r => new RaumDto { Id = r.Id, Art = r.ArtId, Von = r.VonM, Bis = r.BisM, Stockwerk = r.Stockwerk, Zustand = r.Zustand, Kaputt = r.Kaputt, ImBau = r.ImBau }).ToList()
+                ? raeume.Raeume.Select(r => new RaumDto { Id = r.Id, Art = r.ArtId, Von = r.VonM, Bis = r.BisM, Stockwerk = r.Stockwerk, Zustand = r.Zustand, Kaputt = r.Kaputt, ImBau = r.ImBau, Zwischendecke = r.Zwischendecke }).ToList()
                 : null,
             Baufirma = firma is { Auftraege.Count: > 0 } ? BaufirmaDto.Von(firma) : null,
             Spielminuten = bauwerk.Spielminuten,
@@ -225,7 +228,7 @@ public static class Spielstand
             raeume.Leeren(dto.NaechsteRaumId ?? 1);
             foreach (var r in dto.Raeume ?? new())
                 if (raeume.Katalog.Gibt(r.Art ?? ""))
-                    raeume.Einsetzen(new Raum(r.Id, r.Art!, r.Von, r.Bis, r.Stockwerk, Math.Clamp(r.Zustand, 0, 1), r.Kaputt, r.ImBau));
+                    raeume.Einsetzen(new Raum(r.Id, r.Art!, r.Von, r.Bis, r.Stockwerk, Math.Clamp(r.Zustand, 0, 1), r.Kaputt, r.ImBau, r.Zwischendecke));
         }
         if (firma is not null)
         {
@@ -456,6 +459,8 @@ public static class Spielstand
                     Stunden = s.Stunden,
                     Preis = s.PreisEuro,
                     Teil = s.Teil is { } t ? BauteilDto.Von(t) : null,
+                    Leitung = s.LeitungId,
+                    Zwischendecke = s.ZwischendeckeRaumId,
                 }).ToList(),
             }).ToList(),
         };
@@ -473,7 +478,7 @@ public static class Spielstand
         public double Stunden { get; set; }
         public List<SchrittDto> Schritte { get; set; } = new();
 
-        public Bauauftrag Auftrag() => new(Id, Titel, Schritte.Select(s => new Bauschritt(s.Teil?.Teil(), s.Stunden, s.Preis)).ToList(), RaumId);
+        public Bauauftrag Auftrag() => new(Id, Titel, Schritte.Select(s => new Bauschritt(s.Teil?.Teil(), s.Stunden, s.Preis, s.Leitung, s.Zwischendecke)).ToList(), RaumId);
     }
 
     private sealed class SchrittDto
@@ -483,6 +488,53 @@ public static class Spielstand
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public BauteilDto? Teil { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public int? Leitung { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public int? Zwischendecke { get; set; }
+    }
+
+    /// <summary>Strom- und Wasserleitungen (Stufe 0.5). Unbekannte Materialien werden beim Laden uebergangen.</summary>
+    private sealed class LeitungenDto
+    {
+        public int NaechsteId { get; set; } = 1;
+        public List<LeitungDto> Liste { get; set; } = new();
+
+        public static LeitungenDto? Von(Leitungsplan plan) => plan.Alle.Count == 0 ? null : new LeitungenDto
+        {
+            NaechsteId = plan.NaechsteId,
+            Liste = plan.Alle.Select(l => new LeitungDto
+            {
+                Id = l.Id, Medium = l.Medium, Material = l.MaterialId, X1 = l.Start.X, Y1 = l.Start.Y, X2 = l.Ende.X, Y2 = l.Ende.Y,
+                Zustand = l.Zustand, Fertig = l.Fertig,
+            }).ToList(),
+        };
+
+        public void Einsetzen(Leitungsplan plan)
+        {
+            plan.Leeren(Math.Max(1, NaechsteId));
+            foreach (var l in Liste)
+            {
+                if (!plan.Regeln.Materialien.Any(m => m.Id == l.Material) || (l.X1 != l.X2 && l.Y1 != l.Y2)) continue;
+                plan.Einsetzen(Leitung.Gerade(l.Id, l.Medium, l.Material!, new Punkt(l.X1, l.Y1), new Punkt(l.X2, l.Y2),
+                    Math.Clamp(l.Zustand, 0, 1), l.Fertig));
+            }
+        }
+    }
+
+    private sealed class LeitungDto
+    {
+        public int Id { get; set; }
+        public Medium Medium { get; set; }
+        public string? Material { get; set; }
+        public int X1 { get; set; }
+        public int Y1 { get; set; }
+        public int X2 { get; set; }
+        public int Y2 { get; set; }
+        public double Zustand { get; set; } = 1;
+        public bool Fertig { get; set; } = true;
     }
 
     private sealed class RaumDto
@@ -497,6 +549,9 @@ public static class Spielstand
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public bool ImBau { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public bool Zwischendecke { get; set; }
     }
 
     private sealed class DateiDto
@@ -510,6 +565,10 @@ public static class Spielstand
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public BaufirmaDto? Baufirma { get; set; }
+
+        /// <summary>Seit Stufe 0.5; fehlt in aelteren Staenden.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public LeitungenDto? Leitungen { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public GeldDto? Geld { get; set; }

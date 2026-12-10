@@ -3,6 +3,7 @@ using Godot;
 using Uprise.Core;
 using Uprise.Core.Statik;
 using Uprise.Core.Versagen;
+using Uprise.Core.Versorgung;
 using Uprise.Core.Welt;
 using Uprise.Darstellung.Werkzeuge;
 
@@ -58,11 +59,12 @@ public partial class Hauptszene : Node2D
 
         _kamera = new Kamera();
         AddChild(_kamera);
-        _ansicht = new BauAnsicht { Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Baufirma = _welt.Baufirma, Gaeste = _welt.Gaeste, Kamera = _kamera, Grafik = Grafiksatz.Laden() };
+        _ansicht = new BauAnsicht { Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Baufirma = _welt.Baufirma, Gaeste = _welt.Gaeste, Leitungen = _welt.Leitungen, Kamera = _kamera, Grafik = Grafiksatz.Laden() };
         AddChild(_ansicht);
         _ui = new Oberflaeche();
         AddChild(_ui);
         _ui.Aufbauen(_katalog);
+        _ui.Leiste.LeitungenAufbauen(_welt.Leitungen.Regeln);
         _ui.Leiste.RaumartenSetzen(_welt.Raumplan.Katalog);
 
         _meldungen = new Meldungszentrale(_ui, _kamera, () => _zeit.Gebremst);
@@ -138,6 +140,10 @@ public partial class Hauptszene : Node2D
             new Bauwerkzeug(_kontext, Werkzeug.Decke, BauteilArt.Decke),
             new Bauwerkzeug(_kontext, Werkzeug.Wand, BauteilArt.Wand),
             new Bauwerkzeug(_kontext, Werkzeug.Fundament, BauteilArt.Fundament),
+            new Bauwerkzeug(_kontext, Werkzeug.Installationswand, BauteilArt.Installationswand),
+            new Leitungswerkzeug(_kontext, Werkzeug.Stromkabel, Medium.Strom),
+            new Leitungswerkzeug(_kontext, Werkzeug.Wasserrohr, Medium.Wasser),
+            new Zwischendeckenwerkzeug(_kontext),
             new Testlastwerkzeug(_kontext),
             new Bohrwerkzeug(_kontext),
             new Abrisswerkzeug(_kontext, _abriss),
@@ -162,6 +168,12 @@ public partial class Hauptszene : Node2D
         _ui.WerkzeugGewaehlt += WaehleWerkzeug;
         _ui.Leiste.RaumartGewaehlt += WaehleRaumart;
         _ui.MaterialGewaehlt += id => { _kontext.Material = id; _ui.WaehleMaterial(id); };
+        _ui.Leiste.LeitungsmaterialGewaehlt += id =>
+        {
+            _kontext.Leitungsmaterial[_welt.Leitungen.Regeln[id].Medium] = id;
+            LeitungenPruefen();
+        };
+        _welt.Leitungen.Geaendert += () => _ansicht.QueueRedraw();
         _ui.SpeichernGedrueckt += Speichern;
         _ui.LadenGedrueckt += () => Laden();
         _ui.AbreissenGedrueckt += _abriss.Auswahl;
@@ -346,11 +358,24 @@ public partial class Hauptszene : Node2D
         _ui.WaehleWerkzeug(wz);
         _ansicht.RasterZeigen = wz != Werkzeug.Auswahl;
         MaterialienPruefen();
+        LeitungenPruefen();
         _ui.CursorHinweis(null, Vector2.Zero, true);
         _ansicht.QueueRedraw();
     }
 
     private Werkzeug _werkzeugId = Werkzeug.Stuetze;
+
+    /// <summary>Leitungsknoepfe: ohne Forschung gesperrt; ist die Wahl gesperrt, springt sie auf das erste freie Material.</summary>
+    internal void LeitungenPruefen()
+    {
+        var regeln = _welt.Leitungen.Regeln;
+        string? Gesperrt(Leitungsmaterial m) => m.Forschung is { } f && !_welt.Leitungen.Erforscht(f)
+            ? T("Braucht die Forschung „{0}“ (Taste R).", _welt.Forschung.Regeln.Finde(f)?.Name ?? f) : null;
+        foreach (var medium in new[] { Medium.Strom, Medium.Wasser })
+            if (Gesperrt(regeln[_kontext.Leitungsmaterial[medium]]) is not null)
+                _kontext.Leitungsmaterial[medium] = regeln.Materialien.First(m => m.Medium == medium && m.Kaufbar && Gesperrt(m) is null).Id;
+        _ui.Leiste.LeitungenZeigen(Gesperrt, _kontext.Leitungsmaterial.Values);
+    }
 
     /// <summary>Raumart in der Leiste gewaehlt: Werkzeug „Raum“ baut ab jetzt diese Art.</summary>
     private void WaehleRaumart(string id)
