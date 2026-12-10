@@ -31,11 +31,13 @@ public partial class BauAnsicht
     internal bool WarntGerade { get; private set; }
 
     /// <summary>Zeit weiterzaehlen und neu zeichnen, solange es blinkt (auch in der Pause).</summary>
-    public void HervorhebungWeiter(double delta)
+    /// <param name="tempo">Spieltempo (0 = Pause): Figuren auf dem Spielfeld bewegen sich nur, wenn die Zeit läuft (T-99).</param>
+    public void HervorhebungWeiter(double delta, int tempo = 1)
     {
+        _spielfeldMs += delta * 1000 * tempo;
         if (WarntGerade) QueueRedraw();
         // Gaeste wechseln alle paar Sekunden ihren Platz im Zimmer (T-80): dann neu zeichnen.
-        long takt = (long)(Time.GetTicksMsec() / Platzwechsel);
+        long takt = Spielfeldtakt;
         if (takt != _letzterTakt)
         {
             _letzterTakt = takt;

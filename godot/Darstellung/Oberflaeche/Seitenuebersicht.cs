@@ -53,6 +53,9 @@ public partial class Seitenuebersicht : PanelContainer
         Lasche.OffsetRight = 0;
         Lasche.CustomMinimumSize = new Vector2(LascheBreite, 96);
         Lasche.Visible = false;
+        // T-84: Beim Überfahren fährt der Griff ein Stück heraus, beim Verlassen wieder zurück.
+        Lasche.MouseEntered += () => LascheGleiten(LascheHeraus);
+        Lasche.MouseExited += () => LascheGleiten(0);
         var spalte = new VBoxContainer();
         spalte.AddThemeConstantOverride("separation", 2);
         AddChild(spalte);
@@ -69,6 +72,18 @@ public partial class Seitenuebersicht : PanelContainer
             spalte.AddChild(b.Inhalt);
         }
     }
+
+    /// <summary>Wie weit der Griff beim Überfahren herausfährt (T-84).</summary>
+    private const float LascheHeraus = 10;
+
+    private void LascheGleiten(float heraus)
+    {
+        var t = Lasche.CreateTween().SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
+        t.TweenProperty(Lasche, "offset_left", -(LascheBreite + heraus), 0.15);
+    }
+
+    /// <summary>Fuer die Eingabeprobe: wie weit der Griff gerade heraussteht.</summary>
+    internal float LascheBreiteJetzt => Lasche.Size.X;
 
     /// <summary>Klick auf eine Person unter „Personal“: Personalakte öffnen (T-77).</summary>
     public event Action<int>? AkteGewuenscht;

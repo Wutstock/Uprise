@@ -17,7 +17,9 @@ public static class Raster
     public static int MaxY => BaugelaendeHoeheMeter * Punkt.ViertelJeMeter;
 
     /// <summary>Rasterweite der Bauteilart in Viertelmetern: Wand 1 m, sonst 0,25 m.</summary>
-    public static int Schritt(BauteilArt art) => Bauteil.IstWandArt(art) ? Punkt.ViertelJeMeter : 1;
+    /// <summary>Wände auf dem 1-m-Raster; die Installationswand auf 0,5 m, damit sie direkt neben einer Wand stehen kann (T-88).</summary>
+    public static int Schritt(BauteilArt art) => art == BauteilArt.Installationswand ? Punkt.ViertelJeMeter / 2
+        : Bauteil.IstWandArt(art) ? Punkt.ViertelJeMeter : 1;
 
     /// <summary>Rastet eine Mausposition (in Metern) fuer die Bauteilart ein und haelt sie im Baugelaende.</summary>
     public static Punkt Einrasten(double xMeter, double yMeter, BauteilArt art)

@@ -21,7 +21,13 @@ public partial class BauAnsicht
     public Func<string, int>? PersonalZahl { get; set; }
 
     /// <summary>Millisekunden, bis ein Gast im Zimmer den Platz wechselt (Norman 10.12.2026, T-80).</summary>
-    private const ulong Platzwechsel = 5000;
+    private const double Platzwechsel = 5000;
+
+    /// <summary>Uhr der Spielfeld-Bewegungen in Millisekunden: steht bei Pause, läuft bei 2×/4× schneller (T-99).</summary>
+    private double _spielfeldMs;
+
+    /// <summary>Takt für Platzwechsel der Figuren (alle 5 s bei 1×).</summary>
+    private long Spielfeldtakt => (long)(_spielfeldMs / Platzwechsel);
 
     /// <summary>Arbeitsplätze: Raumart → Rolle des Personals, das dort steht (T-76).</summary>
     private static readonly Dictionary<string, (string Rolle, Color Farbe)> Arbeitsplaetze = new()
@@ -44,7 +50,10 @@ public partial class BauAnsicht
         {
             var (rolle, farbe) = Arbeitsplaetze[r.ArtId];
             var f = RaumFlaeche(r.VonM, r.BisM, r.Stockwerk, h);
-            if (PersonalZahl(rolle) > 0)
+            if (rolle == "rezeption" && PersonalZahl(rolle) > 0 && !Gaeste.RezeptionJetztOffen)
+                // Eine Kraft arbeitet nur tagsüber: nachts ist der Tresen leer (T-98).
+                Text(new Vector2(f.GetCenter().X, f.End.Y - 10 / Kamera.Faktor), Gaeste.RezeptionNachtsSchild, 11, new Color("ffd890"));
+            else if (PersonalZahl(rolle) > 0)
             {
                 var boden = new Vector2(f.Position.X + f.Size.X * 0.15f, f.End.Y);
                 if (!ZeichneGastBild(boden, "standard", r.Id * 31, false, farbe)) Figur(boden, farbe);
@@ -74,12 +83,12 @@ public partial class BauAnsicht
             {
                 f = RaumFlaeche(zimmer.VonM, zimmer.BisM, zimmer.Stockwerk, h);
                 // T-80: mal am Bett, mal am Fenster, mal in der Mitte; wechselt alle paar Sekunden.
-                versatz = Plaetze[(int)((Time.GetTicksMsec() / Platzwechsel + (ulong)g.Id) % (ulong)Plaetze.Length)];
+                versatz = Plaetze[(int)((Spielfeldtakt + g.Id) % Plaetze.Length)];
             }
             else continue;
             var boden = new Vector2(f.Position.X + f.Size.X * Math.Min(0.9f, versatz), f.End.Y);
             // Am Tresen schauen die Gaeste nach links (zur Rezeption hin), im Zimmer je nach Nummer mal so, mal so.
-            bool links = amTresen.Contains(g.Id) || (g.Id + (int)(Time.GetTicksMsec() / Platzwechsel)) % 2 == 1;
+            bool links = amTresen.Contains(g.Id) || (g.Id + Spielfeldtakt) % 2 == 1;
             if (!ZeichneGastBild(boden, g.KlasseId, g.Id, links))
                 Figur(boden, g.KlasseId == "rucksack" ? Rucksackfarbe : Standardfarbe);
         }

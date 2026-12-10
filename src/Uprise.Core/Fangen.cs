@@ -46,17 +46,20 @@ public static class Fangen
         double Abstand(Punkt p) => Math.Sqrt((p.X - mx) * (p.X - mx) + (p.Y - my) * (p.Y - my));
 
         var teile = bauwerk.Bauteile.ToList();
+        // Die Installationswand rastet frei auf 0,5 m und nur an Stockwerkshöhen, nicht auf Wände/Decken-Enden:
+        // sonst landet sie immer auf der Wand statt direkt daneben (T-88).
+        bool frei = art == BauteilArt.Installationswand;
 
         // 1. Endpunkte
         var endpunkt = teile.SelectMany(b => new[] { b.Start, b.Ende })
-            .Where(p => Passt(p) && Abstand(p) <= r)
+            .Where(p => !frei && Passt(p) && Abstand(p) <= r)
             .OrderBy(Abstand).Cast<Punkt?>().FirstOrDefault();
         if (endpunkt is { } ep) return new Fangergebnis(ep, FangArt.Endpunkt, Array.Empty<Hilfslinie>());
 
         // 2. Auf einem Teil (senkrecht projiziert, auf das Raster der Bauteilart)
         Punkt? aufTeil = null;
         double besterAbstand = double.MaxValue;
-        foreach (var b in teile)
+        foreach (var b in frei ? new List<Bauteil>() : teile)
         {
             Punkt kandidat = b.IstSenkrecht
                 ? new Punkt(b.Start.X, Runde(Math.Clamp(my, b.Start.Y, b.Ende.Y), schritt))
@@ -75,7 +78,7 @@ public static class Fangen
         int gx = start is { } s1 && senkrecht ? s1.X : Runde(mx, schritt);
         int gy = start is { } s2 && !senkrecht ? s2.Y : RundeY(my, schritt, art);
         var linien = new List<Hilfslinie>();
-        if (!(start is not null && senkrecht))
+        if (!frei && !(start is not null && senkrecht))
         {
             var naechst = teile.SelectMany(b => new[] { b.Start, b.Ende })
                 .Where(p => p.X % schritt == 0 && Math.Abs(p.X - mx) <= r)

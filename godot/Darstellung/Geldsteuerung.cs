@@ -61,15 +61,27 @@ internal sealed class Geldsteuerung
     /// <summary>Statusleiste, offene Verwaltung und Geld-Ansicht neu.</summary>
     public void Auffrischen()
     {
-        if (_welt.Art == Spielart.Motel)
-        {
-            int heute = _welt.Kalender.Tag;
-            bool vorschau = heute == 1;
-            double bilanz = vorschau ? -_welt.Betriebskosten.Tageskosten() : _welt.Kasse.Betriebsbilanz(heute - 1); // ohne Bau und Forschung (T-24)
-            _ui.ZeigeGeld(_welt.Kasse.Kontostand, bilanz, vorschau);
-        }
+        GeldZeigen();
         _ui.Verwaltung.Auffrischen();
         GeldAnsichtAuffrischen();
+    }
+
+    private long _fuenfMinutenTakt = -1;
+
+    /// <summary>Kasse und Hochrechnung oben (T-95): Gäste im Haus minus Kosten, ohne Bau und Forschung (T-24).</summary>
+    private void GeldZeigen()
+    {
+        if (_welt.Art != Spielart.Motel) return;
+        _ui.ZeigeGeld(_welt.Kasse.Kontostand, _welt.Hochrechnung(), vorschau: true);
+    }
+
+    /// <summary>Alle 5 Spielminuten die Hochrechnung oben neu (Norman 10.12.2026, T-95).</summary>
+    public void Takt(double spielminuten)
+    {
+        long takt = (long)(spielminuten / 5);
+        if (takt == _fuenfMinutenTakt) return;
+        _fuenfMinutenTakt = takt;
+        GeldZeigen();
     }
 
     public void GeldAnsichtZeigen(bool an)

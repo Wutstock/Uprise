@@ -2,6 +2,7 @@ using Uprise.Core;
 using Uprise.Core.Belegschaft;
 using Uprise.Core.Geld;
 using Uprise.Core.Welt;
+using Uprise.Core.Versorgung;
 using Uprise.Core.Wissen;
 
 namespace Uprise.Core.Tests;
@@ -118,7 +119,9 @@ public class PersonalForschungTests
         Assert.Equal(2, welt.Forscherplaetze);
         welt.Personal.Setzen(welt.Personal.Team.Append(Forscher(welt)), welt.Personal.Bewerber, 1000);
         Assert.Equal(3, welt.Forschungsrate, 6); // Stufe 0.5: Buero ohne Strom bringt die Haelfte (3 × 0,5 + 3 × 0,5)
-        var kabel = welt.Baufirma.Leitung("kupfer_duenn", welt.Versorgung.Haus.Ort, Punkt.AusMetern(19, 3), out var grund);
+        // Je Decke nur ein Stromkabel (T-97): das Kabel des Motels bis zum Büro verlängern.
+        int ende = welt.Leitungen.Alle.Where(l => l.Medium == Medium.Strom && !l.IstSenkrecht).Max(l => l.Ende.X);
+        var kabel = welt.Baufirma.Leitung("kupfer_duenn", welt.Versorgung.Haus.Ort with { X = ende }, Punkt.AusMetern(19, 3), out var grund);
         Assert.True(kabel is not null, grund);
         welt.Zeit.Voranschreiten(welt.Baufirma.Auftraege.Sum(a => a.RestStunden) + 0.01);
         Assert.Equal(4.5, welt.Forschungsrate, 6); // mit Strom: 3 × 0,5 + 3

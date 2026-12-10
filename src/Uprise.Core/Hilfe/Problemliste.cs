@@ -41,8 +41,13 @@ public static class Problemliste
         if (plan.Raeume.FirstOrDefault(r => r.Benutzbar && !plan.Erreichbar(r)) is { } weg)
             yield return An(weg, T("{0} ist nicht erreichbar: Es fehlt eine Treppe darunter.", plan.Katalog[weg.ArtId].Name), "unerreichbar");
         if (w.Gaeste.Weitergezogen.Values.Sum() is > 0 and var n)
-            yield return new Problem(T("Heute {0} Gäste weitergezogen, meist wegen: {1}.", n,
-                w.Gaeste.Weitergezogen.OrderByDescending(x => x.Value).First().Key), Schluessel: "weitergezogen");
+        {
+            string grund = w.Gaeste.Weitergezogen.OrderByDescending(x => x.Value).First().Key;
+            string text = n == 1 ? T("Heute ist 1 Gast weitergezogen, wegen: {0}.", grund) : T("Heute {0} Gäste weitergezogen, meist wegen: {1}.", n, grund);
+            // Nachts zu: eine zweite Kraft hält die Rezeption rund um die Uhr offen (T-98).
+            if (grund == w.Gaeste.RezeptionZuGrund) text += " " + T("Eine zweite Kraft an der Rezeption arbeitet nachts.");
+            yield return new Problem(text, Schluessel: "weitergezogen");
+        }
         var mitBad = w.Gaeste.Markt.MitBad();
         var ohneBad = w.Gaeste.Markt.Zimmer.Where(z => !mitBad.Contains(z.Id)).ToList();
         if (ohneBad.Count > 0)

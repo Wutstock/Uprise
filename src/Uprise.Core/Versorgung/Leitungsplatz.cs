@@ -108,6 +108,12 @@ public sealed class Leitungsplatz
                     : T("Waagrechte Leitungen liegen in einer Decke oder Zwischendecke, nicht frei in der Luft.");
             if (art == Leitungstraeger.Wand && material.Dick)
                 return T("{0} passt nicht in eine normale Wand – Installationswand bauen.", material.Name);
+            // Je Decke oder Wand nur eine Leitung je Art (Norman 10.12.2026, T-97): mehr Leistung = dickere Leitung
+            // oder ein zweiter Träger (Installationswand, Zwischendecke).
+            if (aufLinie.Any(l => l.Medium == neu.Medium && Ueberdeckt(l, s.Von)))
+                return neu.Medium == Medium.Strom
+                    ? T("Hier liegt schon ein Stromkabel. Je Decke oder Wand nur eins: dickeres Kabel nehmen oder einen zweiten Weg bauen.")
+                    : T("Hier liegt schon ein Wasserrohr. Je Decke oder Wand nur eins: dickeres Rohr nehmen oder einen zweiten Weg bauen.");
             int belegt = aufLinie.Count(l => Ueberdeckt(l, s.Von));
             if (belegt >= Platz(art))
                 return T("Kein Platz mehr – Installationswand oder Zwischendecke bauen.");

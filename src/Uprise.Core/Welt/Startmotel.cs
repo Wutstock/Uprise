@@ -54,24 +54,15 @@ public static class Startmotel
         new(s.MotelLinksM * Punkt.ViertelJeMeter, Raster.StockwerkMeter * Punkt.ViertelJeMeter);
 
     /// <summary>
-    /// Alte Leitungen in der Decke (Bauplan 0.5, Abschnitt 8; Zustand wie das Motel): ein duennes Kabel bis zum Ende der Zimmer
-    /// (Rezeption und Zimmer), ein zweites bis ganz hinten (Bad, Abstellraum) und ein Bleirohr ueber alles.
-    /// Jeder Raum haengt am kuerzesten Kabel, das ueber ihm liegt.
+    /// Alte Leitungen in der Decke (Bauplan 0.5, Abschnitt 8; Zustand wie das Motel): ein duennes Kabel und ein Bleirohr
+    /// ueber alles. Je Decke nur eine Leitung je Art (Norman 10.12.2026, T-97).
     /// </summary>
     public static void LeitungenVerlegen(Versorgung.Leitungsplan plan, Startwerte s)
     {
         var start = HausanschlussOrt(s);
         int ende = (s.MotelLinksM + s.MotelBreiteM) * Punkt.ViertelJeMeter;
-        int zimmerEnde = start.X;
-        int x = start.X;
-        foreach (var r in s.Raeume)
-        {
-            x += r.BreiteM * Punkt.ViertelJeMeter;
-            if (r.Art is "rezeption" || r.Art.StartsWith("zimmer")) zimmerEnde = x;
-        }
         void Legen(Versorgung.Medium m, string material, int bis) =>
             plan.Einsetzen(Versorgung.Leitung.Gerade(plan.NaechsteId, m, material, start, start with { X = bis }, s.MotelZustand));
-        Legen(Versorgung.Medium.Strom, "kupfer_duenn", zimmerEnde);
         Legen(Versorgung.Medium.Strom, "kupfer_duenn", ende);
         Legen(Versorgung.Medium.Wasser, "blei", ende);
     }

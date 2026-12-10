@@ -279,6 +279,16 @@ public sealed class Spielwelt
     public Bauwerk Bauwerk { get; }
 
     /// <summary>Die Raeume im Gebaeude (Bauplan 0.4, Abschnitt 7).</summary>
+    /// <summary>
+    /// Hochrechnung für heute (T-95, Norman 10.12.2026): was die Gäste im Haus je Nacht bringen, minus Tageskosten und
+    /// Kosten der belegten Nächte. Ohne Bau, Forschung und Kredit, wie die Betriebsbilanz. Rechnet mit dem Stand von jetzt.
+    /// </summary>
+    public double Hochrechnung()
+    {
+        var belegt = Gaeste.BelegteZimmer.Select(id => Raumplan.Finde(id)).OfType<Raum>().ToList();
+        return Gaeste.EinnahmenJeNachtJetzt() - Betriebskosten.Tageskosten() - Betriebskosten.Nachtkosten(belegt).Sum(p => p.Betrag);
+    }
+
     public Raumplan Raumplan { get; }
 
     /// <summary>Rueckgaengig und Wiederholen (im Motel nur fuer Abriss und Sofort-Aktionen).</summary>

@@ -56,6 +56,31 @@ Die Nummern schließen an die Liste 0.4b an (bis T-54). Gruppen wie dort:
 | T-81 | Versorgungsansicht: senkrechte **Verbindung** Leitung → Raum zeigen; Raum leuchtet je Medium (gelb Strom, blau Wasser, grün Müll, rot Wärme) | Kurze Stichleitung vom Kabel in den Raum; kleiner Farbpunkt je Medium in der Raumecke | ✅ 10.12. (PR 23): Stichleitung vom Anschlusspunkt in den Raum (gelb/blau), Farbpunkte oben links (gelb Strom, blau Wasser, rot Ofen brennt; grün Müll kommt mit dem Müll) |
 | T-82 | **Breitenwachstum**: Grundstück seitlich dazukaufen, freigeschaltet über Forschung/Ruf/Meilenstein und Geld | DR hat schon „Grundstückskauf auf Ebene 2“. Ergänzung: Kauf erst ab Ruf-Stufe oder Meilenstein, Preis steigt je Kauf. Kommt mit Ebene 2 | 🔴 |
 
+## Zweiter Test (Norman, 10.12.2026 abends, 9 Fotos in `stufe-0-5-test/fotos2/`)
+
+| Nr. | Beobachtung / Wunsch | Team | Stand |
+|---|---|---|---|
+| T-83 | ⚠-Knopf oben Mitte ok, anderes Design später; die Liste soll **unter/neben dem Knopf** erscheinen | Liste „Dringend“ klappt unter dem Knopf auf; Design → Emre später | 🔴 |
+| T-84 | Leiste rechts: grauer Griff soll beim Überfahren leicht **herausfahren** | Griff gleitet heraus | ✅ PR 26: fährt beim Überfahren 10 px heraus |
+| T-85 | Meldungen oben rechts **überlagern sich** (Foto 2: Meilenstein hinter „Dringend“) | Meldungen in eine gemeinsame Spalte | 🔴 |
+| T-86 | Listen: beim Überfahren **sanfte Umrandung** statt großem Kreuz, überall (auch Personalliste) | Gemeinsamer Hover-Stil für alle klickbaren Zeilen | 🔴 |
+| T-87 | Ziehen in Listen: sieht nicht, wo es einrastet → **Animation**, andere rutschen weg; sonst Pfeile ↑↓ (Umschalt = Anfang/Ende, Strg = 5 Plätze) | Beides: Rutsch-Animation + Pfeile | 🔴 |
+| T-88 | **Installationswand** nicht direkt neben eine Wand setzbar (nur darauf oder 1 m daneben, Foto 3) | IW rastet auf 0,5 m | ✅ PR 26: IW rastet frei auf 0,5 m (nicht mehr auf Wand-Enden) |
+| T-89 | Personalakte auch per Klick aufs **Bild** öffnen | | ✅ PR 26 |
+| T-90 | Personalakte im Look einer **alten Papierakte** (später) | Emre, vorgemerkt | ⏸ |
+| T-91 | Verwaltung → Turm: Mausrad **zoomt im Hintergrund** das Spiel | Mausrad über Fenstern nicht ans Spielfeld | ✅ PR 26 |
+| T-92 | Verwaltung: **Grafiken** (Finanzen, Personal, Gäste: Verlauf, Kosten, Kuchen) | R13-1 ✅ ja (Norman 10.12.) | 🔴 |
+| T-93 | Versorgung: warum links rot, rechts grün? Sollte es nicht vom Verteiler weg schlechter werden? | Antwort: Farbe = Auslastung des Stücks; Stück am Verteiler trägt alles (Bleirohr 120 %). Ankommende Stärke (Wasser 83 %) künftig als Punkt am Raum | 🔴 |
+| T-94 | „Gast zieht weiter“ = kurze Meldung, die verschwindet; kurze Meldungen weg von unten, eigenes **ℹ-Symbol** oben, blendet sich aus; **Rechtsklick auf ℹ löscht alle** | Paket 2 | 🔴 |
+| T-95 | „5/5 belegt, aber −110 €/Tag“ irreführend → öfter nachrechnen, z. B. alle 5 Spielminuten | Hochrechnung „heute“ statt Ergebnis von gestern | ✅ PR 26: „≈ … €/Tag“ = Gäste im Haus je Nacht − Löhne − Betrieb, alle 5 Spielminuten neu |
+| T-96 | Docs übersichtlich: Ordner je Mitarbeiter, Einstieg „was gilt jetzt“, regelmäßige Volldurchsicht; welches Dokument für Screenshots? | Antwort: Foto-Checkliste Teil 1. Ordnung = R13-2 ✅ ja, dazu in Stellenakten festschreiben, wo/wie/wann jede Rolle liest und dokumentiert | 🔴 |
+| T-97 | Je Decke/Wand nur **eine Leitung je Art** (Strom, Wasser, Klima …); voll → größere Ausführung, zweite Wand/Schacht oder dickere Decke (Ausbau, gleiche Höhe) | Regel ab sofort; Decken-Ausbau später | ✅ PR 26: Regel gilt in Decke, Wand, IW, Zwischendecke. Startmotel: ein Kabel, ein Rohr. Damit eine Leitung den Hausanschluss tragen kann: dünnes Kupfer 5→12 kW, verzinkt 40→60 l/min, dick 11→25 kW / 70→150 l/min (Leyla, Fall 60: 9 Zimmer, Kasse +300–780 €). Dickere Decke ⏸ später |
+| T-98 | Warum war die **Rezeption nicht besetzt**? (Foto 9) | Antwort: eine Kraft = 6–22 Uhr, Gast kam nachts. Neu: nachts Tresen leer + „geschlossen 22–6“, Meldung rät zu 2. Kraft; „1 Gäste“ → „1 Gast“ | ✅ PR 26 |
+| T-99 | **Pause** stoppt Figuren auf dem Spielfeld (nicht die Fenster), 2×/4× macht sie schneller | | ✅ PR 26 (Warn-Blinken läuft weiter, damit man es in der Pause sieht) |
+| T-100 | Info-Knöpfe anderes Design (später) | Emre, vorgemerkt mit T-83 | ⏸ |
+
+Abgleich Foto-Checkliste (Emre): Zeilen 17–20 (Abschnitt 1.5) von diesen Fotos nicht abgedeckt, bleiben 🔴.
+
 ## Abgleich mit der Foto-Checkliste (Emre)
 
 Die Fotos treffen keine der offenen Zeilen 11–16 (Boden, Fundament, Abriss-Rückfrage, Leertaste). Für 0.5 gab es noch keine Fotobitten; die Fotos decken ab: Versorgungsansicht mit „fehlt: Strom“ (Fotos 3, 14) ✅, Reiter Versorgung mit „Hängt an“ (Fotos 8, 13) ✅, Sicherung raus bei Überlast (Foto 13) ✅, Hausmeister-Tipp Versorgung (Foto 3) ✅. Neu in die Foto-Checkliste: Abschnitt 1.5 Stufe 0.5.

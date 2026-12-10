@@ -59,17 +59,16 @@ public class VersorgungsfolgenTests
         Assert.Empty(v.Ergebnis(Medium.Strom).Ueberlastet);
         Assert.Empty(v.Ergebnis(Medium.Wasser).Ueberlastet);
         Assert.Empty(v.SicherungRaus);
-        // Kabel fuer Rezeption und Zimmer 1,5 kW (nach Reparatur 2,0), Kabel fuer Bad und Abstellraum 1,7 kW.
+        // Ein Kabel über alles (je Decke nur eins, T-97): Rezeption und Zimmer 1,5 kW + Bad und Abstellraum 1,7 kW.
         var last = v.Ergebnis(Medium.Strom).Last;
-        Assert.Contains(last.Values, x => Math.Abs(x - 1.5) < 1e-6);
-        Assert.Contains(last.Values, x => Math.Abs(x - 1.7) < 1e-6);
+        Assert.Contains(last.Values, x => Math.Abs(x - 3.2) < 1e-6);
 
-        // Nach der Reparatur des kaputten Zimmers: Strom reicht (2,0 von 5 kW).
+        // Nach der Reparatur des kaputten Zimmers: Strom reicht (3,7 von 12 kW).
         var kaputt = Art(w, "zimmer_einfach", kaputt: true);
         w.Raumplan.Aendern(kaputt with { Kaputt = false, Zustand = 1 });
         var heil = w.Raumplan.Finde(kaputt.Id)!;
         Assert.True(v.HatStrom(heil));
-        Assert.Contains(v.Ergebnis(Medium.Strom).Last.Values, x => Math.Abs(x - 2.0) < 1e-6);
+        Assert.Contains(v.Ergebnis(Medium.Strom).Last.Values, x => Math.Abs(x - 3.7) < 1e-6);
         Assert.False(v.WasserSchwach(heil)); // seit Wertesatz V5 (Bad 10 l/min) reicht das Bleirohr auch nach der Reparatur
         Assert.True(v.Erfuellt(heil));
     }
@@ -120,8 +119,12 @@ public class VersorgungsfolgenTests
         var kaputt = Art(w, "zimmer_einfach", kaputt: true);
         w.Raumplan.Aendern(kaputt with { Kaputt = false, ArtId = "zimmer_komfort" });
         var rez = Art(w, "rezeption");
-        // Mehr Last: Komfortzimmer und Imbiss statt Rezeption am kurzen Kabel → 4 + 1 + 0,5 = 5,5 kW auf 5 kW.
+        // Mehr Last: Komfortzimmer und drei Imbisse statt Rezeption, Bad und Abstellraum → über 12 kW am Kabel.
         w.Raumplan.Aendern(rez with { ArtId = "imbiss" });
+        var bad = Art(w, "gemeinschaftsbad");
+        var lager = Art(w, "abstellraum");
+        w.Raumplan.Aendern(bad with { ArtId = "imbiss" });
+        w.Raumplan.Aendern(lager with { ArtId = "imbiss" });
         Assert.NotEmpty(w.Versorgung.Ergebnis(Medium.Strom).Ueberlastet);
         Assert.NotEmpty(w.Versorgung.SicherungRaus);
         Assert.False(w.Versorgung.HatStrom(w.Raumplan.Finde(kaputt.Id)!));
@@ -130,7 +133,9 @@ public class VersorgungsfolgenTests
         Assert.False(w.Versorgung.SicherungEinschalten(id, out var grund));
         Assert.NotNull(grund);
         w.Raumplan.Aendern(w.Raumplan.Finde(rez.Id)! with { ArtId = "rezeption" });
-        Assert.True(w.Versorgung.SicherungEinschalten(id, out _));
+        w.Raumplan.Aendern(w.Raumplan.Finde(bad.Id)! with { ArtId = "gemeinschaftsbad" });
+        foreach (int raus in w.Versorgung.SicherungRaus.ToList()) // Kabel und Hausanschluss
+            Assert.True(w.Versorgung.SicherungEinschalten(raus, out var g2), g2);
         Assert.True(w.Versorgung.HatStrom(w.Raumplan.Finde(kaputt.Id)!));
     }
 
@@ -165,7 +170,7 @@ public class VersorgungsfolgenTests
         var dritte = Motel();
         dritte.Leitungen.Leeren();
         Spielstand.Laden(dritte, alt.ToJsonString());
-        Assert.Equal(3, dritte.Leitungen.Alle.Count);
+        Assert.Equal(2, dritte.Leitungen.Alle.Count); // Übergang: ein Kabel, ein Rohr (T-97)
         Assert.All(dritte.Raumplan.Raeume.Where(r => r.Benutzbar), r => Assert.True(dritte.Versorgung.Erfuellt(r)));
     }
 }

@@ -140,7 +140,9 @@ public partial class Uhranzeige : PanelContainer
     public void ZeigeGeld(double kontostand, double bilanz, bool vorschau)
     {
         string pfeil = bilanz < 0 ? "▼" : "▲";
-        _geld.Text = T("{0}  {1} {2}/Tag", Mass.Euro(kontostand), pfeil, Mass.EuroVorzeichen(bilanz)) + (vorschau ? T(" (geschätzt)") : "");
+        // Hochrechnung für heute aus dem Stand von jetzt (T-95): „≈“ statt „(geschätzt)“, Erklärung am Mauszeiger.
+        _geld.Text = T("{0}  {1} {2}{3}/Tag", Mass.Euro(kontostand), pfeil, vorschau ? "≈ " : "", Mass.EuroVorzeichen(bilanz));
+        _geld.TooltipText = T("Kasse und Hochrechnung für heute: was die Gäste im Haus je Nacht zahlen, minus Löhne und Betriebskosten. Ohne Bau, Forschung und Kredit. Wird alle 5 Spielminuten neu gerechnet.");
         _geld.AddThemeColorOverride("font_color", kontostand < 0 ? Fehlerrot : bilanz < 0 ? Warngelb : Okgruen);
     }
 

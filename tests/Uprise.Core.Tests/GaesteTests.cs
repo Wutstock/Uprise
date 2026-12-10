@@ -95,10 +95,10 @@ public class GaesteTests
         g.Setzen(Array.Empty<Gast>(), new[] { Um(23) }, 1, 0, Array.Empty<KeyValuePair<string, int>>(), Array.Empty<Belegungstag>());
         welt.Zeit.Voranschreiten(15.01);
         Assert.Empty(g.Gaeste);
-        Assert.Equal(1, g.Weitergezogen["Rezeption nicht besetzt"]);
+        Assert.Equal(1, g.Weitergezogen[g.RezeptionZuGrund]);
         var meldungen = new List<Uprise.Core.Versagen.Meldung>();
         meldungen.AddRange(welt.Zeit.Voranschreiten(1));
-        Assert.Contains(meldungen, m => m.Text.Contains("weitergezogen") && m.Text.Contains("Rezeption nicht besetzt"));
+        Assert.Contains(meldungen, m => m.Text.Contains("weitergezogen") && m.Text.Contains("Rezeption nachts zu"));
 
         g.Setzen(Array.Empty<Gast>(), new[] { Um(9) }, 1, 12, Array.Empty<KeyValuePair<string, int>>(), Array.Empty<Belegungstag>());
         welt.Zeit.Voranschreiten(9);

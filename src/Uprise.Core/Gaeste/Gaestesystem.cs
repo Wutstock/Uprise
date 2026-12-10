@@ -106,6 +106,15 @@ public sealed class Gaestesystem : ISpielsystem
     public bool RezeptionOffen(int stunde) =>
         Rezeptionskraefte >= 2 || Rezeptionskraefte == 1 && stunde >= _regeln.Rezeption.VonStunde && stunde < _regeln.Rezeption.BisStunde;
 
+    /// <summary>Ist die Rezeption gerade besetzt (Uhrzeit jetzt)? Für die Figur am Tresen (T-98).</summary>
+    public bool RezeptionJetztOffen => RezeptionOffen(Jetzt.Stunde);
+
+    /// <summary>Grund „nachts zu“ mit den Dienstzeiten einer Kraft (T-98).</summary>
+    public string RezeptionZuGrund => T("Rezeption nachts zu ({0}–{1} Uhr besetzt)", _regeln.Rezeption.VonStunde, _regeln.Rezeption.BisStunde);
+
+    /// <summary>Schild am leeren Tresen: „geschlossen · 6–22 Uhr“ (T-98).</summary>
+    public string RezeptionNachtsSchild => T("geschlossen · {0}–{1} Uhr", _regeln.Rezeption.VonStunde, _regeln.Rezeption.BisStunde);
+
     public int CheckinsMoeglich => (int)(Rezeptionskraefte * _regeln.Rezeption.CheckinsJeKraft * RezeptionsFaktor);
 
     /// <summary>Pflicht je Raum (Stufe 0.5); siehe <see cref="Zimmermarkt.Versorgt"/>.</summary>
@@ -191,6 +200,11 @@ public sealed class Gaestesystem : ISpielsystem
 
     private List<Ankunft> PlanFuer(Kalender k) => _anreise.Plan(_startzahl(), k.Tag, k.Jahreszeit, _bewertung.Bewertung,
         _aussen.HaltestelleStufe, Math.Max(0, _aussen.Stellplaetze - Stellplaetzebelegt));
+
+    /// <summary>Was die Gäste im Haus je Nacht bringen: Zimmerpreis plus erwarteter Imbiss-Gewinn (Hochrechnung, T-95).</summary>
+    public double EinnahmenJeNachtJetzt() =>
+        _gaeste.Sum(g => g.PreisJeNacht)
+        + (ImbissOffen ? _gaeste.Count * _regeln.Imbiss.Anteil * (_regeln.Imbiss.Umsatz - _regeln.Imbiss.Wareneinsatz) : 0);
 
     private void ImbissBuchen(int tag)
     {
@@ -301,7 +315,7 @@ public sealed class Gaestesystem : ISpielsystem
     {
         var klasse = _regeln.Klasse(a.KlasseId);
         string? grund = !RezeptionDa ? T("keine Rezeption")
-            : !RezeptionOffen(k.Stunde) ? T("Rezeption nicht besetzt")
+            : !RezeptionOffen(k.Stunde) ? RezeptionZuGrund
             : CheckinsHeute >= CheckinsMoeglich ? T("Rezeption überlastet")
             : null;
         Zimmerangebot? wahl = null;

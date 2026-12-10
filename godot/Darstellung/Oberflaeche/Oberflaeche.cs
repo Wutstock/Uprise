@@ -1,3 +1,4 @@
+using System.Linq;
 using static Uprise.Core.Texte.Sprache;
 using Godot;
 using Uprise.Core;
@@ -212,6 +213,12 @@ public partial class Oberflaeche : CanvasLayer
     /// <summary>Ist ein Menue offen? Dann gehen Maus und Tasten nicht an den Bau.</summary>
     /// <summary>Info am Mauszeiger (T-13).</summary>
     internal Kurzinfokarte Kurzinfo { get; } = new();
+
+    /// <summary>Liegt der Mauszeiger auf einem offenen Fenster? Dann gehoert das Mausrad dem Fenster, nicht dem Spielfeld (T-91).</summary>
+    public bool MausAufFenster(Vector2 p) =>
+        MenueOffen
+        || new Control[] { _verwaltung, _forschung, _karte, Personalakte, _info, _angeheftet, _raumfenster, Seite }
+            .Any(c => c.IsVisibleInTree() && c.GetGlobalRect().HasPoint(p));
 
     public bool MenueOffen => Hauptmenue.Visible || Pausemenue.Visible || Pleitefenster.Visible || Optionen.Visible;
 
