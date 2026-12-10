@@ -114,6 +114,7 @@ public class LeitungsbauTests
     {
         var welt = new Spielwelt(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
         welt.NeuesMotel(3);
+        welt.Leitungen.Leeren(); // ohne die Altleitungen des Motels, damit in der Decke Platz ist
         var decke = welt.Bauwerk.Bauteile.First(b => b.Art == BauteilArt.Decke && b.LaengeMeter >= 4);
         double vorher = welt.Kasse.Kontostand;
         var a = decke.Start;

@@ -29,7 +29,7 @@ public class SpielsimulationTests
 
     private static Spielwelt Erstes_Jahr(int startzahl)
     {
-        var w = Motel(startzahl);
+        var w = Motel(startzahl).OhneVersorgungspflicht(); // Ziel aus 0.4; mit Leitungen: Fall 60
         ErstesJahrSpielen(w, (_, _) => { }, dritteKraft: false); // V4 (Norman 09.12.2026): ordentlicher Spieler ohne dritte Kraft
         return w;
     }

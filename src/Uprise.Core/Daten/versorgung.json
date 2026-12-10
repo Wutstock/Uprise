@@ -1,0 +1,33 @@
+{
+  "_hinweis": "Bauplan 0.5, Abschnitte 5.1, 5.3, 6.1, 6.2 (Vorschlagswerte Leyla, Nachtrag Zahlenpaket v0.4). Strom in kW, Wasser in l/min (Spitzenlast).",
+  "verbrauch": {
+    "zimmer_einfach": { "strom": 1.0, "wasser": 5 },
+    "zimmer_standard": { "strom": 1.5, "wasser": 5 },
+    "zimmer_komfort": { "strom": 2.0, "wasser": 5 },
+    "rezeption": { "strom": 1.0 },
+    "gemeinschaftsbad": { "strom": 2.0, "wasser": 20 },
+    "imbiss": { "strom": 4.0, "wasser": 10 },
+    "planungsbuero": { "strom": 1.5 },
+    "treppe": { "strom": 0.2 },
+    "abstellraum": { "strom": 0.2 }
+  },
+  "hausanschluss": {
+    "strom": [ { "kapazitaet": 10 }, { "kapazitaet": 25, "preis": 400, "forschung": "elektrik1" } ],
+    "wasser": [ { "kapazitaet": 60 }, { "kapazitaet": 150, "preis": 300, "forschung": "sanitaer1" } ],
+    "grundgebuehrStrom": 1.5,
+    "grundgebuehrWasser": 1.0
+  },
+  "kosten": {
+    "bereitschaftJeRaum": 0.3,
+    "stromJeNacht": 1.0,
+    "wasserJeNacht": 1.0,
+    "betriebstag": 1.5,
+    "betriebstagRaeume": [ "gemeinschaftsbad", "imbiss" ],
+    "unterhaltLeitungenJeTag": 0.0005
+  },
+  "pflicht": {
+    "wasserMindestens": 0.5,
+    "rezeptionOhneStrom": 0.5,
+    "bueroOhneStrom": 0.5
+  }
+}

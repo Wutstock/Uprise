@@ -35,6 +35,9 @@ public sealed class Betriebskosten
     /// <summary>Wie viele Bautrupps gemietet sind (ab dem zweiten kostet jeder am Tag).</summary>
     public Func<int> Bautrupps { get; set; } = () => 1;
 
+    /// <summary>Stufe 0.5: Strom und Wasser nach echtem Netz statt Pauschale (Bauplan 0.5, 6.2); null = alte Pauschale.</summary>
+    public Versorgung.Versorgungssystem? Versorgung { get; set; }
+
     /// <summary>Anteil, um den die externe Wartung billiger wird (Hausmeister: 30 %, Zahlenpaket 10).</summary>
     public Func<double> Wartungsrabatt { get; set; } = () => 0;
 
@@ -58,8 +61,10 @@ public sealed class Betriebskosten
         {
             yield return (Buchungsgruppe.Dienstleister, T("Reinigung"), Saetze.ReinigungJeBelegterNacht * f, r.Id);
             yield return (Buchungsgruppe.Betrieb, T("Verbrauch"), Saetze.VerbrauchJeBelegterNacht.GetValueOrDefault(r.ArtId) * f, r.Id);
-            yield return (Buchungsgruppe.Betrieb, T("Strom und Wasser"), Saetze.StromWasserJeBelegterNacht * f, r.Id);
+            if (Versorgung is null) yield return (Buchungsgruppe.Betrieb, T("Strom und Wasser"), Saetze.StromWasserJeBelegterNacht * f, r.Id);
         }
+        if (Versorgung is not null)
+            foreach (var p in Versorgung.Nachtposten(belegt, f)) yield return p;
     }
 
     private IEnumerable<(Buchungsgruppe Gruppe, string Text, double Betrag, int? RaumId)> Posten()
@@ -72,13 +77,15 @@ public sealed class Betriebskosten
         foreach (var r in _plan.Raeume.Where(r => !r.ImBau))
         {
             yield return (Buchungsgruppe.Dienstleister, T("Wartung"), Saetze.WartungJeRaumUndTag * f * (1 - rabatt), r.Id);
-            yield return (Buchungsgruppe.Betrieb, T("Strom und Wasser"), Saetze.StromWasserJeRaumUndTag * f, r.Id);
+            if (Versorgung is null) yield return (Buchungsgruppe.Betrieb, T("Strom und Wasser"), Saetze.StromWasserJeRaumUndTag * f, r.Id);
             if (Saetze.Gemeinschaftsraeume.Contains(r.ArtId))
                 yield return (Buchungsgruppe.Dienstleister, T("Reinigung"), Saetze.ReinigungJeGemeinschaftsraumUndTag * f, r.Id);
         }
         double unterhalt = _bw.Bauteile.Where(b => _bw.Katalog.Gibt(b.MaterialId))
             .Sum(b => _bw.Katalog.Berechne(b).PreisEuro * _bw.Katalog[b.MaterialId].UnterhaltJeTag);
         yield return (Buchungsgruppe.Betrieb, T("Materialunterhalt"), unterhalt * f, null);
+        if (Versorgung is not null)
+            foreach (var p in Versorgung.Tagesposten(f)) yield return p;
         if (Aussen is { UnterhaltJeTag: > 0 } a) yield return (Buchungsgruppe.Betrieb, T("Unterhalt Haltestelle und Parkplatz"), a.UnterhaltJeTag * f, null);
     }
 }

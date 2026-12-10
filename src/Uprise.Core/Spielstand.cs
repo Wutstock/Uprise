@@ -35,7 +35,7 @@ public static class Spielstand
     public static string Speichern(Spielwelt welt)
     {
         var dto = Dto(welt.Bauwerk, welt.Art, welt.Raumplan, welt.Baufirma);
-        dto.Leitungen = LeitungenDto.Von(welt.Leitungen);
+        dto.Leitungen = LeitungenDto.Von(welt.Leitungen, welt.Versorgung);
         if (welt.Art == Spielart.Motel)
         {
             dto.Geld = GeldDto.Von(welt);
@@ -50,8 +50,8 @@ public static class Spielstand
     public static void Laden(Spielwelt welt, string json)
     {
         var dto = Uebernehmen(welt.Bauwerk, json, welt.Raumplan, welt.Baufirma);
-        (dto.Leitungen ?? new LeitungenDto()).Einsetzen(welt.Leitungen);
         var art = dto.Spielart ?? Spielart.Sandkasten;
+        LeitungenDto.Laden(dto.Leitungen, welt, art);
         var geld = dto.Geld;
         var grad = Schwierigkeit.Finde(geld?.Grad ?? "normal");
         welt.Geladen(art, grad);
@@ -502,8 +502,17 @@ public static class Spielstand
         public int NaechsteId { get; set; } = 1;
         public List<LeitungDto> Liste { get; set; } = new();
 
-        public static LeitungenDto? Von(Leitungsplan plan) => plan.Alle.Count == 0 ? null : new LeitungenDto
+        /// <summary>Hausanschluss-Stufen und ausgeloeste Sicherungen.</summary>
+        public int HausStrom { get; set; }
+        public int HausWasser { get; set; }
+        public List<int>? SicherungRaus { get; set; }
+
+        public static LeitungenDto? Von(Leitungsplan plan, Versorgungssystem v) =>
+            plan.Alle.Count == 0 && v.Haus.StufeStrom == 0 && v.Haus.StufeWasser == 0 ? null : new LeitungenDto
         {
+            HausStrom = v.Haus.StufeStrom,
+            HausWasser = v.Haus.StufeWasser,
+            SicherungRaus = v.SicherungRaus.Count == 0 ? null : v.SicherungRaus.ToList(),
             NaechsteId = plan.NaechsteId,
             Liste = plan.Alle.Select(l => new LeitungDto
             {
@@ -511,6 +520,24 @@ public static class Spielstand
                 Zustand = l.Zustand, Fertig = l.Fertig,
             }).ToList(),
         };
+
+        /// <summary>
+        /// Laden: Hausanschluss an seinen Ort, Leitungen und Sicherungen einsetzen. Ein Motel-Stand aus 0.4 (ohne Leitungen)
+        /// bekommt die alten Leitungen des Startmotels als Uebergang (PruefFall 58).
+        /// </summary>
+        public static void Laden(LeitungenDto? dto, Spielwelt welt, Spielart art)
+        {
+            welt.Versorgung.Haus.Setzen(art == Spielart.Motel ? Startmotel.HausanschlussOrt(welt.Start)
+                : new Punkt(0, Raster.StockwerkMeter * Punkt.ViertelJeMeter), dto?.HausStrom ?? 0, dto?.HausWasser ?? 0);
+            if (dto is not null) dto.Einsetzen(welt.Leitungen);
+            else
+            {
+                welt.Leitungen.Leeren();
+                if (art == Spielart.Motel) Startmotel.LeitungenVerlegen(welt.Leitungen, welt.Start);
+            }
+            welt.Leitungen.Aufraeumen();
+            welt.Versorgung.SicherungenSetzen(dto?.SicherungRaus ?? new List<int>());
+        }
 
         public void Einsetzen(Leitungsplan plan)
         {

@@ -1,7 +1,7 @@
 namespace Uprise.Core.Versorgung;
 
 /// <summary>Ein Raum, der aus dem Netz versorgt werden will: wo er anschliessen kann und wie viel er braucht.</summary>
-public sealed record Verbraucher(int Id, IReadOnlyList<Punkt> Anschlusspunkte, double Bedarf);
+public sealed record Verbraucher(int Id, IReadOnlyList<Anschluss> Anschlusspunkte, double Bedarf);
 
 /// <summary>
 /// Last je Leitung und Versorgung je Raum fuer ein Medium (Bauplan 0.5, Abschnitte 5.4 und 5.5).
@@ -20,7 +20,7 @@ public sealed class Lastergebnis
     public required IReadOnlyDictionary<int, double> Anteil { get; init; }
     internal Wegbaum Baum { get; init; } = null!;
     /// <summary>Je angeschlossenem Raum sein Anschlusspunkt im Netz.</summary>
-    internal IReadOnlyDictionary<int, Punkt> Knoten { get; init; } = new Dictionary<int, Punkt>();
+    internal IReadOnlyDictionary<int, Knoten> Knoten { get; init; } = new Dictionary<int, Knoten>();
     /// <summary>Leitungen (und <see cref="HausanschlussId"/>) mit mehr als 100 %, gerechnet ohne ausgeloeste Sicherungen.</summary>
     public required IReadOnlySet<int> Ueberlastet { get; init; }
 
@@ -44,25 +44,36 @@ public static class Lastrechnung
         Func<Leitung, double> kapazitaet, IReadOnlyList<Verbraucher> verbraucher, IReadOnlySet<int>? sicherungenRaus = null)
     {
         sicherungenRaus ??= new HashSet<int>();
-        var netz = new Leitungsnetz(leitungen, verbraucher.SelectMany(v => v.Anschlusspunkte).Append(hausanschluss));
-        var baum = netz.Wege(hausanschluss);
+        var netz = new Leitungsnetz(leitungen, hausanschluss, verbraucher.SelectMany(v => v.Anschlusspunkte));
+        var baum = netz.Wege();
         bool hausAmNetz = netz.Leitungen.Any(l => l.Enthaelt(hausanschluss));
         var kap = netz.Leitungen.ToDictionary(l => l.Id, kapazitaet);
 
-        // Je Raum der naechste erreichbare Anschlusspunkt.
-        var knotenVon = new Dictionary<int, Punkt>();
+        // Je Raum der naechste erreichbare Anschluss; bei Gleichstand das kuerzere Kabel (so teilt sich das Startmotel auf).
+        var knotenVon = new Dictionary<int, Knoten>();
         if (hausAmNetz)
             foreach (var v in verbraucher)
             {
-                Punkt? best = null;
-                foreach (var p in v.Anschlusspunkte)
-                    if (baum.Erreichbar(p) && (best is null || baum.Abstand(p) < baum.Abstand(best.Value))) best = p;
+                Knoten? best = null;
+                double bestLaenge = double.MaxValue;
+                foreach (var a in v.Anschlusspunkte)
+                {
+                    var k = netz.KnotenVon(a);
+                    if (!baum.Erreichbar(k)) continue;
+                    double laenge = netz.Finde(a.LeitungId)?.LaengeMeter ?? 0;
+                    int d = baum.Abstand(k), bd = best is { } b0 ? baum.Abstand(b0) : int.MaxValue;
+                    if (d < bd || d == bd && laenge < bestLaenge)
+                    {
+                        best = k;
+                        bestLaenge = laenge;
+                    }
+                }
                 if (best is { } b) knotenVon[v.Id] = b;
             }
 
         // Last: Bedarf am Knoten, dann von aussen nach innen zum Vorgaenger aufsummieren (Teilbaum-Summen).
         var reihenfolge = baum.NachAbstand().ToList();
-        var knotenLast = new Dictionary<Punkt, double>();
+        var knotenLast = new Dictionary<Knoten, double>();
         foreach (var v in verbraucher)
             if (knotenVon.TryGetValue(v.Id, out var k)) knotenLast[k] = knotenLast.GetValueOrDefault(k) + v.Bedarf;
         var last = netz.Leitungen.ToDictionary(l => l.Id, _ => 0.0);
@@ -83,7 +94,7 @@ public static class Lastrechnung
 
         // Was ankommt, von innen nach aussen: Strom 0 hinter einer ausgeloesten Sicherung, Wasser Kapazitaet / Last.
         bool hausRaus = medium == Medium.Strom && sicherungenRaus.Contains(Lastergebnis.HausanschlussId);
-        var knotenAnteil = new Dictionary<Punkt, double>();
+        var knotenAnteil = new Dictionary<Knoten, double>();
         foreach (var knoten in reihenfolge)
         {
             if (baum.Vorgaenger(knoten) is not { } vor)

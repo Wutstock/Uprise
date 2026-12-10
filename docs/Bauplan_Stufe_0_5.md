@@ -333,6 +333,9 @@ Stufe 0.5 gilt als fertig, wenn:
 | A12 | (10.12.2026, Teil B) Die Installationswand rechnet in der Statik wie die Wand mit dem 1,5-Fachen an Material (so viel, wie sie mehr wiegt) |
 | A13 | (10.12.2026, Teil B) Strg+Z holt beim Sandkasten-Abriss nur das Bauteil zurück, nicht die Leitungen darin |
 | A14 | (10.12.2026, Teil B) Eine einzelne Leitung entfernt man über das Rechtsklick-Menü (kommt mit Teil E); das Abriss-Werkzeug trifft weiter das Bauteil |
+| A15 | (10.12.2026, Teil C) Der Hausanschluss sitzt an der linken Außenwand auf Höhe der ersten Decke (3 m); jede Leitung, die dort beginnt oder vorbeiläuft, hängt am Netz |
+| A16 | (10.12.2026, Teil C) Zwei Kabel nebeneinander in derselben Decke sind nicht verbunden; verbunden ist nur, wo eines quer auf ein anderes trifft oder es verlängert. Liegen mehrere Kabel über einem Raum, hängt er am kürzesten |
+| A17 | (10.12.2026, Teil C) Nur fertige, heile Räume ziehen Strom und Wasser; ein kaputtes Zimmer braucht erst nach der Reparatur etwas. Darum tröpfelt im Startmotel nach der Reparatur das Bleirohr leicht (30 von 25 l/min) – ein sanfter Anstoß, es zu ersetzen |
 
 ---
 
@@ -378,3 +381,4 @@ Beantwortet am 09.12.2026: „Beides freigegeben“, beide Vorschläge gelten.
 | 0.1 | 09.12.2026 | Erste Fassung (Felix) nach Fahrplan DR v0.24 und OFFEN.md; Prüfung Emre und Leyla eingearbeitet; Fragen F1–F2 an Norman |
 | 1.0 | 09.12.2026 | Norman: F1 ja (Plan freigegeben), F2 ja (kleines Ofenfeuer). Teil 0 (Balance V1–V4) umgesetzt. Programmierung startet nach Normans Test von 0.4 |
 | 1.1 | 10.12.2026 | Teil A (Netz, Prüffälle 49–52, 59) und Teil B (Leitungen bauen, Prüffälle 47–48) umgesetzt (Felix); Annahmen A11–A14 ergänzt, geprüft von Leyla (Regeln/Zahlen) und Emre (Bedienung) |
+| 1.2 | 10.12.2026 | Teil C umgesetzt (Hausanschluss, Verbrauch, Pflicht, Kosten statt Pauschale, Altleitungen; Prüffälle 53, 54, 57, 58); Annahmen A15–A17 |

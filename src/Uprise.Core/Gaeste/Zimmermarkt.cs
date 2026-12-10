@@ -28,6 +28,10 @@ public sealed class Zimmermarkt
         _regeln = regeln;
     }
 
+    /// <summary>Pflicht erfuellt (Stufe 0.5: Strom und Wasser)? Ohne: Tiefstpreis, Zufriedenheit hoechstens 30; ein Bad ohne
+    /// Wasser ist zu (Bauplan 0.5, 6.1). Setzt die Spielwelt; ohne Angabe ist alles versorgt.</summary>
+    public Func<Raum, bool> Versorgt { get; set; } = _ => true;
+
     /// <summary>Benutzbare, erreichbare Zimmer.</summary>
     public IEnumerable<Raum> Zimmer => _plan.Raeume
         .Where(r => r.Benutzbar && _plan.Katalog[r.ArtId].IstZimmer && _regeln.ZimmerVon(r.ArtId) is not null && _plan.Erreichbar(r));
@@ -40,7 +44,7 @@ public sealed class Zimmermarkt
     public IReadOnlySet<int> MitBad()
     {
         var zimmer = Zimmer.OrderBy(r => r.Stockwerk).ThenBy(r => r.VonM).ToList();
-        var baeder = _plan.Raeume.Where(r => r.Benutzbar && r.ArtId == "gemeinschaftsbad" && _plan.Erreichbar(r)).OrderBy(r => r.Id).ToList();
+        var baeder = _plan.Raeume.Where(r => r.Benutzbar && r.ArtId == "gemeinschaftsbad" && _plan.Erreichbar(r) && Versorgt(r)).OrderBy(r => r.Id).ToList();
         var frei = baeder.ToDictionary(b => b.Id, _ => _regeln.ZimmerJeBad);
         var mit = new HashSet<int>();
         foreach (var z in zimmer)
@@ -92,7 +96,8 @@ public sealed class Zimmermarkt
     {
         var mitBad = MitBad();
         return Zimmer.Where(r => !belegt.Contains(r.Id))
-            .Select(r => new Zimmerangebot(r, Preis(r, !mitBad.Contains(r.Id)), Bereitschaft(r, klasse, zahlungsfaktor), !mitBad.Contains(r.Id)))
+            .Select(r => (Raum: r, Mangel: !mitBad.Contains(r.Id) || !Versorgt(r)))
+            .Select(x => new Zimmerangebot(x.Raum, Preis(x.Raum, x.Mangel), Bereitschaft(x.Raum, klasse, zahlungsfaktor), x.Mangel))
             .ToList();
     }
 
