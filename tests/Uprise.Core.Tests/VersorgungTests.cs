@@ -112,7 +112,7 @@ public class VersorgungTests
             leitungen.Add(L(id++, "kupfer_dick", (0, y - 3), (0, y)));
             for (int x = 0; x < 49; x++) leitungen.Add(L(id++, "kupfer_dick", (x, y), (x + 1, y)));
             for (int r = 0; r < 12; r++)
-                raeume.Add(new Verbraucher(s * 100 + r, new[] { P(r * 4 + 2, y) }, 1));
+                raeume.Add(new Verbraucher(s * 100 + r, new[] { new Anschluss(P(r * 4 + 2, y), 0) }, 1));
         }
         Lastrechnung.Rechne(Medium.Strom, leitungen, P(0, 0), 1000, Regeln.Kapazitaet, raeume); // aufwaermen
         Lastergebnis e = null!;

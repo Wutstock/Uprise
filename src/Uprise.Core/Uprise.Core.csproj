@@ -19,6 +19,7 @@
     <EmbeddedResource Include="Daten\personal.json" LogicalName="Daten/personal.json" />
     <EmbeddedResource Include="Daten\forschung.json" LogicalName="Daten/forschung.json" />
     <EmbeddedResource Include="Daten\leitungen.json" LogicalName="Daten/leitungen.json" />
+    <EmbeddedResource Include="Daten\versorgung.json" LogicalName="Daten/versorgung.json" />
   </ItemGroup>
 
 </Project>

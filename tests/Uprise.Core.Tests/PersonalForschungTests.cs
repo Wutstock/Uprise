@@ -117,7 +117,11 @@ public class PersonalForschungTests
         welt.Zeit.Voranschreiten(welt.Baufirma.Auftraege.Sum(a => a.RestStunden) + 0.01);
         Assert.Equal(2, welt.Forscherplaetze);
         welt.Personal.Setzen(welt.Personal.Team.Append(Forscher(welt)), welt.Personal.Bewerber, 1000);
-        Assert.Equal(4.5, welt.Forschungsrate, 6); // 3 × 0,5 + 3
+        Assert.Equal(3, welt.Forschungsrate, 6); // Stufe 0.5: Buero ohne Strom bringt die Haelfte (3 × 0,5 + 3 × 0,5)
+        var kabel = welt.Baufirma.Leitung("kupfer_duenn", welt.Versorgung.Haus.Ort, Punkt.AusMetern(19, 3), out var grund);
+        Assert.True(kabel is not null, grund);
+        welt.Zeit.Voranschreiten(welt.Baufirma.Auftraege.Sum(a => a.RestStunden) + 0.01);
+        Assert.Equal(4.5, welt.Forschungsrate, 6); // mit Strom: 3 × 0,5 + 3
         Assert.True(welt.Forschung.Einreihen("mauerwerk", out _));
         int tage = 0;
         while (!welt.Forschung.Erforscht("mauerwerk") && tage < 30)

@@ -1,0 +1,196 @@
+using Uprise.Core.Geld;
+using Uprise.Core.Versagen;
+using Uprise.Core.Welt;
+using static Uprise.Core.Texte.Sprache;
+
+namespace Uprise.Core.Versorgung;
+
+/// <summary>
+/// Wer Strom und Wasser hat (Bauplan 0.5, Abschnitte 5 und 6): rechnet beide Netze neu, wenn sich Leitungen, Raeume oder der
+/// Hausanschluss aendern (nicht jedes Bild), loest Sicherungen aus, sagt je Raum, ob seine Pflicht erfuellt ist, und liefert
+/// die Kosten statt der alten Pauschale. Bedarf haben nur fertige, heile Raeume (ein kaputter Raum zieht nichts).
+/// </summary>
+public sealed class Versorgungssystem
+{
+    private readonly Raumplan _plan;
+    private readonly Leitungsplan _leitungen;
+    private readonly HashSet<int> _sicherungRaus = new();
+    private readonly List<Meldung> _offeneMeldungen = new();
+    private Lastergebnis? _strom, _wasser;
+
+    public Versorgungssystem(Versorgungsregeln regeln, Leitungsplan leitungen, Raumplan plan, Hausanschluss haus)
+    {
+        Regeln = regeln;
+        _leitungen = leitungen;
+        _plan = plan;
+        Haus = haus;
+        leitungen.Geaendert += Veraltet;
+        plan.Geaendert += Veraltet;
+        haus.Geaendert += Veraltet;
+    }
+
+    public Versorgungsregeln Regeln { get; }
+
+    public Hausanschluss Haus { get; }
+
+    /// <summary>Ausgeloeste Sicherungen (Leitungs-IDs; 0 = am Hausanschluss).</summary>
+    public IReadOnlySet<int> SicherungRaus => _sicherungRaus;
+
+    public event Action? Geaendert;
+
+    private void Veraltet()
+    {
+        _strom = _wasser = null;
+        Geaendert?.Invoke();
+    }
+
+    public Lastergebnis Ergebnis(Medium m)
+    {
+        if (m == Medium.Strom) return _strom ??= StromRechnen();
+        return _wasser ??= Rechnen(Medium.Wasser, _sicherungRaus);
+    }
+
+    private Lastergebnis Rechnen(Medium m, IReadOnlySet<int> raus) =>
+        Lastrechnung.Rechne(m, _leitungen.Fertige(m), Haus.Ort, Haus.Kapazitaet(m), _leitungen.Regeln.Kapazitaet, Verbraucher(m), raus);
+
+    /// <summary>Strom: Was ueber 100 % liegt, loest seine Sicherung aus (Bauplan 5.5); dahinter kommt nichts an.</summary>
+    private Lastergebnis StromRechnen()
+    {
+        var e = Rechnen(Medium.Strom, _sicherungRaus);
+        var neu = e.Ueberlastet.Where(id => !_sicherungRaus.Contains(id)).ToList();
+        if (neu.Count == 0) return e;
+        foreach (int id in neu)
+        {
+            _sicherungRaus.Add(id);
+            var l = _leitungen.Finde(id);
+            _offeneMeldungen.Add(new Meldung(Meldungsart.Warnung,
+                id == Lastergebnis.HausanschlussId
+                    ? T("Sicherung raus am Hausanschluss: Es wird mehr Strom gebraucht, als der Anschluss liefert.")
+                    : T("Sicherung raus: Das Stromkabel ist überlastet. Räume dahinter haben keinen Strom."),
+                l?.Start.XMeter ?? Haus.Ort.XMeter, l?.Start.YMeter ?? Haus.Ort.YMeter));
+        }
+        return Rechnen(Medium.Strom, _sicherungRaus);
+    }
+
+    /// <summary>Meldungen seit dem letzten Abholen (Sicherung raus usw.).</summary>
+    public IReadOnlyList<Meldung> MeldungenAbholen()
+    {
+        _ = Ergebnis(Medium.Strom);
+        var liste = _offeneMeldungen.ToList();
+        _offeneMeldungen.Clear();
+        return liste;
+    }
+
+    /// <summary>Sicherung wieder einschalten: nur, wenn die Last jetzt passt. false mit Grund.</summary>
+    public bool SicherungEinschalten(int id, out string? grund)
+    {
+        grund = null;
+        if (!_sicherungRaus.Contains(id)) return false;
+        if (!Passt(id))
+        {
+            grund = T("Die Last ist noch zu hoch – erst Räume stilllegen oder ein stärkeres Kabel legen.");
+            return false;
+        }
+        _sicherungRaus.Remove(id);
+        Veraltet();
+        return true;
+    }
+
+    /// <summary>Passt die Last an dieser Sicherung jetzt (gerechnet, als waere sie drin)?</summary>
+    private bool Passt(int id)
+    {
+        var ohne = new HashSet<int>(_sicherungRaus);
+        ohne.Remove(id);
+        var e = Rechnen(Medium.Strom, ohne);
+        return !e.Ueberlastet.Contains(id);
+    }
+
+    /// <summary>Der Hausmeister schaltet jede Sicherung wieder ein, bei der die Last passt (Annahme A8). Gibt die Anzahl.</summary>
+    public int Hausmeistern()
+    {
+        int n = 0;
+        foreach (int id in _sicherungRaus.ToList())
+            if (Passt(id))
+            {
+                _sicherungRaus.Remove(id);
+                n++;
+            }
+        if (n > 0) Veraltet();
+        return n;
+    }
+
+    public void SicherungenSetzen(IEnumerable<int> raus)
+    {
+        _sicherungRaus.Clear();
+        _sicherungRaus.UnionWith(raus);
+        Veraltet();
+    }
+
+    private List<Verbraucher> Verbraucher(Medium m)
+    {
+        var fertig = _leitungen.Fertige(m).ToList();
+        int hoehe = _plan.Katalog.RaumhoeheM;
+        return _plan.Raeume.Where(r => r.Benutzbar && Regeln.Bedarf(r.ArtId, m) > 0)
+            .Select(r => new Verbraucher(r.Id, Anschlusspruefung.Anschlusspunkte(r, hoehe, fertig), Regeln.Bedarf(r.ArtId, m)))
+            .ToList();
+    }
+
+    // ---------- Fragen je Raum ----------
+
+    /// <summary>Wie viel vom Bedarf ankommt, 0–1; 1, wenn der Raum das Medium nicht braucht.</summary>
+    public double Anteil(Raum r, Medium m) =>
+        Regeln.Bedarf(r.ArtId, m) <= 0 ? 1 : Ergebnis(m).Anteil.GetValueOrDefault(r.Id);
+
+    public bool HatStrom(Raum r) => Anteil(r, Medium.Strom) >= 1 - 1e-9;
+
+    /// <summary>Wasser gilt ab 50 % als da (darunter nicht erfuellt, Bauplan 5.5).</summary>
+    public bool HatWasser(Raum r) => Anteil(r, Medium.Wasser) >= Regeln.WasserMindestens - 1e-9;
+
+    /// <summary>Wasser kommt an, aber schwach (Troepfeln).</summary>
+    public bool WasserSchwach(Raum r) => HatWasser(r) && Anteil(r, Medium.Wasser) < 1 - 1e-9;
+
+    /// <summary>Pflicht erfuellt (Strom und Wasser, soweit der Raum sie braucht); Waerme kommt mit Teil D.</summary>
+    public bool Erfuellt(Raum r) => HatStrom(r) && HatWasser(r);
+
+    /// <summary>Haengt der Raum an einer Leitung dieses Mediums, die zum Hausanschluss fuehrt?</summary>
+    public bool Angeschlossen(Raum r, Medium m) => Ergebnis(m).Angeschlossen(r.Id);
+
+    // ---------- Kosten (Bauplan 6.2, ersetzt die Pauschale) ----------
+
+    /// <summary>Tageskosten: Grundgebuehr, Bereitschaft je angeschlossenem Raum, Betriebstage, Unterhalt der Leitungen.</summary>
+    public IEnumerable<(Buchungsgruppe Gruppe, string Text, double Betrag, int? RaumId)> Tagesposten(double faktor)
+    {
+        yield return (Buchungsgruppe.Betrieb, T("Strom"), Regeln.GrundgebuehrStrom * faktor, null);
+        yield return (Buchungsgruppe.Betrieb, T("Wasser"), Regeln.GrundgebuehrWasser * faktor, null);
+        foreach (var r in _plan.Raeume.Where(r => r.Benutzbar))
+        {
+            if (Angeschlossen(r, Medium.Strom) || Angeschlossen(r, Medium.Wasser))
+                yield return (Buchungsgruppe.Betrieb, T("Strom"), Regeln.BereitschaftJeRaum * faktor, r.Id);
+            if (Regeln.BetriebstagRaeume.Contains(r.ArtId) && Erfuellt(r))
+                yield return (Buchungsgruppe.Betrieb, T("Wasser"), Regeln.Betriebstag * Verlustfaktor(r) * faktor, r.Id);
+        }
+        double unterhalt = _leitungen.Alle.Where(l => l.Fertig).Sum(_leitungen.Preis) * Regeln.UnterhaltLeitungenJeTag;
+        if (unterhalt > 0) yield return (Buchungsgruppe.Betrieb, T("Unterhalt Leitungen"), unterhalt * faktor, null);
+    }
+
+    /// <summary>Verbrauch je belegter Nacht: Strom und Wasser je Zimmer, Wasser mit Verlust der Rohre auf dem Weg.</summary>
+    public IEnumerable<(Buchungsgruppe Gruppe, string Text, double Betrag, int? RaumId)> Nachtposten(IEnumerable<Raum> belegt, double faktor)
+    {
+        foreach (var r in belegt)
+        {
+            if (HatStrom(r) && Regeln.Bedarf(r.ArtId, Medium.Strom) > 0)
+                yield return (Buchungsgruppe.Betrieb, T("Strom"), Regeln.StromJeNacht * faktor, r.Id);
+            if (HatWasser(r) && Regeln.Bedarf(r.ArtId, Medium.Wasser) > 0)
+                yield return (Buchungsgruppe.Betrieb, T("Wasser"), Regeln.WasserJeNacht * Verlustfaktor(r) * faktor, r.Id);
+        }
+    }
+
+    /// <summary>Wasser, das unterwegs verloren geht, zahlt man mit (Blei 3 %, verzinkt 1 % je Rohr auf dem Weg).</summary>
+    public double Verlustfaktor(Raum r)
+    {
+        double bleibt = 1;
+        foreach (int id in Ergebnis(Medium.Wasser).Weg(r.Id))
+            if (_leitungen.Finde(id) is { } l) bleibt *= 1 - _leitungen.Regeln[l.MaterialId].Verlust;
+        return bleibt <= 0 ? 1 : 1 / bleibt;
+    }
+}

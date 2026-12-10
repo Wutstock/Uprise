@@ -209,7 +209,7 @@ public class GaesteTests
         var bilanzen = new List<double>();
         foreach (int startzahl in Enumerable.Range(1, 6))
         {
-            var welt = Motel(startzahl);
+            var welt = Motel(startzahl).OhneVersorgungspflicht(); // Ziel aus 0.4; mit Leitungen: Fall 60
             Assert.True(welt.Aussenanlagen.HaltestelleBauen(out _));
             welt.Instandhaltung.Reparieren(welt.Raumplan.Raeume.Single(r => r.Kaputt), out _);
             foreach (int x in new[] { 15, 18, 21, 24 }) Bauen(welt, "zimmer_einfach", x, x + 3);

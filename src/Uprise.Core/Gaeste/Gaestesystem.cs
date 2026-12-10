@@ -106,11 +106,21 @@ public sealed class Gaestesystem : ISpielsystem
     public bool RezeptionOffen(int stunde) =>
         Rezeptionskraefte >= 2 || Rezeptionskraefte == 1 && stunde >= _regeln.Rezeption.VonStunde && stunde < _regeln.Rezeption.BisStunde;
 
-    public int CheckinsMoeglich => Rezeptionskraefte * _regeln.Rezeption.CheckinsJeKraft;
+    public int CheckinsMoeglich => (int)(Rezeptionskraefte * _regeln.Rezeption.CheckinsJeKraft * RezeptionsFaktor);
+
+    /// <summary>Pflicht je Raum (Stufe 0.5); siehe <see cref="Zimmermarkt.Versorgt"/>.</summary>
+    public Func<Raum, bool> Versorgt { get => _markt.Versorgt; set => _markt.Versorgt = value; }
+
+    /// <summary>Rezeption ohne Strom schafft nur die Haelfte (Bauplan 0.5, 6.1).</summary>
+    public double OhneStromFaktor { get; set; } = 0.5;
+
+    private double RezeptionsFaktor =>
+        _plan.Raeume.Any(r => r.ArtId == "rezeption" && r.Benutzbar) && !_plan.Raeume.Any(r => r.ArtId == "rezeption" && r.Benutzbar && Versorgt(r))
+            ? OhneStromFaktor : 1;
 
     /// <summary>Laeuft der Imbiss (Raum da und eine Imbisskraft)?</summary>
     public bool ImbissOffen => _personal().Any(k => k.Rolle == "imbiss")
-        && _plan.Raeume.Any(r => r.ArtId == "imbiss" && r.Benutzbar && _plan.Erreichbar(r));
+        && _plan.Raeume.Any(r => r.ArtId == "imbiss" && r.Benutzbar && _plan.Erreichbar(r) && Versorgt(r));
 
     /// <summary>Gaeste, die gerade an der Rezeption stehen (fuer die Anzeige).</summary>
     public IEnumerable<Gast> AnDerRezeption

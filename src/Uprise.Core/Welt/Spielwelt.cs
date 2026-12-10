@@ -54,6 +54,11 @@ public sealed class Spielwelt
         bauwerk.Geaendert += () => Leitungen.Aufraeumen();
         Raumplan.Geaendert += () => Leitungen.Aufraeumen();
         Baufirma = new Baufirma(bauwerk, Raumplan, Verlauf, Kasse, Leitungen);
+        var versorgungsregeln = Versorgungsregeln.Standard();
+        Versorgung = new Versorgungssystem(versorgungsregeln, Leitungen, Raumplan, new Hausanschluss(versorgungsregeln));
+        Betriebskosten.Versorgung = Versorgung;
+        Gaeste.OhneStromFaktor = versorgungsregeln.RezeptionOhneStrom;
+        Gaeste.Versorgt = r => Art != Spielart.Motel || Versorgung.Erfuellt(r);
         Betriebskosten.Bautrupps = () => Baufirma.Trupps;
         Raumbau = new Raumbau(bauwerk, Raumplan, Baufirma);
         Zeit = new Zeitlauf(bauwerk);
@@ -73,11 +78,28 @@ public sealed class Spielwelt
     public Forschungsabteilung Forschung { get; }
 
     /// <summary>Arbeitsplaetze fuer Forscher: je 2 m Planungsbuero, benutzbar und erreichbar (Zahlenpaket 11).</summary>
-    public int Forscherplaetze => Raumplan.Raeume.Where(r => r.ArtId == "planungsbuero" && r.Benutzbar && Raumplan.Erreichbar(r))
+    public int Forscherplaetze => Buero(nurOhneStrom: false);
+
+    private int Buero(bool nurOhneStrom) => Raumplan.Raeume.Where(r => r.ArtId == "planungsbuero" && r.Benutzbar && Raumplan.Erreichbar(r))
+        .Where(r => !nurOhneStrom || Art == Spielart.Motel && !Versorgung.HatStrom(r))
         .Sum(r => r.BreiteM / Personal.Regeln.PlanungsbueroMeterJePlatz);
 
-    /// <summary>Forschungspunkte am Tag: Grundforschung aller plus Forscher im Planungsbuero.</summary>
-    public double Forschungsrate => Personal.Grundforschung + Personal.Bueroforschung(Forscherplaetze);
+    /// <summary>Forschungspunkte am Tag: Grundforschung aller plus Forscher im Planungsbuero; ein Buero ohne Strom bringt nur
+    /// die Haelfte (Bauplan 0.5, 6.1).</summary>
+    public double Forschungsrate
+    {
+        get
+        {
+            double buero = Personal.Bueroforschung(Forscherplaetze);
+            int dunkel = Buero(nurOhneStrom: true);
+            if (dunkel > 0)
+            {
+                double mitStrom = Personal.Bueroforschung(Forscherplaetze - dunkel);
+                buero = mitStrom + (buero - mitStrom) * Versorgung.Regeln.BueroOhneStrom;
+            }
+            return Personal.Grundforschung + buero;
+        }
+    }
 
     /// <summary>Warnzeichen mit Stelle und Zahlen in der Bau-Vorschau: im Sandkasten immer, im Motel nach „Statik-Grundlagen“
     /// (Zahlenpaket 11; Bauplan 0.4, 7.3). Vorher nur „⚠ Das wird knapp“.</summary>
@@ -167,6 +189,8 @@ public sealed class Spielwelt
         if (Art != Spielart.Motel) return;
         Instandhaltung.Altern(1);
         Hausmeistern();
+        if (Personal.Anzahl("hausmeister") > 0) Versorgung.Hausmeistern();
+        meldungen.AddRange(Versorgung.MeldungenAbholen());
         Betriebskosten.Buchen(heute.Tag - 1, Gaeste.BelegteZimmer.Select(Raumplan.Finde).OfType<Raum>());
         Bewertung.Tagesabschluss(heute.Tag - 1);
         Gaeste.NeuerTag(heute, meldungen);
@@ -209,6 +233,12 @@ public sealed class Spielwelt
     /// <summary>Strom- und Wasserleitungen (Stufe 0.5).</summary>
     public Leitungsplan Leitungen { get; }
 
+    /// <summary>Startwerte (Startmotel, Grundstueck).</summary>
+    public Startwerte Start => _start;
+
+    /// <summary>Hausanschluss, Netze, Pflicht und Kosten fuer Strom und Wasser (Stufe 0.5).</summary>
+    public Versorgungssystem Versorgung { get; }
+
     /// <summary>Standard-Tragwerk und Kosten fuer neue Raeume.</summary>
     public Raumbau Raumbau { get; }
 
@@ -242,6 +272,8 @@ public sealed class Spielwelt
         Startmotel.Bauen(Bauwerk, _start);
         Startmotel.Abnutzen(Bauwerk, _start);
         Startmotel.RaeumeEinrichten(Raumplan, _start);
+        Versorgung.Haus.Setzen(Startmotel.HausanschlussOrt(_start));
+        Startmotel.LeitungenVerlegen(Leitungen, _start);
         Personal.Startteam(_start.Startteam);
         Personal.NeueBewerber(Kalender);
         Beginnen(Spielart.Motel);
@@ -266,6 +298,7 @@ public sealed class Spielwelt
         Leeren();
         Bauwerk.Grundstueck.BodenSetzen(Bodenkarte.Einheitlich(Bauwerk.Regeln.Bodenarten[^1].Id));
         Kasse.Leeren(0, unbegrenzt: true);
+        Versorgung.Haus.Setzen(new Punkt(0, Raster.StockwerkMeter * Punkt.ViertelJeMeter));
         Beginnen(Spielart.Sandkasten);
     }
 
@@ -299,6 +332,7 @@ public sealed class Spielwelt
         Raumplan.Leeren();
         Baufirma.Leeren();
         Leitungen.Leeren();
+        Versorgung.SicherungenSetzen(Array.Empty<int>());
         Verlauf.Leeren();
         Kredit.Setzen(0);
         Pleite.Zuruecksetzen();
