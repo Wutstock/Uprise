@@ -1,12 +1,14 @@
 namespace Uprise.Core.Welt;
 
 /// <summary>
-/// Ein Arbeitsschritt der Baufirma: ein Bauteil setzen oder (ohne Teil) einen Raum ausbauen.
+/// Ein Arbeitsschritt der Baufirma: ein Bauteil setzen, (ohne Teil) einen Raum ausbauen, eine Leitung verlegen oder eine Zwischendecke einbauen.
 /// Geplante Teile tragen negative IDs; die echte ID vergibt das <see cref="Bauwerk"/>, wenn das Teil fertig ist.
 /// </summary>
-public sealed record Bauschritt(Bauteil? Teil, double Stunden, double PreisEuro)
+/// <param name="LeitungId">Stufe 0.5: dieser Schritt verlegt die (geplante) Leitung mit dieser ID.</param>
+/// <param name="ZwischendeckeRaumId">Stufe 0.5: dieser Schritt baut eine Zwischendecke in den Raum.</param>
+public sealed record Bauschritt(Bauteil? Teil, double Stunden, double PreisEuro, int? LeitungId = null, int? ZwischendeckeRaumId = null)
 {
-    public bool IstAusbau => Teil is null;
+    public bool IstAusbau => Teil is null && LeitungId is null && ZwischendeckeRaumId is null;
 }
 
 /// <summary>

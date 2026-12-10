@@ -11,6 +11,9 @@ public enum BauteilArt
 
     /// <summary>Liegt im Boden unter der Bodenlinie und verteilt das Gewicht (Stufe 0.3, Bauplan Abschnitt 4.5).</summary>
     Fundament,
+
+    /// <summary>Dicke Wand mit Platz fuer 6 Leitungen (Stufe 0.5, Bauplan 4.2): 0,5 m, Preis 1,6×, Gewicht 1,5× der Wand.</summary>
+    Installationswand,
 }
 
 /// <summary>
@@ -36,7 +39,7 @@ public sealed record Bauteil(int Id, BauteilArt Art, string MaterialId, Punkt St
 {
     public bool IstFundament => Art == BauteilArt.Fundament;
 
-    public bool IstSenkrecht => Art is BauteilArt.Stuetze or BauteilArt.Wand;
+    public bool IstSenkrecht => IstSenkrechteArt(Art);
 
     /// <summary>Laenge in Viertelmetern.</summary>
     public int LaengeViertel => IstSenkrecht ? Ende.Y - Start.Y : Ende.X - Start.X;
@@ -55,8 +58,12 @@ public sealed record Bauteil(int Id, BauteilArt Art, string MaterialId, Punkt St
         BauteilArt.Decke => T("Decke/Boden"),
         BauteilArt.Wand => T("Wand"),
         BauteilArt.Fundament => T("Fundament"),
+        BauteilArt.Installationswand => T("Installationswand"),
         _ => art.ToString(),
     };
 
-    public static bool IstSenkrechteArt(BauteilArt art) => art is BauteilArt.Stuetze or BauteilArt.Wand;
+    public static bool IstSenkrechteArt(BauteilArt art) => art is BauteilArt.Stuetze or BauteilArt.Wand or BauteilArt.Installationswand;
+
+    /// <summary>Wandartige Teile: Gewicht je m² ueber die Gebaeudetiefe, Raster 1 m.</summary>
+    public static bool IstWandArt(BauteilArt art) => art is BauteilArt.Wand or BauteilArt.Installationswand;
 }

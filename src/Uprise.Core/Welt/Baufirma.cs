@@ -1,3 +1,4 @@
+using Uprise.Core.Versorgung;
 using Uprise.Core.Geld;
 using Uprise.Core.Versagen;
 using static Uprise.Core.Texte.Sprache;
@@ -22,14 +23,16 @@ public sealed class Baufirma : ISpielsystem
     private readonly Verlauf _verlauf;
     private readonly List<Bauauftrag> _auftraege = new();
     private readonly Kasse _kasse;
+    private readonly Leitungsplan _leitungen;
 
     /// <param name="kasse">Bezahlt wird beim Auftrag (Bauplan 0.4, Abschnitt 8); im Sandkasten ist die Kasse unbegrenzt.</param>
-    public Baufirma(Bauwerk bauwerk, Raumplan plan, Verlauf verlauf, Kasse kasse)
+    public Baufirma(Bauwerk bauwerk, Raumplan plan, Verlauf verlauf, Kasse kasse, Leitungsplan leitungen)
     {
         _bw = bauwerk;
         _plan = plan;
         _verlauf = verlauf;
         _kasse = kasse;
+        _leitungen = leitungen;
     }
 
     /// <summary>Wie viele Bautrupps arbeiten (1 oder 2; der zweite kostet am Tag, Zahlenpaket N3).</summary>
@@ -66,6 +69,11 @@ public sealed class Baufirma : ISpielsystem
     {
         var xs = a.Schritte.Where(s => s.Teil is not null).SelectMany(s => new[] { s.Teil!.Start.XMeter, s.Teil.Ende.XMeter }).ToList();
         if (a.RaumId is { } id && _plan.Finde(id) is { } r) xs.AddRange(new double[] { r.VonM, r.BisM });
+        foreach (var s in a.Schritte)
+        {
+            if (s.LeitungId is { } lid && _leitungen.Finde(lid) is { } l) xs.AddRange(new[] { l.Start.XMeter, l.Ende.XMeter });
+            if (s.ZwischendeckeRaumId is { } zid && _plan.Finde(zid) is { } z) xs.AddRange(new double[] { z.VonM, z.BisM });
+        }
         return xs.Count == 0 ? (0, 0) : (xs.Min(), xs.Max());
     }
 
@@ -143,6 +151,63 @@ public sealed class Baufirma : ISpielsystem
     }
 
     /// <summary>
+    /// Eine Leitung verlegen (Bauplan 0.5, 4.3): Preis = Meter × Satz, gleich bezahlt; 1 Stunde je 4 m mit Hoehenaufschlag.
+    /// Im Sandkasten sofort fertig. null mit Grund, wenn es so nicht geht (Platz, Material, Forschung, Geld).
+    /// </summary>
+    public Leitung? Leitung(string materialId, Punkt a, Punkt b, out string? grund)
+    {
+        var neu = _leitungen.Pruefen(materialId, a, b, out grund);
+        if (neu is null) return null;
+        double preis = _leitungen.Preis(neu);
+        string name = _leitungen.Regeln[materialId].Name;
+        if (!_kasse.Bezahlen(Buchungsgruppe.Bau, T("Bauauftrag {0}", name), preis, out grund)) return null;
+        var l = _leitungen.Hinzufuegen(neu);
+        if (Sofort)
+        {
+            _leitungen.Fertigstellen(l.Id);
+            return _leitungen.Finde(l.Id);
+        }
+        Einreihen(new Bauauftrag(NaechsteAuftragId++, T("{0} ({1} m)", name, l.LaengeMeter),
+            new[] { new Bauschritt(null, Stunden(l), preis, LeitungId: l.Id) }));
+        return l;
+    }
+
+    /// <summary>Bauzeit einer Leitung: Meter × Stunden je Meter × Hoehenaufschlag.</summary>
+    public double Stunden(Leitung l)
+    {
+        int stockwerk = Math.Max(0, l.Start.Y) / (_plan.Katalog.RaumhoeheM * Punkt.ViertelJeMeter);
+        return l.LaengeMeter * _leitungen.Regeln.StundenJeMeter * Raumbau.Hoehenfaktor(stockwerk);
+    }
+
+    /// <summary>Preis einer Zwischendecke fuer diesen Raum (Meter Raumbreite × Satz).</summary>
+    public double ZwischendeckePreis(Raum r) => r.BreiteM * _leitungen.Regeln.ZwischendeckeJeMeter;
+
+    /// <summary>Eine Zwischendecke in einen fertigen Raum einbauen (Bauplan 0.5, 4.2). Im Sandkasten sofort.</summary>
+    public bool Zwischendecke(int raumId, out string? grund)
+    {
+        grund = null;
+        var r = _plan.Finde(raumId);
+        if (r is null) return false;
+        if (r.ImBau)
+            grund = T("Der Raum ist noch Baustelle.");
+        else if (r.Zwischendecke || _auftraege.Any(a => a.Schritte.Skip(a.Index).Any(s => s.ZwischendeckeRaumId == raumId)))
+            grund = T("Der Raum hat schon eine Zwischendecke.");
+        if (grund is not null) return false;
+        double preis = ZwischendeckePreis(r);
+        if (!_kasse.Bezahlen(Buchungsgruppe.Bau, T("Bauauftrag {0}", T("Zwischendecke")), preis, out grund, r.Id)) return false;
+        if (Sofort)
+        {
+            _plan.ZwischendeckeSetzen(raumId, true);
+            Geaendert?.Invoke();
+            return true;
+        }
+        double stunden = r.BreiteM * _leitungen.Regeln.ZwischendeckeStundenJeMeter * Raumbau.Hoehenfaktor(r.Stockwerk);
+        Einreihen(new Bauauftrag(NaechsteAuftragId++, T("Zwischendecke bei {0}–{1} m", r.VonM, r.BisM),
+            new[] { new Bauschritt(null, stunden, preis, ZwischendeckeRaumId: raumId) }));
+        return true;
+    }
+
+    /// <summary>
     /// Reihenfolge aendern (Norman 09.12.2026, T-46): Auftrag an <paramref name="platz"/> ziehen, Fortschritt bleibt im Auftrag.
     /// Auftraege am selben Platz (Bereiche naeher als 1 m, wie bei <see cref="InArbeit"/>) bauen aufeinander auf und
     /// behalten ihre Reihenfolge.
@@ -183,6 +248,8 @@ public sealed class Baufirma : ISpielsystem
         if (auftrag is null) return 0;
         _auftraege.Remove(auftrag);
         if (auftrag.RaumId is { } raumId) _plan.Entfernen(raumId);
+        foreach (var s in auftrag.Schritte.Skip(auftrag.Index))
+            if (s.LeitungId is { } lid) _leitungen.Entfernen(lid);
         double zurueck = auftrag.PreisEuro - auftrag.GebautEuro + ErstattungGebaut * auftrag.GebautEuro;
         _kasse.Buchen(Buchungsgruppe.Bau, T("Erstattung {0}", auftrag.Titel), zurueck);
         Geaendert?.Invoke();
@@ -288,6 +355,23 @@ public sealed class Baufirma : ISpielsystem
                     t.Start.XMeter, t.Start.YMeter));
                 return false;
             }
+        }
+        else if (schritt.LeitungId is { } lid)
+        {
+            if (!_leitungen.Fertigstellen(lid))
+            {
+                meldungen.Add(new Meldung(Meldungsart.Warnung, T("Baustelle „{0}“ abgebrochen: Das Bauteil für die Leitung gibt es nicht mehr.", a.Titel)));
+                return false;
+            }
+        }
+        else if (schritt.ZwischendeckeRaumId is { } zid)
+        {
+            if (_plan.Finde(zid) is null)
+            {
+                meldungen.Add(new Meldung(Meldungsart.Warnung, T("Baustelle „{0}“ abgebrochen: Den Raum gibt es nicht mehr.", a.Titel)));
+                return false;
+            }
+            _plan.ZwischendeckeSetzen(zid, true);
         }
         else if (a.RaumId is { } raumId) _plan.Fertigstellen(raumId);
         a.Index++;

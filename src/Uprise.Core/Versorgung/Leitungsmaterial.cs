@@ -17,6 +17,13 @@ public sealed class Leitungsregeln
     public double StundenJeMeter { get; init; } = 0.25;
     public double AbrissErstattung { get; init; } = 0.3;
 
+    /// <summary>Zwischendecke (Bauplan 0.5, 4.2): Preis je Meter Raumbreite, Gewicht je m², Bauzeit je Meter.</summary>
+    public double ZwischendeckeJeMeter { get; init; } = 25;
+
+    public double ZwischendeckeKgM2 { get; init; } = 25;
+
+    public double ZwischendeckeStundenJeMeter { get; init; } = 0.5;
+
     public Leitungsmaterial this[string id] => Materialien.FirstOrDefault(m => m.Id == id)
         ?? throw new KeyNotFoundException(T("Leitungsmaterial „{0}“ gibt es nicht.", id));
 
@@ -37,6 +44,9 @@ public sealed class Leitungsregeln
             PlatzZwischendecke = d.Platz.Zwischendecke,
             StundenJeMeter = d.StundenJeMeter,
             AbrissErstattung = d.AbrissErstattung,
+            ZwischendeckeJeMeter = d.Zwischendecke.PreisJeMeter,
+            ZwischendeckeKgM2 = d.Zwischendecke.KgJeQm,
+            ZwischendeckeStundenJeMeter = d.Zwischendecke.StundenJeMeter,
         };
     }
 
@@ -46,6 +56,14 @@ public sealed class Leitungsregeln
         public PlatzDto Platz { get; set; } = new();
         public double StundenJeMeter { get; set; } = 0.25;
         public double AbrissErstattung { get; set; } = 0.3;
+        public ZwischendeckeDto Zwischendecke { get; set; } = new();
+    }
+
+    private sealed class ZwischendeckeDto
+    {
+        public double PreisJeMeter { get; set; } = 25;
+        public double KgJeQm { get; set; } = 25;
+        public double StundenJeMeter { get; set; } = 0.5;
     }
 
     private sealed class MaterialDto

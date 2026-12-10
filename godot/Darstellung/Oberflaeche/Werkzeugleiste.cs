@@ -1,6 +1,7 @@
 using static Uprise.Core.Texte.Sprache;
 using Godot;
 using Uprise.Core;
+using Uprise.Core.Versorgung;
 using static Uprise.Darstellung.UiBaukasten;
 
 namespace Uprise.Darstellung;
@@ -31,6 +32,10 @@ public partial class Werkzeugleiste : PanelContainer
         (Werkzeug.Abriss, T("Abriss"), T("Bauteil anklicken und abreißen. Was dann nicht mehr aufliegt, stürzt mit ein (das Spiel fragt vorher).\nAuf Trümmer klicken = wegräumen.")),
         (Werkzeug.Treppe, T("Treppe"), T("Rahmen ziehen und eine Treppe bauen. Ab dem 1. Stock braucht jedes Stockwerk eine Treppe nach unten.")),
         (Werkzeug.Flur, T("Flur"), T("Rahmen ziehen und einen Flur bauen: günstiger Durchgang, schon ab 1 m breit. Füllt Lücken zwischen Räumen und Treppe.")),
+        (Werkzeug.Stromkabel, T("Stromkabel"), T("Kabel ziehen: waagrecht in einer Decke oder Zwischendecke, senkrecht in einer Wand. Rastet auf 1 m ein.\nEine Decke fasst 4 Leitungen, eine normale Wand nur 1 dünne.")),
+        (Werkzeug.Wasserrohr, T("Wasserrohr"), T("Rohr ziehen: waagrecht in einer Decke oder Zwischendecke, senkrecht in einer Wand. Rastet auf 1 m ein.\nEine Decke fasst 4 Leitungen, eine normale Wand nur 1 dünne.")),
+        (Werkzeug.Installationswand, T("Installationswand"), T("Dicke Wand (0,5 m) mit Platz für 6 Leitungen. Wird gezogen wie eine Wand und trägt mit.\nKostet das 1,6-Fache und wiegt das 1,5-Fache einer Wand.")),
+        (Werkzeug.Zwischendecke, T("Zwischendecke"), T("In einen fertigen Raum klicken: hängt 0,25 m unter der Decke und fasst 6 Leitungen.\nKostet 25 € je Meter Raumbreite.")),
     };
 
     private static readonly (Baugruppe Gruppe, string Name, string Tipp)[] Gruppen =
@@ -38,6 +43,7 @@ public partial class Werkzeugleiste : PanelContainer
         (Baugruppe.Raeume, T("Räume"), T("Zimmer, Rezeption, Bad und mehr: erst die Raumart wählen, dann den Rahmen ziehen")),
         (Baugruppe.Tragwerk, T("Tragwerk"), T("Stützen, Träger, Decken, Wände und Fundamente einzeln bauen")),
         (Baugruppe.Wege, T("Wege"), T("Treppen und Flure (Aufzüge kommen später)")),
+        (Baugruppe.Versorgung, T("Versorgung"), T("Stromkabel, Wasserrohre, Installationswand und Zwischendecke")),
         (Baugruppe.Werkzeuge, T("Werkzeuge"), T("Auswählen, Probebohrung, Abriss")),
     };
 
@@ -46,6 +52,7 @@ public partial class Werkzeugleiste : PanelContainer
     {
         Werkzeug.Raum => Baugruppe.Raeume,
         Werkzeug.Treppe or Werkzeug.Flur => Baugruppe.Wege,
+        Werkzeug.Stromkabel or Werkzeug.Wasserrohr or Werkzeug.Installationswand or Werkzeug.Zwischendecke => Baugruppe.Versorgung,
         Werkzeug.Stuetze or Werkzeug.Traeger or Werkzeug.Decke or Werkzeug.Wand or Werkzeug.Fundament => Baugruppe.Tragwerk,
         _ => Baugruppe.Werkzeuge,
     };
@@ -210,7 +217,10 @@ public partial class Werkzeugleiste : PanelContainer
         _raumarten.Visible = _gruppe == Baugruppe.Raeume && _motel;
         if (_hilfe is not null) _hilfe.Visible = !_nurEbenen;
         foreach (var (wz, k) in _werkzeugKnoepfe) k.Visible = GruppeVon(wz) == _gruppe && Erlaubt(wz);
-        foreach (var c in _materialTeile) c.Visible = _gruppe != Baugruppe.Werkzeuge;
+        foreach (var c in _materialTeile) c.Visible = _gruppe is not (Baugruppe.Werkzeuge or Baugruppe.Versorgung) || _aktiv == Werkzeug.Installationswand;
+        var medium = _aktiv switch { Werkzeug.Stromkabel => Medium.Strom, Werkzeug.Wasserrohr => (Medium?)Medium.Wasser, _ => null };
+        foreach (var c in _leitungTitel) c.Visible = _gruppe == Baugruppe.Versorgung && medium is not null;
+        foreach (var (m, k) in _leitungKnoepfe) k.Visible = _gruppe == Baugruppe.Versorgung && m.Medium == medium;
         foreach (var c in _tiefeTeile) c.Visible = _gruppe == Baugruppe.Tragwerk;
         foreach (var c in _lastTeile) c.Visible = _gruppe == Baugruppe.Werkzeuge && !_motel;
         _ebenen.Visible = _motel;
@@ -271,12 +281,53 @@ public partial class Werkzeugleiste : PanelContainer
             return;
         }
         NurDiesen(_werkzeugKnoepfe, wz);
+        _aktiv = wz;
         var gruppe = GruppeVon(wz);
         _gruppe = gruppe;
         _zuletzt[gruppe] = wz;
         Sichtbarkeit();
     }
     public void WaehleMaterial(string id) => NurDiesen(_materialKnoepfe, id);
+
+    // ---------- Leitungsmaterialien (Stufe 0.5, Teil B) ----------
+
+    private Werkzeug _aktiv = Werkzeug.Stuetze;
+    private readonly List<Control> _leitungTitel = new();
+    private readonly List<(Leitungsmaterial Material, Button Knopf)> _leitungKnoepfe = new();
+
+    /// <summary>Leitungsmaterial gewaehlt (Id aus <c>leitungen.json</c>).</summary>
+    public event Action<string>? LeitungsmaterialGewaehlt;
+
+    /// <summary>Knoepfe je kaufbarem Leitungsmaterial: Name, Preis je Meter, Kapazitaet.</summary>
+    public void LeitungenAufbauen(Leitungsregeln regeln)
+    {
+        _leitungTitel.AddRange(Abschnitt(T("Leitung:")));
+        var gruppe = new ButtonGroup();
+        foreach (var m in regeln.Materialien.Where(m => m.Kaufbar))
+        {
+            string id = m.Id;
+            string einheit = m.Medium == Medium.Strom ? T("{0} kW", m.Kapazitaet) : T("{0} l/min", m.Kapazitaet);
+            var k = Gruppenknopf($"{m.Name} · {Mass.Euro(m.PreisJeMeter)}/m", T("Kapazität {0}", einheit), gruppe, () => LeitungsmaterialGewaehlt?.Invoke(id));
+            _leitungKnoepfe.Add((m, k));
+            _zeile.AddChild(k);
+        }
+        Sichtbarkeit();
+    }
+
+    /// <summary>Sperrt Leitungsmaterialien ohne Forschung (Grund im Tooltip) und drueckt die gewaehlten.</summary>
+    public void LeitungenZeigen(Func<Leitungsmaterial, string?> gesperrt, IEnumerable<string> gewaehlt)
+    {
+        var wahl = gewaehlt.ToHashSet();
+        foreach (var (m, k) in _leitungKnoepfe)
+        {
+            string? grund = gesperrt(m);
+            k.Disabled = grund is not null;
+            k.TooltipText = grund ?? T("Kapazität {0}", m.Medium == Medium.Strom ? T("{0} kW", m.Kapazitaet) : T("{0} l/min", m.Kapazitaet));
+            k.SetPressedNoSignal(wahl.Contains(m.Id));
+        }
+    }
+
+    internal Vector2 LeitungKnopfMitte(string id) => _leitungKnoepfe.First(x => x.Material.Id == id).Knopf.GetGlobalRect().GetCenter();
     public void WaehleLast(double tonnen) => NurDiesen(_lastKnoepfe, tonnen);
     public void WaehleTiefe(int tiefe) => NurDiesen(_tiefeKnoepfe, tiefe);
 

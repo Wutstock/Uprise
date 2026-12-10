@@ -1,0 +1,160 @@
+using Uprise.Core.Welt;
+using static Uprise.Core.Texte.Sprache;
+
+namespace Uprise.Core.Versorgung;
+
+/// <summary>Worin eine Leitung liegt (Bauplan 0.5, Abschnitt 4.2).</summary>
+public enum Leitungstraeger
+{
+    Keiner,
+    Decke,
+    Wand,
+    Installationswand,
+    Zwischendecke,
+}
+
+/// <summary>
+/// Platzpruefung (Bauplan 0.5, 4.2; PruefFall 47): Leitungen liegen immer in einem Bauteil, nie frei in der Luft.
+/// Decke 4 Leitungen, normale Wand 1 duenne, Installationswand 6, Zwischendecke 6 (Werte aus <c>leitungen.json</c>).
+/// Gerechnet wird je Viertelmeter: An jeder Stelle der neuen Leitung muss ein Traeger liegen, der noch Platz hat.
+/// </summary>
+public sealed class Leitungsplatz
+{
+    private readonly Bauwerk _bw;
+    private readonly Raumplan _plan;
+    private readonly Leitungsregeln _regeln;
+
+    public Leitungsplatz(Bauwerk bauwerk, Raumplan plan, Leitungsregeln regeln)
+    {
+        _bw = bauwerk;
+        _plan = plan;
+        _regeln = regeln;
+    }
+
+    /// <summary>Hoehe einer Leitung in der Zwischendecke: 0,25 m unter der Decke des Raums.</summary>
+    public int ZwischendeckeY(Raum r) => r.DeckeM(_plan.Katalog.RaumhoeheM) * Punkt.ViertelJeMeter - 1;
+
+    /// <summary>
+    /// Einrasten (A1): X auf den vollen Meter, Y auf den vollen Meter oder auf die Hoehe einer Zwischendecke an dieser Stelle.
+    /// </summary>
+    public Punkt Fange(double xM, double yM)
+    {
+        int vier = Punkt.ViertelJeMeter;
+        int x = (int)Math.Round(xM) * vier;
+        int y = (int)Math.Round(yM) * vier;
+        double best = Math.Abs(yM * vier - y);
+        foreach (var r in _plan.Raeume.Where(r => r.Zwischendecke && r.VonM * vier <= x && r.BisM * vier >= x))
+        {
+            int zy = ZwischendeckeY(r);
+            if (Math.Abs(yM * vier - zy) < best)
+            {
+                best = Math.Abs(yM * vier - zy);
+                y = zy;
+            }
+        }
+        return new Punkt(x, y);
+    }
+
+    /// <summary>Endpunkt beim Ziehen: gerade weiter vom Start aus, waagrecht oder senkrecht (je nachdem, wohin mehr gezogen wird).</summary>
+    public Punkt FangeEnde(Punkt start, double xM, double yM)
+    {
+        bool waagrecht = Math.Abs(xM - start.XMeter) >= Math.Abs(yM - start.YMeter);
+        var p = Fange(waagrecht ? xM : start.XMeter, waagrecht ? start.YMeter : yM);
+        return waagrecht ? p with { Y = start.Y } : p with { X = start.X };
+    }
+
+    /// <summary>Wie viele Leitungen der Traeger fasst.</summary>
+    public int Platz(Leitungstraeger t) => t switch
+    {
+        Leitungstraeger.Decke => _regeln.PlatzDecke,
+        Leitungstraeger.Wand => _regeln.PlatzWand,
+        Leitungstraeger.Installationswand => _regeln.PlatzInstallationswand,
+        Leitungstraeger.Zwischendecke => _regeln.PlatzZwischendecke,
+        _ => 0,
+    };
+
+    /// <summary>Alle Traeger einmal einsammeln (je Linie die Abschnitte), damit viele Pruefungen schnell gehen.</summary>
+    public Traegerkarte Karte()
+    {
+        var karte = new Traegerkarte();
+        foreach (var b in _bw.Bauteile)
+        {
+            if (b.Art == BauteilArt.Decke) karte.Waagrecht(b.Start.Y, b.Start.X, b.Ende.X, Leitungstraeger.Decke, b.Id);
+            else if (b.Art == BauteilArt.Wand) karte.Senkrecht(b.Start.X, b.Start.Y, b.Ende.Y, Leitungstraeger.Wand, b.Id);
+            else if (b.Art == BauteilArt.Installationswand) karte.Senkrecht(b.Start.X, b.Start.Y, b.Ende.Y, Leitungstraeger.Installationswand, b.Id);
+        }
+        int vier = Punkt.ViertelJeMeter;
+        foreach (var r in _plan.Raeume.Where(r => r.Zwischendecke))
+            karte.Waagrecht(ZwischendeckeY(r), r.VonM * vier, r.BisM * vier, Leitungstraeger.Zwischendecke, -r.Id);
+        return karte;
+    }
+
+    /// <summary>Liegt die Leitung ganz in Traegern? Sonst der Grund (ohne Platzfrage).</summary>
+    public bool Liegt(Leitung l, Traegerkarte karte) => Abschnitte(l).All(s => karte.An(l.IstSenkrecht, s.Linie, s.Von).Art != Leitungstraeger.Keiner);
+
+    /// <summary>Darf die neue Leitung hier liegen? null = ja, sonst der Grund fuer die Vorschau.</summary>
+    public string? Grund(Leitung neu, IEnumerable<Leitung> vorhandene, Traegerkarte? karte = null)
+    {
+        karte ??= Karte();
+        var material = _regeln[neu.MaterialId];
+        var aufLinie = vorhandene.Where(l => l.Id != neu.Id && l.IstSenkrecht == neu.IstSenkrecht
+            && (neu.IstSenkrecht ? l.Start.X == neu.Start.X : l.Start.Y == neu.Start.Y)).ToList();
+        foreach (var s in Abschnitte(neu))
+        {
+            var (art, _) = karte.An(neu.IstSenkrecht, s.Linie, s.Von);
+            if (art == Leitungstraeger.Keiner)
+                return neu.IstSenkrecht
+                    ? T("Senkrechte Leitungen liegen in einer Wand oder Installationswand, nicht frei in der Luft.")
+                    : T("Waagrechte Leitungen liegen in einer Decke oder Zwischendecke, nicht frei in der Luft.");
+            if (art == Leitungstraeger.Wand && material.Dick)
+                return T("{0} passt nicht in eine normale Wand – Installationswand bauen.", material.Name);
+            int belegt = aufLinie.Count(l => Ueberdeckt(l, s.Von));
+            if (belegt >= Platz(art))
+                return T("Kein Platz mehr – Installationswand oder Zwischendecke bauen.");
+        }
+        return null;
+    }
+
+    /// <summary>Die Bauteile (positive IDs) bzw. Zwischendecken (negative Raum-IDs), durch die eine Leitung laeuft.</summary>
+    public IReadOnlySet<int> TraegerVon(Leitung l, Traegerkarte karte) =>
+        Abschnitte(l).Select(s => karte.An(l.IstSenkrecht, s.Linie, s.Von).Id).Where(id => id != 0).ToHashSet();
+
+    /// <summary>Liegt die Leitung ueber dem Viertelmeter-Abschnitt, der bei <paramref name="von"/> beginnt?</summary>
+    private static bool Ueberdeckt(Leitung l, int von) => l.IstSenkrecht
+        ? l.Start.Y <= von && l.Ende.Y >= von + 1
+        : l.Start.X <= von && l.Ende.X >= von + 1;
+
+    private static IEnumerable<(int Linie, int Von)> Abschnitte(Leitung l)
+    {
+        int linie = l.IstSenkrecht ? l.Start.X : l.Start.Y;
+        int a = l.IstSenkrecht ? l.Start.Y : l.Start.X, b = l.IstSenkrecht ? l.Ende.Y : l.Ende.X;
+        for (int v = a; v < b; v++) yield return (linie, v);
+    }
+}
+
+/// <summary>Die Traeger je Linie (waagrecht: je Hoehe, senkrecht: je X), in Viertelmetern.</summary>
+public sealed class Traegerkarte
+{
+    private readonly Dictionary<int, List<(int Von, int Bis, Leitungstraeger Art, int Id)>> _waagrecht = new();
+    private readonly Dictionary<int, List<(int Von, int Bis, Leitungstraeger Art, int Id)>> _senkrecht = new();
+
+    internal void Waagrecht(int y, int von, int bis, Leitungstraeger art, int id) => Hinzu(_waagrecht, y, von, bis, art, id);
+
+    internal void Senkrecht(int x, int von, int bis, Leitungstraeger art, int id) => Hinzu(_senkrecht, x, von, bis, art, id);
+
+    /// <summary>Traeger des Viertelmeters ab <paramref name="von"/> auf der Linie (der mit dem meisten Platz zuerst).</summary>
+    public (Leitungstraeger Art, int Id) An(bool senkrecht, int linie, int von)
+    {
+        if (!(senkrecht ? _senkrecht : _waagrecht).TryGetValue(linie, out var liste)) return (Leitungstraeger.Keiner, 0);
+        (Leitungstraeger Art, int Id) best = (Leitungstraeger.Keiner, 0);
+        foreach (var t in liste)
+            if (t.Von <= von && t.Bis >= von + 1 && t.Art > best.Art) best = (t.Art, t.Id);
+        return best;
+    }
+
+    private static void Hinzu(Dictionary<int, List<(int, int, Leitungstraeger, int)>> karte, int linie, int von, int bis, Leitungstraeger art, int id)
+    {
+        if (!karte.TryGetValue(linie, out var liste)) karte[linie] = liste = new();
+        liste.Add((von, bis, art, id));
+    }
+}

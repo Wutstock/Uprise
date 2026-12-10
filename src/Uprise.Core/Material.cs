@@ -99,7 +99,7 @@ public sealed class Materialkatalog
         double preis = (m.Preis.GetValueOrDefault(art) ?? 0) * laengeMeter;
         double gewichtWert = m.Gewicht.GetValueOrDefault(art) ?? 0;
         // Stuetze/Traeger: kg je Meter. Decke/Wand: kg je m2, ueber die ganze Tiefe.
-        double gewicht = art is BauteilArt.Decke or BauteilArt.Wand
+        double gewicht = art is BauteilArt.Decke || Bauteil.IstWandArt(art)
             ? gewichtWert * laengeMeter * GebaeudetiefeMeter
             : gewichtWert * laengeMeter;
         return new Kennzahlen(preis, gewicht, m.BauzeitStundenJeMeter * laengeMeter, m.AushaertenTage);
@@ -138,20 +138,21 @@ public sealed class Materialkatalog
     {
         var datei = JsonSerializer.Deserialize<DateiDto>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
             ?? throw new FormatException("Materialdatei ist leer.");
+        var iw = datei.Installationswand ?? new InstallationswandDto();
         var liste = datei.Materialien.Select(d => new Material
         {
             Id = d.Id,
             Name = d.Name,
             Farbe = d.Farbe,
-            Preis = d.Preis.Zuordnung(),
-            Gewicht = d.Gewicht.Zuordnung(),
+            Preis = d.Preis.Zuordnung(iw.PreisFaktor),
+            Gewicht = d.Gewicht.Zuordnung(iw.GewichtFaktor),
             BauzeitStundenJeMeter = d.BauzeitStundenJeMeter,
             AushaertenTage = d.AushaertenTage,
             AlterungJeJahr = d.AlterungJeJahr,
             UnterhaltJeTag = d.UnterhaltJeTag,
             Hinweis = d.Hinweis,
             EModulGPa = d.Statik?.EModulGPa ?? 0,
-            Querschnitte = d.Statik?.Zuordnung() ?? new Dictionary<BauteilArt, Querschnitt?>(),
+            Querschnitte = d.Statik?.Zuordnung(iw.GewichtFaktor) ?? new Dictionary<BauteilArt, Querschnitt?>(),
             Fundament = d.Fundament,
         }).ToList();
         return new Materialkatalog(liste);
@@ -160,6 +161,14 @@ public sealed class Materialkatalog
     private sealed class DateiDto
     {
         public List<MaterialDto> Materialien { get; set; } = new();
+        public InstallationswandDto? Installationswand { get; set; }
+    }
+
+    /// <summary>Installationswand je Material aus der Wand abgeleitet (Bauplan 0.5, 4.2).</summary>
+    private sealed class InstallationswandDto
+    {
+        public double PreisFaktor { get; set; } = 1.6;
+        public double GewichtFaktor { get; set; } = 1.5;
     }
 
     private sealed class MaterialDto
@@ -187,12 +196,18 @@ public sealed class Materialkatalog
         [JsonPropertyName("decke")] public Querschnitt? Decke { get; set; }
         [JsonPropertyName("wand")] public Querschnitt? Wand { get; set; }
 
-        public IReadOnlyDictionary<BauteilArt, Querschnitt?> Zuordnung() => new Dictionary<BauteilArt, Querschnitt?>
+        /// <summary>Die Installationswand rechnet wie die Wand mit mehr Material (Faktor wie beim Gewicht), doppelt so dick.</summary>
+        public IReadOnlyDictionary<BauteilArt, Querschnitt?> Zuordnung(double faktor) => new Dictionary<BauteilArt, Querschnitt?>
         {
             [BauteilArt.Stuetze] = Stuetze,
             [BauteilArt.Traeger] = Traeger,
             [BauteilArt.Decke] = Decke,
             [BauteilArt.Wand] = Wand,
+            [BauteilArt.Installationswand] = Wand is null ? null : Wand with
+            {
+                FlaecheM2 = Wand.FlaecheM2 * faktor, TraegheitM4 = Wand.TraegheitM4 * faktor, DickeM = Wand.DickeM * 2,
+                DruckKN = Wand.DruckKN * faktor, ZugKN = Wand.ZugKN * faktor, BiegungKNm = Wand.BiegungKNm * faktor,
+            },
         };
     }
 
@@ -203,12 +218,13 @@ public sealed class Materialkatalog
         [JsonPropertyName("decke")] public double? Decke { get; set; }
         [JsonPropertyName("wand")] public double? Wand { get; set; }
 
-        public IReadOnlyDictionary<BauteilArt, double?> Zuordnung() => new Dictionary<BauteilArt, double?>
+        public IReadOnlyDictionary<BauteilArt, double?> Zuordnung(double installationswandFaktor) => new Dictionary<BauteilArt, double?>
         {
             [BauteilArt.Stuetze] = Stuetze,
             [BauteilArt.Traeger] = Traeger,
             [BauteilArt.Decke] = Decke,
             [BauteilArt.Wand] = Wand,
+            [BauteilArt.Installationswand] = Wand * installationswandFaktor,
         };
     }
 }

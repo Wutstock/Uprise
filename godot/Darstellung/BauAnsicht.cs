@@ -69,6 +69,11 @@ public partial class BauAnsicht : Node2D
             }
             Zuruecksetzen();
         }
+        if (!StatikAnsicht)
+        {
+            ZeichneZwischendecken();
+            ZeichneLeitungen();
+        }
         ZeichneTruemmer();
         if (VerformungZeigen) ZeichneVerformung();
         if (StatikAnsicht) ZeichneBodenkraefte();
@@ -200,6 +205,7 @@ public partial class BauAnsicht : Node2D
     {
         BauteilArt.Decke => DeckeDickeMeter,
         BauteilArt.Wand => 0.25f,
+        BauteilArt.Installationswand => 0.5f,
         _ => 0.2f,
     };
 
@@ -281,7 +287,7 @@ public partial class BauAnsicht : Node2D
                 // Maserung: Streifen entlang des Bauteils.
                 if (b.IstSenkrecht) DrawLine(new Vector2(r.Position.X + 3, r.Position.Y), new Vector2(r.Position.X + 3, r.End.Y), hell, -1);
                 else DrawLine(new Vector2(r.Position.X, r.Position.Y + 3), new Vector2(r.End.X, r.Position.Y + 3), hell, -1);
-                if (b.Art == BauteilArt.Wand)
+                if (Bauteil.IstWandArt(b.Art))
                     for (float y = r.Position.Y + m / 2; y < r.End.Y; y += m / 2)
                         DrawLine(new Vector2(r.Position.X, y), new Vector2(r.End.X, y), dunkel, -1);
                 break;

@@ -31,6 +31,13 @@ internal sealed class Werkzeugkontext
     /// <summary>Gewaehltes Material (Id aus dem Katalog).</summary>
     public string Material { get; set; } = "holz";
 
+    /// <summary>Gewaehltes Leitungsmaterial je Medium (Stufe 0.5).</summary>
+    public Dictionary<Uprise.Core.Versorgung.Medium, string> Leitungsmaterial { get; } = new()
+    {
+        [Uprise.Core.Versorgung.Medium.Strom] = "kupfer_duenn",
+        [Uprise.Core.Versorgung.Medium.Wasser] = "verzinkt",
+    };
+
     /// <summary>Gewaehlte Fundamenttiefe in Metern (1 bis 3).</summary>
     public int Tiefe { get; set; } = 1;
 

@@ -9,5 +9,6 @@
   ],
   "platz": { "decke": 4, "wand": 1, "installationswand": 6, "zwischendecke": 6 },
   "stundenJeMeter": 0.25,
-  "abrissErstattung": 0.3
+  "abrissErstattung": 0.3,
+  "zwischendecke": { "preisJeMeter": 25, "kgJeQm": 25, "stundenJeMeter": 0.5 }
 }
