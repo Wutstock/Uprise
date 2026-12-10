@@ -101,6 +101,7 @@ public partial class Forschungsfenster : Control
             var zeile = new Ziehzeile { Liste = "forschung", Platz = i, Vorschau = p.Name };
             zeile.AddChild(new Label { Text = T("{0}. {1}", i + 1, Stand(w, p)), MouseFilter = MouseFilterEnum.Pass });
             zeile.Abgelegt += (von, nach) => Verschieben?.Invoke(ids[von], nach);
+            zeile.PfeileAnhaengen(ids.Count); // T-87
             _ziehzeilen.Add(zeile);
             _schlange.AddChild(zeile);
         }

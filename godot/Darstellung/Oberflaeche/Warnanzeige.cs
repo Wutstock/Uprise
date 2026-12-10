@@ -51,7 +51,7 @@ public partial class Warnanzeige : PanelContainer
             var problem = p;
             var k = Knopf("⚠ " + p.Text, p.XMeter is null ? T("Rechtsklick: einen Spieltag ausblenden") : T("Klick: hinspringen · Rechtsklick: einen Spieltag ausblenden"),
                 () => Gewaehlt?.Invoke(problem));
-            k.Alignment = HorizontalAlignment.Left;
+            Zeilenstil(k); // T-86
             k.GuiInput += e =>
             {
                 if (e is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true })

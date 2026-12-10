@@ -63,8 +63,8 @@ Die Nummern schließen an die Liste 0.4b an (bis T-54). Gruppen wie dort:
 | T-83 | ⚠-Knopf oben Mitte ok, anderes Design später; die Liste soll **unter/neben dem Knopf** erscheinen | Liste „Dringend“ klappt unter dem Knopf auf; Design → Emre später | ✅ PR 27: Liste unter ⚠, schließt sich, wenn nichts mehr ansteht; Design ⏸ (T-100) |
 | T-84 | Leiste rechts: grauer Griff soll beim Überfahren leicht **herausfahren** | Griff gleitet heraus | ✅ PR 26: fährt beim Überfahren 10 px heraus |
 | T-85 | Meldungen oben rechts **überlagern sich** (Foto 2: Meilenstein hinter „Dringend“) | Meldungen in eine gemeinsame Spalte | ✅ PR 27: Hinweise (Meilenstein, Forschung fertig) gehen unter ℹ, oben rechts bleibt nur die Statik-Warnkarte |
-| T-86 | Listen: beim Überfahren **sanfte Umrandung** statt großem Kreuz, überall (auch Personalliste) | Gemeinsamer Hover-Stil für alle klickbaren Zeilen | 🔴 |
-| T-87 | Ziehen in Listen: sieht nicht, wo es einrastet → **Animation**, andere rutschen weg; sonst Pfeile ↑↓ (Umschalt = Anfang/Ende, Strg = 5 Plätze) | Beides: Rutsch-Animation + Pfeile | 🔴 |
+| T-86 | Listen: beim Überfahren **sanfte Umrandung** statt großem Kreuz, überall (auch Personalliste) | Gemeinsamer Hover-Stil für alle klickbaren Zeilen | ✅ PR 28: sanfte Umrandung beim Überfahren (Personal, Übersicht, Meldungen, Warnungen, Bau-/Forschungsliste), kein Zieh-Kreuz mehr |
+| T-87 | Ziehen in Listen: sieht nicht, wo es einrastet → **Animation**, andere rutschen weg; sonst Pfeile ↑↓ (Umschalt = Anfang/Ende, Strg = 5 Plätze) | Beides: Rutsch-Animation + Pfeile | ✅ PR 28: beim Ziehen rutschen die anderen Zeilen zur Seite (gezogene Zeile halb durchsichtig, neben der Liste loslassen = zurück); ▲▼ rechts, Umschalt = Anfang/Ende, Strg = 5 Plätze |
 | T-88 | **Installationswand** nicht direkt neben eine Wand setzbar (nur darauf oder 1 m daneben, Foto 3) | IW rastet auf 0,5 m | ✅ PR 26: IW rastet frei auf 0,5 m (nicht mehr auf Wand-Enden) |
 | T-89 | Personalakte auch per Klick aufs **Bild** öffnen | | ✅ PR 26 |
 | T-90 | Personalakte im Look einer **alten Papierakte** (später) | Emre, vorgemerkt | ⏸ |

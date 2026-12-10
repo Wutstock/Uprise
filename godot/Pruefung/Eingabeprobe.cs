@@ -449,6 +449,9 @@ public static class Eingabeprobe
             int zweiterAuftrag = s.Welt.Baufirma.Auftraege[1].Id;
             s.Ui.Baustellen.Ziehen(1, 0);
             Pruefe("Baustellenliste: Auftrag per Ziehen nach vorn (T-46)", s.Welt.Baufirma.Auftraege[0].Id == zweiterAuftrag);
+            s.ZeigeBaustellen();
+            s.Ui.Baustellen.Pfeil(0, +1, umschalt: true);
+            Pruefe("Pfeil ▼ mit Umschalt legt ihn ans Ende (T-87)", s.Welt.Baufirma.Auftraege[^1].Id == zweiterAuftrag);
             s.Welt.Baufirma.Abbrechen(zweiterAuftrag);
         }
         else Pruefe("zweite Stütze für den Zieh-Test beauftragt: " + zweiteGrund, false);

@@ -84,8 +84,7 @@ public partial class Personalseite : VBoxContainer
         zeile.AddChild(bild);
         var text = Knopf(T("{0} · {1} · Stufe {2}{3} · {4}/Tag", m.Name, r.Rolle(m.Rolle).Name, m.Stufe, eigenschaft, Mass.Euro(m.LohnJeTag)),
             T("Personalakte öffnen. {0}", r.Rolle(m.Rolle).Aufgabe), () => AkteGewuenscht?.Invoke(m.Id));
-        text.Flat = true;
-        text.Alignment = HorizontalAlignment.Left;
+        UiBaukasten.Zeilenstil(text); // T-86
         text.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _namen[m.Id] = text;
         zeile.AddChild(text);
