@@ -77,6 +77,9 @@ public static class Probefoto
         foreach (var f in args.Where(a => a.StartsWith("--forschen="))) szene.Welt.Forschung.Einreihen(f["--forschen=".Length..], out _);
         if (args.Contains("--forschung")) szene.Ui.Forschung.Oeffnen(szene.Welt);
         if (args.Contains("--karte")) szene.Ui.KarteZeigen(szene.Welt, true);
+        if (args.Contains("--schweben")) // T-74: Anzeigen über Räumen
+            foreach (var r in szene.Welt.Raumplan.Raeume.Take(3))
+                szene.Welt.Kasse.Buchen(Uprise.Core.Geld.Buchungsgruppe.Zimmer, "Probe", r.Id % 2 == 0 ? 85 : -12, r.Id);
         if (args.Contains("--optionen")) { szene.Ui.Pausemenue.Visible = true; szene.Ui.OptionenZeigen(); } // T-65
         foreach (var s in args.Where(a => a.StartsWith("--stellplaetze="))) for (int i = 0; i < int.Parse(s["--stellplaetze=".Length..]); i++) szene.Welt.Aussenanlagen.StellplaetzeBauen(out _);
         if (args.Contains("--menue")) szene.Ui.Hauptmenue.Zeigen(true);

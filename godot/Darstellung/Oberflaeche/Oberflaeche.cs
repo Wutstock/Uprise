@@ -38,6 +38,7 @@ public partial class Oberflaeche : CanvasLayer
     internal Hauptmenue Hauptmenue { get; } = new();
     internal Pausemenue Pausemenue { get; } = new();
     internal Optionsfenster Optionen { get; } = new();
+    internal Schwebetexte Schwebetexte { get; } = new();
     internal Pleitefenster Pleitefenster { get; } = new();
     internal Verwaltung Verwaltung => _verwaltung;
     internal Forschungsfenster Forschung => _forschung;
@@ -138,6 +139,7 @@ public partial class Oberflaeche : CanvasLayer
         AddChild(Seite);
         AddChild(Seite.Lasche); // T-66: Übersicht am Rand versteckt
         AddChild(_zoomHinweis);
+        AddChild(Schwebetexte); // unter allen Fenstern (T-74)
         AddChild(Gaestemeldungen);
         AddChild(Warnungen);
         linksOben.AddChild(Tipp);

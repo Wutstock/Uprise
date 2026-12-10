@@ -75,7 +75,12 @@ public sealed class Spielwelt
         Zeit.Anmelden(Gaeste);
         Meilensteine = new Meilensteine(Welt.Meilensteine.Standard(), Messwerte, () => Bauwerk.Spielminuten);
         Zeit.Anmelden(Meilensteine);
+        Raumanzeigen = new Hilfe.Raumanzeigen(Kasse, Gaeste, Raumplan, () => Art == Spielart.Motel, () => Bauwerk.Spielminuten);
+        Zeit.Anmelden(Raumanzeigen);
     }
+
+    /// <summary>Was über Räumen kurz aufsteigt: Geld, Zufriedenheit (T-74).</summary>
+    public Hilfe.Raumanzeigen Raumanzeigen { get; }
 
     /// <summary>Bestwerte und Meilensteine der Turm-Übersicht (T-71).</summary>
     public Meilensteine Meilensteine { get; }
@@ -399,6 +404,7 @@ public sealed class Spielwelt
         Forschung.Leeren();
         Gaeste.Leeren();
         Meilensteine.Zuruecksetzen();
+        Raumanzeigen.Zuruecksetzen();
         Gaeste.Markt.PreiseSetzen(Array.Empty<KeyValuePair<string, double>>());
         Bewertung.Leeren();
         Aussenanlagen.Setzen(0, 0, false);

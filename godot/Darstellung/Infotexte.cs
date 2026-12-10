@@ -150,6 +150,16 @@ internal static class Infotexte
     /// <summary>Name im Kopf des Infofensters (T-60): „Zimmer Komfort“.</summary>
     public static string Raumname(Raumplan plan, Raum r) => plan.Katalog[r.ArtId].Name;
 
+    /// <summary>T-75: wie viele Gästezimmer dieser Raum versorgt (Bad, Imbiss); leer für andere Räume.</summary>
+    public static string Wirkbereich(Uprise.Core.Gaeste.Gaestesystem g, Raum r)
+    {
+        if (r.ArtId is not ("gemeinschaftsbad" or "imbiss")) return "";
+        int n = g.Wirkbereich(r).Count;
+        return n == 0 ? T("\nVersorgt gerade kein Gästezimmer.")
+            : r.ArtId == "imbiss" ? T("\nVersorgt alle {0} Gästezimmer im Haus (hell umrandet).", n)
+            : T("\nVersorgt {0} von höchstens {1} Gästezimmern (hell umrandet).", n, g.Regeln.ZimmerJeBad);
+    }
+
     public static string Raum(Raumplan plan, Raum r)
     {
         var art = plan.Katalog[r.ArtId];

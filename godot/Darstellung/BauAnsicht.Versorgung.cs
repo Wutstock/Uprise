@@ -39,6 +39,11 @@ public partial class BauAnsicht
     /// <summary>Raeume, die gerade nicht warm sind (fuer das Ofen-Zeichen); null = keine Waermepruefung.</summary>
     public Func<Uprise.Core.Welt.Raum, bool>? Kalt { get; set; }
 
+    /// <summary>Raum braucht Wärme und hat sie gerade (roter Punkt, T-81).</summary>
+    public Func<Uprise.Core.Welt.Raum, bool>? Beheizt { get; set; }
+
+    private static readonly Color WaermeFarbe = new("ff6a4a");
+
     private static readonly Color Grauschleier = new(0.12f, 0.13f, 0.16f, 0.62f);
     private static readonly Color LastGruen = new(0.35f, 0.85f, 0.40f);
     private static readonly Color LastGelb = new(0.98f, 0.82f, 0.25f);
@@ -73,8 +78,46 @@ public partial class BauAnsicht
             ZeichneLeitung(v, liste.Count(x => x.IstSenkrecht == v.IstSenkrecht && Gemeinsam(x, v)), 0.8f,
                 LeitungVorschauErlaubt ? null : Haengend);
         if (LeitungsFang is { } f) DrawCircle(Mass.ZuPixel(f), 4 / Kamera.Faktor, new Color(1, 0.95f, 0.4f));
+        ZeichneStichleitungen();
         ZeichneHausanschluss();
         ZeichneVersorgungsZeichen();
+    }
+
+    /// <summary>
+    /// T-81 (Norman 10.12.2026, Spieltest 0.5): kurze senkrechte Stichleitung vom Anschlusspunkt auf der Leitung bis in
+    /// den Raum, damit man sieht, welches Kabel welchen Raum versorgt; oben links im Raum je Versorgungsart ein Farbpunkt
+    /// (gelb Strom, blau Wasser, rot Wärme; grün Müll kommt mit dem Müll).
+    /// </summary>
+    private void ZeichneStichleitungen()
+    {
+        if (Versorgung is null || Raeume is null || Kamera is null) return;
+        int hoehe = Raeume.Katalog.RaumhoeheM;
+        float dicke = 2 / Kamera.Faktor, punkt = 0.11f * Mass.PixelJeMeter;
+        foreach (var r in Raeume.Raeume.Where(r => r.Benutzbar))
+        {
+            double deckeM = r.BodenM(hoehe) + hoehe - 0.5; // Unterkante der Decke über dem Raum
+            var ecke = Mass.ZuPixel(r.VonM + 0.25, deckeM - 0.25);
+            int n = 0;
+            foreach (var m in new[] { Medium.Strom, Medium.Wasser })
+            {
+                if (Versorgung.Regeln.Bedarf(r.ArtId, m) <= 0 || Versorgung.Anschlusspunkt(r, m) is not { } a) continue;
+                // Strom und Wasser hängen oft am selben Meter: Wasser leicht versetzt, damit beide Stiche zu sehen sind.
+                var oben = Mass.ZuPixel(a) + new Vector2(m == Medium.Wasser ? punkt * 2 : 0, 0);
+                var unten = new Vector2(oben.X, Mass.ZuPixel(0, deckeM).Y);
+                DrawLine(oben, unten, Farbe(m), dicke);
+                DrawCircle(unten, punkt * 0.6f, Farbe(m));
+                bool da = m == Medium.Strom ? Versorgung.HatStrom(r) : Versorgung.HatWasser(r);
+                if (da) Farbpunkt(ecke, n++, Farbe(m), punkt);
+            }
+            if (Beheizt?.Invoke(r) == true) Farbpunkt(ecke, n, WaermeFarbe, punkt);
+        }
+    }
+
+    private void Farbpunkt(Vector2 ecke, int nummer, Color farbe, float groesse)
+    {
+        var mitte = ecke + new Vector2(nummer * groesse * 2.6f, 0);
+        DrawCircle(mitte, groesse, Kontur);
+        DrawCircle(mitte, groesse * 0.75f, farbe);
     }
 
     private void ZeichneHausanschluss()

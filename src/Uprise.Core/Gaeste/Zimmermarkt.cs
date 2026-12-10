@@ -41,19 +41,22 @@ public sealed class Zimmermarkt
         1 + Math.Min(_regeln.GroesserHoechstens, _regeln.GroesserJeMeter * Math.Max(0, r.BreiteM - _plan.Katalog[r.ArtId].MinBreiteM));
 
     /// <summary>Welche Zimmer ein Bad haben: Baeder der Reihe nach, jedes an die naechsten Zimmer, hoechstens 4.</summary>
-    public IReadOnlySet<int> MitBad()
+    public IReadOnlySet<int> MitBad() => BadZuteilung().Keys.ToHashSet();
+
+    /// <summary>Welches Bad welches Zimmer versorgt: Zimmer-Id → Bad-Id (auch für den Wirkbereich, T-75).</summary>
+    public IReadOnlyDictionary<int, int> BadZuteilung()
     {
         var zimmer = Zimmer.OrderBy(r => r.Stockwerk).ThenBy(r => r.VonM).ToList();
         var baeder = _plan.Raeume.Where(r => r.Benutzbar && r.ArtId == "gemeinschaftsbad" && _plan.Erreichbar(r) && Versorgt(r)).OrderBy(r => r.Id).ToList();
         var frei = baeder.ToDictionary(b => b.Id, _ => _regeln.ZimmerJeBad);
-        var mit = new HashSet<int>();
+        var mit = new Dictionary<int, int>();
         foreach (var z in zimmer)
         {
             var bad = baeder.Where(b => frei[b.Id] > 0 && Math.Abs(b.Stockwerk - z.Stockwerk) <= 1)
                 .OrderBy(b => Math.Abs(b.Stockwerk - z.Stockwerk)).ThenBy(b => Math.Abs((b.VonM + b.BisM) - (z.VonM + z.BisM))).FirstOrDefault();
             if (bad is null) continue;
             frei[bad.Id]--;
-            mit.Add(z.Id);
+            mit[z.Id] = bad.Id;
         }
         return mit;
     }

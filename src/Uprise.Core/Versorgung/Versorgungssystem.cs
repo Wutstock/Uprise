@@ -155,6 +155,9 @@ public sealed class Versorgungssystem
     /// <summary>Haengt der Raum an einer Leitung dieses Mediums, die zum Hausanschluss fuehrt?</summary>
     public bool Angeschlossen(Raum r, Medium m) => Ergebnis(m).Angeschlossen(r.Id);
 
+    /// <summary>Anschlusspunkt des Raums an diesem Netz (null = nicht angeschlossen, T-81).</summary>
+    public Punkt? Anschlusspunkt(Raum r, Medium m) => Ergebnis(m).Anschluss(r.Id);
+
     // ---------- Kosten (Bauplan 6.2, ersetzt die Pauschale) ----------
 
     /// <summary>Tageskosten: Grundgebuehr, Bereitschaft je angeschlossenem Raum, Betriebstage, Unterhalt der Leitungen.</summary>

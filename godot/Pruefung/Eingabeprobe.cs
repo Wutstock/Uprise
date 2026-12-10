@@ -664,6 +664,18 @@ public static class Eingabeprobe
         Pruefe("Verwaltung, Reiter „Turm“: Bauteile, Bestwert Gäste, Meilenstein „Der erste Gast“ erreicht (T-71)",
             s.Ui.Verwaltung.Turm.Text.Contains("Bauteile: ") && s.Ui.Verwaltung.Turm.Text.Contains("Gäste gleichzeitig: ")
             && s.Ui.Verwaltung.Turm.Text.Contains("✅ Der erste Gast"));
+        // T-74: Geld für einen Raum steigt als „+85 €“ über ihm auf; in den Optionen abschaltbar.
+        int schwebRaum = s.Welt.Raumplan.Raeume.First().Id;
+        s.Ui.Optionen.Schwebend.ButtonPressed = true;
+        s.Welt.Kasse.Buchen(Uprise.Core.Geld.Buchungsgruppe.Zimmer, "Probe", 85, schwebRaum);
+        await Bild(s, 2);
+        bool schwebt = s.Ui.Schwebetexte.Anzahl > 0;
+        s.Ui.Optionen.Schwebend.ButtonPressed = false;
+        for (int i = 0; i < 600 && s.Ui.Schwebetexte.Anzahl > 0; i++) await Bild(s); // alte verblassen lassen
+        s.Welt.Kasse.Buchen(Uprise.Core.Geld.Buchungsgruppe.Zimmer, "Probe", -85, schwebRaum);
+        await Bild(s, 2);
+        Pruefe("Schwebende Anzeige über dem Raum, abschaltbar in den Optionen (T-74)", schwebt && s.Ui.Schwebetexte.Anzahl == 0);
+        s.Ui.Optionen.Schwebend.ButtonPressed = true;
         await Taste(s, Key.Escape);
 
         // 25. Speichern und ueber das Pause-Menue laden: wieder Motel mit derselben Uhr.
