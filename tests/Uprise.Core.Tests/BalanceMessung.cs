@@ -7,7 +7,7 @@ using Uprise.Core.Welt;
 namespace Uprise.Core.Tests;
 
 /// <summary>
-/// Messwerkzeug fuer Leyla (Balance Stufe 0.4, docs/Balance_Stufe_0_4.md): spielt das erste Jahr wie Pruefung 46 und
+/// Messwerkzeug fuer Leyla (Balance Stufe 0.4, docs/Leyla_Inhalt/Balance_Stufe_0_4.md): spielt das erste Jahr wie Pruefung 46 und
 /// schreibt Tag fuer Tag Kontostand, Einnahmen, Kosten je Posten, Belegung, Ruf und weitergezogene Gaeste in eine
 /// Markdown-Datei. Laeuft nur mit UPRISE_BALANCE_BERICHT=PFAD (sonst sofort fertig), prueft keine Regel.
 /// Damit laesst sich nach jeder Zahlenaenderung in den Daten nachmessen.
