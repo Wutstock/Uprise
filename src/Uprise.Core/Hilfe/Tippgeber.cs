@@ -49,7 +49,7 @@ public sealed class Tippgeber
         Aus || w.Art != Spielart.Motel ? null : _tipps.FirstOrDefault(t => !_gesehen.Contains(t.Id) && Passt(t.Id, w));
 
     private static readonly HashSet<string> Bekannt = new()
-        { "start", "haltestelle", "raumbauen", "bad", "treppe", "weitergezogen", "forschung", "ueberlastet", "knapp", "preise" };
+        { "start", "haltestelle", "raumbauen", "bad", "treppe", "weitergezogen", "forschung", "ueberlastet", "knapp", "preise", "versorgung", "winter" };
 
     private static bool Passt(string id, Spielwelt w) => id switch
     {
@@ -63,6 +63,10 @@ public sealed class Tippgeber
         "ueberlastet" => w.Zeit.Gewarnt.Count > 0,
         "knapp" => w.Kasse.Kontostand < KnappAb,
         "preise" => w.PreiseEinstellbar,
+        "versorgung" => w.Raumplan.Raeume.Any(r => r.Benutzbar && !w.Versorgung.Erfuellt(r)
+            && (w.Versorgung.Regeln.Bedarf(r.ArtId, Versorgung.Medium.Strom) > 0 || w.Versorgung.Regeln.Bedarf(r.ArtId, Versorgung.Medium.Wasser) > 0)),
+        "winter" => w.Kalender.Jahreszeit == Jahreszeit.Sommer && w.Kalender.TagDerJahreszeit >= Kalender.TageJeJahreszeit - 2
+            || Versorgung.Heizung.Heizzeit(w.Kalender.Jahreszeit) && w.Raumplan.Raeume.Any(r => r.Benutzbar && !w.Heizung.Warm(r, w.Kalender.Jahreszeit)),
         _ => false,
     };
 

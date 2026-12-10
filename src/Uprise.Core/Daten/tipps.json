@@ -11,6 +11,8 @@
     { "id": "forschung", "text": "Unser Büro forscht, wenn man es lässt. Drück R und reih etwas ein, zum Beispiel Mauerwerk: Das trägt mehr als mein altes Holz." },
     { "id": "ueberlastet", "text": "Hörst du das Knarzen? Ein Teil ist überlastet und hält nicht mehr lange. Taste T zeigt, wo es drückt. Eine Stütze darunter hilft meistens." },
     { "id": "knapp", "text": "Die Kasse wird dünn. In der Verwaltung (Taste O, Reiter Finanzen) gibt es einen Kredit. Und: abreißen bringt etwas Geld zurück." },
+    { "id": "versorgung", "text": "Der neue Raum braucht Strom und Wasser, sonst will da keiner wohnen. Halte T gedrückt und wähle Versorgung: Da siehst du, wo Leitungen fehlen." },
+    { "id": "winter", "text": "Bald wird's kalt! Im Herbst und Winter braucht jedes Zimmer einen Holzofen, und ich lege nach – aber mehr als 8 Öfen am Tag schaff ich allein nicht." },
     { "id": "preise", "text": "Buchhaltung ist durch! Jetzt kannst du die Zimmerpreise selbst setzen: Verwaltung, Reiter Preise. Zu teuer vertreibt aber die Gäste." }
   ]
 }

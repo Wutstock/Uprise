@@ -22,14 +22,18 @@ public partial class Infofenster : PanelContainer
     /// <summary>Feste Breite der Reiter: Ohne sie rechnet der Zeilenumbruch mit 1 Pixel Breite und das Fenster wird riesig hoch.</summary>
     private const float ReiterBreite = 420;
 
-    private readonly TabContainer _reiter = new() { Visible = false, CustomMinimumSize = new Vector2(ReiterBreite, 0) };
+    /// <summary>ClipTabs aus: mit fuenf Reitern (Stufe 0.5) waechst das Fenster lieber etwas, als einen Reiter zu verstecken.</summary>
+    private readonly TabContainer _reiter = new() { Visible = false, ClipTabs = false, CustomMinimumSize = new Vector2(ReiterBreite, 0) };
     private readonly Label _ueberblick = new() { Name = T("Überblick"), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(ReiterBreite, 0) };
     private readonly Label _bau = new() { Name = T("Bau"), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(ReiterBreite, 0) };
     private readonly Label _geld = new() { Name = T("Geld"), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(ReiterBreite, 0) };
     /// <summary>Rot/gruen je Beduerfnis (T-47), daher BBCode.</summary>
     private readonly RichTextLabel _zufrieden = new() { Name = T("Zufriedenheit"), BbcodeEnabled = true, FitContent = true, CustomMinimumSize = new Vector2(ReiterBreite, 0) };
 
-    public const int UeberblickReiter = 0, BauReiter = 1, GeldReiter = 2, ZufriedenReiter = 3;
+    /// <summary>Strom, Wasser, Waerme des Raums (Bauplan 0.5, Abschnitt 9).</summary>
+    private readonly Label _versorgung = new() { Name = T("Versorgung"), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(ReiterBreite, 0) };
+
+    public const int UeberblickReiter = 0, BauReiter = 1, GeldReiter = 2, ZufriedenReiter = 3, VersorgungReiter = 4;
 
     public event Action? AbreissenGedrueckt;
     public event Action? ReparierenGedrueckt;
@@ -77,6 +81,7 @@ public partial class Infofenster : PanelContainer
         _reiter.AddChild(_bau);
         _reiter.AddChild(_geld);
         _reiter.AddChild(_zufrieden);
+        _reiter.AddChild(_versorgung);
         spalte.AddChild(_reiter);
         _reparieren = Knopf("", T("Auf 100 % reparieren lassen (1 % Zustand kostet 0,5 % des Baupreises)"), () => ReparierenGedrueckt?.Invoke());
         if (angeheftet) return;
@@ -140,7 +145,9 @@ public partial class Infofenster : PanelContainer
         _bau.Text = quelle._bau.Text;
         _geld.Text = quelle._geld.Text;
         _zufrieden.Text = quelle._zufrieden.Text;
+        _versorgung.Text = quelle._versorgung.Text;
         _reiter.SetTabHidden(GeldReiter, quelle._reiter.IsTabHidden(GeldReiter));
+        _reiter.SetTabHidden(VersorgungReiter, quelle._reiter.IsTabHidden(VersorgungReiter));
         _reiter.SetTabHidden(ZufriedenReiter, quelle._reiter.IsTabHidden(ZufriedenReiter));
         _reiter.CurrentTab = quelle._reiter.CurrentTab;
         Size = Vector2.Zero;
@@ -168,9 +175,12 @@ public partial class Infofenster : PanelContainer
         _text.Text = text;
     }
 
-    /// <summary>Raum mit Reitern; <paramref name="geld"/> bzw. <paramref name="zufrieden"/> null = Reiter ausblenden.</summary>
-    public void ZeigeRaum(string ueberblick, string bau, string? geld, string? zufrieden = null)
+    /// <summary>Raum mit Reitern; <paramref name="geld"/>, <paramref name="zufrieden"/> bzw. <paramref name="versorgung"/> null = Reiter ausblenden.</summary>
+    public void ZeigeRaum(string ueberblick, string bau, string? geld, string? zufrieden = null, string? versorgung = null)
     {
+        _versorgung.Text = versorgung ?? "";
+        _reiter.SetTabHidden(VersorgungReiter, versorgung is null);
+        if (versorgung is null && _reiter.CurrentTab == VersorgungReiter) _reiter.CurrentTab = UeberblickReiter;
         Visible = true;
         _text.Visible = false;
         _reiter.Visible = true;
@@ -188,7 +198,7 @@ public partial class Infofenster : PanelContainer
 
     internal string ReiterText(int reiter) => reiter switch
     {
-        BauReiter => _bau.Text, GeldReiter => _geld.Text, ZufriedenReiter => _zufrieden.GetParsedText(), _ => _ueberblick.Text,
+        BauReiter => _bau.Text, GeldReiter => _geld.Text, ZufriedenReiter => _zufrieden.GetParsedText(), VersorgungReiter => _versorgung.Text, _ => _ueberblick.Text,
     };
 
     internal Vector2 ReiterMitte(int reiter) => _reiter.GetTabBar().GetTabRect(reiter).GetCenter() + _reiter.GetTabBar().GlobalPosition;

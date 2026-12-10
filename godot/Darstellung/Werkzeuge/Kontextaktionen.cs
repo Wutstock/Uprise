@@ -1,5 +1,6 @@
 using static Uprise.Core.Texte.Sprache;
 using Uprise.Core;
+using Uprise.Core.Versorgung;
 using Uprise.Core.Welt;
 
 namespace Uprise.Darstellung.Werkzeuge;
@@ -7,7 +8,9 @@ namespace Uprise.Darstellung.Werkzeuge;
 /// <summary>
 /// Was das Rechtsklick-Menue anbietet (UI-Konzept 4), je nachdem, was unter der Maus liegt: Baustelle (Fortschritt,
 /// Bau abbrechen…), Bauteil (Info, Statik-Ansicht), Raum (Info, Preis…, Gleichen Raum daneben bauen, Abreißen…) oder
-/// freie Flaeche (Raum hier bauen). Ein Rechtsklick reisst nie selbst etwas ab: Gefaehrliches fragt immer nach.
+/// freie Flaeche (Raum hier bauen). Stufe 0.5: Hausanschluss (Info, vergroessern), in der Versorgungsansicht Leitungen
+/// (Info, Sicherung einschalten, Entfernen), im Raum Holzofen ein-/ausbauen.
+/// Ein Rechtsklick reisst nie selbst etwas ab: Gefaehrliches fragt immer nach.
 /// </summary>
 internal sealed class Kontextaktionen
 {
@@ -34,7 +37,9 @@ internal sealed class Kontextaktionen
         var (x, y) = p.Meter;
         var raum = Plan.RaumAm(x, y);
         var (titel, eintraege) =
-            raum is { ImBau: true } baustelle ? Baustelle(baustelle)
+            AmHausanschluss(x, y) ? Hausanschluss(p)
+            : raum is { ImBau: true } baustelle ? Baustelle(baustelle)
+            : _k.Ansicht.VersorgungAnsicht && _k.Welt.Leitungen.Am(x, y, 0.3) is { } leitung ? Leitung(leitung, p)
             : _k.TeilImBild(p) is { } teil ? Teil(teil)
             : raum is not null ? Raum(raum)
             : Frei(x, y);
@@ -68,6 +73,10 @@ internal sealed class Kontextaktionen
                 Waehlen(teil.Id, null);
             }, Tipp: T("Zeigt, wie stark jedes Teil belastet ist (Taste S).")),
         };
+        int leitungen = _k.Welt.Leitungen.Im(teil).Count;
+        if (leitungen > 0)
+            liste.Add(new Kontexteintrag(T("Versorgungsansicht (Leitungen: {0})", leitungen), () => _k.VersorgungZeigen?.Invoke(),
+                Tipp: T("Zeigt Leitungen und ihre Auslastung (T gedrückt halten → Versorgung).")));
         return (T("{0} Nr. {1}", Bauteil.ArtName(teil.Art), teil.Id), liste);
     }
 
@@ -78,6 +87,19 @@ internal sealed class Kontextaktionen
         if (art.IstZimmer && _k.Welt.Art == Spielart.Motel)
             liste.Add(new Kontexteintrag(T("Preis…"), () => _k.Ui.Verwaltung.Oeffnen(_k.Welt, Verwaltung.PreiseReiter),
                 Tipp: T("Preise stellst du in der Verwaltung ein (nach „Buchhaltung 1“).")));
+        if (_k.Welt.Heizung.BrauchtWaerme(raum.ArtId))
+            liste.Add(raum.Ofen
+                ? new Kontexteintrag(T("Holzofen ausbauen…"), () => _k.Ui.Rueckfrage(
+                    T("Holzofen ausbauen? Es gibt nichts zurück. Im Herbst und Winter ist der Raum dann kalt."), () =>
+                    {
+                        _k.Welt.OfenAusbauen(raum.Id);
+                        _k.Aktualisieren();
+                    }), Gefahr: true)
+                : new Kontexteintrag(T("Holzofen einbauen ({0})", Mass.Euro(_k.Welt.Heizung.Regeln.EinbauEuro)), () =>
+                {
+                    if (!_k.Baufirma.Ofen(raum.Id, _k.Welt.Heizung.Regeln, out var grund)) _k.Ui.Meldung(grund ?? T("Geht nicht."), fehler: true);
+                    _k.Aktualisieren();
+                }, Tipp: T("Im Herbst und Winter braucht der Raum Wärme. Der Hausmeister legt nach.")));
         liste.Add(new Kontexteintrag(T("Gleichen Raum daneben bauen"), () => Daneben(raum)));
         liste.Add(new Kontexteintrag(T("Abreißen…"), () => _abriss.RaumAbreissen(raum.Id), Gefahr: true));
         return (T("{0} ({1} m)", art.Name, raum.BreiteM), liste);
@@ -93,6 +115,58 @@ internal sealed class Kontextaktionen
                 Tipp: T("Schlägt 3 m vor. Breiter oder schmaler: mit dem Werkzeug „Raum“ einen Rahmen ziehen.")),
         };
         return (Infotexte.Stockwerk(stockwerk), liste);
+    }
+
+    private bool AmHausanschluss(double x, double y)
+    {
+        var ort = _k.Welt.Versorgung.Haus.Ort;
+        return Math.Abs(ort.XMeter - x) <= 0.5 && Math.Abs(ort.YMeter - y) <= 0.5;
+    }
+
+    private (string, List<Kontexteintrag>) Hausanschluss(Mauspunkt p)
+    {
+        var haus = _k.Welt.Versorgung.Haus;
+        var liste = new List<Kontexteintrag> { new(T("Info"), () => InfoZeigen(_k.Welt.Auskunft.Hausanschluss(), p)) };
+        foreach (var m in new[] { Medium.Strom, Medium.Wasser })
+        {
+            if (haus.NaechsteStufe(m) is not { } stufe) continue;
+            string name = m == Medium.Strom ? T("Strom") : T("Wasser");
+            string menge = m == Medium.Strom ? T("{0:0} kW", stufe.Kapazitaet) : T("{0:0} l/min", stufe.Kapazitaet);
+            liste.Add(new Kontexteintrag(T("{0} vergrößern auf {1} ({2})", name, menge, Mass.Euro(stufe.Preis)), () =>
+            {
+                if (!haus.Vergroessern(m, _k.Welt.Kasse, _k.Welt.Leitungen.Erforscht, out var grund))
+                    _k.Ui.Meldung(grund ?? T("Geht nicht."), fehler: true);
+                else _k.Ui.Meldung(T("Hausanschluss {0} vergrößert.", name));
+                _k.Aktualisieren();
+            }, Tipp: stufe.Forschung is { } f && !_k.Welt.Leitungen.Erforscht(f)
+                ? T("Braucht die Forschung „{0}“ (Taste R).", _k.Welt.Forschung.Regeln.Finde(f)?.Name ?? f) : null));
+        }
+        return (T("Hausanschluss"), liste);
+    }
+
+    private (string, List<Kontexteintrag>) Leitung(Leitung l, Mauspunkt p)
+    {
+        string name = _k.Welt.Leitungen.Regeln[l.MaterialId].Name;
+        var liste = new List<Kontexteintrag> { new(T("Info"), () => InfoZeigen(_k.Welt.Auskunft.Leitung(l), p)) };
+        if (_k.Welt.Versorgung.SicherungRaus.Contains(l.Id))
+            liste.Add(new Kontexteintrag(T("Sicherung einschalten"), () =>
+            {
+                if (!_k.Welt.Versorgung.SicherungEinschalten(l.Id, out var grund)) _k.Ui.Meldung(grund ?? T("Geht nicht."), fehler: true);
+                else _k.Ui.Meldung(T("Sicherung wieder drin."));
+                _k.Aktualisieren();
+            }));
+        liste.Add(new Kontexteintrag(T("Entfernen…"), () => _k.Ui.Rueckfrage(
+            T("{0} entfernen? Es gibt 30 % zurück. Räume dahinter verlieren den Anschluss.", name),
+            () => _abriss.LeitungAbreissen(l.Id)), Gefahr: true));
+        return (T("{0} Nr. {1}", name, l.Id), liste);
+    }
+
+    private void InfoZeigen(string text, Mauspunkt p)
+    {
+        _k.Ansicht.AuswahlId = null;
+        _k.Ansicht.RaumAuswahlId = null;
+        _k.Ui.Info.ZeigeText(text);
+        _k.Ui.InfoPlatzieren(new Godot.Rect2(p.Bildschirm, Godot.Vector2.One));
     }
 
     /// <summary>Gleiche Art und Breite rechts daneben, sonst links; sonst sagt eine Meldung, warum nicht.</summary>

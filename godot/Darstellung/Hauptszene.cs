@@ -59,7 +59,8 @@ public partial class Hauptszene : Node2D
 
         _kamera = new Kamera();
         AddChild(_kamera);
-        _ansicht = new BauAnsicht { Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Baufirma = _welt.Baufirma, Gaeste = _welt.Gaeste, Leitungen = _welt.Leitungen, Kamera = _kamera, Grafik = Grafiksatz.Laden() };
+        _ansicht = new BauAnsicht { Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Baufirma = _welt.Baufirma, Gaeste = _welt.Gaeste, Leitungen = _welt.Leitungen, Versorgung = _welt.Versorgung,
+            Kalt = r => _welt.Art == Spielart.Motel && !_welt.Heizung.Warm(r, _welt.Kalender.Jahreszeit), Kamera = _kamera, Grafik = Grafiksatz.Laden() };
         AddChild(_ansicht);
         _ui = new Oberflaeche();
         AddChild(_ui);
@@ -109,7 +110,13 @@ public partial class Hauptszene : Node2D
         {
             _ansicht.ZustandAnsicht = an;
             _ansicht.QueueRedraw();
+        }, an =>
+        {
+            _ansicht.VersorgungAnsicht = an;
+            _ansicht.QueueRedraw();
         });
+        _welt.Versorgung.Geaendert += _ansicht.QueueRedraw;
+        _kontext.VersorgungZeigen = () => _ansichten.Setzen(Ansicht.Versorgung);
         _welt.Kasse.Geaendert += RauminfoAuffrischen;
         _kurzinfo = new Kurzinfosteuerung(_welt, _kontext, _ui.Kurzinfo, () => _ansichten.Aktuell);
 
@@ -144,6 +151,7 @@ public partial class Hauptszene : Node2D
             new Leitungswerkzeug(_kontext, Werkzeug.Stromkabel, Medium.Strom),
             new Leitungswerkzeug(_kontext, Werkzeug.Wasserrohr, Medium.Wasser),
             new Zwischendeckenwerkzeug(_kontext),
+            new Ofenwerkzeug(_kontext),
             new Testlastwerkzeug(_kontext),
             new Bohrwerkzeug(_kontext),
             new Abrisswerkzeug(_kontext, _abriss),
@@ -250,6 +258,7 @@ public partial class Hauptszene : Node2D
             _meldungen.Melden(_zeit.NachAenderung());
         }
         _meldungen.Melden(_zeit.Takt(delta));
+        if (_welt.Art == Spielart.Motel) _meldungen.Melden(_welt.Versorgung.MeldungenAbholen()); // Sicherung raus sofort (Teil E)
         ZeigeUhr();
         _tipps.Weiter(delta, _ui.MenueOffen || _gaeste.KarteOffen);
         _warnungen.Weiter(delta);
@@ -357,6 +366,7 @@ public partial class Hauptszene : Node2D
         _werkzeugId = wz;
         _ui.WaehleWerkzeug(wz);
         _ansicht.RasterZeigen = wz != Werkzeug.Auswahl;
+        _ansichten?.GruppeVersorgung(wz != Werkzeug.Auswahl && Werkzeugleiste.GruppeVon(wz) == Baugruppe.Versorgung);
         MaterialienPruefen();
         LeitungenPruefen();
         _ui.CursorHinweis(null, Vector2.Zero, true);
@@ -627,7 +637,7 @@ public partial class Hauptszene : Node2D
         bool motel = _welt.Art == Spielart.Motel;
         _ui.ZeigeRaum(Infotexte.Raum(_welt.Raumplan, raum) + (motel ? Infotexte.Gaeste(_welt.Gaeste, raum) : ""),
             Infotexte.RaumBau(_bauwerk, _welt.Raumplan, raum), motel ? Infotexte.RaumGeld(_welt, raum) : null,
-            motel ? Infotexte.Zufriedenheit(_welt.Gaeste, raum) : null);
+            motel ? Infotexte.Zufriedenheit(_welt.Gaeste, raum) : null, _welt.Auskunft.Raum(raum, _welt.Kalender.Jahreszeit));
         _ui.ZeigeReparatur(_welt.Instandhaltung.ReparaturEuro(raum));
     }
 
@@ -699,6 +709,7 @@ public partial class Hauptszene : Node2D
     internal Geldsteuerung Geld => _geld;
     internal int? AuswahlId => _ansicht.AuswahlId;
     internal bool StatikAn => _ansicht.StatikAnsicht;
+    internal bool VersorgungAn => _ansicht.VersorgungAnsicht;
     internal bool VerformungAn => _ansicht.VerformungZeigen;
     internal (int VonM, int BisM, int Stockwerk, bool Ok)? RaumRahmen => _ansicht.RaumRahmen;
     internal int? RaumAuswahl => _ansicht.RaumAuswahlId;

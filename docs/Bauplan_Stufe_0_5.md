@@ -337,6 +337,8 @@ Stufe 0.5 gilt als fertig, wenn:
 | A16 | (10.12.2026, Teil C) Zwei Kabel nebeneinander in derselben Decke sind nicht verbunden; verbunden ist nur, wo eines quer auf ein anderes trifft oder es verlängert. Liegen mehrere Kabel über einem Raum, hängt er am kürzesten |
 | A17 | (10.12.2026, Teil C) Nur fertige, heile Räume ziehen Strom und Wasser; ein kaputtes Zimmer braucht erst nach der Reparatur etwas. Darum tröpfelt im Startmotel nach der Reparatur das Bleirohr leicht (30 von 25 l/min) – ein sanfter Anstoß, es zu ersetzen |
 | A18 | (10.12.2026, Teil D) Ein Hausmeister schafft 120 Minuten Nachlegen am Tag (8 Öfen). Eingeteilt wird um 0:00: zuerst Rezeption, Bad, Imbiss, Büro und belegte Zimmer (schlechtester Zustand bleibt zuerst kalt), danach freie Zimmer, falls sie im Lauf des Tages belegt werden. Ein kalter Raum gilt als unversorgt (kalte Rezeption halbiert die Check-ins wie ohne Strom). Welche Öfen kalt sind, wird nicht gespeichert, sondern am nächsten Morgen neu eingeteilt |
+| A19 | (10.12.2026, Teil E) Der Hinweis „Noch ohne Anschluss“ im Fenster „Raum einrichten“ prüft nur, ob der geplante Raum an einer fertigen Leitung liegt, und nennt statt einer genauen Schätzung die Meterpreise der günstigsten Leitung (Kabel ab 3 €, Rohr ab 6 €). „Dicker verlegen“ im Kontextmenü der Leitung kommt später; bis dahin: Leitung entfernen und mit dickerem Material neu ziehen |
+| A20 | (10.12.2026, Teil E) Die Versorgungsansicht springt beim Öffnen der Gruppe Versorgung an und geht beim Schließen der Gruppe wieder aus (sonst bleibt alles grau). Das Kontextmenü einer Leitung gibt es nur in der Versorgungsansicht (sonst trifft der Rechtsklick die Decke); die Decke bietet dafür den Eintrag „Versorgungsansicht“ an. Holzofen ausbauen geht sofort und ohne Erstattung |
 
 ---
 
@@ -384,3 +386,4 @@ Beantwortet am 09.12.2026: „Beides freigegeben“, beide Vorschläge gelten.
 | 1.1 | 10.12.2026 | Teil A (Netz, Prüffälle 49–52, 59) und Teil B (Leitungen bauen, Prüffälle 47–48) umgesetzt (Felix); Annahmen A11–A14 ergänzt, geprüft von Leyla (Regeln/Zahlen) und Emre (Bedienung) |
 | 1.2 | 10.12.2026 | Teil C umgesetzt (Hausanschluss, Verbrauch, Pflicht, Kosten statt Pauschale, Altleitungen; Prüffälle 53, 54, 57, 58); Annahmen A15–A17 |
 | 1.3 | 10.12.2026 | Teil D umgesetzt (Holzöfen, Holzkosten an Brenntagen, Hausmeister-Zeit, kleines Ofenfeuer mit 1 Tag Sperre; Prüffälle 55, 56); Annahme A18 |
+| 1.4 | 10.12.2026 | Teil E umgesetzt (Versorgungsansicht, Reiter Versorgung, Kontextmenüs Leitung/Hausanschluss/Ofen, Werkzeug Holzofen, Hinweis im Raumfenster, Meldungen sofort, Tipps „versorgung“/„winter“, Forschung Elektrik 1 und Sanitär 1, Eingabeprobe 19c); Annahmen A19, A20 |

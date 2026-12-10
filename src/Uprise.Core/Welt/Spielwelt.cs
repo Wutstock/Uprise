@@ -60,6 +60,7 @@ public sealed class Spielwelt
         Gaeste.OhneStromFaktor = versorgungsregeln.RezeptionOhneStrom;
         Heizung = new Heizung(Heizregeln.Standard(), Raumplan);
         Gaeste.Versorgt = r => Art != Spielart.Motel || Versorgung.Erfuellt(r) && Heizung.Warm(r, Kalender.Jahreszeit);
+        Auskunft = new Versorgungsauskunft(Versorgung, Heizung, Leitungen, Raumplan);
         Betriebskosten.Heizung = (belegt, f) => Heizung.Posten(Gestern.Jahreszeit, belegt.Select(r => r.Id).ToHashSet(), f);
         Betriebskosten.Bautrupps = () => Baufirma.Trupps;
         Raumbau = new Raumbau(bauwerk, Raumplan, Baufirma);
@@ -247,6 +248,17 @@ public sealed class Spielwelt
 
     /// <summary>Holzoefen: Waerme im Herbst und Winter, Nachlegen durch den Hausmeister, kleines Ofenfeuer (Stufe 0.5 Teil D).</summary>
     public Heizung Heizung { get; }
+
+    /// <summary>Texte zu Strom, Wasser und Waerme fuer Infofenster und Kontextmenue.</summary>
+    public Versorgungsauskunft Auskunft { get; }
+
+    /// <summary>Holzofen ausbauen (Kontextmenue Raum): sofort, ohne Erstattung.</summary>
+    public bool OfenAusbauen(int raumId)
+    {
+        if (Raumplan.Finde(raumId) is not { Ofen: true } r) return false;
+        Raumplan.Aendern(r with { Ofen = false });
+        return true;
+    }
 
     /// <summary>Kalender eine Minute vor jetzt; im Tagesabschluss (0:00) ist das der gestrige Tag.</summary>
     private Kalender Gestern => new(Math.Max(0, Bauwerk.Spielminuten - 1));

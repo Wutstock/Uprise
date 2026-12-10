@@ -69,7 +69,8 @@ public partial class BauAnsicht : Node2D
             }
             Zuruecksetzen();
         }
-        if (!StatikAnsicht)
+        if (VersorgungAnsicht) ZeichneVersorgungsAnsicht(sicht);
+        else if (!StatikAnsicht)
         {
             ZeichneZwischendecken();
             ZeichneLeitungen();

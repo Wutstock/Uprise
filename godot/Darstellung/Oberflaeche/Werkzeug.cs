@@ -19,6 +19,7 @@ public enum Werkzeug
     Stromkabel,
     Wasserrohr,
     Zwischendecke,
+    Holzofen,
 }
 
 /// <summary>Gruppen des Baumenues (UI-Konzept 2 B und 3): oben die Gruppe, darunter ihre Eintraege.</summary>
