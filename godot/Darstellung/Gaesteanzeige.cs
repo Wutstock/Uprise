@@ -41,7 +41,11 @@ internal sealed class Gaesteanzeige
     public void Auffrischen()
     {
         if (_welt.Art == Spielart.Motel)
-            _ui.ZeigeGaeste(_welt.Bewertung.HalbeSterne, _welt.Gaeste.Gaeste.Count, _welt.Gaeste.ZimmerAnzahl);
+        {
+            var (an, ab) = _welt.Gaeste.Veraenderung();
+            _ui.ZeigeGaeste(_welt.Bewertung.HalbeSterne, _welt.Gaeste.BelegteZimmer.Count, _welt.Gaeste.ZimmerAnzahl,
+                _welt.Gaeste.Gaeste.Count, an, ab);
+        }
         _ui.Verwaltung.Auffrischen();
         if (KarteOffen) _ui.Karte.QueueRedraw();
         _ansicht.QueueRedraw();

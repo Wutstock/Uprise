@@ -40,6 +40,17 @@ public partial class Baustellenliste : PanelContainer
         spalte.AddChild(_zeilen);
     }
 
+    /// <summary>
+    /// In die Klapp-Übersicht rechts einsetzen (Norman 10.12.2026, T-68): ohne eigenen Kasten und ohne festen Platz unten
+    /// links; dort steht die Liste unter „Wird gebaut“ mit ✕ und Ziehen wie bisher.
+    /// </summary>
+    public void Einbetten()
+    {
+        AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
+        SetAnchorsAndOffsetsPreset(LayoutPreset.TopLeft);
+        SizeFlagsHorizontal = SizeFlags.ExpandFill;
+    }
+
     public void Zeigen(Baufirma firma, Spielart art)
     {
         Visible = art == Spielart.Motel && firma.Auftraege.Count > 0;

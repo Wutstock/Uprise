@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 using Godot;
 using Uprise.Core;
 using Uprise.Core.Statik;
@@ -23,6 +24,10 @@ public partial class Oberflaeche : CanvasLayer
     private readonly Legende _legende = new();
     private readonly Meldungszeile _meldung = new();
     private readonly Mauszeigerhinweis _hinweis = new();
+    private readonly Kurzhinweis _zoomHinweis = new();
+
+    /// <summary>Kurze Meldungen zu Gästen links unten (T-78).</summary>
+    public Gaestemeldungen Gaestemeldungen { get; } = new();
     private readonly Raumfenster _raumfenster = new();
     private readonly Baustellenliste _baustellen = new();
     private readonly Verwaltung _verwaltung = new();
@@ -106,7 +111,9 @@ public partial class Oberflaeche : CanvasLayer
         AddChild(_karte); // ganz unten: Statusleiste, Meldungen und Fenster bleiben darueber sichtbar
         AddChild(Turm);
         AddChild(_kopf);
-        AddChild(_uhr);
+        _uhr.InKopfleiste();
+        _kopf.Mitte.AddChild(_uhr); // T-69: Statusleiste oben in der Kopfleiste
+        AddChild(_uhr.Warnknopf); // T-67: rundes Warnsymbol, eigenes Element
         AddChild(_pause);
         AddChild(_warnung);
         AddChild(_rueckfrage);
@@ -125,8 +132,12 @@ public partial class Oberflaeche : CanvasLayer
         AddChild(_meldung);
         AddChild(_hinweis);
         AddChild(Kurzinfo);
-        AddChild(_baustellen);
+        _baustellen.Einbetten();
+        Seite.BaulisteEinsetzen(_baustellen); // T-68: Bauliste steht unter „Wird gebaut“
         AddChild(Seite);
+        AddChild(Seite.Lasche); // T-66: Übersicht am Rand versteckt
+        AddChild(_zoomHinweis);
+        AddChild(Gaestemeldungen);
         AddChild(Warnungen);
         linksOben.AddChild(Tipp);
         linksOben.AddChild(_raumfenster);
@@ -153,9 +164,9 @@ public partial class Oberflaeche : CanvasLayer
     {
         if (an) _karte.Oeffnen(welt);
         else _karte.Schliessen();
-        foreach (var c in new Control[] { _legende, _hinweis, _baustellen }) c.Visible = !an;
+        foreach (var c in new Control[] { _legende, _hinweis }) c.Visible = !an;
         Seite.SetProcess(!an);
-        if (an) Seite.Visible = false;
+        Seite.Auffrischen();
         _werkzeuge.NurEbenen(an);
         TurmSichtbar();
         if (an)
@@ -185,10 +196,12 @@ public partial class Oberflaeche : CanvasLayer
     public void ZeigeGeld(double kontostand, double bilanz, bool vorschau) => _uhr.ZeigeGeld(kontostand, bilanz, vorschau);
     internal Vector2 GeldMitte => _uhr.GeldMitte;
     internal int GedrueckteTempoKnoepfe => _uhr.GedrueckteTempoKnoepfe;
-    public void ZeigeGaeste(double halbeSterne, int belegt, int zimmer) => _uhr.ZeigeGaeste(halbeSterne, belegt, zimmer);
+    public void ZeigeGaeste(double halbeSterne, int belegt, int zimmer, int gaeste = 0, int an = 0, int ab = 0) =>
+        _uhr.ZeigeGaeste(halbeSterne, belegt, zimmer, gaeste, an, ab);
     internal string GaesteText => _uhr.GaesteText;
     internal string GeldText => _uhr.GeldText;
-    public void ZeigeZoom(float faktor) => _kopf.ZeigeZoom(faktor);
+    /// <summary>Zoomstufe nur kurz am Mauszeiger (Norman 10.12.2026, T-70).</summary>
+    public void ZeigeZoom(float faktor) => _zoomHinweis.Zeigen(T("Zoom {0:0} %", faktor * 100));
     public void ZeigeSumme(int anzahl, Kennzahlen summe, int haengend, Statikergebnis statik, int truemmer = 0) =>
         _kopf.ZeigeSumme(anzahl, summe, haengend, statik, truemmer);
     public void ZeigeLegende(bool statik, bool verformung, double ueberhoehung, Statikergebnis ergebnis) =>

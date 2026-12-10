@@ -312,7 +312,11 @@ public static class Eingabeprobe
         Pruefe("Esc schließt die Liste, nicht das Pause-Menü", !s.Ui.Warnungen.Visible && !s.Ui.Pausemenue.Visible);
         s.Welt.Warnungen.Leeren();
         // T-44: Klapp-Übersicht rechts, zum Start zugeklappt; Klick klappt „Personal“ auf.
+        // T-66: Sie ist am Rand versteckt; die Lasche klappt sie heraus.
         s.Ui.Seite.Auffrischen();
+        await Bild(s);
+        Pruefe("Übersicht ist versteckt, nur die Lasche am Rand ist zu sehen (T-66)", !s.Ui.Seite.Visible && s.Ui.Seite.Lasche.Visible);
+        await Klick(s, s.Ui.Seite.LascheMitte);
         await Bild(s);
         Pruefe("Übersicht rechts zeigt Bau, Forschung, Personal zugeklappt (T-44)", s.Ui.Seite.Visible && !s.Ui.Seite.Offen(0) && !s.Ui.Seite.Offen(2)
             && s.Ui.Seite.KopfText(2).Contains($"({s.Welt.Personal.Team.Count})"));
@@ -437,6 +441,9 @@ public static class Eingabeprobe
         }
         else Pruefe("zweite Stütze für den Zieh-Test beauftragt: " + zweiteGrund, false);
         s.ZeigeBaustellen();
+        // T-68: Die Bauliste steht in der Übersicht unter „Wird gebaut“.
+        if (!s.Ui.Seite.Ausgeklappt) s.Ui.Seite.Ausklappen(true);
+        if (!s.Ui.Seite.Offen(0)) await Klick(s, s.Ui.Seite.KopfMitte(0));
         await Bild(s, 2);
         await Klick(s, s.Ui.Baustellen.AbbrechenMitte(auftrag));
         Pruefe("„✕“ in der Baustellenliste bricht den Auftrag ab", s.Welt.Baufirma.Auftraege.Count == 0 && s.Bauwerk.Anzahl == 11);

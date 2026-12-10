@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 using Godot;
 using Uprise.Core.Gaeste;
 
@@ -12,8 +13,46 @@ public partial class BauAnsicht
     private static readonly Color Rucksackfarbe = new("e0a040");
     private static readonly Color Standardfarbe = new("5aa0e0");
     private static readonly Color Hautfarbe = new("f0c8a0");
+    private static readonly float[] Plaetze = { 0.72f, 0.5f, 0.35f, 0.6f };
 
     public Gaestesystem? Gaeste { get; set; }
+
+    /// <summary>Wie viele Kräfte einer Rolle angestellt sind (Personal sichtbar am Arbeitsplatz, T-76).</summary>
+    public Func<string, int>? PersonalZahl { get; set; }
+
+    /// <summary>Millisekunden, bis ein Gast im Zimmer den Platz wechselt (Norman 10.12.2026, T-80).</summary>
+    private const ulong Platzwechsel = 5000;
+
+    /// <summary>Arbeitsplätze: Raumart → Rolle des Personals, das dort steht (T-76).</summary>
+    private static readonly Dictionary<string, (string Rolle, Color Farbe)> Arbeitsplaetze = new()
+    {
+        ["rezeption"] = ("rezeption", new Color("b03a2e")),
+        ["imbiss"] = ("imbiss", new Color("e8e8e8")),
+        ["planungsbuero"] = ("forscher", new Color("3a7a4a")),
+    };
+
+    /// <summary>
+    /// Personal steht sichtbar an seinem Arbeitsplatz (Norman 10.12.2026, T-76): Ist eine Kraft angestellt, steht sie dort,
+    /// sonst steht „unbesetzt“ im Raum. Die Figuren bewegen sich nicht. Bis Emre eigene Figuren zeichnet, tragen sie die
+    /// Gästefigur in Dienstfarbe.
+    /// </summary>
+    private void ZeichnePersonal()
+    {
+        if (Gaeste is not { Aktiv: true } || Raeume is null || PersonalZahl is null || Kamera is null) return;
+        int h = Raeume.Katalog.RaumhoeheM;
+        foreach (var r in Raeume.Raeume.Where(r => r.Benutzbar && Arbeitsplaetze.ContainsKey(r.ArtId)))
+        {
+            var (rolle, farbe) = Arbeitsplaetze[r.ArtId];
+            var f = RaumFlaeche(r.VonM, r.BisM, r.Stockwerk, h);
+            if (PersonalZahl(rolle) > 0)
+            {
+                var boden = new Vector2(f.Position.X + f.Size.X * 0.15f, f.End.Y);
+                if (!ZeichneGastBild(boden, "standard", r.Id * 31, false, farbe)) Figur(boden, farbe);
+            }
+            else
+                Text(new Vector2(f.GetCenter().X, f.End.Y - 10 / Kamera.Faktor), T("unbesetzt"), 11, new Color("ffb0a0"));
+        }
+    }
 
     private void ZeichneGaeste()
     {
@@ -34,12 +73,14 @@ public partial class BauAnsicht
             else if (Raeume.Finde(g.ZimmerId) is { } zimmer)
             {
                 f = RaumFlaeche(zimmer.VonM, zimmer.BisM, zimmer.Stockwerk, h);
-                versatz = 0.72f;
+                // T-80: mal am Bett, mal am Fenster, mal in der Mitte; wechselt alle paar Sekunden.
+                versatz = Plaetze[(int)((Time.GetTicksMsec() / Platzwechsel + (ulong)g.Id) % (ulong)Plaetze.Length)];
             }
             else continue;
             var boden = new Vector2(f.Position.X + f.Size.X * Math.Min(0.9f, versatz), f.End.Y);
             // Am Tresen schauen die Gaeste nach links (zur Rezeption hin), im Zimmer je nach Nummer mal so, mal so.
-            if (!ZeichneGastBild(boden, g.KlasseId, g.Id, amTresen.Contains(g.Id) || g.Id % 2 == 1))
+            bool links = amTresen.Contains(g.Id) || (g.Id + (int)(Time.GetTicksMsec() / Platzwechsel)) % 2 == 1;
+            if (!ZeichneGastBild(boden, g.KlasseId, g.Id, links))
                 Figur(boden, g.KlasseId == "rucksack" ? Rucksackfarbe : Standardfarbe);
         }
     }

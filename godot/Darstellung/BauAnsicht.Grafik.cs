@@ -81,13 +81,13 @@ public partial class BauAnsicht
     private static readonly Color Rohbau = new("2b2420");
 
     /// <summary>Gastfigur, Fuesse mittig auf <paramref name="boden"/>; gespiegelt schaut sie nach links.</summary>
-    private bool ZeichneGastBild(Vector2 boden, string klasseId, int nummer, bool gespiegelt)
+    private bool ZeichneGastBild(Vector2 boden, string klasseId, int nummer, bool gespiegelt, Color? toenung = null)
     {
         if (Grafik?.Gast(klasseId, nummer) is not { } g) return false;
         var z = g.Bereich.Size;
         var ziel = new Rect2(boden.X - Grafik.GastFussX, boden.Y - z.Y, z.X, z.Y);
         if (gespiegelt) DrawSetTransformMatrix(new Transform2D(0, new Vector2(-1, 1), 0, new Vector2(2 * boden.X, 0)));
-        DrawTextureRectRegion(g.Bild, ziel, g.Bereich);
+        DrawTextureRectRegion(g.Bild, ziel, g.Bereich, toenung ?? Colors.White);
         if (gespiegelt) DrawSetTransformMatrix(Transform2D.Identity);
         return true;
     }

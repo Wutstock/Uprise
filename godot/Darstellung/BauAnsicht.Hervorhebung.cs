@@ -25,6 +25,8 @@ public partial class BauAnsicht
     /// <summary>Laeuft gerade ein Blinken? Fuer die Eingabeprobe.</summary>
     internal bool HebtHervor => _hervorhebung is not null;
 
+    private long _letzterTakt;
+
     /// <summary>Beim letzten Zeichnen war ein Teil kurz vor dem Bruch: weiter neu zeichnen, damit es blinkt (T-37).</summary>
     internal bool WarntGerade { get; private set; }
 
@@ -32,6 +34,13 @@ public partial class BauAnsicht
     public void HervorhebungWeiter(double delta)
     {
         if (WarntGerade) QueueRedraw();
+        // Gaeste wechseln alle paar Sekunden ihren Platz im Zimmer (T-80): dann neu zeichnen.
+        long takt = (long)(Time.GetTicksMsec() / Platzwechsel);
+        if (takt != _letzterTakt)
+        {
+            _letzterTakt = takt;
+            QueueRedraw();
+        }
         if (_hervorhebung is null) return;
         _hervorhebungRest -= delta;
         if (_hervorhebungRest <= 0) _hervorhebung = null;
