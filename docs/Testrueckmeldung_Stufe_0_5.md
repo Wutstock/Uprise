@@ -37,7 +37,7 @@ Die Nummern schließen an die Liste 0.4b an (bis T-54). Gruppen wie dort:
 
 | Nr. | Wunsch | Vorschlag Team | Status |
 |---|---|---|---|
-| T-65 | **Optionen im Hauptmenü** mit Reitern (Grafik, Anzeige …), links Name, rechts Schieberegler in 5-%-Schritten (Oberflächen-, Schriftgröße) | Reiter „Anzeige“, „Grafik“, „Spiel“, „Ton“ (leer bis Ton kommt); Regler 70–130 % in 5-%-Schritten; auch aus dem Pausemenü erreichbar | 🔴 |
+| T-65 | **Optionen im Hauptmenü** mit Reitern (Grafik, Anzeige …), links Name, rechts Schieberegler in 5-%-Schritten (Oberflächen-, Schriftgröße) | Reiter „Anzeige“, „Grafik“, „Spiel“, „Ton“ (leer bis Ton kommt); Regler 70–130 % in 5-%-Schritten; auch aus dem Pausemenü erreichbar | ✅ 10.12. (PR 21): Fenster „Optionen“ aus Haupt- und Pausemenü, Reiter Anzeige/Grafik/Spiel/Ton, Regler Oberfläche 75–150 % und Schrift 70–130 % in 5-%-Schritten, Schalter Vollbild und Tipps |
 | T-66 | Übersicht rechts (gebaut/geforscht/Personal) **am Bildschirmrand versteckt**, Knopf zum Ausklappen | Schmale Lasche am rechten Rand, Klick fährt die Liste heraus | ✅ 10.12. (PR 20) |
 | T-67 | **Warnsymbol** als eigenes Symbol (Kreis/Quadrat mit Zeichen), nicht nur das Dreieck in der Leiste | Runder Knopf mit ⚠ und Zahl unter der Leiste, pulsiert bei neuer Warnung | ✅ 10.12. (PR 20) |
 | T-68 | Baufirma-Kasten links unten weg, steht schon in „Wird gebaut“ | Weg; Ziehen zum Sortieren geht in „Wird gebaut“ | ✅ 10.12. (PR 20) |
@@ -68,3 +68,8 @@ Die Fotos treffen keine der offenen Zeilen 11–16 (Boden, Fundament, Abriss-Rü
 ## Antwort Runde 10 (Norman, 10.12.2026)
 - R10-1 ✅ Ja: Personalakte bekommt eine Eigenschaft mit Wirkung (z. B. „freundlich“ +5 % an der Rezeption) und eine Stimmung.
 - R10-2 ✅ Ja: Grundstück seitlich dazukaufen ab 3 Sternen, jeder Kauf teurer, kommt mit der Außenkarte (Ebene 2).
+
+## Antwort Runde 11 (Norman, 10.12.2026)
+- R11-1 ✅ Rahmen nach Turmmaterial, anteilig für **jedes** verbaute Material (auch bei 3+), in 5-/10-%-Schritten.
+- R11-2 ✅ Abstellraum = Holzlager und Müll-Sammelstelle, bis ein Müllraum erforscht ist.
+- Dazu ✅: zufällige Parzellen und +50 % je Grundstückskauf übernommen.

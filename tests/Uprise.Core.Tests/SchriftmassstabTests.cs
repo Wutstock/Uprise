@@ -11,15 +11,16 @@ public class SchriftmassstabTests
     [InlineData(16, 70, 11)]
     [InlineData(18, 130, 23)]
     [InlineData(11, 70, 8)]   // nie kleiner als 8 Punkt
-    [InlineData(16, 333, 16)] // unbekannter Regler = 100 %
+    [InlineData(16, 333, 21)] // zu groß = 130 %
     public void Groesse_folgt_dem_Regler(int grund, int regler, int erwartet) =>
         Assert.Equal(erwartet, Schriftmassstab.Groesse(grund, regler));
 
     [Fact]
-    public void Regler_laeuft_durch_die_Stufen()
+    public void Regler_geht_in_5_Prozent_Schritten_von_70_bis_130()
     {
-        Assert.Equal(115, Schriftmassstab.Naechste(100));
-        Assert.Equal(70, Schriftmassstab.Naechste(130));
-        Assert.Equal(100, Schriftmassstab.Gueltig(42));
+        Assert.Equal(115, Schriftmassstab.Gueltig(115));
+        Assert.Equal(85, Schriftmassstab.Gueltig(83));
+        Assert.Equal(70, Schriftmassstab.Gueltig(42));
+        Assert.Equal(130, Schriftmassstab.Gueltig(400));
     }
 }

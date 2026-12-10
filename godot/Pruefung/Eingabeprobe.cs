@@ -278,12 +278,20 @@ public static class Eingabeprobe
         Pruefe("Esc schließt zuerst die offene Baugruppe, kein Pause-Menü (T-35)", warOffen && s.Ui.Leiste.Gruppe is null && !s.Ui.Pausemenue.Visible);
         await Taste(s, Key.Escape);
         Pruefe("Esc öffnet das Pause-Menü und hält die Zeit an", s.Ui.Pausemenue.Visible && s.Zeit.Pausiert);
-        // T-39 (Norman 09.12.2026, R5-2): eigener Regler „Schriftgröße“; einmal ganz durchklicken, damit er wieder auf 100 % steht.
+        // T-65 (Norman 10.12.2026): „Optionen“ mit Reitern; Schriftgröße als Schieberegler in 5-%-Schritten (T-39).
         int grundSchrift = ThemeDB.FallbackFontSize;
-        await Klick(s, Menue.Mitte(s.Ui.Pausemenue.Schrift));
-        Pruefe("„Schriftgröße“ macht nur die Schrift größer (T-39)", s.Ui.Pausemenue.Schrift.Text.Contains("115") && ThemeDB.FallbackFontSize > grundSchrift);
-        for (int i = 0; i < 5; i++) await Klick(s, Menue.Mitte(s.Ui.Pausemenue.Schrift));
-        Pruefe("nach einer Runde wieder 100 %", s.Ui.Pausemenue.Schrift.Text.Contains("100") && ThemeDB.FallbackFontSize == grundSchrift);
+        await Klick(s, Menue.Mitte(s.Ui.Pausemenue.Optionen));
+        var opt = s.Ui.Optionen;
+        Pruefe("„Optionen“ öffnet das Fenster mit 4 Reitern (T-65)", opt.Visible && opt.Reiter.GetTabCount() == 4 && opt.Reiter.CurrentTab == 0);
+        var bahn = opt.Schrift.GetGlobalRect();
+        await Klick(s, new Vector2(bahn.Position.X + bahn.Size.X * 0.8f, bahn.GetCenter().Y));
+        Pruefe("Klick rechts auf den Regler macht nur die Schrift größer, in 5-%-Schritten (T-39, T-65)",
+            opt.Schrift.Value > 100 && (int)opt.Schrift.Value % 5 == 0 && opt.Wert(opt.Schrift) == $"{(int)opt.Schrift.Value} %"
+            && ThemeDB.FallbackFontSize > grundSchrift);
+        opt.Schrift.Value = 100;
+        Pruefe("zurück auf 100 %", ThemeDB.FallbackFontSize == grundSchrift);
+        await Taste(s, Key.Escape);
+        Pruefe("Esc schließt erst die Optionen, das Pause-Menü bleibt", !opt.Visible && s.Ui.Pausemenue.Visible);
         await Taste(s, Key.Key3);
         Pruefe("Tempotasten wirken nicht, solange das Menü offen ist", s.Zeit.Pausiert);
         await Taste(s, Key.Escape);
@@ -339,8 +347,8 @@ public static class Eingabeprobe
         s.Tipps.Jetzt();
         await Bild(s, 2);
         await Klick(s, s.Ui.Tipp.AusMitte);
-        Pruefe("„Tipps aus“ schaltet sie ab, das Pause-Menü zeigt es", !s.Ui.Tipp.Visible && !s.Tipps.An
-            && s.Ui.Pausemenue.Tipps.Text.EndsWith("aus"));
+        Pruefe("„Tipps aus“ schaltet sie ab, die Optionen zeigen es", !s.Ui.Tipp.Visible && !s.Tipps.An
+            && !s.Ui.Optionen.Tipps.ButtonPressed);
         Pruefe("Testlast gibt es im Motel nicht (nur im Sandkasten)", !s.Ui.TestlastSichtbar);
         Pruefe("Hauptleiste im Motel: Gruppen Räume, Tragwerk, Wege, Werkzeuge", s.Ui.Leiste.GruppeSichtbar(Baugruppe.Raeume) && s.Ui.Leiste.GruppeSichtbar(Baugruppe.Wege));
         Pruefe("Statusleiste zeigt 2 Sterne und 1 vermietbares Zimmer", s.Ui.GaesteText.StartsWith("★★☆☆☆") && s.Ui.GaesteText.EndsWith("/1 belegt"));
@@ -444,7 +452,7 @@ public static class Eingabeprobe
         // T-68: Die Bauliste steht in der Übersicht unter „Wird gebaut“.
         if (!s.Ui.Seite.Ausgeklappt) s.Ui.Seite.Ausklappen(true);
         if (!s.Ui.Seite.Offen(0)) await Klick(s, s.Ui.Seite.KopfMitte(0));
-        await Bild(s, 2);
+        await Bild(s, 6); // ausgeklappte Liste erst fertig anordnen lassen (unter Last brauchte das mehr als 2 Bilder)
         await Klick(s, s.Ui.Baustellen.AbbrechenMitte(auftrag));
         Pruefe("„✕“ in der Baustellenliste bricht den Auftrag ab", s.Welt.Baufirma.Auftraege.Count == 0 && s.Bauwerk.Anzahl == 11);
 

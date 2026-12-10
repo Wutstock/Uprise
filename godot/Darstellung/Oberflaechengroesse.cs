@@ -6,8 +6,8 @@ namespace Uprise.Darstellung;
 
 /// <summary>
 /// Stellt ein, wie groß Oberfläche und Bild auf dem Bildschirm erscheinen (T-25, Norman 09.12.2026): wächst mit der
-/// Fenstergröße mit (Regel in <see cref="Oberflaechenmassstab"/>), dazu der Regler „Oberflächengröße“ im Pause- und
-/// Hauptmenü. Der Regler steht in einer eigenen Datei des Spielers, nicht im Spielstand.
+/// Fenstergröße mit (Regel in <see cref="Oberflaechenmassstab"/>), dazu der Regler „Oberflächengröße“ in den Optionen
+/// (T-65). Der Regler steht in einer eigenen Datei des Spielers, nicht im Spielstand.
 /// </summary>
 internal sealed class Oberflaechengroesse
 {
@@ -21,15 +21,14 @@ internal sealed class Oberflaechengroesse
         _fenster = fenster;
         _ui = ui;
         Regler = Laden();
-        _ui.Pausemenue.GroesseGedrueckt += Weiter;
-        _ui.Hauptmenue.GroesseGedrueckt += Weiter;
+        _ui.Optionen.GroesseGeaendert += Setzen;
         Beschriften();
     }
 
     /// <summary>Der sichtbare Ausschnitt hat sich geaendert: Spielflaeche neu zeichnen.</summary>
     public event Action? Geaendert;
 
-    /// <summary>Reglerstufe in Prozent (75, 100, 125, 150).</summary>
+    /// <summary>Reglerstand in Prozent (75–150 in 5-%-Schritten, T-65).</summary>
     public int Regler { get; private set; }
 
     /// <summary>Ab jetzt mit der Fenstergröße mitwachsen (nur für Spieler; die Prüfhilfen bleiben bei 1:1).</summary>
@@ -40,9 +39,9 @@ internal sealed class Oberflaechengroesse
         Einstellen();
     }
 
-    private void Weiter()
+    private void Setzen(int prozent)
     {
-        Regler = Oberflaechenmassstab.Naechste(Regler);
+        Regler = Oberflaechenmassstab.Gueltig(prozent);
         Speichern();
         Beschriften();
         if (_aktiv) Einstellen();
@@ -63,9 +62,7 @@ internal sealed class Oberflaechengroesse
 
     private void Beschriften()
     {
-        string text = T("Oberflächengröße: {0} %", Regler);
-        _ui.Pausemenue.GroesseAnzeigen(text);
-        _ui.Hauptmenue.GroesseAnzeigen(text);
+        _ui.Optionen.GroesseAnzeigen(Regler);
     }
 
     private static int Laden()

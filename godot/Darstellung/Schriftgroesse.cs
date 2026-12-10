@@ -5,7 +5,7 @@ using Uprise.Core.Einstellungen;
 namespace Uprise.Darstellung;
 
 /// <summary>
-/// Regler „Schriftgröße“ im Pause- und Hauptmenü (Norman 09.12.2026, R5-2, T-39): nur die Texte kleiner oder größer,
+/// Regler „Schriftgröße“ in den Optionen (T-65) (Norman 09.12.2026, R5-2, T-39): nur die Texte kleiner oder größer,
 /// unabhängig von der Oberflächengröße (<see cref="Oberflaechengroesse"/>). Steht wie diese in der Einstellungsdatei des
 /// Spielers, nicht im Spielstand. Regel in <see cref="Schriftmassstab"/>.
 /// </summary>
@@ -22,8 +22,7 @@ internal sealed class Schriftgroesse
     {
         _ui = ui;
         Regler = Laden();
-        _ui.Pausemenue.SchriftGedrueckt += Weiter;
-        _ui.Hauptmenue.SchriftGedrueckt += Weiter;
+        _ui.Optionen.SchriftGeaendert += Setzen;
         Anwenden();
     }
 
@@ -33,9 +32,10 @@ internal sealed class Schriftgroesse
     /// <summary>Reglerstufe in Prozent.</summary>
     public int Regler { get; private set; }
 
-    private void Weiter()
+    private void Setzen(int prozent)
     {
-        Regler = Schriftmassstab.Naechste(Regler);
+        if (Schriftmassstab.Gueltig(prozent) == Regler) return;
+        Regler = Schriftmassstab.Gueltig(prozent);
         Speichern();
         Anwenden();
         Geaendert?.Invoke();
@@ -52,9 +52,7 @@ internal sealed class Schriftgroesse
             if (kind is Control c && c.Theme is null) c.Theme = Thema;
         UiBaukasten.SchriftenAuffrischen(_ui);
         _ui.PropagateNotification((int)Control.NotificationThemeChanged);
-        string text = T("Schriftgröße: {0} %", Regler);
-        _ui.Pausemenue.SchriftAnzeigen(text);
-        _ui.Hauptmenue.SchriftAnzeigen(text);
+        _ui.Optionen.SchriftAnzeigen(Regler);
     }
 
     private static int Laden()

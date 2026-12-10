@@ -5,13 +5,12 @@ using Uprise.Core.Geld;
 namespace Uprise.Darstellung;
 
 /// <summary>
-/// Hauptmenue (Bauplan 0.4, Abschnitt 14; UI-Konzept 2): Weiterspielen · Neues Spiel · Sandkasten · Optionen · Beenden.
+/// Hauptmenue (Bauplan 0.4, Abschnitt 14; UI-Konzept 2): Weiterspielen · Neues Spiel · Sandkasten · Optionen (T-65) · Beenden.
 /// Mit einem Speicherplatz (OF-056) ist „Laden“ dasselbe wie „Weiterspielen“ und steht deshalb nur einmal da.
 /// </summary>
 public partial class Hauptmenue : Menue
 {
     private readonly Button _weiter;
-    private readonly Button _groesse;
     private readonly OptionButton _grad = new() { CustomMinimumSize = new Vector2(0, 32) };
     private readonly IReadOnlyList<Schwierigkeit> _grade;
 
@@ -19,8 +18,7 @@ public partial class Hauptmenue : Menue
     public event Action? NeuesSpielGedrueckt;
     public event Action? SandkastenGedrueckt;
     public event Action? BeendenGedrueckt;
-    public event Action? GroesseGedrueckt;
-    public event Action? SchriftGedrueckt;
+    public event Action? OptionenGedrueckt;
 
     public Hauptmenue() : base("Uprise", 0.55f)
     {
@@ -43,10 +41,7 @@ public partial class Hauptmenue : Menue
         Hinzufuegen(namenszeile);
         NeuesSpiel = Eintrag(T("Neues Spiel"), T("Mit dem alten Holzmotel anfangen: Frühling, Tag 1"), () => NeuesSpielGedrueckt?.Invoke());
         Sandkasten = Eintrag(T("Sandkasten"), T("Frei bauen ohne Geld, mit Beispielbauten zum Ausprobieren der Statik"), () => SandkastenGedrueckt?.Invoke());
-        _groesse = Eintrag(T("Oberflächengröße: {0} %", 100), T("Größer oder kleiner: Schrift, Knöpfe und Bild. Wächst schon von selbst mit dem Bildschirm mit (bei 4K doppelt so groß)."), () => GroesseGedrueckt?.Invoke());
-        _schrift = Eintrag(T("Schriftgröße: {0} %", 100), T("Nur die Texte kleiner oder größer, Knöpfe und Bild bleiben. Das Spielfeld zoomst du mit dem Mausrad."), () => SchriftGedrueckt?.Invoke());
-        var optionen = Eintrag(T("Optionen"), T("Kommt mit einer späteren Fassung (Auto-Bremse, Währung)"), () => { });
-        optionen.Disabled = true;
+        Optionen = Eintrag(T("Optionen"), T("Anzeige, Grafik, Spiel und Ton einstellen"), () => OptionenGedrueckt?.Invoke());
         Eintrag(T("Beenden"), T("Spiel beenden"), () => BeendenGedrueckt?.Invoke());
     }
 
@@ -72,13 +67,7 @@ public partial class Hauptmenue : Menue
 
     internal Button Sandkasten { get; }
 
-    private readonly Button _schrift;
-
-    internal Button Schrift => _schrift;
-
-    public void SchriftAnzeigen(string text) => _schrift.Text = text;
-
-    public void GroesseAnzeigen(string text) => _groesse.Text = text;
+    internal Button Optionen { get; }
 
     /// <summary>Menue zeigen; „Weiterspielen“ nur, wenn es einen gespeicherten Stand gibt.</summary>
     public void Zeigen(bool spielstandDa)
