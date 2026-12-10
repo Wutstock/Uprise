@@ -87,6 +87,13 @@ public partial class BauAnsicht
             if (eingestuerzt) ZeichneEinsturzKreuz(flaeche);
             if (r.Kaputt)
                 Text(namensOrt + new Vector2(0, 14 / Kamera.Faktor), Passend(eingestuerzt ? T("eingestürzt") : T("kaputt"), platz, 13), 13, KaputtSchrift);
+            else if (r.Gesperrt)
+            {
+                // Nach einem Ofenfeuer (Stufe 0.5): Russ an den Waenden, 1 Tag gesperrt.
+                if (Grafik?.Versorgung("russ") is { } russ) Gekachelt(russ, flaeche.Position.X, flaeche.End.X, flaeche.Position.Y, flaeche.Size.Y);
+                else DrawRect(flaeche, new Color(0.1f, 0.1f, 0.1f, 0.45f));
+                Text(namensOrt + new Vector2(0, 14 / Kamera.Faktor), Passend(T("gesperrt (Ofenfeuer)"), platz, 13), 13, KaputtSchrift);
+            }
             if (ZustandAnsicht)
                 Text(flaeche.GetCenter() + new Vector2(0, 12 / Kamera.Faktor), Passend(Mass.Prozent(r.Zustand), platz, 13), 13, Colors.White);
             else if (geld is { } euro)

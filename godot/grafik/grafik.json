@@ -171,29 +171,38 @@
    "senkrecht": "kacheln/holz_senkrecht.png",
    "waagrecht": "kacheln/holz_waagrecht.png",
    "decke": "kacheln/holz_decke.png",
-   "fundament": "kacheln/holz_fundament.png"
+   "fundament": "kacheln/holz_fundament.png",
+   "installationswand": "kacheln/holz_installationswand.png"
   },
   "mauerwerk": {
    "senkrecht": "kacheln/mauerwerk_senkrecht.png",
    "waagrecht": "kacheln/mauerwerk_waagrecht.png",
    "decke": "kacheln/mauerwerk_decke.png",
-   "fundament": "kacheln/mauerwerk_fundament.png"
+   "fundament": "kacheln/mauerwerk_fundament.png",
+   "installationswand": "kacheln/mauerwerk_installationswand.png"
   },
   "stahl": {
    "senkrecht": "kacheln/stahl_senkrecht.png",
    "waagrecht": "kacheln/stahl_waagrecht.png",
    "decke": "kacheln/stahl_decke.png",
-   "fundament": "kacheln/stahl_fundament.png"
+   "fundament": "kacheln/stahl_fundament.png",
+   "installationswand": "kacheln/stahl_installationswand.png"
   },
   "stahlbeton": {
    "senkrecht": "kacheln/stahlbeton_senkrecht.png",
    "waagrecht": "kacheln/stahlbeton_waagrecht.png",
    "decke": "kacheln/stahlbeton_decke.png",
-   "fundament": "kacheln/stahlbeton_fundament.png"
+   "fundament": "kacheln/stahlbeton_fundament.png",
+   "installationswand": "kacheln/stahlbeton_installationswand.png"
   }
  },
  "geruest": "kacheln/geruest.png",
  "erde": "kacheln/erde.png",
  "gras": "kacheln/gras.png",
- "landschaft": "kacheln/landschaft.png"
+ "landschaft": "kacheln/landschaft.png",
+ "versorgung": {
+  "zwischendecke": "kacheln/zwischendecke.png",
+  "hausanschluss": "kacheln/hausanschluss.png",
+  "russ": "kacheln/russ.png"
+ }
 }

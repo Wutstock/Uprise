@@ -161,3 +161,67 @@ def landschaft(breite=512, hoehe=72):
                 cv.p((tx + i) % breite, hoehe - th + k, hexc('24464c') if i < 0 else hexc('2a5058'))
         cv.vline(tx, hoehe - 3, 3, hexc('2a2420'))
     return cv
+
+
+# ---------- Stufe 0.5: Versorgung (Emre, 10.12.2026) ----------
+
+def installationswand(material):
+    """Installationswand 16 x 32 (0,5 m): zwei Wandschalen, dazwischen der Schacht mit Kabel (gelb) und Rohr (blau),
+    alle 1 m eine Revisionsklappe."""
+    R = MATERIAL_RAMPEN[material]
+    schale = senkrecht(material)
+    cv = Leinwand(16, 32, bg=hexc('2b2622'))
+    for j in range(32):
+        for i in range(4):
+            cv.p(i, j, schale.get(i, j)); cv.p(12 + i, j, schale.get(4 + i, j))
+        cv.p(6, j, hexc('d8a838')); cv.p(7, j, hexc('8a6a20'))     # Kabel
+        cv.p(9, j, hexc('5a8ad0')); cv.p(10, j, hexc('2a4a7a'))    # Rohr
+    for j in (2, 18):                                              # Schellen
+        cv.hline(5, j, 7, P['metal'][1])
+    cv.outline(4, 10, 8, 10, R[0])                                 # Revisionsklappe
+    cv.p(10, 15, P['metal'][2])
+    return cv
+
+
+def zwischendecke():
+    """Abgehaengte Decke 32 x 8 (0,25 m): Platten mit Fugen, oben Abhaenger."""
+    cv = Leinwand(32, 8)
+    for i in range(32):
+        if i % 16 in (3, 12):
+            cv.vline(i, 0, 5, P['metal'][0])                       # Abhaenger
+        cv.p(i, 5, P['white'][2] if i % 8 else P['white'][0])
+        cv.p(i, 6, P['white'][1] if i % 8 else P['white'][0])
+        cv.p(i, 7, P['white'][0])
+    return cv
+
+
+def hausanschluss():
+    """Hausanschlusskasten 20 x 28 px: Stromzaehler mit Sicherungen oben, Wasseruhr mit Haupthahn unten."""
+    I = P['iron']; M = P['metal']
+    cv = Leinwand(20, 28)
+    cv.rect(0, 0, 20, 28, M[0]); cv.outline(0, 0, 20, 28, I[1])
+    cv.hline(1, 1, 18, M[2])
+    cv.rect(3, 3, 14, 10, hexc('d6d2c6')); cv.outline(3, 3, 14, 10, I[2])  # Zaehler
+    cv.rect(5, 5, 10, 3, hexc('2a2a2a'))
+    for i in range(5):
+        cv.p(6 + 2 * i, 6, hexc('e0e0a0'))
+    cv.rect(5, 10, 2, 2, hexc('d8a838')); cv.rect(9, 10, 2, 2, hexc('d8a838')); cv.rect(13, 10, 2, 2, hexc('d8a838'))
+    cv.p(2, 15, hexc('f0c030')); cv.p(3, 16, hexc('f0c030')); cv.p(2, 17, hexc('f0c030'))  # Blitzzeichen
+    cv.rect(5, 16, 10, 6, hexc('5a8ad0')); cv.outline(5, 16, 10, 6, I[1])                # Wasseruhr
+    cv.rect(8, 18, 4, 2, hexc('d6d2c6'))
+    cv.hline(7, 24, 6, hexc('c4401a')); cv.vline(9, 22, 3, I[2])                           # Haupthahn
+    cv.vline(4, 25, 3, I[2]); cv.vline(15, 25, 3, I[2])
+    return cv
+
+
+def russ():
+    """Russ nach einem Ofenfeuer 32 x 80 (ein Meter Raumbreite), halb durchsichtig, nach oben dichter."""
+    rng = random.Random(56)
+    img = Image.new('RGBA', (32, 80), (0, 0, 0, 0))
+    for j in range(80):
+        dichte = 0.55 * (1 - j / 80) ** 1.5
+        for i in range(32):
+            if rng.random() < dichte:
+                g = rng.choice((18, 26, 34))
+                img.putpixel((i, j), (g, g - 2, g - 4, rng.choice((90, 140, 190))))
+    return img

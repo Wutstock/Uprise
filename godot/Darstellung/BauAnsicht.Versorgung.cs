@@ -118,10 +118,17 @@ public partial class BauAnsicht
     {
         if (Raeume is null) return;
         int hoehe = Raeume.Katalog.RaumhoeheM;
+        var kachel = Grafik?.Versorgung("zwischendecke");
         foreach (var r in Raeume.Raeume.Where(r => r.Zwischendecke))
         {
             var a = Mass.ZuPixel(r.VonM, r.DeckeM(hoehe) - 0.25);
             var e = Mass.ZuPixel(r.BisM, r.DeckeM(hoehe) - 0.25);
+            if (kachel is not null)
+            {
+                var oben = Mass.ZuPixel(r.VonM, r.DeckeM(hoehe));
+                Gekachelt(kachel, a.X, e.X, oben.Y, a.Y - oben.Y);
+                continue;
+            }
             float d = 0.08f * Mass.PixelJeMeter;
             DrawRect(new Rect2(a.X, a.Y - d / 2, e.X - a.X, d), ZwischendeckeFarbe);
             DrawLine(new Vector2(a.X, a.Y + d / 2), new Vector2(e.X, e.Y + d / 2), ZwischendeckeFarbe.Darkened(0.4f), -1);
@@ -135,7 +142,7 @@ public partial class BauAnsicht
         foreach (var l in liste)
         {
             int platz = liste.Count(x => x.Id < l.Id && x.IstSenkrecht == l.IstSenkrecht && Gemeinsam(x, l));
-            ZeichneLeitung(l, platz, l.Fertig ? 1f : 0.45f, null);
+            ZeichneLeitung(l, platz, l.Fertig ? 0.6f : 0.3f, null, duenn: true); // normale Ansicht: nur angedeutet (Bauplan 9)
         }
         if (LeitungVorschau is { } v)
             ZeichneLeitung(v, liste.Count(x => x.IstSenkrecht == v.IstSenkrecht && Gemeinsam(x, v)), 0.8f,
@@ -145,6 +152,19 @@ public partial class BauAnsicht
             var p = Mass.ZuPixel(f);
             DrawCircle(p, 4 / Kamera.Faktor, new Color(1, 0.95f, 0.4f));
         }
+        ZeichneHauskasten();
+    }
+
+    /// <summary>Hausanschlusskasten aussen an der Wand, gleich unter der Decke (Pixelgrafik; ohne Grafik ein grauer Kasten).</summary>
+    private void ZeichneHauskasten()
+    {
+        if (Versorgung is null) return;
+        var ort = Versorgung.Haus.Ort;
+        var oben = Mass.ZuPixel(ort.XMeter - 0.7, ort.YMeter - 0.3);
+        var groesse = new Vector2(0.625f, 0.875f) * Mass.PixelJeMeter;
+        var flaeche = new Rect2(oben, groesse);
+        if (Grafik?.Versorgung("hausanschluss") is { } bild) DrawTextureRect(bild, flaeche, false);
+        else DrawRect(flaeche, new Color(0.35f, 0.37f, 0.4f));
     }
 
     /// <summary>Liegen zwei Leitungen auf derselben Linie und ueberschneiden sich?</summary>
@@ -152,7 +172,7 @@ public partial class BauAnsicht
         ? a.Start.X == b.Start.X && a.Start.Y < b.Ende.Y && b.Start.Y < a.Ende.Y
         : a.Start.Y == b.Start.Y && a.Start.X < b.Ende.X && b.Start.X < a.Ende.X;
 
-    private void ZeichneLeitung(Leitung l, int platz, float deckkraft, Color? farbe)
+    private void ZeichneLeitung(Leitung l, int platz, float deckkraft, Color? farbe, bool duenn = false)
     {
         var a = Mass.ZuPixel(l.Start);
         var e = Mass.ZuPixel(l.Ende);
@@ -162,7 +182,7 @@ public partial class BauAnsicht
         else if (l.Start.Y % Punkt.ViertelJeMeter == 0) versatz = new Vector2(0, (0.1f + platz * LeitungsAbstand) * m); // in der Decke (haengt nach unten)
         else versatz = new Vector2(0, (-0.03f + platz * 0.03f) * m); // Zwischendecke
         var f = (farbe ?? Farbe(l.Medium)) with { A = deckkraft };
-        float breite = Math.Max(2f, 0.05f * m);
+        float breite = duenn ? Math.Max(1f, 0.03f * m) : Math.Max(2f, 0.05f * m);
         DrawLine(a + versatz, e + versatz, f.Darkened(0.5f), breite + 2 / (Kamera?.Faktor ?? 1));
         DrawLine(a + versatz, e + versatz, f, breite);
     }

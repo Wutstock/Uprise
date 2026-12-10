@@ -95,11 +95,18 @@ def main():
             'waagrecht': kachel(f'{mat}_waagrecht', bauteile.waagrecht(mat)),
             'decke': kachel(f'{mat}_decke', bauteile.decke(mat)),
             'fundament': kachel(f'{mat}_fundament', bauteile.fundament(mat)),
+            'installationswand': kachel(f'{mat}_installationswand', bauteile.installationswand(mat)),
         }
     verzeichnis['geruest'] = kachel('geruest', bauteile.geruest())
     verzeichnis['erde'] = kachel('erde', bauteile.erde())
     verzeichnis['gras'] = kachel('gras', bauteile.gras())
     verzeichnis['landschaft'] = kachel('landschaft', bauteile.landschaft())
+    # Stufe 0.5 (Versorgung)
+    verzeichnis['versorgung'] = {
+        'zwischendecke': kachel('zwischendecke', bauteile.zwischendecke()),
+        'hausanschluss': kachel('hausanschluss', bauteile.hausanschluss()),
+        'russ': kachel('russ', bauteile.russ()),
+    }
 
     with open(os.path.join(ZIEL, 'grafik.json'), 'w', encoding='utf-8') as f:
         json.dump(verzeichnis, f, ensure_ascii=False, indent=1)
