@@ -71,6 +71,7 @@ public static class Probefoto
         }
         if (args.Contains("--geldansicht")) szene.AnsichtSetzen(Ansicht.Geld);
         if (args.Contains("--zustandansicht")) szene.AnsichtSetzen(Ansicht.Zustand);
+        if (args.Contains("--versorgungsansicht")) szene.AnsichtSetzen(Ansicht.Versorgung);
         string? verwaltung = args.FirstOrDefault(a => a.StartsWith("--verwaltung="))?["--verwaltung=".Length..];
         if (int.TryParse(verwaltung, out int reiter)) szene.Ui.Verwaltung.Oeffnen(szene.Welt, reiter);
         foreach (var f in args.Where(a => a.StartsWith("--forschen="))) szene.Welt.Forschung.Einreihen(f["--forschen=".Length..], out _);

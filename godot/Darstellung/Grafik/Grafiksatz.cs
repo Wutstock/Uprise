@@ -81,6 +81,10 @@ public sealed class Grafiksatz
     public Texture2D Gras => Bild(_v.Gras);
     public Texture2D Landschaft => Bild(_v.Landschaft);
 
+    /// <summary>Bilder der Versorgung (Stufe 0.5): zwischendecke, hausanschluss, russ; null = (noch) nicht gezeichnet.</summary>
+    public Texture2D? Versorgung(string name) =>
+        _v.Versorgung is { } v && v.TryGetValue(name, out var datei) ? Bild(datei) : null;
+
     private Texture2D Bild(string datei)
     {
         if (!_bilder.TryGetValue(datei, out var t))
@@ -91,7 +95,7 @@ public sealed class Grafiksatz
     private sealed record Verzeichnis(
         int PixelJeMeter, int RaumHoehePx, int Varianten, List<string> Stufen, Dictionary<string, double> StufenAbZustand,
         Dictionary<string, Raumbogen> Raeume, Figurenbogen? Gaeste, Dictionary<string, Dictionary<string, string>> Bauteile,
-        string Geruest, string Erde, string Gras, string Landschaft);
+        string Geruest, string Erde, string Gras, string Landschaft, Dictionary<string, string>? Versorgung = null);
 
     private sealed record Raumbogen(string Datei, Dictionary<string, int> SpaltenX, int WandstueckX);
 

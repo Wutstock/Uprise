@@ -387,3 +387,4 @@ Beantwortet am 09.12.2026: „Beides freigegeben“, beide Vorschläge gelten.
 | 1.2 | 10.12.2026 | Teil C umgesetzt (Hausanschluss, Verbrauch, Pflicht, Kosten statt Pauschale, Altleitungen; Prüffälle 53, 54, 57, 58); Annahmen A15–A17 |
 | 1.3 | 10.12.2026 | Teil D umgesetzt (Holzöfen, Holzkosten an Brenntagen, Hausmeister-Zeit, kleines Ofenfeuer mit 1 Tag Sperre; Prüffälle 55, 56); Annahme A18 |
 | 1.4 | 10.12.2026 | Teil E umgesetzt (Versorgungsansicht, Reiter Versorgung, Kontextmenüs Leitung/Hausanschluss/Ofen, Werkzeug Holzofen, Hinweis im Raumfenster, Meldungen sofort, Tipps „versorgung“/„winter“, Forschung Elektrik 1 und Sanitär 1, Eingabeprobe 19c); Annahmen A19, A20 |
+| 1.5 | 10.12.2026 | Grafik (Emre), erster Teil: Installationswand mit Schacht, Zwischendecke, Hausanschlusskasten, Ruß nach Ofenfeuer, Leitungen in der normalen Ansicht nur angedeutet. Öfen zeigt schon die Raumgrafik aus 0.4 (Frage an Norman: Ofen gleich mitbauen) |

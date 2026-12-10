@@ -42,7 +42,8 @@ public partial class BauAnsicht
     private bool ZeichneBauteilKachel(Bauteil b, Rect2 r, float deckkraft, bool verwittert)
     {
         if (Grafik is null) return false;
-        string form = b.IstFundament ? "fundament" : b.Art == BauteilArt.Decke ? "decke" : b.IstSenkrecht ? "senkrecht" : "waagrecht";
+        string form = b.IstFundament ? "fundament" : b.Art == BauteilArt.Decke ? "decke"
+            : b.Art == BauteilArt.Installationswand ? "installationswand" : b.IstSenkrecht ? "senkrecht" : "waagrecht";
         var kachel = Grafik.Bauteil(b.MaterialId, form);
         if (kachel is null) return false;
         float hell = verwittert ? VerwittertHelligkeit : 1f;
