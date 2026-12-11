@@ -227,7 +227,7 @@ Bringt Geld: Ein Gast wohnt hier.;
 Bringt gerade nichts: kein Gast. Wartung, Reinigung und Strom kosten trotzdem.;
 Bringt nichts: eingestürzt. Erst eine neue Decke darunter bauen, dann reparieren.;
 Bringt nichts: kaputt, erst reparieren.;
-Bringt nichts: keine Treppe hierher.;
+Bringt nichts: kein Weg hierher.;
 Bringt noch nichts: wird gerade gebaut.;
 Bringt wenig: Kein Bad in Reichweite, nur Tiefstpreis.;
 Bushaltestelle;
@@ -517,6 +517,8 @@ Kaum Druck oder Zug;
 Kein Fenster: stickig (Gesundheit −{0:0});
 Kein Platz mehr – Installationswand oder Zwischendecke bauen.;
 Kein Tragwerk gefunden.;
+Kein Weg: Der Gang hat eine Lücke, oder die Treppe endet oben im Leeren.;
+Kein Weg: Es fehlt eine Treppe darunter.;
 Kein Zimmer: bringt selbst kein Geld, kostet Wartung und Strom, hilft aber den Gästen.;
 Keine Bauaufträge.;
 Keine Tipps mehr. Im Pause-Menü (Esc) wieder einschaltbar.;
@@ -1054,7 +1056,7 @@ Der letzte Bericht steht in der Verwaltung.";
 {0} hängen in der Luft;
 {0} ist abgenutzt ({1:0} %). Bald reparieren.;
 {0} ist kaputt und bringt nichts. Reparieren lohnt sich.;
-{0} ist nicht erreichbar: Es fehlt eine Treppe darunter.;
+{0} ist nicht erreichbar. {1};
 {0} ist noch nicht erforscht.;
 {0} ist schmutzig – die Gäste beschweren sich.;
 {0} ist seit {1} Tagen überlastet und kündigt nach {2} Tagen. Eine zweite Kraft würde helfen.;
@@ -1141,9 +1143,6 @@ Der letzte Bericht steht in der Verwaltung.";
 ⚠ Hält noch etwa {0:0} Std.;
 ⚠ Hält nur noch weniger als eine Stunde.;
 "⚠ Kein Fenster mehr: Beide Seiten sind zugebaut.
-";
-⚠ Nicht erreichbar: Es fehlt eine Treppe darunter.;
-"⚠ Nicht erreichbar: Es fehlt eine Treppe darunter.
 ";
 "⚠ Steht auf keiner Decke mehr.
 ";

@@ -74,6 +74,11 @@ public class RaumTests
         Assert.False(plan.Erreichbar(oben!));
         plan.Abreissen(plan.Raeume.First(r => r.ArtId == "abstellraum").Id);
         Assert.NotNull(plan.Einrichten("treppe", 13, 15, 0, out _));
+        // Bauplan 0.7 (M2): Die Treppe führt bei x = 14 nach oben, dort steht noch nichts – Lücke bis zum Zimmer (M1).
+        Assert.False(plan.Erreichbar(oben!));
+        Assert.True(plan.ErreichbarNachAlterRegel(oben!));
+        var flur = plan.Einrichten("flur", 4, 15, 1, out var warum);
+        Assert.True(flur is not null, warum);
         Assert.True(plan.Erreichbar(oben!));
     }
 

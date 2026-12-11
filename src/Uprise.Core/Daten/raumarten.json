@@ -4,6 +4,8 @@
   "abrissErstattung": 0.3,
   "alterungJeJahr": 0.08,
   "reparaturAnteil": 0.005,
+  "treppeWegmeter": 6,
+  "_treppeWegmeter": "Bauplan 0.7 (Norman R16-1 „Weglänge“, Konzept L4): ein Stockwerk auf der Treppe zählt wie 6 m Gang.",
   "raumarten": [
     { "id": "zimmer_einfach", "name": "Zimmer Einfach", "gruppe": "zimmer", "minBreiteM": 3, "ausbauEuro": 180, "ausbauStunden": 4, "nutzlastKgM2": 200, "farbe": "#C9A46B" },
     { "id": "zimmer_standard", "name": "Zimmer Standard", "gruppe": "zimmer", "minBreiteM": 4, "ausbauEuro": 300, "ausbauStunden": 6, "nutzlastKgM2": 200, "farbe": "#D8B57A" },
