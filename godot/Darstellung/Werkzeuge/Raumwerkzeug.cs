@@ -161,6 +161,13 @@ internal sealed class Raumwerkzeug : IWerkzeug
         _k.Ansicht.RaumAngebot = angebote.FirstOrDefault(a => a.Moeglich);
         _k.Ansicht.EngstellenZeigen = _k.Welt.StatikWarnzeichen;
         _k.Ansicht.QueueRedraw(); // Stuetzen sofort an der neuen Stelle zeigen, nicht erst bei der naechsten Mausbewegung (T-29)
+        _k.Ui.Raumfenster.GeldPruefen = a => _k.Welt.Kasse.Grund(a.GesamtEuro);
+        _k.Ui.Raumfenster.GeldFehlt = grund =>
+        {
+            _k.Ui.Meldung(grund, fehler: true);
+            _k.Ansicht.GeldFehltBisMs = Godot.Time.GetTicksMsec() + 1500;
+            _k.Ansicht.QueueRedraw();
+        };
         _k.Ui.RaumAnbieten(Plan, angebote, Bauen, () =>
         {
             _offen = null;

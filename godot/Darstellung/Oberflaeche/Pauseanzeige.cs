@@ -20,7 +20,7 @@ public partial class Pauseanzeige : PanelContainer
         Visible = false;
         var text = new Label
         {
-            Text = T("II  PAUSE  ·  Q = weiter"),
+            Text = T("II  PAUSE  ·  {0} = weiter", Tastenbelegung.Name(Tastenbelegung.Pause)),
             HorizontalAlignment = HorizontalAlignment.Center,
             MouseFilter = MouseFilterEnum.Ignore,
         };

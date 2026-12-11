@@ -148,8 +148,25 @@ public partial class Raumfenster : PanelContainer
         _abgebrochen?.Invoke();
     }
 
+    /// <summary>Geht die Ausgabe nicht (zu wenig Geld), bleibt das Fenster offen (Norman 11.12.2026, T-112).</summary>
+    public Func<Raumangebot, string?>? GeldPruefen { get; set; }
+
+    /// <summary>Zu wenig Geld: Grund, damit Werkzeug und Ansicht den Rahmen blinken lassen.</summary>
+    public Action<string>? GeldFehlt { get; set; }
+
     private void Waehlen(Raumangebot a)
     {
+        if (GeldPruefen?.Invoke(a) is { } grund)
+        {
+            if (_knoepfe.TryGetValue(a.ArtId, out var k))
+            {
+                var blinken = k.CreateTween().SetLoops(3);
+                blinken.TweenProperty(k, "modulate", new Color(1, 0.35f, 0.3f), 0.12);
+                blinken.TweenProperty(k, "modulate", Colors.White, 0.12);
+            }
+            GeldFehlt?.Invoke(grund);
+            return;
+        }
         Visible = false;
         _gewaehlt?.Invoke(a);
     }

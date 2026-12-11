@@ -31,7 +31,7 @@ public sealed class Raumplan
         var weg = _raeume.Values.Where(r => !r.ImBau && !r.Kaputt && !Getragen(r)).ToList();
         if (weg.Count == 0) return weg;
         foreach (var r in weg) _raeume[r.Id] = r with { Zustand = 0, Kaputt = true };
-        Geaendert?.Invoke();
+        LastenWeitergeben(); // eingestuerzte Raeume tragen nichts mehr bei (T-105)
         return weg;
     }
 
@@ -213,11 +213,12 @@ public sealed class Raumplan
 
     /// <summary>
     /// Nutzlast eines Raums: je Meter eine Punktlast in der Mitte des Meters (Nutzlast × 6 m Gebaeudetiefe), negative IDs.
-    /// Im Erdgeschoss traegt der Boden selbst, dort gibt es keine Last.
+    /// Im Erdgeschoss traegt der Boden selbst, dort gibt es keine Last. Eingestuerzte Raeume liegen als Truemmer am Boden und
+    /// druecken nicht mehr auf Reste der Decke (Normans Test 0.6, 11.12.2026, T-105).
     /// </summary>
     public IEnumerable<Testlast> LastenVon(Raum r)
     {
-        if (r.ImBau) yield break;
+        if (r.ImBau || Eingestuerzt(r)) yield break;
         if (r.Zwischendecke)
         {
             // Haengt an der Decke ueber dem Raum (Bauplan 0.5, 4.2: 25 kg/m²).

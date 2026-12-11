@@ -27,6 +27,10 @@ public static class Mass
 
     public static string Euro(double e) => Math.Round(e).ToString("#,##0", Deutsch).Replace("-", "−") + " €";
 
+    /// <summary>„0,50 €“: kleine Betraege mit Cent (unter 10 €), sonst wie <see cref="Euro"/>.</summary>
+    public static string EuroCent(double e) => Math.Abs(e) >= 10 || Math.Abs(e - Math.Round(e)) < 0.005
+        ? Euro(e) : e.ToString("0.00", Deutsch).Replace("-", "−") + " €";
+
     /// <summary>„+65 €“ oder „−48 €“ (Bilanzen).</summary>
     public static string EuroVorzeichen(double e) => (Math.Round(e) > 0 ? "+" : "") + Euro(e);
 

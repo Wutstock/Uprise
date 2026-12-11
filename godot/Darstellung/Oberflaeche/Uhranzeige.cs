@@ -27,6 +27,9 @@ public partial class Uhranzeige : PanelContainer
     public event Action? GeldGedrueckt;
     public event Action? WarnungenGedrueckt;
 
+    /// <summary>Rechtsklick auf ⚠: alle Warnungen einen Spieltag ausblenden (Norman 11.12.2026, T-111).</summary>
+    public event Action? WarnungenAlleAus;
+
 
     /// <summary>In die Kopfleiste setzen (T-69): ohne eigenen Kasten, die Leiste ist der Kasten.</summary>
     public void InKopfleiste()
@@ -42,7 +45,7 @@ public partial class Uhranzeige : PanelContainer
         var zeile = Zeile(6);
         AddChild(zeile);
         // Warnsymbol mit Zahl der dringenden Probleme (Norman 09.12.2026, T-45); Klick oeffnet die Liste.
-        _warnKnopf = Knopf("⚠ 0", T("Dringende Probleme: Klick öffnet die Liste. Dort springt ein Klick zur Stelle, Rechtsklick blendet einen Eintrag einen Spieltag aus."),
+        _warnKnopf = Knopf("⚠ 0", T("Dringende Probleme: Klick öffnet die Liste, Rechtsklick blendet alle einen Spieltag aus. In der Liste springt ein Klick zur Stelle, Rechtsklick blendet einen Eintrag aus."),
             () => WarnungenGedrueckt?.Invoke());
         // T-67 (Norman 10.12.2026): eigenes rundes Symbol unter der Leiste, das bei Problemen aufpoppt; die Oberfläche
         // hängt es selbst ein (Warnknopf).
@@ -57,6 +60,12 @@ public partial class Uhranzeige : PanelContainer
         _warnKnopf.GrowHorizontal = GrowDirection.Both;
         _warnKnopf.OffsetTop = 54;
         _warnKnopf.Visible = false;
+        _warnKnopf.GuiInput += e =>
+        {
+            if (e is not InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true }) return;
+            WarnungenAlleAus?.Invoke();
+            _warnKnopf.AcceptEvent();
+        };
         _geld = Knopf("", T("Kontostand und was der laufende Betrieb gestern gebracht hat (Einnahmen minus laufende Kosten, ohne Bauen und Forschung). Klick öffnet die Verwaltung (Taste O)."), () => GeldGedrueckt?.Invoke());
         _geld.Flat = true;
         zeile.AddChild(_geld);
@@ -71,7 +80,7 @@ public partial class Uhranzeige : PanelContainer
         var gruppe = new ButtonGroup();
         foreach (var (tempo, name, tipp) in new[]
         {
-            (0, "II", T("Pause an/aus (Taste Q). Das Spiel startet in Pause. Bauen geht auch in der Pause.")),
+            (0, "II", T("Pause an/aus (Taste {0}). Das Spiel startet in Pause. Bauen geht auch in der Pause.", Tastenbelegung.Name(Tastenbelegung.Pause))),
             (1, "1×", T("Normale Geschwindigkeit (Taste 1): 2 Spielminuten je Sekunde")),
             (2, "2×", T("Doppelt so schnell (Taste 2)")),
             (4, "4×", T("Viermal so schnell (Taste 3). Bei einer Warnung geht es auf 1× zurück.")),

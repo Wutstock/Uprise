@@ -29,6 +29,13 @@ internal sealed class Warnsteuerung
         {
             if (p.XMeter is { } x && p.YMeter is { } y) springen(x, y);
         };
+        _ui.WarnungenAlleAus += () =>
+        {
+            foreach (var p in _welt.Warnungen.Aktuell(Problemliste.Alle(_welt), _welt.Bauwerk.Spielminuten))
+                _welt.Warnungen.Ausblenden(p, _welt.Bauwerk.Spielminuten);
+            _ui.Warnungen.Visible = false;
+            Auffrischen();
+        };
         _ui.Warnungen.Ausblenden += p =>
         {
             _welt.Warnungen.Ausblenden(p, _welt.Bauwerk.Spielminuten);

@@ -90,7 +90,7 @@ public static class Eingabeprobe
 
         // ---- Stufe 0.2: Statik ----
         // 11. Taste T schaltet die Statik-Ansicht ein; jedes stehende Teil hat ein Ergebnis.
-        await Taste(s, Key.T);
+        await Taste(s, Key.Q);
         Pruefe("T schaltet Statik ein", s.StatikAn && s.Bauwerk.Statik.Berechnet
             && s.Bauwerk.Bauteile.All(b => s.Bauwerk.Statik.Fuer(b.Id) is not null));
 
@@ -114,9 +114,9 @@ public static class Eingabeprobe
             && s.Ui.Kontextmenue.Texte.SequenceEqual(new[] { "Normal", "Statik ✓", "Versorgung" }));
         await Klick(s, s.Ui.Kontextmenue.EintragMitte("Normal"));
         Pruefe("„Normal“ schaltet die Statik aus", !s.StatikAn && !s.Ui.Kontextmenue.Visible);
-        await Senden(s, new InputEventKey { Keycode = Key.T, Pressed = true });
+        await Senden(s, new InputEventKey { Keycode = Key.Q, Pressed = true });
         for (int i = 0; i < 600 && !s.Ui.Kontextmenue.Visible; i++) await Bild(s);
-        await Senden(s, new InputEventKey { Keycode = Key.T, Pressed = false });
+        await Senden(s, new InputEventKey { Keycode = Key.Q, Pressed = false });
         Pruefe("T gedrückt halten öffnet die Ansichten-Liste, Loslassen schaltet nichts um", s.Ui.Kontextmenue.Visible && !s.StatikAn);
         await Taste(s, Key.Escape);
 
@@ -125,10 +125,10 @@ public static class Eingabeprobe
         Pruefe("Beispiel 6 zeigt Überlastung", s.StatikAn && s.Bauwerk.Statik.Teile.Values.Any(t => t.Auslastung > 1));
 
         // ---- Stufe 0.3: Zeit, Fundament, Bohrung, Abriss mit Rueckfrage, Einsturz ----
-        // 16. Taste Q pausiert, 3 = 4×, Knopf 1× stellt zurueck (Start in Pause: Norman 09.12.2026).
+        // 16. Taste ^ pausiert (T-108), 3 = 4×, Knopf 1× stellt zurueck (Start in Pause: Norman 09.12.2026).
         s.TempoSetzen(1);
-        await Taste(s, Key.Q);
-        Pruefe("Taste Q pausiert", s.Zeit.Pausiert);
+        await TastePlatz(s, Key.Quoteleft);
+        Pruefe("Taste ^ pausiert", s.Zeit.Pausiert);
         string uhr = s.Zeit.Uhrzeit;
         await Bild(s, 3);
         Pruefe("in der Pause steht die Uhr", s.Zeit.Uhrzeit == uhr);
@@ -136,8 +136,8 @@ public static class Eingabeprobe
         Pruefe("Taste 3 = 4×", s.Zeit.Tempo == 4);
         await Klick(s, s.Ui.TempoKnopfMitte(1));
         Pruefe("Knopf 1×", s.Zeit.Tempo == 1);
-        await Taste(s, Key.Q);
-        Pruefe("Taste Q pausiert wieder", s.Zeit.Pausiert);
+        await TastePlatz(s, Key.Quoteleft);
+        Pruefe("Taste ^ pausiert wieder", s.Zeit.Pausiert);
         await Bild(s, 2);
 
         // 17. Leerer Bau: Fundament 2 m tief, Material springt auf Mauerwerk.
@@ -228,7 +228,7 @@ public static class Eingabeprobe
         Pruefe("Hausanschluss: Info und Vergrößern", s.Ui.Kontextmenue.Visible && s.Ui.Kontextmenue.Titel == "Hausanschluss"
             && s.Ui.Kontextmenue.Texte.Any(t => t.StartsWith("Strom vergrößern")));
         s.Ui.Kontextmenue.Schliessen();
-        await Taste(s, Key.T);
+        await Taste(s, Key.Q);
         Pruefe("T antippen: zurück zu Normal", !s.VersorgungAn);
         await WerkzeugKlick(s, Werkzeug.Abriss);
         var wand = s.Bauwerk.Bauteile.First(b => b.Art == BauteilArt.Wand && b.Start == Punkt.AusMetern(40, 0));
@@ -820,6 +820,13 @@ public static class Eingabeprobe
         await Senden(s, new InputEventMouseMotion { Position = (a + b) / 2, GlobalPosition = (a + b) / 2, ButtonMask = MouseButtonMask.Left });
         await Senden(s, new InputEventMouseMotion { Position = b, GlobalPosition = b, ButtonMask = MouseButtonMask.Left });
         await Senden(s, new InputEventMouseButton { Position = b, GlobalPosition = b, ButtonIndex = MouseButton.Left, Pressed = false });
+    }
+
+    /// <summary>Taste nach Platz auf der Tastatur (^ links neben der 1, T-108).</summary>
+    private static async Task TastePlatz(Hauptszene s, Key platz)
+    {
+        await Senden(s, new InputEventKey { PhysicalKeycode = platz, Pressed = true });
+        await Senden(s, new InputEventKey { PhysicalKeycode = platz, Pressed = false });
     }
 
     private static async Task Taste(Hauptszene s, Key taste, bool strg = false)
