@@ -1,0 +1,20 @@
+{
+  "_hinweis": "Bauplan 0.6 (freigegeben 11.12.2026), Abschnitte 8a–8e. Vorschlagswerte Leyla. Lautstärke 0–100.",
+  "laerm": {
+    "quellen": {
+      "imbiss": { "laut": 60, "von": 6, "bis": 22 },
+      "rezeption": { "laut": 30 },
+      "treppe": { "laut": 25 },
+      "gemeinschaftsbad": { "laut": 20 }
+    },
+    "baustelle": 70,
+    "strasse": { "laut": 30, "von": 6, "bis": 22 },
+    "_strasse": "Team-Annahme B14: Straßenlärm nur tagsüber (6–22 Uhr), nachts ist kaum Verkehr.",
+    "rucksackGast": { "laut": 15, "von": 18, "bis": 24 },
+    "daempfung": { "holz": 15, "mauerwerk": 30, "stahl": 20, "stahlbeton": 35 },
+    "jeMeter": 5,
+    "nachtVon": 22,
+    "nachtBis": 6,
+    "nachtFaktor": 2
+  }
+}

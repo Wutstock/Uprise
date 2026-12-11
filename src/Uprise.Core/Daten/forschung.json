@@ -11,6 +11,7 @@
     { "id": "elektrik1", "name": "Elektrik 1", "fp": 15, "euro": 150, "bringt": "Kupferkabel dick; Hausanschluss Strom Stufe 2 (25 kW)." },
     { "id": "sanitaer1", "name": "Sanitär 1", "fp": 20, "euro": 200, "bringt": "Verzinktes Rohr dick (70 l/min); Hausanschluss Wasser Stufe 2 (150 l/min)." },
     { "id": "hauswirtschaft1", "name": "Hauswirtschaft 1", "fp": 10, "euro": 100, "bringt": "Eigenes Reinigungspersonal einstellen (Stufe 0.6)." },
+    { "id": "messtechnik1", "name": "Messtechnik 1", "fp": 10, "euro": 100, "bringt": "Genaue Zahlen für Lärm und Wärme im Infofenster (Stufe 0.6)." },
     { "id": "buchhaltung1", "name": "Buchhaltung 1", "fp": 20, "euro": 200, "bringt": "Preise selbst einstellen." },
     { "id": "stahl", "name": "Stahl", "fp": 80, "euro": 1500, "material": "stahl", "voraussetzungen": ["statik"], "bringt": "Material Stahl." },
     { "id": "stahlbeton", "name": "Stahlbeton", "fp": 160, "euro": 3000, "material": "stahlbeton", "voraussetzungen": ["mauerwerk", "stahl"], "boostAus": "mauerwerk", "bringt": "Material Stahlbeton." }

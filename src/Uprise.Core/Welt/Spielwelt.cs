@@ -66,6 +66,9 @@ public sealed class Spielwelt
         Betriebskosten.Bautrupps = () => Baufirma.Trupps;
         Sauberkeit = new Betrieb.Sauberkeit(Betrieb.Sauberkeitsregeln.Standard(), Raumplan);
         Raumplan.Geaendert += () => Sauberkeit.Aufraeumen();
+        Laerm = new Komfort.Laermkarte(Komfort.Laermregeln.Standard(), bauwerk, Raumplan,
+            () => Gaeste.Gaeste.Where(g => g.KlasseId == "rucksack").Select(g => g.ZimmerId).ToHashSet());
+        Gaeste.Ruhe = r => Art != Spielart.Motel ? null : Laerm.Tag(r).Ruhe;
         Stimmungsfolgen = new Stimmungsfolgen(Personal.Regeln.Folgen);
         Gaeste.Arbeitsfaktor = rolle => Personal.Team.FirstOrDefault(m => m.Rolle == rolle) is { } k ? Stimmungsfolgen.Faktor(Stimmung(k)) : 1;
         Muell = new Betrieb.Muellsammelstelle(Betrieb.Muellregeln.Standard(), Raumplan);
@@ -370,6 +373,9 @@ public sealed class Spielwelt
 
     /// <summary>Sauberkeit je Raum und Reinigungsfirma (Stufe 0.6, Teil A).</summary>
     public Betrieb.Sauberkeit Sauberkeit { get; }
+
+    /// <summary>Lärm und Ruhe (Stufe 0.6, Teil G).</summary>
+    public Komfort.Laermkarte Laerm { get; }
 
     /// <summary>Überlastung wirkt (Stufe 0.6, Teil E).</summary>
     public Stimmungsfolgen Stimmungsfolgen { get; }
