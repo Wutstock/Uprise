@@ -11,6 +11,9 @@
   "tiefstpreisAnteil": 0.4,
   "mangelhaftHoechstens": 30,
   "zimmerJeBad": 4,
+  "badGrundbreiteM": 3,
+  "zimmerJeBadHoechstens": 8,
+  "_bad": "Norman 11.12.2026, R14-1: 3 m breit = 4 Zimmer, je Meter mehr +1, höchstens 8",
   "klassen": [
     {
       "id": "rucksack", "name": "Rucksacktourist", "mehrzahl": "Rucksacktouristen",

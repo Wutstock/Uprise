@@ -24,6 +24,15 @@ public sealed class Gaesteregeln
     public double TiefstpreisAnteil { get; init; } = 0.4;
     public double MangelhaftHoechstens { get; init; } = 30;
     public int ZimmerJeBad { get; init; } = 4;
+
+    /// <summary>Bad nach Größe (Norman 11.12.2026, R14-1): ab dieser Breite <see cref="ZimmerJeBad"/> Zimmer,
+    /// je Meter mehr eines mehr, höchstens <see cref="ZimmerJeBadHoechstens"/>.</summary>
+    public int BadGrundbreiteM { get; init; } = 3;
+
+    public int ZimmerJeBadHoechstens { get; init; } = 8;
+
+    /// <summary>Wie viele Zimmer ein Bad dieser Breite versorgt.</summary>
+    public int ZimmerFuerBad(int breiteM) => Math.Clamp(ZimmerJeBad + breiteM - BadGrundbreiteM, ZimmerJeBad, ZimmerJeBadHoechstens);
     public IReadOnlyList<Gaesteklasse> Klassen { get; init; } = Array.Empty<Gaesteklasse>();
     public AnreiseDto Anreise { get; init; } = new();
     public RezeptionDto Rezeption { get; init; } = new();
@@ -55,6 +64,8 @@ public sealed class Gaesteregeln
             TiefstpreisAnteil = d.TiefstpreisAnteil,
             MangelhaftHoechstens = d.MangelhaftHoechstens,
             ZimmerJeBad = d.ZimmerJeBad,
+            BadGrundbreiteM = d.BadGrundbreiteM,
+            ZimmerJeBadHoechstens = d.ZimmerJeBadHoechstens,
             Klassen = d.Klassen.Select(k => new Gaesteklasse(k.Id, k.Name, k.Mehrzahl, k.Faktoren, k.NaechteMin, k.NaechteMax,
                 new Gewichte(k.Gewichte.Komfort, k.Gewichte.Ruhe, k.Gewichte.Anbindung, k.Gewichte.Internet, k.Gewichte.Soziales,
                     k.Gewichte.Freizeit, k.Gewichte.Gesundheit, k.Gewichte.PreisLeistung))).ToList(),
@@ -161,6 +172,8 @@ public sealed class Gaesteregeln
         public double TiefstpreisAnteil { get; set; } = 0.4;
         public double MangelhaftHoechstens { get; set; } = 30;
         public int ZimmerJeBad { get; set; } = 4;
+        public int BadGrundbreiteM { get; set; } = 3;
+        public int ZimmerJeBadHoechstens { get; set; } = 8;
         public List<KlasseDto> Klassen { get; set; } = new();
         public AnreiseDto Anreise { get; set; } = new();
         public RezeptionDto Rezeption { get; set; } = new();

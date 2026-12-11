@@ -17,7 +17,23 @@ public sealed record TeilErgebnis(
     double MomentKNm,
     double DurchbiegungM,
     bool Riss,
-    bool AufDemBoden);
+    bool AufDemBoden)
+{
+    /// <summary>
+    /// Nur bei Decken und Traegern mit Stuetzen dazwischen: Auslastung je Feld zwischen zwei Auflagern
+    /// (Norman 11.12.2026, R14-2: gefaerbt wird und brechen kann nur das ueberlastete Feld). Sonst leer.
+    /// </summary>
+    public IReadOnlyList<Feld> Felder { get; init; } = Array.Empty<Feld>();
+
+    /// <summary>Das am staerksten belastete Feld; null, wenn das Teil nicht in Felder geteilt ist.</summary>
+    public Feld? SchlimmstesFeld => Felder.Count == 0 ? null : Felder.MaxBy(f => f.Auslastung);
+}
+
+/// <summary>Ein Feld einer Decke oder eines Traegers zwischen zwei Auflagern (Weltmeter, links nach rechts).</summary>
+public sealed record Feld(double VonM, double BisM, double Auslastung)
+{
+    public double MitteM => (VonM + BisM) / 2;
+}
 
 /// <summary>
 /// Neigung eines zusammenhaengenden Tragwerks durch ungleiches Einsinken (Stufe 0.3, Bauplan 4.4).

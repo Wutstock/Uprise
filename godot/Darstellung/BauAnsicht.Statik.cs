@@ -72,16 +72,35 @@ public partial class BauAnsicht
             DrawRect(r, Kontur, false, -1);
             return;
         }
-        var stufe = StufeVon(e.Auslastung);
-        if (e.Riss && stufe < Stufe.Orange) stufe = Stufe.Orange; // gerissen: mindestens „am Limit“
-        DrawRect(r, FarbeVon(stufe));
-        if (b.Art == BauteilArt.Decke)
-            DrawRect(new Rect2(r.Position, new Vector2(r.Size.X, 3)), new Color(1, 1, 1, 0.5f));
-        float rand = stufe switch { Stufe.Gelb => 2, Stufe.Orange or Stufe.Rot => 4, _ => 1 } / k;
-        DrawRect(r, Kontur, false, stufe == Stufe.Gruen ? -1 : rand);
-        if (stufe == Stufe.Rot) Warnzeichen(r.GetCenter(), Rot);
-        if (e.Riss) Risszeichen(b, r);
+        // R14-2 (Norman 11.12.2026): lange Decken und Traeger je Feld zwischen zwei Stuetzen gefaerbt.
+        var felder = e.Felder.Count > 1 ? e.Felder.Select(f => (Flaeche: FeldFlaeche(b, r, f), f.Auslastung)).ToList()
+            : new List<(Rect2 Flaeche, double Auslastung)> { (r, e.Auslastung) };
+        foreach (var (fr, auslastung) in felder)
+        {
+            var stufe = StufeVon(auslastung);
+            if (e.Riss && stufe < Stufe.Orange) stufe = Stufe.Orange; // gerissen: mindestens „am Limit“
+            DrawRect(fr, FarbeVon(stufe));
+            if (b.Art == BauteilArt.Decke)
+                DrawRect(new Rect2(fr.Position, new Vector2(fr.Size.X, 3)), new Color(1, 1, 1, 0.5f));
+            float rand = stufe switch { Stufe.Gelb => 2, Stufe.Orange or Stufe.Rot => 4, _ => 1 } / k;
+            DrawRect(fr, Kontur, false, stufe == Stufe.Gruen ? -1 : rand);
+            if (stufe == Stufe.Rot) Warnzeichen(fr.GetCenter(), Rot);
+        }
+        if (e.Riss) Risszeichen(b, Brennpunkt(b, r, e));
     }
+
+    /// <summary>Ausschnitt eines Felds (R14-2) aus der Flaeche des ganzen Teils.</summary>
+    private static Rect2 FeldFlaeche(Bauteil b, Rect2 r, Feld f)
+    {
+        double von = b.Start.XMeter, laenge = Math.Max(0.01, b.Ende.XMeter - von);
+        float x1 = r.Position.X + (float)((f.VonM - von) / laenge) * r.Size.X;
+        float x2 = r.Position.X + (float)((f.BisM - von) / laenge) * r.Size.X;
+        return new Rect2(x1, r.Position.Y, x2 - x1, r.Size.Y);
+    }
+
+    /// <summary>Wo Warnung, Riss und Restzeit stehen: im schlimmsten Feld, sonst mitten auf dem Teil.</summary>
+    private static Rect2 Brennpunkt(Bauteil b, Rect2 r, TeilErgebnis e) =>
+        e.SchlimmstesFeld is { } f && e.Felder.Count > 1 ? FeldFlaeche(b, r, f) : r;
 
     /// <summary>Dreieck mit Ausrufezeichen, immer gleich gross auf dem Bildschirm.</summary>
     private void Warnzeichen(Vector2 mitte, Color farbe)

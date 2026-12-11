@@ -83,4 +83,63 @@ public class Test06RueckmeldungTests
         };
         Assert.Equal(zimmer[1].Id, Uprise.Core.Gaeste.Zimmermarkt.Wunsch(angebote)!.Raum.Id);
     }
+
+    [Theory]
+    [InlineData(3, 4)]
+    [InlineData(5, 6)]
+    [InlineData(7, 8)]
+    [InlineData(10, 8)]
+    public void R14_1_Bad_versorgt_nach_Groesse_hoechstens_8(int breite, int zimmer) =>
+        Assert.Equal(zimmer, Uprise.Core.Gaeste.Gaesteregeln.Standard().ZimmerFuerBad(breite));
+
+    /// <summary>Holzdecke 0–8 m auf drei Stuetzen (0, 4, 8 m), also zwei Felder.</summary>
+    private static Bauwerk DeckeAufDreiStuetzen()
+    {
+        var bw = Hilfen.NeuesBauwerk();
+        foreach (int x in new[] { 0, 4, 8 }) bw.Setze(BauteilArt.Stuetze, "holz", Hilfen.M(x, 0), Hilfen.M(x, 3));
+        return bw;
+    }
+
+    [Fact]
+    public void R14_2_Decke_wird_je_Feld_zwischen_Stuetzen_bewertet()
+    {
+        var bw = DeckeAufDreiStuetzen();
+        var decke = bw.Setze(BauteilArt.Decke, "holz", Hilfen.M(0, 3), Hilfen.M(8, 3));
+        bw.TestlastSetzen(Hilfen.M(6, 3), 1.5, out _);
+        var e = bw.Statik.Fuer(decke.Id)!;
+        Assert.Equal(2, e.Felder.Count);
+        Assert.Equal((0.0, 4.0), (e.Felder[0].VonM, e.Felder[0].BisM));
+        Assert.Equal((4.0, 8.0), (e.Felder[1].VonM, e.Felder[1].BisM));
+        Assert.True(e.Felder[1].Auslastung > e.Felder[0].Auslastung * 1.5, $"{e.Felder[0].Auslastung} / {e.Felder[1].Auslastung}");
+        Assert.Equal(e.Auslastung, e.SchlimmstesFeld!.Auslastung, 6);
+        // Eine Stuetze, die auf der Decke steht, traegt sie nicht: kein neues Feld.
+        bw.Setze(BauteilArt.Stuetze, "holz", Hilfen.M(2, 3), Hilfen.M(2, 6));
+        Assert.Equal(2, bw.Statik.Fuer(decke.Id)!.Felder.Count);
+    }
+
+    [Fact]
+    public void R14_2_Nur_das_ueberlastete_Feld_bricht_und_Rueckgaengig_geht()
+    {
+        var bw = DeckeAufDreiStuetzen();
+        var v = new Verlauf(bw);
+        var decke = v.Setzen(BauteilArt.Decke, "holz", Hilfen.M(0, 3), Hilfen.M(8, 3), out _)!;
+        Assert.NotNull(bw.TestlastSetzen(Hilfen.M(6, 3), 9, out _)); // ueber 150 % im rechten Feld, die Stuetzen halten
+        // Der naechste Bauschritt loest den Bruch aus; er gehoert zu diesem Schritt.
+        v.Setzen(BauteilArt.Stuetze, "holz", Hilfen.M(10, 0), Hilfen.M(10, 3), out _);
+        var folge = v.LetzterEinsturz;
+        Assert.Equal(decke.Id, Assert.Single(folge.Geteilt).Id);
+        var gebrochen = Assert.Single(folge.Teile);
+        Assert.Equal((4.0, 8.0), (gebrochen.Start.XMeter, gebrochen.Ende.XMeter));
+        var rest = Assert.Single(bw.Bauteile, b => b.Art == BauteilArt.Decke);
+        Assert.Equal((0.0, 4.0), (rest.Start.XMeter, rest.Ende.XMeter));
+        Assert.Equal(4, bw.Bauteile.Count(b => b.Art == BauteilArt.Stuetze));
+
+        Assert.True(v.Zurueck());
+        var ganz = Assert.Single(bw.Bauteile, b => b.Art == BauteilArt.Decke);
+        Assert.Equal(decke, ganz);
+        Assert.Single(bw.Testlasten);
+        Assert.True(v.Vor());
+        rest = Assert.Single(bw.Bauteile, b => b.Art == BauteilArt.Decke);
+        Assert.Equal((0.0, 4.0), (rest.Start.XMeter, rest.Ende.XMeter));
+    }
 }

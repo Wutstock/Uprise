@@ -183,7 +183,8 @@ internal static class Infotexte
         int n = g.Wirkbereich(r).Count;
         return n == 0 ? T("\nVersorgt gerade kein Gästezimmer.")
             : r.ArtId == "imbiss" ? T("\nVersorgt {0} Gästezimmer in der Nähe (hell umrandet): eigenes Stockwerk ±1, bis 12 m daneben.", n)
-            : T("\nVersorgt {0} von höchstens {1} Gästezimmern (hell umrandet).", n, g.Regeln.ZimmerJeBad);
+            : T("\nVersorgt {0} von höchstens {1} Gästezimmern (hell umrandet).", n, g.Regeln.ZimmerFuerBad(r.BreiteM))
+                + T(" Breiter gebaut versorgt es mehr (je Meter +1, höchstens {0}).", g.Regeln.ZimmerJeBadHoechstens);
     }
 
     public static string Raum(Raumplan plan, Raum r)

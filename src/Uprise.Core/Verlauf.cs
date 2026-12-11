@@ -22,7 +22,14 @@ public sealed class Verlauf
         IReadOnlyList<Bauteil> Hinzu,
         IReadOnlyList<Bauteil> Weg,
         IReadOnlyList<Statik.Testlast> LastenWeg,
-        IReadOnlyList<Truemmer> Truemmer);
+        IReadOnlyList<Truemmer> Truemmer)
+    {
+        /// <summary>Stuecke aus geteilten Decken (R14-2); die geteilten Originale stehen in <see cref="Weg"/>.</summary>
+        public IReadOnlyList<Bauteil> Neu { get; init; } = Array.Empty<Bauteil>();
+    }
+
+    private static Schritt AusEinsturz(IReadOnlyList<Bauteil> hinzu, Versagen.Einsturz folge) =>
+        new(hinzu, folge.Teile.Concat(folge.Geteilt).ToList(), folge.Lasten, folge.Truemmer) { Neu = folge.Neu };
 
     /// <summary>Was beim letzten Setzen oder Loeschen eingestuerzt ist (fuer die Meldung).</summary>
     public Versagen.Einsturz LetzterEinsturz { get; private set; } = Versagen.Einsturz.Keiner;
@@ -35,7 +42,7 @@ public sealed class Verlauf
         if (bauteil is null) return null;
         var folge = Versagen.Versagensrechnung.Sofort(_bauwerk);
         LetzterEinsturz = folge;
-        Merken(new Schritt(new[] { bauteil }, folge.Teile, folge.Lasten, folge.Truemmer));
+        Merken(AusEinsturz(new[] { bauteil }, folge));
         return bauteil;
     }
 
@@ -49,8 +56,12 @@ public sealed class Verlauf
         var folge = Versagen.Versagensrechnung.Kette(_bauwerk, Array.Empty<int>(), abriss: id);
         if (folge.Teile.Count == 0) return false;
         // Das abgerissene Teil selbst ist kein Einsturz.
-        LetzterEinsturz = new Versagen.Einsturz(folge.Teile.Skip(1).ToList(), folge.Lasten, folge.Truemmer);
-        Merken(new Schritt(Array.Empty<Bauteil>(), folge.Teile, folge.Lasten, folge.Truemmer));
+        LetzterEinsturz = new Versagen.Einsturz(folge.Teile.Skip(1).ToList(), folge.Lasten, folge.Truemmer)
+        {
+            Geteilt = folge.Geteilt,
+            Neu = folge.Neu,
+        };
+        Merken(AusEinsturz(Array.Empty<Bauteil>(), folge));
         return true;
     }
 
@@ -91,8 +102,11 @@ public sealed class Verlauf
         {
             // Erst Eingestuerztes zurueck, dann das Gesetzte weg (es kann selbst eingestuerzt sein).
             foreach (var t in schritt.Truemmer) _bauwerk.Grundstueck.TruemmerRaeumen(t.Id);
+            // Stuecke geteilter Decken zuerst weg, damit die ganze Decke wieder hineinpasst.
+            var stuecke = schritt.Neu.Select(b => b.Id).ToHashSet();
+            foreach (var b in schritt.Neu) _bauwerk.Entfernen(b.Id);
             foreach (var b in schritt.Weg)
-                if (_bauwerk.Finde(b.Id) is null) _bauwerk.Einsetzen(b);
+                if (!stuecke.Contains(b.Id) && _bauwerk.Finde(b.Id) is null) _bauwerk.Einsetzen(b);
             foreach (var l in schritt.LastenWeg)
                 if (_bauwerk.Testlasten.All(x => x.Id != l.Id && x.Ort != l.Ort)) _bauwerk.TestlastEinsetzen(l);
             foreach (var b in schritt.Hinzu) _bauwerk.Entfernen(b.Id);
@@ -103,6 +117,9 @@ public sealed class Verlauf
                 if (_bauwerk.Finde(b.Id) is null) _bauwerk.Einsetzen(b);
             foreach (var l in schritt.LastenWeg) _bauwerk.TestlastEntfernen(l.Id);
             foreach (var b in schritt.Weg) _bauwerk.Entfernen(b.Id);
+            var weg = schritt.Weg.Select(b => b.Id).ToHashSet();
+            foreach (var b in schritt.Neu)
+                if (!weg.Contains(b.Id) && _bauwerk.Finde(b.Id) is null) _bauwerk.Einsetzen(b);
             foreach (var t in schritt.Truemmer)
                 if (_bauwerk.Grundstueck.Truemmer.All(x => x.Id != t.Id)) _bauwerk.Grundstueck.TruemmerEinsetzen(t);
         }
