@@ -47,9 +47,13 @@ public static class Versagensrechnung
     /// kommt, bricht sofort; bis der Rest steht (OF-032: die Rechnung entscheidet). Gebrochene Teile werden zu Truemmern.
     /// </summary>
     /// <param name="abriss">Dieses Teil wird geplant abgerissen und hinterlaesst keine Truemmer.</param>
-    public static Einsturz Kette(Bauwerk bw, IEnumerable<int> brechen, int? abriss = null)
+    /// <param name="ueberlastet">Die Teile in <paramref name="brechen"/> brechen wegen Ueberlast (nicht, weil sie haengen):
+    /// lange Decken und Traeger brechen dann nur im schlimmsten Feld (R14-2).</param>
+    public static Einsturz Kette(Bauwerk bw, IEnumerable<int> brechen, int? abriss = null, bool ueberlastet = true)
     {
         var teile = new List<Bauteil>();
+        var geteilt = new List<Bauteil>();
+        var neu = new List<Bauteil>();
         var lasten = new List<Testlast>();
         var truemmer = new List<Truemmer>();
         var naechste = brechen.Distinct().ToList();
@@ -57,8 +61,15 @@ public static class Versagensrechnung
 
         for (int runde = 0; runde < 100; runde++)
         {
-            foreach (int id in naechste)
+            foreach (int kandidat in naechste)
             {
+                int id = kandidat;
+                if (ueberlastet && Feldteilung.Teilen(bw, id) is { } teilung)
+                {
+                    geteilt.Add(teilung.Alt);
+                    neu.AddRange(teilung.Neu);
+                    id = teilung.Bricht.Id;
+                }
                 if (bw.Finde(id) is not { } teil || !bw.Entfernen(id)) continue;
                 teile.Add(teil);
                 truemmer.Add(bw.Grundstueck.TruemmerAblegen(teil, bw.GewichtTonnen(teil)));
@@ -73,12 +84,13 @@ public static class Versagensrechnung
                 lasten.Add(last);
             }
             naechste = liste.Where(b => !stehend.Contains(b.Id)).Select(b => b.Id).ToList();
+            ueberlastet = naechste.Count == 0;
             if (naechste.Count == 0) naechste = SofortBrueche(bw);
             if (naechste.Count == 0) break;
         }
         if (teile.Count == 0 && lasten.Count == 0) return Einsturz.Keiner;
         bw.EinsturzMelden();
-        return new Einsturz(teile, lasten, truemmer);
+        return new Einsturz(teile, lasten, truemmer) { Geteilt = geteilt, Neu = neu };
     }
 
     /// <summary>Nach einer Aenderung: was jetzt sofort bricht oder nicht mehr aufliegt.</summary>
@@ -86,6 +98,6 @@ public static class Versagensrechnung
     {
         var haengend = Tragpruefung.HaengendeBauteile(bw.Bauteile).ToList();
         var brechen = haengend.Count > 0 ? haengend : SofortBrueche(bw);
-        return brechen.Count == 0 ? Einsturz.Keiner : Kette(bw, brechen);
+        return brechen.Count == 0 ? Einsturz.Keiner : Kette(bw, brechen, ueberlastet: haengend.Count == 0);
     }
 }

@@ -16,7 +16,7 @@ Die Nummern schließen an die Liste 0.5 an (bis T-100). Gruppen wie dort: **A** 
 | T-105 | „Wirken die Räume oben noch, obwohl sie kaputt sind?“ (Fotos 10–12) | Ja: eingestürzte Räume drückten mit ihrer vollen Last (Imbiss 300 kg/m²) auf die Reste der Decke | Eingestürzte Räume tragen keine Last mehr bei (ihre Trümmer liegen am Boden). Wird darunter neu gebaut und repariert, kommt die Last zurück | ✅ 11.12. |
 | T-103 | Kopfleiste „≈ +89 €/Tag“, aber in der Geld-Ansicht stehen alle Räume im Minus (Foto 9) | Die Ansicht zeigte den Schnitt der letzten 7 Tage; die ersten Tage ohne Gäste ziehen ihn runter. Die Kopfleiste rechnet mit „jetzt“ | Geld-Ansicht rechnet wie die Kopfleiste: „Heute hochgerechnet“ je Raum. Der 7-Tage-Schnitt steht weiter im Infofenster. Rezeption, Bad und Abstellraum bleiben im Minus (sie bringen selbst kein Geld) | ✅ 11.12. |
 | T-106 | Dienstleister: „0 € je Sack“, „-0 Säcke warten“ (Foto 8) | 0,50 € wurde auf ganze Euro gerundet; „−0“ durch Rundung | Kleine Beträge mit Cent („0,50 €“), keine negative Null | ✅ 11.12. |
-| T-107 | Die ganze lange Decke ist rot, obwohl nur ein Stück überlastet ist (Fotos 11, 12) | Farbe und Bruch gelten je Bauteil; die Motel-Decke ist ein Stück von 1 bis 15 m | Vorschlag: Farbe je Feld zwischen zwei Stützen, und nur dieses Feld bricht → **Fragerunde R14-2** | 🔴 |
+| T-107 | Die ganze lange Decke ist rot, obwohl nur ein Stück überlastet ist (Fotos 11, 12) | Farbe und Bruch gelten je Bauteil; die Motel-Decke ist ein Stück von 1 bis 15 m | Norman R14-2 (11.12.): „Ja, je Feld zwischen Stützen“. Umgesetzt: Statik-Ansicht und rotes Blinken je Feld zwischen zwei Stützen von unten; bei Bruch wird die Decke an den Stützen zerlegt und nur das überlastete Feld fällt (Rückgängig stellt die ganze Decke wieder her). Was direkt über einer Stütze wirkt, zählt zum stärker belasteten Nachbarfeld | ✅ 11.12. |
 
 ## B Fragen von Norman
 
@@ -24,7 +24,7 @@ Die Nummern schließen an die Liste 0.5 an (bis T-100). Gruppen wie dort: **A** 
 |---|---|---|---|
 | T-101 | Wo liegt die Liste, welche Fotos gebraucht werden? | Im Drive direkt im Ordner `Designreferenz\Foto-Checkliste.md` (nicht im Unterordner Emre_Form; Emre pflegt sie). Teil 1 = was gebraucht wird. Testlisten wie diese im Repo unter `docs\Tests_Norman\`. Neu: Abschnitt 1.6 für Stufe 0.6 | ✅ 11.12. |
 | T-102 | Lärm-Ansicht: „laut“ beim Zimmer, „macht Lärm“ beim Bad – ist das Zimmer laut oder macht es Lärm? (Foto 5) | Das Zimmer **bekommt** Lärm ab (vom Bad nebenan). Text jetzt eindeutig: Zimmer „hier laut / hier etwas laut / hier ruhig“, Quellen „Lärmquelle“ | ✅ 11.12. |
-| T-113 | Wie erhöht man die Reichweite des Gemeinschaftsbads? Hängt sie an der Größe? | Heute: jedes Bad versorgt 4 Zimmer im eigenen Stockwerk und eins darüber/darunter, egal wie breit. Mehr geht nur mit einem zweiten Bad. Vorschlag: größer = mehr Zimmer, bis zu einer Obergrenze → **Fragerunde R14-1** | 🟡 |
+| T-113 | Wie erhöht man die Reichweite des Gemeinschaftsbads? Hängt sie an der Größe? | Heute: jedes Bad versorgt 4 Zimmer im eigenen Stockwerk und eins darüber/darunter, egal wie breit. Mehr geht nur mit einem zweiten Bad. Norman R14-1 (11.12.): „Ja, nach Größe bis 8“. Umgesetzt: 3 m = 4 Zimmer, je Meter mehr +1, höchstens 8 (Werte in gaeste.json); die Wirkbereich-Anzeige sagt es dazu | ✅ 11.12. |
 
 ## C Größere Wünsche (Entscheidung Norman)
 
@@ -34,7 +34,7 @@ Die Nummern schließen an die Liste 0.5 an (bis T-100). Gruppen wie dort: **A** 
 | T-115 | Kredit kostet Zinsen: je mehr Kredit, desto höher; schwankt etwas. Besser: Angebote verschiedener Banken; mit mehr Sternen/Ruf bessere Konditionen, über Forschung weiter verbessern | Festgehalten in Ideensammlung und Designreferenz (Wirtschaft). Zahlen macht Leyla, wenn die Stufe dran ist | 🟡 festgehalten |
 | T-116 | Speichern und Laden ins Optionsmenü; neuer Spielstand mit Namen; Auswahl beim Laden | Paket „Optionen und Speichern“ (mit T-109, T-117, T-118) | 🔴 |
 | T-117 | F5 = Schnellspeichern; automatisch alle 12 Spielstunden, in den Optionen einstellbar | wie T-116 | 🔴 |
-| T-118 | Spielmodus beim Start: kein eigenes Speichern/Laden, das Spiel speichert selbst (nicht „Ironman“ nennen) | Je 4 Namensvorschläge von Leyla, Emre, Felix (siehe unten); Norman wählt | 🔴 |
+| T-118 | Spielmodus beim Start: kein eigenes Speichern/Laden, das Spiel speichert selbst (nicht „Ironman“ nennen) | Norman 11.12.: **„Fundament-Modus“** (nach je 3 weiteren Vorschlägen im selben Stil). Umsetzung im Paket „Optionen und Speichern“ | 🟡 |
 
 ### Namensvorschläge für T-118
 
@@ -44,6 +44,8 @@ Die Nummern schließen an die Liste 0.5 an (bis T-100). Gruppen wie dort: **A** 
 | Kein Zurück | Tintenmodus | Festgemauert |
 | Hausordnung streng | Stempel drauf | Tragende Wand |
 | Bauherrenehre | Unterschrift | Fundament-Modus |
+
+Zweite Runde im Stil von „Fundament-Modus“: Leyla Grundstein-, Richtfest-, Eckstein-Modus · Emre Beton-, Granit-, Stahlträger-Modus · Felix Tragwerk-, Bodenplatte-, Pfeiler-Modus. **Entscheidung Norman 11.12.: Fundament-Modus.**
 
 ## D Klare Wünsche (werden umgesetzt)
 
@@ -61,7 +63,7 @@ Die Nummern schließen an die Liste 0.5 an (bis T-100). Gruppen wie dort: **A** 
 - Neu Abschnitt 1.6 „Stufe 0.6“. Aus diesem Test ausgewertet: Lärm-Ansicht (Foto 5), Müllwagen (Foto 6), Zufriedenheit mit Ruhe/Gesundheit (Foto 6), Personal mit Porträts (Foto 7), Dienstleister mit Reinigungsfirma und Müllabfuhr (Foto 8, daraus T-106), Statik-Einsturz (Fotos 10–12, daraus T-104/105/107).
 - Ältere offene Zeilen 11–20 sind in diesem Test nicht berührt.
 
-## Fragerunde R14 (an Norman)
+## Fragerunde R14 (an Norman) – beantwortet 11.12.: 1 „Ja, nach Größe bis 8“, 2 „Ja, je Feld zwischen Stützen“
 
 1. **Gemeinschaftsbad nach Größe (T-113):** Vorschlag: 3 m = 4 Zimmer, jeder Meter mehr +1 Zimmer, höchstens 8 Zimmer (bei 7 m).
 2. **Decke je Feld (T-107):** Vorschlag: Farbe je Feld zwischen zwei Stützen, und bei Überlast bricht nur dieses Feld, nicht die ganze lange Decke.

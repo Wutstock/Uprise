@@ -134,7 +134,7 @@ public partial class BauAnsicht
         if (Statik?.Fuer(b.Id) is not { AufDemBoden: false } e || Bauwerk is null) return;
         double w = Versagensrechnung.Wirksam(e, Bauwerk.Regeln);
         if (w < Bauwerk.Regeln.RissAb) return;
-        var r = Flaeche(b);
+        var r = Brennpunkt(b, Flaeche(b), e);
         Risszeichen(b, r);
         if (!ZeichneBruchwarnung(b)) return;
         float k = Kamera!.Faktor;
@@ -153,7 +153,7 @@ public partial class BauAnsicht
         if (Statik?.Fuer(b.Id) is not { AufDemBoden: false } e || Bauwerk is null || Kamera is null) return false;
         if (Versagensrechnung.Wirksam(e, Bauwerk.Regeln) < Bauwerk.Regeln.WarnungAb) return false;
         WarntGerade = true;
-        var r = Flaeche(b);
+        var r = Brennpunkt(b, Flaeche(b), e); // R14-2: nur das ueberlastete Feld blinkt
         float k = Kamera.Faktor;
         float puls = 0.5f + 0.5f * Mathf.Sin((float)(Time.GetTicksMsec() / 1000.0 * Mathf.Tau * 1.2));
         DrawRect(r.Grow(3 / k), Rot with { A = 0.25f + 0.5f * puls });

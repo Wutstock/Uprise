@@ -48,7 +48,7 @@ public sealed class Zimmermarkt
     {
         var zimmer = Zimmer.OrderBy(r => r.Stockwerk).ThenBy(r => r.VonM).ToList();
         var baeder = _plan.Raeume.Where(r => r.Benutzbar && r.ArtId == "gemeinschaftsbad" && _plan.Erreichbar(r) && Versorgt(r)).OrderBy(r => r.Id).ToList();
-        var frei = baeder.ToDictionary(b => b.Id, _ => _regeln.ZimmerJeBad);
+        var frei = baeder.ToDictionary(b => b.Id, b => _regeln.ZimmerFuerBad(b.BreiteM));
         var mit = new Dictionary<int, int>();
         foreach (var z in zimmer)
         {

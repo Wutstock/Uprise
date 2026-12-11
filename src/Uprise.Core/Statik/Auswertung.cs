@@ -41,9 +41,10 @@ internal static class Auswertung
                 s.Kraefte[0], s.Kraefte[1], s.Kraefte[2]));
         }
 
+        var auflager = Auflagerknoten(w);
         var teile = new Dictionary<int, TeilErgebnis>(w.Feststehend);
         foreach (var (id, eigene) in w.StaebeJeTeil)
-            teile[id] = Werte(eigene, abschnitte.GetValueOrDefault(id), tragfaktor?.Invoke(id) ?? 1.0);
+            teile[id] = Werte(w, eigene, abschnitte.GetValueOrDefault(id), tragfaktor?.Invoke(id) ?? 1.0, auflager);
 
         var bodenkraefte = reaktion
             .Select(kv => new Bodenkraft(w.KnotenOrt[kv.Key], kv.Value))
@@ -77,13 +78,19 @@ internal static class Auswertung
 
     /// <summary>Auslastung, Kraefte und Durchbiegung eines Bauteils aus seinen Staeben.</summary>
     /// <param name="tragfaktor">Anteil der Tragkraft nach Zustand; die Auslastung steigt entsprechend.</param>
-    private static TeilErgebnis Werte(List<Stab> eigene, List<Abschnitt>? abschnitte, double tragfaktor)
+    private static TeilErgebnis Werte(Stabwerk w, List<Stab> eigene, List<Abschnitt>? abschnitte, double tragfaktor,
+        HashSet<int> auflager)
     {
         var teil = eigene[0].Teil;
         double auslastung = 0, normal = 0, moment = 0;
         bool riss = false;
+        bool felderTeilen = teil.Art is BauteilArt.Decke or BauteilArt.Traeger;
+        // Je Feld: groesster Wert im Inneren; je Stuetze dazwischen: der Wert genau ueber der Stuetze.
+        var innen = new List<double> { 0 };
+        var ueberStuetze = new List<double>();
+        var grenzen = new List<double>();
         Span<double> stellen = stackalloc double[6];
-        foreach (var s in eigene)
+        foreach (var s in felderTeilen ? eigene.OrderBy(s => Math.Min(s.X1, s.X1 + s.C * s.L)) : (IEnumerable<Stab>)eigene)
         {
             var q = s.Q;
             double knick = 1.0 / (1.0 + Math.Pow(s.L / q.KnicklaengeM, 2));
@@ -96,6 +103,9 @@ internal static class Auswertung
                 double scheitel = -s.Kraefte[1] / s.Py;
                 if (scheitel > 0 && scheitel < s.L) stellen[anzahl++] = scheitel;
             }
+            int links = s.C >= 0 ? s.K1 : s.K2, rechts = s.C >= 0 ? s.K2 : s.K1;
+            bool stuetzeLinks = felderTeilen && auflager.Contains(links) && w.KnotenOrt[links].X > teil.Start.X;
+            bool stuetzeRechts = felderTeilen && auflager.Contains(rechts) && w.KnotenOrt[rechts].X < teil.Ende.X;
             for (int i = 0; i < anzahl; i++)
             {
                 double x = stellen[i];
@@ -103,10 +113,65 @@ internal static class Auswertung
                 double mx = Math.Abs(-s.Kraefte[2] + s.Kraefte[1] * x + s.Py * x * x / 2);
                 if (Math.Abs(nx) > Math.Abs(normal)) normal = nx;
                 moment = Math.Max(moment, mx);
-                auslastung = Math.Max(auslastung, Anteil(q, nx, mx, druckTragkraft, ref riss));
+                double anteil = Anteil(q, nx, mx, druckTragkraft, ref riss);
+                auslastung = Math.Max(auslastung, anteil);
+                if (!felderTeilen) continue;
+                bool amLinkenEnde = s.C >= 0 ? i == 0 : i == 4;
+                bool amRechtenEnde = s.C >= 0 ? i == 4 : i == 0;
+                if (amLinkenEnde && stuetzeLinks) ueberStuetze[^1] = Math.Max(ueberStuetze[^1], anteil);
+                else if (amRechtenEnde && stuetzeRechts) { /* nach der Schleife */ }
+                else innen[^1] = Math.Max(innen[^1], anteil);
+            }
+            if (stuetzeRechts)
+            {
+                double xr = s.C >= 0 ? s.L : 0;
+                double nr = -s.Kraefte[0] - s.Px * xr;
+                double mr = Math.Abs(-s.Kraefte[2] + s.Kraefte[1] * xr + s.Py * xr * xr / 2);
+                ueberStuetze.Add(Anteil(q, nr, mr, druckTragkraft, ref riss));
+                grenzen.Add(w.KnotenOrt[rechts].XMeter);
+                innen.Add(0);
             }
         }
-        return new TeilErgebnis(teil.Id, auslastung / Math.Max(0.01, tragfaktor), normal, moment, Durchbiegung(abschnitte), riss, false);
+        double faktor = Math.Max(0.01, tragfaktor);
+        return new TeilErgebnis(teil.Id, auslastung / faktor, normal, moment, Durchbiegung(abschnitte), riss, false)
+        {
+            Felder = grenzen.Count == 0 ? Array.Empty<Feld>() : Felder(teil, innen, ueberStuetze, grenzen, faktor),
+        };
+    }
+
+    /// <summary>
+    /// Felder zwischen den Stuetzen. Was genau ueber einer Stuetze wirkt, zaehlt zu dem Nachbarfeld, das im Inneren
+    /// staerker belastet ist (es verursacht die Biegung dort) – so bricht das Feld mit der Last, nicht sein Nachbar.
+    /// </summary>
+    private static List<Feld> Felder(Bauteil teil, List<double> innen, List<double> ueberStuetze, List<double> grenzen, double faktor)
+    {
+        var wert = innen.ToArray();
+        for (int g = 0; g < grenzen.Count; g++)
+        {
+            int feld = innen[g] >= innen[g + 1] ? g : g + 1;
+            wert[feld] = Math.Max(wert[feld], ueberStuetze[g]);
+        }
+        var felder = new List<Feld>();
+        double von = teil.Start.XMeter;
+        for (int f = 0; f < wert.Length; f++)
+        {
+            double bis = f < grenzen.Count ? grenzen[f] : teil.Ende.XMeter;
+            felder.Add(new Feld(von, bis, wert[f] / faktor));
+            von = bis;
+        }
+        return felder;
+    }
+
+    /// <summary>Knoten, auf denen etwas Senkrechtes von unten aufsteht (Stuetze, Wand): dort endet ein Feld.</summary>
+    private static HashSet<int> Auflagerknoten(Stabwerk w)
+    {
+        var knoten = new HashSet<int>();
+        foreach (var s in w.Staebe)
+        {
+            if (!s.Teil.IstSenkrecht) continue;
+            knoten.Add(w.KnotenOrt[s.K1].Y > w.KnotenOrt[s.K2].Y ? s.K1 : s.K2);
+        }
+        return knoten;
     }
 
     /// <summary>Anteil der Tragkraft an einer Stelle: Normalkraft plus Biegung; Mauerwerk reisst statt Zug zu tragen.</summary>
