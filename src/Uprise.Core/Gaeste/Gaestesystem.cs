@@ -245,6 +245,12 @@ public sealed class Gaestesystem : ISpielsystem
     /// <summary>Ruf wirkt auf Anreise und Zahlungsbereitschaft (Stufe 0.6, Teil J); die Spielwelt schaltet es im Motel ein.</summary>
     public bool RufWirkt { get; set; }
 
+    /// <summary>
+    /// Wirken Nähe-Bonus und Warteabzug der Stufe 0.7 auf die Zufriedenheit? Nur für den Vergleichslauf im Jahrestest
+    /// (Prüffall 85, „wie 0.6“) abschaltbar; im Spiel immer an.
+    /// </summary>
+    public bool LebenWirkt { get; set; } = true;
+
     /// <summary>Was die Gäste im Haus je Nacht bringen: Zimmerpreis plus erwarteter Imbiss-Gewinn (Hochrechnung, T-95).</summary>
     public double EinnahmenJeNachtJetzt() =>
         _gaeste.Sum(g => g.PreisJeNacht)
@@ -509,7 +515,7 @@ public sealed class Gaestesystem : ISpielsystem
     /// <summary>Zufriedenheit dieses Gasts, wenn er jetzt abreisen wuerde (auch fuer das Infofenster).</summary>
     public double Zufriedenheit(Gast g, Raum raum) => Math.Max(0, Math.Min(100,
         _zufriedenheit.Wert(_regeln.Klasse(g.KlasseId), Erfuellung(raum, g.PreisJeNacht, g.Bereitschaft), g.Mangelhaft, Ansprueche)
-        * (1 + Freundlichkeit())) - Zufriedenheitsabzug(raum) - g.WarteabzugJeNacht);
+        * (1 + Freundlichkeit())) - Zufriedenheitsabzug(raum) - (LebenWirkt ? g.WarteabzugJeNacht : 0));
 
     /// <summary>Punkte, die direkt von der Zufriedenheit abgehen (Stufe 0.6: Gestank einer vollen Sammelstelle, −10).</summary>
     public Func<Raum, double> Zufriedenheitsabzug { get; set; } = _ => 0;
@@ -539,9 +545,9 @@ public sealed class Gaestesystem : ISpielsystem
         var e = _zufriedenheit.Erfuellung(raum, Math.Max(0, raum.BreiteM - _plan.Katalog[raum.ArtId].MinBreiteM), preis,
             bereitschaft, _aussen.HaltestelleStufe, _aussen.Stellplaetze, Imbisse.Fuer(raum) is not null);
         // Stufe 0.7 (M5): Nähe zu Imbiss und Bad gibt einen kleinen Bonus, nie einen Abzug.
-        if (Imbisse.NaeheFuer(raum, Imbisse.Offene()) is double imbissNah)
+        if (LebenWirkt && Imbisse.NaeheFuer(raum, Imbisse.Offene()) is double imbissNah)
             e = e with { Soziales = Math.Min(100, e.Soziales + Naehe.Bonus("imbiss") * imbissNah) };
-        if (_markt.BadZuteilung().TryGetValue(raum.Id, out int badId) && _plan.Finde(badId) is { } bad && Naehe.Wert(bad, raum) is double badNah)
+        if (LebenWirkt && _markt.BadZuteilung().TryGetValue(raum.Id, out int badId) && _plan.Finde(badId) is { } bad && Naehe.Wert(bad, raum) is double badNah)
             e = e with { Komfort = Math.Min(100, e.Komfort + Naehe.Bonus(bad.ArtId) * badNah) };
         double abzug = Komfortabzug(raum);
         if (abzug != 0) e = e with { Komfort = Math.Clamp(e.Komfort - abzug, 0, 100) };

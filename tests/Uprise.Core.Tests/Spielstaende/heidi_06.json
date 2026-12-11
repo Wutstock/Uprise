@@ -1,0 +1,2906 @@
+{
+  "format": 1,
+  "stufe": "0.4",
+  "spielart": "Motel",
+  "baufirma": {
+    "naechsteId": 32,
+    "naechsteGeplanteId": -29,
+    "auftraege": [
+      {
+        "id": 30,
+        "titel": "Kleiner Imbiss bei 13\u201319 m",
+        "raumId": 14,
+        "index": 0,
+        "stunden": 1.3358660221035368,
+        "schritte": [
+          {
+            "stunden": 1.5,
+            "preis": 18,
+            "teil": {
+              "id": -27,
+              "art": "Stuetze",
+              "material": "holz",
+              "x1": 76,
+              "y1": 12,
+              "x2": 76,
+              "y2": 24
+            }
+          },
+          {
+            "stunden": 10,
+            "preis": 600
+          }
+        ]
+      }
+    ]
+  },
+  "leitungen": {
+    "naechsteId": 15,
+    "liste": [
+      {
+        "id": 5,
+        "medium": "Strom",
+        "material": "kupfer_duenn",
+        "x1": 80,
+        "y1": 12,
+        "x2": 92,
+        "y2": 12,
+        "zustand": 1,
+        "fertig": true
+      },
+      {
+        "id": 6,
+        "medium": "Wasser",
+        "material": "verzinkt",
+        "x1": 80,
+        "y1": 12,
+        "x2": 92,
+        "y2": 12,
+        "zustand": 1,
+        "fertig": true
+      },
+      {
+        "id": 9,
+        "medium": "Strom",
+        "material": "kupfer_duenn",
+        "x1": 4,
+        "y1": 12,
+        "x2": 64,
+        "y2": 12,
+        "zustand": 1,
+        "fertig": true
+      },
+      {
+        "id": 10,
+        "medium": "Wasser",
+        "material": "verzinkt",
+        "x1": 4,
+        "y1": 12,
+        "x2": 64,
+        "y2": 12,
+        "zustand": 1,
+        "fertig": true
+      },
+      {
+        "id": 11,
+        "medium": "Strom",
+        "material": "kupfer_duenn",
+        "x1": 64,
+        "y1": 12,
+        "x2": 80,
+        "y2": 12,
+        "zustand": 1,
+        "fertig": true
+      },
+      {
+        "id": 12,
+        "medium": "Wasser",
+        "material": "verzinkt",
+        "x1": 64,
+        "y1": 12,
+        "x2": 80,
+        "y2": 12,
+        "zustand": 1,
+        "fertig": true
+      }
+    ],
+    "hausStrom": 0,
+    "hausWasser": 0,
+    "sicherungRaus": null
+  },
+  "geld": {
+    "grad": "normal",
+    "hotelname": "Hotel zur wilden Heidi",
+    "fundament": false,
+    "kontostand": 54.27,
+    "schuld": 2000,
+    "tageImMinus": 0,
+    "pleite": false,
+    "ohnePleite": false,
+    "buchungen": [
+      {
+        "tag": 1,
+        "gruppe": "Bau",
+        "text": "Reparatur Zimmer Einfach",
+        "betrag": -90,
+        "raum": 3
+      },
+      {
+        "tag": 1,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Zimmer Komfort",
+        "betrag": -618,
+        "raum": 6
+      },
+      {
+        "tag": 1,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Zimmer Einfach",
+        "betrag": -262,
+        "raum": 7
+      },
+      {
+        "tag": 1,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Zimmer Standard",
+        "betrag": -390,
+        "raum": 8
+      },
+      {
+        "tag": 1,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Treppe",
+        "betrag": -154,
+        "raum": 9
+      },
+      {
+        "tag": 1,
+        "gruppe": "Bau",
+        "text": "Bushaltestelle",
+        "betrag": -400
+      },
+      {
+        "tag": 1,
+        "gruppe": "Bau",
+        "text": "4 Stellpl\u00E4tze",
+        "betrag": -300
+      },
+      {
+        "tag": 1,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Kupferkabel d\u00FCnn",
+        "betrag": -15
+      },
+      {
+        "tag": 1,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Verzinktes Eisenrohr",
+        "betrag": -30
+      },
+      {
+        "tag": 1,
+        "gruppe": "Personal",
+        "text": "Lohn Doris Klingel",
+        "betrag": -22
+      },
+      {
+        "tag": 1,
+        "gruppe": "Personal",
+        "text": "Lohn Erwin Schraube",
+        "betrag": -20
+      },
+      {
+        "tag": 1,
+        "gruppe": "Betrieb",
+        "text": "Pacht",
+        "betrag": -10
+      },
+      {
+        "tag": 1,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 1
+      },
+      {
+        "tag": 1,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 2
+      },
+      {
+        "tag": 1,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 3
+      },
+      {
+        "tag": 1,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 4
+      },
+      {
+        "tag": 1,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 4
+      },
+      {
+        "tag": 1,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 5
+      },
+      {
+        "tag": 1,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 6
+      },
+      {
+        "tag": 1,
+        "gruppe": "Betrieb",
+        "text": "Materialunterhalt",
+        "betrag": -0.74
+      },
+      {
+        "tag": 1,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -1.5
+      },
+      {
+        "tag": 1,
+        "gruppe": "Betrieb",
+        "text": "Wasser",
+        "betrag": -1
+      },
+      {
+        "tag": 1,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 1
+      },
+      {
+        "tag": 1,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 2
+      },
+      {
+        "tag": 1,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 3
+      },
+      {
+        "tag": 1,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 4
+      },
+      {
+        "tag": 1,
+        "gruppe": "Betrieb",
+        "text": "Wasser",
+        "betrag": -1.55,
+        "raum": 4
+      },
+      {
+        "tag": 1,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 5
+      },
+      {
+        "tag": 1,
+        "gruppe": "Betrieb",
+        "text": "Unterhalt Leitungen",
+        "betrag": -0.02
+      },
+      {
+        "tag": 1,
+        "gruppe": "Betrieb",
+        "text": "Unterhalt Haltestelle und Parkplatz",
+        "betrag": -4
+      },
+      {
+        "tag": 2,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Kupferkabel d\u00FCnn",
+        "betrag": -9
+      },
+      {
+        "tag": 2,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Verzinktes Eisenrohr",
+        "betrag": -18
+      },
+      {
+        "tag": 2,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Verzinktes Eisenrohr",
+        "betrag": -24
+      },
+      {
+        "tag": 2,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Kupferkabel d\u00FCnn",
+        "betrag": -12
+      },
+      {
+        "tag": 2,
+        "gruppe": "Dienstleister",
+        "text": "M\u00FCllabfuhr",
+        "betrag": -7.5
+      },
+      {
+        "tag": 2,
+        "gruppe": "Personal",
+        "text": "Lohn Doris Klingel",
+        "betrag": -22
+      },
+      {
+        "tag": 2,
+        "gruppe": "Personal",
+        "text": "Lohn Erwin Schraube",
+        "betrag": -20
+      },
+      {
+        "tag": 2,
+        "gruppe": "Betrieb",
+        "text": "Pacht",
+        "betrag": -10
+      },
+      {
+        "tag": 2,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 1
+      },
+      {
+        "tag": 2,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 2
+      },
+      {
+        "tag": 2,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 3
+      },
+      {
+        "tag": 2,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 4
+      },
+      {
+        "tag": 2,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 4
+      },
+      {
+        "tag": 2,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 5
+      },
+      {
+        "tag": 2,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 6
+      },
+      {
+        "tag": 2,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 7
+      },
+      {
+        "tag": 2,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 8
+      },
+      {
+        "tag": 2,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 9
+      },
+      {
+        "tag": 2,
+        "gruppe": "Betrieb",
+        "text": "Materialunterhalt",
+        "betrag": -1.01
+      },
+      {
+        "tag": 2,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -1.5
+      },
+      {
+        "tag": 2,
+        "gruppe": "Betrieb",
+        "text": "Wasser",
+        "betrag": -1
+      },
+      {
+        "tag": 2,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 1
+      },
+      {
+        "tag": 2,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 2
+      },
+      {
+        "tag": 2,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 3
+      },
+      {
+        "tag": 2,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 4
+      },
+      {
+        "tag": 2,
+        "gruppe": "Betrieb",
+        "text": "Wasser",
+        "betrag": -1.55,
+        "raum": 4
+      },
+      {
+        "tag": 2,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 5
+      },
+      {
+        "tag": 2,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 6
+      },
+      {
+        "tag": 2,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 7
+      },
+      {
+        "tag": 2,
+        "gruppe": "Betrieb",
+        "text": "Unterhalt Leitungen",
+        "betrag": -0.05
+      },
+      {
+        "tag": 2,
+        "gruppe": "Betrieb",
+        "text": "Unterhalt Haltestelle und Parkplatz",
+        "betrag": -4
+      },
+      {
+        "tag": 2,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 7
+      },
+      {
+        "tag": 2,
+        "gruppe": "Betrieb",
+        "text": "Verbrauch",
+        "betrag": -2,
+        "raum": 7
+      },
+      {
+        "tag": 2,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 8
+      },
+      {
+        "tag": 2,
+        "gruppe": "Betrieb",
+        "text": "Verbrauch",
+        "betrag": -3,
+        "raum": 8
+      },
+      {
+        "tag": 2,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 2
+      },
+      {
+        "tag": 2,
+        "gruppe": "Betrieb",
+        "text": "Verbrauch",
+        "betrag": -2,
+        "raum": 2
+      },
+      {
+        "tag": 2,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 3
+      },
+      {
+        "tag": 2,
+        "gruppe": "Betrieb",
+        "text": "Verbrauch",
+        "betrag": -2,
+        "raum": 3
+      },
+      {
+        "tag": 2,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.5,
+        "raum": 7
+      },
+      {
+        "tag": 2,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.5,
+        "raum": 2
+      },
+      {
+        "tag": 2,
+        "gruppe": "Betrieb",
+        "text": "Wasser",
+        "betrag": -0.52,
+        "raum": 2
+      },
+      {
+        "tag": 2,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.5,
+        "raum": 3
+      },
+      {
+        "tag": 2,
+        "gruppe": "Betrieb",
+        "text": "Wasser",
+        "betrag": -0.52,
+        "raum": 3
+      },
+      {
+        "tag": 3,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Treppe",
+        "betrag": -172,
+        "raum": 10
+      },
+      {
+        "tag": 3,
+        "gruppe": "Zimmer",
+        "text": "\u00DCbernachtung Rucksacktourist",
+        "betrag": 16,
+        "raum": 7
+      },
+      {
+        "tag": 3,
+        "gruppe": "Zimmer",
+        "text": "\u00DCbernachtung Rucksacktourist",
+        "betrag": 40,
+        "raum": 2
+      },
+      {
+        "tag": 3,
+        "gruppe": "Zimmer",
+        "text": "\u00DCbernachtung Rucksacktourist",
+        "betrag": 40,
+        "raum": 3
+      },
+      {
+        "tag": 3,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Zimmer Standard",
+        "betrag": -390,
+        "raum": 11
+      },
+      {
+        "tag": 3,
+        "gruppe": "Finanzierung",
+        "text": "Kredit aufgenommen",
+        "betrag": 1000
+      },
+      {
+        "tag": 3,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Gemeinschaftsbad",
+        "betrag": -450,
+        "raum": 12
+      },
+      {
+        "tag": 3,
+        "gruppe": "Finanzierung",
+        "text": "Kredit aufgenommen",
+        "betrag": 1000
+      },
+      {
+        "tag": 3,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Kleiner Imbiss",
+        "betrag": -666,
+        "raum": 13
+      },
+      {
+        "tag": 3,
+        "gruppe": "Personal",
+        "text": "Lohn Doris Klingel",
+        "betrag": -22
+      },
+      {
+        "tag": 3,
+        "gruppe": "Personal",
+        "text": "Lohn Erwin Schraube",
+        "betrag": -20
+      },
+      {
+        "tag": 3,
+        "gruppe": "Betrieb",
+        "text": "Pacht",
+        "betrag": -10
+      },
+      {
+        "tag": 3,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 1
+      },
+      {
+        "tag": 3,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 2
+      },
+      {
+        "tag": 3,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 3
+      },
+      {
+        "tag": 3,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 4
+      },
+      {
+        "tag": 3,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 4
+      },
+      {
+        "tag": 3,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 5
+      },
+      {
+        "tag": 3,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 6
+      },
+      {
+        "tag": 3,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 7
+      },
+      {
+        "tag": 3,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 8
+      },
+      {
+        "tag": 3,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 9
+      },
+      {
+        "tag": 3,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 10
+      },
+      {
+        "tag": 3,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 11
+      },
+      {
+        "tag": 3,
+        "gruppe": "Betrieb",
+        "text": "Materialunterhalt",
+        "betrag": -1.31
+      },
+      {
+        "tag": 3,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -1.5
+      },
+      {
+        "tag": 3,
+        "gruppe": "Betrieb",
+        "text": "Wasser",
+        "betrag": -1
+      },
+      {
+        "tag": 3,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 1
+      },
+      {
+        "tag": 3,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 2
+      },
+      {
+        "tag": 3,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 3
+      },
+      {
+        "tag": 3,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 4
+      },
+      {
+        "tag": 3,
+        "gruppe": "Betrieb",
+        "text": "Wasser",
+        "betrag": -1.55,
+        "raum": 4
+      },
+      {
+        "tag": 3,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 5
+      },
+      {
+        "tag": 3,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 6
+      },
+      {
+        "tag": 3,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 7
+      },
+      {
+        "tag": 3,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 8
+      },
+      {
+        "tag": 3,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 11
+      },
+      {
+        "tag": 3,
+        "gruppe": "Betrieb",
+        "text": "Unterhalt Leitungen",
+        "betrag": -0.08
+      },
+      {
+        "tag": 3,
+        "gruppe": "Betrieb",
+        "text": "Unterhalt Haltestelle und Parkplatz",
+        "betrag": -4
+      },
+      {
+        "tag": 3,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 8
+      },
+      {
+        "tag": 3,
+        "gruppe": "Betrieb",
+        "text": "Verbrauch",
+        "betrag": -3,
+        "raum": 8
+      },
+      {
+        "tag": 3,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 6
+      },
+      {
+        "tag": 3,
+        "gruppe": "Betrieb",
+        "text": "Verbrauch",
+        "betrag": -4,
+        "raum": 6
+      },
+      {
+        "tag": 3,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.5,
+        "raum": 8
+      },
+      {
+        "tag": 3,
+        "gruppe": "Betrieb",
+        "text": "Wasser",
+        "betrag": -0.53,
+        "raum": 8
+      },
+      {
+        "tag": 3,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.5,
+        "raum": 6
+      },
+      {
+        "tag": 3,
+        "gruppe": "Betrieb",
+        "text": "Wasser",
+        "betrag": -0.52,
+        "raum": 6
+      },
+      {
+        "tag": 4,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Decke/Boden",
+        "betrag": -32
+      },
+      {
+        "tag": 4,
+        "gruppe": "Bau",
+        "text": "Bauauftrag St\u00FCtze",
+        "betrag": -15
+      },
+      {
+        "tag": 4,
+        "gruppe": "Bau",
+        "text": "Bauauftrag St\u00FCtze",
+        "betrag": -15
+      },
+      {
+        "tag": 4,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Decke/Boden",
+        "betrag": -16
+      },
+      {
+        "tag": 4,
+        "gruppe": "Bau",
+        "text": "Erstattung Kleiner Imbiss bei 13\u201319 m",
+        "betrag": 633
+      },
+      {
+        "tag": 4,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Decke/Boden",
+        "betrag": -32
+      },
+      {
+        "tag": 4,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Decke/Boden",
+        "betrag": -40
+      },
+      {
+        "tag": 4,
+        "gruppe": "Dienstleister",
+        "text": "M\u00FCllabfuhr",
+        "betrag": -8.5
+      },
+      {
+        "tag": 4,
+        "gruppe": "Personal",
+        "text": "Lohn Doris Klingel",
+        "betrag": -22
+      },
+      {
+        "tag": 4,
+        "gruppe": "Personal",
+        "text": "Lohn Erwin Schraube",
+        "betrag": -20
+      },
+      {
+        "tag": 4,
+        "gruppe": "Betrieb",
+        "text": "Pacht",
+        "betrag": -10
+      },
+      {
+        "tag": 4,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 1
+      },
+      {
+        "tag": 4,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 2
+      },
+      {
+        "tag": 4,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 3
+      },
+      {
+        "tag": 4,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 4
+      },
+      {
+        "tag": 4,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 4
+      },
+      {
+        "tag": 4,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 5
+      },
+      {
+        "tag": 4,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 6
+      },
+      {
+        "tag": 4,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 7
+      },
+      {
+        "tag": 4,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 8
+      },
+      {
+        "tag": 4,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 9
+      },
+      {
+        "tag": 4,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 10
+      },
+      {
+        "tag": 4,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 11
+      },
+      {
+        "tag": 4,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 12
+      },
+      {
+        "tag": 4,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 12
+      },
+      {
+        "tag": 4,
+        "gruppe": "Betrieb",
+        "text": "Materialunterhalt",
+        "betrag": -1.21
+      },
+      {
+        "tag": 4,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -1.5
+      },
+      {
+        "tag": 4,
+        "gruppe": "Betrieb",
+        "text": "Wasser",
+        "betrag": -1
+      },
+      {
+        "tag": 4,
+        "gruppe": "Betrieb",
+        "text": "Unterhalt Leitungen",
+        "betrag": -0.01
+      },
+      {
+        "tag": 4,
+        "gruppe": "Betrieb",
+        "text": "Unterhalt Haltestelle und Parkplatz",
+        "betrag": -4
+      },
+      {
+        "tag": 4,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 8
+      },
+      {
+        "tag": 4,
+        "gruppe": "Betrieb",
+        "text": "Verbrauch",
+        "betrag": -3,
+        "raum": 8
+      },
+      {
+        "tag": 4,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 6
+      },
+      {
+        "tag": 4,
+        "gruppe": "Betrieb",
+        "text": "Verbrauch",
+        "betrag": -4,
+        "raum": 6
+      },
+      {
+        "tag": 4,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 2
+      },
+      {
+        "tag": 4,
+        "gruppe": "Betrieb",
+        "text": "Verbrauch",
+        "betrag": -2,
+        "raum": 2
+      },
+      {
+        "tag": 4,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 3
+      },
+      {
+        "tag": 4,
+        "gruppe": "Betrieb",
+        "text": "Verbrauch",
+        "betrag": -2,
+        "raum": 3
+      },
+      {
+        "tag": 5,
+        "gruppe": "Bau",
+        "text": "Reparatur Zimmer Standard",
+        "betrag": -150,
+        "raum": 11
+      },
+      {
+        "tag": 5,
+        "gruppe": "Bau",
+        "text": "Reparatur Gemeinschaftsbad",
+        "betrag": -77.69,
+        "raum": 4
+      },
+      {
+        "tag": 5,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Kupferkabel d\u00FCnn",
+        "betrag": -45
+      },
+      {
+        "tag": 5,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Verzinktes Eisenrohr",
+        "betrag": -90
+      },
+      {
+        "tag": 5,
+        "gruppe": "Zimmer",
+        "text": "3 N\u00E4chte Rucksacktourist",
+        "betrag": 66,
+        "raum": 8
+      },
+      {
+        "tag": 5,
+        "gruppe": "Bau",
+        "text": "Reparatur St\u00FCtze",
+        "betrag": -0.02
+      },
+      {
+        "tag": 5,
+        "gruppe": "Bau",
+        "text": "Reparatur St\u00FCtze",
+        "betrag": -0.1
+      },
+      {
+        "tag": 5,
+        "gruppe": "Bau",
+        "text": "Bauauftrag St\u00FCtze",
+        "betrag": -15
+      },
+      {
+        "tag": 5,
+        "gruppe": "Bau",
+        "text": "Bauauftrag St\u00FCtze",
+        "betrag": -18
+      },
+      {
+        "tag": 5,
+        "gruppe": "Personal",
+        "text": "Lohn Doris Klingel",
+        "betrag": -22
+      },
+      {
+        "tag": 5,
+        "gruppe": "Personal",
+        "text": "Lohn Erwin Schraube",
+        "betrag": -20
+      },
+      {
+        "tag": 5,
+        "gruppe": "Betrieb",
+        "text": "Pacht",
+        "betrag": -10
+      },
+      {
+        "tag": 5,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 1
+      },
+      {
+        "tag": 5,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 2
+      },
+      {
+        "tag": 5,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 3
+      },
+      {
+        "tag": 5,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 4
+      },
+      {
+        "tag": 5,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 4
+      },
+      {
+        "tag": 5,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 5
+      },
+      {
+        "tag": 5,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 6
+      },
+      {
+        "tag": 5,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 7
+      },
+      {
+        "tag": 5,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 8
+      },
+      {
+        "tag": 5,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 9
+      },
+      {
+        "tag": 5,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 10
+      },
+      {
+        "tag": 5,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 11
+      },
+      {
+        "tag": 5,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 12
+      },
+      {
+        "tag": 5,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 12
+      },
+      {
+        "tag": 5,
+        "gruppe": "Betrieb",
+        "text": "Materialunterhalt",
+        "betrag": -1.39
+      },
+      {
+        "tag": 5,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -1.5
+      },
+      {
+        "tag": 5,
+        "gruppe": "Betrieb",
+        "text": "Wasser",
+        "betrag": -1
+      },
+      {
+        "tag": 5,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 1
+      },
+      {
+        "tag": 5,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 2
+      },
+      {
+        "tag": 5,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 3
+      },
+      {
+        "tag": 5,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 4
+      },
+      {
+        "tag": 5,
+        "gruppe": "Betrieb",
+        "text": "Wasser",
+        "betrag": -1.52,
+        "raum": 4
+      },
+      {
+        "tag": 5,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 5
+      },
+      {
+        "tag": 5,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 6
+      },
+      {
+        "tag": 5,
+        "gruppe": "Betrieb",
+        "text": "Unterhalt Leitungen",
+        "betrag": -0.08
+      },
+      {
+        "tag": 5,
+        "gruppe": "Betrieb",
+        "text": "Unterhalt Haltestelle und Parkplatz",
+        "betrag": -4
+      },
+      {
+        "tag": 5,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 6
+      },
+      {
+        "tag": 5,
+        "gruppe": "Betrieb",
+        "text": "Verbrauch",
+        "betrag": -4,
+        "raum": 6
+      },
+      {
+        "tag": 5,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 2
+      },
+      {
+        "tag": 5,
+        "gruppe": "Betrieb",
+        "text": "Verbrauch",
+        "betrag": -2,
+        "raum": 2
+      },
+      {
+        "tag": 5,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 3
+      },
+      {
+        "tag": 5,
+        "gruppe": "Betrieb",
+        "text": "Verbrauch",
+        "betrag": -2,
+        "raum": 3
+      },
+      {
+        "tag": 5,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 8
+      },
+      {
+        "tag": 5,
+        "gruppe": "Betrieb",
+        "text": "Verbrauch",
+        "betrag": -3,
+        "raum": 8
+      },
+      {
+        "tag": 5,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 11
+      },
+      {
+        "tag": 5,
+        "gruppe": "Betrieb",
+        "text": "Verbrauch",
+        "betrag": -3,
+        "raum": 11
+      },
+      {
+        "tag": 5,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 7
+      },
+      {
+        "tag": 5,
+        "gruppe": "Betrieb",
+        "text": "Verbrauch",
+        "betrag": -2,
+        "raum": 7
+      },
+      {
+        "tag": 5,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.5,
+        "raum": 6
+      },
+      {
+        "tag": 5,
+        "gruppe": "Betrieb",
+        "text": "Wasser",
+        "betrag": -0.51,
+        "raum": 6
+      },
+      {
+        "tag": 5,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.5,
+        "raum": 2
+      },
+      {
+        "tag": 5,
+        "gruppe": "Betrieb",
+        "text": "Wasser",
+        "betrag": -0.51,
+        "raum": 2
+      },
+      {
+        "tag": 5,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.5,
+        "raum": 3
+      },
+      {
+        "tag": 5,
+        "gruppe": "Betrieb",
+        "text": "Wasser",
+        "betrag": -0.51,
+        "raum": 3
+      },
+      {
+        "tag": 6,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Decke/Boden",
+        "betrag": -112
+      },
+      {
+        "tag": 6,
+        "gruppe": "Bau",
+        "text": "Reparatur Gemeinschaftsbad",
+        "betrag": -200,
+        "raum": 12
+      },
+      {
+        "tag": 6,
+        "gruppe": "Zimmer",
+        "text": "2 N\u00E4chte Rucksacktourist",
+        "betrag": 80,
+        "raum": 2
+      },
+      {
+        "tag": 6,
+        "gruppe": "Zimmer",
+        "text": "2 N\u00E4chte Rucksacktourist",
+        "betrag": 32,
+        "raum": 3
+      },
+      {
+        "tag": 6,
+        "gruppe": "Zimmer",
+        "text": "\u00DCbernachtung Rucksacktourist",
+        "betrag": 16,
+        "raum": 7
+      },
+      {
+        "tag": 6,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Kupferkabel d\u00FCnn",
+        "betrag": -12
+      },
+      {
+        "tag": 6,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Verzinktes Eisenrohr",
+        "betrag": -24
+      },
+      {
+        "tag": 6,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Verzinktes Eisenrohr",
+        "betrag": -24
+      },
+      {
+        "tag": 6,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Kupferkabel d\u00FCnn",
+        "betrag": -18
+      },
+      {
+        "tag": 6,
+        "gruppe": "Dienstleister",
+        "text": "M\u00FCllabfuhr",
+        "betrag": -12
+      },
+      {
+        "tag": 6,
+        "gruppe": "Personal",
+        "text": "Lohn Doris Klingel",
+        "betrag": -22
+      },
+      {
+        "tag": 6,
+        "gruppe": "Personal",
+        "text": "Lohn Erwin Schraube",
+        "betrag": -20
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Pacht",
+        "betrag": -10
+      },
+      {
+        "tag": 6,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 1
+      },
+      {
+        "tag": 6,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 2
+      },
+      {
+        "tag": 6,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 3
+      },
+      {
+        "tag": 6,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 4
+      },
+      {
+        "tag": 6,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 4
+      },
+      {
+        "tag": 6,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 5
+      },
+      {
+        "tag": 6,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 6
+      },
+      {
+        "tag": 6,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 7
+      },
+      {
+        "tag": 6,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 8
+      },
+      {
+        "tag": 6,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 9
+      },
+      {
+        "tag": 6,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 10
+      },
+      {
+        "tag": 6,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 11
+      },
+      {
+        "tag": 6,
+        "gruppe": "Dienstleister",
+        "text": "Wartung",
+        "betrag": -1.05,
+        "raum": 12
+      },
+      {
+        "tag": 6,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 12
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Materialunterhalt",
+        "betrag": -1.67
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -1.5
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Wasser",
+        "betrag": -1
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 1
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 2
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 3
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 4
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Wasser",
+        "betrag": -1.52,
+        "raum": 4
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 5
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 6
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 7
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 8
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 9
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 10
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 11
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.3,
+        "raum": 12
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Wasser",
+        "betrag": -1.53,
+        "raum": 12
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Unterhalt Leitungen",
+        "betrag": -0.12
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Unterhalt Haltestelle und Parkplatz",
+        "betrag": -4
+      },
+      {
+        "tag": 6,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 6
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Verbrauch",
+        "betrag": -4,
+        "raum": 6
+      },
+      {
+        "tag": 6,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 8
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Verbrauch",
+        "betrag": -3,
+        "raum": 8
+      },
+      {
+        "tag": 6,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 11
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Verbrauch",
+        "betrag": -3,
+        "raum": 11
+      },
+      {
+        "tag": 6,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 7
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Verbrauch",
+        "betrag": -2,
+        "raum": 7
+      },
+      {
+        "tag": 6,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 2
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Verbrauch",
+        "betrag": -2,
+        "raum": 2
+      },
+      {
+        "tag": 6,
+        "gruppe": "Dienstleister",
+        "text": "Reinigungsfirma",
+        "betrag": -3,
+        "raum": 3
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Verbrauch",
+        "betrag": -2,
+        "raum": 3
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.5,
+        "raum": 6
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Wasser",
+        "betrag": -0.51,
+        "raum": 6
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.5,
+        "raum": 8
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Wasser",
+        "betrag": -0.52,
+        "raum": 8
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.5,
+        "raum": 11
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Wasser",
+        "betrag": -0.52,
+        "raum": 11
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.5,
+        "raum": 7
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Wasser",
+        "betrag": -0.52,
+        "raum": 7
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.5,
+        "raum": 2
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Wasser",
+        "betrag": -0.51,
+        "raum": 2
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Strom",
+        "betrag": -0.5,
+        "raum": 3
+      },
+      {
+        "tag": 6,
+        "gruppe": "Betrieb",
+        "text": "Wasser",
+        "betrag": -0.51,
+        "raum": 3
+      },
+      {
+        "tag": 7,
+        "gruppe": "Zimmer",
+        "text": "4 N\u00E4chte Standardgast",
+        "betrag": 340,
+        "raum": 6
+      },
+      {
+        "tag": 7,
+        "gruppe": "Bau",
+        "text": "Bauauftrag Kleiner Imbiss",
+        "betrag": -618,
+        "raum": 14
+      },
+      {
+        "tag": 7,
+        "gruppe": "Bau",
+        "text": "Bauauftrag St\u00FCtze",
+        "betrag": -16.5
+      }
+    ],
+    "bautrupps": 1,
+    "berichte": null
+  },
+  "gaeste": {
+    "bewertung": 1.9442822294372295,
+    "ruf": 2.0452523267877436,
+    "haltestelle": 1,
+    "stellplaetze": 4,
+    "stufe2Erlaubt": false,
+    "naechsteId": 15,
+    "checkinsHeute": 0,
+    "gaeste": [
+      {
+        "id": 9,
+        "klasse": "standard",
+        "zimmer": 8,
+        "ankunft": 5,
+        "abreise": 9,
+        "preis": 22,
+        "bereitschaft": 63.24999999999999,
+        "mangelhaft": true,
+        "art": "Bus",
+        "minute": 721
+      },
+      {
+        "id": 12,
+        "klasse": "rucksack",
+        "zimmer": 7,
+        "ankunft": 6,
+        "abreise": 8,
+        "preis": 16,
+        "bereitschaft": 44,
+        "mangelhaft": true,
+        "art": "Bus",
+        "minute": 721
+      },
+      {
+        "id": 13,
+        "klasse": "rucksack",
+        "zimmer": 2,
+        "ankunft": 6,
+        "abreise": 9,
+        "preis": 40,
+        "bereitschaft": 44,
+        "mangelhaft": false,
+        "art": "Bus",
+        "minute": 722
+      },
+      {
+        "id": 14,
+        "klasse": "rucksack",
+        "zimmer": 3,
+        "ankunft": 6,
+        "abreise": 8,
+        "preis": 40,
+        "bereitschaft": 44,
+        "mangelhaft": false,
+        "art": "Bus",
+        "minute": 961
+      }
+    ],
+    "plan": [
+      {
+        "minute": 1061,
+        "klasse": "standard",
+        "art": "Auto"
+      }
+    ],
+    "stimmen": [
+      {
+        "tag": 3,
+        "wert": 30
+      },
+      {
+        "tag": 3,
+        "wert": 51.66162012987012
+      },
+      {
+        "tag": 3,
+        "wert": 53.50987012987013
+      },
+      {
+        "tag": 4,
+        "wert": 0
+      },
+      {
+        "tag": 5,
+        "wert": 30
+      },
+      {
+        "tag": 6,
+        "wert": 51.64233441558441
+      },
+      {
+        "tag": 6,
+        "wert": 30
+      },
+      {
+        "tag": 6,
+        "wert": 30
+      },
+      {
+        "tag": 7,
+        "wert": 64.05595238095238
+      },
+      {
+        "tag": 7,
+        "wert": 0
+      }
+    ],
+    "weitergezogen": {
+      "kein Zimmer frei": 1
+    },
+    "belegung": [
+      {
+        "tag": 1,
+        "belegt": 0,
+        "zimmer": 3
+      },
+      {
+        "tag": 2,
+        "belegt": 4,
+        "zimmer": 5
+      },
+      {
+        "tag": 3,
+        "belegt": 2,
+        "zimmer": 6
+      },
+      {
+        "tag": 4,
+        "belegt": 4,
+        "zimmer": 5
+      },
+      {
+        "tag": 5,
+        "belegt": 6,
+        "zimmer": 6
+      },
+      {
+        "tag": 6,
+        "belegt": 6,
+        "zimmer": 6
+      }
+    ]
+  },
+  "personal": {
+    "naechsteId": 6,
+    "team": [
+      {
+        "id": 1,
+        "rolle": "rezeption",
+        "name": "Doris Klingel",
+        "stufe": 1,
+        "lohn": 22,
+        "alter": 54,
+        "seit": 1,
+        "aussehen": 112648
+      },
+      {
+        "id": 2,
+        "rolle": "hausmeister",
+        "name": "Erwin Schraube",
+        "stufe": 1,
+        "eigenschaft": "gruendlich",
+        "lohn": 20,
+        "alter": 61,
+        "seit": 1,
+        "aussehen": 120567
+      }
+    ],
+    "bewerber": [
+      {
+        "id": 3,
+        "rolle": "imbiss",
+        "name": "Timo Heizk\u00F6rper",
+        "stufe": 1,
+        "eigenschaft": "fleissig",
+        "lohn": 22,
+        "alter": 41,
+        "seit": 1,
+        "aussehen": 287349542
+      },
+      {
+        "id": 4,
+        "rolle": "reinigung",
+        "name": "Ilias Fu\u00DFmatte",
+        "stufe": 1,
+        "eigenschaft": "freundlich",
+        "lohn": 18.9,
+        "alter": 36,
+        "seit": 1,
+        "aussehen": 908372212
+      },
+      {
+        "id": 5,
+        "rolle": "forscher",
+        "name": "Gregor Schaumstoff",
+        "stufe": 1,
+        "eigenschaft": "freundlich",
+        "lohn": 84,
+        "alter": 63,
+        "seit": 1,
+        "aussehen": 1556836557
+      }
+    ]
+  },
+  "forschung": {
+    "fertig": [],
+    "punkte": {
+      "mauerwerk": 5
+    },
+    "boost": {
+      "mauerwerk": 5
+    },
+    "schlange": [],
+    "letzteRate": 1
+  },
+  "meilensteine": {
+    "rekorde": [
+      {
+        "wert": "gaeste",
+        "hoechst": 6,
+        "tag": 5
+      },
+      {
+        "wert": "kasse",
+        "hoechst": 2292,
+        "tag": 1
+      },
+      {
+        "wert": "sterne",
+        "hoechst": 3,
+        "tag": 4
+      },
+      {
+        "wert": "stockwerke",
+        "hoechst": 2,
+        "tag": 3
+      },
+      {
+        "wert": "tagesgewinn",
+        "hoechst": 2.260000000000016,
+        "tag": 3
+      },
+      {
+        "wert": "zimmer",
+        "hoechst": 6,
+        "tag": 3
+      }
+    ],
+    "erreicht": {
+      "erster_gast": 2,
+      "gaeste_5": 3,
+      "sterne_3": 4,
+      "stockwerke_2": 3,
+      "zimmer_5": 2
+    }
+  },
+  "betrieb": {
+    "sauberkeit": null,
+    "reinigungsfirma": null,
+    "muell": 0,
+    "abfuhrAlleTage": 2,
+    "naechsteAbfuhr": 9,
+    "ueberlastet": null
+  },
+  "naechsteRaumId": 15,
+  "raeume": [
+    {
+      "id": 1,
+      "art": "rezeption",
+      "von": 1,
+      "bis": 4,
+      "stockwerk": 0,
+      "zustand": 0.6288571428571427,
+      "kaputt": false
+    },
+    {
+      "id": 2,
+      "art": "zimmer_einfach",
+      "von": 4,
+      "bis": 7,
+      "stockwerk": 0,
+      "zustand": 0.6288571428571427,
+      "kaputt": false,
+      "ofen": true
+    },
+    {
+      "id": 3,
+      "art": "zimmer_einfach",
+      "von": 7,
+      "bis": 10,
+      "stockwerk": 0,
+      "zustand": 0.9828571428571427,
+      "kaputt": false,
+      "ofen": true
+    },
+    {
+      "id": 4,
+      "art": "gemeinschaftsbad",
+      "von": 10,
+      "bis": 13,
+      "stockwerk": 0,
+      "zustand": 0.9942857142857142,
+      "kaputt": false
+    },
+    {
+      "id": 5,
+      "art": "abstellraum",
+      "von": 13,
+      "bis": 15,
+      "stockwerk": 0,
+      "zustand": 0.6058571428571426,
+      "kaputt": false
+    },
+    {
+      "id": 6,
+      "art": "zimmer_komfort",
+      "von": 15,
+      "bis": 20,
+      "stockwerk": 0,
+      "zustand": 0.9828571428571427,
+      "kaputt": false,
+      "ofen": true
+    },
+    {
+      "id": 7,
+      "art": "zimmer_einfach",
+      "von": 20,
+      "bis": 23,
+      "stockwerk": 0,
+      "zustand": 0.9828571428571427,
+      "kaputt": false,
+      "ofen": true
+    },
+    {
+      "id": 8,
+      "art": "zimmer_standard",
+      "von": 23,
+      "bis": 27,
+      "stockwerk": 0,
+      "zustand": 0.9828571428571427,
+      "kaputt": false,
+      "ofen": true
+    },
+    {
+      "id": 9,
+      "art": "treppe",
+      "von": 27,
+      "bis": 29,
+      "stockwerk": 0,
+      "zustand": 0.9828571428571427,
+      "kaputt": false
+    },
+    {
+      "id": 10,
+      "art": "treppe",
+      "von": 27,
+      "bis": 29,
+      "stockwerk": 1,
+      "zustand": 0.9885714285714284,
+      "kaputt": false
+    },
+    {
+      "id": 11,
+      "art": "zimmer_standard",
+      "von": 23,
+      "bis": 27,
+      "stockwerk": 1,
+      "zustand": 0,
+      "kaputt": true,
+      "ofen": true
+    },
+    {
+      "id": 12,
+      "art": "gemeinschaftsbad",
+      "von": 19,
+      "bis": 23,
+      "stockwerk": 1,
+      "zustand": 0.9971428571428571,
+      "kaputt": false
+    },
+    {
+      "id": 14,
+      "art": "imbiss",
+      "von": 13,
+      "bis": 19,
+      "stockwerk": 1,
+      "zustand": 1,
+      "kaputt": false,
+      "imBau": true
+    }
+  ],
+  "naechsteId": 40,
+  "bauteile": [
+    {
+      "id": 1,
+      "art": "Stuetze",
+      "material": "holz",
+      "x1": 4,
+      "y1": 0,
+      "x2": 4,
+      "y2": 12
+    },
+    {
+      "id": 2,
+      "art": "Stuetze",
+      "material": "holz",
+      "x1": 16,
+      "y1": 0,
+      "x2": 16,
+      "y2": 12
+    },
+    {
+      "id": 3,
+      "art": "Stuetze",
+      "material": "holz",
+      "x1": 28,
+      "y1": 0,
+      "x2": 28,
+      "y2": 12
+    },
+    {
+      "id": 4,
+      "art": "Stuetze",
+      "material": "holz",
+      "x1": 40,
+      "y1": 0,
+      "x2": 40,
+      "y2": 12
+    },
+    {
+      "id": 5,
+      "art": "Stuetze",
+      "material": "holz",
+      "x1": 52,
+      "y1": 0,
+      "x2": 52,
+      "y2": 12
+    },
+    {
+      "id": 6,
+      "art": "Stuetze",
+      "material": "holz",
+      "x1": 60,
+      "y1": 0,
+      "x2": 60,
+      "y2": 12
+    },
+    {
+      "id": 8,
+      "art": "Stuetze",
+      "material": "holz",
+      "x1": 80,
+      "y1": 0,
+      "x2": 80,
+      "y2": 12
+    },
+    {
+      "id": 10,
+      "art": "Stuetze",
+      "material": "holz",
+      "x1": 92,
+      "y1": 0,
+      "x2": 92,
+      "y2": 12
+    },
+    {
+      "id": 11,
+      "art": "Decke",
+      "material": "holz",
+      "x1": 80,
+      "y1": 12,
+      "x2": 92,
+      "y2": 12
+    },
+    {
+      "id": 12,
+      "art": "Stuetze",
+      "material": "holz",
+      "x1": 108,
+      "y1": 0,
+      "x2": 108,
+      "y2": 12
+    },
+    {
+      "id": 14,
+      "art": "Stuetze",
+      "material": "holz",
+      "x1": 116,
+      "y1": 0,
+      "x2": 116,
+      "y2": 12
+    },
+    {
+      "id": 15,
+      "art": "Decke",
+      "material": "holz",
+      "x1": 108,
+      "y1": 12,
+      "x2": 116,
+      "y2": 12
+    },
+    {
+      "id": 16,
+      "art": "Stuetze",
+      "material": "holz",
+      "x1": 108,
+      "y1": 12,
+      "x2": 108,
+      "y2": 24
+    },
+    {
+      "id": 17,
+      "art": "Stuetze",
+      "material": "holz",
+      "x1": 116,
+      "y1": 12,
+      "x2": 116,
+      "y2": 24
+    },
+    {
+      "id": 18,
+      "art": "Decke",
+      "material": "holz",
+      "x1": 108,
+      "y1": 24,
+      "x2": 116,
+      "y2": 24
+    },
+    {
+      "id": 19,
+      "art": "Stuetze",
+      "material": "holz",
+      "x1": 92,
+      "y1": 12,
+      "x2": 92,
+      "y2": 24
+    },
+    {
+      "id": 23,
+      "art": "Stuetze",
+      "material": "holz",
+      "x1": 52,
+      "y1": 12,
+      "x2": 52,
+      "y2": 24
+    },
+    {
+      "id": 24,
+      "art": "Decke",
+      "material": "holz",
+      "x1": 4,
+      "y1": 12,
+      "x2": 16,
+      "y2": 12
+    },
+    {
+      "id": 25,
+      "art": "Decke",
+      "material": "holz",
+      "x1": 16,
+      "y1": 12,
+      "x2": 28,
+      "y2": 12
+    },
+    {
+      "id": 26,
+      "art": "Decke",
+      "material": "holz",
+      "x1": 28,
+      "y1": 12,
+      "x2": 40,
+      "y2": 12
+    },
+    {
+      "id": 27,
+      "art": "Decke",
+      "material": "holz",
+      "x1": 40,
+      "y1": 12,
+      "x2": 52,
+      "y2": 12
+    },
+    {
+      "id": 32,
+      "art": "Stuetze",
+      "material": "holz",
+      "x1": 70,
+      "y1": 0,
+      "x2": 70,
+      "y2": 10
+    },
+    {
+      "id": 33,
+      "art": "Decke",
+      "material": "holz",
+      "x1": 52,
+      "y1": 12,
+      "x2": 60,
+      "y2": 12
+    },
+    {
+      "id": 35,
+      "art": "Decke",
+      "material": "holz",
+      "x1": 60,
+      "y1": 12,
+      "x2": 80,
+      "y2": 12
+    },
+    {
+      "id": 36,
+      "art": "Stuetze",
+      "material": "holz",
+      "x1": 83,
+      "y1": 0,
+      "x2": 83,
+      "y2": 10
+    },
+    {
+      "id": 37,
+      "art": "Stuetze",
+      "material": "holz",
+      "x1": 85,
+      "y1": 0,
+      "x2": 85,
+      "y2": 12
+    },
+    {
+      "id": 38,
+      "art": "Decke",
+      "material": "holz",
+      "x1": 52,
+      "y1": 24,
+      "x2": 108,
+      "y2": 24
+    },
+    {
+      "id": 39,
+      "art": "Stuetze",
+      "material": "holz",
+      "x1": 101,
+      "y1": 0,
+      "x2": 101,
+      "y2": 11
+    }
+  ],
+  "naechsteLastId": 1,
+  "spielminuten": 9611.804972001064,
+  "boden": {
+    "startzahl": 951724,
+    "abschnitte": [
+      {
+        "von": 0,
+        "bis": 20,
+        "schichten": [
+          {
+            "art": "lehm",
+            "bis": 1000
+          }
+        ]
+      },
+      {
+        "von": 20,
+        "bis": 24,
+        "schichten": [
+          {
+            "art": "moor",
+            "bis": 2
+          },
+          {
+            "art": "lehm",
+            "bis": 1000
+          }
+        ]
+      },
+      {
+        "von": 24,
+        "bis": 30,
+        "schichten": [
+          {
+            "art": "lehm",
+            "bis": 1000
+          }
+        ]
+      }
+    ]
+  },
+  "setzungen": {
+    "fundamente": [],
+    "fuesse": [
+      {
+        "x": 80,
+        "meter": 0.019279775455077135
+      },
+      {
+        "x": 85,
+        "meter": 0.01333827207160957
+      },
+      {
+        "x": 92,
+        "meter": 0.017341603514104874
+      }
+    ]
+  },
+  "schaden": [
+    {
+      "id": 12,
+      "anteil": 1.6670468221018114E-12
+    },
+    {
+      "id": 15,
+      "anteil": 0.5389235600226516
+    },
+    {
+      "id": 18,
+      "anteil": 0.783082123350425
+    },
+    {
+      "id": 33,
+      "anteil": 0.4578882890261619
+    },
+    {
+      "id": 38,
+      "anteil": 0.037683590664115404
+    }
+  ],
+  "zustand": [
+    {
+      "id": 1,
+      "anteil": 0.5828571428571426
+    },
+    {
+      "id": 2,
+      "anteil": 0.5828571428571426
+    },
+    {
+      "id": 3,
+      "anteil": 0.5828571428571426
+    },
+    {
+      "id": 4,
+      "anteil": 0.5828571428571426
+    },
+    {
+      "id": 5,
+      "anteil": 0.5828571428571426
+    },
+    {
+      "id": 6,
+      "anteil": 0.5828571428571426
+    },
+    {
+      "id": 8,
+      "anteil": 0.9942857142857142
+    },
+    {
+      "id": 10,
+      "anteil": 0.9828571428571427
+    },
+    {
+      "id": 11,
+      "anteil": 0.9857142857142855
+    },
+    {
+      "id": 12,
+      "anteil": 0.9857142857142855
+    },
+    {
+      "id": 14,
+      "anteil": 0.9857142857142855
+    },
+    {
+      "id": 15,
+      "anteil": 0.9857142857142855
+    },
+    {
+      "id": 16,
+      "anteil": 0.9885714285714284
+    },
+    {
+      "id": 17,
+      "anteil": 0.9885714285714284
+    },
+    {
+      "id": 18,
+      "anteil": 0.9885714285714284
+    },
+    {
+      "id": 19,
+      "anteil": 0.9885714285714284
+    },
+    {
+      "id": 23,
+      "anteil": 0.9914285714285713
+    },
+    {
+      "id": 24,
+      "anteil": 0.5828571428571426
+    },
+    {
+      "id": 25,
+      "anteil": 0.5828571428571426
+    },
+    {
+      "id": 26,
+      "anteil": 0.5828571428571426
+    },
+    {
+      "id": 27,
+      "anteil": 0.5828571428571426
+    },
+    {
+      "id": 32,
+      "anteil": 0.9942857142857142
+    },
+    {
+      "id": 33,
+      "anteil": 0.9914285714285713
+    },
+    {
+      "id": 35,
+      "anteil": 0.9942857142857142
+    },
+    {
+      "id": 36,
+      "anteil": 0.9942857142857142
+    },
+    {
+      "id": 37,
+      "anteil": 0.9942857142857142
+    },
+    {
+      "id": 38,
+      "anteil": 0.9971428571428571
+    }
+  ],
+  "truemmer": [
+    {
+      "id": 9,
+      "von": 23,
+      "bis": 27,
+      "material": "holz",
+      "tonnen": 1.92
+    }
+  ]
+}
