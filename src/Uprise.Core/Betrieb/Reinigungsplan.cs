@@ -33,10 +33,13 @@ public sealed class Reinigungsplan
     /// <summary>Gibt es einen benutzbaren Abstellraum (Putzmittel)?</summary>
     public bool HatAbstellraum => _plan.Raeume.Any(r => r.ArtId == "abstellraum" && r.Benutzbar);
 
+    /// <summary>Überlastete Kräfte schaffen weniger (Stufe 0.6, Teil E: 0,8).</summary>
+    public Func<double> Arbeitsfaktor { get; init; } = () => 1;
+
     /// <summary>Aufgaben am Tag für diese Kräfte.</summary>
     public double Leistung(IEnumerable<Mitarbeiter> kraefte) =>
         kraefte.Where(m => m.Rolle == Rolle).Sum(m => _regeln.ReinigungenJeTag * _regeln.Tempo(m))
-        * (HatAbstellraum ? 1 : _regeln.ReinigungOhneAbstellraum);
+        * (HatAbstellraum ? 1 : _regeln.ReinigungOhneAbstellraum) * Arbeitsfaktor();
 
     /// <summary>Die eigenen Kräfte putzen; danach steht in <see cref="HeuteGeputzt"/>, was erledigt ist.</summary>
     public IReadOnlySet<int> Putzen(IEnumerable<Mitarbeiter> kraefte)

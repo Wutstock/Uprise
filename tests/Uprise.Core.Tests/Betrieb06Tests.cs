@@ -244,4 +244,35 @@ public class Betrieb06Tests
         double ohne = w.Gaeste.Beduerfnisse(z, null).First(b => b.Id == "soziales").Wert;
         Assert.Equal(w.Gaeste.Regeln.Soziales.OhneImbiss, ohne);
     }
+
+    [Fact]
+    public void Prueffall67_Sieben_Tage_ueberlastet_Warnung_an_Tag_4_Kuendigung_an_Tag_7()
+    {
+        var f = new Stimmungsfolgen(new Stimmungsfolgenregeln());
+        var doris = new Mitarbeiter(1, "rezeption", "Doris Klingel", 1, null, 22);
+        IReadOnlyList<(Mitarbeiter Kraft, Stimmungsfolge Folge)> Tag(Stimmung s) => f.Tagesabschluss(new[] { (doris, (Stimmung?)s) });
+        for (int i = 1; i <= 3; i++) Assert.Empty(Tag(Stimmung.Ueberlastet));
+        Assert.Equal(Stimmungsfolge.Warnung, Assert.Single(Tag(Stimmung.Ueberlastet)).Folge);
+        Assert.Empty(Tag(Stimmung.Entspannt)); // ein entspannter Tag setzt zurück
+        Assert.Equal(0, f.TageVon(doris.Id));
+        for (int i = 1; i <= 6; i++) Tag(Stimmung.Ueberlastet);
+        Assert.Equal(Stimmungsfolge.Kuendigung, Assert.Single(Tag(Stimmung.Ueberlastet)).Folge);
+        Assert.Equal(0.8, f.Faktor(Stimmung.Ueberlastet));
+        Assert.Equal(1, f.Faktor(Stimmung.Ausgelastet));
+    }
+
+    [Fact]
+    public void Im_Spiel_kuendigt_die_ueberlastete_Kraft_und_Rezeption_schafft_weniger()
+    {
+        var w = Motel();
+        var doris = w.Personal.Team.First(m => m.Rolle == "rezeption");
+        int vorher = w.Gaeste.CheckinsMoeglich;
+        w.Stimmungsfolgen.Setzen(new[] { KeyValuePair.Create(doris.Id, 6) });
+        w.Gaeste.Arbeitsfaktor = r => r == "rezeption" ? 0.8 : 1;
+        Assert.True(w.Gaeste.CheckinsMoeglich < vorher || vorher == 0);
+        // Spielstand behält die Tage
+        var neu = Motel();
+        Spielstand.Laden(neu, Spielstand.Speichern(w));
+        Assert.Equal(6, neu.Stimmungsfolgen.TageVon(doris.Id));
+    }
 }

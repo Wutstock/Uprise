@@ -116,7 +116,10 @@ public sealed class Gaestesystem : ISpielsystem
     /// <summary>Schild am leeren Tresen: „geschlossen · 6–22 Uhr“ (T-98).</summary>
     public string RezeptionNachtsSchild => T("geschlossen · {0}–{1} Uhr", _regeln.Rezeption.VonStunde, _regeln.Rezeption.BisStunde);
 
-    public int CheckinsMoeglich => (int)(Rezeptionskraefte * _regeln.Rezeption.CheckinsJeKraft * RezeptionsFaktor);
+    public int CheckinsMoeglich => (int)(Rezeptionskraefte * _regeln.Rezeption.CheckinsJeKraft * RezeptionsFaktor * Arbeitsfaktor("rezeption"));
+
+    /// <summary>Arbeitsfaktor einer Rolle: 1, überlastet 0,8 (Stufe 0.6, Teil E).</summary>
+    public Func<string, double> Arbeitsfaktor { get; set; } = _ => 1;
 
     /// <summary>Pflicht je Raum (Stufe 0.5); siehe <see cref="Zimmermarkt.Versorgt"/>.</summary>
     public Func<Raum, bool> Versorgt { get => _markt.Versorgt; set => _markt.Versorgt = value; }
@@ -216,14 +219,15 @@ public sealed class Gaestesystem : ISpielsystem
     /// <summary>Was die Gäste im Haus je Nacht bringen: Zimmerpreis plus erwarteter Imbiss-Gewinn (Hochrechnung, T-95).</summary>
     public double EinnahmenJeNachtJetzt() =>
         _gaeste.Sum(g => g.PreisJeNacht)
-        + (ImbissOffen ? GaesteMitImbiss() * _regeln.Imbiss.Anteil * (_regeln.Imbiss.Umsatz - _regeln.Imbiss.Wareneinsatz) : 0);
+        + (ImbissOffen ? GaesteMitImbiss() * _regeln.Imbiss.Anteil * Arbeitsfaktor("imbiss") * (_regeln.Imbiss.Umsatz - _regeln.Imbiss.Wareneinsatz) : 0);
 
     private void ImbissBuchen(int tag)
     {
         int moeglich = GaesteMitImbiss();
         if (moeglich == 0) return;
         var z = Zufall.Fuer(_startzahl(), tag, -1);
-        int kaeufer = Enumerable.Range(0, moeglich).Count(_ => z.NextDouble() < _regeln.Imbiss.Anteil);
+        double anteil = _regeln.Imbiss.Anteil * Arbeitsfaktor("imbiss");
+        int kaeufer = Enumerable.Range(0, moeglich).Count(_ => z.NextDouble() < anteil);
         if (kaeufer == 0) return;
         _kasse.Buchen(Buchungsgruppe.Imbiss, T("Imbiss: {0} Gäste", kaeufer), kaeufer * _regeln.Imbiss.Umsatz, tag: tag);
         _kasse.Buchen(Buchungsgruppe.Imbiss, T("Imbiss: Wareneinsatz"), -kaeufer * _regeln.Imbiss.Wareneinsatz, tag: tag);
