@@ -31,6 +31,7 @@ public sealed class Gaesteregeln
     public ImbissDto Imbiss { get; init; } = new();
     public AnbindungDto Anbindung { get; init; } = new();
     public SozialesDto Soziales { get; init; } = new();
+    public RufDto Ruf { get; init; } = new();
     public double Neutral { get; init; } = 50;
     public BewertungDto Bewertung { get; init; } = new();
     public double RufJeTag { get; init; } = 0.05;
@@ -63,6 +64,7 @@ public sealed class Gaesteregeln
             Imbiss = d.Imbiss,
             Anbindung = d.Anbindung,
             Soziales = d.Soziales,
+            Ruf = d.Ruf,
             Neutral = d.Neutral,
             Bewertung = d.Bewertung,
             RufJeTag = d.RufJeTag,
@@ -110,6 +112,21 @@ public sealed class Gaesteregeln
         public double Parkplatz { get; set; } = 15;
     }
 
+    /// <summary>Ruf wirkt (Stufe 0.6, Teil J): mehr Gäste und höhere Zahlungsbereitschaft bei gutem Ruf.</summary>
+    public sealed class RufDto
+    {
+        public double Mitte { get; set; } = 2.5;
+        public double JeHalberStern { get; set; } = 0.05;
+        public double BereitschaftAb { get; set; } = 3;
+        public double BereitschaftJeStern { get; set; } = 0.05;
+
+        /// <summary>Faktor auf die Zahl der Gäste: Ruf 4 → 1,15; Ruf 2 → 0,95.</summary>
+        public double Gaeste(double ruf) => Math.Max(0, 1 + JeHalberStern * (ruf - Mitte) / 0.5);
+
+        /// <summary>Faktor auf die Zahlungsbereitschaft: Ruf 4 → 1,05; bis 3 Sterne 1.</summary>
+        public double Bereitschaft(double ruf) => 1 + BereitschaftJeStern * Math.Max(0, ruf - BereitschaftAb);
+    }
+
     public sealed class SozialesDto
     {
         public double OhneImbiss { get; set; } = 35;
@@ -151,6 +168,7 @@ public sealed class Gaesteregeln
         public ImbissDto Imbiss { get; set; } = new();
         public AnbindungDto Anbindung { get; set; } = new();
         public SozialesDto Soziales { get; set; } = new();
+        public RufDto Ruf { get; set; } = new();
         public double Neutral { get; set; } = 50;
         public BewertungDto Bewertung { get; set; } = new();
         public double RufJeTag { get; set; } = 0.05;

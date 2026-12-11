@@ -43,6 +43,16 @@ internal static class Komfortfarben
         _ => T("laut"),
     };
 
+    /// <summary>Infofenster Zimmer: „Fenster ✔ (Komfort +10)“ oder „Kein Fenster: stickig (Gesundheit −20)“ (Stufe 0.6, Teil I).</summary>
+    public static string FensterZeile(Spielwelt w, Raum r)
+    {
+        if (w.Art != Spielart.Motel || !Zimmer(w, r)) return "";
+        var k = w.Raumklima.Regeln;
+        return "\n" + (w.Raumklima.Fenster(r)
+            ? T("Fenster ✔ (Komfort +{0:0})", k.FensterKomfort)
+            : T("Kein Fenster: stickig (Gesundheit −{0:0})", k.StickigGesundheit));
+    }
+
     /// <summary>Infofenster Zimmer: „Ruhe: etwas laut – am lautesten: Kleiner Imbiss“ (mit Messtechnik 1 die Zahl).</summary>
     public static string RuheZeile(Spielwelt w, Raum r)
     {

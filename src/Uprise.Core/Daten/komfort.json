@@ -30,5 +30,12 @@
     "kuehlKomfortAbzug": 10,
     "holzJeAussenwand": 0.5,
     "holzInnen": -0.25
+  },
+  "raumklima": {
+    "_quelle": "Bauplan 0.6, Abschnitte 8c und 8d: Fenster Komfort +10; ohne Fenster stickig (Gesundheit −20); Gesundheit Start 80.",
+    "fensterKomfort": 10,
+    "stickigGesundheit": 20,
+    "gesundheitStart": 80,
+    "gestankGesundheit": 10
   }
 }
