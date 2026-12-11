@@ -74,8 +74,8 @@ public partial class Dienstleisterseite : VBoxContainer
                 Mass.Euro(s.ReinigungJeBelegterNacht * k), Mass.Euro(s.ReinigungJeGemeinschaftsraumUndTag * k))
             : T("[b]Reinigungsfirma[/b] · abbestellt – die Räume werden schmutzig, bis jemand putzt")).Append(Zeilenende);
         t.Append(T("[b]Müllabfuhr[/b] · {0}, {1} Anfahrt + {2} je Sack; nächste in {3} Tag(en), {4:0} Säcke warten",
-            Rhythmus(m.AlleTage), Mass.Euro(m.Regeln.AbfuhrEuro * k), Mass.Euro(m.Regeln.JeSackEuro * k),
-            Math.Max(1, m.NaechsteAbfuhrTag - w.Kalender.Tag), Math.Ceiling(m.Saecke - 1e-9))).Append(Zeilenende);
+            Rhythmus(m.AlleTage), Mass.Euro(m.Regeln.AbfuhrEuro * k), Mass.EuroCent(m.Regeln.JeSackEuro * k),
+            Math.Max(1, m.NaechsteAbfuhrTag - w.Kalender.Tag), (int)Math.Max(0, Math.Ceiling(m.Saecke - 1e-9)))).Append(Zeilenende);
         int kraefte = w.Personal.Anzahl(Uprise.Core.Betrieb.Reinigungsplan.Rolle);
         if (kraefte > 0)
             t.Append(T("[b]Eigene Reinigung[/b] · {0} Kraft/Kräfte, schaffen {1:0} Räume am Tag{2}; gestern {3} geputzt, die Firma macht den Rest",

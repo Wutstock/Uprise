@@ -87,6 +87,8 @@ public partial class Oberflaeche : CanvasLayer
     public event Action? GeldGedrueckt { add => _uhr.GeldGedrueckt += value; remove => _uhr.GeldGedrueckt -= value; }
     public event Action? WarnungenGedrueckt { add => _uhr.WarnungenGedrueckt += value; remove => _uhr.WarnungenGedrueckt -= value; }
 
+    public event Action? WarnungenAlleAus { add => _uhr.WarnungenAlleAus += value; remove => _uhr.WarnungenAlleAus -= value; }
+
     /// <summary>Liste unter dem Warnsymbol (T-45).</summary>
     public Warnanzeige Warnungen { get; } = new();
 

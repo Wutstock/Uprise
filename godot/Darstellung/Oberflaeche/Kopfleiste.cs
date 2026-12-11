@@ -44,7 +44,7 @@ public partial class Kopfleiste : PanelContainer
         Mitte.Alignment = BoxContainer.AlignmentMode.Center;
         zeile.AddChild(Mitte);
         _statikKnopf = Knopf(T("Ansicht: Normal ▾"),
-            T("Ansichten wählen: Normal, Statik und im Motel Geld.\nT kurz antippen = zwischen Normal und der letzten Ansicht wechseln, T halten = Liste.\n") +
+            T("Ansichten wählen: Normal, Statik und im Motel Geld.\n{0} kurz antippen = zwischen Normal und der letzten Ansicht wechseln, {0} halten = Liste.\n", Tastenbelegung.Name(Tastenbelegung.StatikAnsicht)) +
             T("Statik färbt jedes Teil danach, wie viel Prozent seiner Kraft es braucht:\ngrün unter 70 %, gelb bis 85 %, orange bis 100 %, rot = überlastet."),
             () => AnsichtenGedrueckt?.Invoke());
         zeile.AddChild(_statikKnopf);

@@ -163,7 +163,9 @@ internal static class Infotexte
         double bau = buchungen.Where(b => b.Gruppe == Uprise.Core.Geld.Buchungsgruppe.Bau).Sum(b => b.Betrag);
         double einHeute = buchungen.Where(b => b.Tag == heute && b.Betrag > 0).Sum(b => b.Betrag);
         double bilanz = Uprise.Core.Geld.Raumbilanz.JeTag(w.Kasse, w.Betriebskosten, new[] { r }, heute).GetValueOrDefault(r.Id);
+        double hoch = Uprise.Core.Geld.Raumbilanz.Heute(w).GetValueOrDefault(r.Id);
         return T("Einnahmen heute: {0}\n", Mass.Euro(einHeute))
+            + T("Heute hochgerechnet: {0} am Tag", Mass.EuroVorzeichen(hoch)) + "\n"
             + T("Letzte {0} Tage: {1} ein, {2} aus\n", heute - von, Mass.Euro(ein), Mass.Euro(-aus))
             + T("Im Schnitt am Tag: {0}{1}\n", bilanz >= 0 ? "+" : "", Mass.Euro(bilanz))
             + T("Laufende Kosten heute (Wartung, Strom und Wasser): {0}\n", Mass.Euro(w.Betriebskosten.Raumkosten(r)))

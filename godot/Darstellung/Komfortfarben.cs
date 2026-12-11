@@ -29,10 +29,11 @@ internal static class Komfortfarben
         if (Zimmer(w, r))
         {
             var l = w.Laerm.Tag(r);
-            string text = Genau(w) ? T("Ruhe {0:0}", l.Ruhe) : StufenName(l.Stufe);
+            // Normans Test 0.6 (T-102): klar trennen, wer Lärm abbekommt (Zimmer) und wer ihn macht (Quelle).
+            string text = Genau(w) ? T("Ruhe {0:0}", l.Ruhe) : T("hier {0}", StufenName(l.Stufe));
             return (l.Stufe switch { Laermstufe.Ruhig => Ruhig, Laermstufe.Mittel => Mittel, _ => Laut }, text);
         }
-        if (r.ImBau || w.Laerm.Regeln.Quellen.ContainsKey(r.ArtId)) return (Quelle, T("macht Lärm"));
+        if (r.ImBau || w.Laerm.Regeln.Quellen.ContainsKey(r.ArtId)) return (Quelle, T("Lärmquelle"));
         return (new Color(0.35f, 0.35f, 0.38f), "");
     }
 

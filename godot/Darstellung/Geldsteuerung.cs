@@ -93,7 +93,7 @@ internal sealed class Geldsteuerung
     private void GeldAnsichtAuffrischen()
     {
         _ansicht.RaumGeld = _geldAnsicht && _welt.Art == Spielart.Motel
-            ? Raumbilanz.JeTag(_welt.Kasse, _welt.Betriebskosten, _welt.Raumplan.Raeume, _welt.Kalender.Tag)
+            ? Raumbilanz.Heute(_welt)
             : null;
         _ansicht.QueueRedraw();
     }

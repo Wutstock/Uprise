@@ -29,7 +29,9 @@ public static class Statikrechnung
         var uhr = Stopwatch.StartNew();
         try
         {
-            return Rechne(bauteile, testlasten, katalog, setzung, pauschaleNutzlast, tragfaktor, uhr);
+            var ergebnis = Rechne(bauteile, testlasten, katalog, setzung, pauschaleNutzlast, tragfaktor, uhr);
+            return setzung is null ? ergebnis : OhneZiehendenBoden(ergebnis, setzung, x => Rechne(bauteile, testlasten, katalog, x,
+                pauschaleNutzlast, tragfaktor, uhr));
         }
         catch (Exception ex)
         {
@@ -49,6 +51,40 @@ public static class Statikrechnung
             kgJeMeter += NutzlastDeckeKgJeM2 * Materialkatalog.GebaeudetiefeMeter;
         return kgJeMeter * Erdbeschleunigung / 1000.0;
     }
+
+    /// <summary>
+    /// Der Boden kann nur druecken, nicht ziehen (Normans Test 0.6, 11.12.2026, T-104): Haengt ein eingesunkener Fuss am Bau,
+    /// statt auf dem Boden zu stehen, sinkt er nur so weit mit, wie der Bau ihn traegt (Kraft dort 0). Weil die Rechnung linear
+    /// ist, liegt diese Stelle zwischen „gar nicht eingesunken“ und „ganz eingesunken“; wenige Durchgaenge reichen.
+    /// </summary>
+    private static Statikergebnis OhneZiehendenBoden(Statikergebnis ergebnis, Func<int, double> setzung,
+        Func<Func<int, double>, Statikergebnis> rechnen)
+    {
+        var wirksam = new Dictionary<int, double>();
+        double Wirksam(int x) => wirksam.TryGetValue(x, out double s) ? s : setzung(x);
+        for (int durchgang = 0; durchgang < 4 && ergebnis.Fehler is null; durchgang++)
+        {
+            var ziehend = Ziehend(ergebnis, Wirksam).ToList();
+            if (ziehend.Count == 0) break;
+            var ohne = new HashSet<int>(ziehend.Select(z => z.X));
+            var flach = rechnen(x => ohne.Contains(x) ? 0 : Wirksam(x));
+            foreach (var (x, kraft) in ziehend)
+            {
+                double ohneSetzung = KraftAm(flach, x), s = Wirksam(x);
+                // Kraft(s) = ohneSetzung + (kraft − ohneSetzung) · s / s_alt; gesucht ist Kraft = 0.
+                wirksam[x] = ohneSetzung <= 0 ? 0 : Math.Clamp(s * ohneSetzung / (ohneSetzung - kraft), 0, s);
+            }
+            ergebnis = rechnen(Wirksam);
+        }
+        return ergebnis;
+    }
+
+    /// <summary>Fuesse mit Setzung, an denen der Boden ziehen muesste (Kraft nach oben), mit dieser Kraft.</summary>
+    private static IEnumerable<(int X, double KN)> Ziehend(Statikergebnis e, Func<int, double> setzung) =>
+        e.Bodenkraefte.Where(k => k.Ort.Y == 0).GroupBy(k => k.Ort.X).Select(g => (X: g.Key, KN: g.Sum(k => k.KN)))
+            .Where(k => k.KN < -0.01 && setzung(k.X) > 0);
+
+    private static double KraftAm(Statikergebnis e, int x) => e.Bodenkraefte.Where(k => k.Ort.Y == 0 && k.Ort.X == x).Sum(k => k.KN);
 
     private static Statikergebnis Rechne(IReadOnlyList<Bauteil> bauteile, IReadOnlyList<Testlast> testlasten,
         Materialkatalog katalog, Func<int, double>? setzung, bool pauschaleNutzlast, Func<int, double>? tragfaktor, Stopwatch uhr)

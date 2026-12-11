@@ -175,6 +175,9 @@ public partial class Werkzeugleiste : PanelContainer
         WerkzeugGewaehlt?.Invoke(wz);
     }
 
+    /// <summary>Taste E (Norman 11.12.2026, T-108): Baumenü auf (im Motel „Räume“, sonst „Tragwerk“) oder wieder zu.</summary>
+    public void BaumenueUmschalten() => GruppeGewaehlt(_gruppe ?? (_motel ? Baugruppe.Raeume : Baugruppe.Tragwerk));
+
     /// <summary>Keine Gruppe offen: Leiste zeigt nur die Gruppen, „Auswahl“ ist aktiv.</summary>
     public void GruppeSchliessen()
     {
@@ -403,7 +406,7 @@ public partial class Werkzeugleiste : PanelContainer
     {
         var hilfe = new Label
         {
-            Text = T("Linksklick ziehen = bauen (fängt an Enden und Kanten, gelbe Hilfslinien) · Mausrad = Zoom · mittlere Maustaste / WASD / Pfeile = Ansicht verschieben · Entf = löschen · Strg+Z / Strg+Y · Esc = abbrechen · T = Ansicht (halten = Liste) · V = Verformung · Q = Pause · 1 2 3 = Tempo · Leertaste = zur letzten Meldung · F11 = Vollbild"),
+            Text = T("Linksklick ziehen = bauen (fängt an Enden und Kanten, gelbe Hilfslinien) · Mausrad = Zoom · mittlere Maustaste / WASD / Pfeile = Ansicht verschieben · Entf = löschen · Strg+Z / Strg+Y · Esc = abbrechen · {0} = Ansicht (halten = Liste) · {1} = Baumenü · V = Verformung · {2} = Pause · 1 2 3 = Tempo · Leertaste = zur letzten Meldung · F11 = Vollbild", Tastenbelegung.Name(Tastenbelegung.StatikAnsicht), Tastenbelegung.Name(Tastenbelegung.Baumenue), Tastenbelegung.Name(Tastenbelegung.Pause)),
         };
         hilfe.ClipText = true; // lange Tastenhilfe schneidet ab, statt die Leiste breiter als den Bildschirm zu machen
         hilfe.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;

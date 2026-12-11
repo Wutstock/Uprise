@@ -252,6 +252,9 @@ public class BodenTests
             var mitte = bw.Setze(BauteilArt.Stuetze, "stahl", M(5, 0), M(5, 3));
             bw.Setze(BauteilArt.Stuetze, "stahl", M(10, 0), M(10, 3));
             var t = bw.Setze(BauteilArt.Traeger, "stahl", M(0, 3), M(10, 3));
+            // Last auf der Mitte, damit der Fuss auf den Boden drueckt: ein Fuss, an dem der Boden ziehen muesste, sinkt
+            // nur so weit mit, wie der Bau ihn traegt (Normans Test 0.6, T-104); dann waere es nicht mehr linear.
+            Assert.NotNull(bw.TestlastSetzen(M(5, 3), 20, out _));
             double ohne = bw.Statik.Schnitt(t.Id, 5)!.Value.M;
             bw.Setzungen.SetzeFuss(mitte.Start.X, setzung);
             bw.Grundstueck.SetzungGeaendert();

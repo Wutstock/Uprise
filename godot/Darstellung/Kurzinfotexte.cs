@@ -64,8 +64,8 @@ internal static class Kurzinfotexte
         // Gewinn oder Verlust auch in der normalen Ansicht (Norman 09.12.2026, T-50).
         if (w.Art == Spielart.Motel && !r.ImBau)
         {
-            double bilanz = Uprise.Core.Geld.Raumbilanz.JeTag(w.Kasse, w.Betriebskosten, new[] { r }, w.Kalender.Tag).GetValueOrDefault(r.Id);
-            text += "\n" + T("Im Schnitt am Tag: {0}", Mass.EuroVorzeichen(bilanz));
+            double heute = Uprise.Core.Geld.Raumbilanz.Heute(w).GetValueOrDefault(r.Id);
+            text += "\n" + T("Heute hochgerechnet: {0} am Tag", Mass.EuroVorzeichen(heute));
         }
         return text;
     }
@@ -73,7 +73,9 @@ internal static class Kurzinfotexte
     private static string Geld(Spielwelt w, Raum r)
     {
         double bilanz = Uprise.Core.Geld.Raumbilanz.JeTag(w.Kasse, w.Betriebskosten, new[] { r }, w.Kalender.Tag).GetValueOrDefault(r.Id);
-        string text = T("Im Schnitt am Tag: {0}{1}", bilanz >= 0 ? "+" : "", Mass.Euro(bilanz)) + "\n"
+        double heute = Uprise.Core.Geld.Raumbilanz.Heute(w).GetValueOrDefault(r.Id);
+        string text = T("Heute hochgerechnet: {0} am Tag", Mass.EuroVorzeichen(heute)) + "\n"
+            + T("Im Schnitt am Tag: {0}{1}", bilanz >= 0 ? "+" : "", Mass.Euro(bilanz)) + "\n"
             + T("Laufende Kosten: {0} am Tag", Mass.Euro(w.Betriebskosten.Raumkosten(r))) + "\n";
         return text + Grund(w, r, bilanz);
     }

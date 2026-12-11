@@ -23,6 +23,11 @@ public partial class BauAnsicht
     /// <summary>Rahmen, der gerade fuer einen neuen Raum aufgezogen wird (Meter, Stockwerk).</summary>
     public (int VonM, int BisM, int Stockwerk, bool Ok)? RaumRahmen { get; set; }
 
+    /// <summary>Zu wenig Geld für den geplanten Raum: Rahmen blinkt bis zu diesem Zeitpunkt rot (Norman 11.12.2026, T-112).</summary>
+    public ulong GeldFehltBisMs { get; set; }
+
+    private bool GeldFehltBlinkt => Time.GetTicksMsec() < GeldFehltBisMs;
+
     public int? RaumAuswahlId { get; set; }
 
     /// <summary>Griffe links und rechts am Rahmen zeigen: „Raum einrichten“ ist offen, die Breite laesst sich noch ziehen (T-14).</summary>
@@ -202,6 +207,11 @@ public partial class BauAnsicht
         var farbe = rr.Ok ? RaumRahmenOk : RaumRahmenNein;
         DrawRect(f, farbe with { A = 0.18f });
         DrawRect(f, farbe, false, 2 / Kamera!.Faktor);
+        if (GeldFehltBlinkt && Time.GetTicksMsec() / 250 % 2 == 0)
+        {
+            DrawRect(f, RaumRahmenNein with { A = 0.3f });
+            DrawRect(f.Grow(2 / Kamera.Faktor), RaumRahmenNein, false, 4 / Kamera.Faktor);
+        }
         Text(f.GetCenter(), T("{0} m", rr.BisM - rr.VonM), 14, Colors.White);
         if (!RaumGriffe) return;
         float k = Kamera.Faktor;

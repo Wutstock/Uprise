@@ -5,7 +5,7 @@ namespace Uprise.Darstellung;
 /// <summary>
 /// Alle Tasten des Spiels an einer Stelle, als Aktionen der Godot-Eingabetabelle (InputMap, Code-Richtlinie 5).
 /// Der Code fragt nur Aktionen ab („statik_ansicht“), nie Tasten. So lassen sich Tasten spaeter in den
-/// Einstellungen umbelegen, ohne Code zu aendern. Belegung nach UI-Konzept v0.4 und Norman 09.12.2026 (Q = Pause).
+/// Einstellungen umbelegen, ohne Code zu aendern. Belegung nach UI-Konzept v0.4; Norman 11.12.2026 (Test 0.6, T-108): 1–3 Tempo, ^ Pause, Q Ansichten, E Baumenü.
 /// </summary>
 internal static class Tastenbelegung
 {
@@ -29,29 +29,34 @@ internal static class Tastenbelegung
     public const string KameraRechts = "kamera_rechts";
     public const string KameraHoch = "kamera_hoch";
     public const string KameraRunter = "kamera_runter";
+    public const string Baumenue = "baumenue";
 
-    private static readonly (string Aktion, Key Taste, bool Strg)[] Standard =
+    /// <summary>Taste nach ihrem Platz auf der Tastatur (^ links neben der 1 liegt je nach Sprache anders beschriftet).</summary>
+    private const bool Platz = true;
+
+    private static readonly (string Aktion, Key Taste, bool Strg, bool NachPlatz)[] Standard =
     {
-        (Rueckgaengig, Key.Z, true),
-        (Wiederholen, Key.Y, true),
-        (Speichern, Key.S, true),
-        (Abreissen, Key.Delete, false),
-        (StatikAnsicht, Key.T, false),
-        (Verformung, Key.V, false),
-        (ZurMeldung, Key.Space, false),
-        (Pause, Key.Q, false),
-        (Tempo1, Key.Key1, false),
-        (Tempo2, Key.Key2, false),
-        (Tempo4, Key.Key3, false),
-        (Abbrechen, Key.Escape, false),
-        (Verwaltung, Key.O, false),
-        (Forschung, Key.R, false),
-        (Karte, Key.M, false),
-        (Vollbild, Key.F11, false),
-        (KameraLinks, Key.A, false), (KameraLinks, Key.Left, false),
-        (KameraRechts, Key.D, false), (KameraRechts, Key.Right, false),
-        (KameraHoch, Key.W, false), (KameraHoch, Key.Up, false),
-        (KameraRunter, Key.S, false), (KameraRunter, Key.Down, false),
+        (Rueckgaengig, Key.Z, true, false),
+        (Wiederholen, Key.Y, true, false),
+        (Speichern, Key.S, true, false),
+        (Abreissen, Key.Delete, false, false),
+        (StatikAnsicht, Key.Q, false, false),
+        (Verformung, Key.V, false, false),
+        (ZurMeldung, Key.Space, false, false),
+        (Pause, Key.Quoteleft, false, Platz),
+        (Baumenue, Key.E, false, false),
+        (Tempo1, Key.Key1, false, false),
+        (Tempo2, Key.Key2, false, false),
+        (Tempo4, Key.Key3, false, false),
+        (Abbrechen, Key.Escape, false, false),
+        (Verwaltung, Key.O, false, false),
+        (Forschung, Key.R, false, false),
+        (Karte, Key.M, false, false),
+        (Vollbild, Key.F11, false, false),
+        (KameraLinks, Key.A, false, false), (KameraLinks, Key.Left, false, false),
+        (KameraRechts, Key.D, false, false), (KameraRechts, Key.Right, false, false),
+        (KameraHoch, Key.W, false, false), (KameraHoch, Key.Up, false, false),
+        (KameraRunter, Key.S, false, false), (KameraRunter, Key.Down, false, false),
     };
 
     /// <summary>Traegt die Standardbelegung ein, soweit eine Aktion noch keine Tasten hat (einmal beim Start).</summary>
@@ -61,8 +66,25 @@ internal static class Tastenbelegung
         {
             if (!InputMap.HasAction(gruppe.Key)) InputMap.AddAction(gruppe.Key);
             if (InputMap.ActionGetEvents(gruppe.Key).Count > 0) continue;
-            foreach (var (_, taste, strg) in gruppe)
-                InputMap.ActionAddEvent(gruppe.Key, new InputEventKey { Keycode = taste, CtrlPressed = strg });
+            foreach (var (_, taste, strg, platz) in gruppe)
+                InputMap.ActionAddEvent(gruppe.Key, platz
+                    ? new InputEventKey { PhysicalKeycode = taste, CtrlPressed = strg }
+                    : new InputEventKey { Keycode = taste, CtrlPressed = strg });
         }
+    }
+
+    /// <summary>Beschriftung der ersten Taste einer Aktion („Q“, „^“), für Hilfetexte; folgt einer späteren Umbelegung.</summary>
+    public static string Name(string aktion)
+    {
+        if (!InputMap.HasAction(aktion)) Eintragen();
+        if (!InputMap.HasAction(aktion)) return "?";
+        foreach (var e in InputMap.ActionGetEvents(aktion))
+            if (e is InputEventKey k)
+            {
+                var taste = k.Keycode != Key.None ? k.Keycode : DisplayServer.KeyboardGetLabelFromPhysical(k.PhysicalKeycode);
+                string name = OS.GetKeycodeString(taste);
+                return taste == Key.Asciicircum || name == "QuoteLeft" ? "^" : name;
+            }
+        return "?";
     }
 }

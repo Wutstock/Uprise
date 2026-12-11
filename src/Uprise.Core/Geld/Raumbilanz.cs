@@ -21,4 +21,21 @@ public static class Raumbilanz
                 : kasse.Summe(von, bis, b => b.RaumId == r.Id && b.Gruppe != Buchungsgruppe.Bau) / anzahl;
         return ergebnis;
     }
+
+    /// <summary>
+    /// Hochrechnung fuer heute je Raum, nach derselben Rechnung wie die Kopfleiste (Normans Test 0.6, 11.12.2026, T-103):
+    /// was die Gaeste in diesem Zimmer je Nacht zahlen, minus laufende Kosten und Kosten der belegten Nacht.
+    /// </summary>
+    public static IReadOnlyDictionary<int, double> Heute(Spielwelt w)
+    {
+        var belegt = w.Gaeste.BelegteZimmer;
+        var ergebnis = new Dictionary<int, double>();
+        foreach (var r in w.Raumplan.Raeume.Where(r => !r.ImBau))
+        {
+            double ein = w.Gaeste.Gaeste.Where(g => g.ZimmerId == r.Id).Sum(g => g.PreisJeNacht);
+            double nacht = belegt.Contains(r.Id) ? w.Betriebskosten.Nachtkosten(new[] { r }).Where(p => p.RaumId == r.Id).Sum(p => p.Betrag) : 0;
+            ergebnis[r.Id] = ein - w.Betriebskosten.Raumkosten(r) - nacht;
+        }
+        return ergebnis;
+    }
 }

@@ -35,7 +35,7 @@ public partial class BauAnsicht
     public void HervorhebungWeiter(double delta, int tempo = 1)
     {
         _spielfeldMs += delta * 1000 * tempo;
-        if (WarntGerade) QueueRedraw();
+        if (WarntGerade || GeldFehltBlinkt) QueueRedraw();
         // Figuren laufen als Daumenkino (DR 1.5): bei laufender Zeit je neuem Laufbild neu zeichnen.
         // Gaeste wechseln alle paar Sekunden ihren Platz im Zimmer (T-80).
         long takt = tempo > 0 ? (long)(_spielfeldMs / Uprise.Core.Gaeste.Figurenweg.MsJeBild) : Spielfeldtakt;

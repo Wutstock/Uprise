@@ -269,6 +269,7 @@ public partial class Hauptszene : Node2D
         _tasten.Belegen(Tastenbelegung.Forschung, _personal.ForschungUmschalten);
         _tasten.Belegen(Tastenbelegung.Karte, _gaeste.KarteUmschalten);
         _tasten.Belegen(Tastenbelegung.Vollbild, VollbildUmschalten);
+        _tasten.Belegen(Tastenbelegung.Baumenue, _ui.Leiste.BaumenueUmschalten);
         _ui.Optionen.VollbildGeaendert += an => DisplayServer.WindowSetMode(
             an ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Maximized);
     }
@@ -367,8 +368,8 @@ public partial class Hauptszene : Node2D
         Aktualisieren();
         ZeigeGanzenBau();
         _ui.Meldung(_welt.Art == Spielart.Motel
-            ? T("Willkommen im Motel. Das Spiel steht auf Pause: Schau dich in Ruhe um. 1 2 3 = Tempo, Q = Pause, Esc = Menü.")
-            : T("Willkommen im Bau-Sandkasten: frei bauen ohne Geld, oben rechts Beispiele. 1 2 3 = Tempo, Q = Pause, Esc = Menü."));
+            ? T("Willkommen im Motel. Das Spiel steht auf Pause: Schau dich in Ruhe um. 1 2 3 = Tempo, {0} = Pause, {1} = Baumenü, Esc = Menü.", Tastenbelegung.Name(Tastenbelegung.Pause), Tastenbelegung.Name(Tastenbelegung.Baumenue))
+            : T("Willkommen im Bau-Sandkasten: frei bauen ohne Geld, oben rechts Beispiele. 1 2 3 = Tempo, {0} = Pause, Esc = Menü.", Tastenbelegung.Name(Tastenbelegung.Pause)));
     }
 
     private int _tempoVorMenue;
@@ -463,10 +464,10 @@ public partial class Hauptszene : Node2D
                 break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left } links:
                 if (links.Pressed) LinksGedrueckt();
-                else _werkzeug.Losgelassen(Maus());
+                else LinksLosgelassen();
                 break;
             case InputEventMouseMotion bewegung:
-                if (_mitteGedrueckt) _kamera.Verschieben(-bewegung.Relative);
+                if (_mitteGedrueckt || KarteZiehen(bewegung)) _kamera.Verschieben(-bewegung.Relative);
                 _werkzeug.Bewegt(Maus());
                 break;
             case InputEventKey { Pressed: true, Echo: false } taste when _ui.MenueOffen:
@@ -475,7 +476,7 @@ public partial class Hauptszene : Node2D
                 else if (_ui.Pausemenue.Visible && taste.IsActionPressed(Tastenbelegung.Abbrechen)) PausemenueSchliessen();
                 break;
             case InputEventKey { Echo: false } t when t.IsAction(Tastenbelegung.StatikAnsicht):
-                // T antippen = Normal/letzte Ansicht, T halten = Auswahlliste (UI-Konzept 6, F-UI-05).
+                // Q antippen = Normal/letzte Ansicht, Q halten = Auswahlliste (T-108) (UI-Konzept 6, F-UI-05).
                 if (t.Pressed) _ansichten.TasteGedrueckt();
                 else _ansichten.TasteLosgelassen();
                 break;
@@ -492,8 +493,43 @@ public partial class Hauptszene : Node2D
 
     /// <summary>Linksklick auf die Spielflaeche: Ein offenes Infofenster schliesst sich (angeheftete bleiben, T-05);
     /// das Auswahlwerkzeug waehlt dabei gleich das Neue aus.</summary>
+    /// <summary>Ohne Werkzeug (Auswahl) zieht gedrückte linke Maustaste die Karte (Norman 11.12.2026, T-110); ein kurzer Klick
+    /// wählt erst beim Loslassen aus, damit Ziehen nichts anklickt.</summary>
+    private const float ZiehSchwellePixel = 6;
+
+    private Vector2? _linksStart;
+    private bool _linksZieht;
+
+    private bool KarteZiehen(InputEventMouseMotion bewegung)
+    {
+        if (_linksStart is not { } start) return false;
+        if (!_linksZieht && bewegung.Position.DistanceTo(start) < ZiehSchwellePixel) return false;
+        if (!_linksZieht) _kamera.Verschieben(start - bewegung.Position + bewegung.Relative); // Weg bis zur Schwelle nachholen
+        _linksZieht = true;
+        return true;
+    }
+
+    private void LinksLosgelassen()
+    {
+        if (_linksStart is not null)
+        {
+            bool gezogen = _linksZieht;
+            _linksStart = null;
+            _linksZieht = false;
+            if (gezogen) return;
+            _werkzeug.Gedrueckt(Maus());
+        }
+        _werkzeug.Losgelassen(Maus());
+    }
+
     private void LinksGedrueckt()
     {
+        if (_werkzeug.Art == Werkzeug.Auswahl)
+        {
+            _linksStart = _mausBildschirm;
+            _linksZieht = false;
+            return;
+        }
         if (_werkzeug.Art != Werkzeug.Auswahl && (_ansicht.AuswahlId is not null || _ansicht.RaumAuswahlId is not null))
             AuswahlAufheben();
         _werkzeug.Gedrueckt(Maus());
@@ -655,8 +691,18 @@ public partial class Hauptszene : Node2D
                 (raum.VonM + raum.BisM) / 2.0, raum.BodenM(hoehe) + hoehe / 2.0);
         }
         // Weitergezogene Gäste: kurze Meldung, verschwindet von selbst (Norman 10.12.2026, T-94).
-        foreach (var (klasse, grund) in _welt.Gaeste.WeitergezogenAbholen())
-            _ui.Infos.Melden(T("✗ {0} zieht weiter: {1}", klasse, grund), UiBaukasten.Warngelb);
+        foreach (var w in _welt.Gaeste.WeitergezogenAbholen())
+        {
+            if (w.Zimmer is { } z && w.Preis is { } preis && w.Hoechstens is { } max)
+            {
+                // T-114: welches Zimmer er wollte und was er zahlen würde; Klick springt hin (Preis anpassen).
+                int h = _welt.Raumplan.Katalog.RaumhoeheM;
+                _ui.Infos.Melden(T("✗ {0} zieht weiter: zu teuer – wollte {1} für {2}, zahlt höchstens {3}", w.Klasse,
+                    _welt.Raumplan.Katalog[z.ArtId].Name, Mass.Euro(preis), Mass.Euro(max)), UiBaukasten.Warngelb,
+                    (z.VonM + z.BisM) / 2.0, z.BodenM(h) + h / 2.0);
+            }
+            else _ui.Infos.Melden(T("✗ {0} zieht weiter: {1}", w.Klasse, w.Grund), UiBaukasten.Warngelb);
+        }
         double jetzt = _welt.Bauwerk.Spielminuten;
         _ui.Infos.Weiter(Math.Max(0, jetzt - _infoMinute));
         _infoMinute = jetzt;

@@ -295,10 +295,11 @@ public sealed class Gaestesystem : ISpielsystem
     public sealed record Bewegung(double Minute, bool Ankunft, int RaumId);
 
     private readonly List<Bewegung> _bewegungen = new();
-    private readonly List<(string Klasse, string Grund)> _weiterNeu = new();
+    private readonly List<Weitergezogen> _weiterNeu = new();
 
-    /// <summary>Wer seit dem letzten Abholen weitergezogen ist (Klasse, Grund): kurze Meldung statt Dauerwarnung (T-94).</summary>
-    public IReadOnlyList<(string Klasse, string Grund)> WeitergezogenAbholen()
+    /// <summary>Wer seit dem letzten Abholen weitergezogen ist: kurze Meldung statt Dauerwarnung (T-94); bei „zu teuer“ mit
+    /// dem Zimmer, das er wollte (T-114).</summary>
+    public IReadOnlyList<Weitergezogen> WeitergezogenAbholen()
     {
         var neu = _weiterNeu.ToList();
         _weiterNeu.Clear();
@@ -347,7 +348,7 @@ public sealed class Gaestesystem : ISpielsystem
             : !RezeptionOffen(k.Stunde) ? RezeptionZuGrund
             : CheckinsHeute >= CheckinsMoeglich ? T("Rezeption überlastet")
             : null;
-        Zimmerangebot? wahl = null;
+        Zimmerangebot? wahl = null, wunsch = null;
         if (grund is null)
         {
             var angebote = _markt.Angebote(klasse, BelegteZimmer, Zahlungsfaktor * (RufWirkt ? _regeln.Ruf.Bereitschaft(_bewertung.Ruf) : 1));
@@ -355,13 +356,17 @@ public sealed class Gaestesystem : ISpielsystem
             else
             {
                 wahl = Zimmermarkt.Waehlen(angebote, Zufall.Fuer(_startzahl(), k.Tag, NaechsteId * 7919 + (int)a.Minute));
-                if (wahl is null) grund = T("zu teuer");
+                if (wahl is null)
+                {
+                    grund = T("zu teuer");
+                    wunsch = Zimmermarkt.Wunsch(angebote);
+                }
             }
         }
         if (grund is not null || wahl is null)
         {
             _weitergezogen[grund!] = _weitergezogen.GetValueOrDefault(grund!) + 1;
-            _weiterNeu.Add((klasse.Name, grund!));
+            _weiterNeu.Add(new Weitergezogen(klasse.Name, grund!, wunsch?.Raum, wunsch?.Preis, wunsch?.Bereitschaft));
             return;
         }
         var z = Zufall.Fuer(_startzahl(), k.Tag, NaechsteId);
@@ -482,3 +487,6 @@ public sealed class Gaestesystem : ISpielsystem
         Geaendert?.Invoke();
     }
 }
+
+/// <summary>Ein Gast ist weitergezogen. Bei „zu teuer“: welches Zimmer er wollte, was es kostet und was er höchstens zahlt.</summary>
+public sealed record Weitergezogen(string Klasse, string Grund, Raum? Zimmer = null, double? Preis = null, double? Hoechstens = null);
