@@ -25,6 +25,7 @@ public static class Portraitmaler
         ["hausmeister"] = (new("3a5a8a"), new("b8c4cc")),
         ["imbiss"] = (new("ecebe4"), new("e8b07a")),
         ["forscher"] = (new("4a7a4a"), new("c8dcb0")),
+        ["reinigung"] = (new("3f8f8a"), new("c4e0dc")), // Stufe 0.6: türkiser Kasack
     };
     private static readonly Dictionary<(int, string, bool, bool), ImageTexture> Gemerkt = new();
 

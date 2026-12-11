@@ -66,7 +66,13 @@ public sealed class Spielwelt
         Betriebskosten.Bautrupps = () => Baufirma.Trupps;
         Sauberkeit = new Betrieb.Sauberkeit(Betrieb.Sauberkeitsregeln.Standard(), Raumplan);
         Raumplan.Geaendert += () => Sauberkeit.Aufraeumen();
-        Betriebskosten.Reinigungsfirma = () => Sauberkeit.FirmaGebucht;
+        Reinigung = new Betrieb.Reinigungsplan(Sauberkeit, Raumplan, Personal.Regeln);
+        Betriebskosten.Reinigungsfirma = id => Sauberkeit.FirmaGebucht && !Reinigung.HeuteGeputzt.Contains(id);
+        Personal.Erforscht = id => Art != Spielart.Motel || Forschung.Erforscht(id);
+        Forschung.Abgeschlossen += id =>
+        {
+            foreach (var r in Personal.Regeln.Rollen.Where(r => r.Forschung == id)) Personal.BewerberDazu(r.Id, Kalender);
+        };
         Gaeste.Komfortabzug = r => Art != Spielart.Motel ? 0 : Sauberkeit.AbzugFuerGast(r.Id,
             Gaeste.Markt.BadZuteilung().TryGetValue(r.Id, out var bad) ? bad : null,
             Gaeste.ImbissOffen ? Raumplan.Raeume.Where(i => i.ArtId == "imbiss" && i.Benutzbar).Select(i => i.Id) : Enumerable.Empty<int>());
@@ -94,7 +100,12 @@ public sealed class Spielwelt
     public Belegschaft.Stimmung? Stimmung(Belegschaft.Mitarbeiter m)
     {
         if (Art != Spielart.Motel) return null;
-        double arbeit = m.Rolle == "hausmeister" ? Raumplan.Raeume.Count(r => r.Benutzbar) : Gaeste.Gaeste.Count;
+        double arbeit = m.Rolle switch
+        {
+            "hausmeister" => Raumplan.Raeume.Count(r => r.Benutzbar),
+            Betrieb.Reinigungsplan.Rolle => Reinigung.LetzteArbeit,
+            _ => Gaeste.Gaeste.Count,
+        };
         return Personal.Regeln.StimmungBei(m.Rolle, arbeit, Personal.Anzahl(m.Rolle));
     }
 
@@ -270,6 +281,7 @@ public sealed class Spielwelt
         int gaeste = Gaeste.ImbissOffen ? belegtGestern.Count : 0;
         var schmutzig = Sauberkeit.Verschmutzen(belegtGestern, r => r.ArtId == "imbiss" ? gaeste
             : bad.Count(z => z.Value == r.Id && belegtGestern.Contains(z.Key)));
+        Reinigung.Putzen(Personal.Team);
         Sauberkeit.FirmaPutzt();
         foreach (var r in schmutzig.Where(r => Sauberkeit.Stufe(r.Id) == Betrieb.Sauberkeitsstufe.Schmutzig))
             meldungen.Add(new Meldung(Meldungsart.Hinweis, Texte.Sprache.T("{0} ist schmutzig – die Gäste beschweren sich.", Raumplan.Katalog[r.ArtId].Name),
@@ -331,6 +343,9 @@ public sealed class Spielwelt
 
     /// <summary>Sauberkeit je Raum und Reinigungsfirma (Stufe 0.6, Teil A).</summary>
     public Betrieb.Sauberkeit Sauberkeit { get; }
+
+    /// <summary>Eigene Reinigungskräfte (Stufe 0.6, Teil B).</summary>
+    public Betrieb.Reinigungsplan Reinigung { get; }
 
     /// <summary>Texte zu Strom, Wasser und Waerme fuer Infofenster und Kontextmenue.</summary>
     public Versorgungsauskunft Auskunft { get; }
@@ -443,6 +458,7 @@ public sealed class Spielwelt
         Versorgung.SicherungenSetzen(Array.Empty<int>());
         Heizung.KaltSetzen(Array.Empty<int>());
         Sauberkeit.Leeren();
+        Reinigung.Leeren();
         Verlauf.Leeren();
         Kredit.Setzen(0);
         Pleite.Zuruecksetzen();

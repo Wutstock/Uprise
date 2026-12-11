@@ -1,5 +1,6 @@
 using Uprise.Core;
 using Uprise.Core.Betrieb;
+using Uprise.Core.Belegschaft;
 using Uprise.Core.Gaeste;
 using Uprise.Core.Welt;
 
@@ -86,5 +87,61 @@ public class Betrieb06Tests
         Spielstand.Laden(neu, Spielstand.Speichern(w));
         Assert.Equal(0.55, neu.Sauberkeit.Wert(z.Id), 6);
         Assert.False(neu.Sauberkeit.FirmaGebucht);
+    }
+
+    private static Mitarbeiter Kraft(int id = 900, string? eigenschaft = null) => new(id, Reinigungsplan.Rolle, "Test", 1, eigenschaft, 18);
+
+    /// <summary>Zehn Zimmer frei hinter dem Motel einsetzen (ohne Bauregeln) und alle eine Nacht belegt verschmutzen.</summary>
+    private static List<int> ZehnSchmutzigeZimmer(Spielwelt w)
+    {
+        var ids = new List<int>();
+        for (int i = 0; i < 10; i++)
+        {
+            int id = w.Raumplan.NaechsteId;
+            w.Raumplan.Einsetzen(new Raum(id, "zimmer_einfach", 40 + 3 * i, 43 + 3 * i, 5));
+            ids.Add(id);
+        }
+        w.Sauberkeit.Verschmutzen(ids.ToHashSet(), _ => 0);
+        return ids;
+    }
+
+    [Fact]
+    public void Prueffall63_Eigene_Kraft_putzt_acht_die_Firma_berechnet_den_Rest()
+    {
+        var w = Motel();
+        var ids = ZehnSchmutzigeZimmer(w);
+        var geputzt = w.Reinigung.Putzen(new[] { Kraft() });
+        Assert.True(w.Reinigung.HatAbstellraum);
+        Assert.Equal(8, geputzt.Count(ids.Contains));
+        Assert.Equal(ids.Count + 2, w.Reinigung.LetzteArbeit); // 10 Zimmer + Bad + Rezeption (Rezeption/Flur zusammen)
+        var zimmer = ids.Select(w.Raumplan.Finde).OfType<Raum>().ToList();
+        var firma = w.Betriebskosten.Nachtkosten(zimmer).Where(p => p.Text == "Reinigungsfirma").ToList();
+        Assert.Equal(2, firma.Count);
+        Assert.All(firma, p => Assert.DoesNotContain(p.RaumId!.Value, geputzt));
+    }
+
+    [Fact]
+    public void Ohne_Abstellraum_halb_so_schnell_und_fleissig_schneller()
+    {
+        var w = Motel();
+        Assert.Equal(8, w.Reinigung.Leistung(new[] { Kraft() }), 6);
+        Assert.Equal(8 * 1.15, w.Reinigung.Leistung(new[] { Kraft(eigenschaft: "fleissig") }), 6);
+        foreach (var r in w.Raumplan.Raeume.Where(r => r.ArtId == "abstellraum").ToList()) w.Raumplan.Entfernen(r.Id);
+        Assert.Equal(4, w.Reinigung.Leistung(new[] { Kraft() }), 6);
+    }
+
+    [Fact]
+    public void Reinigung_gibt_es_erst_nach_Hauswirtschaft_1()
+    {
+        var w = Motel();
+        Assert.DoesNotContain(w.Personal.Bewerber, b => b.Rolle == Reinigungsplan.Rolle);
+        w.Personal.NeueBewerber(w.Kalender);
+        Assert.DoesNotContain(w.Personal.Bewerber, b => b.Rolle == Reinigungsplan.Rolle);
+        w.Forschung.Setzen(new[] { "hauswirtschaft1" }, Array.Empty<KeyValuePair<string, double>>(), Array.Empty<KeyValuePair<string, double>>(), Array.Empty<string>(), 0);
+        w.Personal.BewerberDazu(Reinigungsplan.Rolle, w.Kalender);
+        var b = Assert.Single(w.Personal.Bewerber, b => b.Rolle == Reinigungsplan.Rolle);
+        Assert.Equal(18, w.Personal.Regeln.Rolle(Reinigungsplan.Rolle).Grundlohn);
+        Assert.True(w.Personal.Einstellen(b.Id, out _));
+        Assert.Equal(Stimmung.Entspannt, w.Stimmung(w.Personal.Team.First(m => m.Rolle == Reinigungsplan.Rolle)));
     }
 }
