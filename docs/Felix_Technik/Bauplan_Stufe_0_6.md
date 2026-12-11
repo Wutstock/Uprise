@@ -312,6 +312,7 @@ Alle Regeln als Klassen mit einer Aufgabe, Werte in Dateien, Abhängigkeiten üb
 | B8 | Ein Zimmer an einer Außenwand hat automatisch ein Fenster; eigene Fenster setzen kommt mit dem Ausbau-Modus (0.7) |
 | B9 | Kühlung im Sommer (DR 7.4) kommt erst mit der Klima-Forschung später; im Sommer zählt Wärme in 0.6 nicht |
 | B10 | Internet und Freizeit bleiben neutral, bis es Räume dafür gibt |
+| B11 | Ein Gast spürt das Schlimmste aus seinem Zimmer, seinem zugeteilten Bad und dem offenen Imbiss (kein Aufsummieren); die Kostensätze der Firma bleiben in `kosten.json` (Teil A, 11.12.2026) |
 
 ---
 
@@ -320,5 +321,6 @@ Alle Regeln als Klassen mit einer Aufgabe, Werte in Dateien, Abhängigkeiten üb
 | Fassung | Datum | Änderung |
 |---|---|---|
 | 0.1 | 11.12.2026 | Entwurf: Leyla (Regeln, Zahlen), Felix (Programmteile); Prüfung Emre und Felix eingearbeitet; Fragen F1/F2 an Norman |
+| 1.0a | 11.12.2026 | Teil A Sauberkeit umgesetzt (Felix, geprüft Leyla): `betrieb.json`, `Betrieb/Sauberkeit`, Knopf „Reinigungsfirma abbestellen“, Zeile „Sauberkeit“ im Infofenster; Annahme B11 |
 | 1.0 | 11.12.2026 | Norman Runde 2: F3 (grob in drei Farben + Grund, Zahlen nach „Messtechnik 1“) und F4 (Freigabe) ✅ |
 | 0.2 | 11.12.2026 | Norman Runde 1: alles zusammen, Müllabfuhr von selbst. Komfort ergänzt (8a–8e: Lärm, Wärme mit Ausbreitung, Tageslicht/Raumklima, Gesundheit, Ruf), Teile G–J, Prüffälle 70–75, Annahmen B7–B10, Prüfung E5–E7/F-T5–F-T7; Runde 2 (F3, F4) |

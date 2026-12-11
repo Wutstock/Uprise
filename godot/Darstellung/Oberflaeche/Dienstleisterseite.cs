@@ -13,9 +13,13 @@ public partial class Dienstleisterseite : VBoxContainer
 {
     private readonly RichTextLabel _text = new() { BbcodeEnabled = true, FitContent = true, CustomMinimumSize = new Vector2(600, 0) };
     private readonly Button _trupp;
+    private readonly Button _reinigung;
 
     /// <summary>Gewuenschte Zahl der Bautrupps.</summary>
     public event Action<int>? TruppsGewuenscht;
+
+    /// <summary>Reinigungsfirma buchen (true) oder abbestellen (false), Stufe 0.6 Teil A.</summary>
+    public event Action<bool>? ReinigungsfirmaGewuenscht;
 
     public Dienstleisterseite()
     {
@@ -24,9 +28,13 @@ public partial class Dienstleisterseite : VBoxContainer
         AddChild(_text);
         _trupp = Knopf("", T("Ein zweiter Bautrupp baut gleichzeitig an einer anderen Stelle."), () => TruppsGewuenscht?.Invoke(_zweiter ? 1 : 2));
         AddChild(_trupp);
+        _reinigung = Knopf("", T("Die Reinigungsfirma putzt jeden Morgen alle Zimmer und Gemeinschaftsräume. Ohne sie putzt nur eigenes Personal, sonst wird es schmutzig."),
+            () => ReinigungsfirmaGewuenscht?.Invoke(!_firma));
+        AddChild(_reinigung);
     }
 
     private bool _zweiter;
+    private bool _firma;
 
     private const char Zeilenende = (char)10;
 
@@ -36,6 +44,8 @@ public partial class Dienstleisterseite : VBoxContainer
         _zweiter = f.Trupps > 1;
         var s = w.Betriebskosten.Saetze;
         double k = w.Schwierigkeit.Kosten;
+        _firma = w.Sauberkeit.FirmaGebucht;
+        _reinigung.Text = _firma ? T("Reinigungsfirma abbestellen") : T("Reinigungsfirma wieder buchen");
         _trupp.Text = _zweiter ? T("Zweiten Bautrupp abbestellen") : T("Zweiten Bautrupp mieten ({0} am Tag)", Mass.Euro(s.ZweiterBautruppJeTag * k));
         var t = new System.Text.StringBuilder();
         t.Append(T("[b]Baufirma[/b] · {0} Bautrupp(s)", f.Trupps)).Append('\n');
@@ -47,12 +57,15 @@ public partial class Dienstleisterseite : VBoxContainer
         t.Append('\n');
         t.Append(T("[b]Wartung[/b] · {0} je Raum am Tag{1}", Mass.Euro(s.WartungJeRaumUndTag * k * (1 - w.Betriebskosten.Wartungsrabatt())),
             w.Betriebskosten.Wartungsrabatt() > 0 ? T(" (30 % günstiger dank Hausmeister)") : "")).Append(Zeilenende);
-        t.Append(T("[b]Reinigung[/b] · {0} je belegter Nacht, {1} je Gemeinschaftsraum am Tag",
-            Mass.Euro(s.ReinigungJeBelegterNacht * k), Mass.Euro(s.ReinigungJeGemeinschaftsraumUndTag * k))).Append(Zeilenende);
+        t.Append(_firma
+            ? T("[b]Reinigungsfirma[/b] · {0} je belegter Nacht, {1} je Gemeinschaftsraum am Tag; putzt jeden Morgen alles",
+                Mass.Euro(s.ReinigungJeBelegterNacht * k), Mass.Euro(s.ReinigungJeGemeinschaftsraumUndTag * k))
+            : T("[b]Reinigungsfirma[/b] · abbestellt – die Räume werden schmutzig, bis jemand putzt")).Append(Zeilenende);
         if (w.Forschung.Erforscht("buchhaltung1"))
             t.Append(T("[color=#9aa]Eigenes Reinigungspersonal und eigene Handwerker kommen in einer späteren Stufe.[/color]")).Append('\n');
         _text.Text = t.ToString();
     }
 
+    internal Vector2 ReinigungKnopfMitte => _reinigung.GetGlobalRect().GetCenter();
     internal Vector2 TruppKnopfMitte => _trupp.GetGlobalRect().GetCenter();
 }

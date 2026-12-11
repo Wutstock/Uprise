@@ -43,6 +43,7 @@ public static class Spielstand
             dto.Personal = PersonalDto.Von(welt);
             dto.Forschung = ForschungDto.Von(welt);
             dto.Meilensteine = MeilensteineDto.Von(welt);
+            dto.Betrieb = BetriebDto.Von(welt);
         }
         return JsonSerializer.Serialize(dto, Optionen);
     }
@@ -96,6 +97,7 @@ public static class Spielstand
         welt.Meilensteine.Uebernehmen(
             (m?.Rekorde ?? new()).Select(r => KeyValuePair.Create(r.Wert ?? "", new Rekord(r.Hoechst, r.Tag))),
             m?.Erreicht ?? new());
+        BetriebDto.Laden(dto.Betrieb, welt);
     }
 
     public static string Speichern(Bauwerk bauwerk, Spielart art = Spielart.Sandkasten, Raumplan? raeume = null, Baufirma? firma = null) =>
@@ -430,6 +432,26 @@ public static class Spielstand
         };
     }
 
+    /// <summary>Betrieb (Stufe 0.6): Sauberkeit je Raum, Reinigungsfirma. Ältere Stände: alles sauber, Firma gebucht.</summary>
+    private sealed class BetriebDto
+    {
+        public Dictionary<int, double>? Sauberkeit { get; set; }
+        public bool? Reinigungsfirma { get; set; }
+
+        public static BetriebDto Von(Spielwelt w) => new()
+        {
+            Sauberkeit = w.Sauberkeit.Werte.Count == 0 ? null : w.Sauberkeit.Werte.OrderBy(e => e.Key).ToDictionary(e => e.Key, e => e.Value),
+            Reinigungsfirma = w.Sauberkeit.FirmaGebucht ? null : false,
+        };
+
+        public static void Laden(BetriebDto? dto, Spielwelt w)
+        {
+            w.Sauberkeit.Leeren();
+            w.Sauberkeit.FirmaGebucht = dto?.Reinigungsfirma ?? true;
+            foreach (var (id, wert) in dto?.Sauberkeit ?? new()) w.Sauberkeit.Setzen(id, wert);
+        }
+    }
+
     private sealed class RekordDto
     {
         public string? Wert { get; set; }
@@ -657,6 +679,9 @@ public static class Spielstand
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public ForschungDto? Forschung { get; set; }
         public MeilensteineDto? Meilensteine { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public BetriebDto? Betrieb { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? NaechsteRaumId { get; set; }

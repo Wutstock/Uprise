@@ -660,6 +660,10 @@ public static class Eingabeprobe
         Pruefe("„Zweiten Bautrupp mieten“ im Reiter Dienstleister", s.Welt.Baufirma.Trupps == 2);
         await Klick(s, s.Ui.Verwaltung.Dienstleister.TruppKnopfMitte);
         Pruefe("und wieder abbestellen", s.Welt.Baufirma.Trupps == 1);
+        await Klick(s, s.Ui.Verwaltung.Dienstleister.ReinigungKnopfMitte);
+        Pruefe("Reinigungsfirma abbestellen (0.6 Teil A)", !s.Welt.Sauberkeit.FirmaGebucht);
+        await Klick(s, s.Ui.Verwaltung.Dienstleister.ReinigungKnopfMitte);
+        Pruefe("und wieder buchen", s.Welt.Sauberkeit.FirmaGebucht);
         s.Ui.Verwaltung.Schliessen();
         await WerkzeugKlick(s, Werkzeug.Stuetze);
         Pruefe("Mauerwerk-Stützen im Motel erst nach der Forschung", s.Ui.MaterialGesperrt("mauerwerk") && !s.Ui.MaterialGesperrt("holz"));

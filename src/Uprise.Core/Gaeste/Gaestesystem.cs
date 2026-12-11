@@ -397,9 +397,16 @@ public sealed class Gaestesystem : ISpielsystem
         return Uprise.Core.Gaeste.Zufriedenheit.Punkte(Erfuellung(raum, 0, 0), mitPreisLeistung: false);
     }
 
-    private Erfuellung Erfuellung(Raum raum, double preis, double bereitschaft) =>
-        _zufriedenheit.Erfuellung(raum, Math.Max(0, raum.BreiteM - _plan.Katalog[raum.ArtId].MinBreiteM), preis,
+    /// <summary>Komfortpunkte, die einem Gast im Zimmer abgehen, weil Zimmer, Bad oder Imbiss schmutzig sind (Stufe 0.6, Teil A).</summary>
+    public Func<Raum, double> Komfortabzug { get; set; } = _ => 0;
+
+    private Erfuellung Erfuellung(Raum raum, double preis, double bereitschaft)
+    {
+        var e = _zufriedenheit.Erfuellung(raum, Math.Max(0, raum.BreiteM - _plan.Katalog[raum.ArtId].MinBreiteM), preis,
             bereitschaft, _aussen.HaltestelleStufe, _aussen.Stellplaetze, ImbissOffen);
+        double abzug = Komfortabzug(raum);
+        return abzug > 0 ? e with { Komfort = Math.Max(0, e.Komfort - abzug) } : e;
+    }
 
     /// <summary>Zimmer abgerissen oder kaputt: der Gast geht sofort, ohne zu zahlen, und ist sehr unzufrieden.</summary>
     private bool Rauswerfen(int tag, List<Meldung> meldungen)
