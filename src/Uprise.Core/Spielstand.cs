@@ -56,7 +56,7 @@ public static class Spielstand
         LeitungenDto.Laden(dto.Leitungen, welt, art);
         var geld = dto.Geld;
         var grad = Schwierigkeit.Finde(geld?.Grad ?? "normal");
-        welt.Geladen(art, grad);
+        welt.Geladen(art, grad, geld?.Fundament ?? false);
         if (art != Spielart.Motel) return;
         welt.Kasse.Unbegrenzt = false;
         welt.HotelnameSetzen(geld?.Hotelname);
@@ -257,6 +257,8 @@ public static class Spielstand
         public string Grad { get; set; } = "normal";
         /// <summary>Name des Hauses (T-40); fehlt in aelteren Staenden.</summary>
         public string? Hotelname { get; set; }
+        /// <summary>Fundament-Modus (T-118); fehlt in aelteren Staenden.</summary>
+        public bool Fundament { get; set; }
         public double Kontostand { get; set; }
         public double Schuld { get; set; }
         public int TageImMinus { get; set; }
@@ -270,6 +272,7 @@ public static class Spielstand
         {
             Grad = w.Schwierigkeit.Id,
             Hotelname = w.Hotelname,
+            Fundament = w.FundamentModus,
             Bautrupps = w.Baufirma.Trupps,
             Kontostand = w.Kasse.Kontostand,
             Schuld = w.Kredit.Schuld,

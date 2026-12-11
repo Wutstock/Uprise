@@ -39,6 +39,7 @@ public partial class Oberflaeche : CanvasLayer
     internal Hauptmenue Hauptmenue { get; } = new();
     internal Pausemenue Pausemenue { get; } = new();
     internal Optionsfenster Optionen { get; } = new();
+    internal Speicherfenster Speicherfenster { get; } = new();
     internal Schwebetexte Schwebetexte { get; } = new();
     internal Personalakte Personalakte { get; } = new();
     internal Pleitefenster Pleitefenster { get; } = new();
@@ -59,8 +60,6 @@ public partial class Oberflaeche : CanvasLayer
     public event Action<string>? MaterialGewaehlt { add => _werkzeuge.MaterialGewaehlt += value; remove => _werkzeuge.MaterialGewaehlt -= value; }
     public event Action<double>? LastGewaehlt { add => _werkzeuge.LastGewaehlt += value; remove => _werkzeuge.LastGewaehlt -= value; }
     public event Action<int>? TiefeGewaehlt { add => _werkzeuge.TiefeGewaehlt += value; remove => _werkzeuge.TiefeGewaehlt -= value; }
-    public event Action? SpeichernGedrueckt { add => _kopf.SpeichernGedrueckt += value; remove => _kopf.SpeichernGedrueckt -= value; }
-    public event Action? LadenGedrueckt { add => _kopf.LadenGedrueckt += value; remove => _kopf.LadenGedrueckt -= value; }
     public event Action? AnsichtenGedrueckt { add => _kopf.AnsichtenGedrueckt += value; remove => _kopf.AnsichtenGedrueckt -= value; }
     public event Action<bool>? VerformungUmgeschaltet { add => _kopf.VerformungUmgeschaltet += value; remove => _kopf.VerformungUmgeschaltet -= value; }
     public event Action<int>? BeispielGewaehlt { add => _kopf.BeispielGewaehlt += value; remove => _kopf.BeispielGewaehlt -= value; }
@@ -168,6 +167,7 @@ public partial class Oberflaeche : CanvasLayer
         AddChild(Pleitefenster);
         AddChild(Hauptmenue);
         AddChild(Optionen); // über beiden Menüs (T-65)
+        AddChild(Speicherfenster); // T-116
         Pausemenue.OptionenGedrueckt += OptionenZeigen;
         Hauptmenue.OptionenGedrueckt += OptionenZeigen;
         // Das Menü darunter scheint durch das Panel; solange die Optionen offen sind, steht es nicht da (T-65).
@@ -175,9 +175,30 @@ public partial class Oberflaeche : CanvasLayer
         {
             if (!Optionen.Visible && _optionenVon is not null) _optionenVon.Visible = true;
         };
+        Speicherfenster.VisibilityChanged += () =>
+        {
+            if (Speicherfenster.Visible) return;
+            if (_speicherVon is not null) _speicherVon.Visible = true;
+            _speicherVon = null;
+        };
     }
 
     private Menue? _optionenVon;
+    private Menue? _speicherVon;
+
+    /// <summary>Spielstände zum Speichern oder Laden zeigen; das Menü darunter verschwindet solange (wie bei den Optionen).</summary>
+    internal void SpeicherfensterVorbereiten()
+    {
+        _speicherVon = Pausemenue.Visible ? Pausemenue : Hauptmenue.Visible ? Hauptmenue : null;
+        if (_speicherVon is not null) _speicherVon.Visible = false;
+    }
+
+    /// <summary>Nach erfolgreichem Laden: das Menü darunter nicht wieder zeigen.</summary>
+    internal void SpeicherfensterSchliessen(bool menueWiederZeigen)
+    {
+        if (!menueWiederZeigen) _speicherVon = null;
+        Speicherfenster.Visible = false;
+    }
 
     /// <summary>Vor dem Öffnen den Vollbild-Schalter auf den echten Stand bringen (F11 schaltet auch ohne Fenster um).</summary>
     internal void OptionenZeigen()
@@ -228,7 +249,7 @@ public partial class Oberflaeche : CanvasLayer
         || new Control[] { _verwaltung, _forschung, _karte, Personalakte, _info, _angeheftet, _raumfenster, Seite }
             .Any(c => c.IsVisibleInTree() && c.GetGlobalRect().HasPoint(p));
 
-    public bool MenueOffen => Hauptmenue.Visible || Pausemenue.Visible || Pleitefenster.Visible || Optionen.Visible;
+    public bool MenueOffen => Hauptmenue.Visible || Pausemenue.Visible || Pleitefenster.Visible || Optionen.Visible || Speicherfenster.Visible;
 
     // ---------- Anzeigen ----------
 

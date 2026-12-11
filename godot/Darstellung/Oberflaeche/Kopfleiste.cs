@@ -7,7 +7,7 @@ using static Uprise.Darstellung.UiBaukasten;
 
 namespace Uprise.Darstellung;
 
-/// <summary>Obere Leiste: Titel, Summen des Baus, Zoom, Ansichten, Beispiele, Speichern und Laden (Bauplan 0.1/0.2).</summary>
+/// <summary>Obere Leiste: Titel, Summen des Baus, Zoom, Ansichten, Beispiele (Bauplan 0.1/0.2; Speichern und Laden seit T-116 im Esc-Menü).</summary>
 public partial class Kopfleiste : PanelContainer
 {
     private readonly Label _summe = new();
@@ -23,8 +23,6 @@ public partial class Kopfleiste : PanelContainer
     public event Action? AnsichtenGedrueckt;
     public event Action<bool>? VerformungUmgeschaltet;
     public event Action<int>? BeispielGewaehlt;
-    public event Action? SpeichernGedrueckt;
-    public event Action? LadenGedrueckt;
 
     public Kopfleiste()
     {
@@ -55,8 +53,6 @@ public partial class Kopfleiste : PanelContainer
         zeile.AddChild(_verformungKnopf);
         _beispiele = Beispielauswahl();
         zeile.AddChild(_beispiele);
-        zeile.AddChild(Knopf(T("Speichern"), T("Bau speichern (Strg+S)"), () => SpeichernGedrueckt?.Invoke()));
-        zeile.AddChild(Knopf(T("Laden"), T("Gespeicherten Bau laden"), () => LadenGedrueckt?.Invoke()));
     }
 
     /// <param name="hotelname">Name des eigenen Hauses, steht im Motel vorne (Norman 09.12.2026, T-40).</param>

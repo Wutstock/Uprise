@@ -12,7 +12,7 @@ namespace Uprise.Darstellung;
 /// <summary>
 /// Das Spiel (Motel ab Stufe 0.4, Sandkasten aus 0.1 bis 0.3): setzt Kern (Spielwelt mit Bauwerk und Uhr, Verlauf), Kamera, Ansicht, Leisten und Werkzeuge zusammen
 /// und verteilt die Eingaben. Die eigentliche Arbeit machen die Werkzeuge (<see cref="IWerkzeug"/>), die
-/// <see cref="Meldungszentrale"/> und <see cref="SpielstandDatei"/> (Code-Richtlinie 4.5, Bauplan 0.4 Schritt U1).
+/// <see cref="Meldungszentrale"/> und <see cref="Speichersteuerung"/> (Code-Richtlinie 4.5, Bauplan 0.4 Schritt U1).
 /// Steuerung nach Designreferenz 1.8: Linksklick fuehrt aus, Mausrad zoomt, Rechtsklick oeffnet das Kontextmenue (Bauplan 0.4, Teil H).
 /// </summary>
 public partial class Hauptszene : Node2D
@@ -40,7 +40,7 @@ public partial class Hauptszene : Node2D
     private Gaesteanzeige _gaeste = null!;
     private Personalsteuerung _personal = null!;
     private bool _amTresen;
-    private readonly SpielstandDatei _datei = new();
+    private Speichersteuerung _speichern = null!;
     private readonly Tastenbefehle _tasten = new();
     private readonly Dictionary<Werkzeug, IWerkzeug> _werkzeuge = new();
     private IWerkzeug _werkzeug = null!;
@@ -89,7 +89,8 @@ public partial class Hauptszene : Node2D
             Meldungen = _meldungen, Aktualisieren = Aktualisieren, StatikZeigen = StatikZeigen,
         };
         _abriss = new Abrissaktion(_kontext);
-        _geld = new Geldsteuerung(_welt, _ui, _ansicht, _datei, Laden);
+        _speichern = new Speichersteuerung(_welt, _ui);
+        _geld = new Geldsteuerung(_welt, _ui, _ansicht, _speichern.Ablage, _speichern.NeuestenLaden);
         _gaeste = new Gaesteanzeige(_welt, _ui, _ansicht);
         _personal = new Personalsteuerung(_welt, _ui, MaterialienPruefen);
         WerkzeugeAnlegen();
@@ -152,7 +153,7 @@ public partial class Hauptszene : Node2D
         if (Probefoto.StartenFallsGewuenscht(this, _verlauf, _kamera)) return;
         // Spieler starten im Vollbild (Norman, T-01); Pruefhilfen bleiben im Fenster. F11 schaltet um.
         DisplayServer.WindowSetMode(DisplayServer.WindowMode.Fullscreen);
-        _ui.Hauptmenue.Zeigen(_datei.Vorhanden);
+        _ui.Hauptmenue.Zeigen(_speichern.Vorhanden);
         _groesse.Anwenden(); // Oberflaeche waechst mit dem Bildschirm (T-25)
     }
 
@@ -205,8 +206,6 @@ public partial class Hauptszene : Node2D
             LeitungenPruefen();
         };
         _welt.Leitungen.Geaendert += () => _ansicht.QueueRedraw();
-        _ui.SpeichernGedrueckt += Speichern;
-        _ui.LadenGedrueckt += () => Laden();
         _ui.AbreissenGedrueckt += _abriss.Auswahl;
         _ui.ReparierenGedrueckt += Reparieren;
         _ui.InfoSchliessenGedrueckt += AuswahlAufheben;
@@ -238,23 +237,43 @@ public partial class Hauptszene : Node2D
     {
         var haupt = _ui.Hauptmenue;
         haupt.Vorschlag = () => _welt.NamensVorschlag(System.Random.Shared.Next());
-        haupt.NeuesSpielGedrueckt += () => NeuesMotel(System.Random.Shared.Next(1, 1_000_000), haupt.Schwierigkeit, haupt.Hotelname);
-        haupt.SandkastenGedrueckt += () => { haupt.Visible = false; _welt.Sandkasten(); };
-        haupt.WeiterspielenGedrueckt += () => { if (Laden()) haupt.Visible = false; };
+        haupt.NeuesSpielGedrueckt += () => NeuesMotel(System.Random.Shared.Next(1, 1_000_000), haupt.Schwierigkeit, haupt.Hotelname, haupt.FundamentGewaehlt);
+        haupt.SandkastenGedrueckt += () => { haupt.Visible = false; _welt.Sandkasten(); _speichern.NachNeuemSpiel(geladen: false); };
+        haupt.WeiterspielenGedrueckt += () => { if (_speichern.NeuestenLaden()) haupt.Visible = false; };
+        haupt.LadenGedrueckt += _speichern.FensterLaden;
         haupt.BeendenGedrueckt += () => GetTree().Quit();
         var pause = _ui.Pausemenue;
         pause.WeiterGedrueckt += PausemenueSchliessen;
-        pause.SpeichernGedrueckt += Speichern; // T-59: nach dem Speichern bleibt das Pausemenue offen
-        pause.LadenGedrueckt += () => { if (Laden()) pause.Visible = false; };
-        pause.HauptmenueGedrueckt += () => { pause.Visible = false; _ui.Hauptmenue.Zeigen(_datei.Vorhanden); };
+        pause.SpeichernGedrueckt += _speichern.FensterSpeichern; // T-116: mit Namen; danach bleibt das Pausemenue offen (T-59)
+        pause.LadenGedrueckt += _speichern.FensterLaden;
+        pause.HauptmenueGedrueckt += () =>
+        {
+            _speichern.BeimVerlassen(); // T-118
+            pause.Visible = false;
+            _ui.Hauptmenue.Zeigen(_speichern.Vorhanden);
+        };
     }
 
     private void TastenBelegen()
     {
         Tastenbelegung.Eintragen();
+        // T-109: Tasten in den Optionen selbst belegen.
+        _ui.Optionen.TastenZeigen(Tastenbelegung.Liste());
+        _ui.Optionen.TasteGewaehlt += (aktion, taste) =>
+        {
+            _ui.Meldung(Tastenbelegung.Umbelegen(aktion, taste));
+            _ui.Optionen.TastenZeigen(Tastenbelegung.Liste());
+        };
+        _ui.Optionen.TastenZuruecksetzen += () =>
+        {
+            Tastenbelegung.Zuruecksetzen();
+            _ui.Optionen.TastenZeigen(Tastenbelegung.Liste());
+            _ui.Meldung(T("Alle Tasten wie am Anfang."));
+        };
         _tasten.Belegen(Tastenbelegung.Rueckgaengig, () => { if (!_verlauf.Zurueck()) _ui.Meldung(T("Nichts mehr rückgängig zu machen.")); });
         _tasten.Belegen(Tastenbelegung.Wiederholen, () => { if (!_verlauf.Vor()) _ui.Meldung(T("Nichts zu wiederholen.")); });
-        _tasten.Belegen(Tastenbelegung.Speichern, Speichern);
+        _tasten.Belegen(Tastenbelegung.Speichern, _speichern.Schnell);
+        _tasten.Belegen(Tastenbelegung.Schnellspeichern, _speichern.Schnellspeichern);
         _tasten.Belegen(Tastenbelegung.Abreissen, _abriss.Auswahl);
         _tasten.Belegen(Tastenbelegung.Verformung, () => VerformungZeigen(!_ansicht.VerformungZeigen));
         _tasten.Belegen(Tastenbelegung.ZurMeldung, _meldungen.ZumEreignis);
@@ -276,6 +295,12 @@ public partial class Hauptszene : Node2D
 
     // ---------- Zeit (Stufe 0.3) ----------
 
+    /// <summary>Fenster schließen: im Fundament-Modus vorher noch speichern (T-118).</summary>
+    public override void _Notification(int was)
+    {
+        if (was == NotificationWMCloseRequest && !_ui.Hauptmenue.Visible) _speichern?.BeimVerlassen();
+    }
+
     public override void _Process(double delta)
     {
         if (_nachAenderung)
@@ -290,6 +315,7 @@ public partial class Hauptszene : Node2D
             GaesteMelden();
             _schweben.Auffrischen();
             _geld.Takt(_welt.Kalender.Spielminuten);
+            _speichern.Takt();
         }
         ZeigeUhr();
         _tipps.Weiter(delta, _ui.MenueOffen || _gaeste.KarteOffen);
@@ -336,10 +362,11 @@ public partial class Hauptszene : Node2D
 
     // ---------- Spiel beginnen, Menues (Stufe 0.4, Teil B) ----------
 
-    internal void NeuesMotel(int startzahl, Uprise.Core.Geld.Schwierigkeit? grad = null, string? name = null)
+    internal void NeuesMotel(int startzahl, Uprise.Core.Geld.Schwierigkeit? grad = null, string? name = null, bool fundament = false)
     {
         _ui.Hauptmenue.Visible = false;
-        _welt.NeuesMotel(startzahl, grad, name);
+        _welt.NeuesMotel(startzahl, grad, name, fundament);
+        _speichern.NachNeuemSpiel(geladen: false);
     }
 
     /// <summary>Nach neuem Spiel, Sandkasten oder Laden: Ansicht, Leisten und Uhr passend zur Spielart.</summary>
@@ -473,6 +500,7 @@ public partial class Hauptszene : Node2D
             case InputEventKey { Pressed: true, Echo: false } taste when _ui.MenueOffen:
                 // Esc schließt zuerst die Optionen, dann das Pausemenü (T-65).
                 if (_ui.Optionen.Visible && taste.IsActionPressed(Tastenbelegung.Abbrechen)) _ui.Optionen.Visible = false;
+                else if (_ui.Speicherfenster.Visible && taste.IsActionPressed(Tastenbelegung.Abbrechen)) _ui.Speicherfenster.Visible = false;
                 else if (_ui.Pausemenue.Visible && taste.IsActionPressed(Tastenbelegung.Abbrechen)) PausemenueSchliessen();
                 break;
             case InputEventKey { Echo: false } t when t.IsAction(Tastenbelegung.StatikAnsicht):
@@ -708,19 +736,6 @@ public partial class Hauptszene : Node2D
         _infoMinute = jetzt;
     }
 
-    private void Speichern()
-    {
-        var e = _datei.Speichern(_welt);
-        _ui.Meldung(e.Text, fehler: !e.Ok);
-    }
-
-    /// <summary>Laedt den Speicherplatz; die Spielwelt meldet den Neubeginn (<see cref="NachNeuemSpiel"/>).</summary>
-    private bool Laden()
-    {
-        var e = _datei.Laden(_welt);
-        _ui.Meldung(e.Text, fehler: !e.Ok);
-        return e.Ok;
-    }
 
     /// <summary>Nach einem Beispielbau im Sandkasten: Verlauf, Auswahl und Uhr neu, Tempo bleibt.</summary>
     private void NachNeuemBau()
@@ -815,7 +830,9 @@ public partial class Hauptszene : Node2D
 
     // ---------- Zugriffe fuer Eingabeprobe und Probefoto (godot/Pruefung) ----------
 
-    internal string SpeicherDatei { get => _datei.Pfad; set => _datei.Pfad = value; }
+    internal string SpeicherOrdner { get => _speichern.Ablage.Ordner; set => _speichern.Ablage.Ordner = value; }
+
+    internal Speichersteuerung Speichern => _speichern;
     internal Uprise.Core.Welt.Raumangebot? RaumVorschau => _ansicht.RaumAngebot;
     internal Kamera Kamera => _kamera;
     internal Tippsteuerung Tipps => _tipps;

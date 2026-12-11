@@ -30,11 +30,11 @@ Die Nummern schließen an die Liste 0.5 an (bis T-100). Gruppen wie dort: **A** 
 
 | Nr. | Wunsch | Stand | Status |
 |---|---|---|---|
-| T-109 | Tastenbelegung in den Optionen änderbar | Technik ist vorbereitet (alle Tasten stehen als Aktionen an einer Stelle). Kommt mit dem Paket „Optionen und Speichern“ | 🔴 |
+| T-109 | Tastenbelegung in den Optionen änderbar | Optionen → Reiter „Tasten“: auf die Taste klicken, neue drücken (Esc bricht ab); ist sie vergeben, tauschen beide. „Alle zurücksetzen“. Esc bleibt fest. Gespeichert in tasten.cfg | ✅ 11.12. |
 | T-115 | Kredit kostet Zinsen: je mehr Kredit, desto höher; schwankt etwas. Besser: Angebote verschiedener Banken; mit mehr Sternen/Ruf bessere Konditionen, über Forschung weiter verbessern | Festgehalten in Ideensammlung und Designreferenz (Wirtschaft). Zahlen macht Leyla, wenn die Stufe dran ist | 🟡 festgehalten |
-| T-116 | Speichern und Laden ins Optionsmenü; neuer Spielstand mit Namen; Auswahl beim Laden | Paket „Optionen und Speichern“ (mit T-109, T-117, T-118) | 🔴 |
-| T-117 | F5 = Schnellspeichern; automatisch alle 12 Spielstunden, in den Optionen einstellbar | wie T-116 | 🔴 |
-| T-118 | Spielmodus beim Start: kein eigenes Speichern/Laden, das Spiel speichert selbst (nicht „Ironman“ nennen) | Norman 11.12.: **„Fundament-Modus“** (nach je 3 weiteren Vorschlägen im selben Stil). Umsetzung im Paket „Optionen und Speichern“ | 🟡 |
+| T-116 | Speichern und Laden ins Optionsmenü; neuer Spielstand mit Namen; Auswahl beim Laden | Esc-Menü: „Speichern …“ (Name eingeben, vorhandene anklicken = überschreiben) und „Laden …“ (Liste, neueste oben). Hauptmenü: „Weiterspielen“ (neuester Stand) und „Laden …“. Die Knöpfe oben in der Leiste sind weg. Strg+S speichert unter dem letzten Namen (beim ersten Mal unter dem Namen des Hauses) | ✅ 11.12. |
+| T-117 | F5 = Schnellspeichern; automatisch alle 12 Spielstunden, in den Optionen einstellbar | F5 = Schnellspeicher (⚡ in der Liste). Automatisch alle 12 Spielstunden (⟳), in Optionen → Spiel: aus / 6 / 12 / 24 Stunden | ✅ 11.12. |
+| T-118 | Spielmodus beim Start: kein eigenes Speichern/Laden, das Spiel speichert selbst (nicht „Ironman“ nennen) | Norman 11.12.: **„Fundament-Modus“** (nach je 3 weiteren Vorschlägen im selben Stil). Umgesetzt: Schalter „Fundament-Modus“ im Hauptmenü vor „Neues Spiel“. Dann eine eigene Datei je Haus (🧱), Speichern/Laden/F5 gesperrt, automatisch alle 12 Spielstunden (nie aus) und beim Verlassen; nach einer Pleite kein „Weiter mit letztem Stand“. Weiterspielen geht nur aus dem Hauptmenü | ✅ 11.12. |
 
 ### Namensvorschläge für T-118
 

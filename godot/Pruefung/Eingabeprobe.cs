@@ -16,7 +16,11 @@ public static class Eingabeprobe
     public static async Task Ausfuehren(Hauptszene s)
     {
         Pruefe("Spiel startet in Pause", s.Zeit.Pausiert);
-        s.SpeicherDatei = "user://saves/eingabeprobe.json";
+        Tastenbelegung.Speichert = false; // T-109: Normans eigene Tasten bleiben
+        // Eigener Ordner, damit Normans Spielstände bleiben; jedes Mal leer (T-116).
+        s.SpeicherOrdner = "user://saves_eingabeprobe";
+        string probeOrdner = ProjectSettings.GlobalizePath(s.SpeicherOrdner);
+        if (Directory.Exists(probeOrdner)) Directory.Delete(probeOrdner, true);
         await Bild(s, 3);
         s.TempoSetzen(0); // Uhr steht, damit gespeicherter und geladener Stand gleich sind
 
@@ -63,10 +67,18 @@ public static class Eingabeprobe
         Pruefe("Träger mit Entf abgerissen", s.Bauwerk.Finde(3) is null);
 
         // 7. Laden stellt den gespeicherten Stand her.
-        string gespeichert = File.ReadAllText(ProjectSettings.GlobalizePath(s.SpeicherDatei));
-        var ladenKnopf = s.Ui.FindChildren("*", "Button", true, false).OfType<Button>().First(b => b.Text == "Laden");
-        await Klick(s, ladenKnopf.GetGlobalRect().GetCenter());
-        Pruefe("Laden ergibt gespeicherten Bau", Spielstand.Speichern(s.Bauwerk) == gespeichert && s.Bauwerk.Anzahl == 3);
+        string gespeichert = File.ReadAllText(Path.Combine(probeOrdner, "Sandkasten.json"));
+        s.PausemenueOeffnen();
+        await Bild(s, 2);
+        await Klick(s, Menue.Mitte(s.Ui.Pausemenue.Laden));
+        Pruefe("Laden … zeigt die Spielstände mit Namen (T-116)", s.Ui.Speicherfenster.Visible && !s.Ui.Pausemenue.Visible
+            && s.Ui.Speicherfenster.Eintraege.Count == 1 && s.Ui.Speicherfenster.Eintraege[0].Text.StartsWith("Sandkasten"));
+        if (s.Ui.Speicherfenster.Eintraege.Count > 0) await Klick(s, Menue.Mitte(s.Ui.Speicherfenster.Eintraege[0]));
+        Pruefe("Laden ergibt gespeicherten Bau, Menüs zu", Spielstand.Speichern(s.Bauwerk) == gespeichert && s.Bauwerk.Anzahl == 3
+            && !s.Ui.Speicherfenster.Visible && !s.Ui.Pausemenue.Visible);
+        s.TempoSetzen(0);
+        await Taste(s, Key.F5);
+        Pruefe("F5 speichert schnell (T-117)", File.Exists(Path.Combine(probeOrdner, "schnellspeicher.json")));
 
         // 8. Stuetze auf dem Traeger: Start faengt auf dem Traeger.
         await WerkzeugKlick(s, Werkzeug.Stuetze);
@@ -282,7 +294,7 @@ public static class Eingabeprobe
         int grundSchrift = ThemeDB.FallbackFontSize;
         await Klick(s, Menue.Mitte(s.Ui.Pausemenue.Optionen));
         var opt = s.Ui.Optionen;
-        Pruefe("„Optionen“ öffnet das Fenster mit 4 Reitern (T-65)", opt.Visible && opt.Reiter.GetTabCount() == 4 && opt.Reiter.CurrentTab == 0);
+        Pruefe("„Optionen“ öffnet das Fenster mit 5 Reitern (T-65, Tasten T-109)", opt.Visible && opt.Reiter.GetTabCount() == 5 && opt.Reiter.CurrentTab == 0);
         var bahn = opt.Schrift.GetGlobalRect();
         await Klick(s, new Vector2(bahn.Position.X + bahn.Size.X * 0.8f, bahn.GetCenter().Y));
         Pruefe("Klick rechts auf den Regler macht nur die Schrift größer, in 5-%-Schritten (T-39, T-65)",
@@ -290,6 +302,16 @@ public static class Eingabeprobe
             && ThemeDB.FallbackFontSize > grundSchrift);
         opt.Schrift.Value = 100;
         Pruefe("zurück auf 100 %", ThemeDB.FallbackFontSize == grundSchrift);
+        // T-109: Taste für „Pause“ (erste Zeile) auf T legen, dann alles zurücksetzen.
+        opt.Reiter.CurrentTab = 3;
+        await Bild(s, 2);
+        await Klick(s, Menue.Mitte(opt.TastenKnopf(Tastenbelegung.Pause)));
+        Pruefe("Klick auf die Taste wartet auf die neue (T-109)", opt.WartetAufTaste);
+        await Taste(s, Key.T);
+        Pruefe("Pause liegt jetzt auf T", Tastenbelegung.Name(Tastenbelegung.Pause) == "T" && !opt.WartetAufTaste && opt.Visible);
+        await Klick(s, Menue.Mitte(opt.TastenStandard));
+        Pruefe("„Alle zurücksetzen“: wieder ^", Tastenbelegung.Name(Tastenbelegung.Pause) == "^");
+        opt.Reiter.CurrentTab = 0;
         await Taste(s, Key.Escape);
         Pruefe("Esc schließt erst die Optionen, das Pause-Menü bleibt", !opt.Visible && s.Ui.Pausemenue.Visible);
         await Taste(s, Key.Key3);
@@ -735,11 +757,25 @@ public static class Eingabeprobe
         // 25. Speichern und ueber das Pause-Menue laden: wieder Motel mit derselben Uhr.
         string uhr = s.Welt.Uhrzeit;
         await Taste(s, Key.S, strg: true);
+        string motelName = s.Welt.Hotelname;
         s.NeuesMotel(99);
         await Taste(s, Key.Escape);
         await Klick(s, Menue.Mitte(s.Ui.Pausemenue.Laden));
+        if (s.Ui.Speicherfenster.Eintraege.FirstOrDefault(b => b.Text.StartsWith(motelName)) is { } motelStand)
+            await Klick(s, Menue.Mitte(motelStand));
         Pruefe("geladenes Motel hat Uhr und Bau zurück", s.Welt.Art == Uprise.Core.Welt.Spielart.Motel
             && s.Welt.Uhrzeit == uhr && s.Bauwerk.Anzahl == 11 && s.Welt.Raumplan.Anzahl == 6 && !s.Ui.Pausemenue.Visible);
+
+        // 25b. Fundament-Modus (T-118): kein eigenes Speichern und Laden, das Spiel legt seine Datei selbst an.
+        string probeOrdner = ProjectSettings.GlobalizePath(s.SpeicherOrdner);
+        s.NeuesMotel(98, name: "Probe Fels", fundament: true);
+        await Bild(s, 2);
+        await Taste(s, Key.Escape);
+        Pruefe("Fundament-Modus: Speichern und Laden im Menü gesperrt", s.Ui.Pausemenue.Speichern.Disabled && s.Ui.Pausemenue.Laden.Disabled);
+        await Taste(s, Key.Escape);
+        await Taste(s, Key.F5);
+        Pruefe("Fundament-Modus: eigene Datei, F5 speichert nichts Neues", File.Exists(Path.Combine(probeOrdner, "fundament_Probe_Fels.json"))
+            && File.GetLastWriteTime(Path.Combine(probeOrdner, "schnellspeicher.json")) < File.GetLastWriteTime(Path.Combine(probeOrdner, "fundament_Probe_Fels.json")));
 
         // 26. Zurueck in den Sandkasten ueber das Hauptmenue.
         await Taste(s, Key.Escape);
