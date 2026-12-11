@@ -70,4 +70,57 @@ public class Komfort06Tests
         Assert.True(ruhe.ImSpiel);
         Assert.Equal(w.Laerm.Tag(z).Ruhe, ruhe.Wert, 6);
     }
+
+    private static Waermekarte Waerme(Raumplan plan, Bauwerk bw, params int[] beheizt) =>
+        new(Waermeregeln.Standard(), bw, plan, r => plan.Katalog[r.ArtId].IstZimmer, r => beheizt.Contains(r.Id));
+
+    [Fact]
+    public void Prueffall72_Eckzimmer_mit_zwei_Aussenwaenden_ist_kuehl_und_braucht_doppelt_Holz()
+    {
+        var bw = NeuesBauwerk();
+        var plan = new Raumplan(bw, Raumkatalog.Standard());
+        plan.Einsetzen(new Raum(1, "zimmer_einfach", 0, 3, 1));
+        var k = Waerme(plan, bw, 1);
+        var z = plan.Finde(1)!;
+        var w = k.Stand(z, Jahreszeit.Winter)!;
+        Assert.Equal(Waermestufe.Kuehl, w.Stufe);
+        Assert.Equal(2, w.Aussenwaende);
+        Assert.True(w.Fenster);
+        Assert.Equal(2, k.Holzfaktor(z), 6);
+        Assert.Equal(10, k.Komfortabzug(z, Jahreszeit.Winter));
+        Assert.Null(k.Stand(z, Jahreszeit.Sommer)); // im Sommer zählt Wärme nicht (B9)
+        Assert.Equal(Waermestufe.Kalt, Waerme(plan, bw).Stand(z, Jahreszeit.Winter)!.Stufe); // Ofen aus
+    }
+
+    [Fact]
+    public void Prueffall73_Innenzimmer_zwischen_zwei_beheizten_ist_warm_und_spart_Holz()
+    {
+        var bw = NeuesBauwerk();
+        var plan = new Raumplan(bw, Raumkatalog.Standard());
+        plan.Einsetzen(new Raum(1, "zimmer_einfach", 0, 3, 1));
+        plan.Einsetzen(new Raum(2, "zimmer_einfach", 3, 6, 1));
+        plan.Einsetzen(new Raum(3, "zimmer_einfach", 6, 9, 1));
+        var k = Waerme(plan, bw, 1, 2, 3);
+        var mitte = plan.Finde(2)!;
+        var w = k.Stand(mitte, Jahreszeit.Herbst)!;
+        Assert.Equal(Waermestufe.Warm, w.Stufe);
+        Assert.Equal(1, w.Punkte, 6);
+        Assert.Equal(0.75, k.Holzfaktor(mitte), 6);
+        Assert.Equal(1.5, k.Holzfaktor(plan.Finde(1)!), 6); // eine Außenwand
+    }
+
+    [Fact]
+    public void Mauerwerk_als_Aussenwand_haelt_waermer()
+    {
+        var bw = NeuesBauwerk();
+        var plan = new Raumplan(bw, Raumkatalog.Standard());
+        int h = plan.Katalog.RaumhoeheM;
+        bw.Setze(BauteilArt.Wand, "mauerwerk", M(0, 0), M(0, h));
+        bw.Setze(BauteilArt.Wand, "mauerwerk", M(3, 0), M(3, h));
+        plan.Einsetzen(new Raum(1, "zimmer_einfach", 0, 3, 0));
+        var k = Waerme(plan, bw, 1);
+        Assert.Equal(-1.5, k.Stand(plan.Finde(1)!, Jahreszeit.Winter)!.Punkte, 6);
+        Assert.Equal(Waermestufe.Kuehl, k.Stand(plan.Finde(1)!, Jahreszeit.Winter)!.Stufe);
+        Assert.Equal(1.5, k.Holzfaktor(plan.Finde(1)!), 6);
+    }
 }

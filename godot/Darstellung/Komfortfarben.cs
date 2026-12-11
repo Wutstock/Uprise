@@ -53,4 +53,43 @@ internal static class Komfortfarben
             ? "\n" + T("Ruhe: {0}", wert)
             : "\n" + T("Ruhe: {0} – am lautesten: {1}", wert, l.Quelle);
     }
+
+    private static readonly Color Warm = new("e07a30");
+    private static readonly Color Kuehl = new("e8e8f0");
+    private static readonly Color Kalt = new("3a6ac0");
+    private static readonly Color Grau = new(0.35f, 0.35f, 0.38f);
+
+    /// <summary>Ansicht „Wärme“: Gästezimmer orange warm, weiß kühl, blau kalt; außerhalb der Heizzeit grau.</summary>
+    public static (Color Farbe, string Text)? Waerme(Spielwelt w, Raum r)
+    {
+        if (w.Art != Spielart.Motel) return null;
+        if (!Zimmer(w, r)) return (Grau, "");
+        if (w.Waerme.Stand(r, w.Kalender.Jahreszeit) is not { } st) return (Grau, T("keine Heizzeit"));
+        string text = Genau(w) ? T("{0} ({1:+0.#;−0.#;0})", WaermeName(st.Stufe), st.Punkte) : WaermeName(st.Stufe);
+        return (st.Stufe switch { Waermestufe.Warm => Warm, Waermestufe.Kuehl => Kuehl, _ => Kalt }, text);
+    }
+
+    public static string WaermeName(Waermestufe s) => s switch
+    {
+        Waermestufe.Warm => T("warm"),
+        Waermestufe.Kuehl => T("kühl"),
+        _ => T("kalt"),
+    };
+
+    /// <summary>Infofenster Zimmer im Herbst/Winter: „Wärme: kühl – 2 Außenwände, Fenster, 1 kalter Nachbar“.</summary>
+    public static string WaermeZeile(Spielwelt w, Raum r)
+    {
+        if (w.Art != Spielart.Motel || !Zimmer(w, r) || w.Waerme.Stand(r, w.Kalender.Jahreszeit) is not { } st) return "";
+        var gruende = new List<string>();
+        if (st.Stufe == Waermestufe.Kalt && !r.Ofen) gruende.Add(T("kein Ofen"));
+        else if (st.Stufe == Waermestufe.Kalt) gruende.Add(T("Ofen aus"));
+        if (st.Aussenwaende > 0) gruende.Add(st.Aussenwaende == 1 ? T("1 Außenwand") : T("{0} Außenwände", st.Aussenwaende));
+        if (st.Fenster) gruende.Add(T("Fenster"));
+        if (st.NachbarnWarm > 0) gruende.Add(T("{0} beheizte(r) Nachbar(n)", st.NachbarnWarm));
+        if (st.NachbarnKalt > 0) gruende.Add(T("{0} kalte(r) Nachbar(n)", st.NachbarnKalt));
+        string wert = Genau(w) ? T("{0}, {1:+0.#;−0.#;0} Punkte", WaermeName(st.Stufe), st.Punkte) : WaermeName(st.Stufe);
+        string zeile = "\n" + T("Wärme: {0} – {1}", wert, string.Join(", ", gruende));
+        if (st.Stufe == Waermestufe.Kuehl) zeile += T(" (Komfort −{0:0})", w.Waerme.Regeln.KuehlKomfortAbzug);
+        return zeile + "\n" + T("Holz für den Ofen: {0:0} %", w.Waerme.Holzfaktor(r) * 100);
+    }
 }

@@ -69,6 +69,10 @@ public sealed class Spielwelt
         Laerm = new Komfort.Laermkarte(Komfort.Laermregeln.Standard(), bauwerk, Raumplan,
             () => Gaeste.Gaeste.Where(g => g.KlasseId == "rucksack").Select(g => g.ZimmerId).ToHashSet());
         Gaeste.Ruhe = r => Art != Spielart.Motel ? null : Laerm.Tag(r).Ruhe;
+        Waerme = new Komfort.Waermekarte(Komfort.Waermeregeln.Standard(), bauwerk, Raumplan, r => Heizung.BrauchtWaerme(r.ArtId),
+            r => r.Benutzbar && Heizung.Brennend(Kalender.Jahreszeit, Gaeste.BelegteZimmer).Any(b => b.Id == r.Id) && !Heizung.Kalt.Contains(r.Id),
+            r => r.Benutzbar && r.Ofen && !Heizung.Kalt.Contains(r.Id));
+        Heizung.Holzfaktor = r => Art != Spielart.Motel ? 1 : Waerme.Holzfaktor(r);
         Stimmungsfolgen = new Stimmungsfolgen(Personal.Regeln.Folgen);
         Gaeste.Arbeitsfaktor = rolle => Personal.Team.FirstOrDefault(m => m.Rolle == rolle) is { } k ? Stimmungsfolgen.Faktor(Stimmung(k)) : 1;
         Muell = new Betrieb.Muellsammelstelle(Betrieb.Muellregeln.Standard(), Raumplan);
@@ -80,7 +84,7 @@ public sealed class Spielwelt
         {
             foreach (var r in Personal.Regeln.Rollen.Where(r => r.Forschung == id)) Personal.BewerberDazu(r.Id, Kalender);
         };
-        Gaeste.Komfortabzug = r => Art != Spielart.Motel ? 0 : Sauberkeit.AbzugFuerGast(r.Id,
+        Gaeste.Komfortabzug = r => Art != Spielart.Motel ? 0 : Waerme.Komfortabzug(r, Kalender.Jahreszeit) + Sauberkeit.AbzugFuerGast(r.Id,
             Gaeste.Markt.BadZuteilung().TryGetValue(r.Id, out var bad) ? bad : null,
             Gaeste.Imbisse.Fuer(r) is { } imbiss ? new[] { imbiss.Id } : Enumerable.Empty<int>());
         Raumbau = new Raumbau(bauwerk, Raumplan, Baufirma);
@@ -373,6 +377,9 @@ public sealed class Spielwelt
 
     /// <summary>Sauberkeit je Raum und Reinigungsfirma (Stufe 0.6, Teil A).</summary>
     public Betrieb.Sauberkeit Sauberkeit { get; }
+
+    /// <summary>Wärme mit Ausbreitung (Stufe 0.6, Teil H).</summary>
+    public Komfort.Waermekarte Waerme { get; }
 
     /// <summary>Lärm und Ruhe (Stufe 0.6, Teil G).</summary>
     public Komfort.Laermkarte Laerm { get; }
