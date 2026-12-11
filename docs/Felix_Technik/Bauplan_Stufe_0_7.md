@@ -200,6 +200,7 @@ Das Konzept ist freigegeben, R16 ist beantwortet. **Einzige Frage: Freigabe dies
 | M6 | Geduld: Rucksack ×1,5, Standard ×1 |
 | M7 | Die Tagesabrechnung bleibt, Wege liefern nur Zusatzwerte |
 | M9 | Teil C rechnet die Schlangen an Bad und Imbiss am Tagesende aus den Stoßzeiten; Warteabzug zählt bei der Abreise im Schnitt je Nacht |
+| M10 | Teil F: Der Umschalter Imbiss/Bad ist als zwei Einträge im Q-Menü umgesetzt („Nähe Imbiss“, „Nähe Bad“), ohne eigenen Knopf oben. Fensterlicht (Teil E) ist ein warmer Schein über dem ganzen Zimmer, weil das Querschnittsbild kein festes Fenster hat |
 | M8 | Durch eine Baustelle kann man gehen (der Boden ist da), durch einen eingestürzten Raum nicht |
 | L1–L5 | aus dem Konzept (Wegzeit, Plätze, Warte-Stufen, Treppe 6 Wegmeter, Imbiss 24 Wegmeter) |
 
@@ -211,4 +212,5 @@ Das Konzept ist freigegeben, R16 ist beantwortet. **Einzige Frage: Freigabe dies
 |---|---|---|
 | 0.1 | 11.12.2026 | Erster Entwurf nach Konzeptfreigabe (Felix), geprüft Leyla und Emre |
 | 1.1 | 11.12.2026 | Teil C: Andrang an Bad und Imbiss wird am Tagesende gerechnet (Annahme M9); die Schlange an der **Rezeption** (Prüffall 82) kommt mit Teil D, wenn die Gäste live ankommen |
+| 1.2 | 11.12.2026 | Teile E und F umgesetzt (Annahme M10) |
 | 1.0 | 11.12.2026 | Von Norman freigegeben. Teil A: Baustellen zählen als begehbarer Gang (Annahme M8), eingestürzte Räume nicht |

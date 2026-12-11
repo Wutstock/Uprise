@@ -238,6 +238,35 @@ public class Betrieb06Tests
     }
 
     [Fact]
+    public void Teil_F_Ansicht_Naehe_faerbt_nach_Weglaenge_und_zeigt_den_Weg()
+    {
+        var w = Motel();
+        var plan = w.Raumplan;
+        foreach (var r in plan.Raeume.ToList()) plan.Entfernen(r.Id);
+        var imbiss = new Raum(1, "imbiss", 0, 4, 0);
+        var nah = new Raum(2, "zimmer_einfach", 4, 7, 0);       // 3,5 Wegmeter → 85 % grün
+        var mittel = new Raum(3, "zimmer_einfach", 12, 15, 0);  // 11,5 → 52 % gelb
+        var fern = new Raum(4, "zimmer_einfach", 19, 22, 0);    // 18,5 → 23 % rot
+        var weit = new Raum(5, "zimmer_einfach", 30, 33, 0);    // 29,5 → außer Reichweite
+        foreach (var r in new[] { imbiss, nah, mittel, fern, weit }) plan.Einsetzen(r);
+        plan.Einsetzen(new Raum(6, "flur", 7, 12, 0));
+        plan.Einsetzen(new Raum(7, "flur", 15, 19, 0));
+        plan.Einsetzen(new Raum(8, "flur", 22, 30, 0));
+        var karte = w.Gaeste.Naehekarte;
+        Assert.Equal(Naehestufe.Nah, karte.ZurArt(nah, "imbiss").Stufe);
+        Assert.Equal(Naehestufe.Mittel, karte.ZurArt(mittel, "imbiss").Stufe);
+        Assert.Equal(Naehestufe.Fern, karte.ZurArt(fern, "imbiss").Stufe);
+        Assert.Equal(Naehestufe.Ausser, karte.ZurArt(weit, "imbiss").Stufe);
+        Assert.Equal(Naehestufe.Ausser, karte.ZurArt(nah, "gemeinschaftsbad").Stufe);
+        Assert.Equal(imbiss.Id, karte.ZurArt(fern, "imbiss").DienstId);
+        // Gewählter Imbiss: die Weglinie geht zum entferntesten Zimmer, das er noch erreicht.
+        Assert.Equal(fern.Id, karte.Fernstes(imbiss)?.Id);
+        var linie = karte.Weglinie(imbiss, fern);
+        Assert.Equal(2, linie.First().XM, 6);
+        Assert.Equal(20.5, linie.Last().XM, 6);
+    }
+
+    [Fact]
     public void Prueffall66_80_Imbiss_erreicht_Zimmer_nach_Weglaenge()
     {
         // Stufe 0.7 (Norman R16-1): Reichweite in Wegmetern statt ±1 Stockwerk/12 m. Imbiss 4 m = 24 Wegmeter.

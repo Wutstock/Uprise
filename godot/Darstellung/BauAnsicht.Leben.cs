@@ -63,4 +63,20 @@ public partial class BauAnsicht
             Text(ort, "+" + mehr, 13, new Color("ffd890"));
         }
     }
+
+    private static readonly Color Weglinienfarbe = new("7fd8ff");
+
+    /// <summary>Weglinie der Ansicht „Nähe“ (Teil F) in Metern: x und Höhe des Bodens; null = keine Linie.</summary>
+    public Func<IReadOnlyList<(double XM, double HoeheM)>>? Weglinie { get; set; }
+
+    /// <summary>Weg als gestrichelte helle Linie knapp über dem Boden, Punkte an Anfang und Ende (Teil F).</summary>
+    private void ZeichneWeglinie()
+    {
+        if (Weglinie?.Invoke() is not { Count: >= 2 } punkte || Kamera is null) return;
+        var p = punkte.Select(x => Mass.ZuPixel(x.XM, x.HoeheM + 0.3)).ToArray();
+        float dicke = 3 / Kamera.Faktor;
+        for (int i = 1; i < p.Length; i++) DrawDashedLine(p[i - 1], p[i], Weglinienfarbe, dicke, 8 / Kamera.Faktor);
+        DrawCircle(p[0], 5 / Kamera.Faktor, Weglinienfarbe);
+        DrawCircle(p[^1], 5 / Kamera.Faktor, Weglinienfarbe);
+    }
 }

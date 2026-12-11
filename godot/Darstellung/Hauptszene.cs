@@ -136,8 +136,12 @@ public partial class Hauptszene : Node2D
             {
                 Ansicht.Laerm => r => Komfortfarben.Laerm(_welt, r),
                 Ansicht.Waerme => r => Komfortfarben.Waerme(_welt, r),
+                Ansicht.NaeheImbiss or Ansicht.NaeheBad => r => Naehefarben.Farbe(_welt, r, Naehefarben.ArtVon(a), GewaehlterRaum()),
                 _ => null,
             };
+            _ansicht.Weglinie = a is Ansicht.NaeheImbiss or Ansicht.NaeheBad
+                ? () => Naehefarben.Weglinie(_welt, Naehefarben.ArtVon(a), GewaehlterRaum())
+                : null;
             _ansicht.QueueRedraw();
         });
         _welt.Versorgung.Geaendert += _ansicht.QueueRedraw;
@@ -857,6 +861,9 @@ public partial class Hauptszene : Node2D
     internal bool VerformungAn => _ansicht.VerformungZeigen;
     internal (int VonM, int BisM, int Stockwerk, bool Ok)? RaumRahmen => _ansicht.RaumRahmen;
     internal int? RaumAuswahl => _ansicht.RaumAuswahlId;
+
+    /// <summary>Der gerade gewählte Raum (für die Ansicht „Nähe“), sonst null.</summary>
+    private Raum? GewaehlterRaum() => _ansicht.RaumAuswahlId is { } id ? _welt.Raumplan.Finde(id) : null;
     internal bool HebtHervor => _ansicht.HebtHervor;
     internal bool WarntGerade => _ansicht.WarntGerade;
     internal Warnsteuerung Warnungen => _warnungen;
