@@ -23,11 +23,13 @@ public sealed class Anreise
     }
 
     /// <summary>Plan fuer einen Tag, nach Uhrzeit sortiert. <paramref name="freieStellplaetze"/> zaehlt zu Tagesbeginn.</summary>
-    public List<Ankunft> Plan(int startzahl, int tag, Jahreszeit jahreszeit, double bewertung, int haltestelleStufe, int freieStellplaetze)
+    /// <param name="ruf">Ruf des Hauses (Stufe 0.6, Teil J); null = wirkt nicht.</param>
+    public List<Ankunft> Plan(int startzahl, int tag, Jahreszeit jahreszeit, double bewertung, int haltestelleStufe, int freieStellplaetze,
+        double? ruf = null)
     {
         var a = _regeln.Anreise;
         var z = Zufall.Fuer(startzahl, tag);
-        double f = Faktor(bewertung, jahreszeit);
+        double f = Faktor(bewertung, jahreszeit) * (ruf is double r ? _regeln.Ruf.Gaeste(r) : 1);
         var plan = new List<Ankunft>();
         string Klasse(double rucksackAnteil) => z.NextDouble() < rucksackAnteil ? "rucksack" : "standard";
 

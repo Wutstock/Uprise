@@ -327,6 +327,7 @@ Alle Regeln als Klassen mit einer Aufgabe, Werte in Dateien, Abhängigkeiten üb
 | Fassung | Datum | Änderung |
 |---|---|---|
 | 0.1 | 11.12.2026 | Entwurf: Leyla (Regeln, Zahlen), Felix (Programmteile); Prüfung Emre und Felix eingearbeitet; Fragen F1/F2 an Norman |
+| 1.0j | 11.12.2026 | Teile I und J umgesetzt (Felix, geprüft Leyla): `Komfort/Raumklima` (Fenster Komfort +10, stickig Gesundheit −20, Gesundheit aus Start 80 − Schmutz − Gestank − stickig), Ruf wirkt (`ruf` in `gaeste.json`: ±5 % Gäste je halber Stern um 2,5, +5 % Zahlungsbereitschaft je Stern über 3), Tooltip an den Sternen, Zeile „Fenster“ im Infofenster; Prüffälle 74, 75 |
 | 1.0h | 11.12.2026 | Teil H Wärme umgesetzt (Felix, geprüft Leyla): `Komfort/Waermekarte` (warm ab −1, kühl ab −3, Komfort −10 bei kühl), Holz je Lage (+50 % je Außenwand, innen −25 %), Ansicht „Wärme“, Zeile im Infofenster; Annahme B17; Prüffälle 72, 73 |
 | 1.0g | 11.12.2026 | Teil G Lärm umgesetzt (Felix, geprüft Leyla): `komfort.json`, `Komfort/Laermregeln` + `Laermkarte` (Wände/Decke nach Material, −5 je Meter, nachts doppelt), Ruhe im Reiter Zufriedenheit berechnet, Ansicht „Lärm“ grob in drei Farben, Zeile „Ruhe“ im Infofenster, Zahlen nach Forschung „Messtechnik 1“; Annahmen B14–B16; Prüffälle 70, 70b, 71 |
 | 1.0e | 11.12.2026 | Teil E Stimmung wirkt umgesetzt (Felix, geprüft Leyla): `Belegschaft/Stimmungsfolgen` (−20 %, Warnung Tag 4, Kündigung Tag 7), Werte `stimmungsfolgen` in `personal.json`, Personalakte „überlastet seit …“, ⚠ in der Warnliste; Annahmen B12, B13; Prüffall 67 |

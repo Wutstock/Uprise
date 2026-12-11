@@ -123,4 +123,47 @@ public class Komfort06Tests
         Assert.Equal(Waermestufe.Kuehl, k.Stand(plan.Finde(1)!, Jahreszeit.Winter)!.Stufe);
         Assert.Equal(1.5, k.Holzfaktor(plan.Finde(1)!), 6);
     }
+
+    [Fact]
+    public void Prueffall74_Innenzimmer_ohne_Fenster_ist_stickig()
+    {
+        var bw = NeuesBauwerk();
+        var plan = new Raumplan(bw, Raumkatalog.Standard());
+        plan.Einsetzen(new Raum(1, "zimmer_einfach", 0, 3, 1));
+        plan.Einsetzen(new Raum(2, "zimmer_einfach", 3, 6, 1));
+        plan.Einsetzen(new Raum(3, "zimmer_einfach", 6, 9, 1));
+        var k = new Raumklima(Raumklimaregeln.Standard(), plan);
+        var innen = plan.Finde(2)!;
+        Assert.True(k.Stickig(innen));
+        Assert.Equal(60, k.Gesundheit(innen, 0, false), 6);
+        Assert.Equal(0, k.Fensterbonus(innen));
+        var aussen = plan.Finde(1)!;
+        Assert.Equal(10, k.Fensterbonus(aussen));
+        Assert.Equal(80 - 15 - 10, k.Gesundheit(aussen, 15, true), 6);
+    }
+
+    [Fact]
+    public void Prueffall75_Ruf_4_bringt_mehr_Gaeste_und_Zahlungsbereitschaft()
+    {
+        var r = Uprise.Core.Gaeste.Gaesteregeln.Standard().Ruf;
+        Assert.Equal(1.15, r.Gaeste(4), 6);
+        Assert.Equal(0.95, r.Gaeste(2), 6); // ein halber Stern unter 2,5
+        Assert.Equal(1.05, r.Bereitschaft(4), 6);
+        Assert.Equal(1, r.Bereitschaft(2.5), 6);
+        var anreise = new Uprise.Core.Gaeste.Anreise(Uprise.Core.Gaeste.Gaesteregeln.Standard());
+        double ohne = Enumerable.Range(1, 200).Average(t => anreise.Plan(5, t, Jahreszeit.Sommer, 3, 1, 0).Count);
+        double gut = Enumerable.Range(1, 200).Average(t => anreise.Plan(5, t, Jahreszeit.Sommer, 3, 1, 0, 4).Count);
+        Assert.InRange(gut / ohne, 1.05, 1.25);
+    }
+
+    [Fact]
+    public void Im_Motel_sind_Ruhe_und_Gesundheit_berechnet()
+    {
+        var w = new Spielwelt(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
+        w.NeuesMotel(3);
+        var z = w.Raumplan.Raeume.First(r => w.Raumplan.Katalog[r.ArtId].IstZimmer && r.Benutzbar);
+        var gesund = w.Gaeste.Beduerfnisse(z, null).First(b => b.Id == "gesundheit");
+        Assert.True(gesund.ImSpiel);
+        Assert.Equal(w.Raumklima.Gesundheit(z, 0, false), gesund.Wert, 6);
+    }
 }

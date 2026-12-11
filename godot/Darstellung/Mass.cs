@@ -40,6 +40,13 @@ public static class Mass
 
     public static string Prozent(double anteil) => (anteil * 100).ToString("#,##0", Deutsch) + " %";
 
+    /// <summary>„+15 %“, „−5 %“, „±0 %“ (Stufe 0.6, Ruf).</summary>
+    public static string ProzentVorzeichen(double anteil)
+    {
+        double p = Math.Round(anteil * 100);
+        return p > 0 ? "+" + p.ToString("0", Deutsch) + " %" : p < 0 ? "−" + (-p).ToString("0", Deutsch) + " %" : "±0 %";
+    }
+
     public static string Zentimeter(double m) => m < 0.001
         ? T("unter 1 mm")
         : m < 0.01 ? (m * 1000).ToString("0", Deutsch) + " mm" : (m * 100).ToString("0.0", Deutsch) + " cm";

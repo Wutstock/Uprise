@@ -166,6 +166,14 @@ public partial class Uhranzeige : PanelContainer
             + "\n" + T("Klick: zwischen Anzahl und Prozent umschalten.");
     }
 
+    /// <summary>Tooltip der Sterne mit der Wirkung des Rufs (Stufe 0.6, Teil J).</summary>
+    public void RufZeigen(double ruf, double gaesteFaktor, double bereitschaftFaktor)
+    {
+        string text = T("Bewertung der Gäste der letzten 3 Tage") + "\n" + T("Ruf: {0:0.0} Sterne – bringt {1} Gäste", ruf, Mass.ProzentVorzeichen(gaesteFaktor - 1));
+        if (bereitschaftFaktor > 1.0001) text += T(" und {0} Zahlungsbereitschaft", Mass.ProzentVorzeichen(bereitschaftFaktor - 1));
+        _gaeste.TooltipText = text;
+    }
+
     internal string GaesteText => _gaeste.Text + " · " + _belegung.Text;
 
     internal Vector2 GeldMitte => _geld.GetGlobalRect().GetCenter();

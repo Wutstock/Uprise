@@ -45,6 +45,8 @@ internal sealed class Gaesteanzeige
             var (an, ab) = _welt.Gaeste.Veraenderung();
             _ui.ZeigeGaeste(_welt.Bewertung.HalbeSterne, _welt.Gaeste.BelegteZimmer.Count, _welt.Gaeste.ZimmerAnzahl,
                 _welt.Gaeste.Gaeste.Count, an, ab);
+            var ruf = _welt.Gaeste.Regeln.Ruf;
+            _ui.RufZeigen(_welt.Ruf, ruf.Gaeste(_welt.Ruf), ruf.Bereitschaft(_welt.Ruf));
         }
         _ui.Verwaltung.Auffrischen();
         if (KarteOffen) _ui.Karte.QueueRedraw();

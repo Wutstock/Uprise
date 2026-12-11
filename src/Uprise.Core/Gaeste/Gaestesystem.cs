@@ -214,7 +214,10 @@ public sealed class Gaestesystem : ISpielsystem
     }
 
     private List<Ankunft> PlanFuer(Kalender k) => _anreise.Plan(_startzahl(), k.Tag, k.Jahreszeit, _bewertung.Bewertung,
-        _aussen.HaltestelleStufe, Math.Max(0, _aussen.Stellplaetze - Stellplaetzebelegt));
+        _aussen.HaltestelleStufe, Math.Max(0, _aussen.Stellplaetze - Stellplaetzebelegt), RufWirkt ? _bewertung.Ruf : null);
+
+    /// <summary>Ruf wirkt auf Anreise und Zahlungsbereitschaft (Stufe 0.6, Teil J); die Spielwelt schaltet es im Motel ein.</summary>
+    public bool RufWirkt { get; set; }
 
     /// <summary>Was die Gäste im Haus je Nacht bringen: Zimmerpreis plus erwarteter Imbiss-Gewinn (Hochrechnung, T-95).</summary>
     public double EinnahmenJeNachtJetzt() =>
@@ -347,7 +350,7 @@ public sealed class Gaestesystem : ISpielsystem
         Zimmerangebot? wahl = null;
         if (grund is null)
         {
-            var angebote = _markt.Angebote(klasse, BelegteZimmer, Zahlungsfaktor);
+            var angebote = _markt.Angebote(klasse, BelegteZimmer, Zahlungsfaktor * (RufWirkt ? _regeln.Ruf.Bereitschaft(_bewertung.Ruf) : 1));
             if (angebote.Count == 0) grund = T("kein Zimmer frei");
             else
             {
@@ -417,10 +420,13 @@ public sealed class Gaestesystem : ISpielsystem
         return Uprise.Core.Gaeste.Zufriedenheit.Punkte(Erfuellung(raum, 0, 0), mitPreisLeistung: false);
     }
 
+    /// <summary>Gesundheit aus Sauberkeit, Gestank und Raumklima (Stufe 0.6, Teil I); null = noch neutral.</summary>
+    public Func<Raum, double?> Gesundheit { get; set; } = _ => null;
+
     /// <summary>Ruhe im Zimmer aus dem Lärm (Stufe 0.6, Teil G); null = noch neutral.</summary>
     public Func<Raum, double?> Ruhe { get; set; } = _ => null;
 
-    /// <summary>Komfortpunkte, die einem Gast im Zimmer abgehen, weil Zimmer, Bad oder Imbiss schmutzig sind (Stufe 0.6, Teil A).</summary>
+    /// <summary>Komfortpunkte, die einem Gast im Zimmer abgehen (Schmutz, kühl) oder dazukommen (negativ: Fenster), Stufe 0.6.</summary>
     public Func<Raum, double> Komfortabzug { get; set; } = _ => 0;
 
     private Erfuellung Erfuellung(Raum raum, double preis, double bereitschaft)
@@ -428,8 +434,9 @@ public sealed class Gaestesystem : ISpielsystem
         var e = _zufriedenheit.Erfuellung(raum, Math.Max(0, raum.BreiteM - _plan.Katalog[raum.ArtId].MinBreiteM), preis,
             bereitschaft, _aussen.HaltestelleStufe, _aussen.Stellplaetze, Imbisse.Fuer(raum) is not null);
         double abzug = Komfortabzug(raum);
-        if (abzug > 0) e = e with { Komfort = Math.Max(0, e.Komfort - abzug) };
+        if (abzug != 0) e = e with { Komfort = Math.Clamp(e.Komfort - abzug, 0, 100) };
         if (Ruhe(raum) is double ruhe) e = e with { Ruhe = ruhe, RuheBerechnet = true };
+        if (Gesundheit(raum) is double gesund) e = e with { Gesundheit = gesund, GesundheitBerechnet = true };
         return e;
     }
 

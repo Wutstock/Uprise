@@ -72,6 +72,7 @@ public sealed class Spielwelt
         Waerme = new Komfort.Waermekarte(Komfort.Waermeregeln.Standard(), bauwerk, Raumplan, r => Heizung.BrauchtWaerme(r.ArtId),
             r => r.Benutzbar && Heizung.Brennend(Kalender.Jahreszeit, Gaeste.BelegteZimmer).Any(b => b.Id == r.Id) && !Heizung.Kalt.Contains(r.Id),
             r => r.Benutzbar && r.Ofen && !Heizung.Kalt.Contains(r.Id));
+        Raumklima = new Komfort.Raumklima(Komfort.Raumklimaregeln.Standard(), Raumplan);
         Heizung.Holzfaktor = r => Art != Spielart.Motel ? 1 : Waerme.Holzfaktor(r);
         Stimmungsfolgen = new Stimmungsfolgen(Personal.Regeln.Folgen);
         Gaeste.Arbeitsfaktor = rolle => Personal.Team.FirstOrDefault(m => m.Rolle == rolle) is { } k ? Stimmungsfolgen.Faktor(Stimmung(k)) : 1;
@@ -84,9 +85,9 @@ public sealed class Spielwelt
         {
             foreach (var r in Personal.Regeln.Rollen.Where(r => r.Forschung == id)) Personal.BewerberDazu(r.Id, Kalender);
         };
-        Gaeste.Komfortabzug = r => Art != Spielart.Motel ? 0 : Waerme.Komfortabzug(r, Kalender.Jahreszeit) + Sauberkeit.AbzugFuerGast(r.Id,
-            Gaeste.Markt.BadZuteilung().TryGetValue(r.Id, out var bad) ? bad : null,
-            Gaeste.Imbisse.Fuer(r) is { } imbiss ? new[] { imbiss.Id } : Enumerable.Empty<int>());
+        Gaeste.Gesundheit = r => Art != Spielart.Motel ? null
+            : Raumklima.Gesundheit(r, SchmutzFuerGast(r), Muell.Stinkt(r, Kalender.Jahreszeit));
+        Gaeste.Komfortabzug = r => Art != Spielart.Motel ? 0 : Waerme.Komfortabzug(r, Kalender.Jahreszeit) - Raumklima.Fensterbonus(r) + SchmutzFuerGast(r);
         Raumbau = new Raumbau(bauwerk, Raumplan, Baufirma);
         Zeit = new Zeitlauf(bauwerk);
         Kalendersystem = new Kalendersystem(bauwerk);
@@ -378,6 +379,14 @@ public sealed class Spielwelt
     /// <summary>Sauberkeit je Raum und Reinigungsfirma (Stufe 0.6, Teil A).</summary>
     public Betrieb.Sauberkeit Sauberkeit { get; }
 
+    /// <summary>Was ein Gast an Schmutz spürt: Zimmer, sein Bad, sein Imbiss (Teil A, B11).</summary>
+    private double SchmutzFuerGast(Raum r) => Sauberkeit.AbzugFuerGast(r.Id,
+        Gaeste.Markt.BadZuteilung().TryGetValue(r.Id, out var bad) ? bad : null,
+        Gaeste.Imbisse.Fuer(r) is { } imbiss ? new[] { imbiss.Id } : Enumerable.Empty<int>());
+
+    /// <summary>Tageslicht und Raumklima (Stufe 0.6, Teil I).</summary>
+    public Komfort.Raumklima Raumklima { get; }
+
     /// <summary>Wärme mit Ausbreitung (Stufe 0.6, Teil H).</summary>
     public Komfort.Waermekarte Waerme { get; }
 
@@ -526,6 +535,7 @@ public sealed class Spielwelt
     {
         Art = art;
         Gaeste.Aktiv = art == Spielart.Motel;
+        Gaeste.RufWirkt = art == Spielart.Motel;
         Forschung.AllesFrei = art != Spielart.Motel;
         Raumplan.PauschalSetzen(art == Spielart.Sandkasten);
         Baufirma.Sofort = art == Spielart.Sandkasten;

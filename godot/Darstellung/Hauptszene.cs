@@ -699,7 +699,7 @@ public partial class Hauptszene : Node2D
                 _welt.Gaeste.Regeln.MangelhaftHoechstens)
             : null;
         _ui.ZeigeRaum((mangel is null ? "" : mangel + "\n") + Infotexte.Raum(_welt.Raumplan, raum) + (motel ? (Infotexte.Sauberkeit(_welt.Sauberkeit, raum) is { Length: > 0 } sauber ? "\n" + sauber : "")
-            + Komfortfarben.RuheZeile(_welt, raum) + Komfortfarben.WaermeZeile(_welt, raum)
+            + Komfortfarben.RuheZeile(_welt, raum) + Komfortfarben.FensterZeile(_welt, raum) + Komfortfarben.WaermeZeile(_welt, raum)
             + Infotexte.Muell(_welt.Muell, raum, _welt.Kalender) + Infotexte.Wirkbereich(_welt.Gaeste, raum) + Infotexte.Gaeste(_welt.Gaeste, raum) : ""),
             Infotexte.RaumBau(_bauwerk, _welt.Raumplan, raum), motel ? Infotexte.RaumGeld(_welt, raum) : null,
             motel ? Infotexte.Zufriedenheit(_welt.Gaeste, raum, mangel) : null, _welt.Auskunft.Raum(raum, _welt.Kalender.Jahreszeit),
