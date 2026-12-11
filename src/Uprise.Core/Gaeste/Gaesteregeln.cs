@@ -41,6 +41,12 @@ public sealed class Gaesteregeln
 
     /// <summary>Reichweite und Nähe-Bonus je Dienst (Bauplan 0.7, Teil B): Raumart → Werte.</summary>
     public IReadOnlyDictionary<string, NaeheDto> Naehe { get; init; } = new Dictionary<string, NaeheDto>();
+
+    /// <summary>Plätze, Bedienzeit und Stoßzeiten je Dienst (Bauplan 0.7, Teil C): Raumart → Werte.</summary>
+    public IReadOnlyDictionary<string, DienstDto> Dienste { get; init; } = new Dictionary<string, DienstDto>();
+
+    /// <summary>Warten und Geduld (Bauplan 0.7, Teil C; Konzept L3).</summary>
+    public WartenDto Warten { get; init; } = new();
     public AnbindungDto Anbindung { get; init; } = new();
     public SozialesDto Soziales { get; init; } = new();
     public RufDto Ruf { get; init; } = new();
@@ -77,6 +83,8 @@ public sealed class Gaesteregeln
             AbreiseStunde = d.AbreiseStunde,
             Imbiss = d.Imbiss,
             Naehe = d.Naehe,
+            Dienste = d.Dienste,
+            Warten = d.Warten,
             Anbindung = d.Anbindung,
             Soziales = d.Soziales,
             Ruf = d.Ruf,
@@ -113,6 +121,32 @@ public sealed class Gaesteregeln
         public double Anteil { get; set; } = 0.6;
         public double Umsatz { get; set; } = 10;
         public double Wareneinsatz { get; set; } = 5;
+    }
+
+    /// <summary>Plätze je Meter Breite, Bedienzeit (Spielminuten) und Stoßzeiten als [von, bis] in Stunden.</summary>
+    public sealed class DienstDto
+    {
+        public double PlaetzeJeMeter { get; set; } = 1;
+        public double BedienMinuten { get; set; } = 20;
+        public List<double[]> Zeiten { get; set; } = new();
+    }
+
+    /// <summary>
+    /// Warten (Konzept L3): bis <see cref="OkMinuten"/> nichts, bis <see cref="AufgebenMinuten"/> wachsend bis
+    /// <see cref="AbzugBis"/> Punkte, danach gibt der Gast auf (<see cref="AufgegebenAbzug"/>). Geduld je Gästeklasse (M6).
+    /// </summary>
+    public sealed class WartenDto
+    {
+        public double OkMinuten { get; set; } = 15;
+        public double AufgebenMinuten { get; set; } = 45;
+        public double AbzugBis { get; set; } = 10;
+        public double AufgegebenAbzug { get; set; } = 10;
+        public double MinutenJeWegmeter { get; set; } = 0.1;
+        public Dictionary<string, double> Geduld { get; set; } = new();
+
+        /// <summary>Abzug für eine Wartezeit (schon durch die Geduld geteilt).</summary>
+        public double Abzug(double minuten) => minuten <= OkMinuten ? 0
+            : AbzugBis * Math.Min(1, (minuten - OkMinuten) / Math.Max(1e-9, AufgebenMinuten - OkMinuten));
     }
 
     /// <summary>Reichweite eines Dienstes in Wegmetern: Grundwert in Mindestbreite, je Meter mehr dazu; Bonus bei voller Nähe.</summary>
@@ -188,6 +222,8 @@ public sealed class Gaesteregeln
         public int AbreiseStunde { get; set; } = 10;
         public ImbissDto Imbiss { get; set; } = new();
         public Dictionary<string, NaeheDto> Naehe { get; set; } = new();
+        public Dictionary<string, DienstDto> Dienste { get; set; } = new();
+        public WartenDto Warten { get; set; } = new();
         public AnbindungDto Anbindung { get; set; } = new();
         public SozialesDto Soziales { get; set; } = new();
         public RufDto Ruf { get; set; } = new();

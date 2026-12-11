@@ -25,6 +25,8 @@ Material: unten im Baumenü wählen.";
 "
 Mit diesem Raum wäre etwas am Tragwerk überlastet. Bauen geht trotzdem.";
 "
+Plätze: {0} (gleichzeitig).";
+"
 Stufe 2 braucht die Forschung „Haltestelle Stufe 2“ (Taste R).";
 "
 Unterhalt der Außenanlagen: {0} am Tag.";
@@ -66,6 +68,7 @@ Wo genau, zeigt die Forschung „Statik-Grundlagen“ (Taste R).";
  (wartet);
  + {0} Tage Aushärten;
  Breiter gebaut versorgt es mehr (je Meter +1, höchstens {0}).;
+ Gestern: {0} Gäste, Ø Wartezeit {1:0} min, längste Schlange {2};
 " Reichweite {0:0} m Weg über Gang und Treppe (ein Stockwerk zählt 6 m); breiter gebaut reicht weiter.";
  breit, {0} m tief;
  und {0} Zahlungsbereitschaft;
@@ -96,6 +99,7 @@ Wo genau, zeigt die Forschung „Statik-Grundlagen“ (Taste R).";
 +{0} Kredit;
 , Sicherung raus;
 , halber Platz wegen Holz;
+, {0} aufgegeben.;
 1 Außenwand;
 1 Decke;
 1 Stütze;
@@ -1096,6 +1100,7 @@ Der letzte Bericht steht in der Verwaltung.";
 {0}. Stock;
 {0}. {1};
 {0}/{1} belegt;
+{0}: Gestern haben {1} Gäste in der Schlange aufgegeben. Breiter bauen oder einen zweiten in der Nähe.;
 {0}: Gewinn {1}. Der Bericht liegt in der Verwaltung.;
 {0}: ab {1} m breit, Ausbau {2}. Danach den Rahmen ziehen.;
 {0}: braucht {1}, sobald der Raum benutzt wird;
