@@ -111,6 +111,7 @@ public partial class Oberflaeche : CanvasLayer
     public event Action<int>? EinstellenGewuenscht { add => _verwaltung.Personal.EinstellenGewuenscht += value; remove => _verwaltung.Personal.EinstellenGewuenscht -= value; }
     public event Action<int>? EntlassenGewuenscht { add => _verwaltung.Personal.EntlassenGewuenscht += value; remove => _verwaltung.Personal.EntlassenGewuenscht -= value; }
     public event Action<string, double>? PreisGewuenscht { add => _verwaltung.Preise.PreisGewuenscht += value; remove => _verwaltung.Preise.PreisGewuenscht -= value; }
+    public event Action<bool>? ReinigungsfirmaGewuenscht { add => _verwaltung.Dienstleister.ReinigungsfirmaGewuenscht += value; remove => _verwaltung.Dienstleister.ReinigungsfirmaGewuenscht -= value; }
     public event Action<int>? TruppsGewuenscht { add => _verwaltung.Dienstleister.TruppsGewuenscht += value; remove => _verwaltung.Dienstleister.TruppsGewuenscht -= value; }
     public event Action<string, bool>? ForschungGewuenscht { add => _forschung.Gewuenscht += value; remove => _forschung.Gewuenscht -= value; }
     public event Action<string, int>? ForschungVerschieben { add => _forschung.Verschieben += value; remove => _forschung.Verschieben -= value; }

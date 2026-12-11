@@ -43,6 +43,19 @@ internal static class Infotexte
         + (tragend && zustand < 0.995 ? T(" (trägt noch {0})", Mass.Prozent(0.5 + 0.5 * zustand)) : "")
         + (zustand < 0.4 ? T(" – dringend reparieren") : "");
 
+    /// <summary>„Sauberkeit: 40 % – mäßig, Komfort −15“ (Stufe 0.6, Teil A); leer für Räume, die nicht schmutzig werden.</summary>
+    public static string Sauberkeit(Uprise.Core.Betrieb.Sauberkeit s, Raum r)
+    {
+        if (!s.Betroffen(r)) return "";
+        string text = T("Sauberkeit: {0}", Mass.Prozent(s.Wert(r.Id)));
+        return s.Stufe(r.Id) switch
+        {
+            Uprise.Core.Betrieb.Sauberkeitsstufe.Schmutzig => text + T(" – schmutzig, Komfort −{0:0}", s.Abzug(r.Id)),
+            Uprise.Core.Betrieb.Sauberkeitsstufe.Maessig => text + T(" – mäßig, Komfort −{0:0}", s.Abzug(r.Id)),
+            _ => text,
+        };
+    }
+
     public static string Stockwerk(int stockwerk) => stockwerk == 0 ? T("Erdgeschoss") : T("{0}. Stock", stockwerk);
 
     /// <summary>Infotext zu einem Raum (Bauplan 0.4, Abschnitt 7).</summary>

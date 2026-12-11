@@ -33,6 +33,12 @@ internal sealed class Personalsteuerung
             if (!welt.PreisSetzen(art, euro, out var grund)) ui.Meldung(grund ?? T("Geht nicht."), fehler: true);
             Auffrischen();
         };
+        ui.ReinigungsfirmaGewuenscht += an =>
+        {
+            welt.Sauberkeit.FirmaGebucht = an;
+            ui.Meldung(an ? T("Die Reinigungsfirma kommt ab morgen früh wieder.") : T("Reinigungsfirma abbestellt. Ohne Putzen werden die Räume schmutzig."));
+            Auffrischen();
+        };
         ui.TruppsGewuenscht += anzahl =>
         {
             welt.Baufirma.TruppsSetzen(anzahl);

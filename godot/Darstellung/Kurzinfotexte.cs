@@ -35,10 +35,13 @@ internal static class Kurzinfotexte
         return euro > 0.5 ? text + "\n" + T("Reparieren kostet {0}", Mass.Euro(euro)) : text;
     }
 
+    private static string Sauberkeit(Spielwelt w, Raum r) =>
+        w.Art == Spielart.Motel && Infotexte.Sauberkeit(w.Sauberkeit, r) is { Length: > 0 } s ? "\n" + s : "";
+
     /// <summary>Ansicht „Zustand“ (T-21): wie gut der Raum noch ist und was die Reparatur kostet.</summary>
     private static string ZustandText(Spielwelt w, Raum r)
     {
-        string text = Infotexte.Zustand(r.Zustand, tragend: false) + (r.Kaputt ? T(" – kaputt") : "");
+        string text = Infotexte.Zustand(r.Zustand, tragend: false) + (r.Kaputt ? T(" – kaputt") : "") + Sauberkeit(w, r);
         double euro = w.Instandhaltung.ReparaturEuro(r);
         return euro > 0.5 ? text + "\n" + T("Reparieren kostet {0} (anklicken → Reparieren)", Mass.Euro(euro)) : text + "\n" + T("Wie neu.");
     }
@@ -47,7 +50,7 @@ internal static class Kurzinfotexte
     {
         var plan = w.Raumplan;
         if (r.ImBau) return T("Baustelle: wird gerade gebaut");
-        string text = Infotexte.Zustand(r.Zustand, tragend: false) + (r.Kaputt ? T(" – kaputt") : "");
+        string text = Infotexte.Zustand(r.Zustand, tragend: false) + (r.Kaputt ? T(" – kaputt") : "") + Sauberkeit(w, r);
         if (w.Gaeste.Regeln.ZimmerVon(r.ArtId) is not null && r.Benutzbar)
         {
             var gast = w.Gaeste.Gaeste.FirstOrDefault(g => g.ZimmerId == r.Id);

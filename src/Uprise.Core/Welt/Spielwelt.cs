@@ -64,6 +64,12 @@ public sealed class Spielwelt
         Auskunft = new Versorgungsauskunft(Versorgung, Heizung, Leitungen, Raumplan);
         Betriebskosten.Heizung = (belegt, f) => Heizung.Posten(Gestern.Jahreszeit, belegt.Select(r => r.Id).ToHashSet(), f);
         Betriebskosten.Bautrupps = () => Baufirma.Trupps;
+        Sauberkeit = new Betrieb.Sauberkeit(Betrieb.Sauberkeitsregeln.Standard(), Raumplan);
+        Raumplan.Geaendert += () => Sauberkeit.Aufraeumen();
+        Betriebskosten.Reinigungsfirma = () => Sauberkeit.FirmaGebucht;
+        Gaeste.Komfortabzug = r => Art != Spielart.Motel ? 0 : Sauberkeit.AbzugFuerGast(r.Id,
+            Gaeste.Markt.BadZuteilung().TryGetValue(r.Id, out var bad) ? bad : null,
+            Gaeste.ImbissOffen ? Raumplan.Raeume.Where(i => i.ArtId == "imbiss" && i.Benutzbar).Select(i => i.Id) : Enumerable.Empty<int>());
         Raumbau = new Raumbau(bauwerk, Raumplan, Baufirma);
         Zeit = new Zeitlauf(bauwerk);
         Kalendersystem = new Kalendersystem(bauwerk);
@@ -245,6 +251,7 @@ public sealed class Spielwelt
         if (Personal.Anzahl("hausmeister") > 0) Versorgung.Hausmeistern();
         meldungen.AddRange(Versorgung.MeldungenAbholen());
         var belegtGestern = Gaeste.BelegteZimmer;
+        Verschmutzen(belegtGestern, meldungen);
         Betriebskosten.Buchen(heute.Tag - 1, belegtGestern.Select(Raumplan.Finde).OfType<Raum>());
         Bewertung.Tagesabschluss(heute.Tag - 1);
         Gaeste.NeuerTag(heute, meldungen);
@@ -254,6 +261,19 @@ public sealed class Spielwelt
         Forschung.Tagesabschluss(Forschungsrate, Bauwerk.Bauteile.GroupBy(b => b.MaterialId)
             .ToDictionary(g => g.Key, g => g.Sum(b => b.LaengeMeter)), meldungen);
         Pleite.Tagesabschluss(meldungen);
+    }
+
+    /// <summary>Stufe 0.6, Teil A: Räume verschmutzen, danach putzt die Reinigungsfirma (falls gebucht) jeden Morgen alles.</summary>
+    private void Verschmutzen(IReadOnlySet<int> belegtGestern, List<Meldung> meldungen)
+    {
+        var bad = Gaeste.Markt.BadZuteilung();
+        int gaeste = Gaeste.ImbissOffen ? belegtGestern.Count : 0;
+        var schmutzig = Sauberkeit.Verschmutzen(belegtGestern, r => r.ArtId == "imbiss" ? gaeste
+            : bad.Count(z => z.Value == r.Id && belegtGestern.Contains(z.Key)));
+        Sauberkeit.FirmaPutzt();
+        foreach (var r in schmutzig.Where(r => Sauberkeit.Stufe(r.Id) == Betrieb.Sauberkeitsstufe.Schmutzig))
+            meldungen.Add(new Meldung(Meldungsart.Hinweis, Texte.Sprache.T("{0} ist schmutzig – die Gäste beschweren sich.", Raumplan.Katalog[r.ArtId].Name),
+                (r.VonM + r.BisM) / 2.0, r.BodenM(Raumplan.Katalog.RaumhoeheM) + 1));
     }
 
     /// <summary>Jeder Hausmeister bessert den schlechtesten Raum um 2 % am Tag aus (× Qualitaet; Zahlenpaket 10).
@@ -308,6 +328,9 @@ public sealed class Spielwelt
 
     /// <summary>Holzoefen: Waerme im Herbst und Winter, Nachlegen durch den Hausmeister, kleines Ofenfeuer (Stufe 0.5 Teil D).</summary>
     public Heizung Heizung { get; }
+
+    /// <summary>Sauberkeit je Raum und Reinigungsfirma (Stufe 0.6, Teil A).</summary>
+    public Betrieb.Sauberkeit Sauberkeit { get; }
 
     /// <summary>Texte zu Strom, Wasser und Waerme fuer Infofenster und Kontextmenue.</summary>
     public Versorgungsauskunft Auskunft { get; }
@@ -419,6 +442,7 @@ public sealed class Spielwelt
         Leitungen.Leeren();
         Versorgung.SicherungenSetzen(Array.Empty<int>());
         Heizung.KaltSetzen(Array.Empty<int>());
+        Sauberkeit.Leeren();
         Verlauf.Leeren();
         Kredit.Setzen(0);
         Pleite.Zuruecksetzen();

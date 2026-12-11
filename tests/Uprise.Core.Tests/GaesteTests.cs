@@ -59,7 +59,7 @@ public class GaesteTests
         welt.Zeit.Voranschreiten(10.01);
         Assert.DoesNotContain(g.Gaeste, x => x.Id == gast.Id);
         Assert.Equal(40 * gast.Naechte, welt.Kasse.Summe(1, 99, b => b.Gruppe == Buchungsgruppe.Zimmer && b.RaumId == zimmer.Id) - vorher, 2);
-        Assert.Contains(welt.Kasse.Buchungen, b => b.Text == "Reinigung" && b.RaumId == zimmer.Id && b.Betrag == -3);
+        Assert.Contains(welt.Kasse.Buchungen, b => b.Text == "Reinigungsfirma" && b.RaumId == zimmer.Id && b.Betrag == -3);
         Assert.NotEmpty(welt.Bewertung.Stimmen);
     }
 

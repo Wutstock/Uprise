@@ -1,0 +1,15 @@
+{
+  "_hinweis": "Bauplan 0.6 (freigegeben 11.12.2026), Abschnitt 4 Sauberkeit. Vorschlagswerte Leyla, Anteile 0–1.",
+  "sauberkeit": {
+    "zimmerJeNacht": 0.20,
+    "gemeinschaftJeTag": 0.10,
+    "gemeinschaftJeGast": 0.02,
+    "sonstigeJeTag": 0.05,
+    "gemeinschaftsraeume": [ "gemeinschaftsbad", "imbiss" ],
+    "sonstige": [ "rezeption", "flur", "treppe" ],
+    "maessigUnter": 0.60,
+    "maessigAbzug": 15,
+    "schmutzigUnter": 0.30,
+    "schmutzigAbzug": 30
+  }
+}
