@@ -26,12 +26,12 @@ public class VersagenTests
 
     [Theory]
     [InlineData(0.99, "holz", double.PositiveInfinity)]
-    [InlineData(1.0, "holz", 6)]
-    [InlineData(1.1, "holz", 6 - 5 * 0.1 / 0.15)]
-    [InlineData(1.15, "holz", 1)]
-    [InlineData(1.5, "holz", 0.25)]
-    [InlineData(1.0, "stahl", 9)]
-    [InlineData(1.0, "mauerwerk", 3)]
+    [InlineData(1.0, "holz", 24)] // R15-1 (Norman 11.12.2026): viermal so lange
+    [InlineData(1.1, "holz", 24 - 20 * 0.1 / 0.15)]
+    [InlineData(1.15, "holz", 4)]
+    [InlineData(1.5, "holz", 1)]
+    [InlineData(1.0, "stahl", 36)]
+    [InlineData(1.0, "mauerwerk", 12)]
     public void Haltezeit_nach_Zahlenpaket(double auslastung, string material, double stunden)
     {
         double ist = Regeln.HaltezeitStunden(auslastung, material);
@@ -56,7 +56,7 @@ public class VersagenTests
         Assert.Contains(s.Id, zeit.Gewarnt);
 
         double vergangen = 0.05;
-        while (bw.Finde(s.Id) is not null && vergangen < 10)
+        while (bw.Finde(s.Id) is not null && vergangen < 40)
         {
             zeit.Voranschreiten(0.05);
             vergangen += 0.05;
@@ -75,7 +75,7 @@ public class VersagenTests
             var (bw, s) = UeberlasteteStuetze(1.05, material);
             var zeit = new Zeitlauf(bw);
             double t = 0;
-            while (bw.Finde(s.Id) is not null && t < 20) { zeit.Voranschreiten(0.05); t += 0.05; }
+            while (bw.Finde(s.Id) is not null && t < 80) { zeit.Voranschreiten(0.2); t += 0.2; }
             return t;
         }
         double holz = Bruchzeit("holz"), stahl = Bruchzeit("stahl");
@@ -87,7 +87,7 @@ public class VersagenTests
     {
         var (bw, s) = UeberlasteteStuetze(1.10);
         var zeit = new Zeitlauf(bw);
-        zeit.Voranschreiten(1);
+        zeit.Voranschreiten(4); // R15-1: Haltezeiten viermal so lang
         double schaden = bw.SchadenVon(s.Id);
         Assert.InRange(schaden, 0.3, 0.45);
         bw.TestlastEntfernen(bw.Testlasten.Single().Id);
@@ -240,7 +240,7 @@ public class VersagenTests
         var t = bw.Statik.Fuer(mauer.Id)!;
         Assert.True(t.Riss);
         Assert.True(Versagensrechnung.Wirksam(t, Regeln) >= 1.0);
-        Assert.Equal(3, Versagensrechnung.RestStunden(bw, mauer, t), 6); // 6 Std. × 0,5 (spröde)
+        Assert.Equal(12, Versagensrechnung.RestStunden(bw, mauer, t), 6); // 24 Std. × 0,5 (spröde, R15-1)
     }
 
     [Fact]

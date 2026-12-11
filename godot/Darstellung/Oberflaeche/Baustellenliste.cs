@@ -61,9 +61,10 @@ public partial class Baustellenliste : PanelContainer
         foreach (var a in firma.Auftraege)
         {
             if (!_texte.TryGetValue(a.Id, out var text)) continue;
-            text.Text = T("{0} · {1} · noch {2}", a.Titel, Mass.Prozent(a.Fortschritt), Mass.Bauzeit(a.RestStunden, 0))
-                + (inArbeit.Contains(a.Id) ? "" : T(" (wartet)"));
-            text.TooltipText = text.Text;
+            // T-121: Was gerade gebaut wird, steht vorn (▶), damit es nicht im „…“ verschwindet.
+            text.Text = (inArbeit.Contains(a.Id) ? "▶ " : "⏸ ")
+                + T("{0} · {1} · noch {2}", a.Titel, Mass.Prozent(a.Fortschritt), Mass.Bauzeit(a.RestStunden, 0));
+            text.TooltipText = text.Text + (inArbeit.Contains(a.Id) ? T("\nWird gerade gebaut.") : T("\nWartet, bis die Aufträge darüber fertig sind."));
         }
     }
 
@@ -79,7 +80,13 @@ public partial class Baustellenliste : PanelContainer
         {
             int id = a.Id;
             var zeile = new Ziehzeile { Liste = "baustellen", Platz = _ziehzeilen.Count, Vorschau = a.Titel };
-            zeile.Abgelegt += (von, nach) => Verschieben?.Invoke(_ids[von], nach);
+            zeile.Abgelegt += (von, nach) =>
+            {
+                // T-121 (Norman 11.12.2026): Danach immer neu aufbauen. Lehnte die Baufirma ab, blieb die Zeile sonst
+                // an der gezogenen Stelle stehen, obwohl in Wahrheit die alte Reihenfolge galt.
+                _kennung = "";
+                Verschieben?.Invoke(_ids[von], nach);
+            };
             _ziehzeilen.Add(zeile);
             // Text kürzt sich mit „…“: Sonst wird die Zeile breiter, sobald sich Prozent oder Restzeit ändern, und das „✕“
             // rutscht unter der Maus weg (fiel in der Eingabeprobe auf, betrifft auch Spieler).

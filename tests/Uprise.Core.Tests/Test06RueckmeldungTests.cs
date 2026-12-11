@@ -142,4 +142,32 @@ public class Test06RueckmeldungTests
         rest = Assert.Single(bw.Bauteile, b => b.Art == BauteilArt.Decke);
         Assert.Equal((0.0, 4.0), (rest.Start.XMeter, rest.Ende.XMeter));
     }
+
+    // ---------- Zweiter Test 0.6 (11.12.2026 abends) ----------
+
+    [Fact]
+    public void T119_Stuetze_bis_Unterkante_Decke_rastet_auf_die_Deckenlinie()
+    {
+        var bw = DeckeAufDreiStuetzen();
+        bw.Setze(BauteilArt.Decke, "holz", Hilfen.M(0, 3), Hilfen.M(8, 3));
+        // Norman zieht von unten bis an die sichtbare Unterkante (2,5 m) bzw. knapp darunter.
+        var f = Fangen.Ende(bw, BauteilArt.Stuetze, Hilfen.M(6, 0), 6, 2.55, 0.3);
+        Assert.Equal(Hilfen.M(6, 3), f.Punkt);
+        f = Fangen.Ende(bw, BauteilArt.Stuetze, Hilfen.M(6, 0), 6, 2.75, 0.3);
+        Assert.Equal(Hilfen.M(6, 3), f.Punkt);
+        // Darunter (2,25 m) bleibt es frei.
+        Assert.NotEqual(Hilfen.M(6, 3), Fangen.Ende(bw, BauteilArt.Stuetze, Hilfen.M(6, 0), 6, 2.2, 0.1).Punkt);
+    }
+
+    [Fact]
+    public void T119_Alte_Staende_Stuetze_unter_der_Decke_wird_beim_Laden_angeschlossen()
+    {
+        var bw = DeckeAufDreiStuetzen();
+        bw.Setze(BauteilArt.Decke, "holz", Hilfen.M(0, 3), Hilfen.M(8, 3));
+        var kurz = bw.Setze(BauteilArt.Stuetze, "holz", Hilfen.M(6, 0), Hilfen.M(6, 2.5));
+        string json = Spielstand.Speichern(bw);
+        var neu = Hilfen.NeuesBauwerk();
+        Spielstand.Laden(neu, json);
+        Assert.Equal(Hilfen.M(6, 3), neu.Finde(kurz.Id)!.Ende);
+    }
 }

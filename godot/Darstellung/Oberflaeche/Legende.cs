@@ -9,6 +9,7 @@ namespace Uprise.Darstellung;
 public partial class Legende : PanelContainer
 {
     private readonly Label _text = new();
+    private readonly VBoxContainer _farben = new();
 
     public Legende()
     {
@@ -18,7 +19,8 @@ public partial class Legende : PanelContainer
         Visible = false;
         var spalte = new VBoxContainer();
         AddChild(spalte);
-        spalte.AddChild(new Label { Text = T("Statik: Wie viel Kraft braucht jedes Teil?") });
+        spalte.AddChild(_farben);
+        _farben.AddChild(new Label { Text = T("Statik: Wie viel Kraft braucht jedes Teil?") });
         foreach (var (farbe, text) in new[]
         {
             (BauAnsicht.Gruen, T("unter 70 % – entspannt")),
@@ -30,7 +32,7 @@ public partial class Legende : PanelContainer
             var zeile = new HBoxContainer();
             zeile.AddChild(new ColorRect { Color = farbe, CustomMinimumSize = new Vector2(22, 14) });
             zeile.AddChild(new Label { Text = text });
-            spalte.AddChild(zeile);
+            _farben.AddChild(zeile);
         }
         SchriftSetzen(_text, 13);
         _text.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.8f));
@@ -41,7 +43,9 @@ public partial class Legende : PanelContainer
     public void Zeigen(bool statik, bool verformung, double ueberhoehung, Statikergebnis ergebnis)
     {
         Visible = statik || verformung;
-        var zeilen = new List<string>();
+        // T-125 (Norman 11.12.2026): Nur mit Verformung (ohne Statik-Ansicht) keine Farbtabelle der Belastung – die gilt
+        // dann nicht und sah aus wie stehengebliebene Statik-Info.
+        _farben.Visible = statik;        var zeilen = new List<string>();
         if (statik)
         {
             zeilen.Add(T("Grau = liegt auf dem Boden oder im Boden (Fundament) · Zickzack = Riss im Mauerwerk"));

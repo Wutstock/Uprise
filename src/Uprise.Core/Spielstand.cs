@@ -35,6 +35,7 @@ public static class Spielstand
     public static string Speichern(Spielwelt welt)
     {
         var dto = Dto(welt.Bauwerk, welt.Art, welt.Raumplan, welt.Baufirma);
+        dto.Spiel = welt.SpielKennung;
         dto.Leitungen = LeitungenDto.Von(welt.Leitungen, welt.Versorgung);
         if (welt.Art == Spielart.Motel)
         {
@@ -53,6 +54,7 @@ public static class Spielstand
     {
         var dto = Uebernehmen(welt.Bauwerk, json, welt.Raumplan, welt.Baufirma);
         var art = dto.Spielart ?? Spielart.Sandkasten;
+        welt.SpielKennungSetzen(dto.Spiel);
         LeitungenDto.Laden(dto.Leitungen, welt, art);
         var geld = dto.Geld;
         var grad = Schwierigkeit.Finde(geld?.Grad ?? "normal");
@@ -175,12 +177,19 @@ public static class Spielstand
         // Erst in einem Probe-Bauwerk pruefen, dann uebernehmen: so bleibt der alte Bau bei Fehlern erhalten.
         var probe = new Bauwerk(bauwerk.Katalog, bauwerk.Regeln);
         var teile = new List<Bauteil>();
-        foreach (var t in dto.Bauteile ?? new())
+        var roh = (dto.Bauteile ?? new()).Select(t => t.Teil()).ToList();
+        foreach (var original in roh)
         {
-            var teil = t.Teil();
+            // T-119: Stuetzen, die an der Unterkante einer Decke enden, tragen ab jetzt (aeltere Staende).
+            var teil = Deckenanschluss.Anschliessen(original, roh);
             try
             {
-                probe.Einsetzen(teil);
+                try { probe.Einsetzen(teil); }
+                catch (InvalidOperationException) when (teil != original)
+                {
+                    teil = original;
+                    probe.Einsetzen(teil);
+                }
             }
             catch (InvalidOperationException ex)
             {
@@ -669,6 +678,10 @@ public static class Spielstand
     private sealed class DateiDto
     {
         public int Format { get; set; }
+
+        /// <summary>Kennung des Spiels (T-131); fehlt in aelteren Staenden.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? Spiel { get; set; }
         public string? Stufe { get; set; }
 
         /// <summary>Seit Stufe 0.4; fehlt im Sandkasten und in aelteren Staenden.</summary>

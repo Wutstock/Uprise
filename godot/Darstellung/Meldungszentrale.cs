@@ -63,6 +63,9 @@ internal sealed class Meldungszentrale
     }
 
     /// <summary>Leertaste: zur neuesten Meldung, bei jedem weiteren Druck zur naechstaelteren.</summary>
+    /// <summary>Mit der Leertaste zu einem Einsturz oder einer Warnung gesprungen (T-132: dann Pause, abschaltbar).</summary>
+    public event Action? GefahrAngesprungen;
+
     public void ZumEreignis()
     {
         if (_ereignisse.Count == 0)
@@ -74,6 +77,7 @@ internal sealed class Meldungszentrale
         var m = _ereignisse[_sprungIndex];
         _kamera.Zentriere(Mass.ZuPixel(m.XM!.Value, m.YM!.Value));
         Gesprungen?.Invoke(m.XM.Value, m.YM.Value);
+        if (m.Art is Meldungsart.Einsturz or Meldungsart.Warnung) GefahrAngesprungen?.Invoke();
         _ui.Meldung($"({_sprungIndex + 1}/{_ereignisse.Count}) {m.Text}", fehler: m.Art == Meldungsart.Einsturz);
     }
 

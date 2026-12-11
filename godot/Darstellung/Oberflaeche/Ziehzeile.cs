@@ -21,6 +21,10 @@ public partial class Ziehzeile : HBoxContainer
     /// <summary>Die Zeile, die gerade gezogen wird, und der Platz, ueber dem sie zuletzt war.</summary>
     private static Ziehzeile? _gezogen;
     private static int _ziel;
+    private static ulong _letztesRutschenMs;
+
+    /// <summary>Solange die Zeilen noch gleiten, nicht erneut umstellen – sonst springt die Zeile hin und her (T-121).</summary>
+    private const ulong RuheMs = 160;
 
     private bool _ueber;
 
@@ -95,9 +99,11 @@ public partial class Ziehzeile : HBoxContainer
         bool passt = data.VariantType == Variant.Type.Dictionary && data.AsGodotDictionary() is var d && d.ContainsKey("liste")
             && d["liste"].AsString() == Liste;
         // Schon waehrend des Ziehens Platz machen: die gezogene Zeile rutscht an diese Stelle (T-87).
-        if (passt && _gezogen is { } g && g != this && g.GetParent() == GetParent())
+        if (passt && _gezogen is { } g && g != this && g.GetParent() == GetParent()
+            && Time.GetTicksMsec() - _letztesRutschenMs >= RuheMs)
         {
             _ziel = Platz;
+            _letztesRutschenMs = Time.GetTicksMsec();
             Rutschen(g, GetIndex());
         }
         return passt;
