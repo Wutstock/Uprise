@@ -181,10 +181,13 @@ internal static class Infotexte
     {
         if (r.ArtId is not ("gemeinschaftsbad" or "imbiss")) return "";
         int n = g.Wirkbereich(r).Count;
-        return n == 0 ? T("\nVersorgt gerade kein Gästezimmer.")
-            : r.ArtId == "imbiss" ? T("\nVersorgt {0} Gästezimmer in der Nähe (hell umrandet): eigenes Stockwerk ±1, bis 12 m daneben.", n)
+        // Stufe 0.7 (R16-1): Reichweite als Weg über Gang und Treppe; eine Treppe in der Nähe macht Wege kurz.
+        string reichweite = T(" Reichweite {0:0} m Weg über Gang und Treppe (ein Stockwerk zählt 6 m); breiter gebaut reicht weiter.",
+            g.Naehe.Reichweite(r));
+        return (n == 0 ? T("\nVersorgt gerade kein Gästezimmer.")
+            : r.ArtId == "imbiss" ? T("\nVersorgt {0} Gästezimmer in der Nähe (hell umrandet).", n)
             : T("\nVersorgt {0} von höchstens {1} Gästezimmern (hell umrandet).", n, g.Regeln.ZimmerFuerBad(r.BreiteM))
-                + T(" Breiter gebaut versorgt es mehr (je Meter +1, höchstens {0}).", g.Regeln.ZimmerJeBadHoechstens);
+                + T(" Breiter gebaut versorgt es mehr (je Meter +1, höchstens {0}).", g.Regeln.ZimmerJeBadHoechstens)) + reichweite;
     }
 
     public static string Raum(Raumplan plan, Raum r)

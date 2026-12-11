@@ -76,8 +76,19 @@ public sealed class Wegenetz
     public bool Erreichbar(int stockwerk, double vonM, double bisM) =>
         stockwerk == 0 || _erreichbar.Any(a => a.Stockwerk == stockwerk && a.BeruehrtOderUeberlappt(vonM, bisM));
 
-    /// <summary>Kürzester Weg in Wegmetern zwischen zwei Orten, null wenn es keinen gibt.</summary>
+    private readonly Dictionary<(Ort, Ort), double?> _gemerkt = new();
+
+    /// <summary>Kürzester Weg in Wegmetern zwischen zwei Orten, null wenn es keinen gibt (gemerkt, bis der Bau sich ändert).</summary>
     public double? Wegmeter(Ort von, Ort nach)
+    {
+        if (_gemerkt.TryGetValue((von, nach), out var bekannt)) return bekannt;
+        var weg = Suchen(von, nach);
+        _gemerkt[(von, nach)] = weg;
+        _gemerkt[(nach, von)] = weg;
+        return weg;
+    }
+
+    private double? Suchen(Ort von, Ort nach)
     {
         var start = AbschnittBei(von.Stockwerk, von.XM);
         var ziel = AbschnittBei(nach.Stockwerk, nach.XM);

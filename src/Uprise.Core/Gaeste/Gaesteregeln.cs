@@ -38,6 +38,9 @@ public sealed class Gaesteregeln
     public RezeptionDto Rezeption { get; init; } = new();
     public int AbreiseStunde { get; init; } = 10;
     public ImbissDto Imbiss { get; init; } = new();
+
+    /// <summary>Reichweite und Nähe-Bonus je Dienst (Bauplan 0.7, Teil B): Raumart → Werte.</summary>
+    public IReadOnlyDictionary<string, NaeheDto> Naehe { get; init; } = new Dictionary<string, NaeheDto>();
     public AnbindungDto Anbindung { get; init; } = new();
     public SozialesDto Soziales { get; init; } = new();
     public RufDto Ruf { get; init; } = new();
@@ -73,6 +76,7 @@ public sealed class Gaesteregeln
             Rezeption = d.Rezeption,
             AbreiseStunde = d.AbreiseStunde,
             Imbiss = d.Imbiss,
+            Naehe = d.Naehe,
             Anbindung = d.Anbindung,
             Soziales = d.Soziales,
             Ruf = d.Ruf,
@@ -109,10 +113,14 @@ public sealed class Gaesteregeln
         public double Anteil { get; set; } = 0.6;
         public double Umsatz { get; set; } = 10;
         public double Wareneinsatz { get; set; } = 5;
-        /// <summary>Reichweite ab Stufe 0.6 (Norman R12-1, Bauplan 0.6 Abschnitt 7): eigenes Stockwerk ± so viele.</summary>
-        public int ReichweiteStockwerke { get; set; } = 1;
-        /// <summary>Meter links und rechts, gemessen von den Raumkanten des Imbiss.</summary>
-        public double ReichweiteMeter { get; set; } = 12;
+    }
+
+    /// <summary>Reichweite eines Dienstes in Wegmetern: Grundwert in Mindestbreite, je Meter mehr dazu; Bonus bei voller Nähe.</summary>
+    public sealed class NaeheDto
+    {
+        public double GrundWegmeter { get; set; }
+        public double JeMeter { get; set; }
+        public double Bonus { get; set; }
     }
 
     public sealed class AnbindungDto
@@ -179,6 +187,7 @@ public sealed class Gaesteregeln
         public RezeptionDto Rezeption { get; set; } = new();
         public int AbreiseStunde { get; set; } = 10;
         public ImbissDto Imbiss { get; set; } = new();
+        public Dictionary<string, NaeheDto> Naehe { get; set; } = new();
         public AnbindungDto Anbindung { get; set; } = new();
         public SozialesDto Soziales { get; set; } = new();
         public RufDto Ruf { get; set; } = new();

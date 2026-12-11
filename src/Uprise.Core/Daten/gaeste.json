@@ -42,7 +42,12 @@
   },
   "rezeption": { "vonStunde": 6, "bisStunde": 22, "checkinsJeKraft": 12 },
   "abreiseStunde": 10,
-  "imbiss": { "anteil": 0.6, "umsatz": 10, "wareneinsatz": 5, "reichweiteStockwerke": 1, "reichweiteMeter": 12 },
+  "imbiss": { "anteil": 0.6, "umsatz": 10, "wareneinsatz": 5 },
+  "naehe": {
+    "imbiss": { "grundWegmeter": 24, "jeMeter": 4, "bonus": 10 },
+    "gemeinschaftsbad": { "grundWegmeter": 18, "jeMeter": 3, "bonus": 5 }
+  },
+  "_naehe": "Bauplan 0.7 Teil B (Norman R16-1 „Weglänge“, ersetzt R12-1 ±1 Stockwerk/12 m): Reichweite in Wegmetern (Gang 1 je m, Treppe 6 je Stockwerk) in Mindestbreite, je Meter mehr dazu (Konzept L5, Annahme M4). Bonus = Zufriedenheit bei 100 % Nähe (Imbiss Soziales, Bad Komfort, M5).",
   "anbindung": { "ohne": 20, "haltestelle": 50, "haltestelleStufe2": 65, "parkplatz": 15 },
   "soziales": { "ohneImbiss": 35, "mitImbiss": 75 },
   "_ruf": "Bauplan 0.6, Abschnitt 8e: je halber Stern Ruf über 2,5 +5 % Gäste (darunter −5 %); je Stern über 3 +5 % Zahlungsbereitschaft.",

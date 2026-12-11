@@ -31,7 +31,7 @@ Unterhalt der Außenanlagen: {0} am Tag.";
 "
 Versorgt gerade kein Gästezimmer.";
 "
-Versorgt {0} Gästezimmer in der Nähe (hell umrandet): eigenes Stockwerk ±1, bis 12 m daneben.";
+Versorgt {0} Gästezimmer in der Nähe (hell umrandet).";
 "
 Versorgt {0} von höchstens {1} Gästezimmern (hell umrandet).";
 "
@@ -66,6 +66,7 @@ Wo genau, zeigt die Forschung „Statik-Grundlagen“ (Taste R).";
  (wartet);
  + {0} Tage Aushärten;
  Breiter gebaut versorgt es mehr (je Meter +1, höchstens {0}).;
+" Reichweite {0:0} m Weg über Gang und Treppe (ein Stockwerk zählt 6 m); breiter gebaut reicht weiter.";
  breit, {0} m tief;
  und {0} Zahlungsbereitschaft;
  und {0} weitere;
