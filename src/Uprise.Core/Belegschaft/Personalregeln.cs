@@ -3,7 +3,8 @@ using Uprise.Core.Welt;
 namespace Uprise.Core.Belegschaft;
 
 /// <summary>Eine Aufgabe im Motel (Zahlenpaket 10): Rezeption, Hausmeister, Imbiss, Forschung.</summary>
-public sealed record Rolle(string Id, string Name, double Grundlohn, string Aufgabe);
+/// <param name="Forschung">Forschung, ohne die es keine Bewerber dieser Rolle gibt (z. B. Reinigung → Hauswirtschaft 1); null = immer.</param>
+public sealed record Rolle(string Id, string Name, double Grundlohn, string Aufgabe, string? Forschung = null);
 
 /// <summary>Eigenschaft einer Person (Zahlenpaket 10): wirkt auf Tempo, Qualitaet und Lohn (Anteile, 0,15 = +15 %);
 /// Zufriedenheit = Aufschlag auf die Zufriedenheit aller Gäste, solange die Person an der Rezeption arbeitet (R10-1).</summary>
@@ -27,6 +28,9 @@ public sealed class Personalregeln
     public int PlanungsbueroMeterJePlatz { get; init; } = 2;
     public double HausmeisterJeTag { get; init; } = 0.02;
     public double HausmeisterWartungsrabatt { get; init; } = 0.3;
+    /// <summary>Eigene Reinigungskraft: Räume am Tag (× Tempo), ohne Abstellraum × 0,5 (Bauplan 0.6, Abschnitt 5).</summary>
+    public double ReinigungenJeTag { get; init; } = 8;
+    public double ReinigungOhneAbstellraum { get; init; } = 0.5;
     public IReadOnlyDictionary<string, (string Name, string? Eigenschaft, int Alter)> Startteam { get; init; } =
         new Dictionary<string, (string, string?, int)>();
     /// <summary>Arbeit, die eine Kraft je Rolle gut schafft (Gäste bzw. Räume); fehlt die Rolle, gibt es keine Stimmung.</summary>
@@ -69,7 +73,7 @@ public sealed class Personalregeln
         var d = Datenquelle.Json<DateiDto>(json);
         return new Personalregeln
         {
-            Rollen = d.Rollen.Select(r => new Rolle(r.Id, r.Name, r.Grundlohn, r.Aufgabe)).ToList(),
+            Rollen = d.Rollen.Select(r => new Rolle(r.Id, r.Name, r.Grundlohn, r.Aufgabe, r.Forschung)).ToList(),
             Eigenschaften = d.Eigenschaften.Select(e => new Eigenschaft(e.Id, e.Name, e.Tempo, e.Qualitaet, e.Lohn, e.Zufriedenheit)).ToList(),
             LohnJeStufe = d.LohnJeStufe,
             OhneEigenschaftAnteil = d.OhneEigenschaftAnteil,
@@ -81,6 +85,8 @@ public sealed class Personalregeln
             PlanungsbueroMeterJePlatz = d.PlanungsbueroMeterJePlatz,
             HausmeisterJeTag = d.HausmeisterJeTag,
             HausmeisterWartungsrabatt = d.HausmeisterWartungsrabatt,
+            ReinigungenJeTag = d.ReinigungenJeTag,
+            ReinigungOhneAbstellraum = d.ReinigungOhneAbstellraum,
             Startteam = d.Startteam.ToDictionary(s => s.Key, s => (s.Value.Name, s.Value.Eigenschaft, s.Value.Alter)),
             StimmungArbeit = d.Stimmung,
             AlterVon = d.Alter.Count == 2 ? d.Alter[0] : 19,
@@ -104,6 +110,8 @@ public sealed class Personalregeln
         public int PlanungsbueroMeterJePlatz { get; set; } = 2;
         public double HausmeisterJeTag { get; set; } = 0.02;
         public double HausmeisterWartungsrabatt { get; set; } = 0.3;
+        public double ReinigungenJeTag { get; set; } = 8;
+        public double ReinigungOhneAbstellraum { get; set; } = 0.5;
         public Dictionary<string, StartDto> Startteam { get; set; } = new();
         public Dictionary<string, double> Stimmung { get; set; } = new();
         public List<int> Alter { get; set; } = new();
@@ -117,6 +125,7 @@ public sealed class Personalregeln
         public string Name { get; set; } = "";
         public double Grundlohn { get; set; }
         public string Aufgabe { get; set; } = "";
+        public string? Forschung { get; set; }
     }
 
     private sealed class EigenschaftDto

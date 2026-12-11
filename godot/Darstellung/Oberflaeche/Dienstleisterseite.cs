@@ -61,8 +61,13 @@ public partial class Dienstleisterseite : VBoxContainer
             ? T("[b]Reinigungsfirma[/b] · {0} je belegter Nacht, {1} je Gemeinschaftsraum am Tag; putzt jeden Morgen alles",
                 Mass.Euro(s.ReinigungJeBelegterNacht * k), Mass.Euro(s.ReinigungJeGemeinschaftsraumUndTag * k))
             : T("[b]Reinigungsfirma[/b] · abbestellt – die Räume werden schmutzig, bis jemand putzt")).Append(Zeilenende);
-        if (w.Forschung.Erforscht("buchhaltung1"))
-            t.Append(T("[color=#9aa]Eigenes Reinigungspersonal und eigene Handwerker kommen in einer späteren Stufe.[/color]")).Append('\n');
+        int kraefte = w.Personal.Anzahl(Uprise.Core.Betrieb.Reinigungsplan.Rolle);
+        if (kraefte > 0)
+            t.Append(T("[b]Eigene Reinigung[/b] · {0} Kraft/Kräfte, schaffen {1:0} Räume am Tag{2}; gestern {3} geputzt, die Firma macht den Rest",
+                kraefte, w.Reinigung.Leistung(w.Personal.Team), w.Reinigung.HatAbstellraum ? "" : T(" (ohne Abstellraum nur halb so viel)"),
+                w.Reinigung.HeuteGeputzt.Count)).Append(Zeilenende);
+        else if (!w.Forschung.Erforscht("hauswirtschaft1"))
+            t.Append(T("[color=#9aa]Eigenes Reinigungspersonal gibt es nach der Forschung „Hauswirtschaft 1“.[/color]")).Append(Zeilenende);
         _text.Text = t.ToString();
     }
 

@@ -65,8 +65,9 @@ public sealed class Personalabteilung
         for (int i = 0; i < Regeln.BewerberJeJahreszeit; i++)
         {
             // Die ersten drei decken nach Moeglichkeit verschiedene Aufgaben ab.
-            var rollen = Regeln.Rollen.Where(r => _bewerber.All(b => b.Rolle != r.Id)).ToList();
-            if (rollen.Count == 0) rollen = Regeln.Rollen.ToList();
+            var offen = Regeln.Rollen.Where(Offen).ToList();
+            var rollen = offen.Where(r => _bewerber.All(b => b.Rolle != r.Id)).ToList();
+            if (rollen.Count == 0) rollen = offen;
             string rolle = rollen[z.Next(rollen.Count)].Id;
             int stufe = z.NextDouble() < Regeln.Stufe2Anteil ? 2 : 1;
             string? eigenschaft = z.NextDouble() < Regeln.OhneEigenschaftAnteil || Regeln.Eigenschaften.Count == 0
@@ -75,6 +76,23 @@ public sealed class Personalabteilung
             _bewerber.Add(new Mitarbeiter(NaechsteId++, rolle, name, stufe, eigenschaft, Regeln.Lohn(rolle, stufe, eigenschaft),
                 akte.Next(Regeln.AlterVon, Regeln.AlterBis + 1), k.Tag, akte.Next()));
         }
+        Geaendert?.Invoke();
+    }
+
+    /// <summary>Ist eine Forschung fertig? Rollen mit Forschung (Reinigung) kommen erst danach in den Bewerberpool.</summary>
+    public Func<string, bool> Erforscht { get; set; } = _ => true;
+
+    private bool Offen(Rolle r) => r.Forschung is null || Erforscht(r.Forschung);
+
+    /// <summary>Neue Rolle frei geworden (Forschung fertig): sofort eine Bewerbung dafür, statt bis zur nächsten Jahreszeit zu warten.</summary>
+    public void BewerberDazu(string rolle, Kalender k)
+    {
+        var z = Zufall.Fuer(_startzahl(), k.Tag, -79);
+        string? eigenschaft = z.NextDouble() < Regeln.OhneEigenschaftAnteil || Regeln.Eigenschaften.Count == 0
+            ? null : Regeln.Eigenschaften[z.Next(Regeln.Eigenschaften.Count)].Id;
+        string name = $"{Regeln.Vornamen[z.Next(Regeln.Vornamen.Count)]} {Regeln.Nachnamen[z.Next(Regeln.Nachnamen.Count)]}";
+        _bewerber.Add(new Mitarbeiter(NaechsteId++, rolle, name, 1, eigenschaft, Regeln.Lohn(rolle, 1, eigenschaft),
+            z.Next(Regeln.AlterVon, Regeln.AlterBis + 1), k.Tag, z.Next()));
         Geaendert?.Invoke();
     }
 
