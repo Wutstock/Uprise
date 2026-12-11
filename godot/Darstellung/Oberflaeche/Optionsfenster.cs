@@ -23,6 +23,16 @@ public partial class Optionsfenster : Menue
     public event Action<bool>? TippsGeaendert;
     public event Action<bool>? VollbildGeaendert;
     public event Action<bool>? SchwebendGeaendert;
+    public event Action<int>? AutospeichernGeaendert;
+
+    /// <summary>T-109: Für diese Aktion wurde eine neue Taste gedrückt.</summary>
+    public event Action<string, InputEventKey>? TasteGewaehlt;
+    public event Action? TastenZuruecksetzen;
+
+    private readonly VBoxContainer _tastenListe = new();
+    private readonly Dictionary<string, Button> _tastenKnoepfe = new();
+    private string? _wartetAuf;
+    private string _altText = "";
 
     public Optionsfenster() : base(T("Optionen"), 0.55f)
     {
@@ -40,7 +50,26 @@ public partial class Optionsfenster : Menue
         var spiel = Seite(T("Spiel"));
         Tipps = Schalter(spiel, T("Tipps vom Hausmeister"), T("Tipp-Kärtchen ein- oder ausschalten"), an => TippsGeaendert?.Invoke(an));
         Schwebend = Schalter(spiel, T("Schwebende Anzeigen"), T("Über Räumen kurz aufsteigend: Geld (+85 €) und Zufriedenheit (▲ ▼)"), an => SchwebendGeaendert?.Invoke(an));
+        // T-117 (Norman 11.12.2026): automatisch speichern, Standard alle 12 Spielstunden.
+        var autoZeile = Zeile(spiel, T("Automatisch speichern"), T("So oft speichert das Spiel von selbst (im Fundament-Modus nie aus)."));
+        foreach (int h in Uprise.Core.Einstellungen.Autospeichern.Stufen)
+            Autospeichern.AddItem(h == 0 ? T("aus") : T("alle {0} Spielstunden", h), h);
+        Autospeichern.FocusMode = FocusModeEnum.None;
+        Autospeichern.ItemSelected += i => AutospeichernGeaendert?.Invoke(Autospeichern.GetItemId((int)i));
+        autoZeile.AddChild(Autospeichern);
         Hinweis(spiel, T("Weitere Einstellungen (z. B. Auto-Bremse, Währung) kommen mit späteren Stufen."));
+
+        // T-109 (Norman 11.12.2026): Tasten selbst belegen. Klick auf die Taste, dann die neue Taste drücken.
+        var tasten = Seite(T("Tasten"));
+        Hinweis(tasten, T("Auf eine Taste klicken und die neue drücken (Esc bricht ab). Ist sie schon vergeben, tauschen beide."));
+        var rollen = new ScrollContainer { CustomMinimumSize = new Vector2(0, 260), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        _tastenListe.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _tastenListe.AddThemeConstantOverride("separation", 4);
+        rollen.AddChild(_tastenListe);
+        tasten.AddChild(rollen);
+        TastenStandard = UiBaukasten.Knopf(T("Alle zurücksetzen"), T("Alle Tasten wie am Anfang"), () => TastenZuruecksetzen?.Invoke());
+        TastenStandard.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+        tasten.AddChild(TastenStandard);
 
         var ton = Seite(T("Ton"));
         Hinweis(ton, T("Ton und Musik kommen mit einer späteren Stufe."));
@@ -54,14 +83,69 @@ public partial class Optionsfenster : Menue
     internal CheckButton Tipps { get; }
     internal CheckButton Vollbild { get; }
     internal CheckButton Schwebend { get; }
+    internal OptionButton Autospeichern { get; } = new() { CustomMinimumSize = new Vector2(220, 0) };
     internal Button Zurueck { get; }
     internal TabContainer Reiter => _reiter;
+    internal Button TastenStandard { get; }
+
+    /// <summary>Knopf der Taste einer Aktion (für die Eingabeprobe).</summary>
+    internal Button TastenKnopf(string aktion) => _tastenKnoepfe[aktion];
+
+    /// <summary>Wartet gerade auf eine neue Taste?</summary>
+    internal bool WartetAufTaste => _wartetAuf is not null;
+
+    /// <summary>Zeilen der Seite „Tasten“ neu füllen (T-109).</summary>
+    public void TastenZeigen(IReadOnlyList<(string Aktion, string Name, string Taste, bool Fest)> zeilen)
+    {
+        _wartetAuf = null;
+        foreach (var c in _tastenListe.GetChildren()) { _tastenListe.RemoveChild(c); c.QueueFree(); }
+        _tastenKnoepfe.Clear();
+        foreach (var (aktion, name, taste, fest) in zeilen)
+        {
+            var zeile = new HBoxContainer();
+            zeile.AddChild(new Label { Text = name, SizeFlagsHorizontal = SizeFlags.ExpandFill });
+            var knopf = UiBaukasten.Knopf(taste, fest ? T("Diese Taste bleibt fest") : T("Klicken, dann die neue Taste drücken"), () => AufTasteWarten(aktion));
+            knopf.CustomMinimumSize = new Vector2(150, 0);
+            knopf.Disabled = fest;
+            zeile.AddChild(knopf);
+            _tastenKnoepfe[aktion] = knopf;
+            _tastenListe.AddChild(zeile);
+        }
+    }
+
+    private void AufTasteWarten(string aktion)
+    {
+        Abbrechen();
+        _wartetAuf = aktion;
+        _altText = _tastenKnoepfe[aktion].Text;
+        _tastenKnoepfe[aktion].Text = T("Taste drücken …");
+    }
+
+    /// <summary>Solange auf eine Taste gewartet wird, gehört der nächste Tastendruck diesem Fenster.</summary>
+    public override void _Input(InputEvent ereignis)
+    {
+        if (_wartetAuf is null || !Visible || ereignis is not InputEventKey { Pressed: true, Echo: false } taste) return;
+        if (taste.Keycode is Key.Ctrl or Key.Shift or Key.Alt or Key.Meta) return; // auf die eigentliche Taste warten
+        GetViewport().SetInputAsHandled();
+        if (taste.Keycode == Key.Escape) { Abbrechen(); return; }
+        string aktion = _wartetAuf;
+        _wartetAuf = null;
+        TasteGewaehlt?.Invoke(aktion, taste);
+    }
+
+    /// <summary>Warten auf eine Taste abbrechen, alte Beschriftung zurück.</summary>
+    private void Abbrechen()
+    {
+        if (_wartetAuf is { } aktion && _tastenKnoepfe.TryGetValue(aktion, out var knopf)) knopf.Text = _altText;
+        _wartetAuf = null;
+    }
 
     public void GroesseAnzeigen(int prozent) => Setzen(Groesse, prozent);
     public void SchriftAnzeigen(int prozent) => Setzen(Schrift, prozent);
     public void TippsAnzeigen(bool an) => Tipps.SetPressedNoSignal(an);
     public void VollbildAnzeigen(bool an) => Vollbild.SetPressedNoSignal(an);
     public void SchwebendAnzeigen(bool an) => Schwebend.SetPressedNoSignal(an);
+    public void AutospeichernAnzeigen(int stunden) => Autospeichern.Select(Autospeichern.GetItemIndex(stunden));
 
     /// <summary>Text neben dem Regler, z. B. „105 %“ (für die Eingabeprobe).</summary>
     internal string Wert(HSlider regler) => _werte[regler].Text;

@@ -3,7 +3,7 @@ using Godot;
 
 namespace Uprise.Darstellung;
 
-/// <summary>Pause-Menue mit Esc (Bauplan 0.4, Abschnitt 14): Weiter · Speichern · Laden · Optionen · Hauptmenü. Die Zeit steht, solange es offen ist.</summary>
+/// <summary>Pause-Menue mit Esc (Bauplan 0.4, Abschnitt 14): Weiter · Speichern … · Laden … (mit Namen, T-116) · Optionen · Hauptmenü. Die Zeit steht, solange es offen ist.</summary>
 public partial class Pausemenue : Menue
 {
     public event Action? WeiterGedrueckt;
@@ -15,8 +15,8 @@ public partial class Pausemenue : Menue
     public Pausemenue() : base(T("Pause"), 0.35f)
     {
         Weiter = Eintrag(T("Weiter"), T("Zurück ins Spiel (Esc)"), () => WeiterGedrueckt?.Invoke());
-        Eintrag(T("Speichern"), T("Spiel speichern (Strg+S)"), () => SpeichernGedrueckt?.Invoke());
-        Laden = Eintrag(T("Laden"), T("Gespeicherten Stand laden"), () => LadenGedrueckt?.Invoke());
+        Speichern = Eintrag(T("Speichern …"), T("Spielstand mit Namen speichern (Strg+S: unter dem letzten Namen, F5: schnell)"), () => SpeichernGedrueckt?.Invoke());
+        Laden = Eintrag(T("Laden …"), T("Einen gespeicherten Stand auswählen und laden"), () => LadenGedrueckt?.Invoke());
         Optionen = Eintrag(T("Optionen"), T("Anzeige, Grafik, Spiel und Ton einstellen"), () => OptionenGedrueckt?.Invoke());
         Hauptmenue = Eintrag(T("Hauptmenü"), T("Zurück ins Hauptmenü. Nicht gespeicherter Fortschritt geht verloren."), () => HauptmenueGedrueckt?.Invoke());
     }
@@ -28,4 +28,16 @@ public partial class Pausemenue : Menue
     internal Button Optionen { get; }
 
     internal Button Laden { get; }
+
+    internal Button Speichern { get; }
+
+    /// <summary>Im Fundament-Modus (T-118) gibt es kein eigenes Speichern und Laden; die Knöpfe sagen warum.</summary>
+    public void Fundament(bool an)
+    {
+        Speichern.Disabled = an;
+        Laden.Disabled = an;
+        string grund = T("Fundament-Modus: Das Spiel speichert selbst, Laden gibt es nicht. Jede Entscheidung bleibt stehen.");
+        Speichern.TooltipText = an ? grund : T("Spielstand mit Namen speichern (Strg+S: unter dem letzten Namen, F5: schnell)");
+        Laden.TooltipText = an ? grund : T("Einen gespeicherten Stand auswählen und laden");
+    }
 }

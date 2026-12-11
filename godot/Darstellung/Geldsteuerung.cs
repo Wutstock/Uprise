@@ -14,12 +14,12 @@ internal sealed class Geldsteuerung
     private readonly Spielwelt _welt;
     private readonly Oberflaeche _ui;
     private readonly BauAnsicht _ansicht;
-    private readonly SpielstandDatei _datei;
+    private readonly Spielstandablage _datei;
     private readonly Func<bool> _laden;
     private bool _geldAnsicht;
 
     /// <param name="laden">Laedt den Speicherplatz (fuer „Weiter mit letztem Spielstand“).</param>
-    public Geldsteuerung(Spielwelt welt, Oberflaeche ui, BauAnsicht ansicht, SpielstandDatei datei, Func<bool> laden)
+    public Geldsteuerung(Spielwelt welt, Oberflaeche ui, BauAnsicht ansicht, Spielstandablage datei, Func<bool> laden)
     {
         _welt = welt;
         _ui = ui;
@@ -119,6 +119,6 @@ internal sealed class Geldsteuerung
         _welt.Zeit.SetzeTempo(0);
         _ui.Verwaltung.Oeffnen(_welt, Verwaltung.BerichteReiter);
         _ui.Pleitefenster.Zeigen(T("{0} Tage im Minus: Die Bank übernimmt das Motel.\nDer letzte Bericht steht in der Verwaltung.", _welt.Schwierigkeit.PleiteTage),
-            _datei.Vorhanden);
+            _datei.Vorhanden && !_welt.FundamentModus); // T-118: im Fundament-Modus ist Pleite endgültig
     }
 }

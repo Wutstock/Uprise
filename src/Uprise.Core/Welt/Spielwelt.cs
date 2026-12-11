@@ -438,9 +438,11 @@ public sealed class Spielwelt
 
     /// <summary>Neues Motelspiel: 30-m-Grundstueck mit Moorlinse, Startmotel, Fruehling Tag 1, 8:00, Startgeld nach Schwierigkeit.</summary>
     /// <param name="name">Name des Hauses aus dem Hauptmenue; leer = Zufallsvorschlag (T-40).</param>
-    public void NeuesMotel(int startzahl, Schwierigkeit? grad = null, string? name = null)
+    /// <param name="fundament">Fundament-Modus (Norman 11.12.2026, T-118): kein eigenes Speichern und Laden.</param>
+    public void NeuesMotel(int startzahl, Schwierigkeit? grad = null, string? name = null, bool fundament = false)
     {
         Leeren();
+        FundamentModus = fundament;
         Hotelname = Welt.Hotelname.Bereinigen(name, NamensVorschlag(startzahl));
         GradSetzen(grad ?? Schwierigkeit.Normal());
         Kasse.Leeren(Schwierigkeit.Startgeld, unbegrenzt: false);
@@ -481,9 +483,10 @@ public sealed class Spielwelt
     }
 
     /// <summary>Nach dem Laden eines Spielstands (<see cref="Spielstand"/>).</summary>
-    public void Geladen(Spielart art, Schwierigkeit grad)
+    public void Geladen(Spielart art, Schwierigkeit grad, bool fundament = false)
     {
         GradSetzen(grad);
+        FundamentModus = fundament && art == Spielart.Motel;
         if (art == Spielart.Motel)
         {
             Personal.Startteam(_start.Startteam); // aeltere Staende ohne Personal; Spielstand setzt danach das echte Team
@@ -503,8 +506,15 @@ public sealed class Spielwelt
         Gaeste.Ansprueche = grad.Ansprueche;
     }
 
+    /// <summary>
+    /// Fundament-Modus (Norman 11.12.2026, T-118): Das Spiel speichert nur selbst, der Spieler kann weder speichern noch
+    /// einen alten Stand laden – jede Entscheidung bleibt stehen. Nur im Motelspiel.
+    /// </summary>
+    public bool FundamentModus { get; private set; }
+
     private void Leeren()
     {
+        FundamentModus = false;
         Warnungen.Leeren();
         Bauwerk.Leeren(1, 1, 1);
         Raumplan.Leeren();

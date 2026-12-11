@@ -1,4 +1,6 @@
+using static Uprise.Core.Texte.Sprache;
 using Godot;
+using Uprise.Core.Einstellungen;
 
 namespace Uprise.Darstellung;
 
@@ -12,6 +14,7 @@ internal static class Tastenbelegung
     public const string Rueckgaengig = "rueckgaengig";
     public const string Wiederholen = "wiederholen";
     public const string Speichern = "speichern";
+    public const string Schnellspeichern = "schnellspeichern";
     public const string Abreissen = "abreissen";
     public const string StatikAnsicht = "statik_ansicht";
     public const string Verformung = "verformung";
@@ -39,6 +42,7 @@ internal static class Tastenbelegung
         (Rueckgaengig, Key.Z, true, false),
         (Wiederholen, Key.Y, true, false),
         (Speichern, Key.S, true, false),
+        (Schnellspeichern, Key.F5, false, false),
         (Abreissen, Key.Delete, false, false),
         (StatikAnsicht, Key.Q, false, false),
         (Verformung, Key.V, false, false),
@@ -59,18 +63,111 @@ internal static class Tastenbelegung
         (KameraRunter, Key.S, false, false), (KameraRunter, Key.Down, false, false),
     };
 
-    /// <summary>Traegt die Standardbelegung ein, soweit eine Aktion noch keine Tasten hat (einmal beim Start).</summary>
+    private const string Pfad = "user://tasten.cfg";
+
+    /// <summary>Tasten, die nach ihrem Platz gelten (siehe <see cref="Platz"/>).</summary>
+    private static readonly HashSet<Key> NachPlatzTasten = Standard.Where(s => s.NachPlatz).Select(s => s.Taste).ToHashSet();
+
+    private static Tastenplan? _plan;
+
+    /// <summary>Je Aktion die erste Taste, selbst belegbar (T-109); Esc bleibt fest.</summary>
+    private static Tastenplan Plan => _plan ??= new Tastenplan(
+        Standard.Select(s => (s.Aktion, new Tastenwahl((long)s.Taste, s.Strg))), new[] { Abbrechen });
+
+    /// <summary>Was in den Optionen unter „Tasten“ steht, in dieser Reihenfolge (T-109).</summary>
+    private static (string Aktion, string Name)[] Namen() => new[]
+    {
+        (Pause, T("Pause")), (Tempo1, T("Tempo 1")), (Tempo2, T("Tempo 2")), (Tempo4, T("Tempo 3")),
+        (StatikAnsicht, T("Ansichten (antippen/halten)")), (Baumenue, T("Baumenü")), (ZurMeldung, T("Zur Meldung springen")),
+        (Verwaltung, T("Verwaltung")), (Forschung, T("Forschung")), (Karte, T("Karte")),
+        (Rueckgaengig, T("Rückgängig")), (Wiederholen, T("Wiederholen")), (Abreissen, T("Abreißen")),
+        (Verformung, T("Verformung zeigen")), (Speichern, T("Speichern (letzter Name)")), (Schnellspeichern, T("Schnellspeichern")),
+        (Vollbild, T("Vollbild")), (KameraLinks, T("Kamera links")), (KameraRechts, T("Kamera rechts")),
+        (KameraHoch, T("Kamera hoch")), (KameraRunter, T("Kamera runter")), (Abbrechen, T("Menü / Abbrechen (fest)")),
+    };
+
+    /// <summary>Zeilen für die Optionen: Aktion, Name, Taste, fest?</summary>
+    public static IReadOnlyList<(string Aktion, string Name, string Taste, bool Fest)> Liste() =>
+        Namen().Select(n => (n.Aktion, n.Name, Name(n.Aktion), Plan.Fest(n.Aktion))).ToList();
+
+    /// <summary>
+    /// Neue erste Taste für eine Aktion (T-109); hatte eine andere Aktion die Taste, bekommt sie die alte (Tausch).
+    /// Rückgabe: Text für die Meldungszeile.
+    /// </summary>
+    public static string Umbelegen(string aktion, InputEventKey taste)
+    {
+        var code = taste.Keycode != Key.None ? taste.Keycode : taste.PhysicalKeycode;
+        var (ok, getauscht) = Plan.Umbelegen(aktion, new Tastenwahl((long)code, taste.CtrlPressed));
+        if (!ok) return T("Diese Taste lässt sich nicht vergeben (Esc bleibt fürs Menü).");
+        Anwenden(aktion);
+        if (getauscht is not null) Anwenden(getauscht);
+        Speichern_();
+        string name = Namen().First(n => n.Aktion == aktion).Name;
+        return getauscht is null
+            ? T("{0}: jetzt {1}.", name, Name(aktion))
+            : T("{0}: jetzt {1}. {2} hat dafür {3} bekommen.", name, Name(aktion), Namen().First(n => n.Aktion == getauscht).Name, Name(getauscht));
+    }
+
+    /// <summary>Alle Tasten wieder wie am Anfang.</summary>
+    public static void Zuruecksetzen()
+    {
+        Plan.Zuruecksetzen();
+        foreach (var a in Plan.Jetzt.Keys) Anwenden(a);
+        Speichern_();
+    }
+
+    /// <summary>Erste Taste der Aktion in der Eingabetabelle ersetzen; weitere (z. B. Pfeiltasten) bleiben.</summary>
+    private static void Anwenden(string aktion)
+    {
+        var wahl = Plan.Von(aktion);
+        var key = (Key)wahl.Code;
+        var neu = NachPlatzTasten.Contains(key)
+            ? new InputEventKey { PhysicalKeycode = key, CtrlPressed = wahl.Strg }
+            : new InputEventKey { Keycode = key, CtrlPressed = wahl.Strg };
+        var rest = InputMap.ActionGetEvents(aktion).Skip(1).ToList();
+        InputMap.ActionEraseEvents(aktion);
+        InputMap.ActionAddEvent(aktion, neu);
+        foreach (var e in rest) InputMap.ActionAddEvent(aktion, e);
+    }
+
+    /// <summary>Die Eingabeprobe belegt Tasten probeweise um, ohne Normans gespeicherte Tasten zu überschreiben.</summary>
+    internal static bool Speichert { get; set; } = true;
+
+    private static void Speichern_()
+    {
+        if (!Speichert) return;
+        var datei = new ConfigFile();
+        foreach (var (a, t) in Plan.Abweichungen()) datei.SetValue("tasten", a, new Godot.Collections.Array { t.Code, t.Strg });
+        datei.Save(Pfad);
+    }
+
+    private static void GespeicherteLaden()
+    {
+        var datei = new ConfigFile();
+        if (datei.Load(Pfad) != Error.Ok || !datei.HasSection("tasten")) return;
+        var liste = new List<(string, Tastenwahl)>();
+        foreach (string a in datei.GetSectionKeys("tasten"))
+            if (datei.GetValue("tasten", a).AsGodotArray() is { Count: 2 } w) liste.Add((a, new Tastenwahl(w[0].AsInt64(), w[1].AsBool())));
+        Plan.Uebernehmen(liste);
+        foreach (var (a, _) in Plan.Abweichungen()) Anwenden(a);
+    }
+
+    /// <summary>Traegt die Standardbelegung ein, soweit eine Aktion noch keine Tasten hat (einmal beim Start), danach
+    /// die selbst belegten Tasten aus der Einstellungsdatei (T-109).</summary>
     public static void Eintragen()
     {
+        bool neu = false;
         foreach (var gruppe in Standard.GroupBy(s => s.Aktion))
         {
             if (!InputMap.HasAction(gruppe.Key)) InputMap.AddAction(gruppe.Key);
             if (InputMap.ActionGetEvents(gruppe.Key).Count > 0) continue;
+            neu = true;
             foreach (var (_, taste, strg, platz) in gruppe)
                 InputMap.ActionAddEvent(gruppe.Key, platz
                     ? new InputEventKey { PhysicalKeycode = taste, CtrlPressed = strg }
                     : new InputEventKey { Keycode = taste, CtrlPressed = strg });
         }
+        if (neu) GespeicherteLaden();
     }
 
     /// <summary>Beschriftung der ersten Taste einer Aktion („Q“, „^“), für Hilfetexte; folgt einer späteren Umbelegung.</summary>
@@ -83,7 +180,8 @@ internal static class Tastenbelegung
             {
                 var taste = k.Keycode != Key.None ? k.Keycode : DisplayServer.KeyboardGetLabelFromPhysical(k.PhysicalKeycode);
                 string name = OS.GetKeycodeString(taste);
-                return taste == Key.Asciicircum || name == "QuoteLeft" ? "^" : name;
+                name = taste == Key.Asciicircum || name == "QuoteLeft" ? "^" : name;
+                return k.CtrlPressed ? T("Strg+{0}", name) : name;
             }
         return "?";
     }
