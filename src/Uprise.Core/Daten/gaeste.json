@@ -39,7 +39,7 @@
   },
   "rezeption": { "vonStunde": 6, "bisStunde": 22, "checkinsJeKraft": 12 },
   "abreiseStunde": 10,
-  "imbiss": { "anteil": 0.6, "umsatz": 10, "wareneinsatz": 5 },
+  "imbiss": { "anteil": 0.6, "umsatz": 10, "wareneinsatz": 5, "reichweiteStockwerke": 1, "reichweiteMeter": 12 },
   "anbindung": { "ohne": 20, "haltestelle": 50, "haltestelleStufe2": 65, "parkplatz": 15 },
   "soziales": { "ohneImbiss": 35, "mitImbiss": 75 },
   "neutral": 50,

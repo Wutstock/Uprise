@@ -29,9 +29,9 @@ Stufe 2 braucht die Forschung „Haltestelle Stufe 2“ (Taste R).";
 "
 Unterhalt der Außenanlagen: {0} am Tag.";
 "
-Versorgt alle {0} Gästezimmer im Haus (hell umrandet).";
-"
 Versorgt gerade kein Gästezimmer.";
+"
+Versorgt {0} Gästezimmer in der Nähe (hell umrandet): eigenes Stockwerk ±1, bis 12 m daneben.";
 "
 Versorgt {0} von höchstens {1} Gästezimmern (hell umrandet).";
 "
@@ -86,6 +86,7 @@ Wo genau, zeigt die Forschung „Statik-Grundlagen“ (Taste R).";
 +5 €;
 +{0} Kredit;
 , Sicherung raus;
+, halber Platz wegen Holz;
 1 Decke;
 1 Stütze;
 1 m nach links;
@@ -268,8 +269,12 @@ Die Haltestelle ist schon ganz ausgebaut.;
 Die Last ist noch zu hoch – erst Räume stilllegen oder ein stärkeres Kabel legen.;
 Die Leitung ist noch Baustelle – in der Baustellenliste abbrechen.;
 Die Leitung ist zu kurz.;
+Die Müllabfuhr kommt jetzt alle {0} Tage.;
+Die Müllabfuhr kommt jetzt jeden Tag.;
+Die Müllabfuhr kommt von selbst und holt alle Säcke aus der Sammelstelle. Öfter kostet öfter die Anfahrt.;
 Die Reinigungsfirma kommt ab morgen früh wieder.;
 Die Reinigungsfirma putzt jeden Morgen alle Zimmer und Gemeinschaftsräume. Ohne sie putzt nur eigenes Personal, sonst wird es schmutzig.;
+Die Sammelstelle ist voll: {0:0} Säcke stehen daneben und stinken. Abstellraum vergrößern oder die Müllabfuhr öfter kommen lassen.;
 Die Sandsäcke waren zu viel:;
 Die Statik konnte nicht gerechnet werden ({0}).;
 Die Testlast braucht ein Gewicht.;
@@ -535,6 +540,11 @@ Mit Strg+Z lässt sich das zurücknehmen.;
 Mit dem alten Holzmotel anfangen: Frühling, Tag 1;
 Mit eingestürzt:;
 Motel;
+Müll: {0:0} von {1:0} Säcken (alle Abstellräume zusammen){2};
+Müllabfuhr;
+Müllabfuhr kommt in {0} Tagen.;
+Müllabfuhr kommt morgen früh.;
+Müllabfuhr: {0} – ändern auf {1};
 Name deines Hauses;
 Name:;
 Neuer Namensvorschlag;
@@ -826,6 +836,7 @@ Zwischendecke eingebaut.;
 [b]Gewinn: {0}[/b];
 [b]Kredit[/b];
 [b]Meilensteine[/b] ({0} von {1});
+"[b]Müllabfuhr[/b] · {0}, {1} Anfahrt + {2} je Sack; nächste in {3} Tag(en), {4:0} Säcke warten";
 [b]Passiva[/b];
 [b]Reinigungsfirma[/b] · abbestellt – die Räume werden schmutzig, bis jemand putzt;
 "[b]Reinigungsfirma[/b] · {0} je belegter Nacht, {1} je Gemeinschaftsraum am Tag; putzt jeden Morgen alles";
@@ -845,6 +856,7 @@ Zwischendecke eingebaut.;
 [font_size={1}]Kontostand: {0}[/font_size];
 [font_size={1}]{0}[/font_size];
 ab {0:0.#} m {1};
+alle {0} Tage;
 am Limit;
 braucht {0};
 bricht gleich!;
@@ -883,6 +895,7 @@ seit 1 Tag;
 seit heute;
 seit {0} Tagen;
 start.json fehlt im Kern.;
+täglich;
 unbesetzt;
 unter 1 mm;
 unter 70 % – entspannt;
@@ -1025,6 +1038,7 @@ Der letzte Bericht steht in der Verwaltung.";
 ";
 "⚠ Steht auf keiner Decke mehr.
 ";
+⚠ Voll: Die übrigen Säcke stehen daneben und stinken.;
 ⚠ {0};
 ✅ {0} [color=#ffffff99](Tag {1})[/color];
 ✓ {0} · erforscht;

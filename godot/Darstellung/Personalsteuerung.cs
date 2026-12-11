@@ -39,6 +39,12 @@ internal sealed class Personalsteuerung
             ui.Meldung(an ? T("Die Reinigungsfirma kommt ab morgen früh wieder.") : T("Reinigungsfirma abbestellt. Ohne Putzen werden die Räume schmutzig."));
             Auffrischen();
         };
+        ui.AbfuhrGewuenscht += tage =>
+        {
+            welt.Muell.RhythmusSetzen(tage, welt.Kalender.Tag);
+            ui.Meldung(tage == 1 ? T("Die Müllabfuhr kommt jetzt jeden Tag.") : T("Die Müllabfuhr kommt jetzt alle {0} Tage.", tage));
+            Auffrischen();
+        };
         ui.TruppsGewuenscht += anzahl =>
         {
             welt.Baufirma.TruppsSetzen(anzahl);

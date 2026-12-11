@@ -56,6 +56,17 @@ internal static class Infotexte
         };
     }
 
+    /// <summary>Sammelstelle: „Müll: 14 von 16 Säcken · Müllabfuhr am Tag 5“ (Stufe 0.6, Teil C); sonst leer.</summary>
+    public static string Muell(Uprise.Core.Betrieb.Muellsammelstelle m, Raum r, Kalender k)
+    {
+        if (r.ArtId != m.Regeln.Sammelstelle || !r.Benutzbar) return "";
+        double platz = m.Platz(k.Jahreszeit);
+        string text = "\n" + T("Müll: {0:0} von {1:0} Säcken (alle Abstellräume zusammen){2}", Math.Ceiling(m.Saecke - 1e-9), platz,
+            Uprise.Core.Betrieb.Muellsammelstelle.Kalt(k.Jahreszeit) ? T(", halber Platz wegen Holz") : "");
+        text += "\n" + (m.NaechsteAbfuhrTag <= k.Tag + 1 ? T("Müllabfuhr kommt morgen früh.") : T("Müllabfuhr kommt in {0} Tagen.", m.NaechsteAbfuhrTag - k.Tag));
+        return m.Ueberlauf(k.Jahreszeit) > 0 ? text + "\n" + T("⚠ Voll: Die übrigen Säcke stehen daneben und stinken.") : text;
+    }
+
     public static string Stockwerk(int stockwerk) => stockwerk == 0 ? T("Erdgeschoss") : T("{0}. Stock", stockwerk);
 
     /// <summary>Infotext zu einem Raum (Bauplan 0.4, Abschnitt 7).</summary>
@@ -169,7 +180,7 @@ internal static class Infotexte
         if (r.ArtId is not ("gemeinschaftsbad" or "imbiss")) return "";
         int n = g.Wirkbereich(r).Count;
         return n == 0 ? T("\nVersorgt gerade kein Gästezimmer.")
-            : r.ArtId == "imbiss" ? T("\nVersorgt alle {0} Gästezimmer im Haus (hell umrandet).", n)
+            : r.ArtId == "imbiss" ? T("\nVersorgt {0} Gästezimmer in der Nähe (hell umrandet): eigenes Stockwerk ±1, bis 12 m daneben.", n)
             : T("\nVersorgt {0} von höchstens {1} Gästezimmern (hell umrandet).", n, g.Regeln.ZimmerJeBad);
     }
 

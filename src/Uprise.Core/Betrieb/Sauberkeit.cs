@@ -77,10 +77,13 @@ public sealed class Sauberkeit
 
     public void Putzen(int raumId) => _werte.Remove(raumId);
 
-    /// <summary>Die Reinigungsfirma kommt: alles wieder 100 %, wenn sie gebucht ist.</summary>
-    public void FirmaPutzt()
+    /// <summary>Die Reinigungsfirma kommt: alles wieder 100 %, wenn sie gebucht ist. Liefert die geputzten Räume.</summary>
+    public IReadOnlyList<int> FirmaPutzt()
     {
-        if (FirmaGebucht) _werte.Clear();
+        if (!FirmaGebucht) return Array.Empty<int>();
+        var ids = _werte.Keys.OrderBy(id => id).ToList();
+        _werte.Clear();
+        return ids;
     }
 
     public void Setzen(int raumId, double wert)

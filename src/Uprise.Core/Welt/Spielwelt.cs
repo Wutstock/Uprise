@@ -66,6 +66,8 @@ public sealed class Spielwelt
         Betriebskosten.Bautrupps = () => Baufirma.Trupps;
         Sauberkeit = new Betrieb.Sauberkeit(Betrieb.Sauberkeitsregeln.Standard(), Raumplan);
         Raumplan.Geaendert += () => Sauberkeit.Aufraeumen();
+        Muell = new Betrieb.Muellsammelstelle(Betrieb.Muellregeln.Standard(), Raumplan);
+        Gaeste.Zufriedenheitsabzug = r => Art != Spielart.Motel ? 0 : Muell.Gestankabzug(r, Kalender.Jahreszeit);
         Reinigung = new Betrieb.Reinigungsplan(Sauberkeit, Raumplan, Personal.Regeln);
         Betriebskosten.Reinigungsfirma = id => Sauberkeit.FirmaGebucht && !Reinigung.HeuteGeputzt.Contains(id);
         Personal.Erforscht = id => Art != Spielart.Motel || Forschung.Erforscht(id);
@@ -75,7 +77,7 @@ public sealed class Spielwelt
         };
         Gaeste.Komfortabzug = r => Art != Spielart.Motel ? 0 : Sauberkeit.AbzugFuerGast(r.Id,
             Gaeste.Markt.BadZuteilung().TryGetValue(r.Id, out var bad) ? bad : null,
-            Gaeste.ImbissOffen ? Raumplan.Raeume.Where(i => i.ArtId == "imbiss" && i.Benutzbar).Select(i => i.Id) : Enumerable.Empty<int>());
+            Gaeste.Imbisse.Fuer(r) is { } imbiss ? new[] { imbiss.Id } : Enumerable.Empty<int>());
         Raumbau = new Raumbau(bauwerk, Raumplan, Baufirma);
         Zeit = new Zeitlauf(bauwerk);
         Kalendersystem = new Kalendersystem(bauwerk);
@@ -262,7 +264,7 @@ public sealed class Spielwelt
         if (Personal.Anzahl("hausmeister") > 0) Versorgung.Hausmeistern();
         meldungen.AddRange(Versorgung.MeldungenAbholen());
         var belegtGestern = Gaeste.BelegteZimmer;
-        Verschmutzen(belegtGestern, meldungen);
+        Verschmutzen(heute, belegtGestern, meldungen);
         Betriebskosten.Buchen(heute.Tag - 1, belegtGestern.Select(Raumplan.Finde).OfType<Raum>());
         Bewertung.Tagesabschluss(heute.Tag - 1);
         Gaeste.NeuerTag(heute, meldungen);
@@ -274,15 +276,19 @@ public sealed class Spielwelt
         Pleite.Tagesabschluss(meldungen);
     }
 
-    /// <summary>Stufe 0.6, Teil A: Räume verschmutzen, danach putzt die Reinigungsfirma (falls gebucht) jeden Morgen alles.</summary>
-    private void Verschmutzen(IReadOnlySet<int> belegtGestern, List<Meldung> meldungen)
+    /// <summary>Stufe 0.6, Teile A–C: Räume verschmutzen, eigene Kräfte putzen, die Firma (falls gebucht) den Rest; der Müll
+    /// kommt in die Sammelstelle, die Müllabfuhr holt ihn an ihrem Tag.</summary>
+    private void Verschmutzen(Kalender heute, IReadOnlySet<int> belegtGestern, List<Meldung> meldungen)
     {
         var bad = Gaeste.Markt.BadZuteilung();
-        int gaeste = Gaeste.ImbissOffen ? belegtGestern.Count : 0;
-        var schmutzig = Sauberkeit.Verschmutzen(belegtGestern, r => r.ArtId == "imbiss" ? gaeste
+        var offene = Gaeste.Imbisse.Offene();
+        var schmutzig = Sauberkeit.Verschmutzen(belegtGestern, r => r.ArtId == "imbiss"
+            ? belegtGestern.Count(id => Raumplan.Finde(id) is { } z && Gaeste.Imbisse.Fuer(z, offene)?.Id == r.Id)
             : bad.Count(z => z.Value == r.Id && belegtGestern.Contains(z.Key)));
-        Reinigung.Putzen(Personal.Team);
-        Sauberkeit.FirmaPutzt();
+        var geputzt = Reinigung.Putzen(Personal.Team).Concat(Sauberkeit.FirmaPutzt()).Distinct().ToList();
+        Muell.Tragen(geputzt, Sauberkeit);
+        if (Muell.Abfuhr(heute.Tag) is double abfuhr)
+            Kasse.Buchen(Buchungsgruppe.Dienstleister, Texte.Sprache.T("Müllabfuhr"), -abfuhr * Schwierigkeit.Kosten, null, heute.Tag - 1);
         foreach (var r in schmutzig.Where(r => Sauberkeit.Stufe(r.Id) == Betrieb.Sauberkeitsstufe.Schmutzig))
             meldungen.Add(new Meldung(Meldungsart.Hinweis, Texte.Sprache.T("{0} ist schmutzig – die Gäste beschweren sich.", Raumplan.Katalog[r.ArtId].Name),
                 (r.VonM + r.BisM) / 2.0, r.BodenM(Raumplan.Katalog.RaumhoeheM) + 1));
@@ -343,6 +349,9 @@ public sealed class Spielwelt
 
     /// <summary>Sauberkeit je Raum und Reinigungsfirma (Stufe 0.6, Teil A).</summary>
     public Betrieb.Sauberkeit Sauberkeit { get; }
+
+    /// <summary>Müll und Müllabfuhr (Stufe 0.6, Teil C).</summary>
+    public Betrieb.Muellsammelstelle Muell { get; }
 
     /// <summary>Eigene Reinigungskräfte (Stufe 0.6, Teil B).</summary>
     public Betrieb.Reinigungsplan Reinigung { get; }
@@ -459,6 +468,7 @@ public sealed class Spielwelt
         Heizung.KaltSetzen(Array.Empty<int>());
         Sauberkeit.Leeren();
         Reinigung.Leeren();
+        Muell.Leeren();
         Verlauf.Leeren();
         Kredit.Setzen(0);
         Pleite.Zuruecksetzen();

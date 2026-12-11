@@ -96,6 +96,10 @@ public sealed class Gaesteregeln
         public double Anteil { get; set; } = 0.6;
         public double Umsatz { get; set; } = 10;
         public double Wareneinsatz { get; set; } = 5;
+        /// <summary>Reichweite ab Stufe 0.6 (Norman R12-1, Bauplan 0.6 Abschnitt 7): eigenes Stockwerk ± so viele.</summary>
+        public int ReichweiteStockwerke { get; set; } = 1;
+        /// <summary>Meter links und rechts, gemessen von den Raumkanten des Imbiss.</summary>
+        public double ReichweiteMeter { get; set; } = 12;
     }
 
     public sealed class AnbindungDto

@@ -664,6 +664,11 @@ public static class Eingabeprobe
         Pruefe("Reinigungsfirma abbestellen (0.6 Teil A)", !s.Welt.Sauberkeit.FirmaGebucht);
         await Klick(s, s.Ui.Verwaltung.Dienstleister.ReinigungKnopfMitte);
         Pruefe("und wieder buchen", s.Welt.Sauberkeit.FirmaGebucht);
+        await Klick(s, s.Ui.Verwaltung.Dienstleister.AbfuhrKnopfMitte);
+        Pruefe("Müllabfuhr-Rhythmus ändern (0.6 Teil C)", s.Welt.Muell.AlleTage == 3);
+        await Klick(s, s.Ui.Verwaltung.Dienstleister.AbfuhrKnopfMitte);
+        await Klick(s, s.Ui.Verwaltung.Dienstleister.AbfuhrKnopfMitte);
+        Pruefe("und zurück auf alle 2 Tage", s.Welt.Muell.AlleTage == 2);
         s.Ui.Verwaltung.Schliessen();
         await WerkzeugKlick(s, Werkzeug.Stuetze);
         Pruefe("Mauerwerk-Stützen im Motel erst nach der Forschung", s.Ui.MaterialGesperrt("mauerwerk") && !s.Ui.MaterialGesperrt("holz"));

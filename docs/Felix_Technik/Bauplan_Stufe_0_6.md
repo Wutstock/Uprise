@@ -321,6 +321,8 @@ Alle Regeln als Klassen mit einer Aufgabe, Werte in Dateien, Abhängigkeiten üb
 | Fassung | Datum | Änderung |
 |---|---|---|
 | 0.1 | 11.12.2026 | Entwurf: Leyla (Regeln, Zahlen), Felix (Programmteile); Prüfung Emre und Felix eingearbeitet; Fragen F1/F2 an Norman |
+| 1.0d | 11.12.2026 | Teil D Imbiss-Reichweite umgesetzt (Felix, geprüft Leyla): `Gaeste/Imbissreichweite` (±1 Stockwerk, 12 m, je Imbiss eine Kraft, nächster offener zählt), Werte in `gaeste.json` beim Imbiss; Soziales, Umsatz, Wirkbereich und Imbiss-Schmutz nur im Bereich; Prüffall 66 |
+| 1.0c | 11.12.2026 | Teil C Müll umgesetzt (Felix, geprüft Leyla): `Betrieb/Muellsammelstelle` + `muell` in `betrieb.json`, Abfuhr von selbst (Knopf täglich/2/3 Tage im Reiter Dienstleister), Gestank −10 Zufriedenheit und ⚠, grüner Füllstand-Punkt am Abstellraum, Infofenster „Müll x von y Säcken“; Prüffälle 64, 65 |
 | 1.0b | 11.12.2026 | Teil B eigene Reinigung umgesetzt (Felix, geprüft Leyla): Forschung „Hauswirtschaft 1“, Rolle „Reinigung“ (erste Bewerbung sofort nach der Forschung), `Betrieb/Reinigungsplan`, Firma berechnet nur den Rest; Prüffall 63 |
 | 1.0a | 11.12.2026 | Teil A Sauberkeit umgesetzt (Felix, geprüft Leyla): `betrieb.json`, `Betrieb/Sauberkeit`, Knopf „Reinigungsfirma abbestellen“, Zeile „Sauberkeit“ im Infofenster; Annahme B11 |
 | 1.0 | 11.12.2026 | Norman Runde 2: F3 (grob in drei Farben + Grund, Zahlen nach „Messtechnik 1“) und F4 (Freigabe) ✅ |
