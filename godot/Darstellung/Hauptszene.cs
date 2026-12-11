@@ -66,6 +66,11 @@ public partial class Hauptszene : Node2D
                 && _welt.Heizung.BrauchtWaerme(r.ArtId) && r.Ofen && !_welt.Heizung.Kalt.Contains(r.Id),
             Muellstand = r => _welt.Art != Spielart.Motel || r.ArtId != _welt.Muell.Regeln.Sammelstelle || _welt.Muell.Platz(_welt.Kalender.Jahreszeit) <= 0 ? null
                 : _welt.Muell.Saecke / _welt.Muell.Platz(_welt.Kalender.Jahreszeit),
+            Sauberkeit = r => _welt.Art == Spielart.Motel && _welt.Sauberkeit.Betroffen(r) ? _welt.Sauberkeit.Wert(r.Id) : null,
+            Saecke = () => _welt.Art == Spielart.Motel ? _welt.Muell.Verteilung(_welt.Kalender.Jahreszeit) : new Dictionary<int, (int, int)>(),
+            Putzraum = Putzraum,
+            Muellwagen = () => _welt.Art == Spielart.Motel && _welt.Muell.LetzteAbfuhrTag == _welt.Kalender.Tag
+                && _welt.Bauwerk.Spielminuten % 1440 is >= 6 * 60 and < 8 * 60,
             Geschlossen = r => _welt.Art == Spielart.Motel ? _welt.Gaeste.GeschlossenWeil(r) : null,
             Wirkbereich = r => _welt.Art == Spielart.Motel ? _welt.Gaeste.Wirkbereich(r) : System.Array.Empty<int>(), Kamera = _kamera, Grafik = Grafiksatz.Laden() };
         AddChild(_ansicht);
@@ -855,4 +860,18 @@ public partial class Hauptszene : Node2D
 
     /// <summary>Leertaste ohne Taste ausloesen.</summary>
     internal void ZumEreignis() => _meldungen.ZumEreignis();
+
+    /// <summary>Wo die Reinigungskraft gerade zu sehen ist (Stufe 0.6): der schmutzigste Raum, sonst tagsüber (8–16 Uhr)
+    /// reihum die heute geputzten Räume, sonst der Abstellraum.</summary>
+    private Raum? Putzraum()
+    {
+        if (_welt.Art != Spielart.Motel) return null;
+        var plan = _welt.Raumplan;
+        if (plan.Raeume.Where(r => r.Benutzbar && _welt.Sauberkeit.Wert(r.Id) < 1).MinBy(r => _welt.Sauberkeit.Wert(r.Id)) is { } schmutzig)
+            return schmutzig;
+        int stunde = (int)(_welt.Bauwerk.Spielminuten % 1440 / 60);
+        var geputzt = _welt.Reinigung.HeuteGeputzt.OrderBy(id => id).Select(plan.Finde).OfType<Raum>().Where(r => r.Benutzbar).ToList();
+        if (stunde is >= 8 and < 16 && geputzt.Count > 0) return geputzt[stunde % geputzt.Count];
+        return plan.Raeume.FirstOrDefault(r => r.ArtId == "abstellraum" && r.Benutzbar);
+    }
 }

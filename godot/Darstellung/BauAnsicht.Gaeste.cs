@@ -77,6 +77,10 @@ public partial class BauAnsicht
             && Raeume.Raeume.Where(r => r.Benutzbar && r.Zustand < 1).MinBy(r => r.Zustand) is { } baustelle)
             FigurImRaum(RaumFlaeche(baustelle.VonM, baustelle.BisM, baustelle.Stockwerk, h), baustelle.BreiteM,
                 "hausmeister", baustelle.Id * 17, HausmeisterPlaetze, new Color("3a5a8a"));
+        // Reinigung (Stufe 0.6): mit dem Putzwagen in dem Raum, den sie gerade putzt.
+        if (PersonalZahl("reinigung") > 0 && Putzraum?.Invoke() is { } putz)
+            FigurImRaum(RaumFlaeche(putz.VonM, putz.BisM, putz.Stockwerk, h), putz.BreiteM, "reinigung", putz.Id * 13, HausmeisterPlaetze,
+                new Color("3f8f8a"));
     }
 
     private void ZeichneGaeste()

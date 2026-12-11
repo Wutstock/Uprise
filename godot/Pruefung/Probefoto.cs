@@ -74,6 +74,16 @@ public static class Probefoto
         if (args.Contains("--geldansicht")) szene.AnsichtSetzen(Ansicht.Geld);
         if (args.Contains("--zustandansicht")) szene.AnsichtSetzen(Ansicht.Zustand);
         if (args.Contains("--versorgungsansicht")) szene.AnsichtSetzen(Ansicht.Versorgung);
+        if (args.Contains("--laermansicht")) szene.AnsichtSetzen(Ansicht.Laerm);
+        if (args.Contains("--waermeansicht")) szene.AnsichtSetzen(Ansicht.Waerme);
+        if (args.Contains("--schmutz")) // Stufe 0.6: Firma ab, Räume schmutzig, Sammelstelle läuft über
+        {
+            var w = szene.Welt;
+            w.Sauberkeit.FirmaGebucht = false;
+            foreach (var r in w.Raumplan.Raeume.Where(r => w.Sauberkeit.Betroffen(r))) w.Sauberkeit.Setzen(r.Id, r.Id % 2 == 0 ? 0.2 : 0.5);
+            w.Muell.Setzen(24, 2, w.Kalender.Tag + 1);
+            szene.AnsichtSetzen(Ansicht.Normal);
+        }
         string? verwaltung = args.FirstOrDefault(a => a.StartsWith("--verwaltung="))?["--verwaltung=".Length..];
         if (int.TryParse(verwaltung, out int reiter)) szene.Ui.Verwaltung.Oeffnen(szene.Welt, reiter);
         string? akte = args.FirstOrDefault(a => a.StartsWith("--akte="))?["--akte=".Length..]; // T-77
@@ -166,10 +176,10 @@ public static class Probefoto
         szene.Auswaehlen(11);
     }
 
-    /// <summary>Emre: alle vier Aufgaben × 8 Personen (2 davon alt bzw. freundlich) in einem Bild, 4-fach vergrößert.</summary>
+    /// <summary>Emre: alle fünf Aufgaben × 8 Personen (Nr. 6 alt, Nr. 3/7 freundlich, Nr. 5 überlastet/müde) in einem Bild, 4-fach vergrößert.</summary>
     private static void PortraitbogenSpeichern(string pfad)
     {
-        string[] rollen = { "rezeption", "hausmeister", "imbiss", "forscher" };
+        string[] rollen = { "rezeption", "hausmeister", "imbiss", "forscher", "reinigung" };
         const int je = 8, z = 4, w = Portraitmaler.Breite, h = Portraitmaler.Hoehe;
         var bild = Image.CreateEmpty(je * (w + 2) * z, rollen.Length * (h + 2) * z, false, Image.Format.Rgba8);
         bild.Fill(new Color("202428"));
@@ -177,7 +187,7 @@ public static class Probefoto
             for (int i = 0; i < je; i++)
             {
                 var a = Uprise.Core.Belegschaft.Aussehen.Aus(Uprise.Core.Belegschaft.Personalabteilung.AussehenFuer(r * 37 + i + 1));
-                var p = Portraitmaler.Malen(a, rollen[r], i == 6, i == 7 || i == 3);
+                var p = Portraitmaler.Malen(a, rollen[r], i == 6, i == 7 || i == 3, i == 5);
                 p.Resize(w * z, h * z, Image.Interpolation.Nearest);
                 bild.BlitRect(p, new Rect2I(0, 0, w * z, h * z), new Vector2I(i * (w + 2) * z, r * (h + 2) * z));
             }

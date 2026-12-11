@@ -27,20 +27,21 @@ public static class Portraitmaler
         ["forscher"] = (new("4a7a4a"), new("c8dcb0")),
         ["reinigung"] = (new("3f8f8a"), new("c4e0dc")), // Stufe 0.6: türkiser Kasack
     };
-    private static readonly Dictionary<(int, string, bool, bool), ImageTexture> Gemerkt = new();
+    private static readonly Dictionary<(int, string, bool, bool, bool), ImageTexture> Gemerkt = new();
 
-    public static ImageTexture Bild(Mitarbeiter m)
+    /// <param name="muede">Überlastet (Stufe 0.6): Augenringe, hängende Mundwinkel statt Lächeln.</param>
+    public static ImageTexture Bild(Mitarbeiter m, bool muede = false)
     {
         bool alt = m.Alter >= Aussehen.GrauAb, freundlich = m.Eigenschaft == "freundlich";
-        var schluessel = (m.Aussehen, m.Rolle, alt, freundlich);
+        var schluessel = (m.Aussehen, m.Rolle, alt, freundlich, muede);
         if (Gemerkt.TryGetValue(schluessel, out var t)) return t;
-        t = ImageTexture.CreateFromImage(Malen(Aussehen.Aus(m.Aussehen), m.Rolle, alt, freundlich));
+        t = ImageTexture.CreateFromImage(Malen(Aussehen.Aus(m.Aussehen), m.Rolle, alt, freundlich, muede));
         Gemerkt[schluessel] = t;
         return t;
     }
 
     /// <summary>Das ganze Bild: Hintergrund mit hellerer Mitte, Figur mit Kontur, Rahmen.</summary>
-    internal static Image Malen(Aussehen a, string rolle, bool alt, bool freundlich)
+    internal static Image Malen(Aussehen a, string rolle, bool alt, bool freundlich, bool muede = false)
     {
         var (kleidung, hintergrund) = Rollen.GetValueOrDefault(rolle, (new Color("7a7a7a"), new Color("c8c8c8")));
         var bild = Image.CreateEmpty(Breite, Hoehe, false, Image.Format.Rgba8);
@@ -52,7 +53,7 @@ public static class Portraitmaler
             }
         var figur = new Leinwand();
         Koerper(figur, rolle, kleidung, Haut[a.Haut % Haut.Length]);
-        Kopf(figur, a, alt, freundlich);
+        Kopf(figur, a, alt, freundlich, muede);
         Haube(figur, rolle);
         figur.Konturieren(Kontur);
         bild.BlendRect(figur.Bild, new Rect2I(0, 0, Breite, Hoehe), Vector2I.Zero);
@@ -101,7 +102,7 @@ public static class Portraitmaler
         }
     }
 
-    private static void Kopf(Leinwand l, Aussehen a, bool alt, bool freundlich)
+    private static void Kopf(Leinwand l, Aussehen a, bool alt, bool freundlich, bool muede)
     {
         var haut = Haut[a.Haut % Haut.Length];
         var haar = Haar[a.Haarfarbe % Haar.Length];
@@ -125,7 +126,14 @@ public static class Portraitmaler
         l.Senkrecht(16, 17, 19, haut.Darkened(0.2f)); l.Punkt(15, 20, haut.Darkened(0.28f)); l.Punkt(16, 20, haut.Darkened(0.32f));
         // Mund: freundliche Kräfte lächeln (Eigenschaft „freundlich“)
         var mund = haut.Darkened(0.45f);
-        if (freundlich) { l.Waagrecht(14, 17, 22, mund); l.Punkt(13, 21, mund); l.Punkt(18, 21, mund); l.Waagrecht(14, 17, 23, haut.Darkened(0.08f)); }
+        if (muede)
+        {
+            // Überlastet: Augenringe, Lider halb zu, Mundwinkel hängen (Stufe 0.6, Teil E)
+            l.Waagrecht(12, 14, 17, haut.Darkened(0.3f)); l.Waagrecht(17, 19, 17, haut.Darkened(0.34f));
+            l.Waagrecht(12, 14, 15, haut.Darkened(0.25f)); l.Waagrecht(17, 19, 15, haut.Darkened(0.3f));
+            l.Waagrecht(14, 17, 22, mund); l.Punkt(13, 23, mund); l.Punkt(18, 23, mund);
+        }
+        else if (freundlich) { l.Waagrecht(14, 17, 22, mund); l.Punkt(13, 21, mund); l.Punkt(18, 21, mund); l.Waagrecht(14, 17, 23, haut.Darkened(0.08f)); }
         else l.Waagrecht(14, 17, 22, mund);
         if (alt) { l.Punkt(11, 18, schatten); l.Punkt(20, 18, haut.Darkened(0.28f)); l.Waagrecht(13, 15, 12, schatten); }
         if (a.Bart > 0)

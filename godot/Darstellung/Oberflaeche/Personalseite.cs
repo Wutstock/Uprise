@@ -53,7 +53,8 @@ public partial class Personalseite : VBoxContainer
         _namen.Clear();
         _bilder.Clear();
         Leeren(_team);
-        foreach (var m in p.Team) _team.AddChild(Akte(p.Regeln, m, T("Entlassen"), () => EntlassenGewuenscht?.Invoke(m.Id)));
+        foreach (var m in p.Team) _team.AddChild(Akte(p.Regeln, m, T("Entlassen"), () => EntlassenGewuenscht?.Invoke(m.Id),
+            w.Stimmung(m) == Uprise.Core.Belegschaft.Stimmung.Ueberlastet));
         Leeren(_bewerber);
         if (p.Bewerber.Count == 0) _bewerber.AddChild(new Label { Text = T("Gerade keine. Zur nächsten Jahreszeit kommen neue.") });
         foreach (var b in p.Bewerber) _bewerber.AddChild(Akte(p.Regeln, b, T("Einstellen"), () => EinstellenGewuenscht?.Invoke(b.Id)));
@@ -67,7 +68,7 @@ public partial class Personalseite : VBoxContainer
     internal Vector2 NameMitte(int id) => _namen[id].GetGlobalRect().GetCenter();
 
     /// <summary>„Doris Klingel · Rezeption · Stufe 1 · gründlich · 22 €/Tag“, Aufgabe als Tipp.</summary>
-    private Control Akte(Personalregeln r, Mitarbeiter m, string knopf, Action gedrueckt)
+    private Control Akte(Personalregeln r, Mitarbeiter m, string knopf, Action gedrueckt, bool muede = false)
     {
         var zeile = Zeile(8);
         string eigenschaft = r.Eigenschaft(m.Eigenschaft)?.Name is { } e ? " · " + e : "";
@@ -75,7 +76,7 @@ public partial class Personalseite : VBoxContainer
         // T-89: auch ein Klick aufs Bild öffnet die Akte.
         var bild = new TextureButton
         {
-            TextureNormal = Portraitmaler.Bild(m), CustomMinimumSize = new Vector2(32, 40), IgnoreTextureSize = true,
+            TextureNormal = Portraitmaler.Bild(m, muede), CustomMinimumSize = new Vector2(32, 40), IgnoreTextureSize = true,
             StretchMode = TextureButton.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Nearest,
             TooltipText = T("Personalakte öffnen"), MouseDefaultCursorShape = CursorShape.PointingHand,
         };
