@@ -1,8 +1,8 @@
-# Bauplan Stufe 0.6 – Betrieb: Sauberkeit, Müll, Imbiss-Reichweite, Personal-Stimmung
+# Bauplan Stufe 0.6 – Betrieb und Komfort
 
-**Fassung:** 0.1 · **Datum:** 11.12.2026 · **Rollen:** Leyla (Spielregeln, Zahlen), Felix (Programmteile) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Felix (Technik) ✅, siehe Abschnitte 14 und 15
-**Status:** 🟡 Entwurf zur Freigabe. Fragen an Norman in Abschnitt 13 (Runde 1, zwei Punkte).
-**Grundlage:** Designreferenz v0.30 (3.3 „Reichweite von Imbiss“ R12-1; 4.6 Müll mit Abstellraum T-62/R11; 7.x Reinigung; 8.4 „erst extern, dann eigen“; 9 Personal mit Stimmung R10/A-P1; Fahrplan 0.6), `kosten.json` (Reinigung extern 3 € je belegter Nacht, 3 € je Gemeinschaftsraum und Tag), `personal.json` (Stimmung A-P1), `docs/Code-Richtlinie.md`.
+**Fassung:** 0.2 · **Datum:** 11.12.2026 · **Rollen:** Leyla (Spielregeln, Zahlen), Felix (Programmteile) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Felix (Technik) ✅, siehe Abschnitte 14 und 15
+**Status:** 🟡 Entwurf zur Freigabe. Runde 1 beantwortet (Norman 11.12.2026: „1. Gleich alles 2. Vorschlag von selbst“): 0.6 wird **nicht** geteilt, Betrieb und Komfort kommen zusammen; Müllabfuhr kommt von selbst. Runde 2 in Abschnitt 13.
+**Grundlage:** Designreferenz v0.30 (3.6 Fenster und Tageslicht; 7.4 Bedürfnisse; 7.5 Lärm und Wärme als Mischform; 7.7 Raumklima „stickig“; 1.6 Ruf; 3.3 „Reichweite von Imbiss“ R12-1; 4.6 Müll mit Abstellraum T-62/R11; 7.x Reinigung; 8.4 „erst extern, dann eigen“; 9 Personal mit Stimmung R10/A-P1; Fahrplan 0.6), `kosten.json` (Reinigung extern 3 € je belegter Nacht, 3 € je Gemeinschaftsraum und Tag), `personal.json` (Stimmung A-P1), `docs/Code-Richtlinie.md`.
 
 **Statuszeichen:** ✅ erledigt · 🟡 halboffen · 🔴 offen · ⏸ zurückgestellt · ⚪ nicht mehr benötigt
 
@@ -10,12 +10,9 @@
 
 ## 1. Kurz für Norman
 
-Im Fahrplan heißt 0.6 „Komfort“ (Lärm, Wärme, Tageslicht, Wohlfühl-Bedürfnisse). Seitdem sind beim Testen drei Dinge dazugekommen, die du ausdrücklich für 0.6 vorgemerkt hast: **eigene Reinigung mit Müll**, **Imbiss wirkt nur in der Nähe** und **die Stimmung des Personals wirkt**. Das alles auf einmal wäre ein sehr großer Schritt. Leyla schlägt deshalb vor, 0.6 zu teilen (Frage F1):
+Im Fahrplan heißt 0.6 „Komfort“ (Lärm, Wärme, Tageslicht, Wohlfühl-Bedürfnisse, Ruf). Seitdem sind beim Testen drei Dinge dazugekommen, die du für 0.6 vorgemerkt hast: **eigene Reinigung mit Müll**, **Imbiss wirkt nur in der Nähe** und **die Stimmung des Personals wirkt**. Du hast entschieden (11.12.2026): **alles zusammen in 0.6**. Darum hat dieser Plan zwei Hälften, **Betrieb** (Abschnitte 4–8) und **Komfort** (Abschnitte 8a–8e). Gebaut wird in Teilen, nach jedem Teil ist das Spiel spielbar.
 
-- **0.6 „Betrieb“ (dieser Plan):** Sauberkeit, Müll, Imbiss-Reichweite, Stimmung.
-- **0.6b „Komfort“ (eigener Plan danach):** Lärm und Wärme mit Ausbreitung, Tageslicht, erste Wohlfühl-Bedürfnisse.
-
-Was sich in 0.6 „Betrieb“ für dich ändert:
+**Betrieb – was sich ändert:**
 
 - **Räume werden schmutzig.** Jede belegte Nacht macht ein Zimmer etwas schmutziger, Bad und Imbiss jeden Tag. Schmutz kostet Zufriedenheit. Bisher hat eine Firma unsichtbar geputzt. Diese **Reinigungsfirma** gibt es weiter, aber jetzt siehst du, was sie kostet und wie sauber es ist.
 - **Eigene Reinigungskräfte:** Nach einer kleinen Forschung („Hauswirtschaft 1“) kannst du eigene Kräfte einstellen. Ab etwa 6 belegten Zimmern sind sie günstiger als die Firma.
@@ -23,7 +20,16 @@ Was sich in 0.6 „Betrieb“ für dich ändert:
 - **Imbiss in der Nähe:** Ein Imbiss versorgt nur noch Zimmer auf seinem Stockwerk und ein Stockwerk darüber und darunter, und nur bis 12 m links und rechts. Wer weiter weg wohnt, braucht einen zweiten Imbiss. Den Bereich siehst du wie beim Bad (Wirkbereich).
 - **Stimmung wirkt:** Eine überlastete Kraft arbeitet langsamer und schlechter. Bleibt sie eine Woche überlastet, kündigt sie (mit Warnung drei Tage vorher). Entspannte Kräfte arbeiten normal.
 
-**Noch nicht dabei:** Lärm, Wärme-Ausbreitung, Tageslicht, Wohlfühl-Bedürfnisse (0.6b), Müllraum, Müllschlucker, Recycling (Forschung später), feste Bewohner, die ihren Müll selbst tragen (kommen mit den Bewohnern), Gehaltsverhandlung und Überstunden.
+**Komfort – was sich ändert:**
+
+- **Lärm:** Imbiss, Rezeption, Treppe, Baustellen und die Straße machen Lärm. Er geht durch Wände und Decken, Holz lässt mehr durch als Mauerwerk. Gäste im Zimmer daneben schlafen schlechter („Ruhe“). Rucksacktouristen stört das kaum, Standardgäste schon.
+- **Wärme wandert:** Im Herbst und Winter kühlt ein Zimmer über Außenwände und Fenster aus und bekommt Wärme von beheizten Nachbarn. Zimmer am Rand brauchen mehr Holz, Zimmer in der Mitte weniger. Ein unbeheizter Raum daneben macht das Zimmer kühler.
+- **Tageslicht:** Zimmer mit Fenster sind beliebter. Innen liegende Räume ohne Fenster werden **stickig** (Lichtschacht zählt als Fenster, kommt mit der Forschung).
+- **Gesundheit** zählt jetzt: Sauberkeit, kein Gestank, nicht stickig.
+- **Ruf zieht Gäste an:** Ein guter Ruf bringt mehr Gäste und eine höhere Zahlungsbereitschaft, ein schlechter weniger.
+- **Ansichten „Lärm“ und „Wärme“** (T halten) zeigen das grob in Farben.
+
+**Noch nicht dabei:** Müllraum, Müllschlucker, Recycling (Forschung später), feste Bewohner, die ihren Müll selbst tragen (kommen mit den Bewohnern), Gehaltsverhandlung und Überstunden.
 
 ---
 
@@ -38,6 +44,7 @@ Was sich in 0.6 „Betrieb“ für dich ändert:
 | 5 | den Rhythmus der Müllabfuhr wählen | Verwaltung → Dienstleister → Müllabfuhr: täglich, alle 2 Tage, alle 3 Tage (falls Norman F2 so entscheidet) |
 | 6 | sehen, wohin ein Imbiss reicht | Imbiss anklicken: Wirkbereich wird hell, Zimmer außerhalb gedimmt |
 | 7 | sehen, wie es dem Personal geht | Personalakte: Stimmung mit Tagen („überlastet seit 2 Tagen“); Warnung ⚠ bei Kündigungsgefahr |
+| 8 | sehen, wo es laut oder kalt ist | Ansichten **Lärm** und **Wärme** (T halten); Infofenster nennt den Grund |
 
 ---
 
@@ -51,6 +58,10 @@ Was sich in 0.6 „Betrieb“ für dich ändert:
 | **D Imbiss-Reichweite** | Wirkbereich nach Stockwerken und Breite, Zufriedenheit „Soziales“ nur im Bereich | große Häuser brauchen mehrere Imbisse |
 | **E Stimmung wirkt** | Überlastung bremst die Arbeit, Kündigung nach 7 Tagen mit Warnung, Akte zeigt Tage | Personal braucht Pflege |
 | **Grafik** (Emre) | Schmutzflecken je Raum, Müllsäcke im Abstellraum, Reinigungskraft als Figur mit Wagen (laufend), Müllwagen am Haus, Gesicht der Kraft je Stimmung | Stufe 0.6 in Pixelgrafik |
+| **G Lärm** | Lärmquellen, Ausbreitung durch Wände und Decken je Material, Bedürfnis „Ruhe“, Ansicht „Lärm“ | ruhige Zimmer sind mehr wert |
+| **H Wärme** | Wärme je Raum aus Ofen, Nachbarn, Außenwand, Fenster und Jahreszeit; Holzbedarf danach; Ansicht „Wärme“ | Lage im Haus zählt im Winter |
+| **I Tageslicht und Raumklima** | Fenster an der Außenwand, „stickig“ ohne Fenster, Bedürfnis „Gesundheit“ aus Sauberkeit, Gestank, Luft | Grundriss zählt |
+| **J Ruf** | Ruf wirkt auf Anreise und Zahlungsbereitschaft | gute Arbeit zahlt sich aus |
 | **F Balance und Spielstand** | 0.5-Spielstand laden (alles sauber, Sammelstelle leer), Jahrestest „ordentlicher Spieler“ (Leyla) | Abnahme |
 
 Jeder Teil endet mit grünem `pruefen.cmd`, Pull Request nach `main` und Eintrag im Prüfprotokoll 0.6.
@@ -129,6 +140,57 @@ Die Arbeit je Kraft kommt aus `personal.json` („stimmung“), neu mit „reini
 
 ---
 
+## 8a. Lärm (DR 7.4 „Ruhe“, 7.5)
+
+| Regel | Wert (Vorschlag Leyla) |
+|---|---|
+| Lärmquellen (Lautstärke 0–100) | Imbiss 60 (6–22 Uhr), Rezeption 30, Treppe 25, Gemeinschaftsbad 20, Baustelle 70 (solange gebaut wird), Straße im Erdgeschoss 30, Rucksackgast im Zimmer 15 (abends) |
+| Ausbreitung | je Wand oder Decke wird es leiser: Holz −15, Mauerwerk −30, Stahl −20, Stahlbeton −35; dazu −5 je Meter Abstand im selben Stockwerk |
+| Ruhe im Zimmer | 100 − lautester ankommender Lärm (mindestens 0); fließt mit dem Gewicht der Gästeklasse ein (Rucksack 5, Standard 20, schon in `gaeste.json`) |
+| Nachts | zählt doppelt (22–6 Uhr), weil Gäste schlafen wollen |
+| Später | Dämmung, Lärmschutzfenster, Sensoren und Personal, das misst (DR 7.5) |
+
+## 8b. Wärme mit Ausbreitung (DR 7.5; 4.8)
+
+| Regel | Wert (Vorschlag Leyla) |
+|---|---|
+| Wann | nur Herbst und Winter (Wärme-Pflicht wie bisher, nur Gästezimmer) |
+| Wärme je Zimmer | Ofen an = warm; jede Außenwand −1 Stufe, jedes Fenster −0,5, beheizter Nachbar +0,5, unbeheizter Nachbar −0,5; Stufen: warm / kühl / kalt |
+| Folgen | warm = Pflicht erfüllt; kühl = Pflicht erfüllt, aber Komfort −10; kalt = wie heute „ohne Wärme“ |
+| Holz | Außenzimmer brauchen +50 % Holz je Außenwand, Innenzimmer −25 % (Ofen muss weniger heizen) |
+| Material | Mauerwerk und Stahlbeton halten Wärme besser: Außenwand dort nur −0,5 Stufe |
+| Ansicht | „Wärme“: blau kalt, weiß kühl, orange warm |
+
+## 8c. Tageslicht und Raumklima (DR 3.6, 7.7)
+
+| Regel | Wert (Vorschlag Leyla) |
+|---|---|
+| Fenster | ein Zimmer an einer Außenwand hat ein Fenster (wie heute im Bild); Komfort +10 |
+| Ohne Fenster | innen liegend = „stickig“: Gesundheit −20; Komfort-Zimmer brauchen weiter ein Fenster (Mindestregel aus 3.3) |
+| Lichtschacht, Oberlicht | zählen als Fenster (Runde 19), kommen mit einer Forschung (Stufe 0.7) |
+| Schimmel | Mini-Ereignis aus DR 7.7 kommt erst mit Lüftung (später) |
+
+## 8d. Gesundheit und erste Wohlfühl-Bedürfnisse (DR 7.4)
+
+| Bedürfnis | Ab 0.6 berechnet aus | Bisher |
+|---|---|---|
+| Ruhe | Lärm (8a) | fest 50 |
+| Gesundheit | Sauberkeit (4), Gestank (6), stickig (8c): Start 80, Abzüge daraus | fest 50 |
+| Komfort | wie bisher + Fenster (+10), kühl (−10), Sauberkeit (4) | Zimmerstufe, Größe, Zustand |
+| Internet, Freizeit | bleiben neutral 50, bis es Räume dafür gibt (0.7) | fest 50 |
+
+Der Reiter „Zufriedenheit“ (T-47) zeigt Ruhe und Gesundheit dann nicht mehr grau, sondern mit ✔/✘ und Tipp („Imbiss nebenan ist laut“).
+
+## 8e. Ruf wirkt auf die Gäste (DR 1.6)
+
+| Regel | Wert (Vorschlag Leyla) |
+|---|---|
+| Anreise | wie heute nach Bewertung, neu zusätzlich Ruf: je halber Stern über 2,5 +5 % Gäste, darunter −5 % |
+| Zahlungsbereitschaft | je Stern Ruf über 3 +5 % (höhere Preise werden eher angenommen) |
+| Anzeige | Kopfleiste ★ wie bisher; Tooltip nennt „Ruf bringt +10 % Gäste“ |
+
+---
+
 ## 9. Ansicht und Bedienung (Emre)
 
 - Infofenster Raum: Zeile **Sauberkeit**; Abstellraum: **Müll x von y Säcken**, nächste Abfuhr.
@@ -136,12 +198,14 @@ Die Arbeit je Kraft kommt aus `personal.json` („stimmung“), neu mit „reini
 - Verwaltung → Grafiken: Kuchen „Wofür das Geld weggeht“ bekommt die Posten Reinigungsfirma und Müllabfuhr.
 - Meldungen: „Sammelstelle voll“ ⚠, „Zimmer 3 ist schmutzig“ ℹ, Kündigungswarnung ⚠, Kündigung ℹ.
 - Tipp-Kärtchen beim ersten Schmutz und beim ersten vollen Abstellraum.
+- Neue Ansichten **Lärm** und **Wärme** in der Auswahl (T halten), grob in drei Farben; genaue Zahlen im Infofenster (Frage F3).
+- Infofenster Zimmer: „Ruhe 60 – Imbiss nebenan“, „Wärme: kühl (2 Außenwände)“, „Fenster ✔“.
 
 ---
 
 ## 10. Spielstand
 
-Neu gespeichert: Sauberkeit je Raum, Müll in der Sammelstelle, Rhythmus und nächster Tag der Müllabfuhr, Firma an/aus, Überlastungstage je Kraft. Ein 0.5-Spielstand lädt mit allen Räumen 100 % sauber, leerer Sammelstelle, Firma an und 0 Überlastungstagen.
+Lärm, Wärme und Tageslicht werden aus dem Bau neu berechnet und nicht gespeichert. Neu gespeichert: Sauberkeit je Raum, Müll in der Sammelstelle, Rhythmus und nächster Tag der Müllabfuhr, Firma an/aus, Überlastungstage je Kraft. Ein 0.5-Spielstand lädt mit allen Räumen 100 % sauber, leerer Sammelstelle, Firma an und 0 Überlastungstagen.
 
 ---
 
@@ -155,6 +219,13 @@ Neu gespeichert: Sauberkeit je Raum, Müll in der Sammelstelle, Rhythmus und nä
 | `Betrieb/Muellsammelstelle` | Kern | Säcke, Platz je Jahreszeit, Abfuhr, Gestank-Bereich |
 | `Gaeste/Reichweite` | Kern | Wirkbereich je Raumart (Bad wie bisher, Imbiss neu) |
 | `Belegschaft/Stimmungsfolgen` | Kern | Faktor je Stimmung, Zähler, Warnung, Kündigung |
+| `komfort.json` (neu) | `src/Uprise.Core/Daten/` | Lärmquellen, Dämpfung je Material, Wärmestufen, Fensterbonus, Ruf-Wirkung |
+| `Komfort/Laermkarte` | Kern | Lärm je Raum aus Quellen und Bauteilen dazwischen, neu bei jeder Bauänderung |
+| `Komfort/Waermekarte` | Kern | Wärmestufe je Zimmer aus Ofen, Nachbarn, Außenwänden, Fenstern, Material |
+| `Komfort/Raumklima` | Kern | Fenster ja/nein, stickig |
+| `Gaeste/Zufriedenheit` | Kern | Ruhe und Gesundheit aus den Karten statt fest 50 |
+| `Gaeste/Anreise` | Kern | Ruf-Faktor |
+| Ansichten Lärm, Wärme | Godot | Farbflächen wie die Zustand-Ansicht |
 | `Spielwelt` | Kern | ruft die neuen Teile im Tagesabschluss in fester Reihenfolge auf: Verschmutzen → Putzen → Müll tragen → Abfuhr → Stimmung |
 | Infofenster, Dienstleisterseite, Personalakte | Godot | nur Anzeige |
 
@@ -174,18 +245,32 @@ Alle Regeln als Klassen mit einer Aufgabe, Werte in Dateien, Abhängigkeiten üb
 | 66 | Imbiss in Stockwerk 0 bei x = 0–4, Zimmer in Stockwerk 2 und bei x = 20 | beide außerhalb, Soziales 35 |
 | 67 | Rezeptionskraft 7 Tage überlastet | Warnung an Tag 4, Kündigung an Tag 7; ein entspannter Tag dazwischen setzt zurück |
 | 68 | 0.5-Spielstand laden | alles sauber, keine Fehler |
-| 69 | Jahrestest (Leyla) | ordentlicher Spieler bleibt im Plus, mindestens 8 Zimmer, Sauberkeit im Mittel über 70 % |
+| 70 | Zimmer neben Imbiss, Holzwand, 14 Uhr / 23 Uhr | Ruhe 55 / 100 (Imbiss nachts zu) |
+| 70b | Zimmer neben Rucksackgast, Holzwand, 23 Uhr | Lärm 15 − 15 = 0, doppelt gezählt 0 → Ruhe 100; ohne Wand 15 × 2 = 30 → Ruhe 70 |
+| 71 | gleiche Lage, Mauerwerkwand | Ruhe 70 |
+| 72 | Eckzimmer mit 2 Außenwänden und Fenster, Winter, Ofen an | kühl, Holz +100 % |
+| 73 | Innenzimmer zwischen zwei beheizten Zimmern | warm, Holz −25 % |
+| 74 | innen liegender Raum ohne Fenster | stickig, Gesundheit −20 |
+| 75 | Ruf 4 statt 2,5 | +15 % Gäste, Zahlungsbereitschaft +5 % |
+| 69 | Jahrestest (Leyla) | ordentlicher Spieler bleibt im Plus, mindestens 8 Zimmer, Sauberkeit im Mittel über 70 %, Zufriedenheit nicht schlechter als in 0.5 bei gleicher Spielweise |
 
 ---
 
-## 13. Fragen an Norman (Runde 1, höchstens zwei Punkte)
+## 13. Fragen an Norman
+
+**Runde 1 ✅** (beantwortet 11.12.2026: „1. Gleich alles 2. Vorschlag von selbst“)
+
+| Nr. | Frage | Entscheidung |
+|---|---|---|
+| F1 ✅ | 0.6 teilen in Betrieb und Komfort? | **Nein, alles zusammen in 0.6** |
+| F2 ✅ | Müllabfuhr fest oder auf Abruf? | **Von selbst** im festen Rhythmus, Standard alle 2 Tage, einstellbar unter Dienstleister |
+
+**Runde 2 (höchstens zwei Punkte)**
 
 | Nr. | Frage | Vorschlag |
 |---|---|---|
-| F1 🔴 | **0.6 teilen?** Erst „Betrieb“ (Sauberkeit, Müll, Imbiss-Reichweite, Stimmung), danach 0.6b „Komfort“ (Lärm, Wärme-Ausbreitung, Tageslicht, Wohlfühl-Bedürfnisse) mit eigenem Plan. | **Ja, teilen.** Kleinere Schritte, du kannst früher testen, und die Komfort-Regeln bauen auf Sauberkeit auf |
-| F2 🔴 | **Müllabfuhr: fester Rhythmus oder auf Abruf?** Fest heißt: du wählst täglich, alle 2 oder 3 Tage, sie kommt von selbst. Auf Abruf heißt: sie kommt erst, wenn du sie rufst oder der Abstellraum voll ist. | **Fester Rhythmus**, Standard alle 2 Tage, einstellbar unter Dienstleister. Weniger Klicks, und das Abwägen (öfter = teurer, seltener = Gestank) bleibt |
-
----
+| F3 🔴 | **Wie genau siehst du Lärm und Wärme?** Die Designreferenz sagt: Wie genau man die Werte sieht, steigt mit Forschung und Sensoren. | **Ab 0.6 grob in drei Farben** (ruhig/mittel/laut, kalt/kühl/warm) und im Infofenster ein Satz mit Grund („Imbiss nebenan“). **Genaue Zahlen** kommen mit einer kleinen Forschung „Messtechnik 1“ |
+| F4 🔴 | **Plan freigeben?** Mit den Werten in 4–8e und den Annahmen B1–B10. | **Ja.** Die Werte stimmt Leyla nach dem Jahrestest ab, du kannst nach deinem Test alles ändern |
 
 ## 14. Prüfung Emre (Verständlichkeit, Bedienung) ✅ 11.12.2026
 
@@ -195,6 +280,9 @@ Alle Regeln als Klassen mit einer Aufgabe, Werte in Dateien, Abhängigkeiten üb
 | E2 | Müll-Füllstand braucht keine eigene Ansicht, der Füllstand-Punkt aus T-93 passt (grün) | ✅ Abschnitt 6 |
 | E3 | Kündigung ohne Vorwarnung wäre unfair; Warnung mit Namen und Gesicht in der Akte | ✅ Abschnitt 8 |
 | E4 | Imbiss-Bereich genauso zeigen wie beim Bad, nichts Neues lernen | ✅ Abschnitt 7 |
+| E5 | Lärm/Wärme nicht als Zahlenwüste: drei Farben und ein Satz mit Grund reichen am Anfang (L13) | ✅ Abschnitt 9, Frage F3 |
+| E6 | „kühl“ als Zwischenstufe, sonst springt ein Zimmer ohne Vorwarnung von warm auf kalt | ✅ 8b |
+| E7 | Grauer Text im Reiter Zufriedenheit für Ruhe/Gesundheit muss weg, sobald sie zählen | ✅ 8d |
 
 ## 15. Prüfung Felix (Technik) ✅ 11.12.2026
 
@@ -204,6 +292,9 @@ Alle Regeln als Klassen mit einer Aufgabe, Werte in Dateien, Abhängigkeiten üb
 | F-T2 | Wirkbereich (T-75) gibt es schon für das Bad; Imbiss als zweite Regel in dieselbe Klasse statt eigener Logik | ✅ `Gaeste/Reichweite` |
 | F-T3 | Die bisherigen Kosten „Reinigung“ in `kosten.json` wandern nach `betrieb.json`; Balancetests 0.4/0.5 müssen gleich bleiben, solange die Firma an ist | ✅ Prüffall 62, Teil F |
 | F-T4 | Holz liegt bisher nicht als Vorrat; „halber Platz im Herbst/Winter“ ist eine einfache Regel, kein Lager | ✅ Abschnitt 6, Annahme B3 |
+| F-T5 | Lärm- und Wärmekarte nur bei Bauänderung neu rechnen (nicht jeden Takt), sonst wird es bei großen Türmen langsam; Lärm nach Tageszeit nur als Faktor | ✅ Abschnitt 11, 8a |
+| F-T6 | Die Statik kennt schon Bauteile je Raumgrenze; die Karten lesen daraus Material und Lage, keine zweite Bauteil-Suche | ✅ Abschnitt 11 |
+| F-T7 | Balancetests 0.4/0.5 laufen mit „Komfort aus“, damit alte Fälle gleich bleiben; der Jahrestest 0.6 prüft das Zusammenspiel | ✅ Prüffall 69 |
 
 ---
 
@@ -214,9 +305,13 @@ Alle Regeln als Klassen mit einer Aufgabe, Werte in Dateien, Abhängigkeiten üb
 | B1 | Die Reinigungsfirma bleibt immer buchbar, auch mit eigenen Kräften (deckt den Rest) |
 | B2 | Eine eigene Reinigungskraft putzt im ganzen Haus, Wege und Treppen kosten in 0.6 noch keine Zeit |
 | B3 | Holz im Abstellraum belegt im Herbst und Winter pauschal die Hälfte des Platzes; ein echtes Holzlager mit Vorrat kommt später |
-| B4 | Gestank wirkt wie ein Abzug auf die Zufriedenheit, nicht auf ein eigenes Bedürfnis (Gesundheit kommt mit 0.6b) |
+| B4 | Gestank wirkt über das Bedürfnis „Gesundheit“ (8d), zusätzlich zum Abzug in 6 |
 | B5 | Kündigung betrifft nur Überlastung; Gehalt und Behandlung kommen mit der Personal-Erweiterung später (DR 9) |
 | B6 | Die neue Rolle „Reinigung“ bekommt ein Porträt und eine Figur mit Putzwagen (Emre, im Stil von 11.12.2026) |
+| B7 | Lärm und Wärme werden einfach gerechnet: über Nachbarräume und die Bauteile dazwischen, nicht als echte Schall- oder Wärmerechnung (DR 7.5 „einfache physikalische Form“) |
+| B8 | Ein Zimmer an einer Außenwand hat automatisch ein Fenster; eigene Fenster setzen kommt mit dem Ausbau-Modus (0.7) |
+| B9 | Kühlung im Sommer (DR 7.4) kommt erst mit der Klima-Forschung später; im Sommer zählt Wärme in 0.6 nicht |
+| B10 | Internet und Freizeit bleiben neutral, bis es Räume dafür gibt |
 
 ---
 
@@ -225,3 +320,4 @@ Alle Regeln als Klassen mit einer Aufgabe, Werte in Dateien, Abhängigkeiten üb
 | Fassung | Datum | Änderung |
 |---|---|---|
 | 0.1 | 11.12.2026 | Entwurf: Leyla (Regeln, Zahlen), Felix (Programmteile); Prüfung Emre und Felix eingearbeitet; Fragen F1/F2 an Norman |
+| 0.2 | 11.12.2026 | Norman Runde 1: alles zusammen, Müllabfuhr von selbst. Komfort ergänzt (8a–8e: Lärm, Wärme mit Ausbreitung, Tageslicht/Raumklima, Gesundheit, Ruf), Teile G–J, Prüffälle 70–75, Annahmen B7–B10, Prüfung E5–E7/F-T5–F-T7; Runde 2 (F3, F4) |
