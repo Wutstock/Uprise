@@ -213,4 +213,5 @@ Das Konzept ist freigegeben, R16 ist beantwortet. **Einzige Frage: Freigabe dies
 | 0.1 | 11.12.2026 | Erster Entwurf nach Konzeptfreigabe (Felix), geprüft Leyla und Emre |
 | 1.1 | 11.12.2026 | Teil C: Andrang an Bad und Imbiss wird am Tagesende gerechnet (Annahme M9); die Schlange an der **Rezeption** (Prüffall 82) kommt mit Teil D, wenn die Gäste live ankommen |
 | 1.2 | 11.12.2026 | Teile E und F umgesetzt (Annahme M10) |
+| 1.3 | 11.12.2026 | Teil G: Prüffälle 84/85 grün, Prüfprotokoll 0.7 (Zufriedenheit über den Ruf verglichen; Imbiss-Wartezeit in eigenem Lauf mit Imbiss gemessen) |
 | 1.0 | 11.12.2026 | Von Norman freigegeben. Teil A: Baustellen zählen als begehbarer Gang (Annahme M8), eingestürzte Räume nicht |

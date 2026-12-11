@@ -16,6 +16,11 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <!-- Echte Spielstände aus Normans Tests (Stufe 0.6) für Prüffall 84 (Stufe 0.7). -->
+  <ItemGroup>
+    <None Include="Spielstaende\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\Uprise.Core\Uprise.Core.csproj" />
   </ItemGroup>
