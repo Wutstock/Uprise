@@ -31,6 +31,26 @@ public sealed class Muellsammelstelle
     /// <summary>An diesem Morgen kommt die Müllabfuhr.</summary>
     public int NaechsteAbfuhrTag { get; private set; }
 
+    /// <summary>An diesem Morgen war die Müllabfuhr zuletzt da (für den Müllwagen im Bild; nicht gespeichert).</summary>
+    public int LetzteAbfuhrTag { get; private set; }
+
+    /// <summary>Säcke je Sammelstelle fürs Bild: drin (bis zum Platz, nach Breite verteilt) und daneben (Überlauf, an der ersten).</summary>
+    public IReadOnlyDictionary<int, (int Drin, int Daneben)> Verteilung(Jahreszeit j)
+    {
+        var stellen = Stellen.OrderBy(r => r.Id).ToList();
+        var ergebnis = new Dictionary<int, (int, int)>();
+        int rest = (int)Math.Ceiling(Saecke - 1e-9);
+        double je = Regeln.SaeckeJeMeter * (Kalt(j) ? Regeln.KalteJahreszeitAnteil : 1);
+        foreach (var s in stellen)
+        {
+            int drin = Math.Min(rest, (int)Math.Floor(s.BreiteM * je));
+            rest -= drin;
+            ergebnis[s.Id] = (drin, 0);
+        }
+        if (rest > 0 && stellen.Count > 0) ergebnis[stellen[0].Id] = (ergebnis[stellen[0].Id].Item1, rest);
+        return ergebnis;
+    }
+
     public IEnumerable<Raum> Stellen => _plan.Raeume.Where(r => r.ArtId == Regeln.Sammelstelle && r.Benutzbar);
 
     public bool Vorhanden => Stellen.Any();
@@ -68,6 +88,7 @@ public sealed class Muellsammelstelle
         if (tag < NaechsteAbfuhrTag) return null;
         NaechsteAbfuhrTag = tag + AlleTage;
         if (Saecke <= 0) return null;
+        LetzteAbfuhrTag = tag;
         double kosten = Regeln.AbfuhrEuro + Regeln.JeSackEuro * Math.Ceiling(Saecke - 1e-9);
         Saecke = 0;
         return kosten;

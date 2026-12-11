@@ -76,7 +76,7 @@ public partial class Personalakte : Control
         var m = p.Team.FirstOrDefault(x => x.Id == id) ?? p.Bewerber.FirstOrDefault(x => x.Id == id);
         if (m is null) return false;
         PersonId = id;
-        _bild.Texture = Portraitmaler.Bild(m);
+        _bild.Texture = Portraitmaler.Bild(m, p.Team.Contains(m) && w.Stimmung(m) == Stimmung.Ueberlastet);
         _name.Text = m.Name;
         _text.Text = AktenText(w, m, imTeam: p.Team.Contains(m));
         Visible = true;

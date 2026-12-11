@@ -51,6 +51,7 @@ public partial class BauAnsicht : Node2D
         ZeichneBodenschichten(sicht);
         if (RasterZeigen) ZeichneRaster(sicht);
         ZeichneRaeume();
+        ZeichneBetrieb();
         ZeichnePersonal();
         ZeichneGaeste();
         // Fundamente zuerst (im Boden), Decken zuletzt, damit Stuetzen darunter hinter der Deckenplatte verschwinden.

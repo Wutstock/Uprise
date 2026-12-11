@@ -168,7 +168,8 @@
    "rezeption": 2,
    "imbiss": 3,
    "forscher": 4,
-   "hausmeister": 5
+   "hausmeister": 5,
+   "reinigung": 6
   }
  },
  "bauteile": {

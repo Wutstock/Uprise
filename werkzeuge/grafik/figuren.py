@@ -25,6 +25,7 @@ DIENST = {
     'imbiss': (hexc('ecebe4'), hexc('3a3a3a'), 'iron', 'koch'),
     'forscher': (hexc('e6e6e2'), hexc('3a4a3a'), 'iron', 'kittel'),
     'hausmeister': (hexc('3a5a8a'), hexc('3a5a8a'), 'leder', 'latz'),
+    'reinigung': (hexc('3f8f8a'), hexc('2e5e5a'), 'iron', 'putz'),  # Stufe 0.6: tuerkiser Kasack, Putzwagen
 }
 
 # Laufzyklus: (Versatz nahes Bein, Versatz fernes Bein, Koerper tiefer, gehobenes Bein) je Bild
@@ -123,6 +124,10 @@ def zeichne(m, bild=None):
     elif dienst == 'latz':  # graues Hemd, Latz mit Traegern
         cv.rect(x + 1, top + 12, 10, 6, hexc('8a8e92')); cv.vline(x + 3, top + 12, 6, hemd); cv.vline(x + 8, top + 12, 6, hemd)
         cv.p(x + 3, top + 18, hexc('e0b040')); cv.p(x + 8, top + 18, hexc('e0b040'))
+    elif dienst == 'putz':  # Kasack mit weissem V-Ausschnitt und Brusttasche
+        cv.p(x + 5, top + 12, P['white'][2]); cv.p(x + 6, top + 13, P['white'][2]); cv.p(x + 7, top + 12, P['white'][2])
+        cv.rect(x + 7, top + 16, 2, 2, dunkler(hemd, .8))
+        cv.rect(x + 1, top + 26, 10, 3, hemd); cv.vline(x + 10, top + 26, 3, dunkler(hemd))
     elif m['krawatte'] is not None:  # Hemdkragen und Krawatte
         cv.p(x + 4, top + 12, P['white'][3]); cv.p(x + 7, top + 12, P['white'][3])
         cv.vline(x + 6, top + 13, 8, m['krawatte'])
@@ -160,6 +165,13 @@ def zeichne(m, bild=None):
         kx = x + 11 + arm
         cv.rect(kx, top + 25, 10, 14, kc); cv.outline(kx, top + 25, 10, 14, dunkler(kc, .6))
         cv.hline(kx + 3, top + 24, 4, P['iron'][2]); cv.hline(kx + 1, top + 31, 8, dunkler(kc, .8))
+    if dienst == 'putz':  # Putzwagen vor der Figur: Griff, grauer Wagen, blauer Eimer, Wischmopp, zwei Raeder
+        wx = x + 13
+        cv.hline(x + 12 + arm, top + 23, wx + 1 - (x + 12 + arm), P['iron'][1]); cv.vline(wx, top + 23, 3, P['iron'][1])
+        cv.rect(wx, fy - 13, 8, 10, P['iron'][2]); cv.vline(wx + 7, fy - 13, 10, P['iron'][1]); cv.hline(wx, fy - 9, 8, P['iron'][1])
+        cv.rect(wx + 1, fy - 18, 5, 5, hexc('3a6ac0')); cv.hline(wx + 1, fy - 18, 5, hexc('7aa0e0'))
+        cv.vline(wx + 6, top + 14, fy - 18 - (top + 14), hexc('a07a4a')); cv.rect(wx + 5, top + 12, 3, 2, P['white'][2])
+        cv.rect(wx + 1, fy - 3, 2, 2, P['iron'][0]); cv.rect(wx + 5, fy - 3, 2, 2, P['iron'][0])
     figur_kontur(cv)
     return cv
 
