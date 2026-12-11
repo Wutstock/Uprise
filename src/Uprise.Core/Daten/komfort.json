@@ -16,5 +16,19 @@
     "nachtVon": 22,
     "nachtBis": 6,
     "nachtFaktor": 2
+  },
+  "waerme": {
+    "_quelle": "Bauplan 0.6, Abschnitt 8b. Punkte: Ofen an = 0, warm ab −1, kühl ab −3, sonst kalt. Ofen aus = kalt.",
+    "aussenwand": 1,
+    "aussenwandMassiv": 0.5,
+    "massiv": [ "mauerwerk", "stahlbeton" ],
+    "fenster": 0.5,
+    "nachbarWarm": 0.5,
+    "nachbarKalt": 0.5,
+    "warmAb": -1,
+    "kuehlAb": -3,
+    "kuehlKomfortAbzug": 10,
+    "holzJeAussenwand": 0.5,
+    "holzInnen": -0.25
   }
 }

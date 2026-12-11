@@ -106,6 +106,9 @@ public sealed class Heizung
 
     private bool Holzlager => _plan.Raeume.Any(r => r.ArtId == Regeln.Holzlager && r.Benutzbar);
 
+    /// <summary>Mehr oder weniger Holz je Ofen nach Lage (Stufe 0.6, Teil H: Außenwände +50 %, innen −25 %).</summary>
+    public Func<Raum, double> Holzfaktor { get; set; } = _ => 1;
+
     /// <summary>Holz je Brenntag, mit Aufschlag ohne Holzlager.</summary>
     public double HolzpreisJeOfen => Regeln.HolzJeBrenntag * (Holzlager ? 1 : 1 + Regeln.OhneHolzlagerAufschlag);
 
@@ -114,7 +117,7 @@ public sealed class Heizung
         IReadOnlySet<int> belegt, double faktor)
     {
         foreach (var r in Brennend(gestern, belegt).Where(r => !_kalt.Contains(r.Id)))
-            yield return (Buchungsgruppe.Betrieb, T("Heizung"), HolzpreisJeOfen * faktor, r.Id);
+            yield return (Buchungsgruppe.Betrieb, T("Heizung"), HolzpreisJeOfen * Holzfaktor(r) * faktor, r.Id);
     }
 
     /// <summary>

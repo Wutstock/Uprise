@@ -317,6 +317,7 @@ Alle Regeln als Klassen mit einer Aufgabe, Werte in Dateien, Abhängigkeiten üb
 | B14 | Straßenlärm nur tagsüber (6–22 Uhr); sonst wären alle Zimmer im Erdgeschoss nachts „laut“ (Teil G) |
 | B15 | „Messtechnik 1“: 10 Forschungspunkte, 100 € (Teil G) |
 | B16 | Für die Zufriedenheit zählt der lauteste Moment des Tages (stündlich gerechnet, nachts doppelt) (Teil G) |
+| B17 | Wärme geht in 0.6 nur seitlich (Nachbarn links/rechts und Außenwände); Decken und Böden zählen noch nicht. Ofen aus = kalt, auch zwischen beheizten Nachbarn (Teil H) |
 | B11 | Ein Gast spürt das Schlimmste aus seinem Zimmer, seinem zugeteilten Bad und dem offenen Imbiss (kein Aufsummieren); die Kostensätze der Firma bleiben in `kosten.json` (Teil A, 11.12.2026) |
 
 ---
@@ -326,6 +327,7 @@ Alle Regeln als Klassen mit einer Aufgabe, Werte in Dateien, Abhängigkeiten üb
 | Fassung | Datum | Änderung |
 |---|---|---|
 | 0.1 | 11.12.2026 | Entwurf: Leyla (Regeln, Zahlen), Felix (Programmteile); Prüfung Emre und Felix eingearbeitet; Fragen F1/F2 an Norman |
+| 1.0h | 11.12.2026 | Teil H Wärme umgesetzt (Felix, geprüft Leyla): `Komfort/Waermekarte` (warm ab −1, kühl ab −3, Komfort −10 bei kühl), Holz je Lage (+50 % je Außenwand, innen −25 %), Ansicht „Wärme“, Zeile im Infofenster; Annahme B17; Prüffälle 72, 73 |
 | 1.0g | 11.12.2026 | Teil G Lärm umgesetzt (Felix, geprüft Leyla): `komfort.json`, `Komfort/Laermregeln` + `Laermkarte` (Wände/Decke nach Material, −5 je Meter, nachts doppelt), Ruhe im Reiter Zufriedenheit berechnet, Ansicht „Lärm“ grob in drei Farben, Zeile „Ruhe“ im Infofenster, Zahlen nach Forschung „Messtechnik 1“; Annahmen B14–B16; Prüffälle 70, 70b, 71 |
 | 1.0e | 11.12.2026 | Teil E Stimmung wirkt umgesetzt (Felix, geprüft Leyla): `Belegschaft/Stimmungsfolgen` (−20 %, Warnung Tag 4, Kündigung Tag 7), Werte `stimmungsfolgen` in `personal.json`, Personalakte „überlastet seit …“, ⚠ in der Warnliste; Annahmen B12, B13; Prüffall 67 |
 | 1.0d | 11.12.2026 | Teil D Imbiss-Reichweite umgesetzt (Felix, geprüft Leyla): `Gaeste/Imbissreichweite` (±1 Stockwerk, 12 m, je Imbiss eine Kraft, nächster offener zählt), Werte in `gaeste.json` beim Imbiss; Soziales, Umsatz, Wirkbereich und Imbiss-Schmutz nur im Bereich; Prüffall 66 |

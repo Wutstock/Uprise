@@ -5,7 +5,7 @@ using Uprise.Core.Welt;
 namespace Uprise.Darstellung;
 
 /// <summary>Die Ansichten (UI-Konzept 6): Normal, Statik, Geld und Zustand (beide nur im Motel; Zustand: T-21), Versorgung (Stufe 0.5).</summary>
-internal enum Ansicht { Normal, Statik, Geld, Zustand, Versorgung, Laerm }
+internal enum Ansicht { Normal, Statik, Geld, Zustand, Versorgung, Laerm, Waerme }
 
 /// <summary>
 /// Waehlt die Ansicht (UI-Konzept 6, F-UI-05): T kurz antippen springt zwischen Normal und der zuletzt benutzten Ansicht,
@@ -47,7 +47,7 @@ internal sealed class Ansichtswahl
     public Ansicht Zuletzt { get; private set; } = Ansicht.Statik;
 
     public IEnumerable<Ansicht> Verfuegbar =>
-        _welt.Art == Spielart.Motel ? new[] { Ansicht.Normal, Ansicht.Statik, Ansicht.Geld, Ansicht.Zustand, Ansicht.Versorgung, Ansicht.Laerm }
+        _welt.Art == Spielart.Motel ? new[] { Ansicht.Normal, Ansicht.Statik, Ansicht.Geld, Ansicht.Zustand, Ansicht.Versorgung, Ansicht.Laerm, Ansicht.Waerme }
             : new[] { Ansicht.Normal, Ansicht.Statik, Ansicht.Versorgung };
 
     public static string Name(Ansicht a) => a switch
@@ -57,6 +57,7 @@ internal sealed class Ansichtswahl
         Ansicht.Zustand => T("Zustand"),
         Ansicht.Versorgung => T("Versorgung"),
         Ansicht.Laerm => T("Lärm"),
+        Ansicht.Waerme => T("Wärme"),
         _ => T("Normal"),
     };
 
