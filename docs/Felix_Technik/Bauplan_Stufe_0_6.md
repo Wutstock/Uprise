@@ -318,6 +318,7 @@ Alle Regeln als Klassen mit einer Aufgabe, Werte in Dateien, Abhängigkeiten üb
 | B15 | „Messtechnik 1“: 10 Forschungspunkte, 100 € (Teil G) |
 | B16 | Für die Zufriedenheit zählt der lauteste Moment des Tages (stündlich gerechnet, nachts doppelt) (Teil G) |
 | B17 | Wärme geht in 0.6 nur seitlich (Nachbarn links/rechts und Außenwände); Decken und Böden zählen noch nicht. Ofen aus = kalt, auch zwischen beheizten Nachbarn (Teil H) |
+| B18 | Die Balancetests 0.4/0.5 laufen mit allen 0.6-Wirkungen an und bleiben grün (kein „Komfort aus“ nötig). Fall 69 vergleicht stattdessen mit einem Lauf, in dem die 0.6-Wirkungen auf Gäste abgeschaltet sind. Mit gebuchter Reinigungsfirma ist am Tagesende alles sauber (Ø 100 %); Schmutz entsteht nur, wenn der Spieler die Firma abbestellt (Teil F) |
 | B11 | Ein Gast spürt das Schlimmste aus seinem Zimmer, seinem zugeteilten Bad und dem offenen Imbiss (kein Aufsummieren); die Kostensätze der Firma bleiben in `kosten.json` (Teil A, 11.12.2026) |
 
 ---
@@ -327,6 +328,7 @@ Alle Regeln als Klassen mit einer Aufgabe, Werte in Dateien, Abhängigkeiten üb
 | Fassung | Datum | Änderung |
 |---|---|---|
 | 0.1 | 11.12.2026 | Entwurf: Leyla (Regeln, Zahlen), Felix (Programmteile); Prüfung Emre und Felix eingearbeitet; Fragen F1/F2 an Norman |
+| 1.0k | 11.12.2026 | Teil F und Grafik (Emre: Flecken, Müllsäcke, Müllwagen, Reinigungskraft mit Putzwagen, müdes Porträt). Prüffall 68 (0.5-Stand laden: alles sauber, Firma an) und 69 (6 Startwerte: 8–9 Zimmer, Kasse +266 bis +813 €, Ruf Ø 2,28–2,34 gegenüber 2,27–2,33 ohne 0.6-Wirkungen) grün; B18 (Felix, geprüft Leyla) |
 | 1.0j | 11.12.2026 | Teile I und J umgesetzt (Felix, geprüft Leyla): `Komfort/Raumklima` (Fenster Komfort +10, stickig Gesundheit −20, Gesundheit aus Start 80 − Schmutz − Gestank − stickig), Ruf wirkt (`ruf` in `gaeste.json`: ±5 % Gäste je halber Stern um 2,5, +5 % Zahlungsbereitschaft je Stern über 3), Tooltip an den Sternen, Zeile „Fenster“ im Infofenster; Prüffälle 74, 75 |
 | 1.0h | 11.12.2026 | Teil H Wärme umgesetzt (Felix, geprüft Leyla): `Komfort/Waermekarte` (warm ab −1, kühl ab −3, Komfort −10 bei kühl), Holz je Lage (+50 % je Außenwand, innen −25 %), Ansicht „Wärme“, Zeile im Infofenster; Annahme B17; Prüffälle 72, 73 |
 | 1.0g | 11.12.2026 | Teil G Lärm umgesetzt (Felix, geprüft Leyla): `komfort.json`, `Komfort/Laermregeln` + `Laermkarte` (Wände/Decke nach Material, −5 je Meter, nachts doppelt), Ruhe im Reiter Zufriedenheit berechnet, Ansicht „Lärm“ grob in drei Farben, Zeile „Ruhe“ im Infofenster, Zahlen nach Forschung „Messtechnik 1“; Annahmen B14–B16; Prüffälle 70, 70b, 71 |

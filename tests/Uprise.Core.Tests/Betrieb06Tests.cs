@@ -77,6 +77,25 @@ public class Betrieb06Tests
     }
 
     [Fact]
+    public void Fall68_Spielstand_aus_05_laden_alles_sauber_Firma_gebucht()
+    {
+        var alt = Motel();
+        var z = ErstesZimmer(alt);
+        alt.Sauberkeit.Setzen(z.Id, 0.2);
+        alt.Sauberkeit.FirmaGebucht = false;
+        // Ein Stand aus 0.5 kennt den Abschnitt „Betrieb“ noch nicht.
+        var knoten = System.Text.Json.Nodes.JsonNode.Parse(Spielstand.Speichern(alt))!.AsObject();
+        Assert.True(knoten.Remove(knoten.First(k => k.Key.Equals("Betrieb", StringComparison.OrdinalIgnoreCase)).Key));
+        var neu = Motel();
+        neu.Sauberkeit.Setzen(z.Id, 0.3);
+        Spielstand.Laden(neu, knoten.ToJsonString());
+        Assert.Empty(neu.Sauberkeit.Werte);
+        Assert.True(neu.Sauberkeit.FirmaGebucht);
+        Assert.Equal(0, neu.Muell.Saecke);
+        neu.Zeit.Voranschreiten(48); // zwei Tage weiter: keine Fehler
+    }
+
+    [Fact]
     public void Sauberkeit_und_Firma_stehen_im_Spielstand()
     {
         var w = Motel();
