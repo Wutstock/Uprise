@@ -187,7 +187,17 @@ internal static class Infotexte
         return (n == 0 ? T("\nVersorgt gerade kein Gästezimmer.")
             : r.ArtId == "imbiss" ? T("\nVersorgt {0} Gästezimmer in der Nähe (hell umrandet).", n)
             : T("\nVersorgt {0} von höchstens {1} Gästezimmern (hell umrandet).", n, g.Regeln.ZimmerFuerBad(r.BreiteM))
-                + T(" Breiter gebaut versorgt es mehr (je Meter +1, höchstens {0}).", g.Regeln.ZimmerJeBadHoechstens)) + reichweite;
+                + T(" Breiter gebaut versorgt es mehr (je Meter +1, höchstens {0}).", g.Regeln.ZimmerJeBadHoechstens)) + reichweite
+            + Andrang(g, r);
+    }
+
+    /// <summary>Stufe 0.7, Teil C: Plätze und wie es gestern lief („Ø Wartezeit 12 min, 2 aufgegeben“).</summary>
+    private static string Andrang(Uprise.Core.Gaeste.Gaestesystem g, Raum r)
+    {
+        string text = T("\nPlätze: {0} (gleichzeitig).", g.Plaetze(r));
+        if (g.Gestern.Berichte.FirstOrDefault(b => b.RaumId == r.Id) is not { } b) return text;
+        return text + T(" Gestern: {0} Gäste, Ø Wartezeit {1:0} min, längste Schlange {2}", b.Gaeste, b.WarteSchnitt, b.LaengsteSchlange)
+            + (b.Aufgegeben > 0 ? T(", {0} aufgegeben.", b.Aufgegeben) : ".");
     }
 
     public static string Raum(Raumplan plan, Raum r)

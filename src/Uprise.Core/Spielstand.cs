@@ -76,7 +76,7 @@ public static class Spielstand
             var klassen = welt.Gaeste.Regeln.Klassen.Select(k => k.Id).ToHashSet();
             welt.Gaeste.Setzen(
                 (g.Gaeste ?? new()).Where(x => klassen.Contains(x.Klasse ?? "") && welt.Raumplan.Finde(x.Zimmer) is not null)
-                    .Select(x => new Gast(x.Id, x.Klasse!, x.Zimmer, x.Ankunft, x.Abreise, x.Preis, x.Bereitschaft, x.Mangelhaft, x.Art, x.Minute)),
+                    .Select(x => new Gast(x.Id, x.Klasse!, x.Zimmer, x.Ankunft, x.Abreise, x.Preis, x.Bereitschaft, x.Mangelhaft, x.Art, x.Minute, x.Warte)),
                 (g.Plan ?? new()).Where(a => klassen.Contains(a.Klasse ?? "")).Select(a => new Ankunft(a.Minute, a.Klasse!, a.Art)),
                 g.NaechsteId, g.CheckinsHeute, g.Weitergezogen ?? new(),
                 (g.Belegung ?? new()).Select(b => new Belegungstag(b.Tag, b.Belegt, b.Zimmer)));
@@ -364,7 +364,7 @@ public static class Spielstand
             Gaeste = w.Gaeste.Gaeste.Select(g => new GastDto
             {
                 Id = g.Id, Klasse = g.KlasseId, Zimmer = g.ZimmerId, Ankunft = g.AnkunftTag, Abreise = g.AbreiseTag, Preis = g.PreisJeNacht,
-                Bereitschaft = g.Bereitschaft, Mangelhaft = g.Mangelhaft, Art = g.Art, Minute = g.AnkunftMinute,
+                Bereitschaft = g.Bereitschaft, Mangelhaft = g.Mangelhaft, Art = g.Art, Minute = g.AnkunftMinute, Warte = g.Warteabzug,
             }).ToList(),
             Plan = w.Gaeste.Ankuenfte.Select(a => new AnkunftDto { Minute = a.Minute, Klasse = a.KlasseId, Art = a.Art }).ToList(),
             Stimmen = w.Bewertung.Stimmen.Select(s => new StimmeDto { Tag = s.Tag, Wert = s.Zufriedenheit }).ToList(),
@@ -495,6 +495,8 @@ public static class Spielstand
         public bool Mangelhaft { get; set; }
         public Anreiseart Art { get; set; }
         public double Minute { get; set; }
+        /// <summary>Warteabzug bisher (Stufe 0.7, Teil C); fehlt in älteren Ständen = 0.</summary>
+        public double Warte { get; set; }
     }
 
     private sealed class AnkunftDto

@@ -27,6 +27,7 @@ public sealed class Gaestesystem : ISpielsystem
     private readonly Bewertungssystem _bewertung;
     private readonly Zimmermarkt _markt;
     private readonly Zufriedenheit _zufriedenheit;
+    private readonly Andrang _andrang;
     private readonly Anreise _anreise;
     private readonly Func<double> _minuten;
     private readonly Func<int> _startzahl;
@@ -47,6 +48,7 @@ public sealed class Gaestesystem : ISpielsystem
         Naehe = new Naehe(plan, regeln.Naehe);
         _markt = new Zimmermarkt(plan, regeln, Naehe);
         _zufriedenheit = new Zufriedenheit(regeln);
+        _andrang = new Andrang(regeln, plan);
         _anreise = new Anreise(regeln);
         _minuten = spielminuten;
         _startzahl = startzahl;
@@ -208,7 +210,11 @@ public sealed class Gaestesystem : ISpielsystem
         int gestern = heute.Tag - 1;
         _belegung.Add(new Belegungstag(gestern, _gaeste.Count, ZimmerAnzahl));
         _belegung.RemoveAll(b => b.Tag < gestern - Kasse.AufbewahrenTage);
-        ImbissBuchen(gestern);
+        AndrangRechnen(gestern);
+        foreach (var b in Gestern.Berichte.Where(b => b.Aufgegeben > 0))
+            if (_plan.Finde(b.RaumId) is { } dienst)
+                meldungen.Add(new Meldung(Meldungsart.Hinweis, T("{0}: Gestern haben {1} Gäste in der Schlange aufgegeben. Breiter bauen oder einen zweiten in der Nähe.",
+                    _plan.Katalog[dienst.ArtId].Name, b.Aufgegeben), (dienst.VonM + dienst.BisM) / 2.0, dienst.BodenM(_plan.Katalog.RaumhoeheM) + 1));
         if (WeitergezogenText() is { } text) meldungen.Add(new Meldung(Meldungsart.Hinweis, text));
         _weitergezogen.Clear();
         CheckinsHeute = 0;
@@ -228,17 +234,30 @@ public sealed class Gaestesystem : ISpielsystem
         _gaeste.Sum(g => g.PreisJeNacht)
         + (ImbissOffen ? GaesteMitImbiss() * _regeln.Imbiss.Anteil * Arbeitsfaktor("imbiss") * (_regeln.Imbiss.Umsatz - _regeln.Imbiss.Wareneinsatz) : 0);
 
-    private void ImbissBuchen(int tag)
+    /// <summary>
+    /// Stufe 0.7, Teil C: Andrang an Bad und Imbiss des vergangenen Tages. Wer beim Imbiss bedient wurde, kauft dort; wer
+    /// lange warten musste oder aufgab, verliert etwas Zufriedenheit (bei der Abreise im Schnitt je Nacht).
+    /// </summary>
+    private void AndrangRechnen(int tag)
     {
-        int moeglich = GaesteMitImbiss();
-        if (moeglich == 0) return;
-        var z = Zufall.Fuer(_startzahl(), tag, -1);
-        double anteil = _regeln.Imbiss.Anteil * Arbeitsfaktor("imbiss");
-        int kaeufer = Enumerable.Range(0, moeglich).Count(_ => z.NextDouble() < anteil);
+        var offene = Imbisse.Offene();
+        var ergebnis = _andrang.Tag(_gaeste, _markt.BadZuteilung(), z => offene.Count == 0 ? null : Imbisse.Fuer(z, offene),
+            _regeln.Imbiss.Anteil * Arbeitsfaktor("imbiss"), Zufall.Fuer(_startzahl(), tag, -1));
+        Gestern = ergebnis;
+        for (int i = 0; i < _gaeste.Count; i++)
+            if (ergebnis.Abzug.TryGetValue(_gaeste[i].Id, out double minus))
+                _gaeste[i] = _gaeste[i] with { Warteabzug = _gaeste[i].Warteabzug + minus };
+        int kaeufer = ergebnis.Gegessen.Count;
         if (kaeufer == 0) return;
         _kasse.Buchen(Buchungsgruppe.Imbiss, T("Imbiss: {0} Gäste", kaeufer), kaeufer * _regeln.Imbiss.Umsatz, tag: tag);
         _kasse.Buchen(Buchungsgruppe.Imbiss, T("Imbiss: Wareneinsatz"), -kaeufer * _regeln.Imbiss.Wareneinsatz, tag: tag);
     }
+
+    /// <summary>Andrang an Bad und Imbiss gestern (Stufe 0.7, Teil C), für Raumfenster und Meldungen.</summary>
+    public Andrangstag Gestern { get; private set; } = Andrangstag.Leer;
+
+    /// <summary>Plätze eines Dienstes (Imbiss, Bad) nach seiner Breite.</summary>
+    public int Plaetze(Raum dienst) => _andrang.Plaetze(dienst);
 
     /// <summary>„Gestern sind 3 Gäste weitergezogen: 2× kein Zimmer frei, 1× Rezeption nachts zu.“</summary>
     public string? WeitergezogenText()
@@ -413,7 +432,7 @@ public sealed class Gaestesystem : ISpielsystem
     /// <summary>Zufriedenheit dieses Gasts, wenn er jetzt abreisen wuerde (auch fuer das Infofenster).</summary>
     public double Zufriedenheit(Gast g, Raum raum) => Math.Max(0, Math.Min(100,
         _zufriedenheit.Wert(_regeln.Klasse(g.KlasseId), Erfuellung(raum, g.PreisJeNacht, g.Bereitschaft), g.Mangelhaft, Ansprueche)
-        * (1 + Freundlichkeit())) - Zufriedenheitsabzug(raum));
+        * (1 + Freundlichkeit())) - Zufriedenheitsabzug(raum) - g.WarteabzugJeNacht);
 
     /// <summary>Punkte, die direkt von der Zufriedenheit abgehen (Stufe 0.6: Gestank einer vollen Sammelstelle, −10).</summary>
     public Func<Raum, double> Zufriedenheitsabzug { get; set; } = _ => 0;
