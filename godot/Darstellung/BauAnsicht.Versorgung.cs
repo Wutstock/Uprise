@@ -58,6 +58,16 @@ public partial class BauAnsicht
     public static Color Lastfarbe(double auslastung) =>
         auslastung > 1 + 1e-9 ? LastRot : auslastung > 0.7 ? LastGelb : LastGruen;
 
+    /// <summary>
+    /// Feste Spur je Art (T-122, Norman 11.12.2026): Strom immer oben, Wasser darunter – egal in welcher Reihenfolge gebaut
+    /// wurde. Mehrere gleicher Art (Installationswand, Zwischendecke) liegen jeweils zwei Spuren weiter.
+    /// </summary>
+    private static int Spur(IEnumerable<Leitung> alle, Leitung l)
+    {
+        int gleicheVorher = alle.Count(x => x.Id < l.Id && x.Medium == l.Medium && x.IstSenkrecht == l.IstSenkrecht && Gemeinsam(x, l));
+        return gleicheVorher * 2 + (l.Medium == Medium.Wasser ? 1 : 0);
+    }
+
     private void ZeichneVersorgungsAnsicht(Rect2 sicht)
     {
         DrawRect(sicht, Grauschleier);
@@ -66,7 +76,7 @@ public partial class BauAnsicht
         var liste = Leitungen.Alle;
         foreach (var l in liste)
         {
-            int platz = liste.Count(x => x.Id < l.Id && x.IstSenkrecht == l.IstSenkrecht && Gemeinsam(x, l));
+            int platz = Spur(liste, l);
             // T-58: Die Leitung behaelt ihre Medienfarbe (Strom gelb, Wasser blau); die Auslastung zeigt der Rand.
             Color? rand = null, farbe = null;
             if (l.Fertig && Versorgung is not null)
@@ -79,7 +89,7 @@ public partial class BauAnsicht
             ZeichneLeitung(l, platz, l.Fertig ? 1f : 0.45f, farbe, rand: rand);
         }
         if (LeitungVorschau is { } v)
-            ZeichneLeitung(v, liste.Count(x => x.IstSenkrecht == v.IstSenkrecht && Gemeinsam(x, v)), 0.8f,
+            ZeichneLeitung(v, Spur(liste.Append(v), v), 0.8f,
                 LeitungVorschauErlaubt ? null : Haengend);
         if (LeitungsFang is { } f) DrawCircle(Mass.ZuPixel(f), 4 / Kamera.Faktor, new Color(1, 0.95f, 0.4f));
         ZeichneStichleitungen();
@@ -100,7 +110,8 @@ public partial class BauAnsicht
         foreach (var r in Raeume.Raeume.Where(r => r.Benutzbar))
         {
             double deckeM = r.BodenM(hoehe) + hoehe - 0.5; // Unterkante der Decke über dem Raum
-            var ecke = Mass.ZuPixel(r.VonM + 0.25, deckeM - 0.25);
+            // T-133 (Norman 11.12.2026): Füllstand als hohes Oval im Raum, auch bei weitem Zoom gut zu sehen.
+            var ecke = Mass.ZuPixel(r.VonM + 0.55, r.BodenM(hoehe) + 1.25);
             int n = 0;
             foreach (var m in new[] { Medium.Strom, Medium.Wasser })
             {
@@ -113,38 +124,49 @@ public partial class BauAnsicht
                 // T-93 (Norman 10.12.2026): der Punkt zeigt, wie viel ankommt – voll = alles da, halb gefüllt = halb so
                 // viel, leerer Ring = nichts; unter 100 % steht die Zahl daneben.
                 double anteil = Math.Clamp(Versorgung.Anteil(r, m), 0, 1);
-                Farbpunkt(ecke, n, Farbe(m), punkt, anteil);
+                Fuelloval(ecke, n, Farbe(m), anteil);
                 if (anteil < 0.995)
-                    Text(ecke + new Vector2(n * punkt * 2.6f, punkt * 2.4f), $"{Math.Floor(anteil * 100):0} %", 11,
+                    Text(OvalUnten(ecke, n), $"{Math.Floor(anteil * 100):0} %", 11,
                         anteil >= (m == Medium.Wasser ? Versorgung.Regeln.WasserMindestens : 1) ? new Color("ffd890") : new Color("ff9080"));
                 n++;
             }
-            if (Beheizt?.Invoke(r) == true) Farbpunkt(ecke, n++, WaermeFarbe, punkt);
+            if (Beheizt?.Invoke(r) == true) Fuelloval(ecke, n++, WaermeFarbe, 1);
             // Müll grün (DR 4.6): der Punkt füllt sich mit der Sammelstelle; voll steht die Zahl daneben, rot wenn es überläuft.
             if (Muellstand?.Invoke(r) is double muell)
             {
-                Farbpunkt(ecke, n, MuellFarbe, punkt, Math.Clamp(muell, 0, 1));
+                Fuelloval(ecke, n, MuellFarbe, Math.Clamp(muell, 0, 1));
                 if (muell >= 0.75)
-                    Text(ecke + new Vector2(n * punkt * 2.6f, punkt * 2.4f), $"{Math.Floor(muell * 100):0} %", 11,
+                    Text(OvalUnten(ecke, n), $"{Math.Floor(muell * 100):0} %", 11,
                         muell > 1 ? new Color("ff9080") : new Color("ffd890"));
             }
         }
     }
 
-    /// <param name="fuellung">1 = voller Punkt; weniger = nur der untere Teil gefüllt, darüber dunkel (wie ein Füllstand).</param>
-    private void Farbpunkt(Vector2 ecke, int nummer, Color farbe, float groesse, double fuellung = 1)
+    private const float OvalBreiteM = 0.36f, OvalHoeheM = 1.4f, OvalAbstandM = 0.55f;
+
+    private static Vector2 OvalMitte(Vector2 start, int nummer) => start + new Vector2(nummer * OvalAbstandM * Mass.PixelJeMeter, 0);
+
+    private static Vector2 OvalUnten(Vector2 start, int nummer) =>
+        OvalMitte(start, nummer) + new Vector2(0, (OvalHoeheM / 2 + 0.2f) * Mass.PixelJeMeter);
+
+    /// <summary>Senkrechtes Oval, von unten nach Anteil gefüllt (T-133): voll = alles da, leer = nichts.</summary>
+    private void Fuelloval(Vector2 start, int nummer, Color farbe, double fuellung)
     {
-        var mitte = ecke + new Vector2(nummer * groesse * 2.6f, 0);
-        DrawCircle(mitte, groesse, Kontur);
-        float r = groesse * 0.75f;
-        if (fuellung >= 0.995) { DrawCircle(mitte, r, farbe); return; }
-        DrawCircle(mitte, r, farbe.Darkened(0.75f));
+        var mitte = OvalMitte(start, nummer);
+        float rx = OvalBreiteM / 2 * Mass.PixelJeMeter, ry = OvalHoeheM / 2 * Mass.PixelJeMeter;
+        float rand = 2 / (Kamera?.Faktor ?? 1);
+        Ellipse(mitte, rx + rand, ry + rand, Kontur, 1);
+        Ellipse(mitte, rx, ry, farbe.Darkened(0.75f), 1);
+        Ellipse(mitte, rx, ry, farbe, fuellung);
+    }
+
+    private void Ellipse(Vector2 mitte, float rx, float ry, Color farbe, double fuellung)
+    {
         if (fuellung <= 0.005) return;
-        // Füllstand: von unten bis zur Höhe des Anteils, Zeile für Zeile (bleibt auch bei kleinem Zoom sauber).
-        float oben = mitte.Y + r - 2 * r * (float)fuellung, schritt = 0.5f / (Kamera?.Faktor ?? 1);
-        for (float y = oben; y < mitte.Y + r; y += schritt)
+        float oben = mitte.Y + ry - 2 * ry * (float)Math.Min(1, fuellung), schritt = 0.5f / (Kamera?.Faktor ?? 1);
+        for (float y = oben; y < mitte.Y + ry; y += schritt)
         {
-            float dy = y + schritt / 2 - mitte.Y, halb = Mathf.Sqrt(Math.Max(0, r * r - dy * dy));
+            float dy = (y + schritt / 2 - mitte.Y) / ry, halb = rx * Mathf.Sqrt(Math.Max(0, 1 - dy * dy));
             DrawRect(new Rect2(mitte.X - halb, y, 2 * halb, schritt), farbe);
         }
     }
@@ -222,11 +244,11 @@ public partial class BauAnsicht
         var liste = Leitungen.Alle;
         foreach (var l in liste)
         {
-            int platz = liste.Count(x => x.Id < l.Id && x.IstSenkrecht == l.IstSenkrecht && Gemeinsam(x, l));
+            int platz = Spur(liste, l);
             ZeichneLeitung(l, platz, l.Fertig ? 0.6f : 0.3f, null, duenn: true); // normale Ansicht: nur angedeutet (Bauplan 9)
         }
         if (LeitungVorschau is { } v)
-            ZeichneLeitung(v, liste.Count(x => x.IstSenkrecht == v.IstSenkrecht && Gemeinsam(x, v)), 0.8f,
+            ZeichneLeitung(v, Spur(liste.Append(v), v), 0.8f,
                 LeitungVorschauErlaubt ? null : Haengend);
         if (LeitungsFang is { } f)
         {

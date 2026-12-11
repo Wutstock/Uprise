@@ -40,6 +40,7 @@ public partial class Oberflaeche : CanvasLayer
     internal Pausemenue Pausemenue { get; } = new();
     internal Optionsfenster Optionen { get; } = new();
     internal Speicherfenster Speicherfenster { get; } = new();
+    internal Neuesspielfenster NeuesSpiel { get; } = new(); // T-128
     internal Schwebetexte Schwebetexte { get; } = new();
     internal Personalakte Personalakte { get; } = new();
     internal Pleitefenster Pleitefenster { get; } = new();
@@ -166,6 +167,7 @@ public partial class Oberflaeche : CanvasLayer
         AddChild(Pausemenue);
         AddChild(Pleitefenster);
         AddChild(Hauptmenue);
+        AddChild(NeuesSpiel);
         AddChild(Optionen); // über beiden Menüs (T-65)
         AddChild(Speicherfenster); // T-116
         Pausemenue.OptionenGedrueckt += OptionenZeigen;
@@ -249,7 +251,7 @@ public partial class Oberflaeche : CanvasLayer
         || new Control[] { _verwaltung, _forschung, _karte, Personalakte, _info, _angeheftet, _raumfenster, Seite }
             .Any(c => c.IsVisibleInTree() && c.GetGlobalRect().HasPoint(p));
 
-    public bool MenueOffen => Hauptmenue.Visible || Pausemenue.Visible || Pleitefenster.Visible || Optionen.Visible || Speicherfenster.Visible;
+    public bool MenueOffen => Hauptmenue.Visible || Pausemenue.Visible || Pleitefenster.Visible || Optionen.Visible || Speicherfenster.Visible || NeuesSpiel.Visible;
 
     // ---------- Anzeigen ----------
 

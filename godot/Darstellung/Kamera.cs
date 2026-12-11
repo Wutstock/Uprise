@@ -77,6 +77,8 @@ public partial class Kamera : Camera2D
     public override void _Process(double delta)
     {
         if (Input.IsKeyPressed(Key.Ctrl)) return; // Strg+S ist Speichern, nicht Kamera
+        // T-126: Wer in ein Textfeld tippt (Name des Hauses, Spielstand), bewegt nicht das Spielfeld.
+        if (GetViewport().GuiGetFocusOwner() is LineEdit or TextEdit) return;
         var richtung = Vector2.Zero;
         if (Input.IsActionPressed(Tastenbelegung.KameraLinks)) richtung.X -= 1;
         if (Input.IsActionPressed(Tastenbelegung.KameraRechts)) richtung.X += 1;

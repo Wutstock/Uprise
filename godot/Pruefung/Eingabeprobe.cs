@@ -67,18 +67,31 @@ public static class Eingabeprobe
         Pruefe("Träger mit Entf abgerissen", s.Bauwerk.Finde(3) is null);
 
         // 7. Laden stellt den gespeicherten Stand her.
-        string gespeichert = File.ReadAllText(Path.Combine(probeOrdner, "Sandkasten.json"));
+        string sandkastenDatei = Path.Combine(s.SpielOrdner, "Sandkasten.json"); // je Spiel ein Ordner (T-131)
+        string gespeichert = File.ReadAllText(sandkastenDatei);
         s.PausemenueOeffnen();
         await Bild(s, 2);
         await Klick(s, Menue.Mitte(s.Ui.Pausemenue.Laden));
         Pruefe("Laden … zeigt die Spielstände mit Namen (T-116)", s.Ui.Speicherfenster.Visible && !s.Ui.Pausemenue.Visible
             && s.Ui.Speicherfenster.Eintraege.Count == 1 && s.Ui.Speicherfenster.Eintraege[0].Text.StartsWith("Sandkasten"));
         if (s.Ui.Speicherfenster.Eintraege.Count > 0) await Klick(s, Menue.Mitte(s.Ui.Speicherfenster.Eintraege[0]));
-        Pruefe("Laden ergibt gespeicherten Bau, Menüs zu", Spielstand.Speichern(s.Bauwerk) == gespeichert && s.Bauwerk.Anzahl == 3
+        Pruefe("Laden ergibt gespeicherten Bau, Menüs zu", Spielstand.Speichern(s.Welt) == gespeichert && s.Bauwerk.Anzahl == 3
             && !s.Ui.Speicherfenster.Visible && !s.Ui.Pausemenue.Visible);
         s.TempoSetzen(0);
         await Taste(s, Key.F5);
-        Pruefe("F5 speichert schnell (T-117)", File.Exists(Path.Combine(probeOrdner, "schnellspeicher.json")));
+        Pruefe("F5 speichert schnell (T-117)", File.Exists(Path.Combine(s.SpielOrdner, "schnellspeicher.json")));
+        // T-129: gleicher Name -> erst Rückfrage, dann überschrieben.
+        var sandVorher = File.GetLastWriteTimeUtc(sandkastenDatei);
+        s.PausemenueOeffnen();
+        await Bild(s, 2);
+        await Klick(s, Menue.Mitte(s.Ui.Pausemenue.Speichern));
+        await Klick(s, Menue.Mitte(s.Ui.Speicherfenster.SpeichernKnopf));
+        bool frage = s.Ui.Speicherfenster.RueckfrageOffen && File.GetLastWriteTimeUtc(sandkastenDatei) == sandVorher;
+        await Klick(s, Menue.Mitte(s.Ui.Speicherfenster.UeberschreibenKnopf));
+        Pruefe("Gleicher Name: erst Rückfrage, dann überschrieben (T-129)", frage && !s.Ui.Speicherfenster.Visible
+            && File.GetLastWriteTimeUtc(sandkastenDatei) > sandVorher);
+        if (s.Ui.Pausemenue.Visible) await Taste(s, Key.Escape);
+        s.TempoSetzen(0);
 
         // 8. Stuetze auf dem Traeger: Start faengt auf dem Traeger.
         await WerkzeugKlick(s, Werkzeug.Stuetze);
@@ -251,15 +264,15 @@ public static class Eingabeprobe
         Pruefe("Rohr mit der Wand abgerissen", s.Bauwerk.Finde(wand.Id) is null
             && !s.Welt.Leitungen.Alle.Any(l => l.Medium == Uprise.Core.Versorgung.Medium.Wasser));
 
-        // 20. Ueberlastete Stuetze (Beispiel 6) knarzt und bricht nach etwa 2,7 Spielstunden.
+        // 20. Ueberlastete Stuetze (Beispiel 6) knarzt und bricht nach etwa 11 Spielstunden (R15-1: Haltezeit x4).
         s.BeispielLaden(5);
         s.TempoSetzen(4);
         await Bild(s, 3);
         Pruefe("Überlastete Stütze knarzt", s.Zeit.Gewarnt.Count > 0);
         Pruefe("Überlastete Stütze blinkt rot mit Restzeit am Teil (T-37)", s.WarntGerade);
-        s.ZeitVorspulen(3);
+        s.ZeitVorspulen(12);
         await Bild(s, 2);
-        Pruefe("nach 3 Stunden eingestürzt, Meldung und Bremse", s.Ui.WarnungText.Contains("Krach") && s.Zeit.Tempo == 1
+        Pruefe("nach 12 Stunden eingestürzt, Meldung und Bremse", s.Ui.WarnungText.Contains("Krach") && s.Zeit.Tempo == 1
             && s.Bauwerk.Grundstueck.Truemmer.Any());
 
         // 21. Leertaste springt zur letzten Meldung (Einsturz der Stuetze aus Beispiel 6).
@@ -269,6 +282,7 @@ public static class Eingabeprobe
         var mitte = Mass.ZuMeter(s.Kamera.Position);
         Pruefe("Leertaste zentriert auf die Meldung", mitte.X >= ziel.XVonM - 1.5 && mitte.X <= ziel.XBisM + 1.5 && Math.Abs(mitte.Y) < 6);
         Pruefe("und lässt die Stelle kurz blinken (T-09)", s.HebtHervor);
+        Pruefe("Sprung zum Einsturz pausiert das Spiel (T-132)", s.Zeit.Pausiert);
 
         await MenueUndMotel(s);
 
@@ -323,9 +337,16 @@ public static class Eingabeprobe
         await Taste(s, Key.Escape);
         await Klick(s, Menue.Mitte(s.Ui.Pausemenue.Hauptmenue));
         Pruefe("Pause-Menü führt ins Hauptmenü", s.Ui.Hauptmenue.Visible && !s.Ui.Pausemenue.Visible);
-        Pruefe("Hauptmenü schlägt einen Namen fürs Haus vor (T-40)", s.Ui.Hauptmenue.NamensFeld.Text.Length > 3);
-        s.Ui.Hauptmenue.NamensFeld.Text = "Pension Probe";
         await Klick(s, Menue.Mitte(s.Ui.Hauptmenue.NeuesSpiel));
+        Pruefe("„Neues Spiel …“ öffnet erst die Einstellungen (T-128)", s.Ui.NeuesSpiel.Visible && !s.Ui.Hauptmenue.Visible);
+        Pruefe("Neues Spiel schlägt einen Namen fürs Haus vor (T-40)", s.Ui.NeuesSpiel.NamensFeld.Text.Length > 3);
+        var kameraVorNamen = s.Kamera.Position;
+        Input.ActionPress(Tastenbelegung.KameraRechts); // T-126: Tippen im Namensfeld bewegt die Karte nicht
+        await Bild(s, 6);
+        Input.ActionRelease(Tastenbelegung.KameraRechts);
+        Pruefe("Tippen im Namen bewegt die Karte nicht (T-126)", s.Kamera.Position == kameraVorNamen);
+        s.Ui.NeuesSpiel.NamensFeld.Text = "Pension Probe";
+        await Klick(s, Menue.Mitte(s.Ui.NeuesSpiel.Starten));
         Pruefe("Der Name steht oben links (T-40)", s.Welt.Hotelname == "Pension Probe" && s.Ui.KopfTitel == "Pension Probe");
         // T-45: Warnsymbol oben, Liste, Rechtsklick blendet einen Tag aus, Esc schliesst.
         await Bild(s);
@@ -767,15 +788,14 @@ public static class Eingabeprobe
             && s.Welt.Uhrzeit == uhr && s.Bauwerk.Anzahl == 11 && s.Welt.Raumplan.Anzahl == 6 && !s.Ui.Pausemenue.Visible);
 
         // 25b. Fundament-Modus (T-118): kein eigenes Speichern und Laden, das Spiel legt seine Datei selbst an.
-        string probeOrdner = ProjectSettings.GlobalizePath(s.SpeicherOrdner);
         s.NeuesMotel(98, name: "Probe Fels", fundament: true);
         await Bild(s, 2);
         await Taste(s, Key.Escape);
         Pruefe("Fundament-Modus: Speichern und Laden im Menü gesperrt", s.Ui.Pausemenue.Speichern.Disabled && s.Ui.Pausemenue.Laden.Disabled);
         await Taste(s, Key.Escape);
         await Taste(s, Key.F5);
-        Pruefe("Fundament-Modus: eigene Datei, F5 speichert nichts Neues", File.Exists(Path.Combine(probeOrdner, "fundament_Probe_Fels.json"))
-            && File.GetLastWriteTime(Path.Combine(probeOrdner, "schnellspeicher.json")) < File.GetLastWriteTime(Path.Combine(probeOrdner, "fundament_Probe_Fels.json")));
+        Pruefe("Fundament-Modus: eigene Datei, F5 speichert nichts Neues", File.Exists(Path.Combine(s.SpielOrdner, "fundament.json"))
+            && !File.Exists(Path.Combine(s.SpielOrdner, "schnellspeicher.json")));
 
         // 26. Zurueck in den Sandkasten ueber das Hauptmenue.
         await Taste(s, Key.Escape);

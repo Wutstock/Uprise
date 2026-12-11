@@ -21,7 +21,36 @@ public class SpeichernTests
         Assert.Equal((Spielstandart.Eigener, "Mein Turm"), Spielstandname.Lesen("Mein_Turm.json"));
         Assert.Equal(Spielstandart.Schnell, Spielstandname.Lesen("schnellspeicher.json").Art);
         Assert.Equal(Spielstandart.Automatisch, Spielstandname.Lesen("autospeicher.json").Art);
-        Assert.Equal((Spielstandart.Fundament, "Pension Seeblick"), Spielstandname.Lesen(Spielstandname.FundamentDatei("Pension Seeblick")));
+        Assert.Equal(Spielstandart.Automatisch, Spielstandname.Lesen(Spielstandname.AutoDatei(2)).Art);
+        Assert.Equal(Spielstandart.Fundament, Spielstandname.Lesen(Spielstandname.FundamentDatei).Art);
+        Assert.Equal(Spielstandart.Fundament, Spielstandname.Lesen("fundament_Pension_Seeblick.json").Art); // alter Name
+        Assert.Equal("mein_autospeicher_1.json", Spielstandname.Dateiname("autospeicher_1"));
+    }
+
+    [Fact]
+    public void T130_Drei_Autosaves_reihum_der_aelteste_wird_ueberschrieben()
+    {
+        var t = new DateTime(2026, 12, 11, 18, 0, 0);
+        Assert.Equal(0, Spielstandname.AutoPlatz(Array.Empty<DateTime?>()));
+        Assert.Equal(1, Spielstandname.AutoPlatz(new DateTime?[] { t, null, null }));
+        Assert.Equal(2, Spielstandname.AutoPlatz(new DateTime?[] { t, t.AddHours(1), null }));
+        Assert.Equal(0, Spielstandname.AutoPlatz(new DateTime?[] { t, t.AddHours(1), t.AddHours(2) }));
+        Assert.Equal(1, Spielstandname.AutoPlatz(new DateTime?[] { t.AddHours(3), t, t.AddHours(2) }));
+    }
+
+    [Fact]
+    public void T131_Je_Spiel_ein_Ordner_mit_Hausname_und_Kennung_die_mitgespeichert_wird()
+    {
+        Assert.Equal("Hotel_zur_wilden_Heidi_3f9a2c", Spielstandname.Ordner("Hotel zur wilden Heidi", "3f9a2c"));
+        Assert.Equal("Hotel zur wilden Heidi", Spielstandname.Spielname("Hotel_zur_wilden_Heidi_3f9a2c"));
+
+        var welt = SpielsimulationTests.Motel(3);
+        string kennung = welt.SpielKennung;
+        string json = Spielstand.Speichern(welt);
+        var andere = SpielsimulationTests.Motel(4);
+        Assert.NotEqual(kennung, andere.SpielKennung);
+        Spielstand.Laden(andere, json);
+        Assert.Equal(kennung, andere.SpielKennung);
     }
 
     [Fact]

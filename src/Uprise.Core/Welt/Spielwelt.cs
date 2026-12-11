@@ -443,6 +443,7 @@ public sealed class Spielwelt
     {
         Leeren();
         FundamentModus = fundament;
+        SpielKennung = NeueKennung();
         Hotelname = Welt.Hotelname.Bereinigen(name, NamensVorschlag(startzahl));
         GradSetzen(grad ?? Schwierigkeit.Normal());
         Kasse.Leeren(Schwierigkeit.Startgeld, unbegrenzt: false);
@@ -476,6 +477,7 @@ public sealed class Spielwelt
     public void Sandkasten()
     {
         Leeren();
+        SpielKennung = NeueKennung();
         Bauwerk.Grundstueck.BodenSetzen(Bodenkarte.Einheitlich(Bauwerk.Regeln.Bodenarten[^1].Id));
         Kasse.Leeren(0, unbegrenzt: true);
         Versorgung.Haus.Setzen(new Punkt(0, Raster.StockwerkMeter * Punkt.ViertelJeMeter));
@@ -511,6 +513,16 @@ public sealed class Spielwelt
     /// einen alten Stand laden – jede Entscheidung bleibt stehen. Nur im Motelspiel.
     /// </summary>
     public bool FundamentModus { get; private set; }
+
+    /// <summary>
+    /// Kurze Kennung des Spiels (T-131): Alle Spielstaende eines Spiels – eigene, automatische, Schnellspeicher – liegen
+    /// zusammen. Neu bei „Neues Spiel“ und „Sandkasten“, beim Laden aus dem Stand.
+    /// </summary>
+    public string SpielKennung { get; private set; } = NeueKennung();
+
+    public void SpielKennungSetzen(string? kennung) => SpielKennung = string.IsNullOrWhiteSpace(kennung) ? "alt" : kennung;
+
+    private static string NeueKennung() => Guid.NewGuid().ToString("N")[..6];
 
     private void Leeren()
     {

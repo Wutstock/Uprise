@@ -6,10 +6,11 @@
     "sofortAb": 1.5,
     "rissZaehltAls": 1.0,
     "haltezeit": [
-      { "auslastung": 1.0, "stunden": 6 },
-      { "auslastung": 1.15, "stunden": 1 },
-      { "auslastung": 1.5, "stunden": 0.25 }
+      { "auslastung": 1.0, "stunden": 24 },
+      { "auslastung": 1.15, "stunden": 4 },
+      { "auslastung": 1.5, "stunden": 1 }
     ],
+    "_haltezeit": "Norman 11.12.2026, R15-1 „Mehr Zeit vor dem Bruch“: viermal so lange wie Zahlenpaket 3.4 (vorher 6 / 1 / 0,25 Std.), damit man mit normaler Bauzeit noch abstützen kann.",
     "materialFaktor": {
       "holz": 1.0,
       "mauerwerk": 0.5,

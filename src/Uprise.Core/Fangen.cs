@@ -50,6 +50,13 @@ public static class Fangen
         // sonst landet sie immer auf der Wand statt direkt daneben (T-88).
         bool frei = art == BauteilArt.Installationswand;
 
+        // 0. Stuetzen und Waende an der sichtbaren Unterkante einer Decke rasten auf die Deckenlinie (T-119).
+        if (senkrecht && !frei && Deckenanschluss.Linie(teile, mx, my) is { } deckenLinie)
+        {
+            var dp = new Punkt(start?.X ?? Runde(mx, schritt), deckenLinie);
+            if (Passt(dp)) return new Fangergebnis(dp, FangArt.AufBauteil, Array.Empty<Hilfslinie>());
+        }
+
         // 1. Endpunkte
         var endpunkt = teile.SelectMany(b => new[] { b.Start, b.Ende })
             .Where(p => !frei && Passt(p) && Abstand(p) <= r)

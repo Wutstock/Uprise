@@ -24,6 +24,7 @@ public partial class Optionsfenster : Menue
     public event Action<bool>? VollbildGeaendert;
     public event Action<bool>? SchwebendGeaendert;
     public event Action<int>? AutospeichernGeaendert;
+    public event Action<bool>? GefahrenpauseGeaendert;
 
     /// <summary>T-109: Für diese Aktion wurde eine neue Taste gedrückt.</summary>
     public event Action<string, InputEventKey>? TasteGewaehlt;
@@ -50,6 +51,8 @@ public partial class Optionsfenster : Menue
         var spiel = Seite(T("Spiel"));
         Tipps = Schalter(spiel, T("Tipps vom Hausmeister"), T("Tipp-Kärtchen ein- oder ausschalten"), an => TippsGeaendert?.Invoke(an));
         Schwebend = Schalter(spiel, T("Schwebende Anzeigen"), T("Über Räumen kurz aufsteigend: Geld (+85 €) und Zufriedenheit (▲ ▼)"), an => SchwebendGeaendert?.Invoke(an));
+        Gefahrenpause = Schalter(spiel, T("Pause beim Sprung zur Gefahr"),
+            T("Leertaste springt zu einem drohenden oder geschehenen Einsturz – dann hält das Spiel an (T-132)."), an => GefahrenpauseGeaendert?.Invoke(an));
         // T-117 (Norman 11.12.2026): automatisch speichern, Standard alle 12 Spielstunden.
         var autoZeile = Zeile(spiel, T("Automatisch speichern"), T("So oft speichert das Spiel von selbst (im Fundament-Modus nie aus)."));
         foreach (int h in Uprise.Core.Einstellungen.Autospeichern.Stufen)
@@ -83,6 +86,7 @@ public partial class Optionsfenster : Menue
     internal CheckButton Tipps { get; }
     internal CheckButton Vollbild { get; }
     internal CheckButton Schwebend { get; }
+    internal CheckButton Gefahrenpause { get; }
     internal OptionButton Autospeichern { get; } = new() { CustomMinimumSize = new Vector2(220, 0) };
     internal Button Zurueck { get; }
     internal TabContainer Reiter => _reiter;
@@ -145,6 +149,7 @@ public partial class Optionsfenster : Menue
     public void TippsAnzeigen(bool an) => Tipps.SetPressedNoSignal(an);
     public void VollbildAnzeigen(bool an) => Vollbild.SetPressedNoSignal(an);
     public void SchwebendAnzeigen(bool an) => Schwebend.SetPressedNoSignal(an);
+    public void GefahrenpauseAnzeigen(bool an) => Gefahrenpause.SetPressedNoSignal(an);
     public void AutospeichernAnzeigen(int stunden) => Autospeichern.Select(Autospeichern.GetItemIndex(stunden));
 
     /// <summary>Text neben dem Regler, z. B. „105 %“ (für die Eingabeprobe).</summary>

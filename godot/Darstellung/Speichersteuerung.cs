@@ -79,7 +79,7 @@ internal sealed class Speichersteuerung
         if (FundamentMelden()) return;
         _ui.SpeicherfensterVorbereiten();
         _ui.Speicherfenster.ZumSpeichern(Ablage.Liste(),
-            Ablage.AktuellerName ?? (_welt.Art == Spielart.Motel ? _welt.Hotelname : T("Sandkasten")));
+            Ablage.AktuellerName ?? (_welt.Art == Spielart.Motel ? _welt.Hotelname : T("Sandkasten")), Spielstandablage.Gruppe(_welt));
     }
 
     /// <summary>Liste zum Laden; aus einem laufenden Fundament-Spiel heraus nicht (T-118).</summary>
@@ -87,7 +87,7 @@ internal sealed class Speichersteuerung
     {
         if (!_ui.Hauptmenue.Visible && FundamentMelden()) return;
         _ui.SpeicherfensterVorbereiten();
-        _ui.Speicherfenster.ZumLaden(Ablage.Liste());
+        _ui.Speicherfenster.ZumLaden(Ablage.Liste(), Spielstandablage.Gruppe(_welt));
     }
 
     /// <summary>„Weiterspielen“: den neuesten Stand laden.</summary>

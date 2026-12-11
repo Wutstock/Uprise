@@ -130,4 +130,22 @@ public class BaufirmaTests
         Assert.Contains("derselben Stelle", grund);
         Assert.Equal(obendrauf, welt.Baufirma.Auftraege[2].Id);
     }
+
+    [Fact]
+    public void T121_Nach_dem_Verschieben_baut_nur_der_erste_Auftrag()
+    {
+        var welt = Motel();
+        welt.Kasse.Setzen(100000, Array.Empty<Uprise.Core.Geld.Buchung>());
+        var angebot = welt.Raumbau.Anbieten("zimmer_einfach", 15, 18, 0);
+        Assert.True(angebot.Moeglich, angebot.Grund);
+        welt.Baufirma.Raum(angebot, out _);
+        welt.Zeit.Voranschreiten(2);
+        var raum = welt.Baufirma.Auftraege[0];
+        double vorher = raum.Fortschritt;
+        Assert.NotNull(welt.Baufirma.Teil(BauteilArt.Stuetze, "holz", Punkt.AusMetern(26, 0), Punkt.AusMetern(26, 3), out _));
+        Assert.True(welt.Baufirma.Verschieben(welt.Baufirma.Auftraege[1].Id, 0, out var grund), grund);
+        welt.Zeit.Voranschreiten(0.2);
+        Assert.Equal(vorher, raum.Fortschritt, 6);
+        Assert.Equal(new[] { welt.Baufirma.Auftraege[0] }, welt.Baufirma.InArbeit);
+    }
 }

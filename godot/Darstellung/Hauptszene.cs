@@ -41,6 +41,7 @@ public partial class Hauptszene : Node2D
     private Personalsteuerung _personal = null!;
     private bool _amTresen;
     private Speichersteuerung _speichern = null!;
+    private Gefahrenpause _gefahrenpause = null!;
     private readonly Tastenbefehle _tasten = new();
     private readonly Dictionary<Werkzeug, IWerkzeug> _werkzeuge = new();
     private IWerkzeug _werkzeug = null!;
@@ -101,6 +102,7 @@ public partial class Hauptszene : Node2D
         _welt.Neubeginn += NachNeuemSpiel;
         _tipps = new Tippsteuerung(_welt, _ui);
         _schweben = new Schwebeanzeigen(_welt, _ui, ZuBildschirm);
+        _gefahrenpause = new Gefahrenpause(_meldungen, _ui, () => TempoSetzen(0)); // T-132
         _ui.Seite.Welt = _welt;
         _warnungen = new Warnsteuerung(_welt, _ui, (x, y) =>
         {
@@ -236,8 +238,11 @@ public partial class Hauptszene : Node2D
     private void MenuesVerbinden()
     {
         var haupt = _ui.Hauptmenue;
-        haupt.Vorschlag = () => _welt.NamensVorschlag(System.Random.Shared.Next());
-        haupt.NeuesSpielGedrueckt += () => NeuesMotel(System.Random.Shared.Next(1, 1_000_000), haupt.Schwierigkeit, haupt.Hotelname, haupt.FundamentGewaehlt);
+        var neu = _ui.NeuesSpiel; // T-128: Einstellungen erst nach „Neues Spiel …“
+        neu.Vorschlag = () => _welt.NamensVorschlag(System.Random.Shared.Next());
+        haupt.NeuesSpielGedrueckt += () => { haupt.Visible = false; neu.Zeigen(); };
+        neu.ZurueckGedrueckt += () => { neu.Visible = false; haupt.Visible = true; };
+        neu.StartenGedrueckt += () => NeuesMotel(System.Random.Shared.Next(1, 1_000_000), neu.Schwierigkeit, neu.Hotelname, neu.FundamentGewaehlt);
         haupt.SandkastenGedrueckt += () => { haupt.Visible = false; _welt.Sandkasten(); _speichern.NachNeuemSpiel(geladen: false); };
         haupt.WeiterspielenGedrueckt += () => { if (_speichern.NeuestenLaden()) haupt.Visible = false; };
         haupt.LadenGedrueckt += _speichern.FensterLaden;
@@ -365,6 +370,7 @@ public partial class Hauptszene : Node2D
     internal void NeuesMotel(int startzahl, Uprise.Core.Geld.Schwierigkeit? grad = null, string? name = null, bool fundament = false)
     {
         _ui.Hauptmenue.Visible = false;
+        _ui.NeuesSpiel.Visible = false;
         _welt.NeuesMotel(startzahl, grad, name, fundament);
         _speichern.NachNeuemSpiel(geladen: false);
     }
@@ -501,6 +507,7 @@ public partial class Hauptszene : Node2D
                 // Esc schließt zuerst die Optionen, dann das Pausemenü (T-65).
                 if (_ui.Optionen.Visible && taste.IsActionPressed(Tastenbelegung.Abbrechen)) _ui.Optionen.Visible = false;
                 else if (_ui.Speicherfenster.Visible && taste.IsActionPressed(Tastenbelegung.Abbrechen)) _ui.Speicherfenster.Visible = false;
+                else if (_ui.NeuesSpiel.Visible && taste.IsActionPressed(Tastenbelegung.Abbrechen)) _ui.NeuesSpiel.Zurueck.EmitSignal(BaseButton.SignalName.Pressed);
                 else if (_ui.Pausemenue.Visible && taste.IsActionPressed(Tastenbelegung.Abbrechen)) PausemenueSchliessen();
                 break;
             case InputEventKey { Echo: false } t when t.IsAction(Tastenbelegung.StatikAnsicht):
@@ -831,6 +838,9 @@ public partial class Hauptszene : Node2D
     // ---------- Zugriffe fuer Eingabeprobe und Probefoto (godot/Pruefung) ----------
 
     internal string SpeicherOrdner { get => _speichern.Ablage.Ordner; set => _speichern.Ablage.Ordner = value; }
+
+    /// <summary>Für die Eingabeprobe: Ordner des laufenden Spiels (T-131).</summary>
+    internal string SpielOrdner => Path.Combine(ProjectSettings.GlobalizePath(SpeicherOrdner), Spielstandablage.Gruppe(Welt));
 
     internal Speichersteuerung Speichern => _speichern;
     internal Uprise.Core.Welt.Raumangebot? RaumVorschau => _ansicht.RaumAngebot;

@@ -67,3 +67,52 @@ Zweite Runde im Stil von „Fundament-Modus“: Leyla Grundstein-, Richtfest-, E
 
 1. **Gemeinschaftsbad nach Größe (T-113):** Vorschlag: 3 m = 4 Zimmer, jeder Meter mehr +1 Zimmer, höchstens 8 Zimmer (bei 7 m).
 2. **Decke je Feld (T-107):** Vorschlag: Farbe je Feld zwischen zwei Stützen, und bei Überlast bricht nur dieses Feld, nicht die ganze lange Decke.
+
+---
+
+# Zweiter Test 0.6 (11.12.2026 abends, 6 Fotos)
+
+Fotos: `/mnt/project-files/stufe-0-6-test/fotos3/01–06.png`. Spielstand „Hotel zur wilden Heidi“ von Normans PC nachgerechnet (Felix), gegengeprüft von Leyla.
+
+## A Fehler
+
+| Nr. | Was Norman gesehen hat | Ursache / Lösung | Status |
+|---|---|---|---|
+| T-119 | Stütze zwischen „Komfort“ und „Einfach“ hilft nicht gegen die Durchbiegung | Die Stütze endete an der **sichtbaren Unterkante** der Decke, die Rechnung erwartet sie an der Deckenlinie (0,5 m höher). Jetzt rastet eine Stütze an der Unterkante ein und trägt ab dort. Alte Spielstände werden beim Laden repariert (auch Normans: 3 Stützen) | ✅ 11.12. |
+| T-120 | Bauzeit zu lang, um eine Decke noch abzustützen („gamebreaking“) | R15-1: **viermal so lange Haltezeit** vor dem Bruch: knapp überlastet (100 %) 24 Spielstunden, bei 115 % 4 Std., bei 150 % 1 Std. (vorher 6 / 1 / ¼ Std.); Stahl hält etwas länger, Mauerwerk kürzer | ✅ 11.12. |
+| T-121 | Reihenfolge der Bauliste geändert, trotzdem wurde Platz 3 weitergebaut; Ziehen rastet unschön und springt zurück | Die Liste zeigte die neue Reihenfolge auch, wenn das Spiel sie abgelehnt hatte. Jetzt baut sie sich immer neu auf; ▶ = wird gebaut, ⏸ = wartet. Ziehen beruhigt (kein Hin- und Herspringen) | ✅ 11.12. |
+| T-122 | Geplante Leitungen stehen nicht sauber nebeneinander, je nach Bau-Reihenfolge | Jede Leitung bekommt eine feste Spur (Strom oben, Wasser darunter), egal in welcher Reihenfolge gebaut | ✅ 11.12. |
+| T-123 | Wasser fehlte, obwohl eine Leitung oben im Raum lag | Kein Fehler: Die 15-m-Wasserleitung war noch im Bau (83 %). Kurz darauf fertig, daher „auf einmal da“ | ⚪ |
+| T-124 | Deckenlast nach dem Einsturz trotz weniger Räume oben erhöht | Gleiche Ursache wie T-119 (Stützen trugen nicht). Nach der Reparatur 2–23 % | ✅ 11.12. |
+| T-125 | Nach Rechtsklick aus dem Baumenü steht oben links noch die Belastungs-Legende | Legende nur noch in der Statik-Ansicht | ✅ 11.12. |
+| T-126 | Beim Tippen des Namens bewegt sich das Spielfeld | Solange ein Textfeld aktiv ist, steht die Karte | ✅ 11.12. |
+
+## D Klare Wünsche (werden umgesetzt)
+
+| Nr. | Wunsch | Umsetzung | Status |
+|---|---|---|---|
+| T-128 | Einstellungen erst beim neuen Spiel: Schwierigkeit, Fundament-Modus (danach fest), Name | Hauptmenü „Neues Spiel …“ öffnet ein eigenes Fenster mit Schwierigkeit, Name + 🎲 und Fundament-Modus; „Los geht's“ startet | ✅ 11.12. |
+| T-129 | Spielstände überschreiben, mit Hinweis | Gleicher Name → Rückfrage „… gibt es schon. Überschreiben?“ | ✅ 11.12. |
+| T-130 | 3 Autosaves, als Autosave gekennzeichnet, ältester wird überschrieben, mit Datum, Uhrzeit, Hotelname | ⟳ Autosave 1–3 je Spiel, reihum; Datum/Uhrzeit in der Zeile, Hotelname als Gruppenüberschrift | ✅ 11.12. |
+| T-131 | Je Spiel eine aufklappbare Gruppe beim Speichern und Laden | Je Spiel ein Ordner und eine Gruppe ▼/▶ mit Anzahl; laufendes Spiel und neuestes offen. Ältere Stände ohne Ordner unter „Ältere Spielstände“ | ✅ 11.12. |
+| T-132 | Mit Leertaste zu Einsturz/drohendem Einsturz springen → Spiel pausiert, in den Optionen abschaltbar | Optionen → Spiel: „Pause beim Sprung zur Gefahr“ (an) | ✅ 11.12. |
+| T-133 | Versorgung in weiter Zoomstufe schwer erkennbar → senkrechtes Oval | In der Versorgungsansicht je Raum ein Oval je Medium über die Raumhöhe, Füllstand + % darunter | ✅ 11.12. |
+
+## C Größere Wünsche → Stufe 0.7 „Leben im Haus“ (R15-2: erst Konzept, Leyla)
+
+| Nr. | Wunsch | Status |
+|---|---|---|
+| T-134 | Gäste laufen im Haus (Bad, Imbiss, später Balkon …), kommen vom Bildschirmrand, warten an der Rezeption | 🔴 Konzept |
+| T-135 | Symbol für „Zimmer belegt“ (kein Text) | 🔴 Konzept |
+| T-136 | Wartezeiten an Imbiss, Restaurant usw. | 🔴 Konzept |
+| T-137 | Reichweite von Diensten waagerecht/senkrecht, Treppe in der Nähe verkürzt; Nähe-Wert, Ansicht „Nähe“, beim Klick auf den Dienst | 🔴 Konzept |
+
+## Fragerunde R15 (an Norman) – beantwortet 11.12.
+
+1. **Zu wenig Zeit zum Abstützen:** „Mehr Zeit vor dem Bruch“ → Haltezeit ×4 (T-120).
+2. **Leben im Haus:** „Ja, Stufe 0.7 mit Konzept“ → Leyla schreibt das Konzept, Norman gibt frei.
+
+## Abgleich mit der Foto-Checkliste (Emre)
+
+- Fotos 1–5: Statik-Ansicht mit Decke je Feld (Zeile 1.6, R14-2) wirkt wie geplant; die rote Decke kam von den nicht tragenden Stützen (T-119).
+- Foto 6: Versorgungsansicht – daraus T-122 und T-133; neue Fotobitte für das Oval beim nächsten Test.
