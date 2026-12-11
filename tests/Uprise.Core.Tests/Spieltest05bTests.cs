@@ -90,4 +90,25 @@ public class Spieltest05bTests
         Assert.Equal(w.Personal.Team.Sum(m => m.LohnJeTag), lohn.Sum(a => a.Wert), 6);
         Assert.NotEmpty(Verlaufszahlen.Ausgabenanteile(w.Kasse, von, bis));
     }
+
+    [Fact]
+    public void Figurenweg_Figur_laeuft_im_Schritttempo_zum_naechsten_Platz_und_bleibt_dann_stehen()
+    {
+        var plaetze = new[] { 0.2, 0.8 };
+        // Nummer 0: Takt 1 beginnt bei 5000 ms, Weg 0,6 × 5 m = 3 m → 2500 ms Laufen nach rechts.
+        var anfang = Gaeste.Figurenweg.Berechnen(5000, 0, plaetze, 5, 6);
+        Assert.True(anfang.Laeuft);
+        Assert.Equal(0.2, anfang.Anteil, 6);
+        var mitte = Gaeste.Figurenweg.Berechnen(6250, 0, plaetze, 5, 6);
+        Assert.True(mitte.Laeuft);
+        Assert.False(mitte.NachLinks);
+        Assert.Equal(0.5, mitte.Anteil, 6);
+        Assert.InRange(mitte.Bild, 0, 5);
+        var angekommen = Gaeste.Figurenweg.Berechnen(7600, 0, plaetze, 5, 6);
+        Assert.False(angekommen.Laeuft);
+        Assert.Equal(0.8, angekommen.Anteil, 6);
+        // Danach zurück nach links; gleiche Uhr = gleiches Ergebnis (Pause friert ein).
+        Assert.True(Gaeste.Figurenweg.Berechnen(10500, 0, plaetze, 5, 6).NachLinks);
+        Assert.Equal(mitte, Gaeste.Figurenweg.Berechnen(6250, 0, plaetze, 5, 6));
+    }
 }

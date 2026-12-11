@@ -16,6 +16,8 @@ public static class Probefoto
     {
         var args = OS.GetCmdlineUserArgs();
         string? pfad = args.FirstOrDefault(a => a.StartsWith("--probefoto="))?["--probefoto=".Length..];
+        string? bogen = args.FirstOrDefault(a => a.StartsWith("--portraitbogen="))?["--portraitbogen=".Length..];
+        if (bogen is not null) { PortraitbogenSpeichern(bogen); szene.GetTree().Quit(); return true; }
         if (Eingabeprobe.Gewuenscht || pfad is not null)
         {
             // Pruefhilfen fassen die Tipps des Spielers nicht an; Tipp-Kaertchen nur mit --tipp.
@@ -162,5 +164,24 @@ public static class Probefoto
         S(BauteilArt.Stuetze, "holz", M(14, 6), M(14, 8.5));
         S(BauteilArt.Traeger, "holz", M(7, 8.5), M(15, 8.5)); // Kragarm 1 m links und rechts
         szene.Auswaehlen(11);
+    }
+
+    /// <summary>Emre: alle vier Aufgaben × 8 Personen (2 davon alt bzw. freundlich) in einem Bild, 4-fach vergrößert.</summary>
+    private static void PortraitbogenSpeichern(string pfad)
+    {
+        string[] rollen = { "rezeption", "hausmeister", "imbiss", "forscher" };
+        const int je = 8, z = 4, w = Portraitmaler.Breite, h = Portraitmaler.Hoehe;
+        var bild = Image.CreateEmpty(je * (w + 2) * z, rollen.Length * (h + 2) * z, false, Image.Format.Rgba8);
+        bild.Fill(new Color("202428"));
+        for (int r = 0; r < rollen.Length; r++)
+            for (int i = 0; i < je; i++)
+            {
+                var a = Uprise.Core.Belegschaft.Aussehen.Aus(Uprise.Core.Belegschaft.Personalabteilung.AussehenFuer(r * 37 + i + 1));
+                var p = Portraitmaler.Malen(a, rollen[r], i == 6, i == 7 || i == 3);
+                p.Resize(w * z, h * z, Image.Interpolation.Nearest);
+                bild.BlitRect(p, new Rect2I(0, 0, w * z, h * z), new Vector2I(i * (w + 2) * z, r * (h + 2) * z));
+            }
+        bild.SavePng(pfad);
+        GD.Print("Portraitbogen gespeichert: " + pfad);
     }
 }

@@ -1,7 +1,13 @@
-"""Gaeste als Pixelfiguren (Bauplan 0.4, Abschnitt 11; Gaesteklassen aus gaeste.json).
+"""Gaeste und Personal als Pixelfiguren (Bauplan 0.4, Abschnitt 11; Gaesteklassen aus gaeste.json).
 
 Jede Figur steht in einer Zelle 30 x 60 px, Fuesse auf der unteren Kante, Blick nach rechts.
 Die Darstellung spiegelt sie bei Bedarf. Etwa 1,7 m = 54 px (Massstab 32 px je Meter).
+
+Seit 11.12.2026 (Emre, Animations-Grundsatz DR 1.5, Norman 10.12.2026): je Figur ein Stehbild und
+LAUFBILDER Laufbilder als Daumenkino ohne Ueberblendung. Wohin eine Figur laeuft, rechnet das Spiel.
+Erst werden die Merkmale gezogen (immer in derselben Reihenfolge wie frueher, damit die Stehbilder gleich
+bleiben), dann wird jedes Bild aus denselben Merkmalen gemalt. Personal (Rezeption, Imbiss, Forschung,
+Hausmeister) traegt Dienstkleidung und kein Gepaeck.
 """
 import random
 
@@ -9,75 +15,171 @@ from pixel import P, hexc, dunkler, heller, Leinwand, figur_kontur
 
 ZELLE_B, ZELLE_H = 30, 60
 FUSS_X = 14  # Mitte zwischen den Fuessen, von links in der Zelle
+LAUFBILDER = 6
 
 HAARE = [hexc('2a1a10'), hexc('6a4020'), hexc('c09040'), hexc('1a1a1a'), hexc('8a8a86'), hexc('a04a2a')]
 
+# Dienstkleidung: Oberteil, Hose, Schuhe, Besonderheit
+DIENST = {
+    'rezeption': (hexc('a8382a'), hexc('2a2a34'), 'iron', 'blazer'),
+    'imbiss': (hexc('ecebe4'), hexc('3a3a3a'), 'iron', 'koch'),
+    'forscher': (hexc('e6e6e2'), hexc('3a4a3a'), 'iron', 'kittel'),
+    'hausmeister': (hexc('3a5a8a'), hexc('3a5a8a'), 'leder', 'latz'),
+}
 
-def figur(rng, klasse):
-    cv = Leinwand(ZELLE_B, ZELLE_H)
-    x, fy = 8, ZELLE_H
-    haut = P['skin'][rng.choice((0, 1, 1, 2))]
-    haar = rng.choice(HAARE)
+# Laufzyklus: (Versatz nahes Bein, Versatz fernes Bein, Koerper tiefer, gehobenes Bein) je Bild
+SCHRITTE = [(3, -3, 0, None), (1, -1, 1, None), (0, 0, 0, 'fern'), (-3, 3, 0, None), (-1, 1, 1, None), (0, 0, 0, 'nah')]
+# Armschwung: Versatz der Hand am nahen Arm (gegengleich zum nahen Bein)
+ARME = [-2, -1, 0, 2, 1, 0]
+
+
+def merkmale(rng, klasse):
+    """Alle Zufallsentscheidungen einer Figur, in der Reihenfolge des alten Zeichners (Stehbilder bleiben gleich)."""
+    m = {'klasse': klasse}
+    m['haut'] = P['skin'][rng.choice((0, 1, 1, 2))]
+    m['haar'] = rng.choice(HAARE)
+    if klasse in DIENST:
+        m['hemd'], m['hose'], schuh, m['dienst'] = DIENST[klasse]
+        m['schuh'] = P['iron'][0] if schuh == 'iron' else hexc('5a3a22')
+        m['kurz'] = False
+        m['krawatte'] = None
+        m['frisur'] = rng.choice(['kurz', 'lang', 'kurz', 'glatze'])
+        m['brille'] = rng.random() < 0.25
+        return m
     if klasse == 'rucksack':
-        hemd = rng.choice([hexc('c84a3a'), hexc('d8b040'), hexc('5a8a4a'), hexc('3a9a8a'), hexc('d87a3a')])
-        hose = rng.choice([hexc('4a5a3a'), hexc('3a4a6a'), hexc('6a5a3a')])
-        schuh = hexc('5a3a22')
+        m['hemd'] = rng.choice([hexc('c84a3a'), hexc('d8b040'), hexc('5a8a4a'), hexc('3a9a8a'), hexc('d87a3a')])
+        m['hose'] = rng.choice([hexc('4a5a3a'), hexc('3a4a6a'), hexc('6a5a3a')])
+        m['schuh'] = hexc('5a3a22')
     else:
-        hemd = rng.choice([hexc('3a7a9a'), hexc('2a3a5a'), hexc('6a2a3a'), hexc('d8d0c0'), hexc('4a4a52')])
-        hose = rng.choice([hexc('2a2a34'), hexc('3a3a3a'), hexc('4a3a2a')])
-        schuh = P['iron'][0]
+        m['hemd'] = rng.choice([hexc('3a7a9a'), hexc('2a3a5a'), hexc('6a2a3a'), hexc('d8d0c0'), hexc('4a4a52')])
+        m['hose'] = rng.choice([hexc('2a2a34'), hexc('3a3a3a'), hexc('4a3a2a')])
+        m['schuh'] = P['iron'][0]
+    m['kurz'] = klasse == 'rucksack' and rng.random() < 0.6
+    m['krawatte'] = rng.choice([hexc('b43c34'), hexc('3e5c94')]) if klasse == 'standard' and rng.random() < 0.5 else None
+    m['frisur'] = rng.choice(['kurz', 'lang', 'glatze', 'muetze'] if klasse == 'rucksack' else ['kurz', 'lang', 'kurz', 'glatze'])
+    if m['frisur'] == 'muetze':
+        m['muetze'] = rng.choice([hexc('b43c34'), hexc('3e5c94'), hexc('d8b040')])
+    m['brille'] = rng.random() < 0.25
+    if klasse == 'rucksack':
+        m['rucksack'] = rng.choice([hexc('3a6a3a'), hexc('8a3a2a'), hexc('3a5a8a'), hexc('d87a3a')])
+        m['isomatte'] = rng.choice([hexc('5a9a6a'), hexc('c8a040')]) if rng.random() < 0.6 else None
+    else:
+        m['koffer'] = rng.choice([hexc('8a3a2a'), hexc('3a5a7a'), hexc('2a2a2a'), hexc('6a5a3a')])
+    return m
+
+
+def _bein(cv, hx, oben, unten, versatz, farbe, breite=3):
+    """Bein von der Huefte (hx, oben) bis zum Fuss (hx + versatz, unten), schraeg Zeile fuer Zeile."""
+    hoehe = unten - oben
+    for r in range(hoehe):
+        x = hx + round(versatz * r / max(1, hoehe - 1))
+        cv.hline(x, oben + r, breite, farbe)
+
+
+def zeichne(m, bild=None):
+    """Eine Figur aus ihren Merkmalen. bild=None: Stehbild (wie frueher), sonst Laufbild 0..LAUFBILDER-1."""
+    cv = Leinwand(ZELLE_B, ZELLE_H)
+    klasse = m['klasse']
+    x, fy = 8, ZELLE_H
+    haut, haar, hemd, hose, schuh = m['haut'], m['haar'], m['hemd'], m['hose'], m['schuh']
+    nah, fern, tief, gehoben = SCHRITTE[bild] if bild is not None else (0, 0, 0, None)
+    arm = ARME[bild] if bild is not None else 0
     h = 52
-    top = fy - h
-    cv.rect(x + 1, fy - 2, 4, 2, schuh); cv.rect(x + 7, fy - 2, 5, 2, schuh)
-    if klasse == 'rucksack' and rng.random() < 0.6:  # kurze Hose
-        cv.rect(x + 2, fy - 12, 3, 10, haut); cv.rect(x + 7, fy - 12, 3, 10, dunkler(haut, .85))
-        cv.rect(x + 2, fy - 24, 8, 12, hose); cv.vline(x + 7, fy - 22, 10, dunkler(hose))
+    top = fy - h + tief
+    # Beine und Schuhe (gehobenes Bein endet 2 px hoeher)
+    fuss_nah = fy - (2 if gehoben == 'nah' else 0)
+    fuss_fern = fy - (2 if gehoben == 'fern' else 0)
+    if bild is None:
+        cv.rect(x + 1, fy - 2, 4, 2, schuh); cv.rect(x + 7, fy - 2, 5, 2, schuh)
+        if m['kurz']:
+            cv.rect(x + 2, fy - 12, 3, 10, haut); cv.rect(x + 7, fy - 12, 3, 10, dunkler(haut, .85))
+            cv.rect(x + 2, fy - 24, 8, 12, hose); cv.vline(x + 7, fy - 22, 10, dunkler(hose))
+        else:
+            cv.rect(x + 2, fy - 22, 3, 20, hose); cv.rect(x + 7, fy - 22, 3, 20, dunkler(hose)); cv.rect(x + 2, fy - 24, 8, 3, hose)
     else:
-        cv.rect(x + 2, fy - 22, 3, 20, hose); cv.rect(x + 7, fy - 22, 3, 20, dunkler(hose)); cv.rect(x + 2, fy - 24, 8, 3, hose)
-    cv.hline(x + 2, fy - 25, 8, P['wood_dark'][1])
+        # fernes Bein zuerst (liegt hinten), dann das nahe
+        for hx, v, fuss, farbe in ((x + 7, fern, fuss_fern, dunkler(hose)), (x + 2, nah, fuss_nah, hose)):
+            if m['kurz']:
+                _bein(cv, hx, fy - 22 + tief, fuss - 12, v * 0.45, farbe)
+                _bein(cv, hx + round(v * 0.45), fuss - 12, fuss - 2, v * 0.55, haut if farbe == hose else dunkler(haut, .85))
+            else:
+                _bein(cv, hx, fy - 22 + tief, fuss - 2, v, farbe)
+            sx = hx + v - 1
+            cv.rect(sx, fuss - 2, 5 if hx == x + 7 else 4, 2, schuh)
+        cv.rect(x + 2, fy - 24 + tief, 8, 3 if not m['kurz'] else 4, hose)
+    cv.hline(x + 2, fy - 25 + tief, 8, P['wood_dark'][1])
+    # Oberkoerper
     cv.rect(x + 1, top + 12, 10, 16, hemd); cv.vline(x + 10, top + 12, 16, dunkler(hemd))
-    if klasse == 'standard' and rng.random() < 0.5:  # Hemdkragen und Krawatte
+    dienst = m.get('dienst')
+    if dienst == 'blazer':  # helles Hemd im Ausschnitt, Namensschild
+        cv.p(x + 5, top + 12, P['white'][3]); cv.p(x + 6, top + 12, P['white'][3]); cv.p(x + 6, top + 13, P['white'][3])
+        cv.p(x + 8, top + 15, hexc('e0b040'))
+    elif dienst == 'koch':  # Halstuch, Knoepfe, Muetze
+        cv.hline(x + 3, top + 12, 6, hexc('c83a2e'))
+        cv.p(x + 4, top + 16, P['white'][0]); cv.p(x + 4, top + 20, P['white'][0])
+    elif dienst == 'kittel':  # gruenes Hemd unter dem Kittel, Stift
+        cv.rect(x + 4, top + 12, 3, 6, hexc('4a7a4a')); cv.p(x + 8, top + 14, hexc('3a5a9a'))
+        cv.rect(x + 1, top + 26, 10, 4, hemd); cv.vline(x + 10, top + 26, 4, dunkler(hemd))
+    elif dienst == 'latz':  # graues Hemd, Latz mit Traegern
+        cv.rect(x + 1, top + 12, 10, 6, hexc('8a8e92')); cv.vline(x + 3, top + 12, 6, hemd); cv.vline(x + 8, top + 12, 6, hemd)
+        cv.p(x + 3, top + 18, hexc('e0b040')); cv.p(x + 8, top + 18, hexc('e0b040'))
+    elif m['krawatte'] is not None:  # Hemdkragen und Krawatte
         cv.p(x + 4, top + 12, P['white'][3]); cv.p(x + 7, top + 12, P['white'][3])
-        cv.vline(x + 6, top + 13, 8, rng.choice([hexc('b43c34'), hexc('3e5c94')]))
-    cv.rect(x - 1, top + 13, 2, 13, dunkler(hemd)); cv.rect(x - 1, top + 26, 2, 3, haut)
-    cv.rect(x + 11, top + 13, 2, 9, hemd); cv.rect(x + 11, top + 22, 2, 3, haut)
+        cv.vline(x + 6, top + 13, 8, m['krawatte'])
+    # Arme: der ferne haengt hinten, der nahe schwingt beim Laufen
+    cv.rect(x - 1 - arm // 2, top + 13, 2, 13, dunkler(hemd)); cv.rect(x - 1 - arm // 2, top + 26, 2, 3, haut)
+    cv.rect(x + 11, top + 13, 2, 9, hemd); cv.rect(x + 11 + arm, top + 22, 2, 3, haut)
+    # Kopf
     cv.rect(x + 5, top + 10, 2, 2, dunkler(haut, .85))
     cv.rect(x + 2, top + 2, 8, 7, haut); cv.hline(x + 3, top + 1, 6, haut); cv.hline(x + 3, top + 9, 6, haut)
-    frisur = rng.choice(['kurz', 'lang', 'glatze', 'muetze'] if klasse == 'rucksack' else ['kurz', 'lang', 'kurz', 'glatze'])
+    frisur = m['frisur']
     if frisur == 'kurz':
         cv.hline(x + 3, top, 6, haar); cv.rect(x + 2, top + 1, 8, 2, haar); cv.vline(x + 2, top + 1, 5, haar)
     elif frisur == 'lang':
         cv.hline(x + 3, top, 6, haar); cv.rect(x + 2, top + 1, 8, 2, haar); cv.rect(x + 1, top + 1, 2, 11, haar)
     elif frisur == 'muetze':
-        c = rng.choice([hexc('b43c34'), hexc('3e5c94'), hexc('d8b040')])
+        c = m['muetze']
         cv.rect(x + 2, top - 1, 8, 4, c); cv.hline(x + 2, top + 2, 8, P['white'][3]); cv.p(x + 6, top - 2, P['white'][3])
     else:
         cv.vline(x + 2, top + 3, 3, haar)
+    if dienst == 'koch':
+        cv.rect(x + 2, top - 3, 8, 4, P['white'][3]); cv.hline(x + 2, top + 1, 8, P['white'][2])
     cv.p(x + 1, top + 5, dunkler(haut, .85))
     cv.p(x + 7, top + 5, P['iron'][0]); cv.p(x + 8, top + 8, dunkler(haut, .8))
-    if rng.random() < 0.25:  # Brille
+    if m['brille']:
         cv.hline(x + 6, top + 5, 4, P['iron'][1])
+    # Gepaeck
     if klasse == 'rucksack':
-        rc = rng.choice([hexc('3a6a3a'), hexc('8a3a2a'), hexc('3a5a8a'), hexc('d87a3a')])
+        rc = m['rucksack']
         cv.rect(x - 4, top + 12, 6, 17, rc); cv.vline(x - 4, top + 12, 17, dunkler(rc)); cv.hline(x - 4, top + 12, 6, heller(rc))
         cv.rect(x - 3, top + 22, 4, 4, dunkler(rc, .85))
-        if rng.random() < 0.6:  # Isomatte
-            cv.rect(x - 5, top + 9, 8, 3, rng.choice([hexc('5a9a6a'), hexc('c8a040')]))
-    else:
-        kc = rng.choice([hexc('8a3a2a'), hexc('3a5a7a'), hexc('2a2a2a'), hexc('6a5a3a')])
-        kx = x + 11
+        if m['isomatte'] is not None:
+            cv.rect(x - 5, top + 9, 8, 3, m['isomatte'])
+    elif 'koffer' in m:
+        kc = m['koffer']
+        kx = x + 11 + arm
         cv.rect(kx, top + 25, 10, 14, kc); cv.outline(kx, top + 25, 10, 14, dunkler(kc, .6))
         cv.hline(kx + 3, top + 24, 4, P['iron'][2]); cv.hline(kx + 1, top + 31, 8, dunkler(kc, .8))
     figur_kontur(cv)
     return cv
 
 
+def figur(rng, klasse):
+    """Stehbild wie frueher (fuer alte Aufrufer)."""
+    return zeichne(merkmale(rng, klasse))
+
+
 def figurenbogen(klassen, je_klasse, startzahl):
-    """Alle Figuren in einem Bild: eine Zeile je Klasse, je_klasse Spalten."""
+    """Alle Figuren in einem Bild: je Klasse je_klasse Zeilen (eine je Person), Spalte 0 = Stehbild,
+    Spalten 1..LAUFBILDER = Laufbilder. Gleiche Startzahl je Klasse wie frueher: gleiche Personen."""
     from PIL import Image
-    bogen = Image.new('RGBA', (ZELLE_B * je_klasse, ZELLE_H * len(klassen)), (0, 0, 0, 0))
+    bogen = Image.new('RGBA', (ZELLE_B * (1 + LAUFBILDER), ZELLE_H * je_klasse * len(klassen)), (0, 0, 0, 0))
     for z, k in enumerate(klassen):
         rng = random.Random(startzahl + z)
         for s in range(je_klasse):
-            bogen.alpha_composite(figur(rng, k).img, (s * ZELLE_B, z * ZELLE_H))
+            m = merkmale(rng, k)
+            y = (z * je_klasse + s) * ZELLE_H
+            bogen.alpha_composite(zeichne(m).img, (0, y))
+            for b in range(LAUFBILDER):
+                bogen.alpha_composite(zeichne(m, b).img, ((1 + b) * ZELLE_B, y))
     return bogen

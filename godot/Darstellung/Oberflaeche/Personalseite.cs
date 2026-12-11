@@ -75,7 +75,7 @@ public partial class Personalseite : VBoxContainer
         // T-89: auch ein Klick aufs Bild öffnet die Akte.
         var bild = new TextureButton
         {
-            TextureNormal = Portraitmaler.Bild(m), CustomMinimumSize = new Vector2(24, 30), IgnoreTextureSize = true,
+            TextureNormal = Portraitmaler.Bild(m), CustomMinimumSize = new Vector2(32, 40), IgnoreTextureSize = true,
             StretchMode = TextureButton.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Nearest,
             TooltipText = T("Personalakte öffnen"), MouseDefaultCursorShape = CursorShape.PointingHand,
         };

@@ -13,7 +13,7 @@ public partial class BauAnsicht
     private static readonly Color Rucksackfarbe = new("e0a040");
     private static readonly Color Standardfarbe = new("5aa0e0");
     private static readonly Color Hautfarbe = new("f0c8a0");
-    private static readonly float[] Plaetze = { 0.72f, 0.5f, 0.35f, 0.6f };
+    private static readonly double[] Plaetze = { 0.72, 0.5, 0.35, 0.6 };
 
     public Gaestesystem? Gaeste { get; set; }
 
@@ -29,13 +29,27 @@ public partial class BauAnsicht
     /// <summary>Takt für Platzwechsel der Figuren (alle 5 s bei 1×).</summary>
     private long Spielfeldtakt => (long)(_spielfeldMs / Platzwechsel);
 
-    /// <summary>Arbeitsplätze: Raumart → Rolle des Personals, das dort steht (T-76).</summary>
-    private static readonly Dictionary<string, (string Rolle, Color Farbe)> Arbeitsplaetze = new()
+    /// <summary>Arbeitsplätze: Raumart → Rolle des Personals, Ersatzfarbe ohne Grafik, Plätze, zwischen denen es hin und her geht (T-76).</summary>
+    private static readonly Dictionary<string, (string Rolle, Color Farbe, double[] Plaetze)> Arbeitsplaetze = new()
     {
-        ["rezeption"] = ("rezeption", new Color("b03a2e")),
-        ["imbiss"] = ("imbiss", new Color("e8e8e8")),
-        ["planungsbuero"] = ("forscher", new Color("3a7a4a")),
+        ["rezeption"] = ("rezeption", new Color("b03a2e"), new[] { 0.12, 0.22 }),
+        ["imbiss"] = ("imbiss", new Color("e8e8e8"), new[] { 0.15, 0.4 }),
+        ["planungsbuero"] = ("forscher", new Color("3a7a4a"), new[] { 0.15, 0.45 }),
     };
+
+    /// <summary>Der Hausmeister läuft im Raum hin und her, den er gerade ausbessert.</summary>
+    private static readonly double[] HausmeisterPlaetze = { 0.15, 0.85 };
+
+    /// <summary>
+    /// Figur an ihrem Platz im Raum zeichnen (DR 1.5): wohin sie läuft, rechnet <see cref="Figurenweg"/>; das Bild ist ein
+    /// Daumenkino aus dem Figurenbogen. Ohne Grafik: Platzhalterfigur.
+    /// </summary>
+    private void FigurImRaum(Rect2 f, double breiteM, string klasse, int nummer, IReadOnlyList<double> plaetze, Color ersatz)
+    {
+        var s = Figurenweg.Berechnen(_spielfeldMs, nummer, plaetze, breiteM, Grafik?.Laufbilder ?? 0);
+        var boden = new Vector2(f.Position.X + f.Size.X * (float)Math.Min(0.9, s.Anteil), f.End.Y);
+        if (!ZeichneGastBild(boden, klasse, nummer, s.NachLinks, null, s.Laeuft ? s.Bild : null)) Figur(boden, ersatz);
+    }
 
     /// <summary>
     /// Personal steht sichtbar an seinem Arbeitsplatz (Norman 10.12.2026, T-76): Ist eine Kraft angestellt, steht sie dort,
@@ -48,19 +62,21 @@ public partial class BauAnsicht
         int h = Raeume.Katalog.RaumhoeheM;
         foreach (var r in Raeume.Raeume.Where(r => r.Benutzbar && Arbeitsplaetze.ContainsKey(r.ArtId)))
         {
-            var (rolle, farbe) = Arbeitsplaetze[r.ArtId];
+            var (rolle, farbe, plaetze) = Arbeitsplaetze[r.ArtId];
             var f = RaumFlaeche(r.VonM, r.BisM, r.Stockwerk, h);
             if (rolle == "rezeption" && PersonalZahl(rolle) > 0 && !Gaeste.RezeptionJetztOffen)
                 // Eine Kraft arbeitet nur tagsüber: nachts ist der Tresen leer (T-98).
                 Text(new Vector2(f.GetCenter().X, f.End.Y - 10 / Kamera.Faktor), Gaeste.RezeptionNachtsSchild, 11, new Color("ffd890"));
             else if (PersonalZahl(rolle) > 0)
-            {
-                var boden = new Vector2(f.Position.X + f.Size.X * 0.15f, f.End.Y);
-                if (!ZeichneGastBild(boden, "standard", r.Id * 31, false, farbe)) Figur(boden, farbe);
-            }
+                FigurImRaum(f, r.BreiteM, rolle, r.Id * 31, plaetze, farbe);
             else
                 Text(new Vector2(f.GetCenter().X, f.End.Y - 10 / Kamera.Faktor), T("unbesetzt"), 11, new Color("ffb0a0"));
         }
+        // Hausmeister: im Raum, den er als Nächstes ausbessert (der schlechteste, wie im Kern).
+        if (PersonalZahl("hausmeister") > 0
+            && Raeume.Raeume.Where(r => r.Benutzbar && r.Zustand < 1).MinBy(r => r.Zustand) is { } baustelle)
+            FigurImRaum(RaumFlaeche(baustelle.VonM, baustelle.BisM, baustelle.Stockwerk, h), baustelle.BreiteM,
+                "hausmeister", baustelle.Id * 17, HausmeisterPlaetze, new Color("3a5a8a"));
     }
 
     private void ZeichneGaeste()
@@ -72,25 +88,18 @@ public partial class BauAnsicht
         int nebeneinander = 0;
         foreach (var g in Gaeste.Gaeste)
         {
-            Rect2 f;
-            float versatz;
             if (amTresen.Contains(g.Id) && rezeption is not null)
             {
-                f = RaumFlaeche(rezeption.VonM, rezeption.BisM, rezeption.Stockwerk, h);
-                versatz = 0.25f + 0.18f * nebeneinander++;
+                // Am Tresen stehen die Gäste nebeneinander und schauen nach links (zur Rezeption hin).
+                var f = RaumFlaeche(rezeption.VonM, rezeption.BisM, rezeption.Stockwerk, h);
+                var boden = new Vector2(f.Position.X + f.Size.X * Math.Min(0.9f, 0.25f + 0.18f * nebeneinander++), f.End.Y);
+                if (!ZeichneGastBild(boden, g.KlasseId, g.Id, true))
+                    Figur(boden, g.KlasseId == "rucksack" ? Rucksackfarbe : Standardfarbe);
             }
             else if (Raeume.Finde(g.ZimmerId) is { } zimmer)
-            {
-                f = RaumFlaeche(zimmer.VonM, zimmer.BisM, zimmer.Stockwerk, h);
-                // T-80: mal am Bett, mal am Fenster, mal in der Mitte; wechselt alle paar Sekunden.
-                versatz = Plaetze[(int)((Spielfeldtakt + g.Id) % Plaetze.Length)];
-            }
-            else continue;
-            var boden = new Vector2(f.Position.X + f.Size.X * Math.Min(0.9f, versatz), f.End.Y);
-            // Am Tresen schauen die Gaeste nach links (zur Rezeption hin), im Zimmer je nach Nummer mal so, mal so.
-            bool links = amTresen.Contains(g.Id) || (g.Id + Spielfeldtakt) % 2 == 1;
-            if (!ZeichneGastBild(boden, g.KlasseId, g.Id, links))
-                Figur(boden, g.KlasseId == "rucksack" ? Rucksackfarbe : Standardfarbe);
+                // T-80 + DR 1.5: mal am Bett, mal am Fenster, mal in der Mitte; dazwischen läuft der Gast hin.
+                FigurImRaum(RaumFlaeche(zimmer.VonM, zimmer.BisM, zimmer.Stockwerk, h), zimmer.BreiteM, g.KlasseId, g.Id,
+                    Plaetze, g.KlasseId == "rucksack" ? Rucksackfarbe : Standardfarbe);
         }
     }
 

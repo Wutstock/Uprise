@@ -15,7 +15,7 @@ public partial class Personalakte : Control
 {
     private readonly TextureRect _bild = new()
     {
-        CustomMinimumSize = new Vector2(Portraitmaler.Breite * 6, Portraitmaler.Hoehe * 6),
+        CustomMinimumSize = new Vector2(Portraitmaler.Breite * 3, Portraitmaler.Hoehe * 3),
         ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
         TextureFilter = TextureFilterEnum.Nearest,
     };
