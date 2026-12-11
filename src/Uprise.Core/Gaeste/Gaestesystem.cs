@@ -99,6 +99,9 @@ public sealed class Gaestesystem : ISpielsystem
     /// des neuen Tages alle noch „gestern um Mitternacht“ an.</summary>
     private Kalender Jetzt => new(Math.Round(_minuten(), 4));
 
+    /// <summary>Uhrzeit der Gäste (für die Figuren, Stufe 0.7 Teil D).</summary>
+    public Kalender Uhrzeit => Jetzt;
+
     // ---------- Rezeption ----------
 
     public int Rezeptionskraefte => _personal().Count(k => k.Rolle == "rezeption");
@@ -200,6 +203,7 @@ public sealed class Gaestesystem : ISpielsystem
         double imTag = k.Spielminuten % Kalender.MinutenJeTag;
         _heute.Clear();
         _heute.AddRange(PlanFuer(k).Where(a => a.Minute >= imTag));
+        GaengePlanen(k.Tag);
         Geaendert?.Invoke();
     }
 
@@ -220,6 +224,8 @@ public sealed class Gaestesystem : ISpielsystem
         CheckinsHeute = 0;
         _heute.Clear();
         _heute.AddRange(PlanFuer(heute));
+        _rezeptionFrei.Clear();
+        GaengePlanen(heute.Tag);
         Geaendert?.Invoke();
     }
 
@@ -240,9 +246,8 @@ public sealed class Gaestesystem : ISpielsystem
     /// </summary>
     private void AndrangRechnen(int tag)
     {
-        var offene = Imbisse.Offene();
-        var ergebnis = _andrang.Tag(_gaeste, _markt.BadZuteilung(), z => offene.Count == 0 ? null : Imbisse.Fuer(z, offene),
-            _regeln.Imbiss.Anteil * Arbeitsfaktor("imbiss"), Zufall.Fuer(_startzahl(), tag, -1));
+        if (_geplantTag != tag) GaengePlanen(tag); // z. B. gleich nach dem Laden
+        var ergebnis = _andrang.Ergebnis();
         Gestern = ergebnis;
         for (int i = 0; i < _gaeste.Count; i++)
             if (ergebnis.Abzug.TryGetValue(_gaeste[i].Id, out double minus))
@@ -251,6 +256,60 @@ public sealed class Gaestesystem : ISpielsystem
         if (kaeufer == 0) return;
         _kasse.Buchen(Buchungsgruppe.Imbiss, T("Imbiss: {0} Gäste", kaeufer), kaeufer * _regeln.Imbiss.Umsatz, tag: tag);
         _kasse.Buchen(Buchungsgruppe.Imbiss, T("Imbiss: Wareneinsatz"), -kaeufer * _regeln.Imbiss.Wareneinsatz, tag: tag);
+    }
+
+    /// <summary>Für welchen Tag die Gänge geplant sind (−1 = noch keiner).</summary>
+    private int _geplantTag = -1;
+
+    /// <summary>Wann die Rezeptionskräfte heute wieder frei sind (Minute im Tag), Stufe 0.7, Teil D.</summary>
+    private readonly List<double> _rezeptionFrei = new();
+
+    /// <summary>
+    /// Stufe 0.7, Teil D: Gänge aller Gäste für diesen Tag planen. Jeder Gast hat seinen eigenen Zufall (Startzahl, Tag,
+    /// Gast), darum ergibt ein geladener Stand dieselben Gänge. Wer heute abreist, geht nur noch vor der Abreise.
+    /// </summary>
+    private void GaengePlanen(int tag)
+    {
+        _andrang.Leeren();
+        _geplantTag = tag;
+        foreach (var g in _gaeste.OrderBy(g => g.Id)) GaengeEintragen(g, tag);
+    }
+
+    private void GaengeEintragen(Gast g, int tag)
+    {
+        if (_plan.Finde(g.ZimmerId) is not { } zimmer) return;
+        var offene = Imbisse.Offene();
+        var bad = _markt.BadZuteilung().TryGetValue(zimmer.Id, out int badId) ? _plan.Finde(badId) : null;
+        var imbiss = offene.Count == 0 ? null : Imbisse.Fuer(zimmer, offene);
+        double ab = g.AnkunftTag == tag ? g.AnkunftMinute + g.Checkinwarte + Checkinminuten : 0;
+        double bis = g.AbreiseTag <= tag ? _regeln.AbreiseStunde * 60 : Kalender.MinutenJeTag;
+        _andrang.Eintragen(g, zimmer, bad, imbiss, _regeln.Imbiss.Anteil * Arbeitsfaktor("imbiss"), Zufall.Fuer(_startzahl(), tag, 70_000 + g.Id), ab, bis);
+    }
+
+    /// <summary>Wie lange ein Check-in dauert (Spielminuten, Bauplan 0.7 Teil C/D: 5).</summary>
+    public double Checkinminuten => _regeln.Dienste.TryGetValue("rezeption", out var d) ? d.BedienMinuten : 5;
+
+    /// <summary>Gänge zu Bad und Imbiss heute (für die Figuren, Teil D).</summary>
+    public IReadOnlyList<Gang> GaengeHeute
+    {
+        get
+        {
+            if (_geplantTag != Jetzt.Tag) GaengePlanen(Jetzt.Tag);
+            return _andrang.Ergebnis().Gaenge;
+        }
+    }
+
+    /// <summary>Wie lange ein Gast, der jetzt ankommt, an der Rezeption warten müsste (alle Kräfte beschäftigt).</summary>
+    private double RezeptionWarten(double minute)
+    {
+        while (_rezeptionFrei.Count < Math.Max(1, Rezeptionskraefte)) _rezeptionFrei.Add(0);
+        return Math.Max(0, _rezeptionFrei.Min() - minute);
+    }
+
+    private void RezeptionBelegen(double minute, double warte)
+    {
+        int i = _rezeptionFrei.IndexOf(_rezeptionFrei.Min());
+        _rezeptionFrei[i] = minute + warte + Checkinminuten;
     }
 
     /// <summary>Andrang an Bad und Imbiss gestern (Stufe 0.7, Teil C), für Raumfenster und Meldungen.</summary>
@@ -371,6 +430,10 @@ public sealed class Gaestesystem : ISpielsystem
             : !RezeptionOffen(k.Stunde) ? RezeptionZuGrund
             : CheckinsHeute >= CheckinsMoeglich ? T("Rezeption überlastet")
             : null;
+        // Stufe 0.7, Teil D: Sind alle Rezeptionskräfte beschäftigt, stellt sich der Gast an; zu lange wartet er nicht.
+        double warte = grund is null ? RezeptionWarten(a.Minute) : 0;
+        double geduld = _regeln.Warten.Geduld.GetValueOrDefault(klasse.Id, 1);
+        if (grund is null && warte > _regeln.Warten.AufgebenMinuten * geduld + 1e-9) grund = T("zu lange Schlange an der Rezeption");
         Zimmerangebot? wahl = null, wunsch = null;
         if (grund is null)
         {
@@ -394,7 +457,11 @@ public sealed class Gaestesystem : ISpielsystem
         }
         var z = Zufall.Fuer(_startzahl(), k.Tag, NaechsteId);
         int naechte = z.Next(klasse.NaechteMin, klasse.NaechteMax + 1);
-        _gaeste.Add(new Gast(NaechsteId++, klasse.Id, wahl.Raum.Id, k.Tag, k.Tag + naechte, wahl.Preis, wahl.Bereitschaft, wahl.Mangelhaft, a.Art, a.Minute));
+        var gast = new Gast(NaechsteId++, klasse.Id, wahl.Raum.Id, k.Tag, k.Tag + naechte, wahl.Preis, wahl.Bereitschaft, wahl.Mangelhaft, a.Art, a.Minute,
+            _regeln.Warten.Abzug(warte / geduld), warte);
+        _gaeste.Add(gast);
+        RezeptionBelegen(a.Minute, warte);
+        if (_geplantTag == k.Tag) GaengeEintragen(gast, k.Tag);
         CheckinsHeute++;
         Merken(true, wahl.Raum.Id);
     }
@@ -499,6 +566,9 @@ public sealed class Gaestesystem : ISpielsystem
         _belegung.Clear();
         NaechsteId = 1;
         CheckinsHeute = 0;
+        _andrang.Leeren();
+        _geplantTag = -1;
+        _rezeptionFrei.Clear();
         Geaendert?.Invoke();
     }
 
