@@ -1,7 +1,7 @@
 # Bauplan Stufe 0.6 – Betrieb und Komfort
 
-**Fassung:** 0.2 · **Datum:** 11.12.2026 · **Rollen:** Leyla (Spielregeln, Zahlen), Felix (Programmteile) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Felix (Technik) ✅, siehe Abschnitte 14 und 15
-**Status:** 🟡 Entwurf zur Freigabe. Runde 1 beantwortet (Norman 11.12.2026: „1. Gleich alles 2. Vorschlag von selbst“): 0.6 wird **nicht** geteilt, Betrieb und Komfort kommen zusammen; Müllabfuhr kommt von selbst. Runde 2 in Abschnitt 13.
+**Fassung:** 1.0 · **Datum:** 11.12.2026 · **Rollen:** Leyla (Spielregeln, Zahlen), Felix (Programmteile) · **Prüfung:** Emre (Verständlichkeit, Bedienung) ✅ und Felix (Technik) ✅, siehe Abschnitte 14 und 15
+**Status:** ✅ freigegeben (Norman 11.12.2026: „1 und 2. So Freigegeben“ – F3 und F4). Früher: 🟡 Entwurf. Runde 1 beantwortet (Norman 11.12.2026: „1. Gleich alles 2. Vorschlag von selbst“): 0.6 wird **nicht** geteilt, Betrieb und Komfort kommen zusammen; Müllabfuhr kommt von selbst. Runde 2 beantwortet (Abschnitt 13).
 **Grundlage:** Designreferenz v0.30 (3.6 Fenster und Tageslicht; 7.4 Bedürfnisse; 7.5 Lärm und Wärme als Mischform; 7.7 Raumklima „stickig“; 1.6 Ruf; 3.3 „Reichweite von Imbiss“ R12-1; 4.6 Müll mit Abstellraum T-62/R11; 7.x Reinigung; 8.4 „erst extern, dann eigen“; 9 Personal mit Stimmung R10/A-P1; Fahrplan 0.6), `kosten.json` (Reinigung extern 3 € je belegter Nacht, 3 € je Gemeinschaftsraum und Tag), `personal.json` (Stimmung A-P1), `docs/Code-Richtlinie.md`.
 
 **Statuszeichen:** ✅ erledigt · 🟡 halboffen · 🔴 offen · ⏸ zurückgestellt · ⚪ nicht mehr benötigt
@@ -41,7 +41,7 @@ Im Fahrplan heißt 0.6 „Komfort“ (Lärm, Wärme, Tageslicht, Wohlfühl-Bedü
 | 2 | die Reinigungsfirma an- oder abbestellen | Verwaltung → **Dienstleister** → Reinigungsfirma (Kosten je Tag stehen dabei) |
 | 3 | eigene Reinigungskräfte einstellen | erst Forschung **Hauswirtschaft 1**, dann Verwaltung → Personal → Bewerber „Reinigung“ |
 | 4 | sehen, wie voll die Sammelstelle ist | Abstellraum anklicken: „Müll 14 von 20 Säcken“; Säcke sind im Raum zu sehen |
-| 5 | den Rhythmus der Müllabfuhr wählen | Verwaltung → Dienstleister → Müllabfuhr: täglich, alle 2 Tage, alle 3 Tage (falls Norman F2 so entscheidet) |
+| 5 | den Rhythmus der Müllabfuhr wählen | Verwaltung → Dienstleister → Müllabfuhr: täglich, alle 2 Tage (Standard), alle 3 Tage; sie kommt von selbst (Norman F2) |
 | 6 | sehen, wohin ein Imbiss reicht | Imbiss anklicken: Wirkbereich wird hell, Zimmer außerhalb gedimmt |
 | 7 | sehen, wie es dem Personal geht | Personalakte: Stimmung mit Tagen („überlastet seit 2 Tagen“); Warnung ⚠ bei Kündigungsgefahr |
 | 8 | sehen, wo es laut oder kalt ist | Ansichten **Lärm** und **Wärme** (T halten); Infofenster nennt den Grund |
@@ -265,12 +265,12 @@ Alle Regeln als Klassen mit einer Aufgabe, Werte in Dateien, Abhängigkeiten üb
 | F1 ✅ | 0.6 teilen in Betrieb und Komfort? | **Nein, alles zusammen in 0.6** |
 | F2 ✅ | Müllabfuhr fest oder auf Abruf? | **Von selbst** im festen Rhythmus, Standard alle 2 Tage, einstellbar unter Dienstleister |
 
-**Runde 2 (höchstens zwei Punkte)**
+**Runde 2 ✅** (beantwortet 11.12.2026: „1 und 2. So Freigegeben“, beide Vorschläge gelten)
 
 | Nr. | Frage | Vorschlag |
 |---|---|---|
-| F3 🔴 | **Wie genau siehst du Lärm und Wärme?** Die Designreferenz sagt: Wie genau man die Werte sieht, steigt mit Forschung und Sensoren. | **Ab 0.6 grob in drei Farben** (ruhig/mittel/laut, kalt/kühl/warm) und im Infofenster ein Satz mit Grund („Imbiss nebenan“). **Genaue Zahlen** kommen mit einer kleinen Forschung „Messtechnik 1“ |
-| F4 🔴 | **Plan freigeben?** Mit den Werten in 4–8e und den Annahmen B1–B10. | **Ja.** Die Werte stimmt Leyla nach dem Jahrestest ab, du kannst nach deinem Test alles ändern |
+| F3 ✅ | **Wie genau siehst du Lärm und Wärme?** Die Designreferenz sagt: Wie genau man die Werte sieht, steigt mit Forschung und Sensoren. | **Ab 0.6 grob in drei Farben** (ruhig/mittel/laut, kalt/kühl/warm) und im Infofenster ein Satz mit Grund („Imbiss nebenan“). **Genaue Zahlen** kommen mit einer kleinen Forschung „Messtechnik 1“ |
+| F4 ✅ | **Plan freigeben?** Mit den Werten in 4–8e und den Annahmen B1–B10. | **Ja.** Die Werte stimmt Leyla nach dem Jahrestest ab, du kannst nach deinem Test alles ändern |
 
 ## 14. Prüfung Emre (Verständlichkeit, Bedienung) ✅ 11.12.2026
 
@@ -320,4 +320,5 @@ Alle Regeln als Klassen mit einer Aufgabe, Werte in Dateien, Abhängigkeiten üb
 | Fassung | Datum | Änderung |
 |---|---|---|
 | 0.1 | 11.12.2026 | Entwurf: Leyla (Regeln, Zahlen), Felix (Programmteile); Prüfung Emre und Felix eingearbeitet; Fragen F1/F2 an Norman |
+| 1.0 | 11.12.2026 | Norman Runde 2: F3 (grob in drei Farben + Grund, Zahlen nach „Messtechnik 1“) und F4 (Freigabe) ✅ |
 | 0.2 | 11.12.2026 | Norman Runde 1: alles zusammen, Müllabfuhr von selbst. Komfort ergänzt (8a–8e: Lärm, Wärme mit Ausbreitung, Tageslicht/Raumklima, Gesundheit, Ruf), Teile G–J, Prüffälle 70–75, Annahmen B7–B10, Prüfung E5–E7/F-T5–F-T7; Runde 2 (F3, F4) |
