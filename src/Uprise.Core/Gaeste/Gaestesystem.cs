@@ -63,6 +63,11 @@ public sealed class Gaestesystem : ISpielsystem
 
     private Lebenszeichen? _leben;
 
+    /// <summary>Ansicht „Nähe“: Zimmer nach Weglänge zu Imbiss oder Bad (Bauplan 0.7, Teil F).</summary>
+    public Naehekarte Naehekarte => _naehekarte ??= new Naehekarte(_plan, Naehe, _regeln.Leben);
+
+    private Naehekarte? _naehekarte;
+
     public Zimmermarkt Markt => _markt;
 
     public Anreise Anreise => _anreise;

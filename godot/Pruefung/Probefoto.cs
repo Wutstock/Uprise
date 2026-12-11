@@ -76,6 +76,8 @@ public static class Probefoto
         if (args.Contains("--versorgungsansicht")) szene.AnsichtSetzen(Ansicht.Versorgung);
         if (args.Contains("--laermansicht")) szene.AnsichtSetzen(Ansicht.Laerm);
         if (args.Contains("--waermeansicht")) szene.AnsichtSetzen(Ansicht.Waerme);
+        if (args.Contains("--naeheansicht")) szene.AnsichtSetzen(Ansicht.NaeheImbiss);
+        if (args.Contains("--badansicht")) szene.AnsichtSetzen(Ansicht.NaeheBad);
         if (args.Contains("--schmutz")) // Stufe 0.6: Firma ab, Räume schmutzig, Sammelstelle läuft über
         {
             var w = szene.Welt;

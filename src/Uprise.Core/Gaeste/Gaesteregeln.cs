@@ -165,6 +165,10 @@ public sealed class Gaesteregeln
         public int DunklerAb { get; set; } = 23;
         public double SchlafenAnteil { get; set; } = 0.5;
         public int SchlangeSichtbar { get; set; } = 6;
+
+        /// <summary>Ansicht „Nähe“ (Teil F): ab diesem Anteil grün bzw. gelb, darunter rot.</summary>
+        public double NaeheNah { get; set; } = 0.66;
+        public double NaeheMittel { get; set; } = 0.33;
     }
 
     /// <summary>Reichweite eines Dienstes in Wegmetern: Grundwert in Mindestbreite, je Meter mehr dazu; Bonus bei voller Nähe.</summary>

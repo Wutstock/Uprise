@@ -102,6 +102,7 @@ public partial class BauAnsicht : Node2D
         }
         ZeichneGeplanteTeile();
         ZeichneRaumRahmen();
+        ZeichneWeglinie();
         if (Fang is { } fang) ZeichneFang(fang, sicht);
         ZeichneHervorhebung();
     }
