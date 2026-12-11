@@ -9,8 +9,10 @@ public sealed class Raumkatalog
 {
     private readonly Dictionary<string, Raumart> _arten;
 
-    private Raumkatalog(IEnumerable<Raumart> arten, int raumhoeheM, double abrissErstattung, double alterungJeJahr, double reparaturAnteil)
+    private Raumkatalog(IEnumerable<Raumart> arten, int raumhoeheM, double abrissErstattung, double alterungJeJahr, double reparaturAnteil,
+        double treppeWegmeter)
     {
+        TreppeWegmeter = treppeWegmeter;
         _arten = arten.ToDictionary(a => a.Id);
         Alle = _arten.Values.ToList();
         RaumhoeheM = raumhoeheM;
@@ -32,6 +34,9 @@ public sealed class Raumkatalog
 
     /// <summary>Reparatur: 1 % Zustand kostet diesen Anteil des Baupreises (Zahlenpaket 7.3: 0,5 %).</summary>
     public double ReparaturAnteil { get; }
+
+    /// <summary>Wegmeter je Stockwerk auf der Treppe (Bauplan 0.7, Konzept L4: 6).</summary>
+    public double TreppeWegmeter { get; }
 
     public Raumart this[string id] => _arten.TryGetValue(id, out var a) ? a : throw new KeyNotFoundException(T("Raumart „{0}“ gibt es nicht.", id));
 
@@ -74,7 +79,7 @@ public sealed class Raumkatalog
             ?? throw new FormatException(T("Raumdatei ist leer."));
         return new Raumkatalog((d.Raumarten ?? new()).Select(a => new Raumart(a.Id, a.Name, a.Gruppe, a.MinBreiteM, a.AusbauEuro,
             a.FensterEuro, a.AusbauStunden, a.NutzlastKgM2, a.BraucheFenster, a.Farbe)), d.RaumhoeheM, d.AbrissErstattung,
-            d.AlterungJeJahr, d.ReparaturAnteil);
+            d.AlterungJeJahr, d.ReparaturAnteil, d.TreppeWegmeter);
     }
 
     private sealed class DateiDto
@@ -83,6 +88,7 @@ public sealed class Raumkatalog
         public double AbrissErstattung { get; set; } = 0.3;
         public double AlterungJeJahr { get; set; } = 0.08;
         public double ReparaturAnteil { get; set; } = 0.005;
+        public double TreppeWegmeter { get; set; } = 6;
         public List<ArtDto>? Raumarten { get; set; }
     }
 

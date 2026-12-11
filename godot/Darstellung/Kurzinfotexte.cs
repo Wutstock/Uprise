@@ -60,7 +60,7 @@ internal static class Kurzinfotexte
                     + (Uprise.Core.Gaeste.Zufriedenheit.Dringendstes(w.Gaeste.Beduerfnisse(r, gast)) is { } d
                         ? "\n" + T("Fehlt am meisten: {0}", d.Name) : ""));
         }
-        if (!plan.Erreichbar(r)) text += "\n" + T("⚠ Nicht erreichbar: Es fehlt eine Treppe darunter.");
+        if (plan.Wegproblem(r) is { } weg) text += "\n⚠ " + weg;
         // Gewinn oder Verlust auch in der normalen Ansicht (Norman 09.12.2026, T-50).
         if (w.Art == Spielart.Motel && !r.ImBau)
         {
@@ -86,7 +86,7 @@ internal static class Kurzinfotexte
         if (r.ImBau) return T("Bringt noch nichts: wird gerade gebaut.");
         if (w.Raumplan.Eingestuerzt(r)) return T("Bringt nichts: eingestürzt. Erst eine neue Decke darunter bauen, dann reparieren.");
         if (r.Kaputt) return T("Bringt nichts: kaputt, erst reparieren.");
-        if (!w.Raumplan.Erreichbar(r)) return T("Bringt nichts: keine Treppe hierher.");
+        if (!w.Raumplan.Erreichbar(r)) return T("Bringt nichts: kein Weg hierher.");
         if (w.Gaeste.Regeln.ZimmerVon(r.ArtId) is null) return T("Kein Zimmer: bringt selbst kein Geld, kostet Wartung und Strom, hilft aber den Gästen.");
         if (w.Gaeste.Gaeste.All(g => g.ZimmerId != r.Id)) return T("Bringt gerade nichts: kein Gast. Wartung, Reinigung und Strom kosten trotzdem.");
         // Gaeste zahlen erst bei der Abreise (T-30): bis dahin zaehlen nur die Kosten, der Schnitt kann also noch im Minus sein.

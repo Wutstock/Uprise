@@ -31,6 +31,7 @@ public sealed class Raumplan
         var weg = _raeume.Values.Where(r => !r.ImBau && !r.Kaputt && !Getragen(r)).ToList();
         if (weg.Count == 0) return weg;
         foreach (var r in weg) _raeume[r.Id] = r with { Zustand = 0, Kaputt = true };
+        _wege = null;
         LastenWeitergeben(); // eingestuerzte Raeume tragen nichts mehr bei (T-105)
         return weg;
     }
@@ -104,6 +105,7 @@ public sealed class Raumplan
         if (!p.Erlaubt) return null;
         var raum = new Raum(NaechsteId++, artId, vonM, bisM, stockwerk, ImBau: imBau, Ofen: OfenpreisFuer(artId) > 0);
         _raeume.Add(raum.Id, raum);
+        _wege = null;
         LastenWeitergeben();
         return raum;
     }
@@ -114,6 +116,7 @@ public sealed class Raumplan
         if (!Katalog.Gibt(raum.ArtId)) throw new InvalidOperationException(T("Raumart „{0}“ gibt es nicht.", raum.ArtId));
         if (_raeume.ContainsKey(raum.Id)) throw new InvalidOperationException(T("Raum Nr. {0} gibt es schon.", raum.Id));
         _raeume.Add(raum.Id, raum);
+        _wege = null;
         NaechsteId = Math.Max(NaechsteId, raum.Id + 1);
         LastenWeitergeben();
     }
@@ -131,6 +134,7 @@ public sealed class Raumplan
     public double Abreissen(int id)
     {
         if (!_raeume.Remove(id, out var raum)) return -1;
+        _wege = null;
         LastenWeitergeben();
         return Kosten(raum.ArtId) * Katalog.AbrissErstattung;
     }
@@ -140,6 +144,7 @@ public sealed class Raumplan
     {
         if (!_raeume.ContainsKey(raum.Id)) return;
         _raeume[raum.Id] = raum;
+        _wege = null;
         Geaendert?.Invoke();
     }
 
@@ -148,12 +153,14 @@ public sealed class Raumplan
     {
         if (_raeume.Count == 0) return;
         foreach (var id in _raeume.Keys.ToList()) _raeume[id] = aendern(_raeume[id]) with { Id = id };
+        _wege = null;
         Geaendert?.Invoke();
     }
 
     public void Leeren(int naechsteId = 1)
     {
         _raeume.Clear();
+        _wege = null;
         NaechsteId = naechsteId;
         LastenWeitergeben();
     }
@@ -165,9 +172,30 @@ public sealed class Raumplan
     /// Setzt die Spielwelt aus den Heizregeln; der Raumplan selbst kennt die Heizung nicht.</summary>
     public Func<string, double> OfenpreisFuer { get; set; } = _ => 0;
 
-    /// <summary>Ein Raum oben ist nur erreichbar, wenn auf jedem Stockwerk darunter eine Treppe steht.</summary>
-    public bool Erreichbar(Raum raum) =>
+    /// <summary>
+    /// Ein Raum ist erreichbar, wenn ein Weg vom Gelände über Gänge und Treppen zu ihm führt (Bauplan 0.7, Teil A).
+    /// Bis 0.6 reichte irgendeine Treppe auf jedem Stockwerk darunter (<see cref="ErreichbarNachAlterRegel"/>).
+    /// </summary>
+    public bool Erreichbar(Raum raum) => Wege.Erreichbar(raum.Stockwerk, raum.VonM, raum.BisM);
+
+    /// <summary>Regel bis 0.6: auf jedem Stockwerk darunter irgendeine fertige Treppe (für die Meldung „Kein Weg“, M3).</summary>
+    public bool ErreichbarNachAlterRegel(Raum raum) =>
         Enumerable.Range(0, raum.Stockwerk).All(k => _raeume.Values.Any(r => r.Stockwerk == k && !r.ImBau && Katalog[r.ArtId].IstTreppe));
+
+    /// <summary>Warum kein Weg zum Raum führt, oder null, wenn er erreichbar ist (Bauplan 0.7, M3: Meldung „Kein Weg“).</summary>
+    public string? Wegproblem(Raum raum) => Erreichbar(raum) ? null
+        : ErreichbarNachAlterRegel(raum) ? T("Kein Weg: Der Gang hat eine Lücke, oder die Treppe endet oben im Leeren.")
+        : T("Kein Weg: Es fehlt eine Treppe darunter.");
+
+    private global::Uprise.Core.Wege.Wegenetz? _wege;
+
+    /// <summary>Wege im Haus; wird nach jeder Änderung der Räume neu gebaut (nicht gespeichert).</summary>
+    public global::Uprise.Core.Wege.Wegenetz Wege => _wege ??= new global::Uprise.Core.Wege.Wegenetz(_raeume.Values, r => !Eingestuerzt(r),
+        r => !r.ImBau && Katalog[r.ArtId].IstTreppe, Katalog.TreppeWegmeter);
+
+    /// <summary>Weglänge in Wegmetern zwischen zwei Räumen (Mitte zu Mitte), null wenn kein Weg.</summary>
+    public double? Wegmeter(Raum von, Raum nach) =>
+        Wege.Wegmeter(new(von.Stockwerk, (von.VonM + von.BisM) / 2.0), new(nach.Stockwerk, (nach.VonM + nach.BisM) / 2.0));
 
     /// <summary>Die Baufirma ist fertig: Der Raum bringt ab jetzt seine Last und ist benutzbar.</summary>
     public void Fertigstellen(int id)
@@ -175,6 +203,7 @@ public sealed class Raumplan
         if (_raeume.TryGetValue(id, out var r) && r.ImBau)
         {
             _raeume[id] = r with { ImBau = false };
+            _wege = null;
             LastenWeitergeben();
         }
     }
@@ -183,6 +212,7 @@ public sealed class Raumplan
     public bool Entfernen(int id)
     {
         if (!_raeume.Remove(id)) return false;
+        _wege = null;
         LastenWeitergeben();
         return true;
     }
@@ -242,6 +272,7 @@ public sealed class Raumplan
     {
         if (!_raeume.TryGetValue(id, out var r) || r.Zwischendecke == vorhanden) return;
         _raeume[id] = r with { Zwischendecke = vorhanden };
+        _wege = null;
         LastenWeitergeben();
     }
 

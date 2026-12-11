@@ -195,7 +195,7 @@ internal static class Infotexte
             + T("{0} m breit · {1} · von {2} m bis {3} m\n", r.BreiteM, lage, r.VonM, r.BisM)
             + Zustand(r.Zustand, tragend: false) +(r.Kaputt ? T(" – kaputt, nicht benutzbar") : "") + "\n"
             + T("Last auf dem Boden: {0:0} kg je m²\n", art.NutzlastKgM2)
-            + (plan.Erreichbar(r) ? "" : T("⚠ Nicht erreichbar: Es fehlt eine Treppe darunter.\n"))
+            + (plan.Wegproblem(r) is { } weg ? "⚠ " + weg + "\n" : "")
             + (art.BrauchtFenster && !plan.HatFenster(r) ? T("⚠ Kein Fenster mehr: Beide Seiten sind zugebaut.\n") : "")
             + (plan.Eingestuerzt(r) ? T("⚠ Eingestürzt: Die Decke darunter ist weg. Erst eine neue Decke bauen, dann reparieren.\n")
                 : plan.Getragen(r) ? "" : T("⚠ Steht auf keiner Decke mehr.\n"))

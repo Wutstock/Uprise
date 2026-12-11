@@ -39,7 +39,7 @@ public static class Problemliste
         if (plan.Raeume.FirstOrDefault(r => r.Kaputt) is { } kaputt)
             yield return An(kaputt, T("{0} ist kaputt und bringt nichts. Reparieren lohnt sich.", plan.Katalog[kaputt.ArtId].Name), "kaputt");
         if (plan.Raeume.FirstOrDefault(r => r.Benutzbar && !plan.Erreichbar(r)) is { } weg)
-            yield return An(weg, T("{0} ist nicht erreichbar: Es fehlt eine Treppe darunter.", plan.Katalog[weg.ArtId].Name), "unerreichbar");
+            yield return An(weg, T("{0} ist nicht erreichbar. {1}", plan.Katalog[weg.ArtId].Name, plan.Wegproblem(weg) ?? ""), "unerreichbar");
         // Weitergezogene Gäste sind keine Dauerwarnung mehr, sondern eine kurze Meldung unter ℹ (Norman 10.12.2026, T-94).
         // Steht die Rezeption nachts leer, sagt das die Liste aber weiter, damit man eine zweite Kraft einstellt (T-98).
         if (w.Gaeste.Weitergezogen.GetValueOrDefault(w.Gaeste.RezeptionZuGrund) is > 0 and var nachts)

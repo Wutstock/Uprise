@@ -1,7 +1,7 @@
 # Bauplan Stufe 0.7 – Leben im Haus
 
-**Fassung:** 0.1 · **Datum:** 11.12.2026 · **Rollen:** Felix (Programmteile), Leyla (Spielregeln, Zahlen), Emre (Bilder, Ansicht) · **Prüfung:** Leyla (Regeln) ✅ und Emre (Bedienung) ✅, siehe Abschnitte 13 und 14
-**Status:** 🟡 Entwurf, wartet auf Normans Freigabe
+**Fassung:** 1.0 · **Datum:** 11.12.2026 · **Rollen:** Felix (Programmteile), Leyla (Spielregeln, Zahlen), Emre (Bilder, Ansicht) · **Prüfung:** Leyla (Regeln) ✅ und Emre (Bedienung) ✅, siehe Abschnitte 13 und 14
+**Status:** ✅ freigegeben (Norman 11.12.2026: „Freigeben, loslegen“). Früher: 🟡 Entwurf.
 **Grundlage:** Konzept `docs/Leyla_Inhalt/Konzept_Stufe_0_7_Leben_im_Haus.md` (Fassung 0.2, von Norman freigegeben 11.12.2026), Antworten R16-1 „Ja, Weglänge“ und R16-2 „Türhänger + Fensterlicht“, Designreferenz v0.30 (1.5 Animation, 3.3 Reichweite, 7.4 Bedürfnisse), Testliste 0.6 T-134–T-137, `docs/Code-Richtlinie.md`.
 
 **Statuszeichen:** ✅ erledigt · 🟡 halboffen · 🔴 offen · ⏸ zurückgestellt · ⚪ nicht mehr benötigt
@@ -199,6 +199,7 @@ Das Konzept ist freigegeben, R16 ist beantwortet. **Einzige Frage: Freigabe dies
 | M5 | Nähe gibt nur Bonus (Imbiss bis +10 Soziales, Bad bis +5 Komfort) |
 | M6 | Geduld: Rucksack ×1,5, Standard ×1 |
 | M7 | Die Tagesabrechnung bleibt, Wege liefern nur Zusatzwerte |
+| M8 | Durch eine Baustelle kann man gehen (der Boden ist da), durch einen eingestürzten Raum nicht |
 | L1–L5 | aus dem Konzept (Wegzeit, Plätze, Warte-Stufen, Treppe 6 Wegmeter, Imbiss 24 Wegmeter) |
 
 ---
@@ -208,3 +209,4 @@ Das Konzept ist freigegeben, R16 ist beantwortet. **Einzige Frage: Freigabe dies
 | Fassung | Datum | Was |
 |---|---|---|
 | 0.1 | 11.12.2026 | Erster Entwurf nach Konzeptfreigabe (Felix), geprüft Leyla und Emre |
+| 1.0 | 11.12.2026 | Von Norman freigegeben. Teil A: Baustellen zählen als begehbarer Gang (Annahme M8), eingestürzte Räume nicht |
