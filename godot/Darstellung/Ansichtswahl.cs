@@ -5,7 +5,7 @@ using Uprise.Core.Welt;
 namespace Uprise.Darstellung;
 
 /// <summary>Die Ansichten (UI-Konzept 6): Normal, Statik, Geld und Zustand (beide nur im Motel; Zustand: T-21), Versorgung (Stufe 0.5).</summary>
-internal enum Ansicht { Normal, Statik, Geld, Zustand, Versorgung }
+internal enum Ansicht { Normal, Statik, Geld, Zustand, Versorgung, Laerm }
 
 /// <summary>
 /// Waehlt die Ansicht (UI-Konzept 6, F-UI-05): T kurz antippen springt zwischen Normal und der zuletzt benutzten Ansicht,
@@ -22,13 +22,17 @@ internal sealed class Ansichtswahl
     private readonly Action<bool> _geld;
     private readonly Action<bool> _zustand;
     private readonly Action<bool> _versorgung;
+    private readonly Action<Ansicht> _komfort;
     private double? _gehalten;
 
     /// <summary>Ansicht vor dem automatischen Wechsel in die Versorgungsansicht (Gruppe Versorgung geoeffnet).</summary>
     private Ansicht? _vorGruppe;
 
-    public Ansichtswahl(Spielwelt welt, Oberflaeche ui, Action<bool> statik, Action<bool> geld, Action<bool> zustand, Action<bool> versorgung)
+    /// <param name="komfort">Einfärben nach Lärm (später Wärme), Stufe 0.6: bekommt die neue Ansicht.</param>
+    public Ansichtswahl(Spielwelt welt, Oberflaeche ui, Action<bool> statik, Action<bool> geld, Action<bool> zustand, Action<bool> versorgung,
+        Action<Ansicht> komfort)
     {
+        _komfort = komfort;
         _versorgung = versorgung;
         _zustand = zustand;
         _welt = welt;
@@ -43,7 +47,7 @@ internal sealed class Ansichtswahl
     public Ansicht Zuletzt { get; private set; } = Ansicht.Statik;
 
     public IEnumerable<Ansicht> Verfuegbar =>
-        _welt.Art == Spielart.Motel ? new[] { Ansicht.Normal, Ansicht.Statik, Ansicht.Geld, Ansicht.Zustand, Ansicht.Versorgung }
+        _welt.Art == Spielart.Motel ? new[] { Ansicht.Normal, Ansicht.Statik, Ansicht.Geld, Ansicht.Zustand, Ansicht.Versorgung, Ansicht.Laerm }
             : new[] { Ansicht.Normal, Ansicht.Statik, Ansicht.Versorgung };
 
     public static string Name(Ansicht a) => a switch
@@ -52,6 +56,7 @@ internal sealed class Ansichtswahl
         Ansicht.Geld => T("Geld"),
         Ansicht.Zustand => T("Zustand"),
         Ansicht.Versorgung => T("Versorgung"),
+        Ansicht.Laerm => T("Lärm"),
         _ => T("Normal"),
     };
 
@@ -64,6 +69,7 @@ internal sealed class Ansichtswahl
         _geld(a == Ansicht.Geld);
         _zustand(a == Ansicht.Zustand);
         _versorgung(a == Ansicht.Versorgung);
+        _komfort(a);
         _ui.SetzeAnsicht(Name(a));
     }
 

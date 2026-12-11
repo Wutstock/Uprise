@@ -4,8 +4,10 @@ using static Uprise.Core.Texte.Sprache;
 namespace Uprise.Core.Gaeste;
 
 /// <summary>Was ein Gast bei der Abreise bewertet, je Beduerfnis 0–100 (Zahlenpaket 9.2).</summary>
+/// <param name="RuheBerechnet">Ab Stufe 0.6 kommt Ruhe aus dem Lärm (Teil G) statt neutral 50.</param>
+/// <param name="GesundheitBerechnet">Ab Stufe 0.6 kommt Gesundheit aus Sauberkeit, Gestank und Raumklima (Teil I).</param>
 public sealed record Erfuellung(double Komfort, double Ruhe, double Anbindung, double Internet, double Soziales, double Freizeit,
-    double Gesundheit, double PreisLeistung);
+    double Gesundheit, double PreisLeistung, bool RuheBerechnet = false, bool GesundheitBerechnet = false);
 
 /// <summary>Ein Beduerfnis im Reiter „Zufriedenheit“ (T-47): Wert 0–100, Gewicht der Gaesteklasse, fehlt unter 50;
 /// Id fest (komfort, anbindung …) fuer Tipps; <paramref name="ImSpiel"/> false = steht noch neutral auf 50, weil es erst in einer spaeteren Stufe kommt.</summary>
@@ -63,10 +65,10 @@ public sealed class Zufriedenheit
             new("komfort", T("Komfort"), e.Komfort, g?.Komfort ?? 0, true),
             new("anbindung", T("Anbindung"), e.Anbindung, g?.Anbindung ?? 0, true),
             new("soziales", T("Soziales"), e.Soziales, g?.Soziales ?? 0, true),
-            new("ruhe", T("Ruhe"), e.Ruhe, g?.Ruhe ?? 0, false),
+            new("ruhe", T("Ruhe"), e.Ruhe, g?.Ruhe ?? 0, e.RuheBerechnet),
             new("internet", T("Internet"), e.Internet, g?.Internet ?? 0, false),
             new("freizeit", T("Freizeit"), e.Freizeit, g?.Freizeit ?? 0, false),
-            new("gesundheit", T("Gesundheit"), e.Gesundheit, g?.Gesundheit ?? 0, false),
+            new("gesundheit", T("Gesundheit"), e.Gesundheit, g?.Gesundheit ?? 0, e.GesundheitBerechnet),
         };
         if (mitPreisLeistung) liste.Insert(3, new("preisleistung", T("Preis-Leistung"), e.PreisLeistung, g?.PreisLeistung ?? 0, true));
         return klasse is null ? liste : liste.OrderByDescending(p => p.ImSpiel).ThenByDescending(p => p.Gewicht).ToList();

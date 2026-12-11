@@ -44,6 +44,9 @@ public partial class BauAnsicht
         return z < 0.5f ? rot.Lerp(gelb, z * 2) : gelb.Lerp(gruen, (z - 0.5f) * 2);
     }
 
+    /// <summary>Ansicht „Lärm“ (Stufe 0.6, grob in drei Farben): Farbe und kurzer Text je Raum; null = Raum nicht einfärben.</summary>
+    public Func<Raum, (Color Farbe, string Text)?>? Einfaerbung { get; set; }
+
     /// <summary>Geld-Ansicht (Bauplan 0.4, Abschnitt 14): je Raum Euro am Tag; null = aus.</summary>
     public IReadOnlyDictionary<int, double>? RaumGeld { get; set; }
 
@@ -73,9 +76,11 @@ public partial class BauAnsicht
             double? geld = RaumGeld is not null && RaumGeld.TryGetValue(r.Id, out var g) ? g : null;
             if (geld is { } e) farbe = farbe.Lerp(e < 0 ? new Color("b03a2e") : new Color("3a9a4a"), 0.65f);
             if (ZustandAnsicht) farbe = Zustandsfarbe(r.Kaputt ? 0 : r.Zustand);
+            var einfaerbung = Einfaerbung?.Invoke(r);
+            if (einfaerbung is { } ef) farbe = ef.Farbe;
             bool bild = ZeichneRaumBild(r, flaeche);
             if (!bild) DrawRect(flaeche, farbe with { A = 0.55f });
-            else if (geld is not null || ZustandAnsicht) DrawRect(flaeche, farbe with { A = 0.5f });
+            else if (geld is not null || ZustandAnsicht || einfaerbung is not null) DrawRect(flaeche, farbe with { A = 0.5f });
             DrawRect(flaeche, Kontur with { A = 0.5f }, false, 1 / Kamera!.Faktor);
             float platz = flaeche.Size.X * Kamera.Faktor - 6;
             // Mit Grafik steht der Name klein oben im Raum, damit Moebel und Gaeste frei bleiben.
@@ -100,7 +105,9 @@ public partial class BauAnsicht
                 else DrawRect(flaeche, new Color(0.1f, 0.1f, 0.1f, 0.45f));
                 Text(namensOrt + new Vector2(0, 14 / Kamera.Faktor), Passend(T("gesperrt (Ofenfeuer)"), platz, 13), 13, KaputtSchrift);
             }
-            if (ZustandAnsicht)
+            if (einfaerbung is { Text.Length: > 0 } et)
+                Text(flaeche.GetCenter() + new Vector2(0, 12 / Kamera.Faktor), Passend(et.Text, platz, 12), 12, Colors.White);
+            else if (ZustandAnsicht)
                 Text(flaeche.GetCenter() + new Vector2(0, 12 / Kamera.Faktor), Passend(Mass.Prozent(r.Zustand), platz, 13), 13, Colors.White);
             else if (geld is { } euro)
                 Text(flaeche.GetCenter() + new Vector2(0, 12 / Kamera.Faktor),
