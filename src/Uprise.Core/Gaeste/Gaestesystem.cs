@@ -58,6 +58,11 @@ public sealed class Gaestesystem : ISpielsystem
 
     public Gaesteregeln Regeln => _regeln;
 
+    /// <summary>Fensterlicht, Seufzer und sichtbare Schlange (Bauplan 0.7, Teil E).</summary>
+    public Lebenszeichen Leben => _leben ??= new Lebenszeichen(_regeln.Leben, _regeln.Warten);
+
+    private Lebenszeichen? _leben;
+
     public Zimmermarkt Markt => _markt;
 
     public Anreise Anreise => _anreise;

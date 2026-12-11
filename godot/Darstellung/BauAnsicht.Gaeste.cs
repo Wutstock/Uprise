@@ -93,8 +93,11 @@ public partial class BauAnsicht
         int h = Raeume.Katalog.RaumhoeheM;
         int laufbilder = Grafik?.Laufbilder ?? 0;
         int schritt = laufbilder == 0 ? 0 : (int)(_spielfeldMs / Figurenweg.MsJeBild) % laufbilder;
-        foreach (var a in Aufenthalte.Berechnen(Gaeste, Raeume))
+        var aufenthalte = Aufenthalte.Berechnen(Gaeste, Raeume);
+        foreach (var a in aufenthalte)
         {
+            // Teil E: höchstens sechs Wartende im Bild, der Rest steht als „+N“ darüber.
+            if (!Gaeste.Leben.Sichtbar(a)) continue;
             var farbe = a.KlasseId == "rucksack" ? Rucksackfarbe : Standardfarbe;
             if (a.Tun == Tun.ImZimmer && Raeume.Finde(a.RaumId) is { } zimmer)
             {
@@ -106,7 +109,9 @@ public partial class BauAnsicht
             bool laeuft = a.Tun == Tun.Unterwegs;
             if (!ZeichneGastBild(boden, a.KlasseId, a.GastId, a.NachLinks, null, laeuft ? (schritt + a.GastId) % Math.Max(1, laufbilder) : null))
                 Figur(boden, farbe);
+            if (Gaeste.Leben.Seufzt(a)) ZeichneSeufzer(boden);
         }
+        ZeichneMehrWartende(aufenthalte);
     }
 
     /// <summary>Kleine Figur, Fuesse auf <paramref name="boden"/>: Beine, Koerper, Kopf (1,7 m hoch).</summary>
