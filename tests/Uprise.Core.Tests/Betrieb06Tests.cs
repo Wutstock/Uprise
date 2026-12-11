@@ -238,21 +238,48 @@ public class Betrieb06Tests
     }
 
     [Fact]
-    public void Prueffall66_Imbiss_erreicht_nur_Zimmer_in_der_Naehe()
+    public void Prueffall66_80_Imbiss_erreicht_Zimmer_nach_Weglaenge()
     {
+        // Stufe 0.7 (Norman R16-1): Reichweite in Wegmetern statt ±1 Stockwerk/12 m. Imbiss 4 m = 24 Wegmeter.
         var w = Motel();
         var plan = w.Raumplan;
         foreach (var r in plan.Raeume.ToList()) plan.Entfernen(r.Id);
         var imbiss = new Raum(1, "imbiss", 0, 4, 0);
-        var oben = new Raum(2, "zimmer_einfach", 0, 3, 2);
-        var weit = new Raum(3, "zimmer_einfach", 20, 23, 0);
-        var nah = new Raum(4, "zimmer_einfach", 15, 18, 1);
+        var oben = new Raum(2, "zimmer_einfach", 0, 3, 1);          // ohne Treppe kein Weg
+        var weit = new Raum(3, "zimmer_einfach", 30, 33, 0);        // 29,5 Wegmeter
+        var nah = new Raum(4, "zimmer_einfach", 18, 21, 0);         // 17,5 Wegmeter
         foreach (var r in new[] { imbiss, oben, weit, nah }) plan.Einsetzen(r);
-        var reichweite = new Imbissreichweite(plan, w.Gaeste.Regeln.Imbiss, _ => true, () => 1);
+        var reichweite = new Imbissreichweite(plan, w.Gaeste.Naehe, _ => true, () => 1);
+        var offene = reichweite.Offene();
         Assert.Null(reichweite.Fuer(oben));
         Assert.Null(reichweite.Fuer(weit));
-        Assert.Equal(imbiss.Id, reichweite.Fuer(nah)?.Id); // 11 m Abstand, ein Stockwerk drüber
-        Assert.Empty(new Imbissreichweite(plan, w.Gaeste.Regeln.Imbiss, _ => true, () => 0).Offene());
+        Assert.Equal(imbiss.Id, reichweite.Fuer(nah)?.Id);
+        Assert.Equal(1 - 17.5 / 24, reichweite.NaeheFuer(nah, offene)!.Value, 6);
+        // Eine Treppe bringt das Zimmer oben in Reichweite: 3 + 6 + 3,5 = 12,5 Wegmeter.
+        plan.Einsetzen(new Raum(5, "treppe", 4, 6, 0));
+        plan.Einsetzen(new Raum(6, "flur", 3, 6, 1));
+        Assert.Equal(imbiss.Id, reichweite.Fuer(oben)?.Id);
+        Assert.Equal(12.5, w.Gaeste.Naehe.Wegmeter(imbiss, oben)!.Value, 6);
+        // Breiter = weiter: 6 m = 24 + 2 × 4 = 32 Wegmeter, jetzt reicht er auch zum weiten Zimmer.
+        Assert.Equal(32, w.Gaeste.Naehe.Reichweite(imbiss with { BisM = 6 }), 6);
+        Assert.Empty(new Imbissreichweite(plan, w.Gaeste.Naehe, _ => true, () => 0).Offene());
+    }
+
+    [Fact]
+    public void Teil_B_Naehe_gibt_nur_Bonus_und_Bad_versorgt_nach_Weglaenge()
+    {
+        var w = Motel();
+        var plan = w.Raumplan;
+        foreach (var r in plan.Raeume.ToList()) plan.Entfernen(r.Id);
+        var bad = new Raum(1, "gemeinschaftsbad", 0, 3, 0);
+        var nah = new Raum(2, "zimmer_einfach", 3, 6, 0);           // 3 Wegmeter
+        var weit = new Raum(3, "zimmer_einfach", 20, 23, 0);        // 20 > 18 Wegmeter
+        foreach (var r in new[] { bad, nah, weit }) plan.Einsetzen(r);
+        var zuteilung = w.Gaeste.Markt.BadZuteilung();
+        Assert.Equal(bad.Id, zuteilung[nah.Id]);
+        Assert.False(zuteilung.ContainsKey(weit.Id));
+        Assert.Equal(1 - 3.0 / 18, w.Gaeste.Naehe.Wert(bad, nah)!.Value, 6);
+        Assert.Equal(5, w.Gaeste.Naehe.Bonus("gemeinschaftsbad"));
     }
 
     [Fact]

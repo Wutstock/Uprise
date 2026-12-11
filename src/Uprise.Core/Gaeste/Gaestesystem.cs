@@ -44,13 +44,14 @@ public sealed class Gaestesystem : ISpielsystem
         _kasse = kasse;
         _aussen = aussen;
         _bewertung = bewertung;
-        _markt = new Zimmermarkt(plan, regeln);
+        Naehe = new Naehe(plan, regeln.Naehe);
+        _markt = new Zimmermarkt(plan, regeln, Naehe);
         _zufriedenheit = new Zufriedenheit(regeln);
         _anreise = new Anreise(regeln);
         _minuten = spielminuten;
         _startzahl = startzahl;
         _personal = personal;
-        Imbisse = new Imbissreichweite(plan, regeln.Imbiss, r => Versorgt(r), () => personal().Count(k => k.Rolle == "imbiss"));
+        Imbisse = new Imbissreichweite(plan, Naehe, r => Versorgt(r), () => personal().Count(k => k.Rolle == "imbiss"));
     }
 
     public Gaesteregeln Regeln => _regeln;
@@ -162,7 +163,10 @@ public sealed class Gaestesystem : ISpielsystem
     /// <summary>Laeuft irgendein Imbiss (Raum da und eine Imbisskraft)?</summary>
     public bool ImbissOffen => Imbisse.Offene().Count > 0;
 
-    /// <summary>Reichweite der Imbisse (Stufe 0.6, Teil D).</summary>
+    /// <summary>Nähe und Reichweite der Dienste in Wegmetern (Stufe 0.7, Teil B).</summary>
+    public Naehe Naehe { get; }
+
+    /// <summary>Reichweite der Imbisse (Stufe 0.6, Teil D; seit 0.7 nach Weglänge).</summary>
     public Imbissreichweite Imbisse { get; }
 
     /// <summary>Gäste, deren Zimmer ein offener Imbiss erreicht (nur sie kaufen dort).</summary>
@@ -438,6 +442,11 @@ public sealed class Gaestesystem : ISpielsystem
     {
         var e = _zufriedenheit.Erfuellung(raum, Math.Max(0, raum.BreiteM - _plan.Katalog[raum.ArtId].MinBreiteM), preis,
             bereitschaft, _aussen.HaltestelleStufe, _aussen.Stellplaetze, Imbisse.Fuer(raum) is not null);
+        // Stufe 0.7 (M5): Nähe zu Imbiss und Bad gibt einen kleinen Bonus, nie einen Abzug.
+        if (Imbisse.NaeheFuer(raum, Imbisse.Offene()) is double imbissNah)
+            e = e with { Soziales = Math.Min(100, e.Soziales + Naehe.Bonus("imbiss") * imbissNah) };
+        if (_markt.BadZuteilung().TryGetValue(raum.Id, out int badId) && _plan.Finde(badId) is { } bad && Naehe.Wert(bad, raum) is double badNah)
+            e = e with { Komfort = Math.Min(100, e.Komfort + Naehe.Bonus(bad.ArtId) * badNah) };
         double abzug = Komfortabzug(raum);
         if (abzug != 0) e = e with { Komfort = Math.Clamp(e.Komfort - abzug, 0, 100) };
         if (Ruhe(raum) is double ruhe) e = e with { Ruhe = ruhe, RuheBerechnet = true };

@@ -11,7 +11,8 @@ public sealed record Zimmerangebot(Raum Raum, double Preis, double Bereitschaft,
 
 /// <summary>
 /// Preise, Bad-Versorgung und Zimmerwahl (Bauplan 0.4, Abschnitt 11.2; Zahlenpaket 6, 8.1, 9.1): Grundpreis × Groesse;
-/// ein Bad versorgt bis zu 4 Zimmer auf demselben oder dem Stockwerk direkt darueber oder darunter; ohne Bad nur Tiefstpreis.
+/// ein Bad versorgt je nach Breite 4 bis 8 Zimmer (R14-1) in seiner Reichweite über Gang und Treppe (Stufe 0.7, Teil B);
+/// ohne Bad nur Tiefstpreis.
 /// </summary>
 public sealed class Zimmermarkt
 {
@@ -20,12 +21,14 @@ public sealed class Zimmermarkt
 
     private readonly Raumplan _plan;
     private readonly Gaesteregeln _regeln;
+    private readonly Naehe _naehe;
     private readonly Dictionary<string, double> _preise = new();
 
-    public Zimmermarkt(Raumplan plan, Gaesteregeln regeln)
+    public Zimmermarkt(Raumplan plan, Gaesteregeln regeln, Naehe naehe)
     {
         _plan = plan;
         _regeln = regeln;
+        _naehe = naehe;
     }
 
     /// <summary>Pflicht erfuellt (Stufe 0.5: Strom und Wasser)? Ohne: Tiefstpreis, Zufriedenheit hoechstens 30; ein Bad ohne
@@ -52,8 +55,8 @@ public sealed class Zimmermarkt
         var mit = new Dictionary<int, int>();
         foreach (var z in zimmer)
         {
-            var bad = baeder.Where(b => frei[b.Id] > 0 && Math.Abs(b.Stockwerk - z.Stockwerk) <= 1)
-                .OrderBy(b => Math.Abs(b.Stockwerk - z.Stockwerk)).ThenBy(b => Math.Abs((b.VonM + b.BisM) - (z.VonM + z.BisM))).FirstOrDefault();
+            var bad = baeder.Where(b => frei[b.Id] > 0 && _naehe.Wert(b, z) is not null)
+                .OrderBy(b => _naehe.Wegmeter(b, z)).ThenBy(b => b.Id).FirstOrDefault();
             if (bad is null) continue;
             frei[bad.Id]--;
             mit[z.Id] = bad.Id;
