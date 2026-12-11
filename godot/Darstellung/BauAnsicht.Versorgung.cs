@@ -106,18 +106,35 @@ public partial class BauAnsicht
                 var unten = new Vector2(oben.X, Mass.ZuPixel(0, deckeM).Y);
                 DrawLine(oben, unten, Farbe(m), dicke);
                 DrawCircle(unten, punkt * 0.6f, Farbe(m));
-                bool da = m == Medium.Strom ? Versorgung.HatStrom(r) : Versorgung.HatWasser(r);
-                if (da) Farbpunkt(ecke, n++, Farbe(m), punkt);
+                // T-93 (Norman 10.12.2026): der Punkt zeigt, wie viel ankommt – voll = alles da, halb gefüllt = halb so
+                // viel, leerer Ring = nichts; unter 100 % steht die Zahl daneben.
+                double anteil = Math.Clamp(Versorgung.Anteil(r, m), 0, 1);
+                Farbpunkt(ecke, n, Farbe(m), punkt, anteil);
+                if (anteil < 0.995)
+                    Text(ecke + new Vector2(n * punkt * 2.6f, punkt * 2.4f), $"{Math.Floor(anteil * 100):0} %", 11,
+                        anteil >= (m == Medium.Wasser ? Versorgung.Regeln.WasserMindestens : 1) ? new Color("ffd890") : new Color("ff9080"));
+                n++;
             }
             if (Beheizt?.Invoke(r) == true) Farbpunkt(ecke, n, WaermeFarbe, punkt);
         }
     }
 
-    private void Farbpunkt(Vector2 ecke, int nummer, Color farbe, float groesse)
+    /// <param name="fuellung">1 = voller Punkt; weniger = nur der untere Teil gefüllt, darüber dunkel (wie ein Füllstand).</param>
+    private void Farbpunkt(Vector2 ecke, int nummer, Color farbe, float groesse, double fuellung = 1)
     {
         var mitte = ecke + new Vector2(nummer * groesse * 2.6f, 0);
         DrawCircle(mitte, groesse, Kontur);
-        DrawCircle(mitte, groesse * 0.75f, farbe);
+        float r = groesse * 0.75f;
+        if (fuellung >= 0.995) { DrawCircle(mitte, r, farbe); return; }
+        DrawCircle(mitte, r, farbe.Darkened(0.75f));
+        if (fuellung <= 0.005) return;
+        // Füllstand: von unten bis zur Höhe des Anteils, Zeile für Zeile (bleibt auch bei kleinem Zoom sauber).
+        float oben = mitte.Y + r - 2 * r * (float)fuellung, schritt = 0.5f / (Kamera?.Faktor ?? 1);
+        for (float y = oben; y < mitte.Y + r; y += schritt)
+        {
+            float dy = y + schritt / 2 - mitte.Y, halb = Mathf.Sqrt(Math.Max(0, r * r - dy * dy));
+            DrawRect(new Rect2(mitte.X - halb, y, 2 * halb, schritt), farbe);
+        }
     }
 
     private void ZeichneHausanschluss()

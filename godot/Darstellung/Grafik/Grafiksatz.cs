@@ -63,12 +63,20 @@ public sealed class Grafiksatz
     /// <summary>Abstand von der linken Zellkante bis zur Mitte zwischen den Fuessen einer Gastfigur (Pixel).</summary>
     public float GastFussX => _v.Gaeste?.FussX ?? 0;
 
-    /// <summary>Gastfigur (Fuesse an der Unterkante, Blick nach rechts) und wo in der Zelle die Fuesse mittig stehen.</summary>
-    public Bildausschnitt? Gast(string klasseId, int nummer)
+    /// <summary>Laufbilder je Figur (Daumenkino, DR 1.5); 0 = nur Stehbilder.</summary>
+    public int Laufbilder => _v.Gaeste?.Laufbilder ?? 0;
+
+    /// <summary>
+    /// Figur eines Gasts oder einer Kraft (Klasse = Gästeklasse oder Rolle), Füße an der Unterkante, Blick nach rechts.
+    /// Bogen seit 11.12.2026 (Emre): je Person eine Zeile, Spalte 0 = Stehbild, danach die Laufbilder.
+    /// </summary>
+    /// <param name="laufbild">null = Stehbild, sonst Laufbild 0..Laufbilder-1.</param>
+    public Bildausschnitt? Gast(string klasseId, int nummer, int? laufbild = null)
     {
         var g = _v.Gaeste;
-        if (g is null || !g.Zeilen.TryGetValue(klasseId, out int zeile)) return null;
-        int spalte = Math.Abs(nummer) % g.JeKlasse;
+        if (g is null || !g.Zeilen.TryGetValue(klasseId, out int klasse)) return null;
+        int zeile = klasse * g.JeKlasse + Math.Abs(nummer) % g.JeKlasse;
+        int spalte = laufbild is { } b && g.Laufbilder > 0 ? 1 + Math.Abs(b) % g.Laufbilder : 0;
         return new Bildausschnitt(Bild(g.Datei), new Rect2(spalte * g.ZelleB, zeile * g.ZelleH, g.ZelleB, g.ZelleH));
     }
 
@@ -99,5 +107,5 @@ public sealed class Grafiksatz
 
     private sealed record Raumbogen(string Datei, Dictionary<string, int> SpaltenX, int WandstueckX);
 
-    private sealed record Figurenbogen(string Datei, int ZelleB, int ZelleH, int FussX, int JeKlasse, Dictionary<string, int> Zeilen);
+    private sealed record Figurenbogen(string Datei, int ZelleB, int ZelleH, int FussX, int JeKlasse, Dictionary<string, int> Zeilen, int Laufbilder = 0);
 }

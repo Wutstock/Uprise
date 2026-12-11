@@ -63,6 +63,25 @@ def kachel(name, bild):
     return datei
 
 
+def figurenbogen_schreiben(klassen):
+    """Gaeste und Personal mit Steh- und Laufbildern (Emre 11.12.2026, Animations-Grundsatz DR 1.5)."""
+    alle = klassen + list(figuren.DIENST)
+    bogen = figuren.figurenbogen(alle, FIGUREN_JE_KLASSE, 2026)
+    bogen.save(os.path.join(ZIEL, 'figuren.png'))
+    return {'datei': 'figuren.png', 'zelleB': figuren.ZELLE_B, 'zelleH': figuren.ZELLE_H, 'fussX': figuren.FUSS_X,
+            'jeKlasse': FIGUREN_JE_KLASSE, 'laufbilder': figuren.LAUFBILDER, 'zeilen': {k: i for i, k in enumerate(alle)}}
+
+
+def nur_figuren():
+    """Nur den Figurenbogen neu zeichnen und im Verzeichnis eintragen (andere Bilder bleiben Byte fuer Byte gleich)."""
+    pfad = os.path.join(ZIEL, 'grafik.json')
+    with open(pfad, encoding='utf-8') as f:
+        verzeichnis = json.load(f)
+    verzeichnis['gaeste'] = figurenbogen_schreiben([k['id'] for k in lade('gaeste.json')['klassen']])
+    with open(pfad, 'w', encoding='utf-8') as f:
+        json.dump(verzeichnis, f, ensure_ascii=False, indent=1)
+
+
 def main():
     os.makedirs(os.path.join(ZIEL, 'raeume'), exist_ok=True)
     os.makedirs(os.path.join(ZIEL, 'kacheln'), exist_ok=True)
@@ -84,10 +103,7 @@ def main():
         print('Raum', ra['id'])
         verzeichnis['raeume'][ra['id']] = raumbogen(ra['id'], ra['minBreiteM'])
 
-    bogen = figuren.figurenbogen(klassen, FIGUREN_JE_KLASSE, 2026)
-    bogen.save(os.path.join(ZIEL, 'gaeste.png'))
-    verzeichnis['gaeste'] = {'datei': 'gaeste.png', 'zelleB': figuren.ZELLE_B, 'zelleH': figuren.ZELLE_H, 'fussX': figuren.FUSS_X,
-                             'jeKlasse': FIGUREN_JE_KLASSE, 'zeilen': {k: i for i, k in enumerate(klassen)}}
+    verzeichnis['gaeste'] = figurenbogen_schreiben(klassen)
 
     for mat in bauteile.MATERIAL_RAMPEN:
         verzeichnis['bauteile'][mat] = {
@@ -114,4 +130,5 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    # --nur-figuren: nur figuren.png neu (Emre 11.12.2026)
+    nur_figuren() if '--nur-figuren' in sys.argv else main()

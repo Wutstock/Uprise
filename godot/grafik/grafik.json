@@ -156,14 +156,19 @@
   }
  },
  "gaeste": {
-  "datei": "gaeste.png",
+  "datei": "figuren.png",
   "zelleB": 30,
   "zelleH": 60,
   "fussX": 14,
   "jeKlasse": 8,
+  "laufbilder": 6,
   "zeilen": {
    "rucksack": 0,
-   "standard": 1
+   "standard": 1,
+   "rezeption": 2,
+   "imbiss": 3,
+   "forscher": 4,
+   "hausmeister": 5
   }
  },
  "bauteile": {

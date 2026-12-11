@@ -36,8 +36,9 @@ public partial class BauAnsicht
     {
         _spielfeldMs += delta * 1000 * tempo;
         if (WarntGerade) QueueRedraw();
-        // Gaeste wechseln alle paar Sekunden ihren Platz im Zimmer (T-80): dann neu zeichnen.
-        long takt = Spielfeldtakt;
+        // Figuren laufen als Daumenkino (DR 1.5): bei laufender Zeit je neuem Laufbild neu zeichnen.
+        // Gaeste wechseln alle paar Sekunden ihren Platz im Zimmer (T-80).
+        long takt = tempo > 0 ? (long)(_spielfeldMs / Uprise.Core.Gaeste.Figurenweg.MsJeBild) : Spielfeldtakt;
         if (takt != _letzterTakt)
         {
             _letzterTakt = takt;
