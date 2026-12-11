@@ -53,6 +53,8 @@
     "rezeption": { "plaetzeJeMeter": 0, "bedienMinuten": 5, "zeiten": [] }
   },
   "warten": { "okMinuten": 15, "aufgebenMinuten": 45, "abzugBis": 10, "aufgegebenAbzug": 10, "minutenJeWegmeter": 0.1, "geduld": { "rucksack": 1.5, "standard": 1 } },
+  "_leben": "Bauplan 0.7 Teil E (Norman R16-2 Türhänger + Fensterlicht): Fenster belegter Zimmer leuchten 19–6 Uhr, ab 23 Uhr schläft die Hälfte (Zufall je Zimmer, Licht gedimmt). Seufzer-Blase ab den OK-Minuten des Wartens. Höchstens 6 Wartende sichtbar, dann „+N“.",
+  "leben": { "lichtAb": 19, "lichtBis": 6, "dunklerAb": 23, "schlafenAnteil": 0.5, "schlangeSichtbar": 6 },
   "_dienste": "Bauplan 0.7 Teil C (Konzept L1–L3, M6): Plätze je Meter (Imbiss 1, Bad 1 je 1,5 m), Bedienzeit, Stoßzeiten in Stunden. Warten bis 15 min ok, bis 45 min bis −10 Zufriedenheit, danach gibt der Gast auf. Rucksacktouristen geduldiger.",
   "_naehe": "Bauplan 0.7 Teil B (Norman R16-1 „Weglänge“, ersetzt R12-1 ±1 Stockwerk/12 m): Reichweite in Wegmetern (Gang 1 je m, Treppe 6 je Stockwerk) in Mindestbreite, je Meter mehr dazu (Konzept L5, Annahme M4). Bonus = Zufriedenheit bei 100 % Nähe (Imbiss Soziales, Bad Komfort, M5).",
   "anbindung": { "ohne": 20, "haltestelle": 50, "haltestelleStufe2": 65, "parkplatz": 15 },

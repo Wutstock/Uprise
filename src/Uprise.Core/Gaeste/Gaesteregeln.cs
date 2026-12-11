@@ -47,6 +47,9 @@ public sealed class Gaesteregeln
 
     /// <summary>Warten und Geduld (Bauplan 0.7, Teil C; Konzept L3).</summary>
     public WartenDto Warten { get; init; } = new();
+
+    /// <summary>Lebenszeichen im Bild: Fensterlicht, Seufzer, sichtbare Schlange (Bauplan 0.7, Teil E).</summary>
+    public LebenDto Leben { get; init; } = new();
     public AnbindungDto Anbindung { get; init; } = new();
     public SozialesDto Soziales { get; init; } = new();
     public RufDto Ruf { get; init; } = new();
@@ -85,6 +88,7 @@ public sealed class Gaesteregeln
             Naehe = d.Naehe,
             Dienste = d.Dienste,
             Warten = d.Warten,
+            Leben = d.Leben,
             Anbindung = d.Anbindung,
             Soziales = d.Soziales,
             Ruf = d.Ruf,
@@ -147,6 +151,20 @@ public sealed class Gaesteregeln
         /// <summary>Abzug für eine Wartezeit (schon durch die Geduld geteilt).</summary>
         public double Abzug(double minuten) => minuten <= OkMinuten ? 0
             : AbzugBis * Math.Min(1, (minuten - OkMinuten) / Math.Max(1e-9, AufgebenMinuten - OkMinuten));
+    }
+
+    /// <summary>
+    /// Lebenszeichen (Bauplan 0.7, Abschnitt 8): Fensterlicht belegter Zimmer von <see cref="LichtAb"/> bis <see cref="LichtBis"/> Uhr,
+    /// ab <see cref="DunklerAb"/> Uhr bei <see cref="SchlafenAnteil"/> der Zimmer gedimmt; Seufzer ab den OK-Minuten des Wartens;
+    /// höchstens <see cref="SchlangeSichtbar"/> Wartende im Bild, der Rest als „+N“.
+    /// </summary>
+    public sealed class LebenDto
+    {
+        public int LichtAb { get; set; } = 19;
+        public int LichtBis { get; set; } = 6;
+        public int DunklerAb { get; set; } = 23;
+        public double SchlafenAnteil { get; set; } = 0.5;
+        public int SchlangeSichtbar { get; set; } = 6;
     }
 
     /// <summary>Reichweite eines Dienstes in Wegmetern: Grundwert in Mindestbreite, je Meter mehr dazu; Bonus bei voller Nähe.</summary>
@@ -224,6 +242,7 @@ public sealed class Gaesteregeln
         public Dictionary<string, NaeheDto> Naehe { get; set; } = new();
         public Dictionary<string, DienstDto> Dienste { get; set; } = new();
         public WartenDto Warten { get; set; } = new();
+        public LebenDto Leben { get; set; } = new();
         public AnbindungDto Anbindung { get; set; } = new();
         public SozialesDto Soziales { get; set; } = new();
         public RufDto Ruf { get; set; } = new();

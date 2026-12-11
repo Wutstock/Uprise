@@ -8,9 +8,11 @@ public enum Tun { ImZimmer, Unterwegs, Wartet, WirdBedient }
 
 /// <summary>
 /// Wo ein Gast gerade ist: was er tut, in welchem Raum (Zimmer, Dienst oder Rezeption; beim Laufen das Ziel), Stelle und
-/// Höhe in Metern (beim Laufen auf dem Weg, auf der Treppe schräg), Blickrichtung und Platz in der Schlange.
+/// Höhe in Metern (beim Laufen auf dem Weg, auf der Treppe schräg), Blickrichtung, Platz in der Schlange und wie lange er
+/// schon wartet (Minuten, für die Seufzer-Blase in Teil E).
 /// </summary>
-public readonly record struct Aufenthalt(int GastId, string KlasseId, Tun Tun, int RaumId, double XM, double HoeheM, bool NachLinks, int Schlangenplatz);
+public readonly record struct Aufenthalt(int GastId, string KlasseId, Tun Tun, int RaumId, double XM, double HoeheM, bool NachLinks, int Schlangenplatz,
+    double WarteMin = 0);
 
 /// <summary>
 /// Wo die Gäste zu einer Uhrzeit sind (Bauplan 0.7, Teil D; DR 1.5 „Wohin eine Figur läuft, rechnet das Spiel, nicht das
@@ -78,7 +80,7 @@ public static class Aufenthalte
             double aufsZimmer = (plan.Wegmeter(rezeption, zimmer) ?? 0) * mpw;
             if (minute < an) return Laufen(gast, rezeption.Id, plan, hin, tresen, (minute - los) / Math.Max(1e-9, zuFuss), h);
             if (minute < an + gast.Checkinwarte)
-                return new Aufenthalt(gast.Id, gast.KlasseId, Tun.Wartet, rezeption.Id, 0, 0, true, (int)Math.Round(an));
+                return new Aufenthalt(gast.Id, gast.KlasseId, Tun.Wartet, rezeption.Id, 0, 0, true, (int)Math.Round(an), minute - an);
             if (minute < fertig)
                 return new Aufenthalt(gast.Id, gast.KlasseId, Tun.WirdBedient, rezeption.Id, rezeption.VonM + 0.25 * rezeption.BreiteM + 0.6,
                     rezeption.BodenM(h), true, 0);
@@ -93,7 +95,7 @@ public static class Aufenthalte
             if (minute < x.Ankunft)
                 return Laufen(gast, dienst.Id, plan, Ort(zimmer), Ort(dienst), (minute - x.Los) / Math.Max(1e-9, hinweg), h);
             if (minute < x.Ankunft + x.Wartezeit)
-                return new Aufenthalt(gast.Id, gast.KlasseId, Tun.Wartet, dienst.Id, 0, 0, false, (int)Math.Round(x.Ankunft));
+                return new Aufenthalt(gast.Id, gast.KlasseId, Tun.Wartet, dienst.Id, 0, 0, false, (int)Math.Round(x.Ankunft), minute - x.Ankunft);
             if (minute < x.Fertig)
                 return new Aufenthalt(gast.Id, gast.KlasseId, Tun.WirdBedient, dienst.Id, Platz(dienst, gast.Id), dienst.BodenM(h), gast.Id % 2 == 0, 0);
             if (minute < x.Fertig + rueck)

@@ -1,0 +1,66 @@
+using Godot;
+using Uprise.Core.Gaeste;
+
+namespace Uprise.Darstellung;
+
+/// <summary>
+/// Stufe 0.7, Teil E (Bauplan Abschnitt 8, Norman R16-2 „Türhänger + Fensterlicht“): Man sieht ohne Klicken, wo jemand wohnt
+/// (roter Türhänger, abends warmes Licht) und wo es hakt (Seufzer-Blase über Wartenden, „+N“ über zu langen Schlangen).
+/// Was gilt, rechnet der Kern (<see cref="Lebenszeichen"/>); hier wird nur gezeichnet.
+/// </summary>
+public partial class BauAnsicht
+{
+    private static readonly Color Tuerhaenger = new("c0392b");
+    private static readonly Color TuerhaengerKante = new("6e1a12");
+    private static readonly Color LichtHell = new(1f, 0.82f, 0.42f, 0.32f);
+    private static readonly Color LichtGedimmt = new(1f, 0.70f, 0.35f, 0.12f);
+    private static readonly Color Blase = new("f4f1e8");
+    private static readonly Color BlasenKante = new("3a3530");
+
+    /// <summary>Türhänger (4 × 7 Pixel, an der Tür rechts im Zimmer) und Fensterlicht belegter Zimmer.</summary>
+    private void ZeichneBelegt()
+    {
+        if (Gaeste is not { Aktiv: true } || Raeume is null) return;
+        int h = Raeume.Katalog.RaumhoeheM;
+        var belegt = Gaeste.BelegteZimmer;
+        var jetzt = Gaeste.Uhrzeit;
+        foreach (var r in Raeume.Raeume.Where(r => belegt.Contains(r.Id) && !r.ImBau))
+        {
+            var f = RaumFlaeche(r.VonM, r.BisM, r.Stockwerk, h);
+            var licht = Gaeste.Leben.Licht(r.Id, true, jetzt);
+            if (licht != Fensterlicht.Aus) DrawRect(f, licht == Fensterlicht.Hell ? LichtHell : LichtGedimmt);
+            // Türklinke in Hüfthöhe (1,1 m), Hänger hängt darunter, knapp innen an der rechten Wand.
+            float x = f.End.X - 9;
+            float y = f.End.Y - 1.1f * Mass.PixelJeMeter;
+            DrawRect(new Rect2(x - 1, y - 2, 6, 2), TuerhaengerKante);
+            DrawRect(new Rect2(x, y, 4, 7), Tuerhaenger);
+            DrawRect(new Rect2(x, y, 4, 7), TuerhaengerKante, false, 1);
+        }
+    }
+
+    /// <summary>Kleine Denkwolke „…“ über dem Kopf eines Wartenden (ab 15 Minuten).</summary>
+    private void ZeichneSeufzer(Vector2 boden)
+    {
+        var mitte = boden + new Vector2(4, -2.3f * Mass.PixelJeMeter);
+        var r = new Rect2(mitte.X - 9, mitte.Y - 5, 18, 10);
+        DrawRect(r, Blase);
+        DrawRect(r, BlasenKante, false, 1);
+        DrawRect(new Rect2(mitte.X - 5, r.End.Y + 1, 3, 3), Blase);
+        DrawRect(new Rect2(mitte.X - 7, r.End.Y + 5, 2, 2), Blase);
+        for (int i = -1; i <= 1; i++) DrawRect(new Rect2(mitte.X + i * 5 - 1, mitte.Y - 1, 2, 2), BlasenKante);
+    }
+
+    /// <summary>„+N“ über dem Ende einer zu langen Schlange vor dem Raum.</summary>
+    private void ZeichneMehrWartende(IEnumerable<Aufenthalt> aufenthalte)
+    {
+        if (Gaeste is null || Raeume is null || Kamera is null) return;
+        int h = Raeume.Katalog.RaumhoeheM;
+        foreach (var (raumId, mehr) in Gaeste.Leben.Mehr(aufenthalte))
+        {
+            if (Raeume.Finde(raumId) is not { } dienst) continue;
+            double letzteM = dienst.VonM + 0.4 - Aufenthalte.SchlangenabstandM * (Gaeste.Leben.SchlangeSichtbar - 1);
+            var ort = Mass.ZuPixel(letzteM - Aufenthalte.SchlangenabstandM, dienst.BodenM(h) + 2.2);
+            Text(ort, "+" + mehr, 13, new Color("ffd890"));
+        }
+    }
+}
