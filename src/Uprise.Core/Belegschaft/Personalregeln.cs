@@ -13,6 +13,14 @@ public sealed record Eigenschaft(string Id, string Name, double Tempo, double Qu
 /// <summary>Wie es einer Kraft gerade geht (Personalakte, T-77): aus ihrer Arbeit je Kraft.</summary>
 public enum Stimmung { Entspannt, Ausgelastet, Ueberlastet }
 
+/// <summary>Überlastet: Tempo und Qualität × Faktor; Warnung und Kündigung nach so vielen Tagen am Stück (Bauplan 0.6, 8).</summary>
+public sealed class Stimmungsfolgenregeln
+{
+    public double UeberlastetFaktor { get; set; } = 0.8;
+    public int WarnungAbTag { get; set; } = 4;
+    public int KuendigungAbTag { get; set; } = 7;
+}
+
 /// <summary>Alle Personal-Zahlen aus <c>Daten/personal.json</c> (Bauplan 0.4, Abschnitt 12).</summary>
 public sealed class Personalregeln
 {
@@ -30,6 +38,8 @@ public sealed class Personalregeln
     public double HausmeisterWartungsrabatt { get; init; } = 0.3;
     /// <summary>Eigene Reinigungskraft: Räume am Tag (× Tempo), ohne Abstellraum × 0,5 (Bauplan 0.6, Abschnitt 5).</summary>
     public double ReinigungenJeTag { get; init; } = 8;
+    /// <summary>Folgen der Überlastung (Stufe 0.6, Teil E).</summary>
+    public Stimmungsfolgenregeln Folgen { get; init; } = new();
     public double ReinigungOhneAbstellraum { get; init; } = 0.5;
     public IReadOnlyDictionary<string, (string Name, string? Eigenschaft, int Alter)> Startteam { get; init; } =
         new Dictionary<string, (string, string?, int)>();
@@ -86,6 +96,7 @@ public sealed class Personalregeln
             HausmeisterJeTag = d.HausmeisterJeTag,
             HausmeisterWartungsrabatt = d.HausmeisterWartungsrabatt,
             ReinigungenJeTag = d.ReinigungenJeTag,
+            Folgen = d.Stimmungsfolgen,
             ReinigungOhneAbstellraum = d.ReinigungOhneAbstellraum,
             Startteam = d.Startteam.ToDictionary(s => s.Key, s => (s.Value.Name, s.Value.Eigenschaft, s.Value.Alter)),
             StimmungArbeit = d.Stimmung,
@@ -111,6 +122,7 @@ public sealed class Personalregeln
         public double HausmeisterJeTag { get; set; } = 0.02;
         public double HausmeisterWartungsrabatt { get; set; } = 0.3;
         public double ReinigungenJeTag { get; set; } = 8;
+        public Stimmungsfolgenregeln Stimmungsfolgen { get; set; } = new();
         public double ReinigungOhneAbstellraum { get; set; } = 0.5;
         public Dictionary<string, StartDto> Startteam { get; set; } = new();
         public Dictionary<string, double> Stimmung { get; set; } = new();

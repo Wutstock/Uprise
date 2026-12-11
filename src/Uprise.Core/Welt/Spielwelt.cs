@@ -66,9 +66,11 @@ public sealed class Spielwelt
         Betriebskosten.Bautrupps = () => Baufirma.Trupps;
         Sauberkeit = new Betrieb.Sauberkeit(Betrieb.Sauberkeitsregeln.Standard(), Raumplan);
         Raumplan.Geaendert += () => Sauberkeit.Aufraeumen();
+        Stimmungsfolgen = new Stimmungsfolgen(Personal.Regeln.Folgen);
+        Gaeste.Arbeitsfaktor = rolle => Personal.Team.FirstOrDefault(m => m.Rolle == rolle) is { } k ? Stimmungsfolgen.Faktor(Stimmung(k)) : 1;
         Muell = new Betrieb.Muellsammelstelle(Betrieb.Muellregeln.Standard(), Raumplan);
         Gaeste.Zufriedenheitsabzug = r => Art != Spielart.Motel ? 0 : Muell.Gestankabzug(r, Kalender.Jahreszeit);
-        Reinigung = new Betrieb.Reinigungsplan(Sauberkeit, Raumplan, Personal.Regeln);
+        Reinigung = new Betrieb.Reinigungsplan(Sauberkeit, Raumplan, Personal.Regeln) { Arbeitsfaktor = () => Gaeste.Arbeitsfaktor(Betrieb.Reinigungsplan.Rolle) };
         Betriebskosten.Reinigungsfirma = id => Sauberkeit.FirmaGebucht && !Reinigung.HeuteGeputzt.Contains(id);
         Personal.Erforscht = id => Art != Spielart.Motel || Forschung.Erforscht(id);
         Forschung.Abgeschlossen += id =>
@@ -273,7 +275,25 @@ public sealed class Spielwelt
         foreach (var r in feuer) Gaeste.FeuerImZimmer(r.Id, heute.Tag);
         Forschung.Tagesabschluss(Forschungsrate, Bauwerk.Bauteile.GroupBy(b => b.MaterialId)
             .ToDictionary(g => g.Key, g => g.Sum(b => b.LaengeMeter)), meldungen);
+        StimmungFolgen(meldungen);
         Pleite.Tagesabschluss(meldungen);
+    }
+
+    /// <summary>Stufe 0.6, Teil E: Überlastungstage zählen; Warnung nach 4 Tagen, Kündigung nach 7.</summary>
+    private void StimmungFolgen(List<Meldung> meldungen)
+    {
+        foreach (var (k, folge) in Stimmungsfolgen.Tagesabschluss(Personal.Team.Select(m => (m, Stimmung(m))).ToList()))
+        {
+            string rolle = Personal.Regeln.Rolle(k.Rolle).Name;
+            if (folge == Stimmungsfolge.Kuendigung)
+            {
+                Personal.Entlassen(k.Id);
+                meldungen.Add(new Meldung(Meldungsart.Warnung, Texte.Sprache.T("{0} ({1}) hat gekündigt: {2} Tage am Stück überlastet.", k.Name, rolle,
+                    Stimmungsfolgen.Regeln.KuendigungAbTag)));
+            }
+            else meldungen.Add(new Meldung(Meldungsart.Hinweis, Texte.Sprache.T("{0} ({1}) ist seit {2} Tagen überlastet und denkt an Kündigung.", k.Name, rolle,
+                Stimmungsfolgen.Regeln.WarnungAbTag)));
+        }
     }
 
     /// <summary>Stufe 0.6, Teile A–C: Räume verschmutzen, eigene Kräfte putzen, die Firma (falls gebucht) den Rest; der Müll
@@ -302,7 +322,8 @@ public sealed class Spielwelt
         {
             var raum = Raumplan.Raeume.Where(r => !r.Kaputt && !r.ImBau && r.Zustand < 1).MinBy(r => r.Zustand);
             if (raum is null) return;
-            Raumplan.Aendern(raum with { Zustand = Math.Min(1, raum.Zustand + Personal.Regeln.HausmeisterJeTag * Personal.Regeln.Qualitaet(h)) });
+            Raumplan.Aendern(raum with { Zustand = Math.Min(1, raum.Zustand + Personal.Regeln.HausmeisterJeTag * Personal.Regeln.Qualitaet(h)
+                * Stimmungsfolgen.Faktor(Stimmung(h))) });
         }
     }
 
@@ -349,6 +370,9 @@ public sealed class Spielwelt
 
     /// <summary>Sauberkeit je Raum und Reinigungsfirma (Stufe 0.6, Teil A).</summary>
     public Betrieb.Sauberkeit Sauberkeit { get; }
+
+    /// <summary>Überlastung wirkt (Stufe 0.6, Teil E).</summary>
+    public Stimmungsfolgen Stimmungsfolgen { get; }
 
     /// <summary>Müll und Müllabfuhr (Stufe 0.6, Teil C).</summary>
     public Betrieb.Muellsammelstelle Muell { get; }
@@ -469,6 +493,7 @@ public sealed class Spielwelt
         Sauberkeit.Leeren();
         Reinigung.Leeren();
         Muell.Leeren();
+        Stimmungsfolgen.Leeren();
         Verlauf.Leeren();
         Kredit.Setzen(0);
         Pleite.Zuruecksetzen();

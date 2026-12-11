@@ -312,6 +312,8 @@ Alle Regeln als Klassen mit einer Aufgabe, Werte in Dateien, Abhängigkeiten üb
 | B8 | Ein Zimmer an einer Außenwand hat automatisch ein Fenster; eigene Fenster setzen kommt mit dem Ausbau-Modus (0.7) |
 | B9 | Kühlung im Sommer (DR 7.4) kommt erst mit der Klima-Forschung später; im Sommer zählt Wärme in 0.6 nicht |
 | B10 | Internet und Freizeit bleiben neutral, bis es Räume dafür gibt |
+| B12 | „Am Stück“: jeder Tag ohne Überlastung (auch „ausgelastet“) setzt den Zähler zurück (Teil E, 11.12.2026) |
+| B13 | Hausmeister: 16 Räume je Kraft statt 8 (A-P1 war nur Anzeige). Mit 8 wäre der Hausmeister schon beim ersten Ausbau überlastet und kündigte nach einer Woche; das hätte die Balance aus 0.4/0.5 gekippt (Teil E, Leyla/Felix 11.12.2026) |
 | B11 | Ein Gast spürt das Schlimmste aus seinem Zimmer, seinem zugeteilten Bad und dem offenen Imbiss (kein Aufsummieren); die Kostensätze der Firma bleiben in `kosten.json` (Teil A, 11.12.2026) |
 
 ---
@@ -321,6 +323,7 @@ Alle Regeln als Klassen mit einer Aufgabe, Werte in Dateien, Abhängigkeiten üb
 | Fassung | Datum | Änderung |
 |---|---|---|
 | 0.1 | 11.12.2026 | Entwurf: Leyla (Regeln, Zahlen), Felix (Programmteile); Prüfung Emre und Felix eingearbeitet; Fragen F1/F2 an Norman |
+| 1.0e | 11.12.2026 | Teil E Stimmung wirkt umgesetzt (Felix, geprüft Leyla): `Belegschaft/Stimmungsfolgen` (−20 %, Warnung Tag 4, Kündigung Tag 7), Werte `stimmungsfolgen` in `personal.json`, Personalakte „überlastet seit …“, ⚠ in der Warnliste; Annahmen B12, B13; Prüffall 67 |
 | 1.0d | 11.12.2026 | Teil D Imbiss-Reichweite umgesetzt (Felix, geprüft Leyla): `Gaeste/Imbissreichweite` (±1 Stockwerk, 12 m, je Imbiss eine Kraft, nächster offener zählt), Werte in `gaeste.json` beim Imbiss; Soziales, Umsatz, Wirkbereich und Imbiss-Schmutz nur im Bereich; Prüffall 66 |
 | 1.0c | 11.12.2026 | Teil C Müll umgesetzt (Felix, geprüft Leyla): `Betrieb/Muellsammelstelle` + `muell` in `betrieb.json`, Abfuhr von selbst (Knopf täglich/2/3 Tage im Reiter Dienstleister), Gestank −10 Zufriedenheit und ⚠, grüner Füllstand-Punkt am Abstellraum, Infofenster „Müll x von y Säcken“; Prüffälle 64, 65 |
 | 1.0b | 11.12.2026 | Teil B eigene Reinigung umgesetzt (Felix, geprüft Leyla): Forschung „Hauswirtschaft 1“, Rolle „Reinigung“ (erste Bewerbung sofort nach der Forschung), `Betrieb/Reinigungsplan`, Firma berechnet nur den Rest; Prüffall 63 |

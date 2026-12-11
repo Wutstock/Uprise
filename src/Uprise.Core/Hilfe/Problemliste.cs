@@ -50,6 +50,10 @@ public static class Problemliste
         if (w.Muell.Ueberlauf(j) > 0 && w.Muell.Stellen.FirstOrDefault() is { } stelle)
             yield return An(stelle, T("Die Sammelstelle ist voll: {0:0} Säcke stehen daneben und stinken. Abstellraum vergrößern oder die Müllabfuhr öfter kommen lassen.",
                 Math.Ceiling(w.Muell.Ueberlauf(j))), "muell");
+        if (w.Personal.Team.Where(m => w.Stimmungsfolgen.TageVon(m.Id) >= w.Stimmungsfolgen.Regeln.WarnungAbTag)
+                .OrderByDescending(m => w.Stimmungsfolgen.TageVon(m.Id)).FirstOrDefault() is { } muede)
+            yield return new Problem(T("{0} ist seit {1} Tagen überlastet und kündigt nach {2} Tagen. Eine zweite Kraft würde helfen.", muede.Name,
+                w.Stimmungsfolgen.TageVon(muede.Id), w.Stimmungsfolgen.Regeln.KuendigungAbTag), Schluessel: "ueberlastet");
         var mitBad = w.Gaeste.Markt.MitBad();
         var ohneBad = w.Gaeste.Markt.Zimmer.Where(z => !mitBad.Contains(z.Id)).ToList();
         if (ohneBad.Count > 0)

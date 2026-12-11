@@ -101,8 +101,10 @@ public partial class Personalakte : Control
             {
                 Stimmung.Entspannt => T("Stimmung: [color=#c8f0c0]😊 entspannt[/color]"),
                 Stimmung.Ausgelastet => T("Stimmung: [color=#ffd27a]😐 gut ausgelastet[/color]"),
-                _ => T("Stimmung: [color=#ff8a7a]😟 überlastet[/color] – eine zweite Kraft würde helfen"),
+                _ => T("Stimmung: [color=#ff8a7a]😟 überlastet[/color] – arbeitet 20 % schlechter, eine zweite Kraft würde helfen"),
             });
+        if (imTeam && w.Stimmungsfolgen.TageVon(m.Id) is > 0 and var tage)
+            s.AppendLine(T("Überlastet seit {0} Tag(en) am Stück; nach {1} Tagen kündigt die Kraft.", tage, w.Stimmungsfolgen.Regeln.KuendigungAbTag));
         return s.ToString().TrimEnd();
     }
 

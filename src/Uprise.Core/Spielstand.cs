@@ -440,12 +440,14 @@ public static class Spielstand
         public double Muell { get; set; }
         public int? AbfuhrAlleTage { get; set; }
         public int? NaechsteAbfuhr { get; set; }
+        public Dictionary<int, int>? Ueberlastet { get; set; }
 
         public static BetriebDto Von(Spielwelt w) => new()
         {
             Muell = w.Muell.Saecke,
             AbfuhrAlleTage = w.Muell.AlleTage,
             NaechsteAbfuhr = w.Muell.NaechsteAbfuhrTag,
+            Ueberlastet = w.Stimmungsfolgen.Tage.Count == 0 ? null : w.Stimmungsfolgen.Tage.OrderBy(e => e.Key).ToDictionary(e => e.Key, e => e.Value),
             Sauberkeit = w.Sauberkeit.Werte.Count == 0 ? null : w.Sauberkeit.Werte.OrderBy(e => e.Key).ToDictionary(e => e.Key, e => e.Value),
             Reinigungsfirma = w.Sauberkeit.FirmaGebucht ? null : false,
         };
@@ -455,6 +457,7 @@ public static class Spielstand
             w.Sauberkeit.Leeren();
             w.Sauberkeit.FirmaGebucht = dto?.Reinigungsfirma ?? true;
             foreach (var (id, wert) in dto?.Sauberkeit ?? new()) w.Sauberkeit.Setzen(id, wert);
+            w.Stimmungsfolgen.Setzen(dto?.Ueberlastet ?? new());
             int heute = w.Kalender.Tag;
             w.Muell.Setzen(dto?.Muell ?? 0, dto?.AbfuhrAlleTage ?? w.Muell.Regeln.AbfuhrAlleTage,
                 dto?.NaechsteAbfuhr ?? heute + w.Muell.Regeln.AbfuhrAlleTage);
