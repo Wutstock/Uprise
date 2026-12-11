@@ -144,4 +144,104 @@ public class Betrieb06Tests
         Assert.True(w.Personal.Einstellen(b.Id, out _));
         Assert.Equal(Stimmung.Entspannt, w.Stimmung(w.Personal.Team.First(m => m.Rolle == Reinigungsplan.Rolle)));
     }
+
+    [Fact]
+    public void Prueffall64_Sammelstelle_2_m_im_Herbst_fasst_8_Saecke_der_9_stinkt()
+    {
+        var w = Motel();
+        var m = w.Muell;
+        var stelle = Assert.Single(m.Stellen);
+        Assert.Equal(2, stelle.BreiteM);
+        Assert.Equal(16, m.Platz(Jahreszeit.Sommer));
+        Assert.Equal(8, m.Platz(Jahreszeit.Herbst));
+        var ids = ZehnSchmutzigeZimmer(w);
+        m.Tragen(ids.Take(8), w.Sauberkeit);
+        Assert.Equal(0, m.Ueberlauf(Jahreszeit.Herbst));
+        var nachbar = w.Raumplan.Raeume.Where(r => r.Id != stelle.Id && r.Stockwerk == stelle.Stockwerk)
+            .MinBy(r => Math.Max(r.VonM - stelle.BisM, stelle.VonM - r.BisM))!;
+        Assert.False(m.Stinkt(nachbar, Jahreszeit.Herbst));
+        m.Tragen(ids.Skip(8).Take(1), w.Sauberkeit);
+        Assert.Equal(1, m.Ueberlauf(Jahreszeit.Herbst));
+        Assert.True(m.Stinkt(nachbar, Jahreszeit.Herbst));
+        Assert.False(m.Stinkt(w.Raumplan.Finde(ids[9])!, Jahreszeit.Herbst)); // weit weg, Stockwerk 5
+        Assert.Equal(10, m.Gestankabzug(nachbar, Jahreszeit.Herbst));
+    }
+
+    [Fact]
+    public void Prueffall65_Abfuhr_alle_2_Tage_kostet_5_Euro_plus_50_Cent_je_Sack()
+    {
+        var w = Motel();
+        var m = w.Muell;
+        m.Tragen(ZehnSchmutzigeZimmer(w), w.Sauberkeit);
+        Assert.Equal(10, m.Saecke);
+        Assert.Equal(3, m.NaechsteAbfuhrTag);
+        Assert.Null(m.Abfuhr(2));
+        Assert.Equal(5 + 0.5 * 10, m.Abfuhr(3));
+        Assert.Equal(0, m.Saecke);
+        Assert.Equal(5, m.NaechsteAbfuhrTag);
+        m.RhythmusSetzen(1, 3);
+        Assert.Equal(4, m.NaechsteAbfuhrTag);
+        Assert.Equal(2, m.NaechsterRhythmus());
+    }
+
+    [Fact]
+    public void Im_Spiel_bucht_die_Abfuhr_und_die_Firma_bringt_den_Muell_weg()
+    {
+        var w = Motel();
+        w.Zeit.SetzeTempo(1);
+        w.Zeit.Voranschreiten(24 * 3 + 0.01);
+        Assert.Contains(w.Kasse.Buchungen, b => b.Text == "Müllabfuhr" && b.Betrag < 0);
+    }
+
+    [Fact]
+    public void Ohne_Sammelstelle_bleibt_der_Muell_im_Raum_liegen()
+    {
+        var w = Motel();
+        foreach (var r in w.Raumplan.Raeume.Where(r => r.ArtId == "abstellraum").ToList()) w.Raumplan.Entfernen(r.Id);
+        var ids = ZehnSchmutzigeZimmer(w);
+        w.Sauberkeit.FirmaPutzt();
+        w.Muell.Tragen(ids, w.Sauberkeit);
+        Assert.Equal(0, w.Muell.Saecke);
+        Assert.All(ids, id => Assert.Equal(0.7, w.Sauberkeit.Wert(id), 6));
+    }
+
+    [Fact]
+    public void Muell_und_Rhythmus_stehen_im_Spielstand()
+    {
+        var w = Motel();
+        w.Muell.Tragen(ZehnSchmutzigeZimmer(w), w.Sauberkeit);
+        w.Muell.RhythmusSetzen(3, 1);
+        var neu = Motel();
+        Spielstand.Laden(neu, Spielstand.Speichern(w));
+        Assert.Equal(10, neu.Muell.Saecke);
+        Assert.Equal(3, neu.Muell.AlleTage);
+        Assert.Equal(w.Muell.NaechsteAbfuhrTag, neu.Muell.NaechsteAbfuhrTag);
+    }
+
+    [Fact]
+    public void Prueffall66_Imbiss_erreicht_nur_Zimmer_in_der_Naehe()
+    {
+        var w = Motel();
+        var plan = w.Raumplan;
+        foreach (var r in plan.Raeume.ToList()) plan.Entfernen(r.Id);
+        var imbiss = new Raum(1, "imbiss", 0, 4, 0);
+        var oben = new Raum(2, "zimmer_einfach", 0, 3, 2);
+        var weit = new Raum(3, "zimmer_einfach", 20, 23, 0);
+        var nah = new Raum(4, "zimmer_einfach", 15, 18, 1);
+        foreach (var r in new[] { imbiss, oben, weit, nah }) plan.Einsetzen(r);
+        var reichweite = new Imbissreichweite(plan, w.Gaeste.Regeln.Imbiss, _ => true, () => 1);
+        Assert.Null(reichweite.Fuer(oben));
+        Assert.Null(reichweite.Fuer(weit));
+        Assert.Equal(imbiss.Id, reichweite.Fuer(nah)?.Id); // 11 m Abstand, ein Stockwerk drüber
+        Assert.Empty(new Imbissreichweite(plan, w.Gaeste.Regeln.Imbiss, _ => true, () => 0).Offene());
+    }
+
+    [Fact]
+    public void Startmotel_Zimmer_haben_Soziales_nur_mit_offenem_Imbiss_in_Reichweite()
+    {
+        var w = Motel();
+        var z = ErstesZimmer(w);
+        double ohne = w.Gaeste.Beduerfnisse(z, null).First(b => b.Id == "soziales").Wert;
+        Assert.Equal(w.Gaeste.Regeln.Soziales.OhneImbiss, ohne);
+    }
 }

@@ -11,5 +11,20 @@
     "maessigAbzug": 15,
     "schmutzigUnter": 0.30,
     "schmutzigAbzug": 30
+  },
+  "muell": {
+    "_quelle": "Bauplan 0.6, Abschnitt 6 (T-62, R11; Müllabfuhr von selbst alle 2 Tage, Norman 11.12.2026 F2)",
+    "sammelstelle": "abstellraum",
+    "jeReinigung": { "zimmer": 1, "imbiss": 2, "gemeinschaftsbad": 0.5 },
+    "saeckeJeMeter": 8,
+    "kalteJahreszeitAnteil": 0.5,
+    "abfuhrAlleTage": 2,
+    "rhythmen": [ 1, 2, 3 ],
+    "abfuhrEuro": 5,
+    "jeSackEuro": 0.5,
+    "gestankAbzug": 10,
+    "gestankStockwerke": 1,
+    "gestankMeter": 6,
+    "ohneSammelstelleHoechstens": 0.7
   }
 }

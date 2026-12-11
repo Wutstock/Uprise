@@ -46,6 +46,10 @@ public static class Problemliste
             yield return new Problem(nachts == 1
                 ? T("Heute ist 1 Gast nachts an der leeren Rezeption weitergezogen. Eine zweite Kraft arbeitet nachts.")
                 : T("Heute sind {0} Gäste nachts an der leeren Rezeption weitergezogen. Eine zweite Kraft arbeitet nachts.", nachts), Schluessel: "nachts");
+        var j = w.Kalender.Jahreszeit;
+        if (w.Muell.Ueberlauf(j) > 0 && w.Muell.Stellen.FirstOrDefault() is { } stelle)
+            yield return An(stelle, T("Die Sammelstelle ist voll: {0:0} Säcke stehen daneben und stinken. Abstellraum vergrößern oder die Müllabfuhr öfter kommen lassen.",
+                Math.Ceiling(w.Muell.Ueberlauf(j))), "muell");
         var mitBad = w.Gaeste.Markt.MitBad();
         var ohneBad = w.Gaeste.Markt.Zimmer.Where(z => !mitBad.Contains(z.Id)).ToList();
         if (ohneBad.Count > 0)

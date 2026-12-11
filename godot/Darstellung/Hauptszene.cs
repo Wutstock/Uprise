@@ -64,6 +64,8 @@ public partial class Hauptszene : Node2D
             Kalt = r => _welt.Art == Spielart.Motel && !_welt.Heizung.Warm(r, _welt.Kalender.Jahreszeit),
             Beheizt = r => _welt.Art == Spielart.Motel && Uprise.Core.Versorgung.Heizung.Heizzeit(_welt.Kalender.Jahreszeit)
                 && _welt.Heizung.BrauchtWaerme(r.ArtId) && r.Ofen && !_welt.Heizung.Kalt.Contains(r.Id),
+            Muellstand = r => _welt.Art != Spielart.Motel || r.ArtId != _welt.Muell.Regeln.Sammelstelle || _welt.Muell.Platz(_welt.Kalender.Jahreszeit) <= 0 ? null
+                : _welt.Muell.Saecke / _welt.Muell.Platz(_welt.Kalender.Jahreszeit),
             Geschlossen = r => _welt.Art == Spielart.Motel ? _welt.Gaeste.GeschlossenWeil(r) : null,
             Wirkbereich = r => _welt.Art == Spielart.Motel ? _welt.Gaeste.Wirkbereich(r) : System.Array.Empty<int>(), Kamera = _kamera, Grafik = Grafiksatz.Laden() };
         AddChild(_ansicht);
@@ -687,7 +689,8 @@ public partial class Hauptszene : Node2D
             ? Infotexte.Mangel(_welt.Auskunft.Fehlt(raum, _welt.Kalender.Jahreszeit), _welt.Gaeste.Regeln.ZimmerVon(raum.ArtId) is not null,
                 _welt.Gaeste.Regeln.MangelhaftHoechstens)
             : null;
-        _ui.ZeigeRaum((mangel is null ? "" : mangel + "\n") + Infotexte.Raum(_welt.Raumplan, raum) + (motel ? (Infotexte.Sauberkeit(_welt.Sauberkeit, raum) is { Length: > 0 } sauber ? "\n" + sauber : "") + Infotexte.Wirkbereich(_welt.Gaeste, raum) + Infotexte.Gaeste(_welt.Gaeste, raum) : ""),
+        _ui.ZeigeRaum((mangel is null ? "" : mangel + "\n") + Infotexte.Raum(_welt.Raumplan, raum) + (motel ? (Infotexte.Sauberkeit(_welt.Sauberkeit, raum) is { Length: > 0 } sauber ? "\n" + sauber : "")
+            + Infotexte.Muell(_welt.Muell, raum, _welt.Kalender) + Infotexte.Wirkbereich(_welt.Gaeste, raum) + Infotexte.Gaeste(_welt.Gaeste, raum) : ""),
             Infotexte.RaumBau(_bauwerk, _welt.Raumplan, raum), motel ? Infotexte.RaumGeld(_welt, raum) : null,
             motel ? Infotexte.Zufriedenheit(_welt.Gaeste, raum, mangel) : null, _welt.Auskunft.Raum(raum, _welt.Kalender.Jahreszeit),
             Infotexte.Raumname(_welt.Raumplan, raum));

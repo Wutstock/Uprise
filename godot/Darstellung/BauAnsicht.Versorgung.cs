@@ -42,7 +42,11 @@ public partial class BauAnsicht
     /// <summary>Raum braucht Wärme und hat sie gerade (roter Punkt, T-81).</summary>
     public Func<Uprise.Core.Welt.Raum, bool>? Beheizt { get; set; }
 
+    /// <summary>Füllstand der Müll-Sammelstelle (0–1, über 1 = läuft über) für diesen Raum; null = keine Sammelstelle (Stufe 0.6, DR 4.6).</summary>
+    public Func<Uprise.Core.Welt.Raum, double?>? Muellstand { get; set; }
+
     private static readonly Color WaermeFarbe = new("ff6a4a");
+    private static readonly Color MuellFarbe = new("5ac85a");
 
     private static readonly Color Grauschleier = new(0.12f, 0.13f, 0.16f, 0.62f);
     private static readonly Color LastGruen = new(0.35f, 0.85f, 0.40f);
@@ -115,7 +119,15 @@ public partial class BauAnsicht
                         anteil >= (m == Medium.Wasser ? Versorgung.Regeln.WasserMindestens : 1) ? new Color("ffd890") : new Color("ff9080"));
                 n++;
             }
-            if (Beheizt?.Invoke(r) == true) Farbpunkt(ecke, n, WaermeFarbe, punkt);
+            if (Beheizt?.Invoke(r) == true) Farbpunkt(ecke, n++, WaermeFarbe, punkt);
+            // Müll grün (DR 4.6): der Punkt füllt sich mit der Sammelstelle; voll steht die Zahl daneben, rot wenn es überläuft.
+            if (Muellstand?.Invoke(r) is double muell)
+            {
+                Farbpunkt(ecke, n, MuellFarbe, punkt, Math.Clamp(muell, 0, 1));
+                if (muell >= 0.75)
+                    Text(ecke + new Vector2(n * punkt * 2.6f, punkt * 2.4f), $"{Math.Floor(muell * 100):0} %", 11,
+                        muell > 1 ? new Color("ff9080") : new Color("ffd890"));
+            }
         }
     }
 
