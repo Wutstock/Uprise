@@ -1,6 +1,6 @@
 # Konzept Stufe 0.7 „Leben im Haus“
 
-Fassung 0.1 · 11.12.2026 · geschrieben von Leyla (Inhalt), geprüft von Felix (Technik) und Emre (Form) · Status 🟡 wartet auf Normans Freigabe
+Fassung 0.2 · 11.12.2026 · geschrieben von Leyla (Inhalt), geprüft von Felix (Technik) und Emre (Form) · Status 🟡 R16 beantwortet, Freigabe des Gesamtkonzepts offen
 
 Grundlage: Normans zweiter Test 0.6 (T-134 bis T-137) und R15-2 „Ja, Stufe 0.7 mit Konzept“.
 
@@ -67,7 +67,7 @@ Norman möchte keinen Text über dem Raum. Emres Vorschlag:
 - **Licht im Fenster:** Abends und nachts leuchtet das Fenster belegter Zimmer warm. So sieht man auch in weiter Zoomstufe, wie voll das Haus ist.
 - Wenn der Gast gerade im Zimmer ist, sieht man ihn dort wie heute die Figur. Ist er unterwegs, bleibt der Türhänger trotzdem hängen.
 
-→ **Frage F2 an Norman** (Form des Symbols).
+→ **Norman 11.12.2026 (R16-2): Türhänger + Fensterlicht ✅**
 
 ---
 
@@ -117,7 +117,7 @@ Heute (0.6, R12-1) gilt für den Imbiss fest: eigenes Stockwerk ±1 und 12 m nac
   - außerhalb der Reichweite wird das Zimmer nicht versorgt
 - Je näher, desto zufriedener. Die Nähe fließt sanft in das passende Bedürfnis ein (beim Imbiss Soziales/Essen, beim Bad die Körperpflege).
 
-→ **Frage F1 an Norman**, weil das seine Entscheidung R12-1 ersetzt.
+→ **Norman 11.12.2026 (R16-1): Ja, Weglänge ✅** (ersetzt R12-1)
 
 ### 5.2 Ansicht „Nähe“
 
@@ -168,7 +168,7 @@ Alte Spielstände: Gäste, die beim Laden „im Zimmer“ sind, stehen dort; all
 
 ---
 
-## 9. Fragen an Norman (R16)
+## 9. Fragen an Norman (R16) – beantwortet 11.12.2026: 1 „Ja, Weglänge“, 2 „Türhänger + Fensterlicht“
 
 1. **Nähe statt fester Grenze (ersetzt R12-1):** Die Reichweite des Imbiss wird nicht mehr in „±1 Stockwerk und 12 m“ gerechnet, sondern als Weglänge über Flur und Treppe. Eine Treppe in der Nähe verkürzt sie. Vorschlag: **Ja, Weglänge**.
 2. **Belegt-Symbol:** Vorschlag: **roter Türhänger an der Tür + warmes Licht im Fenster nachts**. Alternative: nur Licht im Fenster, oder ein kleines Bett-Symbol über der Tür.
