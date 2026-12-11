@@ -6,7 +6,7 @@ namespace Uprise.Darstellung;
 
 /// <summary>
 /// Gaeste als Pixelfiguren (Bauplan 0.4, Abschnitt 11.2; Grafik aus dem Grafiksatz, sonst Platzhalter): wer wohnt, steht in seinem Zimmer;
-/// wer gerade ankommt, steht kurz an der Rezeption. Laufwege kommen spaeter (Annahme E-A5).
+/// seit Stufe 0.7 (Teil D) laufen sie über Gänge und Treppen, stehen in der Schlange und warten an der Rezeption.
 /// </summary>
 public partial class BauAnsicht
 {
@@ -83,27 +83,29 @@ public partial class BauAnsicht
                 new Color("3f8f8a"));
     }
 
+    /// <summary>
+    /// Stufe 0.7, Teil D (DR 1.5): Wo jeder Gast ist, rechnet der Kern (<see cref="Aufenthalte"/>): im Zimmer wie bisher mal am
+    /// Bett, mal am Fenster; unterwegs auf dem Weg über Gang und Treppe; in der Schlange vor dem Dienst; beim Dienst drinnen.
+    /// </summary>
     private void ZeichneGaeste()
     {
         if (Gaeste is not { Aktiv: true } || Raeume is null) return;
         int h = Raeume.Katalog.RaumhoeheM;
-        var rezeption = Raeume.Raeume.FirstOrDefault(r => r.ArtId == "rezeption" && r.Benutzbar);
-        var amTresen = Gaeste.AnDerRezeption.Select(g => g.Id).ToHashSet();
-        int nebeneinander = 0;
-        foreach (var g in Gaeste.Gaeste)
+        int laufbilder = Grafik?.Laufbilder ?? 0;
+        int schritt = laufbilder == 0 ? 0 : (int)(_spielfeldMs / Figurenweg.MsJeBild) % laufbilder;
+        foreach (var a in Aufenthalte.Berechnen(Gaeste, Raeume))
         {
-            if (amTresen.Contains(g.Id) && rezeption is not null)
+            var farbe = a.KlasseId == "rucksack" ? Rucksackfarbe : Standardfarbe;
+            if (a.Tun == Tun.ImZimmer && Raeume.Finde(a.RaumId) is { } zimmer)
             {
-                // Am Tresen stehen die Gäste nebeneinander und schauen nach links (zur Rezeption hin).
-                var f = RaumFlaeche(rezeption.VonM, rezeption.BisM, rezeption.Stockwerk, h);
-                var boden = new Vector2(f.Position.X + f.Size.X * Math.Min(0.9f, 0.25f + 0.18f * nebeneinander++), f.End.Y);
-                if (!ZeichneGastBild(boden, g.KlasseId, g.Id, true))
-                    Figur(boden, g.KlasseId == "rucksack" ? Rucksackfarbe : Standardfarbe);
-            }
-            else if (Raeume.Finde(g.ZimmerId) is { } zimmer)
                 // T-80 + DR 1.5: mal am Bett, mal am Fenster, mal in der Mitte; dazwischen läuft der Gast hin.
-                FigurImRaum(RaumFlaeche(zimmer.VonM, zimmer.BisM, zimmer.Stockwerk, h), zimmer.BreiteM, g.KlasseId, g.Id,
-                    Plaetze, g.KlasseId == "rucksack" ? Rucksackfarbe : Standardfarbe);
+                FigurImRaum(RaumFlaeche(zimmer.VonM, zimmer.BisM, zimmer.Stockwerk, h), zimmer.BreiteM, a.KlasseId, a.GastId, Plaetze, farbe);
+                continue;
+            }
+            var boden = Mass.ZuPixel(a.XM, a.HoeheM);
+            bool laeuft = a.Tun == Tun.Unterwegs;
+            if (!ZeichneGastBild(boden, a.KlasseId, a.GastId, a.NachLinks, null, laeuft ? (schritt + a.GastId) % Math.Max(1, laufbilder) : null))
+                Figur(boden, farbe);
         }
     }
 

@@ -76,19 +76,26 @@ public sealed class Wegenetz
     public bool Erreichbar(int stockwerk, double vonM, double bisM) =>
         stockwerk == 0 || _erreichbar.Any(a => a.Stockwerk == stockwerk && a.BeruehrtOderUeberlappt(vonM, bisM));
 
-    private readonly Dictionary<(Ort, Ort), double?> _gemerkt = new();
+    private readonly Dictionary<(Ort, Ort), (double Laenge, IReadOnlyList<Ort> Punkte)?> _gemerkt = new();
 
     /// <summary>Kürzester Weg in Wegmetern zwischen zwei Orten, null wenn es keinen gibt (gemerkt, bis der Bau sich ändert).</summary>
-    public double? Wegmeter(Ort von, Ort nach)
+    public double? Wegmeter(Ort von, Ort nach) => Weg(von, nach)?.Laenge;
+
+    /// <summary>
+    /// Die Punkte des kürzesten Wegs (Start, Treppe unten, Treppe oben, …, Ziel), leer ohne Weg (Bauplan 0.7, Teil D:
+    /// Figuren folgen dem Weg).
+    /// </summary>
+    public IReadOnlyList<Ort> Pfad(Ort von, Ort nach) => Weg(von, nach)?.Punkte ?? Array.Empty<Ort>();
+
+    private (double Laenge, IReadOnlyList<Ort> Punkte)? Weg(Ort von, Ort nach)
     {
         if (_gemerkt.TryGetValue((von, nach), out var bekannt)) return bekannt;
         var weg = Suchen(von, nach);
         _gemerkt[(von, nach)] = weg;
-        _gemerkt[(nach, von)] = weg;
         return weg;
     }
 
-    private double? Suchen(Ort von, Ort nach)
+    private (double Laenge, IReadOnlyList<Ort> Punkte)? Suchen(Ort von, Ort nach)
     {
         var start = AbschnittBei(von.Stockwerk, von.XM);
         var ziel = AbschnittBei(nach.Stockwerk, nach.XM);
@@ -101,6 +108,7 @@ public sealed class Wegenetz
             knoten.Add((new Ort(t.Stockwerk + 1, t.XM), AbschnittBei(t.Stockwerk + 1, t.XM)!));
         }
         var dist = Enumerable.Repeat(double.PositiveInfinity, knoten.Count).ToArray();
+        var vorher = Enumerable.Repeat(-1, knoten.Count).ToArray();
         var fertig = new bool[knoten.Count];
         dist[0] = 0;
         for (int runde = 0; runde < knoten.Count; runde++)
@@ -109,16 +117,24 @@ public sealed class Wegenetz
             for (int i = 0; i < knoten.Count; i++)
                 if (!fertig[i] && (u < 0 || dist[i] < dist[u])) u = i;
             if (u < 0 || double.IsPositiveInfinity(dist[u])) break;
-            if (u == 1) return dist[1];
+            if (u == 1) break;
             fertig[u] = true;
             for (int v = 0; v < knoten.Count; v++)
             {
                 if (fertig[v]) continue;
                 double kosten = Kante(knoten[u], knoten[v], u, v);
-                if (dist[u] + kosten < dist[v]) dist[v] = dist[u] + kosten;
+                if (dist[u] + kosten < dist[v])
+                {
+                    dist[v] = dist[u] + kosten;
+                    vorher[v] = u;
+                }
             }
         }
-        return double.IsPositiveInfinity(dist[1]) ? null : dist[1];
+        if (double.IsPositiveInfinity(dist[1])) return null;
+        var punkte = new List<Ort>();
+        for (int i = 1; i >= 0; i = vorher[i]) punkte.Add(knoten[i].Ort);
+        punkte.Reverse();
+        return (dist[1], punkte);
     }
 
     /// <summary>Kosten einer Kante; Treppenenden liegen ab Index 2 paarweise (unten, oben).</summary>

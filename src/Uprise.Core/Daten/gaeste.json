@@ -49,7 +49,8 @@
   },
   "dienste": {
     "imbiss": { "plaetzeJeMeter": 1, "bedienMinuten": 20, "zeiten": [ [ 12, 14 ], [ 18, 21 ] ] },
-    "gemeinschaftsbad": { "plaetzeJeMeter": 0.6667, "bedienMinuten": 15, "zeiten": [ [ 6, 9 ] ] }
+    "gemeinschaftsbad": { "plaetzeJeMeter": 0.6667, "bedienMinuten": 15, "zeiten": [ [ 6, 9 ] ] },
+    "rezeption": { "plaetzeJeMeter": 0, "bedienMinuten": 5, "zeiten": [] }
   },
   "warten": { "okMinuten": 15, "aufgebenMinuten": 45, "abzugBis": 10, "aufgegebenAbzug": 10, "minutenJeWegmeter": 0.1, "geduld": { "rucksack": 1.5, "standard": 1 } },
   "_dienste": "Bauplan 0.7 Teil C (Konzept L1–L3, M6): Plätze je Meter (Imbiss 1, Bad 1 je 1,5 m), Bedienzeit, Stoßzeiten in Stunden. Warten bis 15 min ok, bis 45 min bis −10 Zufriedenheit, danach gibt der Gast auf. Rucksacktouristen geduldiger.",
