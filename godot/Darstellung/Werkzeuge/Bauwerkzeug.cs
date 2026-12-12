@@ -114,7 +114,8 @@ internal sealed class Bauwerkzeug : IWerkzeug
     private Punkt EndPunkt(Punkt start, Mauspunkt p)
     {
         var (x, y) = p.Meter;
-        return AufBoden(Fangen.Ende(_k.Bauwerk, _art, start, x, y, _k.FangRadius).Punkt);
+        var ende = AufBoden(Fangen.Ende(_k.Bauwerk, _art, start, x, y, _k.FangRadius).Punkt);
+        return _art == BauteilArt.Stuetze ? Deckenanschluss.StuetzeHoch(_k.Bauwerk.Bauteile, start, ende) : ende;
     }
 
     private Punkt AufBoden(Punkt p) => _art == BauteilArt.Fundament ? p with { Y = 0 } : p;
