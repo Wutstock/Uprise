@@ -110,7 +110,7 @@ public partial class BauAnsicht
         foreach (var r in Raeume.Raeume.Where(r => r.Benutzbar))
         {
             double deckeM = r.BodenM(hoehe) + hoehe - 0.5; // Unterkante der Decke über dem Raum
-            // T-133 (Norman 11.12.2026): Füllstand als hohes Oval im Raum, auch bei weitem Zoom gut zu sehen.
+            // T-133/T-141 (Norman): Füllstand als Schauglas im Raum, auch bei weitem Zoom gut zu sehen.
             var ecke = Mass.ZuPixel(r.VonM + 0.55, r.BodenM(hoehe) + 1.25);
             int n = 0;
             foreach (var m in new[] { Medium.Strom, Medium.Wasser })
@@ -124,17 +124,17 @@ public partial class BauAnsicht
                 // T-93 (Norman 10.12.2026): der Punkt zeigt, wie viel ankommt – voll = alles da, halb gefüllt = halb so
                 // viel, leerer Ring = nichts; unter 100 % steht die Zahl daneben.
                 double anteil = Math.Clamp(Versorgung.Anteil(r, m), 0, 1);
-                Fuelloval(ecke, n, Farbe(m), anteil);
+                Schauglas(ecke, n, Farbe(m), anteil);
                 if (anteil < 0.995)
                     Text(OvalUnten(ecke, n), $"{Math.Floor(anteil * 100):0} %", 11,
                         anteil >= (m == Medium.Wasser ? Versorgung.Regeln.WasserMindestens : 1) ? new Color("ffd890") : new Color("ff9080"));
                 n++;
             }
-            if (Beheizt?.Invoke(r) == true) Fuelloval(ecke, n++, WaermeFarbe, 1);
+            if (Beheizt?.Invoke(r) == true) Schauglas(ecke, n++, WaermeFarbe, 1);
             // Müll grün (DR 4.6): der Punkt füllt sich mit der Sammelstelle; voll steht die Zahl daneben, rot wenn es überläuft.
             if (Muellstand?.Invoke(r) is double muell)
             {
-                Fuelloval(ecke, n, MuellFarbe, Math.Clamp(muell, 0, 1));
+                Schauglas(ecke, n, MuellFarbe, Math.Clamp(muell, 0, 1));
                 if (muell >= 0.75)
                     Text(OvalUnten(ecke, n), $"{Math.Floor(muell * 100):0} %", 11,
                         muell > 1 ? new Color("ff9080") : new Color("ffd890"));
@@ -149,27 +149,30 @@ public partial class BauAnsicht
     private static Vector2 OvalUnten(Vector2 start, int nummer) =>
         OvalMitte(start, nummer) + new Vector2(0, (OvalHoeheM / 2 + 0.2f) * Mass.PixelJeMeter);
 
-    /// <summary>Senkrechtes Oval, von unten nach Anteil gefüllt (T-133): voll = alles da, leer = nichts.</summary>
-    private void Fuelloval(Vector2 start, int nummer, Color farbe, double fuellung)
+    /// <summary>
+    /// Schauglas (Norman 12.12.2026, Test 0.7, T-141; ersetzt das Oval aus T-133): schmales, hohes Glasrohr, von unten nach
+    /// Anteil gefüllt, mit Strichen bei 25, 50 (länger) und 75 %. Voll = alles da, leer = nichts.
+    /// </summary>
+    private void Schauglas(Vector2 start, int nummer, Color farbe, double fuellung)
     {
         var mitte = OvalMitte(start, nummer);
-        float rx = OvalBreiteM / 2 * Mass.PixelJeMeter, ry = OvalHoeheM / 2 * Mass.PixelJeMeter;
-        float rand = 2 / (Kamera?.Faktor ?? 1);
-        Ellipse(mitte, rx + rand, ry + rand, Kontur, 1);
-        Ellipse(mitte, rx, ry, farbe.Darkened(0.75f), 1);
-        Ellipse(mitte, rx, ry, farbe, fuellung);
-    }
-
-    private void Ellipse(Vector2 mitte, float rx, float ry, Color farbe, double fuellung)
-    {
-        if (fuellung <= 0.005) return;
-        float oben = mitte.Y + ry - 2 * ry * (float)Math.Min(1, fuellung), schritt = 0.5f / (Kamera?.Faktor ?? 1);
-        for (float y = oben; y < mitte.Y + ry; y += schritt)
+        float b = GlasBreiteM * Mass.PixelJeMeter, h = OvalHoeheM * Mass.PixelJeMeter;
+        float px = 1 / (Kamera?.Faktor ?? 1);
+        var glas = new Rect2(mitte.X - b / 2, mitte.Y - h / 2, b, h);
+        DrawRect(glas.Grow(2 * px), Kontur);
+        DrawRect(glas, farbe.Darkened(0.75f));
+        float voll = h * (float)Math.Clamp(fuellung, 0, 1);
+        if (voll > 0) DrawRect(new Rect2(glas.Position.X, glas.End.Y - voll, b, voll), farbe);
+        // Glanz links, damit es nach Glas aussieht.
+        DrawRect(new Rect2(glas.Position.X + 1.5f * px, glas.Position.Y + 2 * px, 1.5f * px, h - 4 * px), new Color(1, 1, 1, 0.25f));
+        foreach (var (anteil, lang) in new[] { (0.25f, false), (0.5f, true), (0.75f, false) })
         {
-            float dy = (y + schritt / 2 - mitte.Y) / ry, halb = rx * Mathf.Sqrt(Math.Max(0, 1 - dy * dy));
-            DrawRect(new Rect2(mitte.X - halb, y, 2 * halb, schritt), farbe);
+            float y = glas.End.Y - h * anteil;
+            DrawRect(new Rect2(glas.End.X - (lang ? b * 0.6f : b * 0.35f), y - 0.5f * px, lang ? b * 0.6f : b * 0.35f, 1.5f * px), Kontur);
         }
     }
+
+    private const float GlasBreiteM = 0.22f;
 
     private void ZeichneHausanschluss()
     {

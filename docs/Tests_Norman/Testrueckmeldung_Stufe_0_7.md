@@ -1,0 +1,17 @@
+# Testrückmeldung Stufe 0.7 – Leben im Haus
+
+**Test:** Norman, 12.12.2026 (Spielstand „Hotel Kranich“, Tag 7) · **Eingetragen:** Leyla · **Gegengesehen:** Felix
+
+**Statuszeichen:** ✅ erledigt · 🟡 halboffen · 🔴 offen · ⏸ zurückgestellt · ⚪ nicht mehr benötigt
+
+| Nr. | Rückmeldung | Was wir tun | Status |
+|---|---|---|---|
+| T-138 | Gäste laufen viel zu schnell zum Bad usw. (schnell ja, aber nicht so) | Gehzeit 0,1 → 0,5 Spielminuten je Wegmeter (bei 1× rund 4 m je Sekunde statt 20) | ✅ |
+| T-139 | Belegt/frei zu undeutlich | Rundes Zeichen oben rechts in jedem Zimmer: rot mit Figur = belegt, grün mit leerem Bett = frei, bleibt beim Herauszoomen gleich groß | ✅ |
+| T-140 | Stütze muss noch durch den ganzen Raum gezogen werden | Ab 1 m Hochziehen springt die Stütze bis unter die nächste Decke (die Vorschau zeigt es). Ein bloßer Klick baut weiter nichts, damit ein Klick daneben keine Stütze setzt | ✅ |
+| T-141 | Versorgungs-Oval war anders gemeint: schmales Schauglas mit Strichen | Schauglas mit Strichen bei 25/50/75 % | ✅ |
+| T-142 | Schnell an der Grenze für Strom und Wasser, keine weitere Versorgung baubar | Ursache im Spielstand: Hausanschluss Stufe 1 (12 kW / 60 l) ist voll, Elektrik 1 hatte nach 6 Tagen 1 von 15 Punkten (kein Planungsbüro). Bei Überlast fällt der Strom im ganzen Haus aus. → Fragerunde R17 | 🟡 |
+| T-143 | Forschung dauert fast zu lange; Mini-Techs (kleine Prozente/Freischaltungen, schnell und günstig); Tech-Baum als Baum (evtl. später) | → Fragerunde R17, Konzept Leyla | 🔴 |
+| T-144 | Ansicht Nähe gefällt sehr gut; wartende Gäste noch nicht gesehen | – (Schlangen entstehen erst bei vielen Gästen zur selben Zeit) | ✅ |
+| T-145 | Imbiss: zufällige Artworks (China, Sushi, Italienisch, Griechisch, Tex-Mex, Steak …) | Nur notiert (Ideensammlung), Grafik später – Norman: jetzt nicht | ⏸ |
+| T-146 | Imbiss soll guten Gewinn je Gast bringen | → Fragerunde, Zahlen Leyla | 🔴 |

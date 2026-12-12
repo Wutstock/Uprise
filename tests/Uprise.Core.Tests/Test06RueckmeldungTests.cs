@@ -171,3 +171,25 @@ public class Test06RueckmeldungTests
         Assert.Equal(Hilfen.M(6, 3), neu.Finde(kurz.Id)!.Ende);
     }
 }
+
+/// <summary>Normans Test 0.7 (12.12.2026), T-140: Stütze springt beim Hochziehen bis zur Decke.</summary>
+public class Test07RueckmeldungTests
+{
+    [Fact]
+    public void T140_Stuetze_springt_ab_1_m_bis_zur_naechsten_Decke()
+    {
+        var teile = new[]
+        {
+            new Bauteil(1, BauteilArt.Decke, "holz", new Punkt(0, 12), new Punkt(40, 12)),
+            new Bauteil(2, BauteilArt.Decke, "holz", new Punkt(0, 24), new Punkt(40, 24)),
+        };
+        Assert.Equal(new Punkt(8, 12), Deckenanschluss.BisZurDecke(teile, new Punkt(8, 0), 12));
+        Assert.Equal(new Punkt(8, 24), Deckenanschluss.BisZurDecke(teile, new Punkt(8, 12), 12));
+        Assert.Null(Deckenanschluss.BisZurDecke(teile, new Punkt(60, 0), 12)); // keine Decke darüber
+        Assert.Null(Deckenanschluss.BisZurDecke(teile, new Punkt(8, 24), 12));
+        // Ab 1 m nach oben gezogen springt die Stütze an die Decke; ein Klick oder kurzes Ziehen bleibt, wie es ist.
+        Assert.Equal(new Punkt(8, 12), Deckenanschluss.StuetzeHoch(teile, new Punkt(8, 0), new Punkt(8, 4)));
+        Assert.Equal(new Punkt(8, 3), Deckenanschluss.StuetzeHoch(teile, new Punkt(8, 0), new Punkt(8, 3)));
+        Assert.Equal(new Punkt(8, 0), Deckenanschluss.StuetzeHoch(teile, new Punkt(8, 0), new Punkt(8, 0)));
+    }
+}

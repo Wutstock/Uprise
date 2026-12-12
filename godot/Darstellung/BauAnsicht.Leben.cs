@@ -24,6 +24,8 @@ public partial class BauAnsicht
         int h = Raeume.Katalog.RaumhoeheM;
         var belegt = Gaeste.BelegteZimmer;
         var jetzt = Gaeste.Uhrzeit;
+        foreach (var r in Raeume.Raeume.Where(r => Raeume.Katalog[r.ArtId].IstZimmer && r.Benutzbar))
+            ZeichneBelegtZeichen(RaumFlaeche(r.VonM, r.BisM, r.Stockwerk, h), belegt.Contains(r.Id));
         foreach (var r in Raeume.Raeume.Where(r => belegt.Contains(r.Id) && !r.ImBau))
         {
             var f = RaumFlaeche(r.VonM, r.BisM, r.Stockwerk, h);
@@ -35,6 +37,31 @@ public partial class BauAnsicht
             DrawRect(new Rect2(x - 1, y - 2, 6, 2), TuerhaengerKante);
             DrawRect(new Rect2(x, y, 4, 7), Tuerhaenger);
             DrawRect(new Rect2(x, y, 4, 7), TuerhaengerKante, false, 1);
+        }
+    }
+
+    private static readonly Color FreiFarbe = new("2e9a4a");
+
+    /// <summary>
+    /// Belegt/frei auf einen Blick (Norman 12.12.2026, Test 0.7, T-139): rundes Zeichen oben rechts im Zimmer, rot mit
+    /// Figur = belegt, grün mit leerem Bett = frei. Bleibt beim Herauszoomen gleich groß.
+    /// </summary>
+    private void ZeichneBelegtZeichen(Rect2 f, bool istBelegt)
+    {
+        if (Kamera is null) return;
+        float s = 1 / Kamera.Faktor;
+        var m = new Vector2(f.End.X - 14 * s, f.Position.Y + 28 * s);
+        DrawCircle(m, 10 * s, Colors.White);
+        DrawCircle(m, 8.5f * s, istBelegt ? Tuerhaenger : FreiFarbe);
+        if (istBelegt)
+        {
+            DrawCircle(m + new Vector2(0, -3 * s), 2.5f * s, Colors.White);
+            DrawRect(new Rect2(m.X - 3.5f * s, m.Y, 7 * s, 5 * s), Colors.White);
+        }
+        else
+        {
+            DrawRect(new Rect2(m.X - 5 * s, m.Y, 10 * s, 2.5f * s), Colors.White);
+            DrawRect(new Rect2(m.X - 5 * s, m.Y - 3 * s, 3 * s, 3 * s), Colors.White);
         }
     }
 
