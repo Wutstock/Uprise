@@ -192,4 +192,35 @@ public class Test07RueckmeldungTests
         Assert.Equal(new Punkt(8, 3), Deckenanschluss.StuetzeHoch(teile, new Punkt(8, 0), new Punkt(8, 3)));
         Assert.Equal(new Punkt(8, 0), Deckenanschluss.StuetzeHoch(teile, new Punkt(8, 0), new Punkt(8, 0)));
     }
+
+    [Fact]
+    public void R17_2_Zu_wenig_Strom_nur_die_hintersten_Raeume_bleiben_dunkel()
+    {
+        // Normans „Hotel Kranich“ (12.12.2026): braucht mehr als die 12 kW des Hausanschlusses.
+        string json = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Spielstaende", "kranich_07.json"));
+        var w = SpielsimulationTests.Motel(3);
+        Spielstand.Laden(w, json);
+        var raeume = w.Raumplan.Raeume.Where(r => r.Benutzbar && w.Versorgung.Regeln.Bedarf(r.ArtId, Uprise.Core.Versorgung.Medium.Strom) > 0).ToList();
+        var anteile = raeume.Select(r => w.Versorgung.Anteil(r, Uprise.Core.Versorgung.Medium.Strom)).ToList();
+        Assert.Contains(anteile, a => a > 0.99);   // vorne: Strom da
+        Assert.Contains(anteile, a => a < 0.01);   // hinten: dunkel
+        Assert.DoesNotContain(Uprise.Core.Versorgung.Lastergebnis.HausanschlussId, w.Versorgung.SicherungRaus);
+    }
+
+    [Fact]
+    public void R17_1_Mini_Techs_wirken_und_der_Hausanschluss_waechst_mit()
+    {
+        var w = SpielsimulationTests.Motel(3);
+        double strom = w.Versorgung.Haus.Kapazitaet(Uprise.Core.Versorgung.Medium.Strom);
+        Assert.Equal(1, w.Forschung.Faktor("forschung"));
+        Assert.True(w.Forschung.Einreihen("mehrfachstecker", out var g1), g1);
+        Assert.True(w.Forschung.Einreihen("ordnung", out var g2), g2);
+        var meldungen = new List<Uprise.Core.Versagen.Meldung>();
+        w.Forschung.Tagesabschluss(10, new Dictionary<string, double>(), meldungen);
+        Assert.True(w.Forschung.Erforscht("mehrfachstecker") && w.Forschung.Erforscht("ordnung"));
+        Assert.Equal(strom * 1.25, w.Versorgung.Haus.Kapazitaet(Uprise.Core.Versorgung.Medium.Strom), 6);
+        Assert.Equal(1.15, w.Forschung.Faktor("forschung"), 6);
+        Assert.True(w.Forschung.Regeln.Finde("ordnung")!.IstMini);
+        Assert.False(w.Forschung.Regeln.Finde("mauerwerk")!.IstMini);
+    }
 }

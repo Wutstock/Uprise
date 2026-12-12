@@ -3,7 +3,11 @@ namespace Uprise.Core.Wissen;
 /// <summary>Eine Forschung (Zahlenpaket 11): Punkte, Geld beim Start, Voraussetzungen, was sie freischaltet.
 /// <see cref="BoostAus"/>: Mit diesem Material bauen gibt Uebung auf diese Forschung (Boost durch Tun).</summary>
 public sealed record Forschungsprojekt(string Id, string Name, double Fp, double Euro, string? Material, string? BoostAus,
-    IReadOnlyList<string> Voraussetzungen, string Bringt);
+    IReadOnlyList<string> Voraussetzungen, string Bringt, IReadOnlyDictionary<string, double>? Wirkung = null)
+{
+    /// <summary>Mini-Tech (Norman R17-1, 12.12.2026): klein, schnell, günstig; bringt nur einen Faktor (z. B. +10 % Bautempo).</summary>
+    public bool IstMini => Wirkung is { Count: > 0 } && Material is null;
+}
 
 /// <summary>Die Forschungen aus <c>Daten/forschung.json</c> (Bauplan 0.4, Abschnitt 12).</summary>
 public sealed class Forschungsregeln
@@ -24,7 +28,7 @@ public sealed class Forschungsregeln
         return new Forschungsregeln
         {
             Projekte = d.Projekte.Select(p => new Forschungsprojekt(p.Id, p.Name, p.Fp, p.Euro, p.Material, p.BoostAus,
-                p.Voraussetzungen ?? new(), p.Bringt)).ToList(),
+                p.Voraussetzungen ?? new(), p.Bringt, p.Wirkung)).ToList(),
             Warteschlange = d.Warteschlange,
             BoostMeter = d.BoostMeter,
             BoostFp = d.BoostFp,
@@ -51,5 +55,6 @@ public sealed class Forschungsregeln
         public string? BoostAus { get; set; }
         public List<string>? Voraussetzungen { get; set; }
         public string Bringt { get; set; } = "";
+        public Dictionary<string, double>? Wirkung { get; set; }
     }
 }

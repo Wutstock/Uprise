@@ -113,8 +113,9 @@ public class VersorgungsfolgenTests
     }
 
     [Fact]
-    public void Sicherung_fliegt_bei_Ueberlast_und_laesst_sich_erst_bei_passender_Last_einschalten()
+    public void Bei_Ueberlast_bleiben_nur_die_hintersten_Raeume_dunkel_und_es_geht_von_selbst_wieder()
     {
+        // R17-2 (Norman 12.12.2026): keine Sicherung mehr, die alles abschaltet.
         var w = Motel();
         var kaputt = Art(w, "zimmer_einfach", kaputt: true);
         w.Raumplan.Aendern(kaputt with { Kaputt = false, ArtId = "zimmer_komfort" });
@@ -126,16 +127,14 @@ public class VersorgungsfolgenTests
         w.Raumplan.Aendern(bad with { ArtId = "imbiss" });
         w.Raumplan.Aendern(lager with { ArtId = "imbiss" });
         Assert.NotEmpty(w.Versorgung.Ergebnis(Medium.Strom).Ueberlastet);
-        Assert.NotEmpty(w.Versorgung.SicherungRaus);
-        Assert.False(w.Versorgung.HatStrom(w.Raumplan.Finde(kaputt.Id)!));
+        Assert.Empty(w.Versorgung.SicherungRaus);
+        var mitStrom = w.Raumplan.Raeume.Where(r => w.Versorgung.Regeln.Bedarf(r.ArtId, Medium.Strom) > 0).Select(w.Versorgung.HatStrom).ToList();
+        Assert.Contains(true, mitStrom);
+        Assert.Contains(false, mitStrom);
         Assert.NotEmpty(w.Versorgung.MeldungenAbholen());
-        int id = w.Versorgung.SicherungRaus.First();
-        Assert.False(w.Versorgung.SicherungEinschalten(id, out var grund));
-        Assert.NotNull(grund);
         w.Raumplan.Aendern(w.Raumplan.Finde(rez.Id)! with { ArtId = "rezeption" });
         w.Raumplan.Aendern(w.Raumplan.Finde(bad.Id)! with { ArtId = "gemeinschaftsbad" });
-        foreach (int raus in w.Versorgung.SicherungRaus.ToList()) // Kabel und Hausanschluss
-            Assert.True(w.Versorgung.SicherungEinschalten(raus, out var g2), g2);
+        Assert.Empty(w.Versorgung.Ergebnis(Medium.Strom).Ueberlastet);
         Assert.True(w.Versorgung.HatStrom(w.Raumplan.Finde(kaputt.Id)!));
     }
 

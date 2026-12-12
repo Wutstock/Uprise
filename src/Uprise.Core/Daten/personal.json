@@ -25,7 +25,7 @@
   "alter": [19, 64],
   "bewerberJeJahreszeit": 3,
   "stufe2Anteil": 0.2,
-  "grundforschungJeKopf": 0.5,
+  "grundforschungJeKopf": 1.5,
   "forscherFp": 3,
   "forscherFpJeStufe": 1.25,
   "planungsbueroMeterJePlatz": 2,

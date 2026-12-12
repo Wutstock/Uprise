@@ -97,11 +97,11 @@ public class PersonalForschungTests
     public void Pruefung_43_Grundforschung_allein_ist_zaeh()
     {
         var welt = Motel();
-        Assert.Equal(1.0, welt.Forschungsrate, 6); // Startteam: 2 × 0,5
+        Assert.Equal(3.0, welt.Forschungsrate, 6); // Startteam: 2 × 1,5 (R17-1, Norman 12.12.2026: Grundtempo × 3)
         Assert.True(welt.Forschung.Einreihen("statik", out _));
         Assert.Equal(-150, welt.Kasse.Buchungen.Last().Betrag);
-        Tage(welt, 14);
-        Assert.False(welt.Forschung.Erforscht("statik")); // „rund 2 Jahreszeiten“
+        Tage(welt, 4);
+        Assert.False(welt.Forschung.Erforscht("statik")); // seit R17-1 rund 5 Tage statt 2 Jahreszeiten
         Tage(welt, 1);
         Assert.True(welt.Forschung.Erforscht("statik"));
         Assert.Contains(welt.Kasse.Buchungen, b => b.Gruppe == Buchungsgruppe.Forschung);
@@ -118,13 +118,13 @@ public class PersonalForschungTests
         welt.Zeit.Voranschreiten(welt.Baufirma.Auftraege.Sum(a => a.RestStunden) + 0.01);
         Assert.Equal(2, welt.Forscherplaetze);
         welt.Personal.Setzen(welt.Personal.Team.Append(Forscher(welt)), welt.Personal.Bewerber, 1000);
-        Assert.Equal(3, welt.Forschungsrate, 6); // Stufe 0.5: Buero ohne Strom bringt die Haelfte (3 × 0,5 + 3 × 0,5)
+        Assert.Equal(6, welt.Forschungsrate, 6); // Stufe 0.5: Buero ohne Strom bringt die Haelfte (3 × 1,5 + 3 × 0,5)
         // Je Decke nur ein Stromkabel (T-97): das Kabel des Motels bis zum Büro verlängern.
         int ende = welt.Leitungen.Alle.Where(l => l.Medium == Medium.Strom && !l.IstSenkrecht).Max(l => l.Ende.X);
         var kabel = welt.Baufirma.Leitung("kupfer_duenn", welt.Versorgung.Haus.Ort with { X = ende }, Punkt.AusMetern(19, 3), out var grund);
         Assert.True(kabel is not null, grund);
         welt.Zeit.Voranschreiten(welt.Baufirma.Auftraege.Sum(a => a.RestStunden) + 0.01);
-        Assert.Equal(4.5, welt.Forschungsrate, 6); // mit Strom: 3 × 0,5 + 3
+        Assert.Equal(7.5, welt.Forschungsrate, 6); // mit Strom: 3 × 1,5 + 3
         Assert.True(welt.Forschung.Einreihen("mauerwerk", out _));
         int tage = 0;
         while (!welt.Forschung.Erforscht("mauerwerk") && tage < 30)
@@ -132,7 +132,7 @@ public class PersonalForschungTests
             Tage(welt, 1);
             tage++;
         }
-        Assert.InRange(tage, 6, 9);
+        Assert.InRange(tage, 3, 5); // seit R17-1 (Grundtempo × 3) rund 4 statt 8 Tage
         Assert.True(welt.MaterialErforscht("mauerwerk", BauteilArt.Stuetze));
     }
 
@@ -141,7 +141,7 @@ public class PersonalForschungTests
     {
         var welt = Motel();
         welt.Personal.Setzen(welt.Personal.Team.Append(Forscher(welt)), welt.Personal.Bewerber, 1000);
-        Assert.Equal(1.5, welt.Forschungsrate, 6);
+        Assert.Equal(4.5, welt.Forschungsrate, 6);
         Assert.Equal(1, welt.Personal.ForscherOhnePlatz(welt.Forscherplaetze));
     }
 

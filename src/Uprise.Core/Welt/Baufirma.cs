@@ -298,9 +298,12 @@ public sealed class Baufirma : ISpielsystem
 
     private static double Noetig(Bauauftrag a) => Math.Max(0, a.Aktuell!.Stunden - a.StundenImSchritt);
 
+    /// <summary>Bautempo aus Mini-Techs (R17-1), 1 = normal; setzt die Spielwelt.</summary>
+    public Func<double> Tempo { get; set; } = () => 1;
+
     public void Fortschreiten(double stunden, List<Meldung> meldungen)
     {
-        double rest = stunden;
+        double rest = stunden * Tempo();
         while (_auftraege.Count > 0 && rest > Genauigkeit)
         {
             var aktiv = InArbeit;

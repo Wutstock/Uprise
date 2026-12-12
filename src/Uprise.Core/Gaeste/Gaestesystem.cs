@@ -251,10 +251,13 @@ public sealed class Gaestesystem : ISpielsystem
     /// </summary>
     public bool LebenWirkt { get; set; } = true;
 
+    /// <summary>Faktoren aus Mini-Techs (R17-1): „zimmerpreis“, „imbiss“; setzt die Spielwelt.</summary>
+    public Func<string, double> Forschungsfaktor { get; set; } = _ => 1;
+
     /// <summary>Was die Gäste im Haus je Nacht bringen: Zimmerpreis plus erwarteter Imbiss-Gewinn (Hochrechnung, T-95).</summary>
     public double EinnahmenJeNachtJetzt() =>
         _gaeste.Sum(g => g.PreisJeNacht)
-        + (ImbissOffen ? GaesteMitImbiss() * _regeln.Imbiss.Anteil * Arbeitsfaktor("imbiss") * (_regeln.Imbiss.Umsatz - _regeln.Imbiss.Wareneinsatz) : 0);
+        + (ImbissOffen ? GaesteMitImbiss() * _regeln.Imbiss.Anteil * Arbeitsfaktor("imbiss") * (_regeln.Imbiss.Umsatz * Forschungsfaktor("imbiss") - _regeln.Imbiss.Wareneinsatz) : 0);
 
     /// <summary>
     /// Stufe 0.7, Teil C: Andrang an Bad und Imbiss des vergangenen Tages. Wer beim Imbiss bedient wurde, kauft dort; wer
@@ -270,7 +273,7 @@ public sealed class Gaestesystem : ISpielsystem
                 _gaeste[i] = _gaeste[i] with { Warteabzug = _gaeste[i].Warteabzug + minus };
         int kaeufer = ergebnis.Gegessen.Count;
         if (kaeufer == 0) return;
-        _kasse.Buchen(Buchungsgruppe.Imbiss, T("Imbiss: {0} Gäste", kaeufer), kaeufer * _regeln.Imbiss.Umsatz, tag: tag);
+        _kasse.Buchen(Buchungsgruppe.Imbiss, T("Imbiss: {0} Gäste", kaeufer), kaeufer * _regeln.Imbiss.Umsatz * Forschungsfaktor("imbiss"), tag: tag);
         _kasse.Buchen(Buchungsgruppe.Imbiss, T("Imbiss: Wareneinsatz"), -kaeufer * _regeln.Imbiss.Wareneinsatz, tag: tag);
     }
 
@@ -453,7 +456,7 @@ public sealed class Gaestesystem : ISpielsystem
         Zimmerangebot? wahl = null, wunsch = null;
         if (grund is null)
         {
-            var angebote = _markt.Angebote(klasse, BelegteZimmer, Zahlungsfaktor * (RufWirkt ? _regeln.Ruf.Bereitschaft(_bewertung.Ruf) : 1));
+            var angebote = _markt.Angebote(klasse, BelegteZimmer, Zahlungsfaktor * Forschungsfaktor("zimmerpreis") * (RufWirkt ? _regeln.Ruf.Bereitschaft(_bewertung.Ruf) : 1));
             if (angebote.Count == 0) grund = T("kein Zimmer frei");
             else
             {

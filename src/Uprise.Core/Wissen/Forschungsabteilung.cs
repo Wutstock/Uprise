@@ -49,6 +49,13 @@ public sealed class Forschungsabteilung
 
     public bool Erforscht(string id) => AllesFrei || _fertig.Contains(id);
 
+    /// <summary>
+    /// Faktor aus fertigen Mini-Techs für eine Wirkung (R17-1): „forschung“, „bau“, „zimmerpreis“, „imbiss“, „anreise“,
+    /// „strom“, „wasser“. Mehrere multiplizieren sich; ohne passende Forschung 1.
+    /// </summary>
+    public double Faktor(string wirkung) => _fertig.Select(id => Regeln.Finde(id)?.Wirkung)
+        .Aggregate(1.0, (f, w) => w is not null && w.TryGetValue(wirkung, out var x) ? f * x : f);
+
     public double PunkteVon(string id) => _punkte.GetValueOrDefault(id);
 
     /// <summary>Darf dieses Material gebaut werden? Materialien ohne Forschung (Holz) immer.</summary>
