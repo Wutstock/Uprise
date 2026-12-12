@@ -23,7 +23,13 @@ public sealed class Hausanschluss
 
     public int Stufe(Medium m) => m == Medium.Strom ? StufeStrom : StufeWasser;
 
-    public double Kapazitaet(Medium m) => _regeln.Stufen(m)[Stufe(m)].Kapazitaet;
+    public double Kapazitaet(Medium m) => _regeln.Stufen(m)[Stufe(m)].Kapazitaet * Faktor(m);
+
+    /// <summary>Mehr Leistung durch Mini-Techs (R17-1: Mehrfachstecker, Spararmatur); setzt die Spielwelt.</summary>
+    public Func<Medium, double> Faktor { get; set; } = _ => 1;
+
+    /// <summary>Nach einer neuen Mini-Tech neu rechnen lassen.</summary>
+    public void Auffrischen() => Geaendert?.Invoke();
 
     /// <summary>Grundgebuehr am Tag fuer beide Medien.</summary>
     public double GrundgebuehrJeTag => _regeln.GrundgebuehrStrom + _regeln.GrundgebuehrWasser;

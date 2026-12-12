@@ -13,6 +13,14 @@
     { "id": "hauswirtschaft1", "name": "Hauswirtschaft 1", "fp": 10, "euro": 100, "bringt": "Eigenes Reinigungspersonal einstellen (Stufe 0.6)." },
     { "id": "messtechnik1", "name": "Messtechnik 1", "fp": 10, "euro": 100, "bringt": "Genaue Zahlen für Lärm und Wärme im Infofenster (Stufe 0.6)." },
     { "id": "buchhaltung1", "name": "Buchhaltung 1", "fp": 20, "euro": 200, "bringt": "Preise selbst einstellen." },
+    { "id": "ordnung", "name": "Ablage und Ordnung", "fp": 5, "euro": 50, "wirkung": { "forschung": 1.15 }, "bringt": "Mini-Tech: Forschung +15 %." },
+    { "id": "notizbuch", "name": "Ideenbuch", "fp": 8, "euro": 80, "voraussetzungen": ["ordnung"], "wirkung": { "forschung": 1.15 }, "bringt": "Mini-Tech: Forschung noch einmal +15 %." },
+    { "id": "werkzeugkiste", "name": "Werkzeugkiste", "fp": 5, "euro": 50, "wirkung": { "bau": 1.1 }, "bringt": "Mini-Tech: Die Baufirma baut 10 % schneller." },
+    { "id": "bauleiter", "name": "Bautagebuch", "fp": 8, "euro": 80, "voraussetzungen": ["werkzeugkiste"], "wirkung": { "bau": 1.1 }, "bringt": "Mini-Tech: Die Baufirma baut noch einmal 10 % schneller." },
+    { "id": "mehrfachstecker", "name": "Stromsparen", "fp": 5, "euro": 50, "wirkung": { "strom": 1.25 }, "bringt": "Mini-Tech: Der Hausanschluss reicht für 25 % mehr Strom (Sparlampen, Mehrfachstecker)." },
+    { "id": "spararmatur", "name": "Spararmaturen", "fp": 5, "euro": 50, "wirkung": { "wasser": 1.25 }, "bringt": "Mini-Tech: Der Hausanschluss reicht für 25 % mehr Wasser." },
+    { "id": "laecheln", "name": "Lächeln am Empfang", "fp": 6, "euro": 60, "wirkung": { "zimmerpreis": 1.05 }, "bringt": "Mini-Tech: Gäste zahlen 5 % mehr." },
+    { "id": "speisekarte", "name": "Neue Speisekarte", "fp": 6, "euro": 60, "wirkung": { "imbiss": 1.15 }, "bringt": "Mini-Tech: Der Imbiss nimmt je Gast 15 % mehr ein." },
     { "id": "stahl", "name": "Stahl", "fp": 80, "euro": 1500, "material": "stahl", "voraussetzungen": ["statik"], "bringt": "Material Stahl." },
     { "id": "stahlbeton", "name": "Stahlbeton", "fp": 160, "euro": 3000, "material": "stahlbeton", "voraussetzungen": ["mauerwerk", "stahl"], "boostAus": "mauerwerk", "bringt": "Material Stahlbeton." }
   ]

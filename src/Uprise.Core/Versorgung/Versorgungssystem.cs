@@ -53,24 +53,30 @@ public sealed class Versorgungssystem
     private Lastergebnis Rechnen(Medium m, IReadOnlySet<int> raus) =>
         Lastrechnung.Rechne(m, _leitungen.Fertige(m), Haus.Ort, Haus.Kapazitaet(m), _leitungen.Regeln.Kapazitaet, Verbraucher(m), raus);
 
-    /// <summary>Strom: Was ueber 100 % liegt, loest seine Sicherung aus (Bauplan 5.5); dahinter kommt nichts an.</summary>
+    /// <summary>
+    /// Strom (R17-2, Norman 12.12.2026; ersetzt die Sicherungen aus Bauplan 0.5, 5.5): Reicht Hausanschluss oder Kabel nicht,
+    /// bleiben nur die hintersten Räume dunkel (<see cref="Lastrechnung"/>). Eine Warnung kommt, wenn etwas neu zu knapp wird.
+    /// Ältere Spielstände: ausgelöste Sicherungen gehen beim Rechnen wieder rein.
+    /// </summary>
     private Lastergebnis StromRechnen()
     {
+        _sicherungRaus.Clear();
         var e = Rechnen(Medium.Strom, _sicherungRaus);
-        var neu = e.Ueberlastet.Where(id => !_sicherungRaus.Contains(id)).ToList();
-        if (neu.Count == 0) return e;
-        foreach (int id in neu)
+        foreach (int id in e.Ueberlastet.Where(id => !_zuKnapp.Contains(id)))
         {
-            _sicherungRaus.Add(id);
             var l = _leitungen.Finde(id);
             _offeneMeldungen.Add(new Meldung(Meldungsart.Warnung,
                 id == Lastergebnis.HausanschlussId
-                    ? T("Sicherung raus am Hausanschluss: Es wird mehr Strom gebraucht, als der Anschluss liefert.")
-                    : T("Sicherung raus: Das Stromkabel ist überlastet. Räume dahinter haben keinen Strom."),
+                    ? T("Strom reicht nicht: Die Räume am Ende der Leitung bleiben dunkel. Abhilfe: Elektrik 1 erforschen und den Hausanschluss ausbauen.")
+                    : T("Stromkabel zu dünn: Die hintersten Räume dahinter bleiben dunkel. Abhilfe: dickeres Kabel verlegen."),
                 l?.Start.XMeter ?? Haus.Ort.XMeter, l?.Start.YMeter ?? Haus.Ort.YMeter));
         }
-        return Rechnen(Medium.Strom, _sicherungRaus);
+        _zuKnapp = e.Ueberlastet.ToHashSet();
+        return e;
     }
+
+    /// <summary>Was bei der letzten Rechnung zu knapp war (Warnung nur, wenn es neu dazukommt).</summary>
+    private HashSet<int> _zuKnapp = new();
 
     /// <summary>Meldungen seit dem letzten Abholen (Sicherung raus usw.).</summary>
     public IReadOnlyList<Meldung> MeldungenAbholen()

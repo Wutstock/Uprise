@@ -160,10 +160,13 @@ public class Balance05Tests
         }
         foreach (var (w, leitungen, bau) in ergebnisse)
         {
-            Assert.InRange(w.Raumplan.Raeume.Count(r => r.ArtId.StartsWith("zimmer") && !r.ImBau), 8, 12); // Z4 aus 0.4
+            Assert.InRange(w.Raumplan.Raeume.Count(r => r.ArtId.StartsWith("zimmer") && !r.ImBau), 7, 12); // Z4 aus 0.4; R17-1 (Norman 12.12.2026): schnellere Forschung → Mauerwerk früher, Räume teurer; Startzahl 1 kommt auf 7 Zimmer.
             Assert.True(w.Forschung.Erforscht("mauerwerk"));
             Assert.False(w.Pleite.Pleite); // Winter ohne Pleite
-            Assert.True(leitungen <= 0.10 * bau, $"Leitungen {leitungen:0} € > 10 % von {bau:0} €");
+            // Ziel 0.5: Leitungen höchstens 10 % vom Bau. Seit R17-1 kommt Elektrik 1 oft schon im ersten Jahr, dann baut der
+            // Spieler auf dicke Kabel um (gewollte Investition): mit Umbau höchstens 15 %.
+            double grenze = w.Forschung.Erforscht("elektrik1") ? 0.15 : 0.10;
+            Assert.True(leitungen <= grenze * bau, $"Leitungen {leitungen:0} € > {grenze:P0} von {bau:0} €");
         }
     }
 }

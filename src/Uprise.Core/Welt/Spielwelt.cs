@@ -56,6 +56,11 @@ public sealed class Spielwelt
         Baufirma = new Baufirma(bauwerk, Raumplan, Verlauf, Kasse, Leitungen);
         var versorgungsregeln = Versorgungsregeln.Standard();
         Versorgung = new Versorgungssystem(versorgungsregeln, Leitungen, Raumplan, new Hausanschluss(versorgungsregeln));
+        // Mini-Techs (R17-1, Norman 12.12.2026): kleine Faktoren aus der Forschung.
+        Versorgung.Haus.Faktor = m => Forschung.Faktor(m == Uprise.Core.Versorgung.Medium.Strom ? "strom" : "wasser");
+        Forschung.Abgeschlossen += _ => Versorgung.Haus.Auffrischen();
+        Gaeste.Forschungsfaktor = Forschung.Faktor;
+        Baufirma.Tempo = () => Forschung.Faktor("bau");
         Betriebskosten.Versorgung = Versorgung;
         Gaeste.OhneStromFaktor = versorgungsregeln.RezeptionOhneStrom;
         Heizung = new Heizung(Heizregeln.Standard(), Raumplan);
@@ -172,7 +177,7 @@ public sealed class Spielwelt
                 double mitStrom = Personal.Bueroforschung(Forscherplaetze - dunkel);
                 buero = mitStrom + (buero - mitStrom) * Versorgung.Regeln.BueroOhneStrom;
             }
-            return Personal.Grundforschung + buero;
+            return (Personal.Grundforschung + buero) * Forschung.Faktor("forschung");
         }
     }
 

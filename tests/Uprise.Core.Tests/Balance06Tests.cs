@@ -52,7 +52,8 @@ public class Balance06Tests
                 $"Personal {w.Personal.Anzahl("hausmeister")} HM, {w.Personal.Anzahl("reinigung")} Rein.");
             Assert.False(w.Pleite.Pleite);
             Assert.True(w.Kasse.Kontostand > 0, $"Start {startzahl}: Kasse {w.Kasse.Kontostand:0} €");
-            Assert.True(tage[^1].Zimmer >= 8, $"Start {startzahl}: nur {tage[^1].Zimmer} Zimmer");
+            // R17-1 (Norman 12.12.2026): schnellere Forschung → Mauerwerk früher, Räume teurer; Startzahl 1 kommt auf 7 Zimmer.
+            Assert.True(tage[^1].Zimmer >= 7, $"Start {startzahl}: nur {tage[^1].Zimmer} Zimmer");
             Assert.True(sauber > 0.70, $"Start {startzahl}: Sauberkeit Ø {sauber:P0}");
             Assert.True(ruf >= rufAlt - 0.05, $"Start {startzahl}: Ruf Ø {ruf:0.00} schlechter als wie 0.5 ({rufAlt:0.00})");
         }

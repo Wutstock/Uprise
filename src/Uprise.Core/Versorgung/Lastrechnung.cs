@@ -96,7 +96,9 @@ public static class Lastrechnung
         if (hausAus > 1 + 1e-9) ueber.Add(Lastergebnis.HausanschlussId);
 
         // Was ankommt, von innen nach aussen: Strom 0 hinter einer ausgeloesten Sicherung, Wasser Kapazitaet / Last.
-        bool hausRaus = medium == Medium.Strom && sicherungenRaus.Contains(Lastergebnis.HausanschlussId);
+        // Norman 12.12.2026 (R17-2): Reicht der Hausanschluss nicht, fliegt nicht mehr die Hauptsicherung (alles dunkel),
+        // sondern nur die Räume am Ende der Leitung bleiben ohne Strom (siehe unten).
+        bool hausRaus = false;
         var knotenAnteil = new Dictionary<Knoten, double>();
         foreach (var knoten in reihenfolge)
         {
@@ -115,6 +117,7 @@ public static class Lastrechnung
             knotenAnteil[knoten] = a;
         }
         var anteil = verbraucher.ToDictionary(v => v.Id, v => knotenVon.TryGetValue(v.Id, out var k) ? knotenAnteil[k] : 0);
+        if (medium == Medium.Strom && ueber.Count > 0) NahZuerst(verbraucher, knotenVon, baum, hausKapazitaet, kap, anteil);
 
         return new Lastergebnis
         {
@@ -127,5 +130,34 @@ public static class Lastrechnung
             Knoten = knotenVon,
             Ueberlastet = ueber,
         };
+    }
+
+    /// <summary>
+    /// Zu wenig Strom (R17-2, Norman 12.12.2026): Statt dass eine Sicherung alles dahinter abschaltet, bekommen die Räume nah
+    /// am Hausanschluss zuerst Strom, solange Hausanschluss und jedes Kabel auf ihrem Weg noch reichen; wer dann nicht mehr
+    /// passt (meist am Ende der Leitung), bleibt dunkel. Bei gleichem Abstand zuerst der ältere Raum (kleinere Nummer).
+    /// </summary>
+    private static void NahZuerst(IReadOnlyList<Verbraucher> verbraucher, IReadOnlyDictionary<int, Knoten> knotenVon, Wegbaum baum,
+        double hausKapazitaet, IReadOnlyDictionary<int, double> kap, Dictionary<int, double> anteil)
+    {
+        double hausRest = hausKapazitaet;
+        var rest = kap.ToDictionary(x => x.Key, x => x.Value);
+        foreach (var v in verbraucher.Where(v => knotenVon.ContainsKey(v.Id)).OrderBy(v => baum.Abstand(knotenVon[v.Id])).ThenBy(v => v.Id))
+        {
+            if (anteil[v.Id] <= 0) continue;
+            var weg = new List<int>();
+            var k = knotenVon[v.Id];
+            while (baum.Vorgaenger(k) is { } vor)
+            {
+                weg.Add(vor.LeitungId);
+                k = vor.Von;
+            }
+            if (v.Bedarf <= hausRest + 1e-9 && weg.All(id => v.Bedarf <= rest[id] + 1e-9))
+            {
+                hausRest -= v.Bedarf;
+                foreach (int id in weg.Distinct()) rest[id] -= v.Bedarf;
+            }
+            else anteil[v.Id] = 0;
+        }
     }
 }
