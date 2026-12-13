@@ -1,6 +1,6 @@
 # Konzept „Technik und Aufrüsten“ (Entwurf für den nächsten Block)
 
-**Fassung 0.1 · 13.12.2026** · Geschrieben: Leyla (Inhalt) · Gegengeprüft: Felix (Technik, machbar) ✅, Emre (Bilder) ✅ · Freigabe: Norman 🔴
+**Fassung 0.2 · 13.12.2026** · Geschrieben: Leyla (Inhalt) · Gegengeprüft: Felix (Technik, machbar) ✅, Emre (Bilder) ✅ · Freigabe: Norman 🔴
 
 **Statuszeichen:** ✅ erledigt · 🟡 halboffen · 🔴 offen · ⏸ zurückgestellt · ⚪ nicht mehr benötigt
 
@@ -10,7 +10,7 @@
 
 Räume werden künftig **eingerichtet und aufgerüstet**. Es gibt nur noch **einen Technikraum**. Beim Bau wählst du, was hineinkommt, zum Beispiel einen Generator, einen Wassertank oder später einen Heizkessel. Wie viel hineinpasst, hängt von der Breite des Raums ab. Eingebautes kannst du später gegen Besseres tauschen. Das Gleiche gilt für Gästezimmer: bessere Betten, Toiletten, Heizkörper und Tapeten, die man in Gruppen erforscht. Die **Installationswand** ist anfangs leer und bekommt je nach Breite mehr Platz. Das Baumenü bekommt **Gruppen**. Das **Fundament** bekommt eine klare Aufgabe.
 
-## 2. Technikraum mit Einbauten (T-157)
+## 2. Technikraum mit Einbauten (T-157) – ✅ Norman 13.12.2026 (R19-1 „Ja, 1 Platz je Meter“)
 
 - Eine Raumart „Technikraum“. Danach öffnet sich ein Fenster „Einrichten“, wie bei den Gästezimmern.
 - **Platz:** 1 Einbauplatz je Meter Breite, ein 2-m-Raum hat also 2 Plätze. Große Einbauten brauchen 2 Plätze.
@@ -33,7 +33,7 @@ Räume werden künftig **eingerichtet und aufgerüstet**. Es gibt nur noch **ein
 - Eine **Forschung** schaltet eine ganze Gruppe frei, zum Beispiel „Wohnkomfort 1“ für Betten, Teppich und Tapete.
 - Aufgerüstete Teile heben Komfort und Zimmerpreis. Jedes Teil hat ein eigenes Bild (Emre).
 
-## 4. Installationswand (T-156)
+## 4. Installationswand (T-156) – ✅ Norman 13.12.2026 (R19-2 „Ja, so“)
 
 - Sie ist anfangs **leer** und nimmt Leitungen auf wie die Zwischendecke.
 - **Platz nach Breite:** 0,5 m fasst 6 Leitungen, je weitere 0,5 m kommen 6 dazu. So kann man vorausplanen.
@@ -51,8 +51,8 @@ Heute steht jeder Raum im Erdgeschoss direkt auf dem Boden. Ein Fundament bringt
 
 ## 7. Fragen an Norman (in Runden)
 
-- **Runde 1:** Technikraum mit Einbauten (Abschnitt 2) · Installationswand (Abschnitt 4)
-- **Runde 2:** Aufrüsten von Zimmern (Abschnitt 3) · Fundament (Abschnitt 6)
+- **Runde 1 (R19) ✅:** Technikraum mit Einbauten · Installationswand
+- **Runde 2 (R20) 🔴:** Aufrüsten von Zimmern (Abschnitt 3) · Fundament (Abschnitt 6)
 - Das Baumenü (Abschnitt 5) setzt das Team ohne Frage um.
 
 ## Änderungsverlauf
@@ -60,3 +60,4 @@ Heute steht jeder Raum im Erdgeschoss direkt auf dem Boden. Ein Fundament bringt
 | Fassung | Datum | Was |
 |---|---|---|
 | 0.1 | 13.12.2026 | Entwurf Leyla aus Normans Test 0.7b, gegengeprüft Felix/Emre |
+| 0.2 | 13.12.2026 | R19 entschieden: Technikraum 1 Platz je Meter ✅, Installationswand leer + 6 je 0,5 m ✅ |
