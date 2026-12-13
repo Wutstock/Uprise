@@ -47,7 +47,7 @@ public sealed class Versorgungssystem
     public Lastergebnis Ergebnis(Medium m)
     {
         if (m == Medium.Strom) return _strom ??= StromRechnen();
-        return _wasser ??= Rechnen(Medium.Wasser, _sicherungRaus);
+        return _wasser ??= WasserRechnen();
     }
 
     /// <summary>
@@ -101,6 +101,25 @@ public sealed class Versorgungssystem
         _zuKnapp = e.Ueberlastet.ToHashSet();
         return e;
     }
+
+    /// <summary>Wasser: wie Strom eine Warnung, wenn ein Rohr oder der Anschluss neu zu knapp wird (Normans Test 0.7b, T-155).</summary>
+    private Lastergebnis WasserRechnen()
+    {
+        var e = Rechnen(Medium.Wasser, _sicherungRaus);
+        foreach (int id in e.Ueberlastet.Where(id => !_zuKnappWasser.Contains(id)))
+        {
+            var l = _leitungen.Finde(id);
+            _offeneMeldungen.Add(new Meldung(Meldungsart.Warnung,
+                id == Lastergebnis.HausanschlussId
+                    ? T("Wasser reicht nicht: Hinten tröpfelt es nur. Abhilfe: Technikraum Wassertank bauen oder Sanitär 1 erforschen und den Anschluss ausbauen.")
+                    : T("Wasserrohr zu dünn ({0}): Dahinter tröpfelt es nur. Abhilfe: das Rohr löschen und ein dickeres verlegen.", l is null ? "" : _leitungen.Regeln[l.MaterialId].Name),
+                l?.Start.XMeter ?? Haus.Ort.XMeter, l?.Start.YMeter ?? Haus.Ort.YMeter));
+        }
+        _zuKnappWasser = e.Ueberlastet.ToHashSet();
+        return e;
+    }
+
+    private HashSet<int> _zuKnappWasser = new();
 
     /// <summary>Was bei der letzten Rechnung zu knapp war (Warnung nur, wenn es neu dazukommt).</summary>
     private HashSet<int> _zuKnapp = new();

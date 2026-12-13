@@ -1,6 +1,7 @@
 using Uprise.Core;
 using Uprise.Core.Boden;
 using Uprise.Core.Gaeste;
+using Uprise.Core.Versagen;
 using Uprise.Core.Versorgung;
 using Uprise.Core.Welt;
 
@@ -65,9 +66,10 @@ public class Stufe07bTests
     [Fact]
     public void Fall89_Keller_nur_ueber_eine_Treppe_im_Keller_erreichbar()
     {
+        // Technikräume brauchen keinen Weg (N8, Normans Test 0.7b); ein Abstellraum schon.
         var w = Motel();
         int x = w.Bauwerk.Grundstueck.BreiteMeter - 5;
-        var technik = w.Raumplan.Einrichten("technik_strom", x, x + 2, -1, out var grund)!;
+        var technik = w.Raumplan.Einrichten("abstellraum", x, x + 2, -1, out var grund)!;
         Assert.Null(grund);
         Assert.False(w.Raumplan.Erreichbar(technik));
         Assert.NotNull(w.Raumplan.Wegproblem(technik));
@@ -108,5 +110,48 @@ public class ForschungsbaumTests
             foreach (var v in f.Projekt.Voraussetzungen) Assert.True(nachId[v].Spalte < f.Spalte);
         }
         Assert.Equal(felder.Count, felder.Select(f => (f.Spalte, f.Zeile)).Distinct().Count());
+    }
+}
+
+/// <summary>Normans Test 0.7b (13.12.2026), Spielstand „Hotel Kranich“: T-152 Technikräume, T-156 Installationswand, T-157 Keller.</summary>
+public class Test07bRueckmeldungTests
+{
+    private static Spielwelt Kranich()
+    {
+        string json = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Spielstaende", "kranich_07b.json"));
+        var w = SpielsimulationTests.Motel(3);
+        Spielstand.Laden(w, json);
+        return w;
+    }
+
+    [Fact]
+    public void T152_Technikraeume_liefern_auch_ohne_Weg_und_ein_zu_duennes_Rohr_meldet_sich()
+    {
+        var w = Kranich();
+        Assert.Equal(10, w.Versorgung.Zusatzleistung(Medium.Strom), 6);
+        Assert.Equal(50, w.Versorgung.Zusatzleistung(Medium.Wasser), 6);
+        Assert.All(w.Raumplan.Raeume.Where(r => r.ArtId.StartsWith("technik")), r => Assert.True(w.Raumplan.Erreichbar(r)));
+        // Das alte Bleirohr (25 l/min) ist das Nadelöhr – das muss als Warnung kommen, sonst wirkt der Tank „nicht angeschlossen“.
+        Assert.Contains(w.Versorgung.MeldungenAbholen(), m => m.Text.Contains("Wasserrohr zu dünn"));
+    }
+
+    [Fact]
+    public void T156_T157_Leitung_ueber_die_Installationswand_in_den_Keller()
+    {
+        var w = Kranich();
+        var keller = w.Raumplan.Raeume.Where(r => r.Stockwerk < 0).OrderBy(r => r.VonM).First();
+        var platz = w.Leitungen.Platz;
+        // Senkrechte Leitung rastet in die Installationswand bei 0,5 m ein, nicht auf den vollen Meter daneben.
+        var oben = platz.Fange(0.6, 3);
+        Assert.Equal(2, oben.X);
+        var unten = platz.FangeEnde(oben, 0.6, 0);
+        var runter = Leitung.Gerade(900, Medium.Wasser, "verzinkt", oben, unten);
+        Assert.Null(platz.Grund(runter, w.Leitungen.Alle));
+        // Waagrecht von der Wand durch den Durchbruch in die Kellerdecke.
+        var quer = Leitung.Gerade(901, Medium.Wasser, "verzinkt", unten, new Punkt(keller.BisM * Punkt.ViertelJeMeter, 0));
+        Assert.Null(platz.Grund(quer, w.Leitungen.Alle.Append(runter)));
+        // Und oben von der Wand in die Decke über dem Erdgeschoss.
+        var rein = Leitung.Gerade(902, Medium.Wasser, "verzinkt", oben, new Punkt(1 * Punkt.ViertelJeMeter, oben.Y));
+        Assert.Null(platz.Grund(rein, w.Leitungen.Alle.Append(runter)));
     }
 }

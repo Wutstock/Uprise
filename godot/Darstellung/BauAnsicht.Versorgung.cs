@@ -115,7 +115,8 @@ public partial class BauAnsicht
             int n = 0;
             foreach (var m in new[] { Medium.Strom, Medium.Wasser })
             {
-                if (Versorgung.Regeln.Bedarf(r.ArtId, m) <= 0 || Versorgung.Anschlusspunkt(r, m) is not { } a) continue;
+                bool erzeugt = Versorgung.Regeln.Erzeuger.TryGetValue(r.ArtId, out var g) && g.Medium == m; // Technikraum (0.7b)
+                if (Versorgung.Regeln.Bedarf(r.ArtId, m) <= 0 && !erzeugt || Versorgung.Anschlusspunkt(r, m) is not { } a) continue;
                 // Strom und Wasser hängen oft am selben Meter: Wasser leicht versetzt, damit beide Stiche zu sehen sind.
                 var oben = Mass.ZuPixel(a) + new Vector2(m == Medium.Wasser ? punkt * 2 : 0, 0);
                 var unten = new Vector2(oben.X, Mass.ZuPixel(0, deckeM).Y);

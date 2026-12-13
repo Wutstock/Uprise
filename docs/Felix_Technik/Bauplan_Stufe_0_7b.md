@@ -77,6 +77,7 @@ Du kannst Strom und Wasser künftig selbst dazubauen. Dafür gibt es einen neuen
 | N5 | Bei der Umsetzung: Generator und Wassertank sind zwei Raumarten im Baumenü („Technikraum Generator“, „Technikraum Wassertank“) statt einer Wahl im Fenster – gleiche Wirkung, einfacher zu bedienen |
 | N6 | Bei der Umsetzung: Die Treppe steht **im Keller** und führt hinauf ins Erdgeschoss (wie alle Treppen nach oben); das Erdgeschoss ist Gelände, darüber braucht es keine eigene Treppe |
 | N7 | Bodenart für den Aushub: die Schicht in 1,5 m Tiefe, je Meter einzeln |
+| N8 | Nach Normans Test (T-152): Technikräume brauchen keinen Weg für Gäste, sie laufen von selbst |
 
 ## 10. Fragen an Norman
 

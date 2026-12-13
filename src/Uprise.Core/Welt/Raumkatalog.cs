@@ -85,7 +85,7 @@ public sealed class Raumkatalog
         var d = JsonSerializer.Deserialize<DateiDto>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
             ?? throw new FormatException(T("Raumdatei ist leer."));
         return new Raumkatalog((d.Raumarten ?? new()).Select(a => new Raumart(a.Id, a.Name, a.Gruppe, a.MinBreiteM, a.AusbauEuro,
-            a.FensterEuro, a.AusbauStunden, a.NutzlastKgM2, a.BraucheFenster, a.Farbe, a.Keller)), d.RaumhoeheM, d.AbrissErstattung,
+            a.FensterEuro, a.AusbauStunden, a.NutzlastKgM2, a.BraucheFenster, a.Farbe, a.Keller, a.OhneZugang)), d.RaumhoeheM, d.AbrissErstattung,
             d.AlterungJeJahr, d.ReparaturAnteil, d.TreppeWegmeter,
             d.Keller is { } k ? new Kellerregeln(k.AushubJeMeter, k.BauzeitFaktor, k.Boden) : null);
     }
@@ -121,5 +121,6 @@ public sealed class Raumkatalog
         public bool BraucheFenster { get; set; }
         public string Farbe { get; set; } = "#C9A46B";
         public bool Keller { get; set; }
+        public bool OhneZugang { get; set; }
     }
 }
