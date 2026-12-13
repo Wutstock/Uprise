@@ -15,3 +15,12 @@
 | T-144 | Ansicht Nähe gefällt sehr gut; wartende Gäste noch nicht gesehen | – (Schlangen entstehen erst bei vielen Gästen zur selben Zeit) | ✅ |
 | T-145 | Imbiss: zufällige Artworks (China, Sushi, Italienisch, Griechisch, Tex-Mex, Steak …) | Nur notiert (Ideensammlung), Grafik später – Norman: jetzt nicht | ⏸ |
 | T-146 | Imbiss soll guten Gewinn je Gast bringen | → Fragerunde, Zahlen Leyla | 🔴 |
+
+## Nachtrag Norman 12.12.2026 abends
+
+| Nr. | Rückmeldung | Was wir tun | Status |
+|---|---|---|---|
+| T-147 | Forschungen nicht in der Reihenfolge veränderbar wie die Bauliste | Warteschlange der Forschung steht jetzt auch in der Übersicht unter „Wird geforscht“ und lässt sich dort ziehen (wie die Bauliste); im Forschungsfenster ging es schon | ✅ |
+| T-148 | Grafiken in der Verwaltung nach Kategorien, weniger grelle Farben | Reiter „Grafiken“ mit Unterreitern Finanzen / Besucher / Personal, gedämpfte Farben | ✅ |
+| T-149 | Versorgung bauen können (Nebenraum oder Untergrund, Aushubkosten, längere Bauzeit) | → Fragerunde R18 | 🔴 |
+| T-150 | §7 Testläufe aus den Mining-Stellenakten übernehmen | In die drei Ergänzungen (v4) übernommen | ✅ |

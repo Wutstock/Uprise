@@ -33,6 +33,7 @@ public partial class Oberflaeche : CanvasLayer
     private readonly Baustellenliste _baustellen = new();
     private readonly Verwaltung _verwaltung = new();
     private readonly Forschungsfenster _forschung = new();
+    private readonly Forschungsschlange _seitenForschung = new(mitTitel: false);
     private readonly Kartenansicht _karte = new();
 
     /// <summary>Menues liegen ueber allem; die Hauptszene verbindet ihre Knoepfe direkt.</summary>
@@ -150,6 +151,10 @@ public partial class Oberflaeche : CanvasLayer
         AddChild(Kurzinfo);
         _baustellen.Einbetten();
         Seite.BaulisteEinsetzen(_baustellen); // T-68: Bauliste steht unter „Wird gebaut“
+        // T-147 (Norman 12.12.2026): Forschung genauso per Ziehen umsortieren wie die Bauliste.
+        _seitenForschung.Welt = () => Seite.Welt;
+        _seitenForschung.Verschieben += (id, platz) => _forschung.VerschiebenAusloesen(id, platz);
+        Seite.ForschungEinsetzen(_seitenForschung);
         AddChild(Seite);
         AddChild(Seite.Lasche); // T-66: Übersicht am Rand versteckt
         AddChild(_zoomHinweis);

@@ -12,8 +12,12 @@ public static class Diagrammfarben
 {
     public static readonly Color[] Reihen =
     {
-        new("338ced"), new("e76624"), new("00a888"), new("d28e05"), new("e24d8b"), new("0aac23"), new("9887ef"), new("eb6263"),
+        // Ruhigere Töne (Norman 12.12.2026, T-148: „etwas weniger grelle Farben“), gleiche Reihenfolge der Farbtöne.
+        new("6f9bc9"), new("c98a5e"), new("5fa596"), new("bfa15e"), new("b9809c"), new("79a873"), new("9a90c9"), new("c78787"),
     };
+
+    /// <summary>Einnahmen und Ausgaben, gedämpft statt Ampelgrün/-rot.</summary>
+    public static readonly Color Gewinn = new("74a982"), Verlust = new("c4776c");
 
     public static readonly Color Sonstiges = new("8a8a8a");
     public static readonly Color Schrift = new("efefef");

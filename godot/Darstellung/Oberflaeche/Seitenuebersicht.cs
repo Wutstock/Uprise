@@ -39,6 +39,9 @@ public partial class Seitenuebersicht : PanelContainer
     /// <summary>Die echte Bauliste der Baufirma (✕, Ziehen) steht unter „Wird gebaut“ (T-68).</summary>
     public void BaulisteEinsetzen(Control liste) => _bereiche[0].Eigene(liste);
 
+    /// <summary>T-147: Forschungs-Warteschlange zum Ziehen unter „Wird geforscht“.</summary>
+    public void ForschungEinsetzen(Control liste) => _bereiche[1].Eigene(liste);
+
     public Seitenuebersicht()
     {
         Gestalten(this);

@@ -7,11 +7,12 @@ namespace Uprise.Darstellung;
 /// <summary>
 /// Reiter „Grafiken“ der Verwaltung (Norman 10.12.2026, R13-1, T-92): Finanzen (Einnahmen und Ausgaben je Tag,
 /// wofür das Geld weggeht), Gäste (Belegung und Zufriedenheit je Tag), Personal (Lohnkosten je Aufgabe).
-/// Die Zahlen rechnet <see cref="Verlaufszahlen"/> im Kern; hier wird nur gezeichnet.
+/// Die Zahlen rechnet <see cref="Verlaufszahlen"/> im Kern; hier wird nur gezeichnet. Seit Normans Test vom 12.12.2026
+/// (T-148) je Bereich ein eigener Unterreiter (Finanzen, Besucher, Personal) und ruhigere Farben.
 /// </summary>
-public partial class Grafikseite : ScrollContainer
+public partial class Grafikseite : TabContainer
 {
-    private static readonly Color Einnahmen = UiBaukasten.Okgruen, Ausgaben = UiBaukasten.Fehlerrot;
+    private static readonly Color Einnahmen = Diagrammfarben.Gewinn, Ausgaben = Diagrammfarben.Verlust;
     private readonly Label _finanzKopf = Kopf(), _ausgabenKopf = Kopf(), _gaesteKopf = Kopf(), _personalKopf = Kopf();
 
     internal Liniendiagramm Geld { get; } = new();
@@ -22,12 +23,20 @@ public partial class Grafikseite : ScrollContainer
     public Grafikseite()
     {
         Name = T("Grafiken");
-        HorizontalScrollMode = ScrollMode.Disabled;
+        Bereich(T("Finanzen"), _finanzKopf, Geld, _ausgabenKopf, Wofuer);
+        Bereich(T("Besucher"), _gaesteKopf, Gaeste);
+        Bereich(T("Personal"), _personalKopf, Loehne);
+    }
+
+    /// <summary>Ein Unterreiter mit seinen Diagrammen untereinander (rollbar).</summary>
+    private void Bereich(string name, params Control[] inhalt)
+    {
+        var rolle = new ScrollContainer { Name = name, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         var spalte = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         spalte.AddThemeConstantOverride("separation", 6);
-        AddChild(spalte);
-        foreach (var c in new Control[] { _finanzKopf, Geld, _ausgabenKopf, Wofuer, _gaesteKopf, Gaeste, _personalKopf, Loehne })
-            spalte.AddChild(c);
+        rolle.AddChild(spalte);
+        foreach (var c in inhalt) spalte.AddChild(c);
+        AddChild(rolle);
     }
 
     private static Label Kopf()
