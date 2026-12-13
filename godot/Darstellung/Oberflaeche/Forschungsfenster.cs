@@ -8,7 +8,7 @@ namespace Uprise.Darstellung;
 
 /// <summary>
 /// Forschung (UI-Konzept 9; Bauplan 0.4, Abschnitt 12), Taste R: oben die Rate nach Herkunft, darunter jede Forschung als
-/// Zeile mit Stand, Uebung und Knopf „Einreihen“ bzw. „Abbrechen“. Das Spiel laeuft weiter. In 0.4 eine Liste statt Baum.
+/// Zeile mit Stand, Uebung und Knopf „Einreihen“ bzw. „Abbrechen“. Das Spiel laeuft weiter. Umschaltbar auf den Tech-Baum (0.7b).
 /// </summary>
 public partial class Forschungsfenster : Control
 {
@@ -17,7 +17,14 @@ public partial class Forschungsfenster : Control
     /// <summary>Warteschlange zum Umsortieren per Ziehen (T-46).</summary>
     private readonly Forschungsschlange _schlange = new();
     private readonly Dictionary<string, Button> _knoepfe = new();
+    /// <summary>Tech-Baum (Bauplan 0.7b Teil E) statt der Liste, umschaltbar.</summary>
+    private readonly Forschungsbaumansicht _baum = new();
+    private readonly ScrollContainer _baumRahmen = new() { CustomMinimumSize = new Vector2(860, 360), Visible = false };
+    private Button? _umschalter;
     private Spielwelt? _welt;
+
+    /// <summary>Zeigt das Fenster gerade den Baum?</summary>
+    internal bool BaumSichtbar => _baumRahmen.Visible;
 
     /// <summary>Einreihen (true) oder abbrechen (false).</summary>
     public event Action<string, bool>? Gewuenscht;
@@ -45,6 +52,8 @@ public partial class Forschungsfenster : Control
         var titel = new Label { Text = T("Forschung"), SizeFlagsHorizontal = SizeFlags.ExpandFill };
         SchriftSetzen(titel, 22);
         kopf.AddChild(titel);
+        _umschalter = Knopf(T("Baum"), T("Zwischen Liste und Tech-Baum umschalten"), BaumUmschalten);
+        kopf.AddChild(_umschalter);
         kopf.AddChild(Knopf("✕", T("Schließen (R oder Esc)"), Schliessen));
         spalte.AddChild(kopf);
         spalte.AddChild(_rate);
@@ -53,6 +62,18 @@ public partial class Forschungsfenster : Control
         spalte.AddChild(new HSeparator());
         _liste.AddThemeConstantOverride("separation", 6);
         spalte.AddChild(_liste);
+        _baumRahmen.AddChild(_baum);
+        _baum.Gewuenscht += (id, ja) => Gewuenscht?.Invoke(id, ja);
+        spalte.AddChild(_baumRahmen);
+    }
+
+    /// <summary>Liste ↔ Baum.</summary>
+    internal void BaumUmschalten()
+    {
+        _baumRahmen.Visible = !_baumRahmen.Visible;
+        _liste.Visible = !_baumRahmen.Visible;
+        if (_umschalter is not null) _umschalter.Text = _baumRahmen.Visible ? T("Liste") : T("Baum");
+        Auffrischen();
     }
 
     public void Oeffnen(Spielwelt welt)
@@ -83,6 +104,7 @@ public partial class Forschungsfenster : Control
         }
         _knoepfe.Clear();
         foreach (var p in w.Forschung.Regeln.Projekte) _liste.AddChild(ProjektZeile(w, p));
+        if (_baumRahmen.Visible) _baum.Zeigen(w);
         _schlange.Zeigen(w);
     }
 

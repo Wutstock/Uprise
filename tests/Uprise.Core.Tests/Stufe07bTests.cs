@@ -1,0 +1,112 @@
+using Uprise.Core;
+using Uprise.Core.Boden;
+using Uprise.Core.Gaeste;
+using Uprise.Core.Versorgung;
+using Uprise.Core.Welt;
+
+namespace Uprise.Core.Tests;
+
+/// <summary>Bauplan 0.7b (Norman R18, 13.12.2026): Technikraum, Keller, Imbiss-Gewinn (Prüffälle 86–91).</summary>
+public class Stufe07bTests
+{
+    private static Spielwelt Motel()
+    {
+        var welt = Leer();
+        welt.NeuesMotel(3);
+        return welt;
+    }
+
+    private static Spielwelt Leer(Bodenkarte? boden = null) =>
+        new(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard(), boden), Startwerte.Standard(), Raumkatalog.Standard());
+
+    private static Raum Kaputtes(Spielwelt w) => w.Raumplan.Raeume.First(r => r.Kaputt);
+
+    [Fact]
+    public void Fall86_Generator_am_Netz_bringt_10_kW_dazu_und_kostet_3_Euro_am_Tag()
+    {
+        var w = Motel();
+        double vorher = w.Versorgung.Gesamtleistung(Medium.Strom);
+        double kostenVorher = w.Versorgung.Tagesposten(1).Sum(p => p.Betrag);
+        var r = Kaputtes(w);
+        w.Raumplan.Aendern(r with { Kaputt = false, ArtId = "technik_strom" });
+        Assert.True(w.Versorgung.Angeschlossen(w.Raumplan.Finde(r.Id)!, Medium.Strom));
+        Assert.Equal(vorher + 10, w.Versorgung.Gesamtleistung(Medium.Strom), 6);
+        double mehr = w.Versorgung.Tagesposten(1).Sum(p => p.Betrag) - kostenVorher;
+        Assert.InRange(mehr, 3, 3.5); // Diesel 3 € (+ Bereitschaft fällt weg/kommt dazu je nach Raum)
+        Assert.Contains("10 kW", w.Auskunft.Raum(w.Raumplan.Finde(r.Id)!, w.Kalender.Jahreszeit));
+    }
+
+    [Fact]
+    public void Fall87_Technikraum_ohne_Leitung_bringt_nichts()
+    {
+        var w = Motel();
+        var r = Kaputtes(w);
+        w.Raumplan.Aendern(r with { Kaputt = false, ArtId = "technik_wasser" });
+        w.Leitungen.Leeren();
+        Assert.Equal(0, w.Versorgung.Zusatzleistung(Medium.Wasser));
+        Assert.Contains("nicht angeschlossen", w.Auskunft.Raum(w.Raumplan.Finde(r.Id)!, w.Kalender.Jahreszeit));
+    }
+
+    [Fact]
+    public void Fall88_Kellerraum_2_m_auf_Fels_kostet_600_Euro_Aushub_und_dauert_anderthalbmal_so_lang()
+    {
+        var w = Leer(Bodenkarte.Einheitlich("fels"));
+        int x = w.Bauwerk.Grundstueck.BreiteMeter - 4;
+        var a = w.Raumbau.Anbieten("technik_strom", x, x + 2, Raumplan.KellerStockwerk);
+        Assert.True(a.Moeglich, a.Grund);
+        Assert.Equal(600, a.AushubEuro, 6);
+        Assert.Equal(250 + 600, a.AusbauEuro, 6);
+        Assert.Empty(a.NeueTeile);
+        Assert.Equal(6 * 1.5, a.BauzeitStunden, 6);
+        var oben = w.Raumbau.Anbieten("technik_strom", x, x + 2, 0);
+        Assert.Equal(0, oben.AushubEuro);
+    }
+
+    [Fact]
+    public void Fall89_Keller_nur_ueber_eine_Treppe_im_Keller_erreichbar()
+    {
+        var w = Motel();
+        int x = w.Bauwerk.Grundstueck.BreiteMeter - 5;
+        var technik = w.Raumplan.Einrichten("technik_strom", x, x + 2, -1, out var grund)!;
+        Assert.Null(grund);
+        Assert.False(w.Raumplan.Erreichbar(technik));
+        Assert.NotNull(w.Raumplan.Wegproblem(technik));
+        w.Raumplan.Einrichten("treppe", x + 2, x + 4, -1, out grund);
+        Assert.Null(grund);
+        Assert.True(w.Raumplan.Erreichbar(w.Raumplan.Finde(technik.Id)!));
+        Assert.True(w.Raumplan.Getragen(technik));
+    }
+
+    [Fact]
+    public void Fall90_Gaestezimmer_im_Keller_geht_nicht()
+    {
+        var w = Motel();
+        int x = w.Bauwerk.Grundstueck.BreiteMeter - 5;
+        var p = w.Raumplan.Pruefe("zimmer_einfach", x, x + 3, -1);
+        Assert.Contains("Keller", p.Grund);
+        Assert.Contains("Außerhalb", w.Raumplan.Pruefe("abstellraum", x, x + 2, -2).Grund);
+    }
+
+    [Fact]
+    public void Fall91_Imbiss_bringt_8_Euro_je_Gast()
+    {
+        var g = Gaesteregeln.Standard();
+        Assert.Equal(8, g.Imbiss.Umsatz - g.Imbiss.Wareneinsatz, 6);
+    }
+}
+
+public class ForschungsbaumTests
+{
+    [Fact]
+    public void Spalte_ist_die_Tiefe_der_Voraussetzungen()
+    {
+        var felder = Uprise.Core.Wissen.Forschungsbaum.Anordnen(Uprise.Core.Wissen.Forschungsregeln.Standard().Projekte);
+        var nachId = felder.ToDictionary(f => f.Projekt.Id);
+        foreach (var f in felder)
+        {
+            if (f.Projekt.Voraussetzungen.Count == 0) Assert.Equal(0, f.Spalte);
+            foreach (var v in f.Projekt.Voraussetzungen) Assert.True(nachId[v].Spalte < f.Spalte);
+        }
+        Assert.Equal(felder.Count, felder.Select(f => (f.Spalte, f.Zeile)).Distinct().Count());
+    }
+}

@@ -3,9 +3,15 @@ namespace Uprise.Core.Versorgung;
 /// <summary>Eine Ausbaustufe des Hausanschlusses (Bauplan 0.5, 5.1): Kapazitaet, Preis, noetige Forschung.</summary>
 public sealed record Anschlussstufe(double Kapazitaet, double Preis, string? Forschung);
 
+/// <summary>Ein Technikraum, der Leistung dazu erzeugt (Bauplan 0.7b Teil A): Medium, Leistung, Betriebskosten am Tag.</summary>
+public sealed record Erzeuger(string ArtId, Medium Medium, double Leistung, double KostenJeTag);
+
 /// <summary>Werte aus <c>Daten/versorgung.json</c>: Verbrauch je Raumart, Hausanschluss, Kosten, Pflicht-Folgen.</summary>
 public sealed class Versorgungsregeln
 {
+    /// <summary>Raumarten, die Strom oder Wasser dazu erzeugen (Bauplan 0.7b Teil A, Technikraum).</summary>
+    public IReadOnlyDictionary<string, Erzeuger> Erzeuger { get; init; } = new Dictionary<string, Erzeuger>();
+
     public IReadOnlyDictionary<string, (double Strom, double Wasser)> Verbrauch { get; init; } =
         new Dictionary<string, (double, double)>();
 
@@ -37,6 +43,8 @@ public sealed class Versorgungsregeln
         return new Versorgungsregeln
         {
             Verbrauch = d.Verbrauch.ToDictionary(x => x.Key, x => (x.Value.Strom, x.Value.Wasser)),
+            Erzeuger = d.Erzeuger.ToDictionary(x => x.Key, x => new Erzeuger(x.Key,
+                x.Value.Medium == "wasser" ? Medium.Wasser : Medium.Strom, x.Value.Leistung, x.Value.KostenJeTag)),
             StufenStrom = d.Hausanschluss.Strom.Select(s => new Anschlussstufe(s.Kapazitaet, s.Preis, s.Forschung)).ToList(),
             StufenWasser = d.Hausanschluss.Wasser.Select(s => new Anschlussstufe(s.Kapazitaet, s.Preis, s.Forschung)).ToList(),
             GrundgebuehrStrom = d.Hausanschluss.GrundgebuehrStrom,
@@ -56,9 +64,17 @@ public sealed class Versorgungsregeln
     private sealed class DateiDto
     {
         public Dictionary<string, VerbrauchDto> Verbrauch { get; set; } = new();
+        public Dictionary<string, ErzeugerDto> Erzeuger { get; set; } = new();
         public HausDto Hausanschluss { get; set; } = new();
         public KostenDto Kosten { get; set; } = new();
         public PflichtDto Pflicht { get; set; } = new();
+    }
+
+    private sealed class ErzeugerDto
+    {
+        public string Medium { get; set; } = "strom";
+        public double Leistung { get; set; }
+        public double KostenJeTag { get; set; }
     }
 
     private sealed class VerbrauchDto

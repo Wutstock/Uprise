@@ -138,7 +138,7 @@ public sealed class Baufirma : ISpielsystem
         _kasse.Bezahlen(Buchungsgruppe.Bau, T("Bauauftrag {0}", _plan.Katalog[angebot.ArtId].Name), angebot.GesamtEuro, out _, raum.Id);
         var schritte = angebot.NeueTeile.Select(t => Schritt(t with { Id = NaechsteGeplanteId-- })).ToList();
         var art = _plan.Katalog[angebot.ArtId];
-        schritte.Add(new Bauschritt(null, art.AusbauStunden * Raumbau.Hoehenfaktor(angebot.Stockwerk), angebot.AusbauEuro));
+        schritte.Add(new Bauschritt(null, art.AusbauStunden * _plan.Katalog.Zeitfaktor(angebot.Stockwerk), angebot.AusbauEuro));
         var auftrag = new Bauauftrag(NaechsteAuftragId++, T("{0} bei {1}–{2} m", art.Name, raum.VonM, raum.BisM), schritte, raum.Id);
         if (Sofort)
         {

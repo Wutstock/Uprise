@@ -11,6 +11,11 @@
     "treppe": { "strom": 0.2 },
     "abstellraum": { "strom": 0.2 }
   },
+  "erzeuger": {
+    "technik_strom": { "medium": "strom", "leistung": 10, "kostenJeTag": 3 },
+    "technik_wasser": { "medium": "wasser", "leistung": 50, "kostenJeTag": 1 }
+  },
+  "_erzeuger": "Bauplan 0.7b Teil A (R18): Technikraum erzeugt dazu, zählt zum Hausanschluss (ein Netz), nur wenn er an einer Leitung dieses Mediums hängt.",
   "hausanschluss": {
     "strom": [ { "kapazitaet": 12 }, { "kapazitaet": 25, "preis": 400, "forschung": "elektrik1" } ],
     "wasser": [ { "kapazitaet": 60 }, { "kapazitaet": 150, "preis": 300, "forschung": "sanitaer1" } ],

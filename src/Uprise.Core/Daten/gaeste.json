@@ -42,7 +42,7 @@
   },
   "rezeption": { "vonStunde": 6, "bisStunde": 22, "checkinsJeKraft": 12 },
   "abreiseStunde": 10,
-  "imbiss": { "anteil": 0.6, "umsatz": 10, "wareneinsatz": 5 },
+  "imbiss": { "anteil": 0.6, "umsatz": 14, "wareneinsatz": 6 },
   "naehe": {
     "imbiss": { "grundWegmeter": 24, "jeMeter": 4, "bonus": 10 },
     "gemeinschaftsbad": { "grundWegmeter": 18, "jeMeter": 3, "bonus": 5 }

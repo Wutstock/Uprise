@@ -67,7 +67,7 @@ internal static class Infotexte
         return m.Ueberlauf(k.Jahreszeit) > 0 ? text + "\n" + T("⚠ Voll: Die übrigen Säcke stehen daneben und stinken.") : text;
     }
 
-    public static string Stockwerk(int stockwerk) => stockwerk == 0 ? T("Erdgeschoss") : T("{0}. Stock", stockwerk);
+    public static string Stockwerk(int stockwerk) => stockwerk < 0 ? T("Keller") : stockwerk == 0 ? T("Erdgeschoss") : T("{0}. Stock", stockwerk);
 
     /// <summary>Infotext zu einem Raum (Bauplan 0.4, Abschnitt 7).</summary>
     /// <summary>Gaeste-Zeilen fuer ein Zimmer im Motel: Preis, Bad, wer gerade wohnt (Bauplan 0.4, Abschnitt 11).</summary>

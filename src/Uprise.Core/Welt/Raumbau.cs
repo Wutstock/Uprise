@@ -26,7 +26,8 @@ public sealed record Raumangebot(
     double GewichtKg,
     bool Knapp,
     IReadOnlyList<Engstelle>? Engstellen = null,
-    Stuetzenplan? Stuetzen = null)
+    Stuetzenplan? Stuetzen = null,
+    double AushubEuro = 0)
 {
     /// <summary>Wo die Stuetzen stehen (Standard: an den Ecken).</summary>
     public Stuetzenplan Stuetzenplan => Stuetzen ?? Stuetzenplan.Standard(VonM, BisM);
@@ -75,13 +76,25 @@ public sealed class Raumbau
         var art = _plan.Katalog[artId];
         var tragwerk = neu.Aggregate(new Kennzahlen(), (s, b) => s + _bw.Katalog.Berechne(b));
         double voll = VollesTragwerk(vonM, bisM, stockwerk, materialId, positionen).Sum(b => _bw.Katalog.Berechne(b).PreisEuro);
-        double stunden = (tragwerk.BauzeitStunden + art.AusbauStunden) * Hoehenfaktor(stockwerk);
+        double stunden = (tragwerk.BauzeitStunden + art.AusbauStunden) * _plan.Katalog.Zeitfaktor(stockwerk);
+        double aushub = Aushub(vonM, bisM, stockwerk);
         double aushaerten = neu.Count == 0 ? 0 : neu.Max(b => _bw.Katalog.Berechne(b).AushaertenTage);
         var engstellen = grund is null ? Engstellen(neu, new Raum(_plan.NaechsteId, artId, vonM, bisM, stockwerk)) : null;
         bool knapp = engstellen is not null && (engstellen.Count > 0 || _letzteRechnungFehlte);
         return new Raumangebot(artId, vonM, bisM, stockwerk, grund, neu, mit, tragwerk.PreisEuro,
-            Math.Max(0, voll - tragwerk.PreisEuro), _plan.Kosten(artId) + _plan.OfenpreisFuer(artId), stunden, aushaerten, tragwerk.GewichtKg, knapp, engstellen,
-            stuetzen is null || stuetzen.IstStandard ? null : stuetzen);
+            Math.Max(0, voll - tragwerk.PreisEuro), _plan.Kosten(artId) + _plan.OfenpreisFuer(artId) + aushub, stunden, aushaerten, tragwerk.GewichtKg, knapp, engstellen,
+            stuetzen is null || stuetzen.IstStandard ? null : stuetzen, aushub);
+    }
+
+    /// <summary>Aushub für einen Kellerraum (Bauplan 0.7b Teil B): je Meter Aushub × Faktor der Bodenart dort; sonst 0.</summary>
+    public double Aushub(int vonM, int bisM, int stockwerk)
+    {
+        if (stockwerk >= 0) return 0;
+        var k = _plan.Katalog.Keller;
+        double summe = 0;
+        for (int m = vonM; m < bisM; m++)
+            summe += k.AushubJeMeter * k.Bodenfaktor(_bw.Boden.ArtBei(m + 0.5, Kellerregeln.TiefeM, _bw.Regeln).Id);
+        return summe;
     }
 
     /// <summary>Gibt den Raum mit seinem Tragwerk der Baufirma (im Sandkasten steht er sofort).</summary>
@@ -98,6 +111,7 @@ public sealed class Raumbau
         var liste = _bw.Bauteile.Concat(_firma.GeplanteTeile).ToList();
         var neu = new List<Bauteil>();
         var mit = new List<int>();
+        if (stockwerk < 0) return (neu, mit, null); // Keller: Wände im Erdreich zählen als Fundament (Bauplan 0.7b, 5)
         int boden = stockwerk * Hoehe, decke = (stockwerk + 1) * Hoehe;
         if (stockwerk > 0) DeckeErgaenzen(vonM, bisM, boden, materialId, liste, neu, mit, bruecke: true);
         foreach (int x in stuetzen)
@@ -178,6 +192,7 @@ public sealed class Raumbau
     private IEnumerable<Bauteil> VollesTragwerk(int vonM, int bisM, int stockwerk, string materialId, IReadOnlyList<int> stuetzen)
     {
         var leer = new List<Bauteil>();
+        if (stockwerk < 0) yield break;
         int boden = stockwerk * Hoehe, decke = (stockwerk + 1) * Hoehe;
         if (stockwerk > 0) yield return Teil(BauteilArt.Decke, materialId, vonM, boden, bisM, boden, leer);
         foreach (int x in stuetzen) yield return Teil(BauteilArt.Stuetze, materialId, x, boden, x, decke, leer);

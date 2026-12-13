@@ -153,6 +153,36 @@
     "10": 1248
    },
    "wandstueckX": 1568
+  },
+  "technik_strom": {
+   "datei": "raeume/technik_strom.png",
+   "spaltenX": {
+    "2": 0,
+    "3": 64,
+    "4": 160,
+    "5": 288,
+    "6": 448,
+    "7": 640,
+    "8": 864,
+    "9": 1120,
+    "10": 1408
+   },
+   "wandstueckX": 1728
+  },
+  "technik_wasser": {
+   "datei": "raeume/technik_wasser.png",
+   "spaltenX": {
+    "2": 0,
+    "3": 64,
+    "4": 160,
+    "5": 288,
+    "6": 448,
+    "7": 640,
+    "8": 864,
+    "9": 1120,
+    "10": 1408
+   },
+   "wandstueckX": 1728
   }
  },
  "gaeste": {

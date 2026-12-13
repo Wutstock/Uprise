@@ -767,3 +767,42 @@ def schreibtisch(cv, x, fy, w, rng):
     cv.rect(x + 16, fy - 23, 9, 3, WEISS[2]); cv.rect(x + 17, fy - 25, 7, 2, WEISS[3])  # Papierstapel
     if rng.random() < .6:
         cv.rect(x + w - 10, fy - 25, 4, 5, hexc('3a3a3a')); cv.p(x + w - 7, fy - 23, hexc('3a3a3a'))  # Kaffeebecher
+
+
+# ---------- Technikraum (Stufe 0.7b, Emre 13.12.2026) ----------
+
+def generator(cv, x, fy, rng, an=True):
+    """Diesel-Generator 34 px: Gehaeuse mit Schlitzen, Auspuff, gelber Blitz, Kontrolllampe."""
+    g = P['steel']
+    cv.rect(x, fy - 26, 34, 26, g[1]); cv.outline(x, fy - 26, 34, 26, g[0])
+    cv.hline(x + 1, fy - 25, 32, g[3]); cv.rect(x + 2, fy - 3, 30, 2, P['iron'][1])
+    for i in range(4):
+        cv.hline(x + 4, fy - 21 + i * 4, 14, g[0])
+    cv.rect(x + 28, fy - 36, 3, 10, P['iron'][2]); cv.p(x + 28, fy - 37, P['iron'][3])
+    gelb = hexc('f4d03f')
+    for dy, dx0, n in ((0, 24, 3), (1, 23, 3), (2, 22, 3), (3, 21, 5), (4, 23, 3), (5, 23, 2), (6, 22, 2), (7, 22, 1)):
+        cv.hline(x + dx0, fy - 22 + dy, n, gelb)
+    cv.p(x + 30, fy - 8, hexc('5ad05a') if an else hexc('3a3a3a'), leuchtet=an)
+
+
+def kanister(cv, x, fy):
+    cv.rect(x, fy - 12, 9, 12, hexc('b43c34')); cv.outline(x, fy - 12, 9, 12, hexc('6e1a12'))
+    cv.rect(x + 6, fy - 14, 2, 2, hexc('6e1a12'))
+
+
+def wassertank(cv, x, fy, rng):
+    """Wassertank 26 px mit Fuellstrich, daneben Pumpe und Rohr."""
+    b = [hexc(c) for c in ('1d3d52', '2f5f7e', '3f7fa6', '6aa8cc')]
+    cv.rect(x, fy - 52, 26, 52, b[2]); cv.outline(x, fy - 52, 26, 52, b[0])
+    cv.rect(x + 2, fy - 50, 3, 48, b[3]); cv.hline(x + 1, fy - 40, 24, b[0]); cv.hline(x + 1, fy - 12, 24, b[0])
+    cv.vline(x + 20, fy - 36, 22, hexc('bfe3f5'))  # Schauglas
+    for t in range(0, 22, 5):
+        cv.p(x + 21, fy - 36 + t, b[0])
+    cv.rect(x + 26, fy - 8, 6, 3, P['metal'][0])
+    cv.rect(x + 31, fy - 14, 12, 14, P['metal'][1]); cv.outline(x + 31, fy - 14, 12, 14, P['metal'][0])
+    cv.rect(x + 34, fy - 11, 6, 6, P['metal'][0])
+
+
+def schaltkasten(cv, x, y):
+    cv.rect(x, y, 12, 16, P['concrete'][3]); cv.outline(x, y, 12, 16, P['concrete'][0])
+    cv.rect(x + 3, y + 4, 6, 2, P['iron'][1]); cv.rect(x + 3, y + 9, 6, 2, P['iron'][1])

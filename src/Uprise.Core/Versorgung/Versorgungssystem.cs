@@ -50,8 +50,35 @@ public sealed class Versorgungssystem
         return _wasser ??= Rechnen(Medium.Wasser, _sicherungRaus);
     }
 
-    private Lastergebnis Rechnen(Medium m, IReadOnlySet<int> raus) =>
-        Lastrechnung.Rechne(m, _leitungen.Fertige(m), Haus.Ort, Haus.Kapazitaet(m), _leitungen.Regeln.Kapazitaet, Verbraucher(m), raus);
+    /// <summary>
+    /// Erst mit dem Hausanschluss allein rechnen; hängen Technikräume am Netz (Bauplan 0.7b Teil A), zählt ihre Leistung
+    /// dazu und es wird noch einmal gerechnet (ein Netz, Einspeisung am Hausanschluss).
+    /// </summary>
+    private Lastergebnis Rechnen(Medium m, IReadOnlySet<int> raus)
+    {
+        var verbraucher = Verbraucher(m);
+        var e = Lastrechnung.Rechne(m, _leitungen.Fertige(m), Haus.Ort, Haus.Kapazitaet(m), _leitungen.Regeln.Kapazitaet, verbraucher, raus);
+        double dazu = Erzeugerraeume(m).Where(r => e.Angeschlossen(r.Id)).Sum(r => Regeln.Erzeuger[r.ArtId].Leistung);
+        if (m == Medium.Strom) _zusatzStrom = dazu; else _zusatzWasser = dazu;
+        return dazu <= 0 ? e
+            : Lastrechnung.Rechne(m, _leitungen.Fertige(m), Haus.Ort, Haus.Kapazitaet(m) + dazu, _leitungen.Regeln.Kapazitaet, verbraucher, raus);
+    }
+
+    private double _zusatzStrom, _zusatzWasser;
+
+    /// <summary>Benutzbare Technikräume dieses Mediums.</summary>
+    public IEnumerable<Raum> Erzeugerraeume(Medium m) =>
+        _plan.Raeume.Where(r => r.Benutzbar && Regeln.Erzeuger.TryGetValue(r.ArtId, out var g) && g.Medium == m);
+
+    /// <summary>Leistung der angeschlossenen Technikräume (Bauplan 0.7b Teil A).</summary>
+    public double Zusatzleistung(Medium m)
+    {
+        Ergebnis(m);
+        return m == Medium.Strom ? _zusatzStrom : _zusatzWasser;
+    }
+
+    /// <summary>Was das Netz insgesamt liefern kann: Hausanschluss plus angeschlossene Technikräume.</summary>
+    public double Gesamtleistung(Medium m) => Haus.Kapazitaet(m) + Zusatzleistung(m);
 
     /// <summary>
     /// Strom (R17-2, Norman 12.12.2026; ersetzt die Sicherungen aus Bauplan 0.5, 5.5): Reicht Hausanschluss oder Kabel nicht,
@@ -136,7 +163,8 @@ public sealed class Versorgungssystem
     {
         var fertig = _leitungen.Fertige(m).ToList();
         int hoehe = _plan.Katalog.RaumhoeheM;
-        return _plan.Raeume.Where(r => r.Benutzbar && Regeln.Bedarf(r.ArtId, m) > 0)
+        // Technikräume hängen mit Bedarf 0 im Netz, damit man sieht, ob sie angeschlossen sind.
+        return _plan.Raeume.Where(r => r.Benutzbar && (Regeln.Bedarf(r.ArtId, m) > 0 || Regeln.Erzeuger.TryGetValue(r.ArtId, out var g) && g.Medium == m))
             .Select(r => new Verbraucher(r.Id, Anschlusspruefung.Anschlusspunkte(r, hoehe, fertig), Regeln.Bedarf(r.ArtId, m)))
             .ToList();
     }
@@ -178,6 +206,9 @@ public sealed class Versorgungssystem
             if (Regeln.BetriebstagRaeume.Contains(r.ArtId) && Erfuellt(r))
                 yield return (Buchungsgruppe.Betrieb, T("Wasser"), Regeln.Betriebstag * Verlustfaktor(r) * faktor, r.Id);
         }
+        foreach (var m in new[] { Medium.Strom, Medium.Wasser })
+            foreach (var r in Erzeugerraeume(m).Where(r => Angeschlossen(r, m)))
+                yield return (Buchungsgruppe.Betrieb, m == Medium.Strom ? T("Diesel (Generator)") : T("Pumpe (Wassertank)"), Regeln.Erzeuger[r.ArtId].KostenJeTag * faktor, r.Id);
         double unterhalt = _leitungen.Alle.Where(l => l.Fertig).Sum(_leitungen.Preis) * Regeln.UnterhaltLeitungenJeTag;
         if (unterhalt > 0) yield return (Buchungsgruppe.Betrieb, T("Unterhalt Leitungen"), unterhalt * faktor, null);
     }
