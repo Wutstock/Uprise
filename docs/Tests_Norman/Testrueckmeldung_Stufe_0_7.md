@@ -14,7 +14,7 @@
 | T-143 | Forschung dauert fast zu lange; Mini-Techs (kleine Prozente/Freischaltungen, schnell und günstig); Tech-Baum als Baum (evtl. später) | **R17-1 Norman: Grundtempo ×3 + Mini-Techs** → Grundforschung 1,5 statt 0,5 je Kopf; 8 Mini-Techs (5–8 Punkte, 50–80 €): Ablage und Ordnung / Ideenbuch (Forschung +15 % je), Werkzeugkiste / Bautagebuch (Bauen +10 % je), Stromsparen (+25 % Strom am Anschluss), Spararmaturen (+25 % Wasser), Lächeln am Empfang (Zimmerpreis +5 %), Neue Speisekarte (Imbiss +15 %). Tech-Baum-Ansicht ⏸ später | 🟡 |
 | T-144 | Ansicht Nähe gefällt sehr gut; wartende Gäste noch nicht gesehen | – (Schlangen entstehen erst bei vielen Gästen zur selben Zeit) | ✅ |
 | T-145 | Imbiss: zufällige Artworks (China, Sushi, Italienisch, Griechisch, Tex-Mex, Steak …) | Nur notiert (Ideensammlung), Grafik später – Norman: jetzt nicht | ⏸ |
-| T-146 | Imbiss soll guten Gewinn je Gast bringen | → Fragerunde, Zahlen Leyla | 🔴 |
+| T-146 | Imbiss soll guten Gewinn je Gast bringen | Stufe 0.7b: 14 € Umsatz − 6 € Ware = 8 € je Gast | ✅ |
 
 ## Nachtrag Norman 12.12.2026 abends
 
@@ -22,5 +22,20 @@
 |---|---|---|---|
 | T-147 | Forschungen nicht in der Reihenfolge veränderbar wie die Bauliste | Warteschlange der Forschung steht jetzt auch in der Übersicht unter „Wird geforscht“ und lässt sich dort ziehen (wie die Bauliste); im Forschungsfenster ging es schon | ✅ |
 | T-148 | Grafiken in der Verwaltung nach Kategorien, weniger grelle Farben | Reiter „Grafiken“ mit Unterreitern Finanzen / Besucher / Personal, gedämpfte Farben | ✅ |
-| T-149 | Versorgung bauen können (Nebenraum oder Untergrund, Aushubkosten, längere Bauzeit) | → Fragerunde R18 | 🔴 |
+| T-149 | Versorgung bauen können (Nebenraum oder Untergrund, Aushubkosten, längere Bauzeit) | R18 → Stufe 0.7b: Technikraum, Keller mit Aushub | ✅ |
 | T-150 | §7 Testläufe aus den Mining-Stellenakten übernehmen | In die drei Ergänzungen (v4) übernommen | ✅ |
+
+## Test Stufe 0.7b – Norman 13.12.2026 (3 Bilder, Spielstand „Hotel Kranich“)
+
+| Nr. | Rückmeldung | Was wir tun | Status |
+|---|---|---|---|
+| T-151 | Pfeile in der Bauliste enger, man sieht die Prozente nicht; evtl. kleines Schauglas | Kleiner Fortschrittsbalken mit Zahl vor den Pfeilen, Pfeile schmaler | ✅ |
+| T-152 | Technikräume im 1. Stock verbinden sich nicht mit dem Netz | Nachgerechnet: Sie **sind** angeschlossen (+10 kW, +50 l). Verwirrend waren „nicht erreichbar“ (Technikräume brauchen jetzt keinen Weg, Annahme N8) und das alte **Bleirohr** (25 l/min) vom Startmotel als Nadelöhr: dahinter nur 35 %. Neu: Warnung „Wasserrohr zu dünn … dickeres verlegen“, Anschluss-Stiche auch am Technikraum | ✅ |
+| T-153 | Lücke zwischen Installationswand und Turmwand | Bis 0,5 m Lücke gilt als Durchbruch: Leitung darf von der Wand in die Decke laufen | ✅ |
+| T-154 | Keine Leitung von Decke 1./2. Stock zur Installationswand; senkrechte Leitung lag immer außerhalb | Leitungen rasten jetzt auf die Installationswand (0,5-m-Raster) ein | ✅ |
+| T-155 | Technikraum im Keller nicht anschließbar | Kellerdecke, Kellerboden und Kellerwände tragen Leitungen; Weg: Installationswand → Durchbruch → Kellerdecke | ✅ |
+| T-156 | Installationswand standardmäßig leer, Regeln wie Zwischendecke; breiter = mehr Platz; ggf. feineres Raster | → Konzept „Technik und Upgrades“ (Leyla) | 🔴 |
+| T-157 | Nur **ein** Technikraum, beim Bau wählen was hinein kommt (wie Gästezimmer), Raumgröße begrenzt Einbauten; Einbauten später aufrüsten (z. B. Öl- → Elektroheizkessel, Effizienz) mit neuer Grafik | → Konzept „Technik und Upgrades“ | 🔴 |
+| T-158 | Gleiche Aufrüstung für Gästezimmer/Wohnungen (Toiletten, Heizkörper, Betten, Teppiche, Tapeten), in Gruppen erforscht | → Konzept „Technik und Upgrades“ | 🔴 |
+| T-159 | Räume im Baumenü gruppieren | → Konzept „Technik und Upgrades“ | 🔴 |
+| T-160 | Nebenbefund: Fundament hat keinen sinnvollen Nutzen | → Konzept „Technik und Upgrades“ (Vorschlag Felix) | 🔴 |

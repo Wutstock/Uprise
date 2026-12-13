@@ -13,6 +13,7 @@ public partial class Baustellenliste : PanelContainer
 {
     private readonly VBoxContainer _zeilen = new();
     private readonly Dictionary<int, Label> _texte = new();
+    private readonly Dictionary<int, ProgressBar> _balken = new();
     private readonly Dictionary<int, Button> _abbrechen = new();
     private readonly List<Ziehzeile> _ziehzeilen = new();
     private List<int> _ids = new();
@@ -64,6 +65,7 @@ public partial class Baustellenliste : PanelContainer
             // T-121: Was gerade gebaut wird, steht vorn (▶), damit es nicht im „…“ verschwindet.
             text.Text = (inArbeit.Contains(a.Id) ? "▶ " : "⏸ ")
                 + T("{0} · {1} · noch {2}", a.Titel, Mass.Prozent(a.Fortschritt), Mass.Bauzeit(a.RestStunden, 0));
+            if (_balken.TryGetValue(a.Id, out var b)) b.Value = a.Fortschritt * 100;
             text.TooltipText = text.Text + (inArbeit.Contains(a.Id) ? T("\nWird gerade gebaut.") : T("\nWartet, bis die Aufträge darüber fertig sind."));
         }
     }
@@ -73,6 +75,7 @@ public partial class Baustellenliste : PanelContainer
         _kennung = kennung;
         foreach (var k in _zeilen.GetChildren()) k.QueueFree();
         _texte.Clear();
+        _balken.Clear();
         _abbrechen.Clear();
         _ziehzeilen.Clear();
         _ids = firma.Auftraege.Select(a => a.Id).ToList();
@@ -92,12 +95,21 @@ public partial class Baustellenliste : PanelContainer
             // rutscht unter der Maus weg (fiel in der Eingabeprobe auf, betrifft auch Spieler).
             var text = new Label
             {
-                SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipText = true, CustomMinimumSize = new Vector2(220, 0),
+                SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipText = true, CustomMinimumSize = new Vector2(170, 0),
                 TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis, MouseFilter = MouseFilterEnum.Pass,
             };
             var knopf = Knopf("✕", T("Bau abbrechen: Nicht Gebautes gibt es voll zurück, schon Gebautes zur Hälfte. Was steht, bleibt stehen."),
                 () => Abbrechen?.Invoke(id));
             zeile.AddChild(text);
+            // T-151 (Normans Test 0.7b): Fortschritt als kleines Schauglas mit Zahl, immer sichtbar, auch wenn der Text gekürzt ist.
+            var balken = new ProgressBar
+            {
+                CustomMinimumSize = new Vector2(44, 14), SizeFlagsVertical = SizeFlags.ShrinkCenter, MaxValue = 100,
+                ShowPercentage = true, MouseFilter = MouseFilterEnum.Pass,
+            };
+            balken.AddThemeFontSizeOverride("font_size", 10);
+            zeile.AddChild(balken);
+            _balken[id] = balken;
             zeile.PfeileAnhaengen(firma.Auftraege.Count); // T-87
             zeile.AddChild(knopf);
             _zeilen.AddChild(zeile);

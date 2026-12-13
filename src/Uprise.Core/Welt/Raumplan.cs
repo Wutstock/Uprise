@@ -181,7 +181,7 @@ public sealed class Raumplan
     /// Ein Raum ist erreichbar, wenn ein Weg vom Gelände über Gänge und Treppen zu ihm führt (Bauplan 0.7, Teil A).
     /// Bis 0.6 reichte irgendeine Treppe auf jedem Stockwerk darunter (<see cref="ErreichbarNachAlterRegel"/>).
     /// </summary>
-    public bool Erreichbar(Raum raum) => Wege.Erreichbar(raum.Stockwerk, raum.VonM, raum.BisM);
+    public bool Erreichbar(Raum raum) => !Katalog[raum.ArtId].BrauchtZugang || Wege.Erreichbar(raum.Stockwerk, raum.VonM, raum.BisM);
 
     /// <summary>Regel bis 0.6: auf jedem Stockwerk darunter irgendeine fertige Treppe (für die Meldung „Kein Weg“, M3).</summary>
     public bool ErreichbarNachAlterRegel(Raum raum) =>

@@ -37,7 +37,7 @@ public partial class Ziehzeile : HBoxContainer
     public Ziehzeile()
     {
         MouseFilter = MouseFilterEnum.Stop;
-        AddThemeConstantOverride("separation", 6);
+        AddThemeConstantOverride("separation", 3);
         TooltipText = T("Ziehen oder Pfeile ▲▼, um die Reihenfolge zu ändern (Umschalt = an den Anfang/ans Ende, Strg = 5 Plätze). Der Fortschritt bleibt erhalten.");
         AddChild(new Label { Text = "⠿", MouseFilter = MouseFilterEnum.Pass });
         MouseEntered += () => Hervorheben(true);
@@ -69,6 +69,12 @@ public partial class Ziehzeile : HBoxContainer
             var k = UiBaukasten.Knopf(text, r < 0 ? T("Einen Platz nach oben (Umschalt: an den Anfang, Strg: 5 Plätze)")
                 : T("Einen Platz nach unten (Umschalt: ans Ende, Strg: 5 Plätze)"), () => Pfeil(r, anzahl));
             k.Flat = true;
+            k.CustomMinimumSize = new Vector2(18, 0); // T-151: Pfeile eng, damit der Fortschritt Platz hat
+            k.AddThemeConstantOverride("h_separation", 0);
+            k.AddThemeStyleboxOverride("normal", new StyleBoxEmpty());
+            k.AddThemeStyleboxOverride("hover", new StyleBoxEmpty());
+            k.AddThemeStyleboxOverride("pressed", new StyleBoxEmpty());
+            k.AddThemeStyleboxOverride("disabled", new StyleBoxEmpty());
             k.Disabled = r < 0 ? Platz == 0 : Platz >= anzahl - 1;
             AddChild(k);
         }

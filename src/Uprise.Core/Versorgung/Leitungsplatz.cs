@@ -41,6 +41,9 @@ public sealed class Leitungsplatz
     {
         int vier = Punkt.ViertelJeMeter;
         int x = (int)Math.Round(xM) * vier;
+        // T-156: Eine Installationswand steht auf 0,5 m; senkrechte Leitungen sollen in ihr liegen, nicht daneben.
+        foreach (var iw in _bw.Bauteile.Where(b => b.Art == BauteilArt.Installationswand))
+            if (Math.Abs(xM * vier - iw.Start.X) < Math.Abs(xM * vier - x)) x = iw.Start.X;
         int y = (int)Math.Round(yM) * vier;
         double best = Math.Abs(yM * vier - y);
         foreach (var r in _plan.Raeume.Where(r => r.Zwischendecke && r.VonM * vier <= x && r.BisM * vier >= x))
@@ -86,7 +89,48 @@ public sealed class Leitungsplatz
         int vier = Punkt.ViertelJeMeter;
         foreach (var r in _plan.Raeume.Where(r => r.Zwischendecke))
             karte.Waagrecht(ZwischendeckeY(r), r.VonM * vier, r.BisM * vier, Leitungstraeger.Zwischendecke, -r.Id);
+        Kellertraeger(karte);
+        Durchbrueche(karte);
         return karte;
+    }
+
+    /// <summary>
+    /// Keller (Normans Test 0.7b, T-157): Kellerdecke und Kellerboden tragen Leitungen wie eine Decke, die Kellerwände
+    /// links und rechts wie eine Wand. Sonst käme keine Leitung zu einem Technikraum unter der Erde.
+    /// </summary>
+    private void Kellertraeger(Traegerkarte karte)
+    {
+        int vier = Punkt.ViertelJeMeter, h = _plan.Katalog.RaumhoeheM;
+        foreach (var r in _plan.Raeume.Where(r => r.Stockwerk < 0))
+        {
+            int boden = r.BodenM(h) * vier, decke = r.DeckeM(h) * vier;
+            karte.Waagrecht(decke, r.VonM * vier, r.BisM * vier, Leitungstraeger.Decke, -(100000 + r.Id * 4));
+            karte.Waagrecht(boden, r.VonM * vier, r.BisM * vier, Leitungstraeger.Decke, -(100000 + r.Id * 4 + 1));
+            karte.Senkrecht(r.VonM * vier, boden, decke, Leitungstraeger.Wand, -(100000 + r.Id * 4 + 2));
+            karte.Senkrecht(r.BisM * vier, boden, decke, Leitungstraeger.Wand, -(100000 + r.Id * 4 + 3));
+        }
+    }
+
+    /// <summary>
+    /// Durchbruch (T-156): Steht eine Installationswand bis 0,5 m neben dem Ende einer Decke (z. B. direkt an der Turmwand),
+    /// darf eine waagrechte Leitung das kurze Stück von der Wand bis in die Decke laufen.
+    /// </summary>
+    private void Durchbrueche(Traegerkarte karte)
+    {
+        int vier = Punkt.ViertelJeMeter, luecke = vier / 2, h = _plan.Katalog.RaumhoeheM;
+        var decken = _bw.Bauteile.Where(b => b.Art == BauteilArt.Decke)
+            .Select(b => (Y: b.Start.Y, Von: Math.Min(b.Start.X, b.Ende.X), Bis: Math.Max(b.Start.X, b.Ende.X)))
+            .Concat(_plan.Raeume.Where(r => r.Stockwerk < 0).Select(r => (Y: r.DeckeM(h) * vier, Von: r.VonM * vier, Bis: r.BisM * vier)))
+            .ToList();
+        foreach (var iw in _bw.Bauteile.Where(b => b.Art == BauteilArt.Installationswand))
+        {
+            int x = iw.Start.X, unten = Math.Min(iw.Start.Y, iw.Ende.Y), oben = Math.Max(iw.Start.Y, iw.Ende.Y);
+            foreach (var d in decken.Where(d => d.Y >= unten && d.Y <= oben))
+            {
+                if (d.Von > x && d.Von - x <= luecke) karte.Waagrecht(d.Y, x, d.Von, Leitungstraeger.Installationswand, -(200000 + iw.Id));
+                if (d.Bis < x && x - d.Bis <= luecke) karte.Waagrecht(d.Y, d.Bis, x, Leitungstraeger.Installationswand, -(200000 + iw.Id));
+            }
+        }
     }
 
     /// <summary>Liegt die Leitung ganz in Traegern? Sonst der Grund (ohne Platzfrage).</summary>

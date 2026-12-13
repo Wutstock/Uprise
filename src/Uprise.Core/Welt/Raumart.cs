@@ -12,8 +12,12 @@ public sealed record Raumart(
     double NutzlastKgM2,
     bool BrauchtFenster,
     string Farbe,
-    bool Keller = false)
+    bool Keller = false,
+    bool OhneZugang = false)
 {
+    /// <summary>Braucht einen Weg für Gäste und Personal? Technikräume laufen von selbst (Normans Test 0.7b, N8).</summary>
+    public bool BrauchtZugang => !OhneZugang;
+
     /// <summary>Darf in den Keller (Stockwerk −1, Bauplan 0.7b Annahme N2): Technikraum, Abstellraum, Treppe, Flur.</summary>
     public bool KellerErlaubt => Keller;
 
