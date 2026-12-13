@@ -5,7 +5,7 @@ namespace Uprise.Darstellung;
 
 /// <summary>
 /// Pruefhilfe fuer das Team (nicht fuer Spieler): Mit "-- --probefoto=PFAD [--zoom=STUFE] [--beispiel]
-/// [--beispielbau=NR] [--motel=STARTZAHL] [--menue] [--pausemenue] [--statik] [--verformung] [--auswahl=ID] [--boden] [--pause] [--raumbau=VON,BIS,STOCK] [--stunden=N] [--bohren=M,M] [--normal] [--geldansicht] [--verwaltung=REITER] [--haltestelle] [--forschen=ID] [--forschung] [--karte] [--stellplaetze=N] [--kontext=X,Y] [--inforeiter=N] [--tipp] [--erforscht=ID]"
+/// [--beispielbau=NR] [--motel=STARTZAHL] [--menue] [--pausemenue] [--statik] [--verformung] [--auswahl=ID] [--boden] [--pause] [--raumbau=VON,BIS,STOCK] [--stunden=N] [--bohren=M,M] [--normal] [--geldansicht] [--verwaltung=REITER] [--haltestelle] [--forschen=ID] [--forschung] [--karte] [--stellplaetze=N] [--kontext=X,Y] [--inforeiter=N] [--tipp] [--erforscht=ID] [--baum] [--zeige=X0,Y0,X1,Y1] [--geld=EURO]"
 /// baut das Spiel ein Beispiel auf, speichert ein Bildschirmfoto und beendet sich. So lassen sich Ansicht und
 /// Raster ohne Klicken pruefen.
 /// </summary>
@@ -48,9 +48,19 @@ public static class Probefoto
         if (erforscht.Length > 0)
             szene.Welt.Forschung.Setzen(erforscht, System.Array.Empty<KeyValuePair<string, double>>(),
                 System.Array.Empty<KeyValuePair<string, double>>(), System.Array.Empty<string>(), 0);
+        if (args.FirstOrDefault(a => a.StartsWith("--geld=")) is { } geld)
+            szene.Welt.Kasse.Buchen(Uprise.Core.Geld.Buchungsgruppe.Bau, "Probe", double.Parse(geld["--geld=".Length..]), null);
         foreach (var raumbau in args.Where(a => a.StartsWith("--raumbau=")).Select(a => a["--raumbau=".Length..]))
-            if (raumbau.Split(',').Select(int.Parse).ToArray() is [var bv, var bb, var bs])
-                szene.Welt.Raumbau.Bauen(szene.Welt.Raumbau.Anbieten("zimmer_einfach", bv, bb, bs), out _);
+        {
+            // --raumbau=VON,BIS,STOCK[,ART] (0.7b: Keller = Stock −1, z. B. technik_strom)
+            var teile = raumbau.Split(',');
+            if (teile.Length >= 3)
+            {
+                var angebot = szene.Welt.Raumbau.Anbieten(teile.Length > 3 ? teile[3] : "zimmer_einfach",
+                    int.Parse(teile[0]), int.Parse(teile[1]), int.Parse(teile[2]));
+                if (szene.Welt.Raumbau.Bauen(angebot, out var nein) is null) GD.Print($"Probefoto raumbau {raumbau}: {nein}");
+            }
+        }
         string? stunden = args.FirstOrDefault(a => a.StartsWith("--stunden="))?["--stunden=".Length..];
         if (double.TryParse(stunden, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double h))
             szene.ZeitVorspulen(h);
@@ -70,6 +80,14 @@ public static class Probefoto
         {
             var ziel = szene.GetViewport().GetVisibleRect().Size / 2;
             kamera.ZoomUm(richtung, ziel);
+        }
+        // --zeige=X0,Y0,X1,Y1 (Meter): Ausschnitt, z. B. den Keller (0.7b)
+        string? zeige = args.FirstOrDefault(a => a.StartsWith("--zeige="))?["--zeige=".Length..];
+        if (zeige?.Split(',').Select(double.Parse).ToArray() is [var zx0, var zy0, var zx1, var zy1])
+        {
+            var a0 = Mass.ZuPixel(zx0, zy1);
+            var a1 = Mass.ZuPixel(zx1, zy0);
+            kamera.Zeige(new Rect2(a0, a1 - a0));
         }
         if (args.Contains("--geldansicht")) szene.AnsichtSetzen(Ansicht.Geld);
         if (args.Contains("--zustandansicht")) szene.AnsichtSetzen(Ansicht.Zustand);
@@ -92,6 +110,7 @@ public static class Probefoto
         if (int.TryParse(akte, out int person)) szene.Ui.Personalakte.Zeigen(szene.Welt, person);
         foreach (var f in args.Where(a => a.StartsWith("--forschen="))) szene.Welt.Forschung.Einreihen(f["--forschen=".Length..], out _);
         if (args.Contains("--forschung")) szene.Ui.Forschung.Oeffnen(szene.Welt);
+        if (args.Contains("--baum")) szene.Ui.Forschung.BaumUmschalten();
         if (args.Contains("--karte")) szene.Ui.KarteZeigen(szene.Welt, true);
         if (args.Contains("--schweben")) // T-74: Anzeigen über Räumen
             foreach (var r in szene.Welt.Raumplan.Raeume.Take(3))

@@ -66,15 +66,20 @@ public sealed class Raumplan
     }
 
     /// <param name="deckePruefen">Nein, wenn das Standard-Tragwerk die fehlende Decke darunter mitbaut (<see cref="Raumbau"/>).</param>
+    /// <summary>Tiefstes Stockwerk: der Keller (Bauplan 0.7b Teil B).</summary>
+    public const int KellerStockwerk = -1;
+
     public Pruefergebnis Pruefe(string artId, int vonM, int bisM, int stockwerk, bool deckePruefen = true)
     {
         if (!Katalog.Gibt(artId)) return Pruefergebnis.Nein(T("Diese Raumart gibt es nicht."));
         var art = Katalog[artId];
         if (bisM - vonM < art.MinBreiteM)
             return Pruefergebnis.Nein(T("{0} braucht mindestens {1} m Breite.", art.Name, art.MinBreiteM));
-        if (vonM < 0 || bisM > _bw.Grundstueck.BreiteMeter || stockwerk < 0
+        if (vonM < 0 || bisM > _bw.Grundstueck.BreiteMeter || stockwerk < KellerStockwerk
             || (stockwerk + 1) * Katalog.RaumhoeheM > Raster.BaugelaendeHoeheMeter)
             return Pruefergebnis.Nein(T("Außerhalb des Baugeländes."));
+        if (stockwerk < 0 && !art.KellerErlaubt)
+            return Pruefergebnis.Nein(T("{0} darf nicht in den Keller (kein Tageslicht). Im Keller gehen Technikraum, Abstellraum, Treppe und Flur.", art.Name));
         var im = Ueberlappende(vonM, bisM, stockwerk);
         if (im.Count > 0)
             return Pruefergebnis.Nein(im.Count == 1
@@ -180,7 +185,7 @@ public sealed class Raumplan
 
     /// <summary>Regel bis 0.6: auf jedem Stockwerk darunter irgendeine fertige Treppe (für die Meldung „Kein Weg“, M3).</summary>
     public bool ErreichbarNachAlterRegel(Raum raum) =>
-        Enumerable.Range(0, raum.Stockwerk).All(k => _raeume.Values.Any(r => r.Stockwerk == k && !r.ImBau && Katalog[r.ArtId].IstTreppe));
+        Enumerable.Range(0, Math.Max(0, raum.Stockwerk)).All(k => _raeume.Values.Any(r => r.Stockwerk == k && !r.ImBau && Katalog[r.ArtId].IstTreppe));
 
     /// <summary>Warum kein Weg zum Raum führt, oder null, wenn er erreichbar ist (Bauplan 0.7, M3: Meldung „Kein Weg“).</summary>
     public string? Wegproblem(Raum raum) => Erreichbar(raum) ? null
@@ -221,7 +226,7 @@ public sealed class Raumplan
     public bool HatFenster(Raum raum) => Fensterplatz(raum.VonM, raum.BisM, raum.Stockwerk, raum.Id);
 
     /// <summary>Steht der Raum noch auf einer Decke (oder im Erdgeschoss)?</summary>
-    public bool Getragen(Raum raum) => raum.Stockwerk == 0 || DeckeTraegt(raum.VonM, raum.BisM, raum.BodenM(Katalog.RaumhoeheM));
+    public bool Getragen(Raum raum) => raum.Stockwerk <= 0 || DeckeTraegt(raum.VonM, raum.BisM, raum.BodenM(Katalog.RaumhoeheM));
 
     private bool Fensterplatz(int vonM, int bisM, int stockwerk, int? ohne) =>
         !_raeume.Values.Any(r => r.Id != ohne && r.Stockwerk == stockwerk && r.BisM == vonM)
@@ -257,7 +262,7 @@ public sealed class Raumplan
             for (int m = r.VonM; m < r.BisM; m++)
                 yield return new Testlast(-(r.Id * 1000 + 500 + m), new Punkt(m * Punkt.ViertelJeMeter + 2, oben), haengend);
         }
-        if (r.Stockwerk == 0) yield break;
+        if (r.Stockwerk <= 0) yield break; // Erdgeschoss und Keller trägt der Boden
         double tonnen = Katalog[r.ArtId].NutzlastKgM2 * Materialkatalog.GebaeudetiefeMeter / 1000;
         int y = r.BodenM(Katalog.RaumhoeheM) * Punkt.ViertelJeMeter;
         for (int m = r.VonM; m < r.BisM; m++)

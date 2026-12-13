@@ -51,6 +51,15 @@ public sealed class Versorgungsauskunft
 
     private string Zeile(Raum r, Medium m)
     {
+        if (_versorgung.Regeln.Erzeuger.TryGetValue(r.ArtId, out var g))
+        {
+            if (g.Medium != m) return T("{0}: nicht nötig", m == Medium.Strom ? T("Strom") : T("Wasser"));
+            string mehr = m == Medium.Strom ? T("{0:0.#} kW", g.Leistung) : T("{0:0.#} l/min", g.Leistung);
+            if (!r.Benutzbar) return T("Liefert {0}, sobald der Raum fertig ist.", mehr);
+            return _versorgung.Angeschlossen(r, m)
+                ? T("Liefert ✔ {0} ins Netz ({1:0} € am Tag)", mehr, g.KostenJeTag)
+                : T("Liefert ✘ nichts: nicht angeschlossen. Eine Leitung bis an den Raum ziehen.");
+        }
         double bedarf = _versorgung.Regeln.Bedarf(r.ArtId, m);
         string name = m == Medium.Strom ? T("Strom") : T("Wasser");
         if (bedarf <= 0) return T("{0}: nicht nötig", name);
@@ -113,7 +122,7 @@ public sealed class Versorgungsauskunft
     {
         var r = new Raum(-1, artId, vonM, bisM, stockwerk);
         var fehlt = new[] { Medium.Strom, Medium.Wasser }
-            .Where(m => _versorgung.Regeln.Bedarf(artId, m) > 0
+            .Where(m => (_versorgung.Regeln.Bedarf(artId, m) > 0 || _versorgung.Regeln.Erzeuger.TryGetValue(artId, out var g) && g.Medium == m)
                 && Anschlusspruefung.Anschlusspunkte(r, _plan.Katalog.RaumhoeheM, _leitungen.Fertige(m)).Count == 0)
             .ToList();
         if (fehlt.Count == 0) return null;
@@ -132,9 +141,9 @@ public sealed class Versorgungsauskunft
         var zeilen = new List<string>
         {
             T("Hausanschluss"),
-            T("Strom: {0:0.#} von {1:0.#} kW ({2:0} %), Stufe {3}", s.HausanschlussLast, h.Kapazitaet(Medium.Strom),
+            T("Strom: {0:0.#} von {1:0.#} kW ({2:0} %), Stufe {3}", s.HausanschlussLast, _versorgung.Gesamtleistung(Medium.Strom),
                 s.HausanschlussAuslastung * 100, h.StufeStrom + 1),
-            T("Wasser: {0:0.#} von {1:0.#} l/min ({2:0} %), Stufe {3}", w.HausanschlussLast, h.Kapazitaet(Medium.Wasser),
+            T("Wasser: {0:0.#} von {1:0.#} l/min ({2:0} %), Stufe {3}", w.HausanschlussLast, _versorgung.Gesamtleistung(Medium.Wasser),
                 w.HausanschlussAuslastung * 100, h.StufeWasser + 1),
         };
         if (_versorgung.SicherungRaus.Contains(Lastergebnis.HausanschlussId)) zeilen.Add(T("Hauptsicherung raus: im ganzen Haus kein Strom."));

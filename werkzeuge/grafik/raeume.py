@@ -28,6 +28,8 @@ def wand_waehlen(art, variante):
     rng = random.Random(startzahl('wand', art, variante))
     tap = rng.choice(list(TAPETEN))
     muster = rng.choice(['streifen', 'punkte', 'rauten', 'blumen', 'glatt'])
+    if art.startswith('technik'):
+        return {'art': 'beton'}
     if art in ('abstellraum', 'treppe'):
         return {'art': 'holz', 'ramp': P['wood_light'] if variante % 2 == 0 else P['wood'][1:], 'brett': 7}
     if art == 'gemeinschaftsbad':
@@ -48,6 +50,9 @@ def wand_waehlen(art, variante):
 
 def wand_zeichnen(cv, wand, x, w, rng):
     fy = RAUM_H
+    if wand['art'] == 'beton':
+        m.fliesen(cv, x, 0, w, fy, P['concrete'], groesse=12)
+        return
     if wand['art'] == 'holz':
         m.bretterwand(cv, x, 0, w, fy, wand['ramp'], rng, wand['brett'])
     else:
@@ -317,6 +322,26 @@ def abstellraum(r):
     r.lichter += m.deckenlampe(r.cv, r.w // 2, 0, rng, an=not r.kaputt)
 
 
+def technik(r, generator):
+    """Technikraum (Stufe 0.7b Teil C): Betonwand, Generator mit Kanister oder Wassertank mit Pumpe, Schaltkasten."""
+    rng = r.rng
+    if generator:
+        teile = mit_optionen(r, [('gen', 34)], [('kanister', 10, 1.0), ('kanister2', 10, 0.5)])
+    else:
+        teile = mit_optionen(r, [('tank', 44)], [])
+    reihe = r.reihe(teile, [['gen', 'kanister', 'kanister2', 'tank']])
+    for name in reihe:
+        x = r.pos[name]
+        if name == 'gen':
+            m.generator(r.cv, r.mx(x, 34), r.fy, rng, an=not r.kaputt)
+        elif name.startswith('kanister'):
+            m.kanister(r.cv, r.mx(x, 9), r.fy)
+        elif name == 'tank':
+            m.wassertank(r.cv, r.mx(x, 44), r.fy, rng)
+    m.schaltkasten(r.cv, r.x0 + 3, 18)
+    r.lichter += m.deckenlampe(r.cv, r.w // 2, 0, rng, an=not r.kaputt)
+
+
 def imbiss(r):
     rng = r.rng
     theke_w = min(64, max(48, r.w // 3))
@@ -394,6 +419,8 @@ EINRICHTUNG = {
     'abstellraum': abstellraum,
     'imbiss': imbiss,
     'planungsbuero': planungsbuero,
+    'technik_strom': lambda r: technik(r, True),
+    'technik_wasser': lambda r: technik(r, False),
 }
 
 

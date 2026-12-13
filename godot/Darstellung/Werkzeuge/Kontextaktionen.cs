@@ -107,7 +107,7 @@ internal sealed class Kontextaktionen
 
     private (string, List<Kontexteintrag>) Frei(double x, double y)
     {
-        int stockwerk = Math.Max(0, (int)Math.Floor(y / Plan.Katalog.RaumhoeheM));
+        int stockwerk = Math.Max(Raumplan.KellerStockwerk, (int)Math.Floor(y / Plan.Katalog.RaumhoeheM));
         int von = (int)Math.Floor(x);
         var liste = new List<Kontexteintrag>
         {

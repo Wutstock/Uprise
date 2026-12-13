@@ -39,7 +39,7 @@ public sealed class Wegenetz
         TreppeWegmeter = treppeWegmeter;
         var liste = raeume.ToList();
         _abschnitte.Add(_gelaende);
-        foreach (var stockwerk in liste.Where(r => r.Stockwerk > 0 && begehbar(r)).GroupBy(r => r.Stockwerk))
+        foreach (var stockwerk in liste.Where(r => r.Stockwerk != 0 && begehbar(r)).GroupBy(r => r.Stockwerk))
         {
             Abschnitt? laufend = null;
             foreach (var r in stockwerk.OrderBy(r => r.VonM))
@@ -157,8 +157,9 @@ public sealed class Wegenetz
                 var oben = AbschnittBei(t.Stockwerk + 1, t.XM)!;
                 if (_erreichbar.Add(oben)) offen.Enqueue(oben);
             }
-            // Treppen von unten in diesen Abschnitt führen auch wieder hinunter; die Ausbreitung beginnt aber unten,
-            // darum genügt der Weg nach oben.
+            // Keller (Bauplan 0.7b): Eine Treppe im Keller führt hinauf ins Erdgeschoss; vom Gelände geht es dort hinunter.
+            foreach (var t in _treppen.Where(t => t.Stockwerk + 1 == a.Stockwerk && t.Stockwerk < 0))
+                if (AbschnittBei(t.Stockwerk, t.XM) is { } unten && _erreichbar.Add(unten)) offen.Enqueue(unten);
         }
     }
 }

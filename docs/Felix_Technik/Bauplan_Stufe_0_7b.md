@@ -1,6 +1,6 @@
 # Bauplan Stufe 0.7b – Versorgung selbst bauen, Imbiss-Gewinn, Tech-Baum
 
-**Fassung 0.1 · 13.12.2026** · Geschrieben: Felix (Technik) · Gegengeprüft: Leyla (Regeln, Zahlen) ✅ · Freigabe: Norman 🔴
+**Fassung 1.0 · 13.12.2026** · Geschrieben: Felix (Technik) · Gegengeprüft: Leyla (Regeln, Zahlen) ✅ · Freigabe: Norman ✅ (13.12.2026) · Umgesetzt ✅
 
 **Statuszeichen:** ✅ erledigt · 🟡 halboffen · 🔴 offen · ⏸ zurückgestellt · ⚪ nicht mehr benötigt
 
@@ -74,6 +74,9 @@ Du kannst Strom und Wasser künftig selbst dazubauen. Dafür gibt es einen neuen
 | N2 | Keller nur Technik- und Abstellraum in 0.7b; andere Raumarten später |
 | N3 | Keine Grundwasser-/Erddruck-Regeln in 0.7b |
 | N4 | Zahlen (Preise, Leistung, Aushub) sind Startwerte; Leyla prüft sie im Jahrestest |
+| N5 | Bei der Umsetzung: Generator und Wassertank sind zwei Raumarten im Baumenü („Technikraum Generator“, „Technikraum Wassertank“) statt einer Wahl im Fenster – gleiche Wirkung, einfacher zu bedienen |
+| N6 | Bei der Umsetzung: Die Treppe steht **im Keller** und führt hinauf ins Erdgeschoss (wie alle Treppen nach oben); das Erdgeschoss ist Gelände, darüber braucht es keine eigene Treppe |
+| N7 | Bodenart für den Aushub: die Schicht in 1,5 m Tiefe, je Meter einzeln |
 
 ## 10. Fragen an Norman
 
@@ -84,3 +87,4 @@ Keine offenen Fragen – R18 ist entschieden. Bitte nur **freigeben** oder Ände
 | Fassung | Datum | Was |
 |---|---|---|
 | 0.1 | 13.12.2026 | Erster Entwurf (Felix), gegengeprüft Leyla |
+| 1.0 | 13.12.2026 | Norman: „Freigeben, loslegen“. Umgesetzt (Teile A–E), Annahmen N5–N7, Prüffälle 86–91 als Tests (Stufe07bTests) ✅ |

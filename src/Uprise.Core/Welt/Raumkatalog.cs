@@ -10,8 +10,9 @@ public sealed class Raumkatalog
     private readonly Dictionary<string, Raumart> _arten;
 
     private Raumkatalog(IEnumerable<Raumart> arten, int raumhoeheM, double abrissErstattung, double alterungJeJahr, double reparaturAnteil,
-        double treppeWegmeter)
+        double treppeWegmeter, Kellerregeln? keller = null)
     {
+        Keller = keller ?? new Kellerregeln(150, 1.5, new Dictionary<string, double>());
         TreppeWegmeter = treppeWegmeter;
         _arten = arten.ToDictionary(a => a.Id);
         Alle = _arten.Values.ToList();
@@ -37,6 +38,12 @@ public sealed class Raumkatalog
 
     /// <summary>Wegmeter je Stockwerk auf der Treppe (Bauplan 0.7, Konzept L4: 6).</summary>
     public double TreppeWegmeter { get; }
+
+    /// <summary>Aushub und Bauzeit im Keller (Bauplan 0.7b Teil B).</summary>
+    public Kellerregeln Keller { get; }
+
+    /// <summary>Bauzeit-Aufschlag: im Keller ×1,5, ganz oben der Höhenaufschlag.</summary>
+    public double Zeitfaktor(int stockwerk) => stockwerk < 0 ? Keller.BauzeitFaktor : Raumbau.Hoehenfaktor(stockwerk);
 
     public Raumart this[string id] => _arten.TryGetValue(id, out var a) ? a : throw new KeyNotFoundException(T("Raumart „{0}“ gibt es nicht.", id));
 
@@ -78,8 +85,9 @@ public sealed class Raumkatalog
         var d = JsonSerializer.Deserialize<DateiDto>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
             ?? throw new FormatException(T("Raumdatei ist leer."));
         return new Raumkatalog((d.Raumarten ?? new()).Select(a => new Raumart(a.Id, a.Name, a.Gruppe, a.MinBreiteM, a.AusbauEuro,
-            a.FensterEuro, a.AusbauStunden, a.NutzlastKgM2, a.BraucheFenster, a.Farbe)), d.RaumhoeheM, d.AbrissErstattung,
-            d.AlterungJeJahr, d.ReparaturAnteil, d.TreppeWegmeter);
+            a.FensterEuro, a.AusbauStunden, a.NutzlastKgM2, a.BraucheFenster, a.Farbe, a.Keller)), d.RaumhoeheM, d.AbrissErstattung,
+            d.AlterungJeJahr, d.ReparaturAnteil, d.TreppeWegmeter,
+            d.Keller is { } k ? new Kellerregeln(k.AushubJeMeter, k.BauzeitFaktor, k.Boden) : null);
     }
 
     private sealed class DateiDto
@@ -90,6 +98,14 @@ public sealed class Raumkatalog
         public double ReparaturAnteil { get; set; } = 0.005;
         public double TreppeWegmeter { get; set; } = 6;
         public List<ArtDto>? Raumarten { get; set; }
+        public KellerDto? Keller { get; set; }
+    }
+
+    private sealed class KellerDto
+    {
+        public double AushubJeMeter { get; set; } = 150;
+        public double BauzeitFaktor { get; set; } = 1.5;
+        public Dictionary<string, double> Boden { get; set; } = new();
     }
 
     private sealed class ArtDto
@@ -104,5 +120,6 @@ public sealed class Raumkatalog
         public double NutzlastKgM2 { get; set; }
         public bool BraucheFenster { get; set; }
         public string Farbe { get; set; } = "#C9A46B";
+        public bool Keller { get; set; }
     }
 }

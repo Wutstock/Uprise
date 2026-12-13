@@ -11,8 +11,12 @@ public sealed record Raumart(
     double AusbauStunden,
     double NutzlastKgM2,
     bool BrauchtFenster,
-    string Farbe)
+    string Farbe,
+    bool Keller = false)
 {
+    /// <summary>Darf in den Keller (Stockwerk −1, Bauplan 0.7b Annahme N2): Technikraum, Abstellraum, Treppe, Flur.</summary>
+    public bool KellerErlaubt => Keller;
+
     public bool IstTreppe => Id == "treppe";
 
     public bool IstZimmer => Gruppe == "zimmer";
