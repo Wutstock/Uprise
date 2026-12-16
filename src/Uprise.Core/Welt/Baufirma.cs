@@ -505,14 +505,11 @@ public sealed class Baufirma : ISpielsystem
         }
         else if (schritt.LeitungId is { } lid)
         {
-            if (!_leitungen.Fertigstellen(lid))
+            // T-185: Fehlt nur ein Stück einer mehrteiligen Leitung (Decke eingestürzt), baut die Firma den Rest weiter.
+            // Geld gibt es dafür nicht zurück – ein Einsturz ist Fehlplanung (Norman 16.12.2026); erstattet wird nur
+            // beim aktiven Abbruch.
+            if (!_leitungen.Fertigstellen(lid) && a.Schritte.Count(s => s.LeitungId is not null) <= 1)
             {
-                // T-185: Fehlt nur ein Stück (Decke eingestürzt), baut die Firma den Rest weiter und gibt das Stück zurück.
-                if (a.Schritte.Count(s => s.LeitungId is not null) > 1)
-                {
-                    _kasse.Buchen(Buchungsgruppe.Bau, T("Erstattung {0}", a.Titel), schritt.PreisEuro);
-                    return true;
-                }
                 meldungen.Add(new Meldung(Meldungsart.Warnung, T("Baustelle „{0}“ abgebrochen: Das Bauteil für die Leitung gibt es nicht mehr.", a.Titel)));
                 return false;
             }
