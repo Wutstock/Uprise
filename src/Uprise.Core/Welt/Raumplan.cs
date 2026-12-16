@@ -233,6 +233,27 @@ public sealed class Raumplan
         || !_raeume.Values.Any(r => r.Id != ohne && r.Stockwerk == stockwerk && r.VonM == bisM);
 
     /// <summary>Decken auf dieser Hoehe decken die ganze Strecke ab.</summary>
+    /// <summary>
+    /// Wo auf dieser Höhe zwischen vonM und bisM keine Decke liegt (Viertelmeter), auch nicht als Baustelle (<paramref name="geplant"/>).
+    /// Für „Reparieren baut die fehlende Decke mit“ (Normans Test 0.8, T-187).
+    /// </summary>
+    public IReadOnlyList<(int Von, int Bis)> DeckenLuecken(int vonM, int bisM, int hoeheM, IEnumerable<Bauteil> geplant)
+    {
+        int y = hoeheM * Punkt.ViertelJeMeter;
+        int bis = vonM * Punkt.ViertelJeMeter, ziel = bisM * Punkt.ViertelJeMeter;
+        var luecken = new List<(int, int)>();
+        foreach (var d in _bw.Bauteile.Concat(geplant).Where(b => b.Art == BauteilArt.Decke && b.Start.Y == y && b.Ende.Y == y)
+                     .OrderBy(b => Math.Min(b.Start.X, b.Ende.X)))
+        {
+            int a = Math.Min(d.Start.X, d.Ende.X), e = Math.Max(d.Start.X, d.Ende.X);
+            if (a >= ziel) break;
+            if (a > bis) luecken.Add((bis, a));
+            bis = Math.Max(bis, e);
+        }
+        if (bis < ziel) luecken.Add((bis, ziel));
+        return luecken;
+    }
+
     private bool DeckeTraegt(int vonM, int bisM, int hoeheM)
     {
         int y = hoeheM * Punkt.ViertelJeMeter;

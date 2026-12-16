@@ -64,6 +64,8 @@ public sealed class Versorgungsauskunft
         if (bedarf <= 0) return T("{0}: nicht nötig", name);
         string menge = m == Medium.Strom ? T("{0:0.#} kW", bedarf) : T("{0:0.#} l/min", bedarf);
         if (!r.Benutzbar) return T("{0}: braucht {1}, sobald der Raum benutzt wird", name, menge);
+        if (_versorgung.LeitungOhneNetz(r, m))
+            return T("{0}: ✘ Leitung liegt, hat aber keine Verbindung zum Netz (braucht {1}). Die Lücke zeigt die Versorgungsansicht mit roten Punkten.", name, menge);
         if (!_versorgung.Angeschlossen(r, m)) return T("{0}: ✘ kein Anschluss (braucht {1})", name, menge);
         double anteil = _versorgung.Anteil(r, m);
         if (anteil <= 0) return T("{0}: ✘ Sicherung raus (braucht {1})", name, menge);

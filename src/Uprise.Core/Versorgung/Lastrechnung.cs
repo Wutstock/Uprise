@@ -26,6 +26,12 @@ public sealed class Lastergebnis
 
     public bool Angeschlossen(int raumId) => Knoten.ContainsKey(raumId);
 
+    /// <summary>
+    /// Fertige Leitungen, die mit dem Hausanschluss verbunden sind (Normans Test 0.8, T-189). Alle anderen liegen „tot“ da:
+    /// kein Strom/Wasser darin, auch wenn sie bis an einen Raum reichen. Die Ansicht zeigt sie blass mit Lücke.
+    /// </summary>
+    public IReadOnlySet<int> AmNetz { get; init; } = new HashSet<int>();
+
     public int AnzahlAngeschlossen => Knoten.Count;
 
     /// <summary>Wo der Raum am Netz hängt (Punkt auf der Leitung), für die Stichleitung in der Ansicht (T-81).</summary>
@@ -129,6 +135,10 @@ public static class Lastrechnung
             Baum = baum,
             Knoten = knotenVon,
             Ueberlastet = ueber,
+            AmNetz = hausAmNetz
+                ? reihenfolge.Select(k => baum.Vorgaenger(k)?.LeitungId ?? 0).Where(id => id != 0)
+                    .Concat(netz.Leitungen.Where(l => l.Enthaelt(hausanschluss)).Select(l => l.Id)).ToHashSet()
+                : new HashSet<int>(),
         };
     }
 

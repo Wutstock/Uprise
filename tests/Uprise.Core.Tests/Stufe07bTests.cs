@@ -142,6 +142,9 @@ public class Test07bRueckmeldungTests
     {
         var w = Kranich();
         var keller = w.Raumplan.Raeume.Where(r => r.Stockwerk < 0).OrderBy(r => r.VonM).First();
+        // Seit T-190 liegt im Technikraum mit Tank das Wasserrohr schon rundherum; hier geht es um den Weg von oben.
+        foreach (var l in w.Leitungen.Alle.Where(l => l.Medium == Medium.Wasser && l.Start.Y <= 0 && l.Ende.Y <= 0).ToList())
+            w.Leitungen.Entfernen(l.Id);
         var platz = w.Leitungen.Platz;
         // Senkrechte Leitung rastet in die Installationswand bei 0,5 m ein, nicht auf den vollen Meter daneben.
         var oben = platz.Fange(0.6, 3);

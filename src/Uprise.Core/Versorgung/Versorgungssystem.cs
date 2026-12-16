@@ -198,6 +198,20 @@ public sealed class Versorgungssystem
             .ToList();
     }
 
+    /// <summary>
+    /// Übersicht für die Kopfleiste (Normans Test 0.8, T-188): was alle benutzbaren Räume brauchen, was davon ankommt, was das
+    /// Netz liefern kann (Hausanschluss + angeschlossene Technikräume) und wie viele Räume ohne Versorgung sind.
+    /// </summary>
+    public Netzbilanz Bilanz(Medium m)
+    {
+        var raeume = _plan.Raeume.Where(r => r.Benutzbar && Regeln.Bedarf(r.ArtId, m) > 0).ToList();
+        double bedarf = raeume.Sum(r => Regeln.Bedarf(r.ArtId, m));
+        double an = raeume.Sum(r => Regeln.Bedarf(r.ArtId, m) * Anteil(r, m));
+        int ohneAnschluss = raeume.Count(r => !Angeschlossen(r, m));
+        int zuWenig = raeume.Count(r => Angeschlossen(r, m) && Anteil(r, m) < 1 - 1e-9);
+        return new Netzbilanz(bedarf, an, Gesamtleistung(m), Haus.Kapazitaet(m), ohneAnschluss, zuWenig);
+    }
+
     // ---------- Fragen je Raum ----------
 
     /// <summary>Wie viel vom Bedarf ankommt, 0–1; 1, wenn der Raum das Medium nicht braucht.</summary>
@@ -217,6 +231,22 @@ public sealed class Versorgungssystem
 
     /// <summary>Haengt der Raum an einer Leitung dieses Mediums, die zum Hausanschluss fuehrt?</summary>
     public bool Angeschlossen(Raum r, Medium m) => Ergebnis(m).Angeschlossen(r.Id);
+
+    /// <summary>
+    /// Ein Kabel/Rohr reicht bis an den Raum, ist aber nicht mit dem Hausanschluss verbunden (Lücke im Netz) – Normans Test 0.8,
+    /// T-189: sonst sieht man nicht, warum der Raum leer ausgeht.
+    /// </summary>
+    public bool LeitungOhneNetz(Raum r, Medium m) =>
+        !Angeschlossen(r, m) && Anschlusspruefung.Anschlusspunkte(r, _plan.Katalog.RaumhoeheM, _leitungen.Fertige(m).ToList()).Count > 0;
+
+    /// <summary>Kurzer Grund, warum Strom/Wasser fehlt (für das rote Schild im Raum); null = kommt an.</summary>
+    public string? FehltWeil(Raum r, Medium m)
+    {
+        if (Regeln.Bedarf(r.ArtId, m) <= 0 || (m == Medium.Strom ? HatStrom(r) : HatWasser(r))) return null;
+        if (LeitungOhneNetz(r, m)) return T("Leitung ohne Netz");
+        if (!Angeschlossen(r, m)) return T("keine Leitung");
+        return T("zu wenig");
+    }
 
     /// <summary>Anschlusspunkt des Raums an diesem Netz (null = nicht angeschlossen, T-81).</summary>
     public Punkt? Anschlusspunkt(Raum r, Medium m) => Ergebnis(m).Anschluss(r.Id);
@@ -262,4 +292,11 @@ public sealed class Versorgungssystem
             if (_leitungen.Finde(id) is { } l) bleibt *= 1 - _leitungen.Regeln[l.MaterialId].Verlust;
         return bleibt <= 0 ? 1 : 1 / bleibt;
     }
+}
+
+/// <summary>Strom oder Wasser auf einen Blick (T-188). Einheiten wie im Netz: kW bzw. l/min.</summary>
+public sealed record Netzbilanz(double Bedarf, double Ankommt, double Leistung, double Hausanschluss, int OhneAnschluss, int ZuWenig)
+{
+    /// <summary>Alle Räume bekommen, was sie brauchen.</summary>
+    public bool AllesGut => OhneAnschluss == 0 && ZuWenig == 0;
 }
