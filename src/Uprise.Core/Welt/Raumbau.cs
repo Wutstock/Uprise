@@ -27,8 +27,12 @@ public sealed record Raumangebot(
     bool Knapp,
     IReadOnlyList<Engstelle>? Engstellen = null,
     Stuetzenplan? Stuetzen = null,
-    double AushubEuro = 0)
+    double AushubEuro = 0,
+    IReadOnlyList<string>? Einbauten = null)
 {
+    /// <summary>Einbauten, mit denen der Raum gebaut wird (Technikraum, Bauplan 0.8 Teil B).</summary>
+    public IReadOnlyList<string> Einbauliste => Einbauten ?? Array.Empty<string>();
+
     /// <summary>Wo die Stuetzen stehen (Standard: an den Ecken).</summary>
     public Stuetzenplan Stuetzenplan => Stuetzen ?? Stuetzenplan.Standard(VonM, BisM);
 
@@ -64,26 +68,66 @@ public sealed class Raumbau
 
     private int Hoehe => _plan.Katalog.RaumhoeheM;
 
+    /// <summary>Einbauten nachschlagen und setzen (Bauplan 0.8); setzt die Spielwelt.</summary>
+    public Einbauplan? Einbauplan { get; set; }
+
+    /// <summary>
+    /// Angebote für das Fenster „Raum einrichten“: je Raumart eins, der Technikraum in mehreren Ausstattungen
+    /// (Bauplan 0.8 Teil B, Norman 13.12.: „beim Erstellen wählen, was darin ist“). Was nicht passt, ist gesperrt mit Grund.
+    /// </summary>
+    public IReadOnlyList<Raumangebot> Angebote(IEnumerable<Raumart> arten, int vonM, int bisM, int stockwerk, string materialId = "holz",
+        Stuetzenplan? stuetzen = null)
+    {
+        var liste = new List<Raumangebot>();
+        foreach (var art in arten)
+        {
+            var a = Anbieten(art.Id, vonM, bisM, stockwerk, materialId, stuetzen);
+            liste.Add(a);
+            if (art.Id != Einbauplan.Technikraum || Einbauplan is null) continue;
+            foreach (var v in Technikausstattungen)
+            {
+                string? grund = a.Grund ?? Einbauplan.PasstIn(bisM - vonM, v);
+                liste.Add(a with { Grund = grund, Einbauten = v, AusbauEuro = a.AusbauEuro + Einbauplan.Preis(v) });
+            }
+        }
+        return liste;
+    }
+
+    /// <summary>Feste Ausstattungen zur Wahl beim Bau (später nachrüsten geht einzeln über das Rechtsklick-Menü).</summary>
+    public static readonly IReadOnlyList<IReadOnlyList<string>> Technikausstattungen = new[]
+    {
+        new[] { "generator" },
+        new[] { "wassertank" },
+        new[] { "wassertank", "pumpe" },
+        new[] { "generator", "wassertank" },
+        new[] { "generator", "wassertank", "pumpe" },
+    };
+
     /// <param name="stuetzen">Eigene Stuetzen-Stellen (UI-Konzept 3.3); ohne: an beiden Ecken. Die Decke laeuft immer ueber die
     /// ganze Breite; ob sie an einer Ecke ohne Stuetze haelt, rechnet die Statik.</param>
-    public Raumangebot Anbieten(string artId, int vonM, int bisM, int stockwerk, string materialId = "holz", Stuetzenplan? stuetzen = null)
+    public Raumangebot Anbieten(string artId, int vonM, int bisM, int stockwerk, string materialId = "holz", Stuetzenplan? stuetzen = null,
+        IReadOnlyList<string>? einbauten = null)
     {
         if (stuetzen is not null && (stuetzen.VonM != vonM || stuetzen.BisM != bisM)) stuetzen = null;
         var positionen = (stuetzen ?? Stuetzenplan.Standard(vonM, bisM)).Positionen;
         var pruefung = _plan.Pruefe(artId, vonM, bisM, stockwerk, deckePruefen: false);
         var (neu, mit, grund) = Tragwerk(vonM, bisM, stockwerk, materialId, positionen);
         grund = pruefung.Grund ?? stuetzen?.Grund ?? grund;
+        if (grund is null && einbauten is { Count: > 0 } && Einbauplan is not null)
+            grund = artId != Einbauplan.Technikraum ? T("Einbauten gibt es nur im Technikraum.") : Einbauplan.PasstIn(bisM - vonM, einbauten);
         var art = _plan.Katalog[artId];
         var tragwerk = neu.Aggregate(new Kennzahlen(), (s, b) => s + _bw.Katalog.Berechne(b));
         double voll = VollesTragwerk(vonM, bisM, stockwerk, materialId, positionen).Sum(b => _bw.Katalog.Berechne(b).PreisEuro);
         double stunden = (tragwerk.BauzeitStunden + art.AusbauStunden) * _plan.Katalog.Zeitfaktor(stockwerk);
         double aushub = Aushub(vonM, bisM, stockwerk);
+        einbauten = einbauten is { Count: > 0 } && Einbauplan is not null ? einbauten : null;
+        double einbau = einbauten is null ? 0 : Einbauplan!.Preis(einbauten);
         double aushaerten = neu.Count == 0 ? 0 : neu.Max(b => _bw.Katalog.Berechne(b).AushaertenTage);
         var engstellen = grund is null ? Engstellen(neu, new Raum(_plan.NaechsteId, artId, vonM, bisM, stockwerk)) : null;
         bool knapp = engstellen is not null && (engstellen.Count > 0 || _letzteRechnungFehlte);
         return new Raumangebot(artId, vonM, bisM, stockwerk, grund, neu, mit, tragwerk.PreisEuro,
-            Math.Max(0, voll - tragwerk.PreisEuro), _plan.Kosten(artId) + _plan.OfenpreisFuer(artId) + aushub, stunden, aushaerten, tragwerk.GewichtKg, knapp, engstellen,
-            stuetzen is null || stuetzen.IstStandard ? null : stuetzen, aushub);
+            Math.Max(0, voll - tragwerk.PreisEuro), _plan.Kosten(artId) + _plan.OfenpreisFuer(artId) + aushub + einbau, stunden, aushaerten, tragwerk.GewichtKg, knapp, engstellen,
+            stuetzen is null || stuetzen.IstStandard ? null : stuetzen, aushub, einbauten);
     }
 
     /// <summary>Aushub für einen Kellerraum (Bauplan 0.7b Teil B): je Meter Aushub × Faktor der Bodenart dort; sonst 0.</summary>
@@ -98,7 +142,13 @@ public sealed class Raumbau
     }
 
     /// <summary>Gibt den Raum mit seinem Tragwerk der Baufirma (im Sandkasten steht er sofort).</summary>
-    public Raum? Bauen(Raumangebot angebot, out string? grund) => _firma.Raum(angebot, out grund);
+    public Raum? Bauen(Raumangebot angebot, out string? grund)
+    {
+        var raum = _firma.Raum(angebot, out grund);
+        if (raum is not null && angebot.Einbauliste.Count > 0)
+            Einbauplan?.Setzen(raum.Id, angebot.Einbauliste.Select(a => new Einbau(a)));
+        return raum;
+    }
 
     public static double Hoehenfaktor(int stockwerk) =>
         1 + HoehenaufschlagJeStockwerk * Math.Max(0, stockwerk - HoehenaufschlagAbStockwerk + 1);

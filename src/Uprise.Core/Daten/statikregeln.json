@@ -30,7 +30,9 @@
       { "abAnteil": 1.2, "cmJeTag": 10 }
     ],
     "bohrtiefeM": 10,
-    "bohrungPreis": 150
+    "bohrungPreis": 150,
+    "fundamentPflicht": { "abStockwerk": 3, "boeden": [ "moor" ], "faktor": 3 },
+    "_fundamentPflicht": "Bauplan 0.8 Teil F (Norman R20-2, 16.12.2026): ab dem 3. Stock oder auf Moor sinkt ein Fuß ohne Fundament dreimal so schnell ein."
   },
   "schraeglage": {
     "sichtbarAbGrad": 0.5,

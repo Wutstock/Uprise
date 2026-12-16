@@ -1,0 +1,19 @@
+{
+  "_hinweis": "Bauplan 0.8 (Konzept „Technik und Aufrüsten“, Norman R19/R20). Technikraum: 1 Platz je Meter Breite. Zimmerteile: Stufe 1 ist da, 2 und 3 per Forschung. Startwerte Leyla.",
+  "platzJeMeter": 1,
+  "technik": [
+    { "id": "generator", "name": "Generator", "plaetze": 2, "euro": 400, "medium": "strom", "leistung": 10, "kostenJeTag": 3,
+      "stufen": [ { "name": "Effizienz-Generator", "euro": 300, "kostenJeTag": 2 } ] },
+    { "id": "wassertank", "name": "Wassertank", "plaetze": 1, "euro": 150, "medium": "wasser", "leistung": 30, "kostenJeTag": 0.5 },
+    { "id": "pumpe", "name": "Pumpe", "plaetze": 1, "euro": 150, "medium": "wasser", "leistung": 20, "kostenJeTag": 0.5, "braucht": "wassertank" }
+  ],
+  "zimmerteile": [
+    { "id": "bett", "name": "Bett", "stufen": [ { "name": "Gutes Bett", "forschung": "wohnkomfort1" }, { "name": "Boxspringbett", "forschung": "wohnkomfort2" } ] },
+    { "id": "bad", "name": "Bad/Toilette", "stufen": [ { "name": "Eigene Toilette", "forschung": "sanitaer2" }, { "name": "Kleines Bad", "forschung": "wohnkomfort2" } ] },
+    { "id": "heizung", "name": "Heizung", "stufen": [ { "name": "Besserer Ofen", "forschung": "sanitaer2" }, { "name": "Heizkörper", "forschung": "wohnkomfort2" } ] },
+    { "id": "boden", "name": "Boden", "stufen": [ { "name": "Teppich", "forschung": "wohnkomfort1" }, { "name": "Parkett", "forschung": "wohnkomfort2" } ] },
+    { "id": "wand", "name": "Wand", "stufen": [ { "name": "Neue Tapete", "forschung": "wohnkomfort1" }, { "name": "Stofftapete", "forschung": "wohnkomfort2" } ] }
+  ],
+  "zimmerStufen": [ { "euro": 30, "komfort": 3, "preis": 3 }, { "euro": 70, "komfort": 6, "preis": 6 } ],
+  "_balance": "Teil G (Felix/Leyla 16.12.): 60/150 € bei +2/+4 € hätten sich erst nach 4–6 Jahreszeiten gelohnt; jetzt 30/70 € bei +3/+6 € = knapp 2 Jahreszeiten (Prüffall 98, Annahme P6)."
+}

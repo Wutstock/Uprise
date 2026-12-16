@@ -68,8 +68,11 @@ public sealed class Zimmermarkt
     public double Preis(Raum r, bool mangelhaft)
     {
         double grund = _regeln.ZimmerVon(r.ArtId)!.Grundpreis;
-        return Math.Round(mangelhaft ? grund * _regeln.TiefstpreisAnteil : PreisVon(r.ArtId) * Groessenfaktor(r), 2);
+        return Math.Round(mangelhaft ? grund * _regeln.TiefstpreisAnteil : PreisVon(r.ArtId) * Groessenfaktor(r) + Aufpreis(r), 2);
     }
+
+    /// <summary>Aufpreis aufgerüsteter Zimmerteile (Bauplan 0.8 Teil C); setzt die Spielwelt.</summary>
+    public Func<Raum, double> Aufpreis { get; set; } = _ => 0;
 
     /// <summary>Preis je Nacht fuer ein Zimmer dieser Art in Mindestbreite: eigener Preis oder Grundpreis.</summary>
     public double PreisVon(string art) => _preise.TryGetValue(art, out var p) ? p : _regeln.ZimmerVon(art)?.Grundpreis ?? 0;
@@ -95,7 +98,7 @@ public sealed class Zimmermarkt
     }
 
     public double Bereitschaft(Raum r, Gaesteklasse klasse, double zahlungsfaktor) =>
-        _regeln.ZimmerVon(r.ArtId)!.Grundpreis * klasse.Faktor(r.ArtId) * Groessenfaktor(r) * zahlungsfaktor;
+        (_regeln.ZimmerVon(r.ArtId)!.Grundpreis * Groessenfaktor(r) + Aufpreis(r)) * klasse.Faktor(r.ArtId) * zahlungsfaktor;
 
     /// <summary>Alle freien Zimmer aus Sicht dieses Gasts.</summary>
     public IReadOnlyList<Zimmerangebot> Angebote(Gaesteklasse klasse, IReadOnlySet<int> belegt, double zahlungsfaktor)

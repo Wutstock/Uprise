@@ -52,6 +52,7 @@ public partial class BauAnsicht : Node2D
         if (RasterZeigen) ZeichneRaster(sicht);
         ZeichneRaeume();
         ZeichneTechnik();
+        ZeichneEinbauten();
         ZeichneBetrieb();
         ZeichneBelegt();
         ZeichnePersonal();

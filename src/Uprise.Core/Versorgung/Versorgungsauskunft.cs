@@ -51,13 +51,12 @@ public sealed class Versorgungsauskunft
 
     private string Zeile(Raum r, Medium m)
     {
-        if (_versorgung.Regeln.Erzeuger.TryGetValue(r.ArtId, out var g))
+        if (_versorgung.Erzeugt(r, m))
         {
-            if (g.Medium != m) return T("{0}: nicht nötig", m == Medium.Strom ? T("Strom") : T("Wasser"));
-            string mehr = m == Medium.Strom ? T("{0:0.#} kW", g.Leistung) : T("{0:0.#} l/min", g.Leistung);
-            if (!r.Benutzbar) return T("Liefert {0}, sobald der Raum fertig ist.", mehr);
+            double leistung = _versorgung.Erzeugung(r, m);
+            string mehr = m == Medium.Strom ? T("{0:0.#} kW", leistung) : T("{0:0.#} l/min", leistung);
             return _versorgung.Angeschlossen(r, m)
-                ? T("Liefert ✔ {0} ins Netz ({1:0} € am Tag)", mehr, g.KostenJeTag)
+                ? T("Liefert ✔ {0} ins Netz ({1:0.#} € am Tag)", mehr, _versorgung.Erzeugerkosten(r, m))
                 : T("Liefert ✘ nichts: nicht angeschlossen. Eine Leitung bis an den Raum ziehen.");
         }
         double bedarf = _versorgung.Regeln.Bedarf(r.ArtId, m);
@@ -122,7 +121,7 @@ public sealed class Versorgungsauskunft
     {
         var r = new Raum(-1, artId, vonM, bisM, stockwerk);
         var fehlt = new[] { Medium.Strom, Medium.Wasser }
-            .Where(m => (_versorgung.Regeln.Bedarf(artId, m) > 0 || _versorgung.Regeln.Erzeuger.TryGetValue(artId, out var g) && g.Medium == m)
+            .Where(m => (_versorgung.Regeln.Bedarf(artId, m) > 0 || artId == Einbauplan.Technikraum)
                 && Anschlusspruefung.Anschlusspunkte(r, _plan.Katalog.RaumhoeheM, _leitungen.Fertige(m)).Count == 0)
             .ToList();
         if (fehlt.Count == 0) return null;

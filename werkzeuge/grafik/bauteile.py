@@ -166,16 +166,16 @@ def landschaft(breite=512, hoehe=72):
 # ---------- Stufe 0.5: Versorgung (Emre, 10.12.2026) ----------
 
 def installationswand(material):
-    """Installationswand 16 x 32 (0,5 m): zwei Wandschalen, dazwischen der Schacht mit Kabel (gelb) und Rohr (blau),
-    alle 1 m eine Revisionsklappe."""
+    """Installationswand 16 x 32 (0,5 m): zwei Wandschalen, dazwischen der leere Schacht mit Haltern; Leitungen zeichnet
+    das Spiel erst, wenn sie verlegt sind (Normans Test 0.7b, T-156: „standardmaessig leer“). Alle 1 m eine Revisionsklappe."""
     R = MATERIAL_RAMPEN[material]
     schale = senkrecht(material)
     cv = Leinwand(16, 32, bg=hexc('2b2622'))
     for j in range(32):
         for i in range(4):
             cv.p(i, j, schale.get(i, j)); cv.p(12 + i, j, schale.get(4 + i, j))
-        cv.p(6, j, hexc('d8a838')); cv.p(7, j, hexc('8a6a20'))     # Kabel
-        cv.p(9, j, hexc('5a8ad0')); cv.p(10, j, hexc('2a4a7a'))    # Rohr
+        if j % 2 == 0:
+            cv.p(8, j, hexc('3a332d'))                                 # leere Montageschiene
     for j in (2, 18):                                              # Schellen
         cv.hline(5, j, 7, P['metal'][1])
     cv.outline(4, 10, 8, 10, R[0])                                 # Revisionsklappe

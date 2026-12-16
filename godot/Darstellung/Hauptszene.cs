@@ -61,7 +61,7 @@ public partial class Hauptszene : Node2D
 
         _kamera = new Kamera();
         AddChild(_kamera);
-        _ansicht = new BauAnsicht { Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Baufirma = _welt.Baufirma, Gaeste = _welt.Gaeste, PersonalZahl = rolle => _welt.Personal.Anzahl(rolle), Leitungen = _welt.Leitungen, Versorgung = _welt.Versorgung,
+        _ansicht = new BauAnsicht { Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Baufirma = _welt.Baufirma, Gaeste = _welt.Gaeste, PersonalZahl = rolle => _welt.Personal.Anzahl(rolle), Leitungen = _welt.Leitungen, Versorgung = _welt.Versorgung, Einbauten = _welt.Einbauten,
             Kalt = r => _welt.Art == Spielart.Motel && !_welt.Heizung.Warm(r, _welt.Kalender.Jahreszeit),
             Beheizt = r => _welt.Art == Spielart.Motel && Uprise.Core.Versorgung.Heizung.Heizzeit(_welt.Kalender.Jahreszeit)
                 && _welt.Heizung.BrauchtWaerme(r.ArtId) && r.Ofen && !_welt.Heizung.Kalt.Contains(r.Id),

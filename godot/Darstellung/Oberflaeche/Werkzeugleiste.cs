@@ -34,7 +34,7 @@ public partial class Werkzeugleiste : PanelContainer
         (Werkzeug.Flur, T("Flur"), T("Rahmen ziehen und einen Flur bauen: günstiger Durchgang, schon ab 1 m breit. Füllt Lücken zwischen Räumen und Treppe.")),
         (Werkzeug.Stromkabel, T("Stromkabel"), T("Kabel ziehen: waagrecht in einer Decke oder Zwischendecke, senkrecht in einer Wand. Rastet auf 1 m ein.\nEine Decke fasst 4 Leitungen, eine normale Wand nur 1 dünne.")),
         (Werkzeug.Wasserrohr, T("Wasserrohr"), T("Rohr ziehen: waagrecht in einer Decke oder Zwischendecke, senkrecht in einer Wand. Rastet auf 1 m ein.\nEine Decke fasst 4 Leitungen, eine normale Wand nur 1 dünne.")),
-        (Werkzeug.Installationswand, T("Installationswand"), T("Dicke Wand (0,5 m) mit Platz für 6 Leitungen. Wird gezogen wie eine Wand und trägt mit.\nKostet das 1,6-Fache und wiegt das 1,5-Fache einer Wand.")),
+        (Werkzeug.Installationswand, T("Installationswand"), T("Dicke Wand (0,5 m), anfangs leer, mit Platz für 6 Leitungen. Zwei nebeneinander = 1 m = 12 Leitungen. Wird gezogen wie eine Wand und trägt mit.\nKostet das 1,6-Fache und wiegt das 1,5-Fache einer Wand.")),
         (Werkzeug.Zwischendecke, T("Zwischendecke"), T("In einen fertigen Raum klicken: hängt 0,25 m unter der Decke und fasst 6 Leitungen.\nKostet 25 € je Meter Raumbreite.")),
         (Werkzeug.Holzofen, T("Holzofen"), T("In einen Raum klicken: Holzofen für 40 € (neue Räume haben ihn schon). Im Herbst und Winter brauchen Zimmer, Rezeption, Bad, Imbiss und Büro Wärme.\nDer Hausmeister legt Holz nach (12 Öfen am Tag).")),
     };
@@ -140,20 +140,31 @@ public partial class Werkzeugleiste : PanelContainer
     public void RaumartenSetzen(Uprise.Core.Welt.Raumkatalog katalog)
     {
         var gruppe = new ButtonGroup();
-        foreach (string id in katalog.Bauleiste())
+        foreach (var (gruppenname, ids) in katalog.BauleisteGruppen())
         {
-            var arten = katalog.Auswahl(id);
-            string name = katalog.AuswahlName(id);
-            double abEuro = arten.Min(a => a.AusbauEuro + a.FensterEuro);
-            string tipp = id == Uprise.Core.Welt.Raumkatalog.Gaestezimmer
-                ? T("{0}: erst den Rahmen ziehen, dann {1} wählen. Ausbau ab {2}.", name,
-                    string.Join(", ", arten.Select(a => a.Name)), Mass.Euro(abEuro))
-                : T("{0}: ab {1} m breit, Ausbau {2}. Danach den Rahmen ziehen.", name, arten[0].MinBreiteM, Mass.Euro(abEuro));
-            var k = Gruppenknopf(name, tipp, gruppe, () => RaumartGewaehlt?.Invoke(id));
-            _raumartKnoepfe[id] = k;
-            _raumarten.AddChild(k);
+            // Bauplan 0.8 Teil E: kleine Überschrift je Gruppe (Wohnen, Betrieb, Technik), dazwischen ein Strich.
+            if (_raumarten.GetChildCount() > 0) _raumarten.AddChild(new VSeparator());
+            var titel = new Label { Text = gruppenname, VerticalAlignment = VerticalAlignment.Center };
+            SchriftSetzen(titel, 12);
+            titel.AddThemeColorOverride("font_color", new Color("b0a89a"));
+            _raumarten.AddChild(titel);
+            foreach (string id in ids) RaumartKnopf(katalog, gruppe, id);
         }
         Sichtbarkeit();
+    }
+
+    private void RaumartKnopf(Uprise.Core.Welt.Raumkatalog katalog, ButtonGroup gruppe, string id)
+    {
+        var arten = katalog.Auswahl(id);
+        string name = katalog.AuswahlName(id);
+        double abEuro = arten.Min(a => a.AusbauEuro + a.FensterEuro);
+        string tipp = id == Uprise.Core.Welt.Raumkatalog.Gaestezimmer
+            ? T("{0}: erst den Rahmen ziehen, dann {1} wählen. Ausbau ab {2}.", name,
+                string.Join(", ", arten.Select(a => a.Name)), Mass.Euro(abEuro))
+            : T("{0}: ab {1} m breit, Ausbau {2}. Danach den Rahmen ziehen.", name, arten[0].MinBreiteM, Mass.Euro(abEuro));
+        var k = Gruppenknopf(name, tipp, gruppe, () => RaumartGewaehlt?.Invoke(id));
+        _raumartKnoepfe[id] = k;
+        _raumarten.AddChild(k);
     }
 
     /// <summary>Gruppe oben angeklickt: ihr zuletzt benutztes Werkzeug waehlen (sonst das erste); bei Räume die zuletzt

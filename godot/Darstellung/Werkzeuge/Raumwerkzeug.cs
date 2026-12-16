@@ -154,14 +154,14 @@ internal sealed class Raumwerkzeug : IWerkzeug
     {
         // Ohne gewaehlte Art alle Raumarten ausser Treppe und Flur (die stehen unter „Wege“, Norman 09.12.2026);
         // „Gästezimmer“ bietet alle drei Stufen an, was nicht passt, ist grau mit Grund (T-38).
-        var angebote = Plan.Katalog.Auswahl(nurArt)
-            .Select(a => _k.Raumbau.Anbieten(a.Id, von, bis, stockwerk, Material, stuetzen)).ToList();
+        var angebote = _k.Raumbau.Angebote(Plan.Katalog.Auswahl(nurArt), von, bis, stockwerk, Material, stuetzen);
         // Gruen nur, wenn hier wirklich etwas gebaut werden kann (T-03).
         _k.Ansicht.RaumRahmen = (von, bis, stockwerk, angebote.Any(a => a.Moeglich));
         _k.Ansicht.RaumAngebot = angebote.FirstOrDefault(a => a.Moeglich);
         _k.Ansicht.EngstellenZeigen = _k.Welt.StatikWarnzeichen;
         _k.Ansicht.QueueRedraw(); // Stuetzen sofort an der neuen Stelle zeigen, nicht erst bei der naechsten Mausbewegung (T-29)
         _k.Ui.Raumfenster.GeldPruefen = a => _k.Welt.Kasse.Grund(a.GesamtEuro);
+        _k.Ui.Raumfenster.EinbauName = id => _k.Welt.Einbauten.Regeln[id].Name;
         _k.Ui.Raumfenster.GeldFehlt = grund =>
         {
             _k.Ui.Meldung(grund, fehler: true);
