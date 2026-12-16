@@ -22,8 +22,8 @@ public partial class BauAnsicht
 
     public Leitungsplan? Leitungen { get; set; }
 
-    /// <summary>Leitung, die gerade gezogen wird (rot, wenn sie so nicht geht).</summary>
-    public Leitung? LeitungVorschau { get; set; }
+    /// <summary>Leitung, die gerade gezogen wird, als Stuecke (um Ecken, T-177; rot, wenn sie so nicht geht).</summary>
+    public IReadOnlyList<Leitung>? LeitungVorschau { get; set; }
 
     public bool LeitungVorschauErlaubt { get; set; }
 
@@ -88,7 +88,7 @@ public partial class BauAnsicht
             }
             ZeichneLeitung(l, platz, l.Fertig ? 1f : 0.45f, farbe, rand: rand);
         }
-        if (LeitungVorschau is { } v)
+        foreach (var v in LeitungVorschau ?? Array.Empty<Leitung>())
             ZeichneLeitung(v, Spur(liste.Append(v), v), 0.8f,
                 LeitungVorschauErlaubt ? null : Haengend);
         if (LeitungsFang is { } f) DrawCircle(Mass.ZuPixel(f), 4 / Kamera.Faktor, new Color(1, 0.95f, 0.4f));
@@ -251,7 +251,7 @@ public partial class BauAnsicht
             int platz = Spur(liste, l);
             ZeichneLeitung(l, platz, l.Fertig ? 0.6f : 0.3f, null, duenn: true); // normale Ansicht: nur angedeutet (Bauplan 9)
         }
-        if (LeitungVorschau is { } v)
+        foreach (var v in LeitungVorschau ?? Array.Empty<Leitung>())
             ZeichneLeitung(v, Spur(liste.Append(v), v), 0.8f,
                 LeitungVorschauErlaubt ? null : Haengend);
         if (LeitungsFang is { } f)

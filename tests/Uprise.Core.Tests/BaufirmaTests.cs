@@ -125,10 +125,10 @@ public class BaufirmaTests
         Assert.True(welt.Baufirma.Verschieben(zweiter, 0, out _));
         Assert.Equal(zweiter, welt.Baufirma.Auftraege[0].Id);
         Assert.Equal(fortschritt, erster.Fortschritt, 6); // Fortschritt bleibt
-        int obendrauf = welt.Baufirma.Auftraege[2].Id;
-        Assert.False(welt.Baufirma.Verschieben(obendrauf, 0, out var grund)); // vor die Stuetze darunter: nein
-        Assert.Contains("derselben Stelle", grund);
-        Assert.Equal(obendrauf, welt.Baufirma.Auftraege[2].Id);
+        // T-178: Stützen dicht nebeneinander bauen nicht aufeinander auf und dürfen sich überholen.
+        int daneben = welt.Baufirma.Auftraege[2].Id;
+        Assert.True(welt.Baufirma.Verschieben(daneben, 0, out var grund), grund);
+        Assert.Equal(daneben, welt.Baufirma.Auftraege[0].Id);
     }
 
     [Fact]

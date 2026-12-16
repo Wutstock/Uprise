@@ -15,7 +15,7 @@ Dann ist niemand mehr an der Rezeption: Es checkt kein Gast mehr ein.";
 "
 Der Riss zählt wie 100 % Überlast.";
 "
-Einzelne Teile: mit „Auswahl“ anklicken oder Rechtsklick → Info.";
+Einzelne Teile: Rechtsklick → Info.";
 "
 Ist der Preis höher als das, was ein Gast zahlen will, bucht er seltener; ein Drittel darüber gar nicht mehr.";
 "
@@ -107,6 +107,7 @@ Wo genau, zeigt die Forschung „Statik-Grundlagen“ (Taste R).";
 , {0} aufgegeben.;
 1 Außenwand;
 1 Decke;
+1 Knick;
 1 Stütze;
 1 m nach links;
 1 m nach rechts;
@@ -203,7 +204,6 @@ Bauteil Nr. {0} gibt es schon.;
 Bauteil Nr. {0} passt nicht: {1};
 "Bauteil anklicken und abreißen. Was dann nicht mehr aufliegt, stürzt mit ein (das Spiel fragt vorher).
 Auf Trümmer klicken = wegräumen.";
-Bauteil anklicken und ansehen;
 Bauteile: {0} · Gewicht: {1} · Tragwerk gekostet: {2};
 "Bauzeit: {0}
 ";
@@ -385,7 +385,7 @@ Entlassen;
 Anspruchsvoll: 1.800 €, Pleite nach 4 Tagen.";
 Erdgeschoss;
 Erfahrung: Stufe {0} von 5 · Lohn: {1} am Tag;
-Erst ein Bauteil mit „Auswahl“ anklicken.;
+Erst ein Bauteil auswählen: Rechtsklick → Info.;
 Erstattung {0};
 Erstattungen aus Abriss;
 Es gibt keine benutzbare Rezeption: Neue Gäste können nicht einchecken.;
@@ -544,6 +544,7 @@ Kaum Druck oder Zug;
 Kein Fenster: stickig (Gesundheit −{0:0});
 Kein Platz mehr – Installationswand oder Zwischendecke bauen.;
 Kein Tragwerk gefunden.;
+Kein Weg durch Decken, Wände oder Installationswände bis hierher.;
 Kein Weg: Der Gang hat eine Lücke, oder die Treppe endet oben im Leeren.;
 Kein Weg: Es fehlt eine Treppe darunter.;
 Kein Zimmer: bringt selbst kein Geld, kostet Wartung und Strom, hilft aber den Gästen.;
@@ -644,6 +645,7 @@ Noch keine Warnungen oder Ereignisse.;
 Noch ohne Anschluss: {0}. Eine Leitung bis an den Raum ziehen ({1}).;
 Normal;
 Normale Geschwindigkeit (Taste 1): 2 Spielminuten je Sekunde;
+Normaler Mauszeiger: Überfahren zeigt die Kurzinfo, Rechtsklick Info und Aktionen;
 Nur die Texte kleiner oder größer, Knöpfe und Bild bleiben. Das Spielfeld zoomst du mit dem Mausrad.;
 "Nur im Sandkasten: deckt alle Bodenschichten auf.
 Im Spiel sieht man den Boden nur dort, wo man eine Probebohrung gemacht hat.";
@@ -708,7 +710,7 @@ Reinigungsfirma wieder buchen;
 Reparatur {0};
 Reparieren ({0});
 Reparieren kostet {0};
-Reparieren kostet {0} (anklicken → Reparieren);
+Reparieren kostet {0} (Rechtsklick → Info → Reparieren);
 Repariert für {0}. Wieder wie neu.;
 Rezeption nachts zu ({0}–{1} Uhr besetzt);
 Rezeption überlastet;
@@ -852,6 +854,7 @@ Unbekanntes Material „{0}“.;
 Unter diesem Namen speichern;
 Unterhalt Haltestelle und Parkplatz;
 Unterhalt Leitungen;
+Uprise – Bau-Sandkasten;
 Verbrauch;
 Verformung (V);
 Verformung zeigen;
@@ -1067,6 +1070,7 @@ zu teuer;
 {0} Außenwände;
 {0} Bauteile · {1} · {2};
 {0} Decken;
+{0} Knicke;
 {0} Leute, Löhne {1} am Tag · Grundforschung {2:0.0} Punkte am Tag;
 {0} Nr. {1};
 "{0} Nr. {1}

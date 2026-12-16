@@ -60,4 +60,16 @@ Bilder mit Foto-Checkliste abgeglichen: Bild 1 = Nr. 29 ✅ (Raum einrichten Tec
 | T-172 | Spezialisierungs-Boni (Gästegruppe, Wohnungen, Büros), Firmendaten | Game Design später → OFFEN OF-090 | ⏸ |
 | T-173 | Grundregel: UI mit vielen wichtigen Infos, aber schlank und effizient | Leitplanke L15, Norman R21 16.12. „Ja“ (DR Abschnitt 0) | ✅ |
 
-Nächste Nummer: T-174, nächste Runde R22.
+## Test Stufe 0.8, Teil 2 – Norman 16.12.2026 abends (5 Bilder, Spielstand „zum wütenden Stock“)
+
+Bilder mit Foto-Checkliste abgeglichen: Bild 1–2 (Einsturz Imbiss) = keine Nummer, neu Nr. 35; Bild 3–4 (Rohr aus dem Keller) = Nr. 33 weiter 🟡, neu Nr. 36; Bild 5 (Bauliste) = neu Nr. 37. Nr. 29–32 nicht im Bild.
+
+| Nr. | Was Norman sah oder wünscht | Was wir gemacht haben | Status |
+|---|---|---|---|
+| T-174 | Im Spiel oben den Hotelnamen zeigen, damit man weiß, welches Hotel/welcher Spielstand | Fehler: Beim Laden stand oben noch „Motel“, weil der Name erst nach dem Aufbau gesetzt wurde. Jetzt steht „zum wütenden Stock“ oben links und im Fenstertitel (Test T174) | ✅ |
+| T-175 | Linksklick und Rechtsklick zeigen Unterschiedliches – zusammenlegen: Überfahren = Kurzinfo, Rechtsklick = Menü mit Info, Linksklick zum Auswählen raus | So umgesetzt. Linksklick schließt nur noch das Infofenster. Bauen, Abreißen, Meldungen anklicken bleiben Linksklick | ✅ |
+| T-176 | Nach dem Einsturz oben waren alle Leitungen bis zur Rezeption weg, die unter dem eingestürzten Raum standen noch (Bild 2) | Ursache: Eine lange Leitung verschwand ganz, sobald ein Stück keinen Halt mehr hatte. Jetzt geht nur das Stück kaputt, wo die Decke fehlt; die Reste bleiben liegen (Test T176) | ✅ |
+| T-177 | Wasserrohr aus dem Technikraum im Keller kommt nicht in die Installationswand (Bild 3–4) | Ursache: Die Installationswand steht bei 0,5 m, die Kellerwand bei 1 m – verbunden nur durch ein unsichtbares Stück genau auf Bodenhöhe. Neu: Geht ein Rohr nicht gerade, sucht es sich selbst den Weg um Ecken durch Wände, Decken und Installationswände (Vorschau zeigt den Weg, Knicke werden gezählt; Test T177) | ✅ |
+| T-178 | Bauliste: Stütze lässt sich nicht vor „Decke/Boden“ ziehen, springt zurück (Bild 5) | Ursache: Aufträge an derselben Stelle durften sich nie überholen. Jetzt nur noch verboten, wenn das vordere Teil auf dem hinteren steht oder liegt; Stütze vor Decke geht (Test T178 mit Normans Bauliste) | ✅ |
+
+Nächste Nummer: T-179, nächste Runde R22.

@@ -389,6 +389,7 @@ public partial class Hauptszene : Node2D
         _verlauf.Leeren();
         _ansicht.AuswahlId = null;
         _ui.ZeigeSpielart(_welt.Art, _welt.Hotelname);
+        GetWindow().Title = _welt.Art == Spielart.Motel ? $"Uprise – {_welt.Hotelname}" : T("Uprise – Bau-Sandkasten"); // T-174
         _geld.NeuesSpiel();
         _gaeste.Auffrischen();
         _ui.Forschung.Schliessen();

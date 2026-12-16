@@ -56,13 +56,19 @@ public static class Eingabeprobe
         await Taste(s, Key.S, strg: true);
         await WerkzeugKlick(s, Werkzeug.Auswahl);
         await Klick(s, s.ZuBildschirm(4.05, 1.5));
-        Pruefe("Stütze ausgewählt", s.AuswahlId == 1);
+        Pruefe("Linksklick wählt nichts aus (T-175)", s.AuswahlId is null);
+        await Rechtsklick(s, s.ZuBildschirm(4.05, 1.5));
+        if (!s.Ui.Kontextmenue.Visible) await Rechtsklick(s, s.ZuBildschirm(4.05, 1.5)); // erst schließt er die offene Baugruppe
+        await Klick(s, s.Ui.Kontextmenue.EintragMitte("Info"));
+        Pruefe("Stütze per Rechtsklick → Info ausgewählt (T-175)", s.AuswahlId == 1);
         await Taste(s, Key.Delete);
         Pruefe("tragende Stütze: Rückfrage (Träger stürzt mit ein)", s.Ui.RueckfrageOffen);
         s.Ui.RueckfrageBeantworten(false);
         await Bild(s, 2);
         Pruefe("Abbrechen: Stütze bleibt stehen", s.Bauwerk.Finde(1) is not null && !s.Ui.RueckfrageOffen);
-        await Klick(s, s.ZuBildschirm(6.5, 3.05));
+        await Rechtsklick(s, s.ZuBildschirm(6.5, 3.05));
+        if (!s.Ui.Kontextmenue.Visible) await Rechtsklick(s, s.ZuBildschirm(6.5, 3.05));
+        await Klick(s, s.Ui.Kontextmenue.EintragMitte("Info"));
         await Taste(s, Key.Delete);
         Pruefe("Träger mit Entf abgerissen", s.Bauwerk.Finde(3) is null);
 

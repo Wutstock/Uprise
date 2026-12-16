@@ -83,6 +83,31 @@ public sealed class Baufirma : ISpielsystem
         }
     }
 
+    /// <summary>
+    /// Baut <paramref name="oben"/> auf <paramref name="unten"/> auf, so dass <paramref name="oben"/> nicht zuerst gebaut
+    /// werden darf? Bei Auftraegen ohne Bauteile (Raum, Leitung, Ofen, Zwischendecke, Einbau) vorsichtshalber immer ja.
+    /// Sonst ja, wenn ein senkrechtes Teil von „oben“ auf einem waagrechten von „unten“ steht oder ein waagrechtes
+    /// Teil von „oben“ auf einem senkrechten von „unten“ liegt.
+    /// </summary>
+    private static bool Haengt(Bauauftrag oben, Bauauftrag unten)
+    {
+        if (oben.RaumId is not null || unten.RaumId is not null) return true;
+        if (oben.Schritte.Any(s => s.Teil is null) || unten.Schritte.Any(s => s.Teil is null)) return true;
+        return oben.OffeneTeile.Any(a => unten.OffeneTeile.Any(b => SitztAuf(a, b)));
+    }
+
+    /// <summary>Liegt oder steht <paramref name="oben"/> auf <paramref name="unten"/>?</summary>
+    private static bool SitztAuf(Bauteil oben, Bauteil unten)
+    {
+        static bool Zwischen(int x, int a, int b) => x >= Math.Min(a, b) && x <= Math.Max(a, b);
+        if (oben.IstSenkrecht && !unten.IstSenkrecht)
+            return Math.Min(oben.Start.Y, oben.Ende.Y) == unten.Start.Y && Zwischen(oben.Start.X, unten.Start.X, unten.Ende.X);
+        if (!oben.IstSenkrecht && unten.IstSenkrecht)
+            return Math.Abs(Math.Max(unten.Start.Y, unten.Ende.Y) - oben.Start.Y) <= Punkt.ViertelJeMeter / 2 // Stütze endet unter der Decke
+                && Zwischen(unten.Start.X, oben.Start.X, oben.Ende.X);
+        return Bauwerk.Ueberlappt(oben, unten);
+    }
+
     /// <summary>Wo ein Auftrag baut (Meter, links bis rechts).</summary>
     private (double Von, double Bis) Bereich(Bauauftrag a)
     {
@@ -191,6 +216,25 @@ public sealed class Baufirma : ISpielsystem
         return l;
     }
 
+    /// <summary>
+    /// Eine Leitung von a nach b verlegen, notfalls um Ecken (T-177): alle Stuecke in einem Auftrag, zusammen bezahlt.
+    /// </summary>
+    public IReadOnlyList<Leitung>? LeitungsWeg(string materialId, Punkt a, Punkt b, out string? grund)
+    {
+        var stuecke = _leitungen.Weg(materialId, a, b, out grund);
+        if (stuecke is null) return null;
+        double preis = stuecke.Sum(_leitungen.Preis);
+        string name = _leitungen.Regeln[materialId].Name;
+        if (!_kasse.Bezahlen(Buchungsgruppe.Bau, T("Bauauftrag {0}", name), preis, out grund)) return null;
+        var neu = stuecke.Select(_leitungen.Hinzufuegen).ToList();
+        if (Sofort)
+            return neu.Select(l => _leitungen.Fertigstellen(l.Id) ? _leitungen.Finde(l.Id)! : l).ToList();
+        double meter = neu.Sum(l => l.LaengeMeter);
+        Einreihen(new Bauauftrag(NaechsteAuftragId++, T("{0} ({1} m)", name, meter),
+            neu.Select(l => new Bauschritt(null, Stunden(l), _leitungen.Preis(l), LeitungId: l.Id)).ToArray()));
+        return neu;
+    }
+
     /// <summary>Bauzeit einer Leitung: Meter × Stunden je Meter × Hoehenaufschlag.</summary>
     public double Stunden(Leitung l)
     {
@@ -251,8 +295,9 @@ public sealed class Baufirma : ISpielsystem
 
     /// <summary>
     /// Reihenfolge aendern (Norman 09.12.2026, T-46): Auftrag an <paramref name="platz"/> ziehen, Fortschritt bleibt im Auftrag.
-    /// Auftraege am selben Platz (Bereiche naeher als 1 m, wie bei <see cref="InArbeit"/>) bauen aufeinander auf und
-    /// behalten ihre Reihenfolge.
+    /// Auftraege am selben Platz (Bereiche naeher als 1 m, wie bei <see cref="InArbeit"/>) behalten ihre Reihenfolge,
+    /// wenn einer auf dem anderen aufbaut. Reine Bauteil-Auftraege duerfen sich ueberholen, solange keiner auf dem anderen
+    /// steht (Normans Test 0.8, T-178: Stütze vor die Decke ziehen, die auf ihr liegt).
     /// </summary>
     public bool Verschieben(int auftragId, int platz, out string? grund)
     {
@@ -268,7 +313,8 @@ public sealed class Baufirma : ISpielsystem
             var (v, b) = Bereich(anderer);
             bool gemeinsam = !(bis + 1 <= v || von >= b + 1);
             bool vorher = _auftraege.IndexOf(anderer) < _auftraege.IndexOf(auftrag);
-            if (gemeinsam && vorher != neu.IndexOf(anderer) < neu.IndexOf(auftrag))
+            bool nachher = neu.IndexOf(anderer) < neu.IndexOf(auftrag);
+            if (gemeinsam && vorher != nachher && Haengt(nachher ? anderer : auftrag, nachher ? auftrag : anderer))
             {
                 grund = T("Geht nicht: „{0}“ baut an derselben Stelle wie „{1}“. Was darunter oder daneben steht, muss zuerst fertig sein.",
                     auftrag.Titel, anderer.Titel);

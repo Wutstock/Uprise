@@ -147,7 +147,7 @@ internal static class Infotexte
             sb.Append(T("Am stärksten belastet: {0} Nr. {1} mit {2}", Bauteil.ArtName(hoechste.Teil.Art), hoechste.Teil.Id, Mass.Prozent(e.Auslastung))).Append('\n');
         double schlechtester = teile.Min(b => bw.ZustandVon(b.Id));
         sb.Append(T("Schlechtester Zustand im Tragwerk: {0}", Mass.Prozent(schlechtester)));
-        sb.Append(T("\nEinzelne Teile: mit „Auswahl“ anklicken oder Rechtsklick → Info."));
+        sb.Append(T("\nEinzelne Teile: Rechtsklick → Info."));
         return sb.ToString();
     }
 

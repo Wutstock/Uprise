@@ -43,7 +43,7 @@ internal static class Kurzinfotexte
     {
         string text = Infotexte.Zustand(r.Zustand, tragend: false) + (r.Kaputt ? T(" – kaputt") : "") + Sauberkeit(w, r);
         double euro = w.Instandhaltung.ReparaturEuro(r);
-        return euro > 0.5 ? text + "\n" + T("Reparieren kostet {0} (anklicken → Reparieren)", Mass.Euro(euro)) : text + "\n" + T("Wie neu.");
+        return euro > 0.5 ? text + "\n" + T("Reparieren kostet {0} (Rechtsklick → Info → Reparieren)", Mass.Euro(euro)) : text + "\n" + T("Wie neu.");
     }
 
     private static string Normal(Spielwelt w, Raum r)

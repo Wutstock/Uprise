@@ -60,10 +60,10 @@ public static class Spielstand
         LeitungenDto.Laden(dto.Leitungen, welt, art);
         var geld = dto.Geld;
         var grad = Schwierigkeit.Finde(geld?.Grad ?? "normal");
+        if (art == Spielart.Motel) welt.HotelnameSetzen(geld?.Hotelname); // vor Geladen: Neubeginn zeigt den Namen oben (T-174)
         welt.Geladen(art, grad, geld?.Fundament ?? false);
         if (art != Spielart.Motel) return;
         welt.Kasse.Unbegrenzt = false;
-        welt.HotelnameSetzen(geld?.Hotelname);
         welt.Kasse.Setzen(geld?.Kontostand ?? grad.Startgeld,
             (geld?.Buchungen ?? new()).Select(b => new Buchung(b.Tag, b.Gruppe, b.Text ?? "", b.Betrag, b.Raum)));
         welt.Kredit.Setzen(geld?.Schuld ?? 0);
