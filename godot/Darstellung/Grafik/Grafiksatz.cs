@@ -93,6 +93,14 @@ public sealed class Grafiksatz
     public Texture2D? Versorgung(string name) =>
         _v.Versorgung is { } v && v.TryGetValue(name, out var datei) ? Bild(datei) : null;
 
+    /// <summary>Bild eines Technik-Einbaus in dieser Stufe (Bauplan 0.8); fehlt die Stufe, das Bild der Stufe darunter.</summary>
+    public Texture2D? Einbau(string artId, int stufe)
+    {
+        for (int s = stufe; s >= 1; s--)
+            if (_v.Einbauten is { } e && e.TryGetValue($"{artId}_{s}", out var datei)) return Bild(datei);
+        return null;
+    }
+
     private Texture2D Bild(string datei)
     {
         if (!_bilder.TryGetValue(datei, out var t))
@@ -103,7 +111,8 @@ public sealed class Grafiksatz
     private sealed record Verzeichnis(
         int PixelJeMeter, int RaumHoehePx, int Varianten, List<string> Stufen, Dictionary<string, double> StufenAbZustand,
         Dictionary<string, Raumbogen> Raeume, Figurenbogen? Gaeste, Dictionary<string, Dictionary<string, string>> Bauteile,
-        string Geruest, string Erde, string Gras, string Landschaft, Dictionary<string, string>? Versorgung = null);
+        string Geruest, string Erde, string Gras, string Landschaft, Dictionary<string, string>? Versorgung = null,
+        Dictionary<string, string>? Einbauten = null);
 
     private sealed record Raumbogen(string Datei, Dictionary<string, int> SpaltenX, int WandstueckX);
 

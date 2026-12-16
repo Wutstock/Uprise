@@ -8,7 +8,7 @@
   "_treppeWegmeter": "Bauplan 0.7 (Norman R16-1 „Weglänge“, Konzept L4): ein Stockwerk auf der Treppe zählt wie 6 m Gang.",
   "keller": { "aushubJeMeter": 150, "bauzeitFaktor": 1.5, "boden": { "sand": 1, "lehm": 1.2, "moor": 1.5, "fels": 2 } },
   "_keller": "Bauplan 0.7b Teil B (R18, Norman 13.12.2026): Keller = Stockwerk −1. Aushub je Meter Raumbreite × Faktor der Bodenart in 1,5 m Tiefe, Bauzeit ×1,5.",
-  "_technik": "Bauplan 0.7b Teil A (R18, Norman 13.12.2026): Technikraum als zwei Raumarten (Generator / Wassertank, Annahme N5). „keller“ = darf auf Stockwerk −1 (N2). „ohneZugang“ = läuft ohne Weg für Gäste (Normans Test 0.7b, Annahme N8).",
+  "_technik": "Bauplan 0.8 (R19-1, Norman 13.12.2026): ein Technikraum, Einbauten (Generator, Tank, Pumpe) in einbauten.json, 1 Platz je Meter; Raum allein 150 €. „keller“ = darf auf Stockwerk −1 (N2). „ohneZugang“ = läuft ohne Weg für Gäste (Normans Test 0.7b, Annahme N8).",
   "raumarten": [
     { "id": "zimmer_einfach", "name": "Zimmer Einfach", "gruppe": "zimmer", "minBreiteM": 3, "ausbauEuro": 180, "ausbauStunden": 4, "nutzlastKgM2": 200, "farbe": "#C9A46B" },
     { "id": "zimmer_standard", "name": "Zimmer Standard", "gruppe": "zimmer", "minBreiteM": 4, "ausbauEuro": 300, "ausbauStunden": 6, "nutzlastKgM2": 200, "farbe": "#D8B57A" },
@@ -20,7 +20,6 @@
     { "id": "abstellraum", "name": "Abstellraum", "gruppe": "betrieb", "minBreiteM": 2, "ausbauEuro": 80, "ausbauStunden": 2, "nutzlastKgM2": 500, "keller": true, "farbe": "#9C8C78" },
     { "id": "imbiss", "name": "Kleiner Imbiss", "gruppe": "betrieb", "minBreiteM": 4, "ausbauEuro": 600, "ausbauStunden": 10, "nutzlastKgM2": 300, "farbe": "#D9906A" },
     { "id": "planungsbuero", "name": "Planungsbüro", "gruppe": "betrieb", "minBreiteM": 4, "ausbauEuro": 500, "ausbauStunden": 8, "nutzlastKgM2": 250, "farbe": "#A89BC9" },
-    { "id": "technik_strom", "name": "Technikraum Generator", "gruppe": "technik", "minBreiteM": 2, "ausbauEuro": 250, "ausbauStunden": 6, "nutzlastKgM2": 500, "keller": true, "ohneZugang": true, "farbe": "#7F8C8D" },
-    { "id": "technik_wasser", "name": "Technikraum Wassertank", "gruppe": "technik", "minBreiteM": 2, "ausbauEuro": 250, "ausbauStunden": 6, "nutzlastKgM2": 500, "keller": true, "ohneZugang": true, "farbe": "#6E8FA6" }
+    { "id": "technikraum", "name": "Technikraum", "gruppe": "technik", "minBreiteM": 2, "ausbauEuro": 150, "ausbauStunden": 4, "nutzlastKgM2": 500, "keller": true, "ohneZugang": true, "farbe": "#7F8C8D" }
   ]
 }

@@ -19,7 +19,7 @@ sys.path.insert(0, HIER)
 import bauteile  # noqa: E402
 import figuren  # noqa: E402
 from pixel import PPM, RAUM_H  # noqa: E402
-from raeume import STUFEN, raum_zeichnen, wandstueck_zeichnen  # noqa: E402
+from raeume import STUFEN, einbau_bild, raum_zeichnen, wandstueck_zeichnen  # noqa: E402
 
 REPO = os.path.normpath(os.path.join(HIER, '..', '..'))
 DATEN = os.path.join(REPO, 'src', 'Uprise.Core', 'Daten')
@@ -124,11 +124,43 @@ def main():
         'russ': kachel('russ', bauteile.russ()),
     }
 
+    verzeichnis['einbauten'] = einbauten_schreiben()
+
     with open(os.path.join(ZIEL, 'grafik.json'), 'w', encoding='utf-8') as f:
         json.dump(verzeichnis, f, ensure_ascii=False, indent=1)
     print('fertig:', ZIEL)
 
 
+def einbauten_schreiben():
+    """Technik-Einbauten je Stufe (Bauplan 0.8 Teil G): kacheln/einbau_<id>_<stufe>.png."""
+    liste = {}
+    for t in lade('einbauten.json')['technik']:
+        for stufe in range(1, len(t.get('stufen', [])) + 2):
+            liste[f"{t['id']}_{stufe}"] = kachel(f"einbau_{t['id']}_{stufe}", einbau_bild(t['id'], stufe, t.get('plaetze', 1)))
+    return liste
+
+
+def nur_einbauten():
+    """Nur Technikraum und Einbauten neu zeichnen (andere Bilder bleiben gleich)."""
+    pfad = os.path.join(ZIEL, 'grafik.json')
+    with open(pfad, encoding='utf-8') as f:
+        verzeichnis = json.load(f)
+    for ra in lade('raumarten.json')['raumarten']:
+        if ra['id'] not in verzeichnis['raeume'] or ra['id'] == 'technikraum':
+            verzeichnis['raeume'][ra['id']] = raumbogen(ra['id'], ra['minBreiteM'])
+    for alt in [k for k in verzeichnis['raeume'] if k not in {ra['id'] for ra in lade('raumarten.json')['raumarten']}]:
+        del verzeichnis['raeume'][alt]
+    verzeichnis['einbauten'] = einbauten_schreiben()
+    with open(pfad, 'w', encoding='utf-8') as f:
+        json.dump(verzeichnis, f, ensure_ascii=False, indent=1)
+
+
 if __name__ == '__main__':
     # --nur-figuren: nur figuren.png neu (Emre 11.12.2026)
-    nur_figuren() if '--nur-figuren' in sys.argv else main()
+    # --nur-einbauten: nur Technikraum + Einbauten (Stufe 0.8)
+    if '--nur-figuren' in sys.argv:
+        nur_figuren()
+    elif '--nur-einbauten' in sys.argv:
+        nur_einbauten()
+    else:
+        main()

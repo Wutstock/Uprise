@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cyk436ebvv3ye"
-path="res://.godot/imported/technik_strom.png-25939c11cf44a3b83b294b6ca454ff02.ctex"
+uid="uid://d1w3v0xftaqpx"
+path="res://.godot/imported/technikraum.png-2bfd8799759a05ea761c86f5204d3230.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://grafik/raeume/technik_strom.png"
-dest_files=["res://.godot/imported/technik_strom.png-25939c11cf44a3b83b294b6ca454ff02.ctex"]
+source_file="res://grafik/raeume/technikraum.png"
+dest_files=["res://.godot/imported/technikraum.png-2bfd8799759a05ea761c86f5204d3230.ctex"]
 
 [params]
 

@@ -37,6 +37,7 @@ public static class Spielstand
         var dto = Dto(welt.Bauwerk, welt.Art, welt.Raumplan, welt.Baufirma);
         dto.Spiel = welt.SpielKennung;
         dto.Leitungen = LeitungenDto.Von(welt.Leitungen, welt.Versorgung);
+        foreach (var r in dto.Raeume ?? new()) r.Einbauten = EinbautenDto(welt, r.Id);
         if (welt.Art == Spielart.Motel)
         {
             dto.Geld = GeldDto.Von(welt);
@@ -55,6 +56,7 @@ public static class Spielstand
         var dto = Uebernehmen(welt.Bauwerk, json, welt.Raumplan, welt.Baufirma);
         var art = dto.Spielart ?? Spielart.Sandkasten;
         welt.SpielKennungSetzen(dto.Spiel);
+        EinbautenLaden(dto, welt);
         LeitungenDto.Laden(dto.Leitungen, welt, art);
         var geld = dto.Geld;
         var grad = Schwierigkeit.Finde(geld?.Grad ?? "normal");
@@ -245,8 +247,8 @@ public static class Spielstand
         {
             raeume.Leeren(dto.NaechsteRaumId ?? 1);
             foreach (var r in dto.Raeume ?? new())
-                if (raeume.Katalog.Gibt(r.Art ?? ""))
-                    raeume.Einsetzen(new Raum(r.Id, r.Art!, r.Von, r.Bis, r.Stockwerk, Math.Clamp(r.Zustand, 0, 1), r.Kaputt, r.ImBau, r.Zwischendecke, r.Ofen, r.Gesperrt));
+                if (AlteArt(r.Art).Art is var artId && raeume.Katalog.Gibt(artId))
+                    raeume.Einsetzen(new Raum(r.Id, artId, r.Von, r.Bis, r.Stockwerk, Math.Clamp(r.Zustand, 0, 1), r.Kaputt, r.ImBau, r.Zwischendecke, r.Ofen, r.Gesperrt));
         }
         if (firma is not null)
         {
@@ -677,6 +679,39 @@ public static class Spielstand
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public bool Gesperrt { get; set; }
+
+        /// <summary>Einbauten und aufgerüstete Zimmerteile (Stufe 0.8), z. B. „generator:2“.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<string>? Einbauten { get; set; }
+    }
+
+    /// <summary>
+    /// Ältere Stände (0.7b) kannten zwei Technikräume; ab 0.8 gibt es einen Technikraum mit Einbauten (Annahme P5).
+    /// </summary>
+    private static (string Art, string? Einbau) AlteArt(string? art) => art switch
+    {
+        "technik_strom" => (Einbauplan.Technikraum, "generator"),
+        "technik_wasser" => (Einbauplan.Technikraum, "wassertank"),
+        _ => (art ?? "", null),
+    };
+
+    private static List<string>? EinbautenDto(Spielwelt w, int raumId)
+    {
+        var l = w.Einbauten.Von(raumId);
+        return l.Count == 0 ? null : l.Select(e => $"{e.ArtId}:{e.Stufe}").ToList();
+    }
+
+    private static void EinbautenLaden(DateiDto dto, Spielwelt w)
+    {
+        w.Einbauten.Leeren();
+        foreach (var r in dto.Raeume ?? new())
+        {
+            var liste = (r.Einbauten ?? new()).Select(t => t.Split(':'))
+                .Where(t => w.Einbauten.Regeln.Finde(t[0]) is not null)
+                .Select(t => new Einbau(t[0], t.Length > 1 && int.TryParse(t[1], out var s) ? s : 1)).ToList();
+            if (AlteArt(r.Art).Einbau is { } alt) liste.Add(new Einbau(alt));
+            if (liste.Count > 0 && w.Raumplan.Finde(r.Id) is not null) w.Einbauten.Setzen(r.Id, liste);
+        }
     }
 
     private sealed class DateiDto

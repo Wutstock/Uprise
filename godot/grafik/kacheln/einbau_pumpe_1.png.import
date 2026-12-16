@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d17ehtyf8f3qa"
-path="res://.godot/imported/technik_wasser.png-360c52e262be4ffcc46f2550a9d7e1fc.ctex"
+uid="uid://b7ywmx6m81sld"
+path="res://.godot/imported/einbau_pumpe_1.png-fa128f6cfcebfcf0c62c802e3dc03b88.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://grafik/raeume/technik_wasser.png"
-dest_files=["res://.godot/imported/technik_wasser.png-360c52e262be4ffcc46f2550a9d7e1fc.ctex"]
+source_file="res://grafik/kacheln/einbau_pumpe_1.png"
+dest_files=["res://.godot/imported/einbau_pumpe_1.png-fa128f6cfcebfcf0c62c802e3dc03b88.ctex"]
 
 [params]
 

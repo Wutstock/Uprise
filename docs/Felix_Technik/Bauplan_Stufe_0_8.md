@@ -1,6 +1,6 @@
 # Bauplan Stufe 0.8 – Technik und Aufrüsten
 
-**Fassung 0.1 · 16.12.2026** · Geschrieben: Felix (Technik) · Gegengeprüft: Leyla (Regeln, Zahlen) ✅, Emre (Bilder) ✅ · Freigabe: Norman 🔴
+**Fassung 1.0 · 16.12.2026** · Geschrieben: Felix (Technik) · Gegengeprüft: Leyla (Regeln, Zahlen) ✅, Emre (Bilder) ✅ · Freigabe: Norman ✅ 16.12.2026 · Umgesetzt ✅ (Prüfprotokoll 0.8)
 
 **Statuszeichen:** ✅ erledigt · 🟡 halboffen · 🔴 offen · ⏸ zurückgestellt · ⚪ nicht mehr benötigt
 
@@ -34,7 +34,7 @@ In 0.8 werden Räume **eingerichtet und aufgerüstet**:
 | Einbau Generator | 2 Plätze, 400 €, +10 kW, 3 €/Tag; Stufe 2 „Effizienz“ 300 €, 2 €/Tag |
 | Einbau Wassertank | 1 Platz, 150 €, +30 l/min, 0,5 €/Tag |
 | Einbau Pumpe | 1 Platz, 150 €, +20 l/min (nur mit Tank), 0,5 €/Tag |
-| Zimmerteil Stufe 2 / 3 | 60 € / 150 € je Teil, 2 Std. Einbau, Komfort +3 / +6, Preis +2 € / +4 € |
+| Zimmerteil Stufe 2 / 3 | ~~60 € / 150 €, Preis +2 € / +4 €~~ → **30 € / 70 € je Teil, Komfort +3 / +6, Preis +3 € / +6 €** (Balance Teil G, P6) |
 | Forschung Wohnkomfort 1 | Bett, Boden, Wand Stufe 2 (20 FP, 300 €) |
 | Forschung Sanitär 2 | Bad Stufe 2, Heizung Stufe 2 (25 FP, 400 €) |
 | Forschung Wohnkomfort 2 | alle Teile Stufe 3 (40 FP, 800 €) |
@@ -61,6 +61,9 @@ In 0.8 werden Räume **eingerichtet und aufgerüstet**:
 | P2 | Ölheizkessel und Batteriespeicher kommen später, zusammen mit einer Zentralheizung. In 0.8 gibt es nur Strom und Wasser. |
 | P3 | Aufrüsten geht nur, solange das Zimmer frei ist. Belegte Zimmer werden nach dem Auszug aufgerüstet. |
 | P4 | Bestehende Installationswände behalten ihre Leitungen. „Leer“ gilt nur für neue Wände. |
+| P5 | Alte Spielstände: „Technikraum Strom“ wird Technikraum mit Generator, „Technikraum Wasser“ wird Technikraum mit Wassertank (jetzt 30 statt 50 l/min). |
+| P6 | Balance (Leyla/Felix): Mit 60/150 € und +2/+4 € hätte sich Aufrüsten erst nach 4–6 Jahreszeiten gelohnt. Jetzt 30/70 € und +3/+6 €: knapp 2 Jahreszeiten (Prüffall 98). |
+| P7 | Bedienung: Beim Bau eines Technikraums stehen 5 Ausstattungen zur Wahl (Generator, Tank, Tank+Pumpe, Generator+Tank, alles). Nachrüsten und Aufrüsten per Rechtsklick; im Zimmer öffnet „Aufrüsten…“ die fünf Teile. Belegtes Zimmer: Eintrag grau mit Grund (P3 vereinfacht, kein Vormerken). |
 
 ## 6. Fragen an Norman
 
@@ -71,3 +74,4 @@ Keine. R19 und R20 sind entschieden. Bitte nur **freigeben** oder Änderungen ne
 | Fassung | Datum | Was |
 |---|---|---|
 | 0.1 | 16.12.2026 | Erster Entwurf (Felix), gegengeprüft Leyla, Emre |
+| 1.0 | 16.12.2026 | Freigabe Norman, umgesetzt; Annahmen P5–P7 |

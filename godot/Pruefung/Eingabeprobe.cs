@@ -566,9 +566,15 @@ public static class Eingabeprobe
         var oben = s.Welt.Raumplan.Raeume.First(r => r.Stockwerk == 1 && !r.ImBau);
         await Rechtsklick(s, s.ZuBildschirm(oben.VonM + 0.5, 4.5));
         var menue = s.Ui.Kontextmenue;
-        Pruefe("Rechtsklick auf ein Zimmer: Info, Preis…, Holzofen, Gleichen Raum daneben bauen, Abreißen… ganz unten", menue.Visible
-            && menue.Texte.Count == 5 && menue.Texte[0] == "Info" && menue.Texte[1] == "Preis…" && menue.Texte.Contains("Gleichen Raum daneben bauen")
-            && menue.Texte.Any(t => t.StartsWith("Holzofen")) && menue.Texte[4] == "Abreißen…"); // neue Raeume haben den Ofen schon (A21): „ausbauen…“ steht bei den gefaehrlichen Eintraegen unten
+        Pruefe("Rechtsklick auf ein Zimmer: Info, Preis…, Holzofen, Aufrüsten…, Gleichen Raum daneben bauen, Abreißen… ganz unten", menue.Visible
+            && menue.Texte.Count == 6 && menue.Texte[0] == "Info" && menue.Texte[1] == "Preis…" && menue.Texte.Contains("Gleichen Raum daneben bauen")
+            && menue.Texte.Contains("Aufrüsten…") && menue.Texte.Any(t => t.StartsWith("Holzofen")) && menue.Texte[5] == "Abreißen…"); // neue Raeume haben den Ofen schon (A21): „ausbauen…“ steht bei den gefaehrlichen Eintraegen unten
+        // Bauplan 0.8 Teil C: „Aufrüsten…“ öffnet die Zimmerteile; ohne Forschung grau (Grund im Tipp).
+        await Klick(s, menue.EintragMitte("Aufrüsten…"));
+        Pruefe("Aufrüsten… zeigt Bett, Bad, Heizung, Boden, Wand (0.8)", menue.Visible && menue.Titel.Contains("aufrüsten")
+            && menue.Texte.Count == 5 && menue.Texte.Any(t => t.Contains("Gutes Bett")));
+        await Taste(s, Key.Escape);
+        await Rechtsklick(s, s.ZuBildschirm(oben.VonM + 0.5, 4.5));
         await Taste(s, Key.Escape);
         Pruefe("Esc schließt das Menü, nicht das Pause-Menü", !menue.Visible && !s.Ui.Pausemenue.Visible);
         await Rechtsklick(s, s.ZuBildschirm(oben.VonM + 0.5, 4.5));

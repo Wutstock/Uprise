@@ -34,6 +34,11 @@ public sealed class Regelwerk
     public double BohrtiefeM { get; init; } = 10;
     public double BohrungPreis { get; init; } = 150;
 
+    /// <summary>Fundament-Pflicht (Bauplan 0.8 Teil F): ab diesem Stockwerk oder auf diesen Böden sinkt ein freier Fuß schneller.</summary>
+    public int FundamentAbStockwerk { get; init; } = 3;
+    public IReadOnlyList<string> FundamentBoeden { get; init; } = new[] { "moor" };
+    public double OhneFundamentFaktor { get; init; } = 3;
+
     public double SchraegSichtbarAbGrad { get; init; } = 0.5;
     public double SchraegWarnungAbGrad { get; init; } = 1.5;
     public double KippenAbGrad { get; init; } = 3;
@@ -115,6 +120,9 @@ public sealed class Regelwerk
             Einsinken = d.Boden.Einsinken.OrderBy(e => e.AbAnteil).ToList(),
             BohrtiefeM = d.Boden.BohrtiefeM,
             BohrungPreis = d.Boden.BohrungPreis,
+            FundamentAbStockwerk = d.Boden.FundamentPflicht.AbStockwerk,
+            FundamentBoeden = d.Boden.FundamentPflicht.Boeden,
+            OhneFundamentFaktor = d.Boden.FundamentPflicht.Faktor,
             SchraegSichtbarAbGrad = d.Schraeglage.SichtbarAbGrad,
             SchraegWarnungAbGrad = d.Schraeglage.WarnungAbGrad,
             KippenAbGrad = d.Schraeglage.KippenAbGrad,
@@ -147,6 +155,14 @@ public sealed class Regelwerk
         public List<Einsinkstufe> Einsinken { get; set; } = new();
         public double BohrtiefeM { get; set; } = 10;
         public double BohrungPreis { get; set; } = 150;
+        public PflichtDto FundamentPflicht { get; set; } = new();
+    }
+
+    private sealed class PflichtDto
+    {
+        public int AbStockwerk { get; set; } = 3;
+        public List<string> Boeden { get; set; } = new() { "moor" };
+        public double Faktor { get; set; } = 3;
     }
 
     private sealed class SchraegDto

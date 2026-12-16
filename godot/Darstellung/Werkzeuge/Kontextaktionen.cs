@@ -32,9 +32,13 @@ internal sealed class Kontextaktionen
 
     private Raumplan Plan => _k.Raeume;
 
+    /// <summary>Wo das Menü zuletzt aufging (für das Untermenü „Aufrüsten…“).</summary>
+    private Godot.Vector2 _ort;
+
     public void Oeffnen(Mauspunkt p)
     {
         var (x, y) = p.Meter;
+        _ort = p.Bildschirm;
         var raum = Plan.RaumAm(x, y);
         var (titel, eintraege) =
             AmHausanschluss(x, y) ? Hausanschluss(p)
@@ -100,9 +104,49 @@ internal sealed class Kontextaktionen
                     if (!_k.Baufirma.Ofen(raum.Id, _k.Welt.Heizung.Regeln, out var grund)) _k.Ui.Meldung(grund ?? T("Geht nicht."), fehler: true);
                     _k.Aktualisieren();
                 }, Tipp: T("Im Herbst und Winter braucht der Raum Wärme. Der Hausmeister legt nach.")));
+        // Technikraum: Einbauen/Aufrüsten direkt; Zimmer: ein Eintrag „Aufrüsten…“ öffnet die Teile (Menü bleibt kurz).
+        if (raum.ArtId == Einbauplan.Technikraum) liste.AddRange(Einbauen(raum));
+        else if (art.IstZimmer && !raum.ImBau)
+            liste.Add(new Kontexteintrag(T("Aufrüsten…"), () => _k.Ui.Kontextmenue.Zeigen(_ort, T("{0} aufrüsten", art.Name), Einbauen(raum).ToList()),
+                Tipp: T("Bett, Bad, Heizung, Boden, Wand eine Stufe besser: mehr Komfort, höherer Preis. Nur wenn das Zimmer frei ist.")));
         liste.Add(new Kontexteintrag(T("Gleichen Raum daneben bauen"), () => Daneben(raum)));
         liste.Add(new Kontexteintrag(T("Abreißen…"), () => _abriss.RaumAbreissen(raum.Id), Gefahr: true));
         return (T("{0} ({1} m)", art.Name, raum.BreiteM), liste);
+    }
+
+    /// <summary>
+    /// Bauplan 0.8 Teile B, C: im Technikraum Technik nachrüsten und aufrüsten, im Gästezimmer die Zimmerteile eine Stufe
+    /// höher. Was gerade nicht geht, steht grau da und sagt im Tipp, warum (L13).
+    /// </summary>
+    private IEnumerable<Kontexteintrag> Einbauen(Raum raum)
+    {
+        var w = _k.Welt;
+        var regeln = w.Einbauten.Regeln;
+        Kontexteintrag Eintrag(string text, string? grund, Func<(bool, string?)> tun, string erfolg) =>
+            new(text, grund is null ? () =>
+            {
+                var (ok, warum) = tun();
+                _k.Ui.Meldung(ok ? erfolg : warum ?? T("Geht nicht."), fehler: !ok);
+                _k.Aktualisieren();
+            } : null, Tipp: grund);
+        if (raum.ArtId == Einbauplan.Technikraum)
+        {
+            int frei = w.Einbauten.Plaetze(raum) - w.Einbauten.Belegt(raum.Id);
+            foreach (var art in regeln.Technik)
+            {
+                string? grund = w.Einbauten.PasstIn(raum.BreiteM, w.Einbauten.Von(raum.Id).Where(e => !regeln[e.ArtId].IstZimmerteil)
+                    .Select(e => e.ArtId).Append(art.Id));
+                yield return Eintrag(T("{0} einbauen ({1}, {2} Platz, frei: {3})", art.Name, Mass.Euro(art.Euro), art.Plaetze, frei), grund,
+                    () => (w.Einbauen(raum.Id, art.Id, out var g), g), T("{0} eingebaut.", art.Name));
+            }
+        }
+        foreach (var art in raum.ArtId == Einbauplan.Technikraum ? regeln.Technik : Plan.Katalog[raum.ArtId].IstZimmer ? regeln.Zimmerteile : Enumerable.Empty<Einbauart>())
+        {
+            int stufe = w.Einbauten.Stufe(raum.Id, art.Id);
+            if (stufe == 0 || art.Stufe(stufe + 1) is not { } neu) continue;
+            yield return Eintrag(T("Aufrüsten: {0} → {1} ({2})", art.NameIn(stufe), neu.Name, Mass.Euro(neu.Euro)), w.AufruestenGrund(raum.Id, art.Id),
+                () => (w.Aufruesten(raum.Id, art.Id, out var g), g), T("Aufgerüstet: {0}.", neu.Name));
+        }
     }
 
     private (string, List<Kontexteintrag>) Frei(double x, double y)

@@ -322,22 +322,10 @@ def abstellraum(r):
     r.lichter += m.deckenlampe(r.cv, r.w // 2, 0, rng, an=not r.kaputt)
 
 
-def technik(r, generator):
-    """Technikraum (Stufe 0.7b Teil C): Betonwand, Generator mit Kanister oder Wassertank mit Pumpe, Schaltkasten."""
+def technik(r):
+    """Technikraum (Stufe 0.8, Norman R19): leerer Betonraum mit Schaltkasten; die Einbauten (Generator, Tank, Pumpe)
+    zeichnet das Spiel als eigene Bilder darueber, je nach Einbau und Stufe (siehe einbau_bild)."""
     rng = r.rng
-    if generator:
-        teile = mit_optionen(r, [('gen', 34)], [('kanister', 10, 1.0), ('kanister2', 10, 0.5)])
-    else:
-        teile = mit_optionen(r, [('tank', 44)], [])
-    reihe = r.reihe(teile, [['gen', 'kanister', 'kanister2', 'tank']])
-    for name in reihe:
-        x = r.pos[name]
-        if name == 'gen':
-            m.generator(r.cv, r.mx(x, 34), r.fy, rng, an=not r.kaputt)
-        elif name.startswith('kanister'):
-            m.kanister(r.cv, r.mx(x, 9), r.fy)
-        elif name == 'tank':
-            m.wassertank(r.cv, r.mx(x, 44), r.fy, rng)
     m.schaltkasten(r.cv, r.x0 + 3, 18)
     r.lichter += m.deckenlampe(r.cv, r.w // 2, 0, rng, an=not r.kaputt)
 
@@ -419,9 +407,29 @@ EINRICHTUNG = {
     'abstellraum': abstellraum,
     'imbiss': imbiss,
     'planungsbuero': planungsbuero,
-    'technik_strom': lambda r: technik(r, True),
-    'technik_wasser': lambda r: technik(r, False),
+    'technikraum': technik,
 }
+
+
+# Einbauten im Technikraum (Bauplan 0.8 Teil B/G): ein Bild je Einbau und Stufe, Breite = Plaetze x 1 m.
+EINBAU_H = 60
+
+
+def einbau_bild(art, stufe, plaetze):
+    """Ein Einbau steht unten auf dem Boden des Bildes (Hoehe EINBAU_H); das Spiel setzt ihn auf seinen Platz."""
+    cv = Leinwand(plaetze * PPM, EINBAU_H)
+    rng = random.Random(startzahl('einbau', art, stufe))
+    fy = EINBAU_H
+    if art == 'generator':
+        m.generator(cv, 4, fy, rng, effizient=stufe >= 2)
+        m.kanister(cv, 44, fy)
+        if stufe < 2:
+            m.kanister(cv, 54, fy)
+    elif art == 'wassertank':
+        m.wassertank(cv, 3, fy, rng, pumpe_dabei=False)
+    elif art == 'pumpe':
+        m.pumpe(cv, 8, fy, stark=stufe >= 2)
+    return cv
 
 
 def raum_zeichnen(art, breite_m, variante, stufe):

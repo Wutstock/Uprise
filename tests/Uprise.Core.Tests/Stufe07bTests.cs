@@ -29,7 +29,8 @@ public class Stufe07bTests
         double vorher = w.Versorgung.Gesamtleistung(Medium.Strom);
         double kostenVorher = w.Versorgung.Tagesposten(1).Sum(p => p.Betrag);
         var r = Kaputtes(w);
-        w.Raumplan.Aendern(r with { Kaputt = false, ArtId = "technik_strom" });
+        w.Raumplan.Aendern(r with { Kaputt = false, ArtId = Einbauplan.Technikraum });
+        w.Einbauten.Setzen(r.Id, new[] { new Einbau("generator") }); // seit 0.8: ein Technikraum mit Einbauten
         Assert.True(w.Versorgung.Angeschlossen(w.Raumplan.Finde(r.Id)!, Medium.Strom));
         Assert.Equal(vorher + 10, w.Versorgung.Gesamtleistung(Medium.Strom), 6);
         double mehr = w.Versorgung.Tagesposten(1).Sum(p => p.Betrag) - kostenVorher;
@@ -42,7 +43,8 @@ public class Stufe07bTests
     {
         var w = Motel();
         var r = Kaputtes(w);
-        w.Raumplan.Aendern(r with { Kaputt = false, ArtId = "technik_wasser" });
+        w.Raumplan.Aendern(r with { Kaputt = false, ArtId = Einbauplan.Technikraum });
+        w.Einbauten.Setzen(r.Id, new[] { new Einbau("wassertank") });
         w.Leitungen.Leeren();
         Assert.Equal(0, w.Versorgung.Zusatzleistung(Medium.Wasser));
         Assert.Contains("nicht angeschlossen", w.Auskunft.Raum(w.Raumplan.Finde(r.Id)!, w.Kalender.Jahreszeit));
@@ -53,13 +55,13 @@ public class Stufe07bTests
     {
         var w = Leer(Bodenkarte.Einheitlich("fels"));
         int x = w.Bauwerk.Grundstueck.BreiteMeter - 4;
-        var a = w.Raumbau.Anbieten("technik_strom", x, x + 2, Raumplan.KellerStockwerk);
+        var a = w.Raumbau.Anbieten(Einbauplan.Technikraum, x, x + 2, Raumplan.KellerStockwerk);
         Assert.True(a.Moeglich, a.Grund);
         Assert.Equal(600, a.AushubEuro, 6);
-        Assert.Equal(250 + 600, a.AusbauEuro, 6);
+        Assert.Equal(150 + 600, a.AusbauEuro, 6);
         Assert.Empty(a.NeueTeile);
-        Assert.Equal(6 * 1.5, a.BauzeitStunden, 6);
-        var oben = w.Raumbau.Anbieten("technik_strom", x, x + 2, 0);
+        Assert.Equal(4 * 1.5, a.BauzeitStunden, 6);
+        var oben = w.Raumbau.Anbieten(Einbauplan.Technikraum, x, x + 2, 0);
         Assert.Equal(0, oben.AushubEuro);
     }
 
@@ -129,8 +131,8 @@ public class Test07bRueckmeldungTests
     {
         var w = Kranich();
         Assert.Equal(10, w.Versorgung.Zusatzleistung(Medium.Strom), 6);
-        Assert.Equal(50, w.Versorgung.Zusatzleistung(Medium.Wasser), 6);
-        Assert.All(w.Raumplan.Raeume.Where(r => r.ArtId.StartsWith("technik")), r => Assert.True(w.Raumplan.Erreichbar(r)));
+        Assert.Equal(30, w.Versorgung.Zusatzleistung(Medium.Wasser), 6); // 0.8: Wassertank 30 l/min (vorher 50); angeschlossen ist einer
+        Assert.All(w.Raumplan.Raeume.Where(r => r.ArtId == Einbauplan.Technikraum), r => Assert.True(w.Raumplan.Erreichbar(r)));
         // Das alte Bleirohr (25 l/min) ist das Nadelöhr – das muss als Warnung kommen, sonst wirkt der Tank „nicht angeschlossen“.
         Assert.Contains(w.Versorgung.MeldungenAbholen(), m => m.Text.Contains("Wasserrohr zu dünn"));
     }

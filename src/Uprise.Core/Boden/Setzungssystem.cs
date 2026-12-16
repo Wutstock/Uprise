@@ -39,7 +39,15 @@ public sealed class Setzungssystem : ISpielsystem
     private void Einsinken(List<Meldung> meldungen)
     {
         if (_bw.Statik.Fehler is not null) return;
-        if (!Gruendungsrechnung.Einsinken(_bw.Gruendungen(), _bw.Setzungen, 1.0)) return;
+        var gruendungen = _bw.Gruendungen();
+        // Bauplan 0.8 Teil F: einmal warnen, wenn Füße ohne Pflicht-Fundament schneller sinken.
+        var fehlt = gruendungen.FirstOrDefault(g => g.FehltFundament && g.CmJeTag > 0);
+        if (fehlt is not null && !_fundamentGemeldet)
+            meldungen.Add(new Meldung(Meldungsart.Warnung,
+                T("Fundament fehlt: Ab dem 3. Stock oder auf Moor sinken Stützen ohne Fundament dreimal so schnell ein. Abhilfe: unter die Stützen ein Fundament bauen."),
+                fehlt.XVon / (double)Punkt.ViertelJeMeter, 0));
+        _fundamentGemeldet = fehlt is not null;
+        if (!Gruendungsrechnung.Einsinken(gruendungen, _bw.Setzungen, 1.0)) return;
         _bw.Grundstueck.SetzungGeaendert();
 
         var neu = _bw.Statik;
@@ -58,6 +66,8 @@ public sealed class Setzungssystem : ISpielsystem
         }
         Stufe = stufe;
     }
+
+    private bool _fundamentGemeldet;
 
     private int StufeVon(double grad) =>
         grad >= _bw.Regeln.KippenAbGrad ? 3

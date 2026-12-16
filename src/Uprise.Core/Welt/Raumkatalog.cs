@@ -72,6 +72,20 @@ public sealed class Raumkatalog
     public IReadOnlyList<string> Bauleiste() =>
         new[] { Gaestezimmer }.Concat(Alle.Where(a => !a.IstWeg && !a.IstZimmer).Select(a => a.Id)).ToList();
 
+    /// <summary>
+    /// Baumenü in Gruppen (Bauplan 0.8 Teil E, Normans Test 0.7b): Wohnen (Gästezimmer), Betrieb, Technik.
+    /// Wege stehen weiter als eigene Gruppe oben in der Leiste.
+    /// </summary>
+    public IReadOnlyList<(string Name, IReadOnlyList<string> Ids)> BauleisteGruppen()
+    {
+        var leiste = Bauleiste();
+        string Gruppe(string id) => id == Gaestezimmer ? "zimmer" : this[id].Gruppe;
+        return new[] { ("zimmer", T("Wohnen")), ("betrieb", T("Betrieb")), ("technik", T("Technik")) }
+            .Select(g => (g.Item2, (IReadOnlyList<string>)leiste.Where(id => Gruppe(id) == g.Item1).ToList()))
+            .Concat(new[] { (T("Sonstiges"), (IReadOnlyList<string>)leiste.Where(id => Gruppe(id) is not ("zimmer" or "betrieb" or "technik")).ToList()) })
+            .Where(g => g.Item2.Count > 0).ToList();
+    }
+
     public static Raumkatalog Standard()
     {
         using var strom = Assembly.GetExecutingAssembly().GetManifestResourceStream("Daten/raumarten.json")

@@ -771,9 +771,10 @@ def schreibtisch(cv, x, fy, w, rng):
 
 # ---------- Technikraum (Stufe 0.7b, Emre 13.12.2026) ----------
 
-def generator(cv, x, fy, rng, an=True):
-    """Diesel-Generator 34 px: Gehaeuse mit Schlitzen, Auspuff, gelber Blitz, Kontrolllampe."""
-    g = P['steel']
+def generator(cv, x, fy, rng, an=True, effizient=False):
+    """Diesel-Generator 34 px: Gehaeuse mit Schlitzen, Auspuff, gelber Blitz, Kontrolllampe.
+    Effizienz-Stufe (0.8): gruenes Gehaeuse statt grauem."""
+    g = [hexc(c) for c in ('1f4a2e', '2f6e45', '3f8f5a', '62b07c')] if effizient else P['steel']
     cv.rect(x, fy - 26, 34, 26, g[1]); cv.outline(x, fy - 26, 34, 26, g[0])
     cv.hline(x + 1, fy - 25, 32, g[3]); cv.rect(x + 2, fy - 3, 30, 2, P['iron'][1])
     for i in range(4):
@@ -790,17 +791,26 @@ def kanister(cv, x, fy):
     cv.rect(x + 6, fy - 14, 2, 2, hexc('6e1a12'))
 
 
-def wassertank(cv, x, fy, rng):
-    """Wassertank 26 px mit Fuellstrich, daneben Pumpe und Rohr."""
+def wassertank(cv, x, fy, rng, pumpe_dabei=True):
+    """Wassertank 26 px mit Fuellstrich, daneben (bis 0.7b) Pumpe und Rohr."""
     b = [hexc(c) for c in ('1d3d52', '2f5f7e', '3f7fa6', '6aa8cc')]
     cv.rect(x, fy - 52, 26, 52, b[2]); cv.outline(x, fy - 52, 26, 52, b[0])
     cv.rect(x + 2, fy - 50, 3, 48, b[3]); cv.hline(x + 1, fy - 40, 24, b[0]); cv.hline(x + 1, fy - 12, 24, b[0])
     cv.vline(x + 20, fy - 36, 22, hexc('bfe3f5'))  # Schauglas
     for t in range(0, 22, 5):
         cv.p(x + 21, fy - 36 + t, b[0])
-    cv.rect(x + 26, fy - 8, 6, 3, P['metal'][0])
-    cv.rect(x + 31, fy - 14, 12, 14, P['metal'][1]); cv.outline(x + 31, fy - 14, 12, 14, P['metal'][0])
-    cv.rect(x + 34, fy - 11, 6, 6, P['metal'][0])
+    cv.rect(x + 26, fy - 8, 4, 3, P['metal'][0])
+    if pumpe_dabei:
+        pumpe(cv, x + 30, fy)
+
+
+def pumpe(cv, x, fy, stark=False):
+    """Pumpe 14 px (0.8): Motorblock mit Rohrstutzen; die starke Stufe bekommt ein blaues Typschild."""
+    cv.rect(x, fy - 8, 3, 3, P['metal'][0])
+    cv.rect(x + 2, fy - 14, 12, 14, P['metal'][1]); cv.outline(x + 2, fy - 14, 12, 14, P['metal'][0])
+    cv.rect(x + 5, fy - 11, 6, 6, P['metal'][0])
+    if stark:
+        cv.rect(x + 5, fy - 4, 6, 2, hexc('3f7fa6'))
 
 
 def schaltkasten(cv, x, y):

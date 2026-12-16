@@ -75,7 +75,8 @@ public sealed record Gruendung(
     Bodenart Links,
     Bodenart Rechts,
     double CmJeTagLinks,
-    double CmJeTagRechts)
+    double CmJeTagRechts,
+    bool FehltFundament = false)
 {
     public double DruckKNm2 => FlaecheM2 > 0 ? Math.Max(0, LastKN) / FlaecheM2 : 0;
 
@@ -121,6 +122,7 @@ public static class Gruendungsrechnung
         }
 
         var fuesse = bauteile.Where(b => b.IstSenkrecht && b.Start.Y == 0).ToLookup(b => b.Start.X);
+        bool hoch = Hoch(bauteile, regeln);
         foreach (var (x, last) in lastJeFuss)
         {
             double dicke = fuesse[x]
@@ -128,7 +130,11 @@ public static class Gruendungsrechnung
                 .DefaultIfEmpty(0).Max();
             if (dicke <= 0) dicke = 0.2;
             double xm = x / (double)Punkt.ViertelJeMeter;
-            ergebnis.Add(Neu(null, x, x, 0, dicke * Materialkatalog.GebaeudetiefeMeter, last, xm, xm));
+            var g = Neu(null, x, x, 0, dicke * Materialkatalog.GebaeudetiefeMeter, last, xm, xm);
+            // Bauplan 0.8 Teil F (R20-2): hoher Bau oder Moor ohne Fundament sinkt schneller.
+            if (hoch || regeln.FundamentBoeden.Contains(g.Boden.Id))
+                g = g with { CmJeTagLinks = g.CmJeTagLinks * regeln.OhneFundamentFaktor, CmJeTagRechts = g.CmJeTagRechts * regeln.OhneFundamentFaktor, FehltFundament = true };
+            ergebnis.Add(g);
         }
         return ergebnis;
 
@@ -142,6 +148,11 @@ public static class Gruendungsrechnung
             return new Gruendung(id, von, bis, tiefe, flaeche, last, links, rechts, cmL, cmR);
         }
     }
+
+    /// <summary>Reicht der Bau bis ins Stockwerk, ab dem ein Fundament Pflicht ist (Teil F)?</summary>
+    public static bool Hoch(IEnumerable<Bauteil> bauteile, Regelwerk regeln) =>
+        bauteile.Select(b => Math.Max(b.Start.Y, b.Ende.Y)).DefaultIfEmpty(0).Max()
+        > regeln.FundamentAbStockwerk * Raster.StockwerkMeter * Punkt.ViertelJeMeter;
 
     /// <summary>Laesst jede Gruendung um ihr Einsinken in dieser Zeit tiefer sinken. Gibt an, ob sich etwas bewegt hat.</summary>
     public static bool Einsinken(IReadOnlyList<Gruendung> gruendungen, Setzungen setzungen, double spielstunden)

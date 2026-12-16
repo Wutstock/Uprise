@@ -1,0 +1,100 @@
+using Uprise.Core.Versorgung;
+
+namespace Uprise.Core.Welt;
+
+/// <summary>Eine Aufrüst-Stufe (ab Stufe 2): Name, Preis, nötige Forschung, neue Betriebskosten (Technik).</summary>
+public sealed record Einbaustufe(string Name, double Euro, string? Forschung, double? KostenJeTag, double Komfort, double Preis);
+
+/// <summary>
+/// Eine Einbau-Art (Bauplan 0.8 Teil A): Technik-Einbau im Technikraum (Plätze, Leistung, Kosten) oder Zimmerteil
+/// (Bett, Bad …, ohne Plätze, nur Stufen). Stufe 1 = Grundausstattung; <see cref="Stufen"/>[0] = Stufe 2.
+/// </summary>
+public sealed record Einbauart(string Id, string Name, bool IstZimmerteil, int Plaetze, double Euro, Medium? Medium, double Leistung,
+    double KostenJeTag, string? Braucht, IReadOnlyList<Einbaustufe> Stufen)
+{
+    public int HoechsteStufe => Stufen.Count + 1;
+
+    public Einbaustufe? Stufe(int stufe) => stufe >= 2 && stufe - 2 < Stufen.Count ? Stufen[stufe - 2] : null;
+
+    public string NameIn(int stufe) => Stufe(stufe)?.Name ?? Name;
+
+    /// <summary>Betriebskosten am Tag in dieser Stufe (die letzte Stufe mit eigenem Wert gilt).</summary>
+    public double KostenIn(int stufe) =>
+        Enumerable.Range(2, Math.Max(0, stufe - 1)).Select(Stufe).LastOrDefault(s => s?.KostenJeTag is not null)?.KostenJeTag ?? KostenJeTag;
+}
+
+/// <summary>Werte aus <c>Daten/einbauten.json</c> (Bauplan 0.8, Konzept „Technik und Aufrüsten“).</summary>
+public sealed class Einbauregeln
+{
+    private readonly Dictionary<string, Einbauart> _arten;
+
+    private Einbauregeln(IEnumerable<Einbauart> arten, double platzJeMeter)
+    {
+        _arten = arten.ToDictionary(a => a.Id);
+        PlatzJeMeter = platzJeMeter;
+    }
+
+    /// <summary>R19-1 (Norman 13.12.2026): 1 Platz je Meter Breite.</summary>
+    public double PlatzJeMeter { get; }
+
+    public IEnumerable<Einbauart> Technik => _arten.Values.Where(a => !a.IstZimmerteil);
+
+    public IEnumerable<Einbauart> Zimmerteile => _arten.Values.Where(a => a.IstZimmerteil);
+
+    public Einbauart? Finde(string id) => _arten.GetValueOrDefault(id);
+
+    public Einbauart this[string id] => _arten[id];
+
+    public static Einbauregeln Standard() => AusJson(Datenquelle.Text("einbauten.json"));
+
+    public static Einbauregeln AusJson(string json)
+    {
+        var d = Datenquelle.Json<DateiDto>(json);
+        var technik = d.Technik.Select(t => new Einbauart(t.Id, t.Name, false, t.Plaetze, t.Euro,
+            t.Medium == "wasser" ? Versorgung.Medium.Wasser : Versorgung.Medium.Strom, t.Leistung, t.KostenJeTag, t.Braucht,
+            t.Stufen.Select(s => new Einbaustufe(s.Name, s.Euro, s.Forschung, s.KostenJeTag, 0, 0)).ToList()));
+        var teile = d.Zimmerteile.Select(t => new Einbauart(t.Id, t.Name, true, 0, 0, null, 0, 0, null,
+            t.Stufen.Select((s, i) =>
+            {
+                var z = i < d.ZimmerStufen.Count ? d.ZimmerStufen[i] : new ZimmerstufeDto();
+                return new Einbaustufe(s.Name, z.Euro, s.Forschung, null, z.Komfort, z.Preis);
+            }).ToList()));
+        return new Einbauregeln(technik.Concat(teile), d.PlatzJeMeter);
+    }
+
+    private sealed class DateiDto
+    {
+        public double PlatzJeMeter { get; set; } = 1;
+        public List<ArtDto> Technik { get; set; } = new();
+        public List<ArtDto> Zimmerteile { get; set; } = new();
+        public List<ZimmerstufeDto> ZimmerStufen { get; set; } = new();
+    }
+
+    private sealed class ArtDto
+    {
+        public string Id { get; set; } = "";
+        public string Name { get; set; } = "";
+        public int Plaetze { get; set; } = 1;
+        public double Euro { get; set; }
+        public string Medium { get; set; } = "strom";
+        public double Leistung { get; set; }
+        public double KostenJeTag { get; set; }
+        public string? Braucht { get; set; }
+        public List<StufeDto> Stufen { get; set; } = new();
+    }
+
+    private sealed class StufeDto
+    {
+        public string Name { get; set; } = "";
+        public double Euro { get; set; }
+        public string? Forschung { get; set; }
+        public double? KostenJeTag { get; set; }
+    }
+
+    private sealed class ZimmerstufeDto
+    {
+        public double Euro { get; set; }
+        public double Komfort { get; set; }
+        public double Preis { get; set; }
+    }
+}

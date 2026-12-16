@@ -1,3 +1,4 @@
+using static Uprise.Core.Texte.Sprache;
 using Uprise.Core.Belegschaft;
 using Uprise.Core.Boden;
 using Uprise.Core.Gaeste;
@@ -61,6 +62,13 @@ public sealed class Spielwelt
         Forschung.Abgeschlossen += _ => Versorgung.Haus.Auffrischen();
         Gaeste.Forschungsfaktor = Forschung.Faktor;
         Baufirma.Tempo = () => Forschung.Faktor("bau");
+        // Bauplan 0.8 (Norman R19/R20): Einbauten im Technikraum, aufgerüstete Zimmerteile.
+        Einbauten = new Einbauplan(Einbauregeln.Standard(), Raumplan) { Erforscht = id => Art != Spielart.Motel || Forschung.Erforscht(id), ForschungName = id => Forschung.Regeln.Finde(id)?.Name ?? id };
+        Versorgung.Erzeugung = Einbauten.Leistung;
+        Versorgung.Erzeugerkosten = Einbauten.Kosten;
+        Einbauten.Geaendert += Versorgung.Auffrischen;
+        Raumplan.Geaendert += Versorgung.Auffrischen;
+        Gaeste.Markt.Aufpreis = r => Einbauten.Zimmerplus(r.Id).Preis;
         Betriebskosten.Versorgung = Versorgung;
         Gaeste.OhneStromFaktor = versorgungsregeln.RezeptionOhneStrom;
         Heizung = new Heizung(Heizregeln.Standard(), Raumplan);
@@ -92,8 +100,9 @@ public sealed class Spielwelt
         };
         Gaeste.Gesundheit = r => Art != Spielart.Motel ? null
             : Raumklima.Gesundheit(r, SchmutzFuerGast(r), Muell.Stinkt(r, Kalender.Jahreszeit));
-        Gaeste.Komfortabzug = r => Art != Spielart.Motel ? 0 : Waerme.Komfortabzug(r, Kalender.Jahreszeit) - Raumklima.Fensterbonus(r) + SchmutzFuerGast(r);
-        Raumbau = new Raumbau(bauwerk, Raumplan, Baufirma);
+        Gaeste.Komfortabzug = r => (Art != Spielart.Motel ? 0 : Waerme.Komfortabzug(r, Kalender.Jahreszeit) - Raumklima.Fensterbonus(r) + SchmutzFuerGast(r))
+            - Einbauten.Zimmerplus(r.Id).Komfort; // aufgerüstete Zimmerteile (0.8 Teil C)
+        Raumbau = new Raumbau(bauwerk, Raumplan, Baufirma) { Einbauplan = Einbauten };
         Zeit = new Zeitlauf(bauwerk);
         Kalendersystem = new Kalendersystem(bauwerk);
         Instandhaltung = new Instandhaltung(bauwerk, Raumplan, Kasse);
@@ -418,11 +427,36 @@ public sealed class Spielwelt
         return true;
     }
 
+    /// <summary>Technik nachrüsten (Bauplan 0.8 Teil B): Platz, Voraussetzung, Geld; nur in einem fertigen Technikraum.</summary>
+    public bool Einbauen(int raumId, string artId, out string? grund)
+    {
+        grund = Raumplan.Finde(raumId) is not { ImBau: false } r ? T("Der Raum ist noch nicht fertig.") : null;
+        return grund is null && Einbauten.Einbauen(Raumplan.Finde(raumId)!, artId, Kasse, out grund);
+    }
+
+    /// <summary>Einbau oder Zimmerteil eine Stufe höher (Bauplan 0.8 Teile B, C); Zimmer nur, wenn gerade niemand darin wohnt (P3).</summary>
+    public bool Aufruesten(int raumId, string artId, out string? grund)
+    {
+        if (Raumplan.Finde(raumId) is not { ImBau: false } r)
+        {
+            grund = T("Der Raum ist noch nicht fertig.");
+            return false;
+        }
+        return Einbauten.Aufruesten(r, artId, Kasse, Gaeste.BelegteZimmer.Contains(raumId), out grund);
+    }
+
+    /// <summary>Warum ein Teil gerade nicht aufgerüstet werden kann (null = es geht).</summary>
+    public string? AufruestenGrund(int raumId, string artId) => Raumplan.Finde(raumId) is { ImBau: false } r
+        ? Einbauten.AufruestenGrund(r, artId, Gaeste.BelegteZimmer.Contains(raumId)) : T("Der Raum ist noch nicht fertig.");
+
     /// <summary>Kalender eine Minute vor jetzt; im Tagesabschluss (0:00) ist das der gestrige Tag.</summary>
     private Kalender Gestern => new(Math.Max(0, Bauwerk.Spielminuten - 1));
 
     /// <summary>Standard-Tragwerk und Kosten fuer neue Raeume.</summary>
     public Raumbau Raumbau { get; }
+
+    /// <summary>Einbauten und aufgerüstete Zimmerteile (Bauplan 0.8).</summary>
+    public Einbauplan Einbauten { get; }
 
     public Zeitlauf Zeit { get; }
 

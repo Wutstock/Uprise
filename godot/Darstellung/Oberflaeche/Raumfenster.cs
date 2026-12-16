@@ -66,7 +66,8 @@ public partial class Raumfenster : PanelContainer
         foreach (var a in angebote)
         {
             var art = plan.Katalog[a.ArtId];
-            string text = T("{0} · {1} · {2}", art.Name, Mass.Euro(a.GesamtEuro), Mass.Bauzeit(a.BauzeitStunden, a.AushaertenTage))
+            string schluessel = Schluessel(a);
+            string text = T("{0} · {1} · {2}", Knopfname(a, art.Name), Mass.Euro(a.GesamtEuro), Mass.Bauzeit(a.BauzeitStunden, a.AushaertenTage))
                 + (!a.Knapp ? "" : mitStelle && a.Stellen.Count > 0
                     ? T("  ⚠ Hohe Belastung: {0}", Uprise.Core.Bauteil.ArtName(a.Stellen[0].Art))
                     : T("  ⚠ Das wird knapp"));
@@ -79,7 +80,7 @@ public partial class Raumfenster : PanelContainer
             k.Disabled = !a.Moeglich;
             k.Alignment = HorizontalAlignment.Left;
             if (a.Knapp) k.AddThemeColorOverride("font_color", new Color("ffc04a"));
-            _knoepfe[a.ArtId] = k;
+            _knoepfe[schluessel] = k;
             _liste.AddChild(k);
             // Gesperrt: der Grund steht klein direkt darunter, nicht nur im Tipp (Norman 09.12.2026, T-38; Leitplanke L13).
             if (!a.Moeglich && a.Grund is { } grund && angebote.Count > 1)
@@ -87,12 +88,22 @@ public partial class Raumfenster : PanelContainer
                 var zeile = new Label { Text = "   " + grund, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(360, 0) };
                 SchriftSetzen(zeile, 12);
                 zeile.AddThemeColorOverride("font_color", new Color("b0a89a"));
-                _gruende[a.ArtId] = zeile;
+                _gruende[schluessel] = zeile;
                 _liste.AddChild(zeile);
             }
         }
         Visible = true;
     }
+
+    /// <summary>Technikraum in mehreren Ausstattungen (Bauplan 0.8): Schlüssel „technikraum+generator+wassertank“.</summary>
+    internal static string Schluessel(Raumangebot a) => string.Join("+", a.Einbauliste.Prepend(a.ArtId));
+
+    /// <summary>Einbauten-Namen für Knopf und Meldung, z. B. „Technikraum mit Generator + Wassertank“.</summary>
+    public Func<string, string>? EinbauName { get; set; }
+
+    private string Knopfname(Raumangebot a, string artName) => a.Einbauliste.Count == 0
+        ? artName + (a.ArtId == Uprise.Core.Welt.Einbauplan.Technikraum ? T(" (leer)") : "")
+        : T("{0} mit {1}", artName, string.Join(" + ", a.Einbauliste.Select(e => EinbauName?.Invoke(e) ?? e)));
 
     private static string TragwerkText(Raumangebot a, string material)
     {
@@ -158,7 +169,7 @@ public partial class Raumfenster : PanelContainer
     {
         if (GeldPruefen?.Invoke(a) is { } grund)
         {
-            if (_knoepfe.TryGetValue(a.ArtId, out var k))
+            if (_knoepfe.TryGetValue(Schluessel(a), out var k))
             {
                 var blinken = k.CreateTween().SetLoops(3);
                 blinken.TweenProperty(k, "modulate", new Color(1, 0.35f, 0.3f), 0.12);

@@ -154,23 +154,8 @@
    },
    "wandstueckX": 1568
   },
-  "technik_strom": {
-   "datei": "raeume/technik_strom.png",
-   "spaltenX": {
-    "2": 0,
-    "3": 64,
-    "4": 160,
-    "5": 288,
-    "6": 448,
-    "7": 640,
-    "8": 864,
-    "9": 1120,
-    "10": 1408
-   },
-   "wandstueckX": 1728
-  },
-  "technik_wasser": {
-   "datei": "raeume/technik_wasser.png",
+  "technikraum": {
+   "datei": "raeume/technikraum.png",
    "spaltenX": {
     "2": 0,
     "3": 64,
@@ -240,5 +225,11 @@
   "zwischendecke": "kacheln/zwischendecke.png",
   "hausanschluss": "kacheln/hausanschluss.png",
   "russ": "kacheln/russ.png"
+ },
+ "einbauten": {
+  "generator_1": "kacheln/einbau_generator_1.png",
+  "generator_2": "kacheln/einbau_generator_2.png",
+  "wassertank_1": "kacheln/einbau_wassertank_1.png",
+  "pumpe_1": "kacheln/einbau_pumpe_1.png"
  }
 }
