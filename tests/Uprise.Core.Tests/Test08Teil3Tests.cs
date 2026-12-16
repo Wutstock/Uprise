@@ -87,6 +87,12 @@ public class Test08Teil3Tests
         var geplant = w.Leitungen.Alle.Where(l => l.Medium == Medium.Strom && !l.Fertig).ToList();
         Assert.Equal(9, geplant.Count); // 12 Meter minus 3 im Loch
         Assert.DoesNotContain(geplant, l => l.Start.X >= P(4, 0).X && l.Ende.X <= P(7, 0).X);
+        // Norman 16.12.2026: Einsturz = Fehlplanung, für die verlorenen Meter gibt es kein Geld zurück.
+        var auftrag = w.Baufirma.Auftraege.Single();
+        int vorher = w.Kasse.Buchungen.Count;
+        w.Zeit.Voranschreiten(auftrag.Schritte.Sum(s => s.Stunden) + 1);
+        Assert.Empty(w.Baufirma.Auftraege);
+        Assert.DoesNotContain(w.Kasse.Buchungen.Skip(vorher), b => b.Text.StartsWith("Erstattung"));
     }
 
     [Fact]
