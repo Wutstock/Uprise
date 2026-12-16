@@ -1,6 +1,6 @@
 # Bauplan Stufe 0.9 – Vom Motel zum kleinen Tower
 
-Fassung 0.1 (Entwurf) · 17.12.2026 · geschrieben von Felix, gegengeprüft von Leyla · **wartet auf Normans Freigabe** 🟡
+Fassung 0.2 · 17.12.2026 · geschrieben von Felix, gegengeprüft von Leyla · R23 und R24 entschieden · **wartet auf Normans Freigabe** 🟡
 
 ## 1. Worum es geht (für Norman)
 
@@ -11,7 +11,7 @@ Mit 0.9 soll die **erste spielbare Version** fertig werden, so wie sie die Roadm
 1. **Aufzug** – macht obere Stockwerke für Gäste gut erreichbar (Wartezeit statt langer Treppenwege).
 2. **Restaurant** – der große Bruder des Imbisses, braucht mehr Platz und Personal, bringt mehr je Gast und mehr Ruf.
 3. **Höhere Zimmer sind mehr wert** – Aussicht: ab dem 2. Stock zahlen Gäste etwas mehr.
-4. **Fairness aus dem Jahreslauf** – Setzung mit Vorwarnung (falls R23-2 ja), Imbiss-Zahlen (R23-1), zweites Spieljahr messen.
+4. **Fairness aus dem Jahreslauf** – Setzung mit Vorwarnung und Imbiss 11 € je Gast sind schon umgesetzt (R23, repo PR 79); bleibt: zweites Spieljahr messen.
 
 Ohne neue Grafik-Stile und ohne Ton; neue Räume bekommen Pixelbilder im bisherigen Stil (Emre, klein).
 
@@ -23,7 +23,7 @@ Ohne neue Grafik-Stile und ohne Ton; neue Räume bekommen Pixelbilder im bisheri
 | B | Wegenetz: Aufzug verbindet alle Stockwerke, die er durchläuft; Weg = kürzer von Treppe oder Aufzug (Wegmeter + Wartezeit) | Felix |
 | C | Restaurant: Raumart ab 6 m, Forschung „Gastronomie 1“, 2 Kräfte, Gewinn je Gast höher als Imbiss, Reichweite größer, Ruf-Bonus | Leyla (Zahlen), Felix |
 | D | Aussicht: Zimmer ab Stockwerk 2 +1 € je Stockwerk (höchstens +5 €), in der Gerätekarte/Raumkarte sichtbar | Leyla |
-| E | Setzung in kleinen Schritten (nur wenn Norman R23-2 „ja“): höchstens 0,5 cm je Spielstunde, Warnung vor dem Bruch | Felix |
+| E | ✅ Vorgezogen (R23-2, PR 79): Setzung höchstens 1 mm je Spielstunde, Decke knarzt vor dem Bruch | Felix |
 | F | Bilder: Aufzug (Schacht, Kabine fährt), Restaurant | Emre |
 | G | Balance: Prüffälle 46/60/69/85 auf die neue Bauliste (Treppe im Erdgeschoss), zweites Spieljahr messen | Leyla, Felix |
 
@@ -36,18 +36,18 @@ Ohne neue Grafik-Stile und ohne Ton; neue Räume bekommen Pixelbilder im bisheri
 | 101 | Aufzug ohne Strom | fährt nicht, Gäste nehmen die Treppe, Raumkarte sagt warum |
 | 102 | Restaurant | trägt sich ab etwa 10 belegten Zimmern, bringt mehr Ruf als der Imbiss |
 | 103 | Aussicht | gleiches Zimmer im 3. Stock bringt 2 € mehr je Nacht als im 1. Stock |
-| 104 | Setzung (falls E) | zwischen erster Warnung und Bruch liegen mindestens 12 Spielstunden |
+| 104 | Setzung | ✅ vorgezogen: SetzungGrenzeTests + Prüffall 23 (mindestens 4 Std. zwischen Überlast-Warnung und Bruch), Jahreslauf ohne Einsturz |
 | 105 | Zwei Spieljahre | ordentlicher Spieler hat nach 2 Jahren mindestens 4 Stockwerke, Aufzug, im Plus, kein Einsturz ohne Warnung |
 
 ## 4. Annahmen (Team, bis Norman anders entscheidet)
 
 - Q1 Aufzug: 1 m breit, 1.200 € + 300 € je Stockwerk, 4 Personen je Fahrt, 1 Fahrt je 2 Minuten; Forschung 10 FP / 150 €.
 - Q2 Restaurant: 6 m, Umsatz 25 €, Ware 9 € je Gast, 2 Kräfte à 24 €, Ruf +0,2 Sterne.
-- Q3 Aussicht: +1 € je Stockwerk ab dem 2., höchstens +5 €.
+- Q3 Aussicht: +1 € je Stockwerk ab dem 2., höchstens +5 € – **von Norman entschieden (R24-2) ✅**.
 - Q4 Materialtransport (Seilwinde/Kran, DR 3.9) bleibt für später ⏸ – sonst wird 0.9 zu groß.
 - Q5 Größe fertiger Räume ändern (OF-080) bleibt ⏸.
 
-## 5. Fragen an Norman (Runde R24, nach R23)
+## 5. Entscheidungen Norman (Runde R24, 17.12.2026)
 
-1. Aufzug und Restaurant in 0.9 – oder lieber erst eins davon? **Vorschlag: beide**, sonst lohnt die Höhe noch nicht.
-2. Aussicht-Bonus für höhere Zimmer? **Vorschlag: ja, +1 € je Stockwerk ab dem 2., höchstens +5 €.**
+1. Aufzug und Restaurant in 0.9 – oder lieber erst eins davon? Vorschlag: beide. **Norman: „Ja, beide in 0.9“ ✅**
+2. Aussicht-Bonus für höhere Zimmer? Vorschlag: +1 € je Stockwerk ab dem 2., höchstens +5 €. **Norman: „Ja, +1 € je Stockwerk“ ✅**
