@@ -71,11 +71,12 @@ public partial class Raumfenster : PanelContainer
                 + (!a.Knapp ? "" : mitStelle && a.Stellen.Count > 0
                     ? T("  ⚠ Hohe Belastung: {0}", Uprise.Core.Bauteil.ArtName(a.Stellen[0].Art))
                     : T("  ⚠ Das wird knapp"));
-            string tipp = a.Grund ?? T("Ausbau {0}, Tragwerk {1}. Ab {2} m breit, Last {3:0} kg je m².",
+            string tipp = (a.Einbauliste.Count == 0 || EinbauWirkung is null ? "" : string.Join("\n", a.Einbauliste.Select(e => EinbauName?.Invoke(e) + ": " + EinbauWirkung(e).Replace("\n", " · "))) + "\n")
+                + (a.Grund ?? T("Ausbau {0}, Tragwerk {1}. Ab {2} m breit, Last {3:0} kg je m².",
                 Mass.Euro(a.AusbauEuro), Mass.Euro(a.TragwerkEuro), art.MinBreiteM, art.NutzlastKgM2)
                 + (a.Knapp ? T("\nMit diesem Raum wäre etwas am Tragwerk überlastet. Bauen geht trotzdem.") : "")
                 + (a.Knapp && mitStelle ? Engstellen(a) : "")
-                + (a.Knapp && !mitStelle ? T("\nWo genau, zeigt die Forschung „Statik-Grundlagen“ (Taste R).") : "");
+                + (a.Knapp && !mitStelle ? T("\nWo genau, zeigt die Forschung „Statik-Grundlagen“ (Taste R).") : ""));
             var k = Knopf(text, tipp, () => Waehlen(a));
             k.Disabled = !a.Moeglich;
             k.Alignment = HorizontalAlignment.Left;
@@ -100,6 +101,9 @@ public partial class Raumfenster : PanelContainer
 
     /// <summary>Einbauten-Namen für Knopf und Meldung, z. B. „Technikraum mit Generator + Wassertank“.</summary>
     public Func<string, string>? EinbauName { get; set; }
+
+    /// <summary>Was ein Einbau bringt und kostet (T-166).</summary>
+    public Func<string, string>? EinbauWirkung { get; set; }
 
     private string Knopfname(Raumangebot a, string artName) => a.Einbauliste.Count == 0
         ? artName + (a.ArtId == Uprise.Core.Welt.Einbauplan.Technikraum ? T(" (leer)") : "")

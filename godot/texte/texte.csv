@@ -47,6 +47,8 @@ Wo genau, zeigt die Forschung „Statik-Grundlagen“ (Taste R).";
 "
 {0} vorhandene Teile mitgenutzt, spart {1}";
 "
+− {0:0.#} € am Tag Betrieb · {1} Platz";
+"
 ⚠ Das wird knapp";
 "
 ⚠ {0} (neu)";
@@ -93,8 +95,12 @@ Wo genau, zeigt die Forschung „Statik-Grundlagen“ (Taste R).";
 (laufendes Spiel);
 *knarz*;
 + Haltestelle;
+"+ Komfort +{0:0} · + Zimmerpreis +{1:0} € je Nacht
+− einmalig {2:0} €";
 + Parkplatz;
 + Stütze;
++ {0:0} kW Strom fürs Haus;
++ {0:0} l/min Wasser fürs Haus;
 +4 Stellplätze ({0});
 +5 €;
 +{0} Kredit;
@@ -359,6 +365,7 @@ Ein zweiter Bautrupp baut gleichzeitig an einer anderen Stelle.;
 Ein zweiter Bautrupp rückt an. Er kostet {0} am Tag.;
 Ein {0} liegt waagerecht.;
 Einbau {0};
+Einbauen / Aufrüsten… ({0} von {1} Plätzen belegt);
 Einbauten gibt es nur im Technikraum.;
 Eine Holzstütze unter 27 t (etwa 110 %): Sie knarzt, die Warnmeldung kommt, und nach knapp 3 Spielstunden (bei 1× etwa anderthalb Minuten) bricht sie. Nimm vorher die Last weg, dann hält sie.;
 Eine Stahlbetonstütze mit 5 t Sandsäcken obendrauf. Alles, was oben drückt, kommt unten im Boden an.;
@@ -438,6 +445,7 @@ Geld von der Bank leihen. Zinsen am Ende jeder Jahreszeit.;
 Gerade keine. Zur nächsten Jahreszeit kommen neue.;
 Gerade nichts Dringendes.;
 Gerechnet in {0} ms ({1} Stäbe);
+Geräte einbauen oder Teile aufrüsten: was es bringt und kostet, steht im Tipp jedes Eintrags.;
 Gespeichert als „{0}“.;
 Gespeichert wird immer im laufenden Spiel;
 Gestern ist 1 Gast weitergezogen: {0}.;
@@ -910,6 +918,7 @@ Ziehen zum Bauen;
 Ziehen zum Verlegen;
 Ziehen zum Verlegen ({0});
 Zimmer;
+Zimmer aufrüsten…;
 Zimmer, Rezeption, Bad und mehr: erst die Raumart wählen, dann den Rahmen ziehen;
 Zimmererlöse;
 Zinsen für die Jahreszeit;
@@ -1137,6 +1146,7 @@ Der letzte Bericht steht in der Verwaltung.";
 {0} · {1} · {2};
 {0} Öfen bleiben kalt – niemand legt nach. Ein Hausmeister heizt bis zu {1} Öfen.;
 {0} überlastet ⚠;
+{0} – einbauen und aufrüsten;
 {0}, Jahr {1} (Tag {2}–{3});
 "{0}, {1:+0.#;−0.#;0} Punkte";
 {0}, {1:0.##} m;

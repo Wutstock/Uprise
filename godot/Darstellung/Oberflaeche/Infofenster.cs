@@ -37,6 +37,9 @@ public partial class Infofenster : PanelContainer
 
     public event Action? AbreissenGedrueckt;
     public event Action? ReparierenGedrueckt;
+
+    /// <summary>Knopf „Einbauen / Aufrüsten…“ (T-170, Normans Test 0.8): öffnet die Liste der Einbauten.</summary>
+    public event Action<Vector2>? EinbauenGedrueckt;
     public event Action? AnheftenGedrueckt;
 
     /// <summary>„×“ am nicht angehefteten Fenster: Auswahl aufheben.</summary>
@@ -94,7 +97,11 @@ public partial class Infofenster : PanelContainer
         _reiter.AddChild(_versorgung);
         spalte.AddChild(_reiter);
         _reparieren = Knopf("", T("Auf 100 % reparieren lassen (1 % Zustand kostet 0,5 % des Baupreises)"), () => ReparierenGedrueckt?.Invoke());
+        _einbauen = Knopf("", T("Geräte einbauen oder Teile aufrüsten: was es bringt und kostet, steht im Tipp jedes Eintrags."),
+            () => EinbauenGedrueckt?.Invoke(_einbauen!.GetGlobalRect().Position + new Vector2(0, _einbauen.Size.Y)));
+        _einbauen.Visible = false;
         if (angeheftet) return;
+        spalte.AddChild(_einbauen);
         spalte.AddChild(_reparieren);
         spalte.AddChild(Knopf(T("Abreißen (Entf)"), T("Dieses Bauteil abreißen"), () => AbreissenGedrueckt?.Invoke()));
     }
@@ -173,6 +180,18 @@ public partial class Infofenster : PanelContainer
         _reparieren.Visible = euro is > 0.005;
         if (euro is { } e) _reparieren.Text = T("Reparieren ({0})", Mass.Euro(e));
     }
+
+    private readonly Button? _einbauen;
+
+    /// <summary>Knopf „Einbauen / Aufrüsten…“ mit Text; null = ausblenden.</summary>
+    public void Einbauten(string? text)
+    {
+        if (_einbauen is null) return;
+        _einbauen.Visible = text is not null;
+        if (text is not null) _einbauen.Text = text;
+    }
+
+    internal Vector2 EinbauenMitte => _einbauen!.GetGlobalRect().GetCenter();
 
     internal Vector2 ReparierenMitte => _reparieren.GetGlobalRect().GetCenter();
 

@@ -214,6 +214,10 @@ public partial class Hauptszene : Node2D
         _welt.Leitungen.Geaendert += () => _ansicht.QueueRedraw();
         _ui.AbreissenGedrueckt += _abriss.Auswahl;
         _ui.ReparierenGedrueckt += Reparieren;
+        _ui.EinbauenGedrueckt += ort =>
+        {
+            if (_ansicht.RaumAuswahlId is { } rid && _welt.Raumplan.Finde(rid) is { } raum) _kontextaktionen.EinbautenZeigen(raum, ort);
+        };
         _ui.InfoSchliessenGedrueckt += AuswahlAufheben;
         _ui.AnsichtenGedrueckt += () => _ansichten.ListeZeigen(_ui.AnsichtKnopfUnten);
         _ui.VerformungUmgeschaltet += VerformungZeigen;
@@ -782,6 +786,7 @@ public partial class Hauptszene : Node2D
             motel ? Infotexte.Zufriedenheit(_welt.Gaeste, raum, mangel) : null, _welt.Auskunft.Raum(raum, _welt.Kalender.Jahreszeit),
             Infotexte.Raumname(_welt.Raumplan, raum));
         _ui.ZeigeReparatur(_welt.Instandhaltung.ReparaturEuro(raum));
+        _ui.ZeigeEinbauten(Kontextaktionen.EinbauKnopf(_welt, raum));
     }
 
     private void Aktualisieren()
@@ -800,6 +805,7 @@ public partial class Hauptszene : Node2D
             auswahl is null ? null : Infotexte.Versagen(_bauwerk, auswahl, teilStatik),
             auswahl is null ? null : Infotexte.Gruendung(_bauwerk, auswahl, _ansicht.BodenZeigen),
             auswahl is null || _welt.Art != Spielart.Motel ? null : Infotexte.Zustand(_bauwerk.ZustandVon(auswahl.Id)));
+        _ui.ZeigeEinbauten(null);
         _ui.ZeigeReparatur(auswahl is null || _welt.Art != Spielart.Motel ? null : _welt.Instandhaltung.ReparaturEuro(auswahl));
         if (auswahl is null && _ansicht.RaumAuswahlId is not null) RauminfoAuffrischen();
         InfoPlatzieren(auswahl);

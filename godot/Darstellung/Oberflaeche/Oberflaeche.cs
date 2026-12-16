@@ -84,6 +84,7 @@ public partial class Oberflaeche : CanvasLayer
     }
     public event Action? AbreissenGedrueckt { add => _info.AbreissenGedrueckt += value; remove => _info.AbreissenGedrueckt -= value; }
     public event Action<int>? BauAbbrechen { add => _baustellen.Abbrechen += value; remove => _baustellen.Abbrechen -= value; }
+    public event Action<Vector2>? EinbauenGedrueckt { add => _info.EinbauenGedrueckt += value; remove => _info.EinbauenGedrueckt -= value; }
     public event Action? ReparierenGedrueckt { add => _info.ReparierenGedrueckt += value; remove => _info.ReparierenGedrueckt -= value; }
     public event Action? GeldGedrueckt { add => _uhr.GeldGedrueckt += value; remove => _uhr.GeldGedrueckt -= value; }
     public event Action? WarnungenGedrueckt { add => _uhr.WarnungenGedrueckt += value; remove => _uhr.WarnungenGedrueckt -= value; }
@@ -287,6 +288,8 @@ public partial class Oberflaeche : CanvasLayer
         _info.Zeigen(b, katalog, haengt, statik, versagen, gruendung, zustand);
 
     public void ZeigeReparatur(double? euro) => _info.Reparatur(euro);
+    public void ZeigeEinbauten(string? text) => _info.Einbauten(text);
+    internal Vector2 EinbauenMitte => _info.EinbauenMitte;
     internal Vector2 ReparierenMitte => _info.ReparierenMitte;
     public void ZeigeRaum(string ueberblick, string bau, string? geld, string? zufrieden = null, string? versorgung = null,
         string? name = null) =>

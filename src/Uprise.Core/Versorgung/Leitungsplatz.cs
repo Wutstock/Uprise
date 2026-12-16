@@ -37,12 +37,21 @@ public sealed class Leitungsplatz
     /// <summary>
     /// Einrasten (A1): X auf den vollen Meter, Y auf den vollen Meter oder auf die Hoehe einer Zwischendecke an dieser Stelle.
     /// </summary>
+    /// <summary>
+    /// Teile, die die Baufirma noch baut (Normans Test 0.8, T-162): Leitungen dürfen schon hineingeplant werden, damit man sie
+    /// nicht vergisst. Setzt die Spielwelt.
+    /// </summary>
+    public Func<IEnumerable<Bauteil>> Geplant { get; set; } = () => Array.Empty<Bauteil>();
+
+    /// <summary>Fertige und geplante Bauteile zusammen.</summary>
+    private IEnumerable<Bauteil> Teile => _bw.Bauteile.Concat(Geplant());
+
     public Punkt Fange(double xM, double yM)
     {
         int vier = Punkt.ViertelJeMeter;
         int x = (int)Math.Round(xM) * vier;
         // T-156: Eine Installationswand steht auf 0,5 m; senkrechte Leitungen sollen in ihr liegen, nicht daneben.
-        foreach (var iw in _bw.Bauteile.Where(b => b.Art == BauteilArt.Installationswand))
+        foreach (var iw in Teile.Where(b => b.Art == BauteilArt.Installationswand))
             if (Math.Abs(xM * vier - iw.Start.X) < Math.Abs(xM * vier - x)) x = iw.Start.X;
         int y = (int)Math.Round(yM) * vier;
         double best = Math.Abs(yM * vier - y);
@@ -80,7 +89,7 @@ public sealed class Leitungsplatz
     public Traegerkarte Karte()
     {
         var karte = new Traegerkarte();
-        foreach (var b in _bw.Bauteile)
+        foreach (var b in Teile)
         {
             if (b.Art == BauteilArt.Decke) karte.Waagrecht(b.Start.Y, b.Start.X, b.Ende.X, Leitungstraeger.Decke, b.Id);
             else if (b.Art == BauteilArt.Wand) karte.Senkrecht(b.Start.X, b.Start.Y, b.Ende.Y, Leitungstraeger.Wand, b.Id);
@@ -118,11 +127,11 @@ public sealed class Leitungsplatz
     private void Durchbrueche(Traegerkarte karte)
     {
         int vier = Punkt.ViertelJeMeter, luecke = vier / 2, h = _plan.Katalog.RaumhoeheM;
-        var decken = _bw.Bauteile.Where(b => b.Art == BauteilArt.Decke)
+        var decken = Teile.Where(b => b.Art == BauteilArt.Decke)
             .Select(b => (Y: b.Start.Y, Von: Math.Min(b.Start.X, b.Ende.X), Bis: Math.Max(b.Start.X, b.Ende.X)))
             .Concat(_plan.Raeume.Where(r => r.Stockwerk < 0).Select(r => (Y: r.DeckeM(h) * vier, Von: r.VonM * vier, Bis: r.BisM * vier)))
             .ToList();
-        foreach (var iw in _bw.Bauteile.Where(b => b.Art == BauteilArt.Installationswand))
+        foreach (var iw in Teile.Where(b => b.Art == BauteilArt.Installationswand))
         {
             int x = iw.Start.X, unten = Math.Min(iw.Start.Y, iw.Ende.Y), oben = Math.Max(iw.Start.Y, iw.Ende.Y);
             foreach (var d in decken.Where(d => d.Y >= unten && d.Y <= oben))

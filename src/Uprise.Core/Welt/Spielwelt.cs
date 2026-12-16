@@ -55,6 +55,7 @@ public sealed class Spielwelt
         bauwerk.Geaendert += () => Leitungen.Aufraeumen();
         Raumplan.Geaendert += () => Leitungen.Aufraeumen();
         Baufirma = new Baufirma(bauwerk, Raumplan, Verlauf, Kasse, Leitungen);
+        Leitungen.Platz.Geplant = () => Baufirma.GeplanteTeile; // T-162: Leitungen schon in Baustellen planen
         var versorgungsregeln = Versorgungsregeln.Standard();
         Versorgung = new Versorgungssystem(versorgungsregeln, Leitungen, Raumplan, new Hausanschluss(versorgungsregeln));
         // Mini-Techs (R17-1, Norman 12.12.2026): kleine Faktoren aus der Forschung.

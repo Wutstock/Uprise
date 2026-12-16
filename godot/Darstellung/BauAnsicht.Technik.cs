@@ -92,3 +92,26 @@ public partial class BauAnsicht
         }
     }
 }
+
+public partial class BauAnsicht
+{
+    /// <summary>
+    /// T-167 (Normans Test 0.8): Eine Installationswand direkt neben einer Stütze oder Wand (0,5 m Abstand) wird bis an diese
+    /// herangezogen, damit keine Lücke zu sehen ist. Leitungen laufen dort über den Durchbruch hinüber.
+    /// </summary>
+    private Rect2 AnWandGerueckt(Uprise.Core.Bauteil iw, Rect2 r)
+    {
+        if (Bauwerk is null) return r;
+        int halb = Uprise.Core.Punkt.ViertelJeMeter / 2;
+        int unten = Math.Min(iw.Start.Y, iw.Ende.Y), oben = Math.Max(iw.Start.Y, iw.Ende.Y);
+        foreach (var n in Bauwerk.Bauteile)
+        {
+            if (!n.IstSenkrecht || n.Art == Uprise.Core.BauteilArt.Installationswand || Math.Abs(n.Start.X - iw.Start.X) != halb) continue;
+            if (Math.Max(n.Start.Y, n.Ende.Y) <= unten || Math.Min(n.Start.Y, n.Ende.Y) >= oben) continue;
+            float kante = Mass.ZuPixel(n.Start).X + (n.Start.X > iw.Start.X ? -1 : 1) * DickeMeter(n.Art) * Mass.PixelJeMeter / 2;
+            r = n.Start.X > iw.Start.X ? r with { Size = r.Size with { X = kante - r.Position.X } }
+                : new Rect2(kante, r.Position.Y, r.End.X - kante, r.Size.Y);
+        }
+        return r;
+    }
+}

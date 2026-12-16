@@ -33,6 +33,25 @@ public sealed class Baufirma : ISpielsystem
         _verlauf = verlauf;
         _kasse = kasse;
         _leitungen = leitungen;
+        _leitungen.Zerstoert += LeitungenErstatten;
+    }
+
+    /// <summary>Läuft gerade ein Abbruch? Dann gibt es für Leitungen, die damit ihren Halt verlieren, das Geld zurück.</summary>
+    private bool _abbruch;
+
+    /// <summary>
+    /// T-162 (Normans Test 0.8): Leitungen dürfen schon in Baustellen geplant werden. Wird die Baustelle abgebrochen, fallen sie
+    /// mit weg; ihr Preis kommt voll zurück (noch nicht verlegte über ihren eigenen Auftrag).
+    /// </summary>
+    private void LeitungenErstatten(IReadOnlyList<Leitung> weg)
+    {
+        if (!_abbruch) return;
+        foreach (var l in weg)
+        {
+            var eigener = _auftraege.FirstOrDefault(a => a.Schritte.Any(s => s.LeitungId == l.Id));
+            if (eigener is not null) Abbrechen(eigener.Id);
+            else if (l.Fertig) _kasse.Buchen(Buchungsgruppe.Bau, T("Erstattung {0}", _leitungen.Regeln[l.MaterialId].Name), _leitungen.Preis(l));
+        }
     }
 
     /// <summary>Wie viele Bautrupps arbeiten (1 oder 2; der zweite kostet am Tag, Zahlenpaket N3).</summary>
@@ -269,12 +288,16 @@ public sealed class Baufirma : ISpielsystem
     {
         var auftrag = _auftraege.FirstOrDefault(a => a.Id == auftragId);
         if (auftrag is null) return 0;
+        bool aussen = !_abbruch;
+        _abbruch = true;
         _auftraege.Remove(auftrag);
-        if (auftrag.RaumId is { } raumId) _plan.Entfernen(raumId);
-        foreach (var s in auftrag.Schritte.Skip(auftrag.Index))
-            if (s.LeitungId is { } lid) _leitungen.Entfernen(lid);
         double zurueck = auftrag.PreisEuro - auftrag.GebautEuro + ErstattungGebaut * auftrag.GebautEuro;
         _kasse.Buchen(Buchungsgruppe.Bau, T("Erstattung {0}", auftrag.Titel), zurueck);
+        foreach (var s in auftrag.Schritte.Skip(auftrag.Index))
+            if (s.LeitungId is { } lid) _leitungen.Entfernen(lid);
+        if (auftrag.RaumId is { } raumId) _plan.Entfernen(raumId);
+        _leitungen.Aufraeumen(); // Leitungen, die in der abgebrochenen Baustelle geplant waren (T-162)
+        if (aussen) _abbruch = false;
         Geaendert?.Invoke();
         return zurueck;
     }
