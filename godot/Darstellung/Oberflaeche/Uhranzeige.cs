@@ -17,6 +17,9 @@ public partial class Uhranzeige : PanelContainer
     /// <summary>Gäste im Haus mit Pfeil (T-72) und Belegung, Klick schaltet Zahl/Prozent um (T-73).</summary>
     private readonly Button _belegung = new() { Flat = true, FocusMode = FocusModeEnum.None };
     private bool _prozent;
+    /// <summary>Strom und Wasser: gebraucht / verfügbar (Normans Test 0.8, T-188); Klick öffnet die Versorgungsansicht.</summary>
+    private readonly Button _strom = new() { Flat = true, FocusMode = FocusModeEnum.None };
+    private readonly Button _wasser = new() { Flat = true, FocusMode = FocusModeEnum.None };
     private (double Sterne, int Belegt, int Zimmer, int Gaeste, int An, int Ab) _letzte;
     private readonly Dictionary<int, Button> _tempoKnoepfe = new();
     private readonly Button _bodenKnopf;
@@ -26,6 +29,7 @@ public partial class Uhranzeige : PanelContainer
     public event Action<bool>? BodenUmgeschaltet;
     public event Action? TruemmerRaeumenGedrueckt;
     public event Action? GeldGedrueckt;
+    public event Action? VersorgungGedrueckt;
     public event Action? WarnungenGedrueckt;
 
     /// <summary>Rechtsklick auf ⚠: alle Warnungen einen Spieltag ausblenden (Norman 11.12.2026, T-111).</summary>
@@ -81,6 +85,10 @@ public partial class Uhranzeige : PanelContainer
             ZeigeGaeste(_letzte.Sterne, _letzte.Belegt, _letzte.Zimmer, _letzte.Gaeste, _letzte.An, _letzte.Ab);
         };
         zeile.AddChild(_belegung);
+        _strom.Pressed += () => VersorgungGedrueckt?.Invoke();
+        _wasser.Pressed += () => VersorgungGedrueckt?.Invoke();
+        zeile.AddChild(_strom);
+        zeile.AddChild(_wasser);
         zeile.AddChild(_uhr);
         var gruppe = new ButtonGroup();
         foreach (var (tempo, name, tipp) in new[]
@@ -120,6 +128,7 @@ public partial class Uhranzeige : PanelContainer
         _bilanz.Visible = motel;
         _gaeste.Visible = motel;
         _belegung.Visible = motel;
+        _strom.Visible = _wasser.Visible = motel;
         _motel = motel;
         _warnKnopf.Visible = motel && _warnzahl > 0;
     }
@@ -198,6 +207,29 @@ public partial class Uhranzeige : PanelContainer
     internal string GaesteText => _gaeste.Text + " · " + _belegung.Text;
 
     internal Vector2 GeldMitte => _geld.GetGlobalRect().GetCenter();
+    /// <summary>
+    /// T-188: „⚡ 14/25 kW“ = alle Räume brauchen 14 kW, das Netz liefert bis 25 kW. Gelb, wenn ein Raum leer ausgeht;
+    /// der Tipp sagt, warum (ohne Anschluss oder zu wenig).
+    /// </summary>
+    public void ZeigeVersorgung(Uprise.Core.Versorgung.Netzbilanz strom, Uprise.Core.Versorgung.Netzbilanz wasser)
+    {
+        Setze(_strom, "⚡", T("Strom"), "kW", strom);
+        Setze(_wasser, "💧", T("Wasser"), "l", wasser);
+    }
+
+    private static void Setze(Button knopf, string symbol, string name, string einheit, Uprise.Core.Versorgung.Netzbilanz b)
+    {
+        knopf.Text = $"{symbol} {b.Bedarf:0}/{b.Leistung:0} {einheit}";
+        knopf.AddThemeColorOverride("font_color", b.AllesGut ? Okgruen : Warngelb);
+        string tipp = T("{0}: Die Räume brauchen {1:0} {3}, das Netz liefert bis {2:0} {3} (Hausanschluss {4:0}, Technikräume {5:0}). Es kommen {6:0} {3} an.",
+            name, b.Bedarf, b.Leistung, einheit, b.Hausanschluss, b.Leistung - b.Hausanschluss, b.Ankommt);
+        if (b.OhneAnschluss > 0) tipp += "\n" + T("{0} Räume haben keine Leitung zum Netz – siehe Versorgungsansicht.", b.OhneAnschluss);
+        if (b.ZuWenig > 0) tipp += "\n" + T("{0} Räume bekommen zu wenig (Leitung zu dünn oder Netz zu klein).", b.ZuWenig);
+        knopf.TooltipText = tipp + "\n" + T("Klick: Versorgungsansicht");
+    }
+
+    internal string VersorgungText => _strom.Text + " " + _wasser.Text;
+
     internal string GeldText => _geld.Text + "  " + _bilanz.Text;
 
     internal int GedrueckteTempoKnoepfe => _tempoKnoepfe.Values.Count(k => k.ButtonPressed);

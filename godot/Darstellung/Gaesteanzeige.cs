@@ -21,6 +21,7 @@ internal sealed class Gaesteanzeige
         welt.Gaeste.Geaendert += Auffrischen;
         welt.Bewertung.Geaendert += Auffrischen;
         welt.Raumplan.Geaendert += Auffrischen;
+        welt.Versorgung.Geaendert += VersorgungZeigen;
         welt.Aussenanlagen.Geaendert += () => { Auffrischen(); ui.Karte.Auffrischen(); };
         ui.KarteGedrueckt += KarteUmschalten;
         ui.HaltestelleGewuenscht += () => Melden(welt.Aussenanlagen.HaltestelleBauen(out var grund), grund,
@@ -38,6 +39,13 @@ internal sealed class Gaesteanzeige
         _ui.KarteZeigen(_welt, !KarteOffen);
     }
 
+    /// <summary>Strom/Wasser in der Kopfleiste (T-188), auch wenn nur eine Leitung fertig wird.</summary>
+    private void VersorgungZeigen()
+    {
+        if (_welt.Art != Spielart.Motel) return;
+        _ui.ZeigeVersorgung(_welt.Versorgung.Bilanz(Uprise.Core.Versorgung.Medium.Strom), _welt.Versorgung.Bilanz(Uprise.Core.Versorgung.Medium.Wasser));
+    }
+
     public void Auffrischen()
     {
         if (_welt.Art == Spielart.Motel)
@@ -47,6 +55,7 @@ internal sealed class Gaesteanzeige
                 _welt.Gaeste.Gaeste.Count, an, ab);
             var ruf = _welt.Gaeste.Regeln.Ruf;
             _ui.RufZeigen(_welt.Ruf, ruf.Gaeste(_welt.Ruf), ruf.Bereitschaft(_welt.Ruf));
+            VersorgungZeigen();
         }
         _ui.Verwaltung.Auffrischen();
         if (KarteOffen) _ui.Karte.QueueRedraw();

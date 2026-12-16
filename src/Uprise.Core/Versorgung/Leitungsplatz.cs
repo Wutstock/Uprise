@@ -115,8 +115,17 @@ public sealed class Leitungsplatz
             int boden = r.BodenM(h) * vier, decke = r.DeckeM(h) * vier;
             karte.Waagrecht(decke, r.VonM * vier, r.BisM * vier, Leitungstraeger.Decke, -(100000 + r.Id * 4));
             karte.Waagrecht(boden, r.VonM * vier, r.BisM * vier, Leitungstraeger.Decke, -(100000 + r.Id * 4 + 1));
+            if (r.ArtId == Welt.Einbauplan.Technikraum) continue; // Wände: siehe unten
             karte.Senkrecht(r.VonM * vier, boden, decke, Leitungstraeger.Wand, -(100000 + r.Id * 4 + 2));
             karte.Senkrecht(r.BisM * vier, boden, decke, Leitungstraeger.Wand, -(100000 + r.Id * 4 + 3));
+        }
+        // T-190 (Normans Test 0.8): Die Wände eines Technikraums sind Versorgungswände wie eine Installationswand, damit Strom
+        // und Wasser rundherum laufen können (eine normale Wand hätte nur Platz für eine Leitung).
+        foreach (var r in _plan.Raeume.Where(r => r.ArtId == Welt.Einbauplan.Technikraum))
+        {
+            int boden = r.BodenM(h) * vier, decke = r.DeckeM(h) * vier;
+            karte.Senkrecht(r.VonM * vier, boden, decke, Leitungstraeger.Installationswand, -(100000 + r.Id * 4 + 2));
+            karte.Senkrecht(r.BisM * vier, boden, decke, Leitungstraeger.Installationswand, -(100000 + r.Id * 4 + 3));
         }
     }
 

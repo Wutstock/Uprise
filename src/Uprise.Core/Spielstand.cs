@@ -53,7 +53,15 @@ public static class Spielstand
     /// <summary>Spiel laden; bei einem Fehler bleibt alles unveraendert. Staende ohne Spielart sind Sandkasten.</summary>
     public static void Laden(Spielwelt welt, string json)
     {
-        var dto = Uebernehmen(welt.Bauwerk, json, welt.Raumplan, welt.Baufirma);
+        // T-190: Ringleitungen erst, wenn alle gespeicherten Leitungen da sind (Geladen schaltet wieder ein).
+        welt.Technik.Aktiv = false;
+        DateiDto dto;
+        try { dto = Uebernehmen(welt.Bauwerk, json, welt.Raumplan, welt.Baufirma); }
+        catch
+        {
+            welt.Technik.Aktiv = true; // Stand unverändert, also wieder wie vorher
+            throw;
+        }
         var art = dto.Spielart ?? Spielart.Sandkasten;
         welt.SpielKennungSetzen(dto.Spiel);
         EinbautenLaden(dto, welt);

@@ -77,6 +77,9 @@ internal sealed class Kontextaktionen
                 Waehlen(teil.Id, null);
             }, Tipp: T("Zeigt, wie stark jedes Teil belastet ist (Taste S).")),
         };
+        double teilEuro = _k.Welt.Instandhaltung.ReparaturEuro(teil);
+        if (teilEuro > 0.5 && _k.Welt.Art == Spielart.Motel)
+            liste.Insert(1, new Kontexteintrag(T("Reparieren ({0})", Mass.Euro(teilEuro)), () => Reparieren(teil.Id, null)));
         int leitungen = _k.Welt.Leitungen.Im(teil).Count;
         if (leitungen > 0)
             liste.Add(new Kontexteintrag(T("Versorgungsansicht (Leitungen: {0})", leitungen), () => _k.VersorgungZeigen?.Invoke(),
@@ -88,6 +91,11 @@ internal sealed class Kontextaktionen
     {
         var art = Plan.Katalog[raum.ArtId];
         var liste = new List<Kontexteintrag> { new(T("Info"), () => Waehlen(null, raum.Id)) };
+        // T-187 (Normans Test 0.8): kaputt oder abgenutzt → „Reparieren“ gleich hier, nicht erst über Info.
+        double euro = _k.Welt.Instandhaltung.ReparaturEuro(raum);
+        if (raum.Kaputt || euro > 0.5)
+            liste.Insert(0, new Kontexteintrag(T("Reparieren ({0})", Mass.Euro(euro)), () => Reparieren(null, raum.Id),
+                Tipp: raum.Kaputt ? T("Fehlt die Decke darüber, wird sie gleich mit gebaut.") : null));
         if (art.IstZimmer && _k.Welt.Art == Spielart.Motel)
             liste.Add(new Kontexteintrag(T("Preis…"), () => _k.Ui.Verwaltung.Oeffnen(_k.Welt, Verwaltung.PreiseReiter),
                 Tipp: T("Preise stellst du in der Verwaltung ein (nach „Buchhaltung 1“).")));
@@ -238,6 +246,12 @@ internal sealed class Kontextaktionen
             return;
         }
         _raum.Anbieten(angebot.VonM, angebot.BisM, angebot.Stockwerk, raum.ArtId);
+    }
+
+    private void Reparieren(int? teil, int? raum)
+    {
+        Reparatur.Ausfuehren(_k.Welt, _k.Ui, teil, raum);
+        _k.Aktualisieren();
     }
 
     private void Waehlen(int? teil, int? raum)

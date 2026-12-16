@@ -68,6 +68,9 @@ public sealed class Spielwelt
         Versorgung.Erzeugung = Einbauten.Leistung;
         Versorgung.Erzeugerkosten = Einbauten.Kosten;
         Einbauten.Geaendert += Versorgung.Auffrischen;
+        Technik = new Technikleitungen(Raumplan, Leitungen, Einbauten.Leistung);
+        Einbauten.Geaendert += () => Technik.Legen();
+        Raumplan.Geaendert += () => Technik.Legen();
         Raumplan.Geaendert += Versorgung.Auffrischen;
         Gaeste.Markt.Aufpreis = r => Einbauten.Zimmerplus(r.Id).Preis;
         Betriebskosten.Versorgung = Versorgung;
@@ -428,6 +431,38 @@ public sealed class Spielwelt
         return true;
     }
 
+    /// <summary>
+    /// Raum reparieren (Normans Test 0.8, T-187): fehlt die Decke darüber (eingestürzt), gibt die Spielwelt sie gleich mit in
+    /// Auftrag – im Material der Nachbardecke, sonst Holz. <paramref name="hinweis"/> sagt, was mit der Decke passiert ist.
+    /// Gibt die Reparaturkosten zurück, -1 mit Grund, wenn es nicht geht.
+    /// </summary>
+    public double RaumReparieren(int raumId, out string? grund, out string? hinweis)
+    {
+        hinweis = null;
+        if (Raumplan.Finde(raumId) is not { ImBau: false } raum)
+        {
+            grund = T("Den Raum gibt es nicht mehr.");
+            return -1;
+        }
+        double euro = Instandhaltung.Reparieren(raum, out grund);
+        if (euro < 0) return -1;
+        int hoehe = raum.DeckeM(Raumplan.Katalog.RaumhoeheM), y = hoehe * Punkt.ViertelJeMeter;
+        // Stützen/Wände, die bis zu dieser Höhe reichen: die neue Decke läuft bis zur nächsten (höchstens 1 m weiter), sonst hinge sie in der Luft.
+        var auflager = Bauwerk.Bauteile.Concat(Baufirma.GeplanteTeile)
+            .Where(b => b.IstSenkrecht && Math.Max(b.Start.Y, b.Ende.Y) == y).Select(b => b.Start.X).ToList();
+        foreach (var (lueckeVon, lueckeBis) in Raumplan.DeckenLuecken(raum.VonM, raum.BisM, hoehe, Baufirma.GeplanteTeile))
+        {
+            int von = auflager.Where(x => x <= lueckeVon && x >= lueckeVon - Punkt.ViertelJeMeter).DefaultIfEmpty(lueckeVon).Max();
+            int bis = auflager.Where(x => x >= lueckeBis && x <= lueckeBis + Punkt.ViertelJeMeter).DefaultIfEmpty(lueckeBis).Min();
+            string material = Bauwerk.Bauteile.Where(b => b.Art == BauteilArt.Decke && b.Start.Y == y)
+                .OrderBy(b => Math.Min(Math.Abs(b.Start.X - von), Math.Abs(b.Ende.X - bis))).Select(b => b.MaterialId).FirstOrDefault() ?? "holz";
+            hinweis = Baufirma.Teil(BauteilArt.Decke, material, new Punkt(von, y), new Punkt(bis, y), out var g) is null
+                ? T("Die fehlende Decke darüber ging nicht: {0}", g ?? "")
+                : T("Die fehlende Decke darüber ist mit in Auftrag.");
+        }
+        return euro;
+    }
+
     /// <summary>Technik nachrüsten (Bauplan 0.8 Teil B): Platz, Voraussetzung, Geld; nur in einem fertigen Technikraum.</summary>
     public bool Einbauen(int raumId, string artId, out string? grund)
     {
@@ -458,6 +493,9 @@ public sealed class Spielwelt
 
     /// <summary>Einbauten und aufgerüstete Zimmerteile (Bauplan 0.8).</summary>
     public Einbauplan Einbauten { get; }
+
+    /// <summary>Kabel/Rohr rund um den Technikraum, sobald er Strom/Wasser erzeugt (T-190).</summary>
+    public Technikleitungen Technik { get; }
 
     public Zeitlauf Zeit { get; }
 
@@ -536,6 +574,7 @@ public sealed class Spielwelt
         }
         Beginnen(art);
         Gaeste.Beginnen();
+        Technik.Neu();
     }
 
     private void GradSetzen(Schwierigkeit grad)

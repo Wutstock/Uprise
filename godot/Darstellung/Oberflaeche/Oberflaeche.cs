@@ -86,6 +86,9 @@ public partial class Oberflaeche : CanvasLayer
     public event Action<int>? BauAbbrechen { add => _baustellen.Abbrechen += value; remove => _baustellen.Abbrechen -= value; }
     public event Action<Vector2>? EinbauenGedrueckt { add => _info.EinbauenGedrueckt += value; remove => _info.EinbauenGedrueckt -= value; }
     public event Action? ReparierenGedrueckt { add => _info.ReparierenGedrueckt += value; remove => _info.ReparierenGedrueckt -= value; }
+    public event Action? VersorgungGedrueckt { add => _uhr.VersorgungGedrueckt += value; remove => _uhr.VersorgungGedrueckt -= value; }
+    public void ZeigeVersorgung(Uprise.Core.Versorgung.Netzbilanz strom, Uprise.Core.Versorgung.Netzbilanz wasser) => _uhr.ZeigeVersorgung(strom, wasser);
+    internal string VersorgungText => _uhr.VersorgungText;
     public event Action? GeldGedrueckt { add => _uhr.GeldGedrueckt += value; remove => _uhr.GeldGedrueckt -= value; }
     public event Action? WarnungenGedrueckt { add => _uhr.WarnungenGedrueckt += value; remove => _uhr.WarnungenGedrueckt -= value; }
 

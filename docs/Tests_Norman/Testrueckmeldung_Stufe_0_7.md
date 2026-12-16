@@ -86,4 +86,16 @@ Bilder mit Foto-Checkliste abgeglichen: Bild 1 = Nr. 33/36 🟡 (Rohr erst in de
 | T-184 | „+22 €/Tag“ rot, obwohl Gewinn, nur weil der Kontostand im Minus ist | Richtig erkannt, das war missverständlich: Kasse und Tagesbilanz haben jetzt eigene Farben (Kasse rot im Minus, Bilanz grün bei Gewinn) | ✅ |
 | T-185 | Leitung stückweise bauen: was fertig ist, versorgt schon; Wasser kommt Stück für Stück weiter; nach Einsturz nicht wieder alles bis zum Anfang weg | Leitungen werden Meter für Meter gebaut, vom Netz her; jeder fertige Meter zählt sofort. Am Ende wieder eine Leitung. Stürzt eine Decke ein, fallen nur die Meter darin weg, der Rest wird weitergebaut (Tests T185, T176b) | ✅ |
 
-Nächste Nummer: T-186, nächste Runde R22.
+## Test Stufe 0.8, Teil 4 – Norman 16.12.2026 spät (4 Bilder, Spielstand als tests/…/Spielstaende/stock_08c.json)
+
+Bilder mit Foto-Checkliste abgeglichen: Bild 1 = Nr. 9 (Knarzen, Verformung) wie geplant; Bild 2 = Nr. 41 ✅ (zusätzliche Stütze wirkt), Nr. 42 (Bilanz grün); Bild 3–4 = neue Fragen zur Versorgung. Neue Fotobitten Nr. 44–47.
+
+| Nr. | Was Norman sah oder wünscht | Was wir gemacht haben | Status |
+|---|---|---|---|
+| T-186 | Warum knarzt die Decke über dem Zimmer Standard, obwohl oben alles kaputt ist? Liegt da fälschlich Last? (Bild 1) | Nachgerechnet mit dem Spielstand (Felix, gegengeprüft Leyla): Die Rechnung stimmt. „Kaputt“ heißt nicht „eingestürzt“ – Zimmer Komfort und Imbiss standen noch auf ihrem Boden, Möbel und Einrichtung wiegen weiter (rund 1,2 t je Meter). Die Holzdecke 23–27 m hatte 4 m ohne Stütze darunter, alle anderen Felder sind kürzer – deshalb gab nur diese Ecke nach. Die Stütze bei 25 m war genau richtig (jetzt 41 %). Faustregel Holzdecke mit Raum darauf: alle 2–3 m eine Stütze oder stärkeres Material | ✅ |
+| T-187 | Rechtsklick auf kaputten Raum soll gleich „Reparieren“ anbieten; beim Reparieren die fehlende Decke mitbauen | „Reparieren (… €)“ steht jetzt ganz oben im Rechtsklick-Menü (auch bei abgenutzten Bauteilen). Fehlt die Decke über dem Raum, kommt sie gleich in die Bauliste – im Material der Nachbardecke, bis zur nächsten Stütze (Test T187) | ✅ |
+| T-188 | Oben eine Anzeige mit Symbol: wie viel Strom/Wasser verfügbar und gebraucht | Kopfleiste neben „Gäste“: „⚡ 11/25 kW“ und „💧 50/90 l“ (gebraucht/verfügbar). Gelb, wenn ein Raum leer ausgeht; der Tipp nennt Hausanschluss, Technikräume und wie viele Räume keine Leitung haben. Klick öffnet die Versorgungsansicht (Test T188) | ✅ |
+| T-189 | Generator hat Strom, Rezeption auch, aber die anderen Räume nicht – und man sieht nicht, warum (Bild 4) | Ursache im Spielstand: Das Stromkabel in der EG-Decke fehlt zwischen 1 m und 18 m (das Kabel ab 18 m hängt nirgends dran; das durchgehende Band dort ist das Wasserrohr). Neu: Kabel ohne Verbindung zum Hausanschluss sind grau mit rotem Rand, offene Enden haben einen roten Punkt; das Raumschild sagt „Leitung ohne Netz“ oder „keine Leitung“ (Test T189) | ✅ |
+| T-190 | Technikraum legt Strom und Wasser selbst rundherum an (Wasser bei Wassereinbau, Strom bei Generator) und verbindet sich mit dem Netz | Umgesetzt: Kabel/Rohr kommen rundherum (Decke, Boden, beide Wände), im stärksten erforschten Material, wo noch nichts liegt. Die Wände eines Technikraums sind jetzt Versorgungswände (Platz wie eine Installationswand). Kosten: Vorschlag „im Einbaupreis enthalten“, Frage an Norman R22 (Test T190) | 🟡 |
+
+Nächste Nummer: T-191, nächste Runde R22 (gestellt: Kosten der Ringleitung).

@@ -74,6 +74,7 @@ public partial class BauAnsicht
         ZeichneZwischendecken();
         if (Leitungen is null || Kamera is null) return;
         var liste = Leitungen.Alle;
+        var tot = new List<Leitung>();
         foreach (var l in liste)
         {
             int platz = Spur(liste, l);
@@ -85,9 +86,17 @@ public partial class BauAnsicht
                 bool raus = Versorgung.SicherungRaus.Contains(l.Id);
                 if (raus) farbe = SicherungRaus;
                 rand = raus ? LastRot : Lastfarbe(e.Auslastung.GetValueOrDefault(l.Id));
+                // T-189: nicht mit dem Hausanschluss verbunden → grau mit rotem Rand, offene Enden als roter Punkt.
+                if (!e.AmNetz.Contains(l.Id))
+                {
+                    farbe = SicherungRaus;
+                    rand = LastRot;
+                    tot.Add(l);
+                }
             }
             ZeichneLeitung(l, platz, l.Fertig ? 1f : 0.45f, farbe, rand: rand, alle: liste);
         }
+        foreach (var l in tot) ZeichneOffeneEnden(l, liste);
         foreach (var v in LeitungVorschau ?? Array.Empty<Leitung>())
             ZeichneLeitung(v, Spur(liste.Append(v), v), 0.8f,
                 LeitungVorschauErlaubt ? null : Haengend);
@@ -95,6 +104,23 @@ public partial class BauAnsicht
         ZeichneStichleitungen();
         ZeichneHausanschluss();
         ZeichneVersorgungsZeichen();
+    }
+
+    /// <summary>
+    /// T-189: Enden einer toten Leitung, an denen keine andere Leitung derselben Art anschließt, bekommen einen roten Punkt –
+    /// dort fehlt das Stück zum Netz.
+    /// </summary>
+    private void ZeichneOffeneEnden(Leitung l, IReadOnlyList<Leitung> alle)
+    {
+        float r = Math.Max(3f, 0.12f * Mass.PixelJeMeter);
+        var versatz = Versatz(l, Spur(alle, l));
+        foreach (var ende in new[] { l.Start, l.Ende })
+            if (!alle.Any(o => o.Id != l.Id && o.Fertig && o.Medium == l.Medium && o.Enthaelt(ende)))
+            {
+                var p = Mass.ZuPixel(ende) + versatz;
+                DrawCircle(p, r, LastRot);
+                DrawArc(p, r, 0, Mathf.Tau, 16, Colors.White, 1.5f / (Kamera?.Faktor ?? 1));
+            }
     }
 
     /// <summary>
@@ -206,16 +232,30 @@ public partial class BauAnsicht
         foreach (var r in Raeume.Raeume.Where(r => r.Benutzbar))
         {
             var fehlt = new List<string>();
-            if (Versorgung.Regeln.Bedarf(r.ArtId, Medium.Strom) > 0 && !Versorgung.HatStrom(r)) fehlt.Add(T("Strom"));
-            if (Versorgung.Regeln.Bedarf(r.ArtId, Medium.Wasser) > 0 && !Versorgung.HatWasser(r)) fehlt.Add(T("Wasser"));
+            var warum = new List<string>();
+            // T-189: zweite Zeile mit kurzem Grund, damit man sieht, ob die Leitung fehlt oder nur nicht mit dem Netz verbunden ist.
+            foreach (var m in new[] { Medium.Strom, Medium.Wasser })
+                if (Versorgung.FehltWeil(r, m) is { } grund)
+                {
+                    fehlt.Add(m == Medium.Strom ? T("Strom") : T("Wasser"));
+                    if (!warum.Contains(grund)) warum.Add(grund);
+                }
             if (Kalt?.Invoke(r) == true) fehlt.Add(T("Wärme"));
             if (fehlt.Count == 0) continue;
-            string text = T("fehlt: {0}", string.Join(", ", fehlt));
-            var mass = schrift.GetStringSize(text, HorizontalAlignment.Left, -1, groesse);
+            var zeilen = new List<string> { T("fehlt: {0}", string.Join(", ", fehlt)) };
+            if (warum.Count > 0) zeilen.Add(string.Join(", ", warum));
+            // Schrift so klein, dass das Schild in den Raum passt (sonst überdecken sich die Schilder nebeneinander).
+            float platz = (r.BisM - r.VonM) * Mass.PixelJeMeter - 6;
+            int g = groesse;
+            float breit = zeilen.Max(z => schrift.GetStringSize(z, HorizontalAlignment.Left, -1, g).X);
+            if (breit > platz) g = Math.Max(6, (int)(g * platz / breit));
+            breit = zeilen.Max(z => schrift.GetStringSize(z, HorizontalAlignment.Left, -1, g).X);
+            float zeile = g * 1.25f;
             var mitte = Mass.ZuPixel((r.VonM + r.BisM) / 2.0, r.BodenM(hoehe) + hoehe / 2.0);
-            var rect = new Rect2(mitte.X - mass.X / 2 - 4, mitte.Y - mass.Y / 2 - 2, mass.X + 8, mass.Y + 4);
+            var rect = new Rect2(mitte.X - breit / 2 - 3, mitte.Y - zeile * zeilen.Count / 2 - 2, breit + 6, zeile * zeilen.Count + 4);
             DrawRect(rect, LastRot with { A = 0.9f });
-            DrawString(schrift, new Vector2(rect.Position.X + 4, mitte.Y + groesse * 0.35f), text, HorizontalAlignment.Left, -1, groesse, Colors.White);
+            for (int i = 0; i < zeilen.Count; i++)
+                DrawString(schrift, new Vector2(rect.Position.X + 3, rect.Position.Y + 2 + zeile * i + g), zeilen[i], HorizontalAlignment.Left, -1, g, Colors.White);
         }
     }
 

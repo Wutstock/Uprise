@@ -146,6 +146,7 @@ public partial class Hauptszene : Node2D
         });
         _welt.Versorgung.Geaendert += _ansicht.QueueRedraw;
         _kontext.VersorgungZeigen = () => _ansichten.Setzen(Ansicht.Versorgung);
+        _ui.VersorgungGedrueckt += () => _ansichten.Setzen(Ansicht.Versorgung);
         _welt.Kasse.Geaendert += RauminfoAuffrischen;
         _kurzinfo = new Kurzinfosteuerung(_welt, _kontext, _ui.Kurzinfo, () => _ansichten.Aktuell);
 
@@ -905,17 +906,7 @@ public partial class Hauptszene : Node2D
     /// <summary>Ausgewaehltes Teil oder ausgewaehlten Raum reparieren und bezahlen (Bauplan 0.4, Abschnitte 9 und 10).</summary>
     private void Reparieren()
     {
-        double euro;
-        string? grund;
-        if (_ansicht.AuswahlId is { } id && _bauwerk.Finde(id) is { } teil) euro = _welt.Instandhaltung.Reparieren(teil, out grund);
-        else if (_ansicht.RaumAuswahlId is { } rid && _welt.Raumplan.Finde(rid) is { } raum) euro = _welt.Instandhaltung.Reparieren(raum, out grund);
-        else return;
-        if (euro < 0)
-        {
-            _ui.Meldung(grund ?? T("Geht nicht."), fehler: true);
-            return;
-        }
-        _ui.Meldung(T("Repariert für {0}. Wieder wie neu.", Mass.Euro(euro)));
+        Werkzeuge.Reparatur.Ausfuehren(_welt, _ui, _ansicht.AuswahlId, _ansicht.AuswahlId is null ? _ansicht.RaumAuswahlId : null);
         Aktualisieren();
     }
 
