@@ -26,9 +26,9 @@ public partial class Infofenster : PanelContainer
     private readonly TabContainer _reiter = new() { Visible = false, ClipTabs = false, CustomMinimumSize = new Vector2(ReiterBreite, 0) };
     private readonly Label _ueberblick = new() { Name = T("Überblick"), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(ReiterBreite, 0) };
     private readonly Label _bau = new() { Name = T("Bau"), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(ReiterBreite, 0) };
-    private readonly Label _geld = new() { Name = T("Geld"), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(ReiterBreite, 0) };
+    private readonly Bilanzkarte _geld = new(T("Geld"), ReiterBreite);
     /// <summary>Rot/gruen je Beduerfnis (T-47), daher BBCode.</summary>
-    private readonly RichTextLabel _zufrieden = new() { Name = T("Zufriedenheit"), BbcodeEnabled = true, FitContent = true, CustomMinimumSize = new Vector2(ReiterBreite, 0) };
+    private readonly Bilanzkarte _zufrieden = new(T("Zufriedenheit"), ReiterBreite);
 
     /// <summary>Strom, Wasser, Waerme des Raums (Bauplan 0.5, Abschnitt 9).</summary>
     private readonly Label _versorgung = new() { Name = T("Versorgung"), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(ReiterBreite, 0) };
@@ -160,8 +160,8 @@ public partial class Infofenster : PanelContainer
         _reiter.Visible = quelle._reiter.Visible;
         _ueberblick.Text = quelle._ueberblick.Text;
         _bau.Text = quelle._bau.Text;
-        _geld.Text = quelle._geld.Text;
-        _zufrieden.Text = quelle._zufrieden.Text;
+        _geld.Setzen(quelle._geld.Inhalt);
+        _zufrieden.Setzen(quelle._zufrieden.Inhalt);
         _versorgung.Text = quelle._versorgung.Text;
         _reiter.SetTabHidden(GeldReiter, quelle._reiter.IsTabHidden(GeldReiter));
         _reiter.SetTabHidden(VersorgungReiter, quelle._reiter.IsTabHidden(VersorgungReiter));
@@ -206,7 +206,7 @@ public partial class Infofenster : PanelContainer
     }
 
     /// <summary>Raum mit Reitern; <paramref name="geld"/>, <paramref name="zufrieden"/> bzw. <paramref name="versorgung"/> null = Reiter ausblenden.</summary>
-    public void ZeigeRaum(string ueberblick, string bau, string? geld, string? zufrieden = null, string? versorgung = null,
+    public void ZeigeRaum(string ueberblick, string bau, Bilanz? geld, Bilanz? zufrieden = null, string? versorgung = null,
         string? name = null)
     {
         TitelSetzen(name);
@@ -218,8 +218,8 @@ public partial class Infofenster : PanelContainer
         _reiter.Visible = true;
         _ueberblick.Text = ueberblick;
         _bau.Text = bau;
-        _geld.Text = geld ?? "";
-        _zufrieden.Text = zufrieden ?? "";
+        _geld.Setzen(geld);
+        _zufrieden.Setzen(zufrieden);
         _reiter.SetTabHidden(GeldReiter, geld is null);
         _reiter.SetTabHidden(ZufriedenReiter, zufrieden is null);
         if ((geld is null && _reiter.CurrentTab == GeldReiter) || (zufrieden is null && _reiter.CurrentTab == ZufriedenReiter))
@@ -230,7 +230,7 @@ public partial class Infofenster : PanelContainer
 
     internal string ReiterText(int reiter) => reiter switch
     {
-        BauReiter => _bau.Text, GeldReiter => _geld.Text, ZufriedenReiter => _zufrieden.GetParsedText(), VersorgungReiter => _versorgung.Text, _ => _ueberblick.Text,
+        BauReiter => _bau.Text, GeldReiter => _geld.Text, ZufriedenReiter => _zufrieden.Text, VersorgungReiter => _versorgung.Text, _ => _ueberblick.Text,
     };
 
     internal Vector2 ReiterMitte(int reiter) => _reiter.GetTabBar().GetTabRect(reiter).GetCenter() + _reiter.GetTabBar().GlobalPosition;

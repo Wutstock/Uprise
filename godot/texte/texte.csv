@@ -17,8 +17,6 @@ Der Riss zählt wie 100 % Überlast.";
 "
 Einzelne Teile: mit „Auswahl“ anklicken oder Rechtsklick → Info.";
 "
-Genauere Zahlen gibt es mit der Forschung „Buchhaltung 1“.";
-"
 Ist der Preis höher als das, was ein Gast zahlen will, bucht er seltener; ein Drittel darüber gar nicht mehr.";
 "
 Material: unten im Baumenü wählen.";
@@ -377,8 +375,7 @@ Einen Teil des Kredits zurückzahlen;
 Einen gespeicherten Stand auswählen;
 Einen gespeicherten Stand auswählen und laden;
 Einnahmen;
-"Einnahmen heute: {0}
-";
+Einnahmen heute: {0};
 Einnahmen {0} · Ausgaben {1};
 Einreihen ({0});
 Einstellen;
@@ -443,6 +440,7 @@ Geht nicht: {0} braucht zuerst {1}.;
 Geht nicht: „{0}“ baut an derselben Stelle wie „{1}“. Was darunter oder daneben steht, muss zuerst fertig sein.;
 Geld;
 Geld von der Bank leihen. Zinsen am Ende jeder Jahreszeit.;
+Genauere Zahlen gibt es mit der Forschung „Buchhaltung 1“.;
 Gerade keine. Zur nächsten Jahreszeit kommen neue.;
 Gerade nichts Dringendes.;
 Gerechnet in {0} ms ({1} Stäbe);
@@ -509,8 +507,8 @@ Im Minus! Noch 1 Tag bis zur Pleite. Kredit aufnehmen oder Kosten senken.;
 Im Minus! Noch {0} Tage bis zur Pleite. Kredit aufnehmen oder Kosten senken.;
 Im Sandkasten ist alles erforscht.;
 Im Schnitt am Tag: {0}{1};
-"Im Schnitt am Tag: {0}{1}
-";
+Im Schnitt am Tag: {0}{1} · heute hochgerechnet {2};
+Im Schnitt {0:0} von 100;
 Imbiss;
 Imbiss: Wareneinsatz;
 Imbiss: {0} Gäste;
@@ -561,6 +559,7 @@ Klick: hinspringen · Rechtsklick: einen Spieltag ausblenden;
 Klick: zwischen Anzahl und Prozent umschalten.;
 Klicken, dann die neue Taste drücken;
 Komfort;
+Kommt später (zählt jetzt neutral): {0};
 Kontostand am Ende: {0} · Kredit: {1};
 Kontostand und was der laufende Betrieb gestern gebracht hat (Einnahmen minus laufende Kosten, ohne Bauen und Forschung). Klick öffnet die Verwaltung (Taste O).;
 Krach! {0} Nr. {1} ist eingestürzt.;
@@ -581,16 +580,14 @@ Landstraße;
 "Last auf dem Boden: {0:0} kg je m²
 ";
 Last {0:0.#} von {1:0.#} {2} ({3:0} %);
-"Laufende Kosten heute (Wartung, Strom und Wasser): {0}
-";
+Laufend heute (Wartung, Strom, Wasser): {0};
 Laufende Kosten: {0} am Tag;
 Leertaste springt zu einem drohenden oder geschehenen Einsturz – dann hält das Spiel an (T-132).;
 Leitung Nr. {0};
 Leitung:;
 Leitungen laufen nur waagrecht oder senkrecht.;
 Leitungsmaterial „{0}“ gibt es nicht.;
-"Letzte {0} Tage: {1} ein, {2} aus
-";
+Letzte {0} Tage: {1};
 Liefert ✔ {0} ins Netz ({1:0.#} € am Tag);
 Liefert ✘ nichts: nicht angeschlossen. Eine Leitung bis an den Raum ziehen.;
 "Liegt im Boden und verteilt das Gewicht auf mehr Fläche. Auf der Bodenlinie ziehen:
@@ -926,6 +923,7 @@ Zinsen für die Jahreszeit;
 Zoom {0:0} %;
 Zu kurz.;
 Zu wenig Geld: Es fehlen {0}.;
+Zufrieden zu {0:0} von 100;
 Zufriedenheit;
 Zufriedenheit ▲;
 Zufriedenheit ▼;
@@ -973,11 +971,9 @@ Zwischendecke eingebaut.;
 [b]Summe: [color=#c8f0c0]{0}[/color][/b];
 [b]Summe: [color=#ff8a7a]{0}[/color][/b];
 [b]Wartung[/b] · {0} je Raum am Tag{1};
-[b]{0}[/b] · zufrieden zu {1:0} von 100;
 [b]{0}[/b] · {1} Jahre;
 [color=#9aa]Eigenes Reinigungspersonal gibt es nach der Forschung „Hauswirtschaft 1“.[/color];
 [color=#9aa]Gestern: Erträge {0} · Aufwendungen {1} · Ergebnis {2}[/color];
-[color=#9aa]Kommt später (zählt jetzt neutral): {0}[/color];
 [color=#ff8a7a]Im Minus seit {0} Tagen: noch {1} Tage bis zur Pleite.[/color];
 [color=#ffd27a]Heute weitergezogen: {0} ({1})[/color];
 [color=#ffd27a]Im Minus: Bauaufträge gehen erst wieder mit Geld.[/color];
@@ -1136,6 +1132,7 @@ Der letzte Bericht steht in der Verwaltung.";
 {0} zieht ein: {1};
 {0} {1}  ({2} von {3} erforscht);
 {0} {1}/Tag;
+{0} · Gast im Zimmer;
 {0} · Tag {1}/{2} · {3:00}:{4:00};
 {0} · bisher {1};
 {0} · noch {1:0} Std.;

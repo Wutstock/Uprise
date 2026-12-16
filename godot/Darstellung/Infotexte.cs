@@ -96,28 +96,26 @@ internal static class Infotexte
     /// Reiter „Zufriedenheit“ eines Zimmers (Norman 09.12.2026, T-47): jedes Beduerfnis gruen (passt) oder rot (fehlt),
     /// das wichtigste fuer diesen Gast zuerst, dazu was am meisten fehlt und was dagegen hilft. null = kein Gaestezimmer.
     /// </summary>
-    public static string? Zufriedenheit(Uprise.Core.Gaeste.Gaestesystem g, Raum r, string? mangel = null)
+    public static Bilanz? Zufriedenheit(Uprise.Core.Gaeste.Gaestesystem g, Raum r, string? mangel = null)
     {
         if (g.Regeln.ZimmerVon(r.ArtId) is null || !r.Benutzbar) return null;
         var gast = g.Gaeste.FirstOrDefault(x => x.ZimmerId == r.Id);
         var punkte = g.Beduerfnisse(r, gast);
-        var sb = new System.Text.StringBuilder();
-        if (mangel is not null) sb.AppendLine($"[color=#ff6b6b]{mangel}[/color]");
-        sb.AppendLine(gast is null
+        // T-169: links was passt (grün), rechts was fehlt (rot), unten wie zufrieden der Gast ist.
+        string Zeile(Uprise.Core.Gaeste.Beduerfnisstand p) => $"{p.Name}: {p.Wert:0}"
+            + (gast is null ? "" : p.Gewicht >= 20 ? T(" · sehr wichtig") : p.Gewicht >= 12 ? T(" · wichtig") : "");
+        var plus = punkte.Where(p => p.ImSpiel && !p.Fehlt).Select(Zeile).ToList();
+        var minus = punkte.Where(p => p.ImSpiel && p.Fehlt).Select(Zeile).ToList();
+        string kopf = (mangel is null ? "" : mangel + "\n") + (gast is null
             ? T("Frei. Das bietet dieses Zimmer dem nächsten Gast:")
-            : T("[b]{0}[/b] · zufrieden zu {1:0} von 100", g.Regeln.Klasse(gast.KlasseId).Name, g.Zufriedenheit(gast, r)));
-        foreach (var p in punkte.Where(p => p.ImSpiel))
-        {
-            string farbe = p.Fehlt ? "#ff6b6b" : "#7bd88f";
-            string zeichen = p.Fehlt ? "✘" : "✔";
-            string wichtig = gast is null ? "" : p.Gewicht >= 20 ? T(" · sehr wichtig") : p.Gewicht >= 12 ? T(" · wichtig") : "";
-            sb.AppendLine($"[color={farbe}]{zeichen} {p.Name}: {p.Wert:0} von 100[/color]{wichtig}");
-        }
-        if (Uprise.Core.Gaeste.Zufriedenheit.Dringendstes(punkte) is { } d)
-            sb.AppendLine(T("Fehlt am meisten: {0}. {1}", d.Name, Tipp(d.Id)));
+            : T("{0} · Gast im Zimmer", g.Regeln.Klasse(gast.KlasseId).Name));
+        double wert = gast is null ? punkte.Where(p => p.ImSpiel).Select(p => p.Wert).DefaultIfEmpty(0).Average() : g.Zufriedenheit(gast, r);
+        string ergebnis = gast is null ? T("Im Schnitt {0:0} von 100", wert) : T("Zufrieden zu {0:0} von 100", wert);
+        var fuss = new List<string>();
+        if (Uprise.Core.Gaeste.Zufriedenheit.Dringendstes(punkte) is { } d) fuss.Add(T("Fehlt am meisten: {0}. {1}", d.Name, Tipp(d.Id)));
         var spaeter = punkte.Where(p => !p.ImSpiel).Select(p => p.Name).ToList();
-        if (spaeter.Count > 0) sb.Append(T("[color=#9aa]Kommt später (zählt jetzt neutral): {0}[/color]", string.Join(", ", spaeter)));
-        return sb.ToString().TrimEnd();
+        if (spaeter.Count > 0) fuss.Add(T("Kommt später (zählt jetzt neutral): {0}", string.Join(", ", spaeter)));
+        return new Bilanz(kopf, plus, minus, ergebnis, wert >= 50, string.Join("\n", fuss));
     }
 
     private static string Tipp(string id) => id switch
@@ -154,7 +152,7 @@ internal static class Infotexte
     }
 
     /// <summary>Reiter „Geld“ eines Raums (UI-Konzept 5): was er die letzten 7 Tage gebracht und gekostet hat, was er heute kostet.</summary>
-    public static string RaumGeld(Spielwelt w, Raum r)
+    public static Bilanz RaumGeld(Spielwelt w, Raum r)
     {
         int heute = w.Kalender.Tag, von = Math.Max(1, heute - Uprise.Core.Geld.Raumbilanz.Tage);
         var buchungen = w.Kasse.Buchungen.Where(b => b.RaumId == r.Id).ToList();
@@ -164,13 +162,20 @@ internal static class Infotexte
         double einHeute = buchungen.Where(b => b.Tag == heute && b.Betrag > 0).Sum(b => b.Betrag);
         double bilanz = Uprise.Core.Geld.Raumbilanz.JeTag(w.Kasse, w.Betriebskosten, new[] { r }, heute).GetValueOrDefault(r.Id);
         double hoch = Uprise.Core.Geld.Raumbilanz.Heute(w).GetValueOrDefault(r.Id);
-        return T("Einnahmen heute: {0}\n", Mass.Euro(einHeute))
-            + T("Heute hochgerechnet: {0} am Tag", Mass.EuroVorzeichen(hoch)) + "\n"
-            + T("Letzte {0} Tage: {1} ein, {2} aus\n", heute - von, Mass.Euro(ein), Mass.Euro(-aus))
-            + T("Im Schnitt am Tag: {0}{1}\n", bilanz >= 0 ? "+" : "", Mass.Euro(bilanz))
-            + T("Laufende Kosten heute (Wartung, Strom und Wasser): {0}\n", Mass.Euro(w.Betriebskosten.Raumkosten(r)))
-            + T("Bau und Reparaturen bisher: {0}", Mass.Euro(Math.Abs(bau)))
-            + (w.Forschung.Erforscht("buchhaltung1") ? "" : T("\nGenauere Zahlen gibt es mit der Forschung „Buchhaltung 1“."));
+        // T-169: links Einnahmen (grün), rechts Kosten (rot), unten das Ergebnis je Tag.
+        var plus = new List<string>
+        {
+            T("Einnahmen heute: {0}", Mass.Euro(einHeute)),
+            T("Letzte {0} Tage: {1}", heute - von, Mass.Euro(ein)),
+        };
+        var minus = new List<string>
+        {
+            T("Laufend heute (Wartung, Strom, Wasser): {0}", Mass.Euro(w.Betriebskosten.Raumkosten(r))),
+            T("Letzte {0} Tage: {1}", heute - von, Mass.Euro(-aus)),
+            T("Bau und Reparaturen bisher: {0}", Mass.Euro(Math.Abs(bau))),
+        };
+        return new Bilanz(null, plus, minus, T("Im Schnitt am Tag: {0}{1} · heute hochgerechnet {2}", bilanz >= 0 ? "+" : "", Mass.Euro(bilanz), Mass.EuroVorzeichen(hoch)),
+            bilanz >= 0, w.Forschung.Erforscht("buchhaltung1") ? null : T("Genauere Zahlen gibt es mit der Forschung „Buchhaltung 1“."));
     }
 
     /// <summary>Name im Kopf des Infofensters (T-60): „Zimmer Komfort“.</summary>
