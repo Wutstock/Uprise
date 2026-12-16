@@ -20,7 +20,7 @@ public partial class Werkzeugleiste : PanelContainer
 
     private static readonly (Werkzeug Wz, string Name, string Tipp)[] Werkzeuge =
     {
-        (Werkzeug.Auswahl, T("Auswahl"), T("Bauteil anklicken und ansehen")),
+        (Werkzeug.Auswahl, T("Auswahl"), T("Normaler Mauszeiger: Überfahren zeigt die Kurzinfo, Rechtsklick Info und Aktionen")),
         (Werkzeug.Raum, T("Raum"), T("Rahmen auf einem Stockwerk ziehen, dann die Raumart wählen. Oben braucht ein Raum eine Decke darunter.")),
         (Werkzeug.Stuetze, T("Stütze"), T("Senkrecht. Steht auf dem Boden oder auf einem Träger bzw. einer Decke. Rastet auf 25 cm ein.")),
         (Werkzeug.Traeger, T("Träger"), T("Träger = Balken (schmal). Trägt Last und leitet sie zu den Stützen.\nLiegt auf mindestens zwei Stützen oder Wänden. Rastet auf 25 cm ein.")),

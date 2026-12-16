@@ -142,6 +142,31 @@ public sealed class Leitungsplatz
         }
     }
 
+    /// <summary>
+    /// Schnelle Pruefung je Viertelmeter fuer die Wegsuche (T-177): dieselben Regeln wie <see cref="Grund"/> (Traeger da,
+    /// dicke Leitung nicht in normaler Wand, je Traeger nur eine Leitung je Art, Platz), aber mit vorab sortierten Leitungen.
+    /// </summary>
+    public Func<bool, int, int, bool> Pruefer(Medium medium, string materialId, IEnumerable<Leitung> vorhandene, Traegerkarte karte)
+    {
+        bool dick = _regeln[materialId].Dick;
+        var jeLinie = vorhandene.GroupBy(l => (l.IstSenkrecht, l.IstSenkrecht ? l.Start.X : l.Start.Y))
+            .ToDictionary(g => g.Key, g => g.ToList());
+        return (senkrecht, linie, von) =>
+        {
+            var (art, _) = karte.An(senkrecht, linie, von);
+            if (art == Leitungstraeger.Keiner || (art == Leitungstraeger.Wand && dick)) return false;
+            if (!jeLinie.TryGetValue((senkrecht, linie), out var liste)) return true;
+            int belegt = 0;
+            foreach (var l in liste)
+            {
+                if (!Ueberdeckt(l, von)) continue;
+                if (l.Medium == medium) return false;
+                belegt++;
+            }
+            return belegt < Platz(art);
+        };
+    }
+
     /// <summary>Liegt die Leitung ganz in Traegern? Sonst der Grund (ohne Platzfrage).</summary>
     public bool Liegt(Leitung l, Traegerkarte karte) => Abschnitte(l).All(s => karte.An(l.IstSenkrecht, s.Linie, s.Von).Art != Leitungstraeger.Keiner);
 
@@ -172,6 +197,24 @@ public sealed class Leitungsplatz
                 return T("Kein Platz mehr – Installationswand oder Zwischendecke bauen.");
         }
         return null;
+    }
+
+    /// <summary>
+    /// Die Stuecke der Leitung, die noch in Traegern liegen, als (Von, Bis) in Viertelmetern entlang der Leitung
+    /// (Normans Test 0.8, T-176: nach einem Einsturz bleibt alles ausser dem Stueck im eingestuerzten Teil).
+    /// </summary>
+    public IReadOnlyList<(int Von, int Bis)> LiegendeStuecke(Leitung l, Traegerkarte karte)
+    {
+        var stuecke = new List<(int Von, int Bis)>();
+        int? anfang = null, ende = 0;
+        foreach (var s in Abschnitte(l))
+        {
+            bool liegt = karte.An(l.IstSenkrecht, s.Linie, s.Von).Art != Leitungstraeger.Keiner;
+            if (liegt) { anfang ??= s.Von; ende = s.Von + 1; }
+            else if (anfang is int a) { stuecke.Add((a, ende!.Value)); anfang = null; }
+        }
+        if (anfang is int rest) stuecke.Add((rest, ende!.Value));
+        return stuecke;
     }
 
     /// <summary>Die Bauteile (positive IDs) bzw. Zwischendecken (negative Raum-IDs), durch die eine Leitung laeuft.</summary>

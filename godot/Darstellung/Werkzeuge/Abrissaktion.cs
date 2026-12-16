@@ -18,7 +18,7 @@ internal sealed class Abrissaktion
     {
         if (_k.Ansicht.AuswahlId is { } id) Abreissen(id);
         else if (_k.Ansicht.RaumAuswahlId is { } raum) RaumAbreissen(raum);
-        else _k.Ui.Meldung(T("Erst ein Bauteil mit „Auswahl“ anklicken."));
+        else _k.Ui.Meldung(T("Erst ein Bauteil auswählen: Rechtsklick → Info."));
     }
 
     /// <summary>Raum abreissen (Bauplan 0.4, 7.2): 30 % zurueck, das Tragwerk bleibt. Fragt vorher.</summary>

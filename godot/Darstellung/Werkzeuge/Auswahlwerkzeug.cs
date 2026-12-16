@@ -2,10 +2,12 @@ using Uprise.Core;
 
 namespace Uprise.Darstellung.Werkzeuge;
 
-/// <summary>Auswahl: Bauteil anklicken, das Infofenster zeigt es (Bauplan 0.1/0.2).</summary>
+/// <summary>
+/// Auswahl = normaler Mauszeiger. Seit Normans Test 0.8 (16.12.2026, T-175) waehlt ein Linksklick nichts mehr aus:
+/// Ueberfahren zeigt die Kurzinfo, Rechtsklick das Kontextmenue mit „Info“. Ein Linksklick schliesst nur das Infofenster.
+/// </summary>
 internal sealed class Auswahlwerkzeug : IWerkzeug
 {
-    private const double AuswahlAbstandMeter = 0.4;
     private readonly Werkzeugkontext _k;
 
     public Auswahlwerkzeug(Werkzeugkontext kontext) => _k = kontext;
@@ -14,10 +16,8 @@ internal sealed class Auswahlwerkzeug : IWerkzeug
 
     public void Gedrueckt(Mauspunkt p)
     {
-        var (x, y) = p.Meter;
-        var getroffen = _k.TeilImBild(p) ?? _k.Bauwerk.AmPunkt(x, y, AuswahlAbstandMeter);
-        _k.Ansicht.AuswahlId = getroffen?.Id;
-        _k.Ansicht.RaumAuswahlId = getroffen is null ? _k.Raeume.RaumAm(x, y)?.Id : null;
+        _k.Ansicht.AuswahlId = null;
+        _k.Ansicht.RaumAuswahlId = null;
         _k.Aktualisieren();
     }
 

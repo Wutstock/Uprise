@@ -64,22 +64,7 @@ public sealed class Leitungsplan
     /// </summary>
     public Leitung? Pruefen(string materialId, Punkt a, Punkt b, out string? grund)
     {
-        grund = null;
-        if (Regeln.Materialien.FirstOrDefault(m => m.Id == materialId) is not { } m)
-        {
-            grund = T("Leitungsmaterial „{0}“ gibt es nicht.", materialId);
-            return null;
-        }
-        if (!m.Kaufbar)
-        {
-            grund = T("{0} gibt es nicht mehr zu kaufen.", m.Name);
-            return null;
-        }
-        if (m.Forschung is { } f && !Erforscht(f))
-        {
-            grund = T("{0} ist noch nicht erforscht.", m.Name);
-            return null;
-        }
+        if (MaterialPruefen(materialId, out grund) is not { } m) return null;
         if (a == b)
         {
             grund = T("Die Leitung ist zu kurz.");
@@ -93,6 +78,44 @@ public sealed class Leitungsplan
         var neu = Leitung.Gerade(0, m.Medium, materialId, a, b, fertig: false);
         grund = Platz.Grund(neu, _leitungen);
         return grund is null ? neu : null;
+    }
+
+    /// <summary>
+    /// Leitung von a nach b, notfalls um Ecken (T-177): erst gerade, sonst ein Weg entlang der Traeger
+    /// (<see cref="Leitungsweg"/>). Rueckgabe: die Stuecke (noch ohne ID, nicht fertig) oder null mit Grund.
+    /// </summary>
+    public IReadOnlyList<Leitung>? Weg(string materialId, Punkt a, Punkt b, out string? grund)
+    {
+        bool gerade = a.X == b.X || a.Y == b.Y;
+        string? geradeGrund = null;
+        if (gerade && Pruefen(materialId, a, b, out geradeGrund) is { } eine)
+        {
+            grund = null;
+            return new[] { eine };
+        }
+        if (MaterialPruefen(materialId, out grund) is not { } m) return null;
+        if (a == b)
+        {
+            grund = T("Die Leitung ist zu kurz.");
+            return null;
+        }
+        var stuecke = new Leitungsweg(Platz).Finden(m.Medium, materialId, a, b, _leitungen);
+        grund = stuecke is null ? geradeGrund ?? T("Kein Weg durch Decken, Wände oder Installationswände bis hierher.") : null;
+        return stuecke;
+    }
+
+    private Leitungsmaterial? MaterialPruefen(string materialId, out string? grund)
+    {
+        grund = null;
+        if (Regeln.Materialien.FirstOrDefault(m => m.Id == materialId) is not { } m)
+            grund = T("Leitungsmaterial „{0}“ gibt es nicht.", materialId);
+        else if (!m.Kaufbar)
+            grund = T("{0} gibt es nicht mehr zu kaufen.", m.Name);
+        else if (m.Forschung is { } f && !Erforscht(f))
+            grund = T("{0} ist noch nicht erforscht.", m.Name);
+        else
+            return m;
+        return null;
     }
 
     /// <summary>Nimmt eine gepruefte Leitung auf und gibt ihr eine ID.</summary>
@@ -149,20 +172,46 @@ public sealed class Leitungsplan
     }
 
     /// <summary>
-    /// Entfernt Leitungen, die nicht mehr ganz in einem Bauteil liegen (Abriss, Einsturz, Raum ohne Zwischendecke).
-    /// Meldet sie ueber <see cref="Zerstoert"/>.
+    /// Raeumt Leitungen auf, die nicht mehr ganz in einem Bauteil liegen (Abriss, Einsturz, Raum ohne Zwischendecke).
+    /// Eine fertige Leitung geht nur dort kaputt, wo ihr Traeger fehlt; die Stuecke links und rechts davon bleiben als
+    /// eigene Leitungen liegen (Normans Test 0.8, T-176). Baustellen-Leitungen fallen ganz weg (ihr Auftrag bricht ab).
+    /// Meldet die weggefallenen Stuecke ueber <see cref="Zerstoert"/>.
     /// </summary>
     public IReadOnlyList<Leitung> Aufraeumen()
     {
         if (_leitungen.Count == 0) return Array.Empty<Leitung>();
         var karte = Platz.Karte();
-        var weg = _leitungen.Where(l => !Platz.Liegt(l, karte)).ToList();
-        if (weg.Count == 0) return weg;
-        _leitungen.RemoveAll(weg.Contains);
+        var kaputt = _leitungen.Where(l => !Platz.Liegt(l, karte)).ToList();
+        if (kaputt.Count == 0) return kaputt;
+        var weg = new List<Leitung>();
+        foreach (var l in kaputt)
+        {
+            _leitungen.Remove(l);
+            var bleiben = l.Fertig ? Platz.LiegendeStuecke(l, karte) : Array.Empty<(int Von, int Bis)>();
+            if (bleiben.Count == 0)
+            {
+                weg.Add(l);
+                continue;
+            }
+            int a = l.IstSenkrecht ? l.Start.Y : l.Start.X, b = l.IstSenkrecht ? l.Ende.Y : l.Ende.X;
+            int stelle = a;
+            foreach (var (von, bis) in bleiben)
+            {
+                if (von > stelle) weg.Add(Stueck(l, l.Id, stelle, von));
+                _leitungen.Add(Stueck(l, NaechsteId++, von, bis));
+                stelle = bis;
+            }
+            if (stelle < b) weg.Add(Stueck(l, l.Id, stelle, b));
+        }
         Geaendert?.Invoke();
         Zerstoert?.Invoke(weg);
         return weg;
     }
+
+    /// <summary>Ein Teilstueck einer geraden Leitung von <paramref name="von"/> bis <paramref name="bis"/> (Viertelmeter).</summary>
+    private static Leitung Stueck(Leitung l, int id, int von, int bis) => l.IstSenkrecht
+        ? l with { Id = id, Start = new Punkt(l.Start.X, von), Ende = new Punkt(l.Start.X, bis) }
+        : l with { Id = id, Start = new Punkt(von, l.Start.Y), Ende = new Punkt(bis, l.Start.Y) };
 
     public void Leeren(int naechsteId = 1)
     {
