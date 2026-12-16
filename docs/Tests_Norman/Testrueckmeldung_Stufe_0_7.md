@@ -34,8 +34,30 @@
 | T-153 | Lücke zwischen Installationswand und Turmwand | Bis 0,5 m Lücke gilt als Durchbruch: Leitung darf von der Wand in die Decke laufen | ✅ |
 | T-154 | Keine Leitung von Decke 1./2. Stock zur Installationswand; senkrechte Leitung lag immer außerhalb | Leitungen rasten jetzt auf die Installationswand (0,5-m-Raster) ein | ✅ |
 | T-155 | Technikraum im Keller nicht anschließbar | Kellerdecke, Kellerboden und Kellerwände tragen Leitungen; Weg: Installationswand → Durchbruch → Kellerdecke | ✅ |
-| T-156 | Installationswand standardmäßig leer, Regeln wie Zwischendecke; breiter = mehr Platz; ggf. feineres Raster | → Konzept „Technik und Upgrades“ (Leyla) | 🔴 |
-| T-157 | Nur **ein** Technikraum, beim Bau wählen was hinein kommt (wie Gästezimmer), Raumgröße begrenzt Einbauten; Einbauten später aufrüsten (z. B. Öl- → Elektroheizkessel, Effizienz) mit neuer Grafik | → Konzept „Technik und Upgrades“ | 🔴 |
-| T-158 | Gleiche Aufrüstung für Gästezimmer/Wohnungen (Toiletten, Heizkörper, Betten, Teppiche, Tapeten), in Gruppen erforscht | → Konzept „Technik und Upgrades“ | 🔴 |
-| T-159 | Räume im Baumenü gruppieren | → Konzept „Technik und Upgrades“ | 🔴 |
-| T-160 | Nebenbefund: Fundament hat keinen sinnvollen Nutzen | → Konzept „Technik und Upgrades“ (Vorschlag Felix) | 🔴 |
+| T-156 | Installationswand standardmäßig leer, Regeln wie Zwischendecke; breiter = mehr Platz; ggf. feineres Raster | → Konzept „Technik und Upgrades“ (Leyla) | ✅ (0.8, PR 67) |
+| T-157 | Nur **ein** Technikraum, beim Bau wählen was hinein kommt (wie Gästezimmer), Raumgröße begrenzt Einbauten; Einbauten später aufrüsten (z. B. Öl- → Elektroheizkessel, Effizienz) mit neuer Grafik | → Konzept „Technik und Upgrades“ | ✅ (0.8, PR 67) |
+| T-158 | Gleiche Aufrüstung für Gästezimmer/Wohnungen (Toiletten, Heizkörper, Betten, Teppiche, Tapeten), in Gruppen erforscht | → Konzept „Technik und Upgrades“ | ✅ (0.8, PR 67) |
+| T-159 | Räume im Baumenü gruppieren | → Konzept „Technik und Upgrades“ | ✅ (0.8, PR 67) |
+| T-160 | Nebenbefund: Fundament hat keinen sinnvollen Nutzen | → Konzept „Technik und Upgrades“ (Vorschlag Felix) | ✅ (0.8, PR 67) |
+
+## Test Stufe 0.8 – Norman 16.12.2026 (3 Bilder)
+
+Bilder mit Foto-Checkliste abgeglichen: Bild 1 = Nr. 29 ✅ (Raum einrichten Technikraum), Bild 2 = Nr. 33 🟡 (Lücke Installationswand), Bild 3 = Infofenster Technikraum (T-170).
+
+| Nr. | Rückmeldung | Was wir tun | Status |
+|---|---|---|---|
+| T-161 | Baumenü überladen: Räume → erst die Gruppen (Wohnen, Betrieb, Technik), Klick auf eine Gruppe klappt ihre Räume auf | Zweistufig: Gruppenknöpfe, Räume erst nach Klick | 🔴 |
+| T-162 | Leitungen schon in Räume legen, die noch im Bau sind (Planung, Kosten gleich verrechnet, Rückerstattung bei Abriss/Einsturz) | Baustelle zählt als Träger; Kosten wie bisher, Abbruch erstattet | 🔴 |
+| T-163 | Forschungsbaum und -liste nach Themen gruppieren; Liste mit aufklappbaren Kategorien | Themen je Forschung (Bau, Versorgung, Betrieb, Komfort …) | 🔴 |
+| T-164 | Linien im Baum gehen wild durcheinander | Rechtwinklig (waagrecht, dann senkrecht), Baum gestreckt und scrollbar | 🔴 |
+| T-165 | Rezeption, Imbiss usw.: Personal steht hinter dem Tresen und dreht sich nur; Reinigung, Hausmeister, Müll laufen weiter | Stehbild mit Drehen für Dienststellen | 🔴 |
+| T-166 | Technikraum-Ausstattung: Tipp als kleine Karte, was es bringt (grün) und kostet (rot) | Karte statt Textzeile | 🔴 |
+| T-167 | Installationswand schließt nicht an die Turmwand an, Lücke bleibt, Wasserrohr kommt nicht hinein (Bild 2) | Ursache suchen (T-153/T-154 reichen nicht), IW rastet an die Wand | 🔴 |
+| T-168 | Senkrechte Leitungen nur in der Installationswand – in Ordnung, aber man kommt nicht hin | mit T-167 | 🔴 |
+| T-169 | Alle Infokarten (Raum: Geld, Zufriedenheit) bilanziell: links grün, rechts rot, Trennstrich, unten Ergebnis | Einheitliche Bilanzkarte | 🔴 |
+| T-170 | Technikraum mit Wassertank: kein Weg zum Aufrüsten/Nachrüsten zu sehen (Bild 3) | Kein Fehler, aber versteckt (nur Rechtsklick). Neu: Reiter „Einbauten“ im Infofenster mit Knöpfen | 🔴 |
+| T-171 | Meilensteine mit Belohnung (Geld, Forschungspunkte, Forschungs-Boost) | Game Design später → OFFEN OF-089 | ⏸ |
+| T-172 | Spezialisierungs-Boni (Gästegruppe, Wohnungen, Büros), Firmendaten | Game Design später → OFFEN OF-090 | ⏸ |
+| T-173 | Grundregel: UI mit vielen wichtigen Infos, aber schlank und effizient | Vorschlag Leitplanke L15 (R21) | 🟡 |
+
+Nächste Nummer: T-174, nächste Runde R22.
