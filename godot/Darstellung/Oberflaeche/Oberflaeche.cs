@@ -291,7 +291,7 @@ public partial class Oberflaeche : CanvasLayer
     public void ZeigeEinbauten(string? text) => _info.Einbauten(text);
     internal Vector2 EinbauenMitte => _info.EinbauenMitte;
     internal Vector2 ReparierenMitte => _info.ReparierenMitte;
-    public void ZeigeRaum(string ueberblick, string bau, string? geld, string? zufrieden = null, string? versorgung = null,
+    public void ZeigeRaum(string ueberblick, string bau, Bilanz? geld, Bilanz? zufrieden = null, string? versorgung = null,
         string? name = null) =>
         _info.ZeigeRaum(ueberblick, bau, geld, zufrieden, versorgung, name);
     internal Infofenster Info => _info;

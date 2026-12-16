@@ -139,19 +139,31 @@ public partial class Werkzeugleiste : PanelContainer
     /// uebrigen Raumarten; Treppe und Flur stehen unter „Wege“.</summary>
     public void RaumartenSetzen(Uprise.Core.Welt.Raumkatalog katalog)
     {
+        // T-161 (Normans Test 0.8, Leitplanke L15 „schlank“): erst die Gruppen Wohnen, Betrieb, Technik; ein Klick auf eine
+        // Gruppe klappt nur ihre Räume auf. Die zuletzt benutzte Gruppe ist offen.
         var gruppe = new ButtonGroup();
+        var reiter = new ButtonGroup();
         foreach (var (gruppenname, ids) in katalog.BauleisteGruppen())
         {
-            // Bauplan 0.8 Teil E: kleine Überschrift je Gruppe (Wohnen, Betrieb, Technik), dazwischen ein Strich.
-            if (_raumarten.GetChildCount() > 0) _raumarten.AddChild(new VSeparator());
-            var titel = new Label { Text = gruppenname, VerticalAlignment = VerticalAlignment.Center };
-            SchriftSetzen(titel, 12);
-            titel.AddThemeColorOverride("font_color", new Color("b0a89a"));
-            _raumarten.AddChild(titel);
-            foreach (string id in ids) RaumartKnopf(katalog, gruppe, id);
+            string name = gruppenname;
+            var k = Gruppenknopf(name + " ▸", T("{0}: {1}", name, string.Join(", ", ids.Select(katalog.AuswahlName))), reiter, () =>
+            {
+                _offeneRaumgruppe = _offeneRaumgruppe == name ? null : name;
+                Sichtbarkeit();
+            });
+            _raumgruppenKnoepfe[name] = k;
+            _raumarten.AddChild(k);
+            foreach (string id in ids) _raumgruppeVon[id] = name;
         }
+        _raumarten.AddChild(new VSeparator());
+        foreach (var (_, ids) in katalog.BauleisteGruppen())
+            foreach (string id in ids) RaumartKnopf(katalog, gruppe, id);
         Sichtbarkeit();
     }
+
+    private readonly Dictionary<string, Button> _raumgruppenKnoepfe = new();
+    private readonly Dictionary<string, string> _raumgruppeVon = new();
+    private string? _offeneRaumgruppe;
 
     private void RaumartKnopf(Uprise.Core.Welt.Raumkatalog katalog, ButtonGroup gruppe, string id)
     {
@@ -202,6 +214,7 @@ public partial class Werkzeugleiste : PanelContainer
     public void WaehleRaumart(string id)
     {
         _letzteRaumart = id;
+        _offeneRaumgruppe = _raumgruppeVon.GetValueOrDefault(id, _offeneRaumgruppe ?? "");
         NurDiesen(_raumartKnoepfe, id);
         _gruppe = Baugruppe.Raeume;
         Sichtbarkeit();
@@ -210,6 +223,7 @@ public partial class Werkzeugleiste : PanelContainer
     internal bool RaumartSichtbar(string id) => _raumartKnoepfe[id].IsVisibleInTree();
     internal bool HatRaumart(string id) => _raumartKnoepfe.ContainsKey(id);
     internal Vector2 RaumartMitte(string id) => _raumartKnoepfe[id].GetGlobalRect().GetCenter();
+    internal Vector2 RaumgruppeMitte(string id) => _raumgruppenKnoepfe[_raumgruppeVon[id]].GetGlobalRect().GetCenter();
 
     private bool Erlaubt(Werkzeug wz) => wz switch
     {
@@ -230,6 +244,12 @@ public partial class Werkzeugleiste : PanelContainer
         }
         _zeile.Visible = !_nurEbenen && _gruppe is not null;
         _raumarten.Visible = _gruppe == Baugruppe.Raeume && _motel;
+        foreach (var (id, k) in _raumartKnoepfe) k.Visible = _raumgruppeVon.GetValueOrDefault(id) == _offeneRaumgruppe;
+        foreach (var (name, k) in _raumgruppenKnoepfe)
+        {
+            k.SetPressedNoSignal(name == _offeneRaumgruppe);
+            k.Text = name + (name == _offeneRaumgruppe ? " ▾" : " ▸");
+        }
         if (_hilfe is not null) _hilfe.Visible = !_nurEbenen;
         foreach (var (wz, k) in _werkzeugKnoepfe) k.Visible = GruppeVon(wz) == _gruppe && Erlaubt(wz);
         foreach (var c in _materialTeile) c.Visible = _gruppe is not (Baugruppe.Werkzeuge or Baugruppe.Versorgung) || _aktiv == Werkzeug.Installationswand;

@@ -52,6 +52,18 @@ public partial class BauAnsicht
     }
 
     /// <summary>
+    /// T-165 (Normans Test 0.8): Personal an Rezeption, Imbiss und im Büro steht hinter dem Tresen und dreht sich nur ab und zu
+    /// nach links oder rechts – es läuft nicht durch den Raum, sonst sieht es aus wie ein Gast. Hausmeister und Reinigung laufen weiter.
+    /// </summary>
+    private void FigurAmTresen(Rect2 f, string klasse, int nummer, double platz, Color ersatz)
+    {
+        const long DrehenMs = 4000;
+        bool nachLinks = ((long)(_spielfeldMs / DrehenMs) + nummer) % 3 == 0; // meist zum Raum hin, ab und zu zur anderen Seite
+        var boden = new Vector2(f.Position.X + f.Size.X * (float)platz, f.End.Y);
+        if (!ZeichneGastBild(boden, klasse, nummer, nachLinks, null, null)) Figur(boden, ersatz);
+    }
+
+    /// <summary>
     /// Personal steht sichtbar an seinem Arbeitsplatz (Norman 10.12.2026, T-76): Ist eine Kraft angestellt, steht sie dort,
     /// sonst steht „unbesetzt“ im Raum. Die Figuren bewegen sich nicht. Bis Emre eigene Figuren zeichnet, tragen sie die
     /// Gästefigur in Dienstfarbe.
@@ -68,7 +80,7 @@ public partial class BauAnsicht
                 // Eine Kraft arbeitet nur tagsüber: nachts ist der Tresen leer (T-98).
                 Text(new Vector2(f.GetCenter().X, f.End.Y - 10 / Kamera.Faktor), Gaeste.RezeptionNachtsSchild, 11, new Color("ffd890"));
             else if (PersonalZahl(rolle) > 0)
-                FigurImRaum(f, r.BreiteM, rolle, r.Id * 31, plaetze, farbe);
+                FigurAmTresen(f, rolle, r.Id * 31, plaetze[0], farbe);
             else
                 Text(new Vector2(f.GetCenter().X, f.End.Y - 10 / Kamera.Faktor), T("unbesetzt"), 11, new Color("ffb0a0"));
         }

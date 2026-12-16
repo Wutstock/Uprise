@@ -46,18 +46,18 @@ Bilder mit Foto-Checkliste abgeglichen: Bild 1 = Nr. 29 ✅ (Raum einrichten Tec
 
 | Nr. | Rückmeldung | Was wir tun | Status |
 |---|---|---|---|
-| T-161 | Baumenü überladen: Räume → erst die Gruppen (Wohnen, Betrieb, Technik), Klick auf eine Gruppe klappt ihre Räume auf | Zweistufig: Gruppenknöpfe, Räume erst nach Klick | 🔴 |
+| T-161 | Baumenü überladen: Räume → erst die Gruppen (Wohnen, Betrieb, Technik), Klick auf eine Gruppe klappt ihre Räume auf | Zweistufig: „Wohnen ▸ Betrieb ▸ Technik ▸“, ein Klick klappt nur die Räume dieser Gruppe auf | ✅ |
 | T-162 | Leitungen schon in Räume legen, die noch im Bau sind (Planung, Kosten gleich verrechnet, Rückerstattung bei Abriss/Einsturz) | Geplante Decken/Wände/Installationswände der Baufirma tragen schon Leitungen; bei Abbruch fällt die Leitung weg, Geld voll zurück (Test T162) | ✅ |
-| T-163 | Forschungsbaum und -liste nach Themen gruppieren; Liste mit aufklappbaren Kategorien | Themen je Forschung (Bau, Versorgung, Betrieb, Komfort …) | 🔴 |
-| T-164 | Linien im Baum gehen wild durcheinander | Rechtwinklig (waagrecht, dann senkrecht), Baum gestreckt und scrollbar | 🔴 |
-| T-165 | Rezeption, Imbiss usw.: Personal steht hinter dem Tresen und dreht sich nur; Reinigung, Hausmeister, Müll laufen weiter | Stehbild mit Drehen für Dienststellen | 🔴 |
+| T-163 | Forschungsbaum und -liste nach Themen gruppieren; Liste mit aufklappbaren Kategorien | 5 Themen (Bau und Statik, Strom und Wasser, Wohnkomfort, Betrieb und Gäste, Wissen und Messen): im Baum als Bänder mit Namen, in der Liste zum Aufklappen | ✅ |
+| T-164 | Linien im Baum gehen wild durcheinander | Rechtwinklig (waagrecht – senkrecht – waagrecht), jedes Ziel mit eigenem Knick, Baum breiter und scrollbar | ✅ |
+| T-165 | Rezeption, Imbiss usw.: Personal steht hinter dem Tresen und dreht sich nur; Reinigung, Hausmeister, Müll laufen weiter | Rezeption, Imbiss, Büro: Figur steht am Tresen und dreht sich alle paar Sekunden; Hausmeister/Reinigung laufen wie bisher | ✅ |
 | T-166 | Technikraum-Ausstattung: Tipp als kleine Karte, was es bringt (grün) und kostet (rot) | Tipp zeigt jetzt „+ bringt / − kostet“ je Gerät; als echte Bilanzkarte mit T-169 | 🟡 |
 | T-167 | Installationswand schließt nicht an die Turmwand an, Lücke bleibt, Wasserrohr kommt nicht hinein (Bild 2) | Ursache: Die Installationswand war noch Baustelle, darin ging keine Leitung (→ T-162). Dazu reicht sie im Bild jetzt bis an die Stütze, keine Lücke mehr (Test T167) | ✅ |
 | T-168 | Senkrechte Leitungen nur in der Installationswand – in Ordnung, aber man kommt nicht hin | mit T-167 | ✅ |
-| T-169 | Alle Infokarten (Raum: Geld, Zufriedenheit) bilanziell: links grün, rechts rot, Trennstrich, unten Ergebnis | Einheitliche Bilanzkarte | 🔴 |
+| T-169 | Alle Infokarten (Raum: Geld, Zufriedenheit) bilanziell: links grün, rechts rot, Trennstrich, unten Ergebnis | Neue Bilanzkarte in den Reitern Geld und Zufriedenheit: links grün, rechts rot, Strich, unten Ergebnis | ✅ |
 | T-170 | Technikraum mit Wassertank: kein Weg zum Aufrüsten/Nachrüsten zu sehen (Bild 3) | Kein Fehler, aber versteckt (nur Rechtsklick). Neu: Knopf „Einbauen / Aufrüsten… (x von y Plätzen belegt)“ im Infofenster | ✅ |
 | T-171 | Meilensteine mit Belohnung (Geld, Forschungspunkte, Forschungs-Boost) | Game Design später → OFFEN OF-089 | ⏸ |
 | T-172 | Spezialisierungs-Boni (Gästegruppe, Wohnungen, Büros), Firmendaten | Game Design später → OFFEN OF-090 | ⏸ |
-| T-173 | Grundregel: UI mit vielen wichtigen Infos, aber schlank und effizient | Vorschlag Leitplanke L15 (R21) | 🟡 |
+| T-173 | Grundregel: UI mit vielen wichtigen Infos, aber schlank und effizient | Leitplanke L15, Norman R21 16.12. „Ja“ (DR Abschnitt 0) | ✅ |
 
 Nächste Nummer: T-174, nächste Runde R22.

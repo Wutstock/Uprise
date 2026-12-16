@@ -187,4 +187,15 @@ public class Test08RueckmeldungTests
         var rohr = w.Baufirma.Leitung("verzinkt", Punkt.AusMetern(x, 0), Punkt.AusMetern(x, 3), out var g1);
         Assert.True(rohr is not null, g1);
     }
+
+    [Fact]
+    public void T163_jede_Forschung_hat_ein_Thema_und_Baender_ueberlappen_nicht()
+    {
+        var r = Uprise.Core.Wissen.Forschungsregeln.Standard();
+        Assert.All(r.Projekte, p => Assert.Contains(r.Themen, t => t.Id == p.Thema));
+        var (felder, baender) = Uprise.Core.Wissen.Forschungsbaum.NachThemen(r.Projekte, r.Themen);
+        Assert.Equal(r.Projekte.Count, felder.Count);
+        Assert.Equal(felder.Count, felder.Select(f => (f.Spalte, f.Zeile)).Distinct().Count());
+        Assert.Equal(r.Themen.Count, baender.Count);
+    }
 }
