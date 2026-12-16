@@ -32,6 +32,8 @@
     "bohrtiefeM": 10,
     "bohrungPreis": 150,
     "fundamentPflicht": { "abStockwerk": 3, "boeden": [ "moor" ], "faktor": 3 },
+    "hoechstensCmJeStunde": 0.1,
+    "_hoechstensCmJeStunde": "Norman R23-2 (16.12.2026): Setzung kommt langsam, über den Tag verteilt, damit vor dem Bruch Zeit zum Reagieren bleibt. Karte zeigte 0,5 cm je Stunde; Nachrechnung Karte 2: 0,5 cm reicht schon in einer Stunde für 116 % und Bruch nach 5 Std., 0,1 cm je Stunde (2,4 cm am Tag) knarzt bei 86–93 % und bricht nicht.",
     "_fundamentPflicht": "Bauplan 0.8 Teil F (Norman R20-2, 16.12.2026): ab dem 3. Stock oder auf Moor sinkt ein Fuß ohne Fundament dreimal so schnell ein."
   },
   "schraeglage": {

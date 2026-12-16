@@ -50,3 +50,9 @@ Auf Startkarte 2 wird im 1. Stock ein Gemeinschaftsbad fertig. In der Stunde dan
 1. Normans Antworten zu R23 einbauen und den Jahreslauf wiederholen.
 2. Prüffälle 46/60/69/85 auf die neue Bauliste umstellen (Felix).
 3. Für Jahr 2: messen, ab wann Technikraum und Aufrüsten sich lohnen (gehört in den Bauplan 0.9).
+
+## 6. Nachtrag 16.12.2026 abends: Runde R23 umgesetzt (Felix, geprüft Leyla)
+
+- **R23-1 ✅ Imbiss 11 € je Gast** (Umsatz 16, Ware 5; `gaeste.json`). Neuer Lauf mit Imbiss: Gewinn je Gast genau 11,0 €. Bei 4 belegten Zimmern kommen 1–2 Gäste am Tag, der Imbiss macht damit noch −4 bis −14 € am Tag (vorher −15), auf der schwachen Karte 5 −26 €. Er trägt sich ab 2 Gästen am Tag (22 € Lohn ÷ 11 €), das sind etwa 6 belegte Zimmer – so wie geplant.
+- **R23-2 ✅ Setzung langsam** (`statikregeln.json` „hoechstensCmJeStunde“). Die Karte nannte 0,5 cm je Spielstunde. Nachrechnung auf Karte 2: schon 0,5 cm in einer Stunde treiben die Decke auf 116 %, Bruch nach 5 Stunden – das ist nicht „Zeit zum Reagieren“. Darum gilt **0,1 cm je Spielstunde (2,4 cm am Tag)**: Die Decke knarzt (86–93 %), bricht aber nicht mehr. Einstürze im Jahreslauf: 0 auf allen 12 Läufen (vorher 1).
+- Prüffall 23 (Boden) angepasst: Schräglage jetzt nach spätestens 5 Tagen sichtbar (vorher 2), zwischen Überlast-Warnung und Bruch liegen mindestens 4 Stunden.

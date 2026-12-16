@@ -47,7 +47,7 @@ public sealed class Setzungssystem : ISpielsystem
                 T("Fundament fehlt: Ab dem 3. Stock oder auf Moor sinken Stützen ohne Fundament dreimal so schnell ein. Abhilfe: unter die Stützen ein Fundament bauen."),
                 fehlt.XVon / (double)Punkt.ViertelJeMeter, 0));
         _fundamentGemeldet = fehlt is not null;
-        if (!Gruendungsrechnung.Einsinken(gruendungen, _bw.Setzungen, 1.0)) return;
+        if (!Gruendungsrechnung.Einsinken(gruendungen, _bw.Setzungen, 1.0, _bw.Regeln.SetzungHoechstensCmJeStunde)) return;
         _bw.Grundstueck.SetzungGeaendert();
 
         var neu = _bw.Statik;

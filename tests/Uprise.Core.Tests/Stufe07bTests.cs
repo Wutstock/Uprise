@@ -92,10 +92,10 @@ public class Stufe07bTests
     }
 
     [Fact]
-    public void Fall91_Imbiss_bringt_8_Euro_je_Gast()
+    public void Fall91_Imbiss_bringt_11_Euro_je_Gast() // Norman R23-1 16.12.2026 (vorher 8 €)
     {
         var g = Gaesteregeln.Standard();
-        Assert.Equal(8, g.Imbiss.Umsatz - g.Imbiss.Wareneinsatz, 6);
+        Assert.Equal(11, g.Imbiss.Umsatz - g.Imbiss.Wareneinsatz, 6);
     }
 }
 
