@@ -72,4 +72,18 @@ Bilder mit Foto-Checkliste abgeglichen: Bild 1–2 (Einsturz Imbiss) = keine Num
 | T-177 | Wasserrohr aus dem Technikraum im Keller kommt nicht in die Installationswand (Bild 3–4) | Ursache: Die Installationswand steht bei 0,5 m, die Kellerwand bei 1 m – verbunden nur durch ein unsichtbares Stück genau auf Bodenhöhe. Neu: Geht ein Rohr nicht gerade, sucht es sich selbst den Weg um Ecken durch Wände, Decken und Installationswände (Vorschau zeigt den Weg, Knicke werden gezählt; Test T177) | ✅ |
 | T-178 | Bauliste: Stütze lässt sich nicht vor „Decke/Boden“ ziehen, springt zurück (Bild 5) | Ursache: Aufträge an derselben Stelle durften sich nie überholen. Jetzt nur noch verboten, wenn das vordere Teil auf dem hinteren steht oder liegt; Stütze vor Decke geht (Test T178 mit Normans Bauliste) | ✅ |
 
-Nächste Nummer: T-179, nächste Runde R22.
+## Test Stufe 0.8, Teil 3 – Norman 16.12.2026 abends (4 Bilder, Spielstand „zum wütenden Stock“ danach)
+
+Bilder mit Foto-Checkliste abgeglichen: Bild 1 = Nr. 33/36 🟡 (Rohr erst in der Ecke, Lücke unten links), Bild 2–4 = Nr. 35 🔴 (Leitung wieder bis zum Anfang weg) und Nr. 37 🔴 (Bauliste). Nr. 34 (Hotelname) ✅ in allen Bildern.
+
+| Nr. | Was Norman sah oder wünscht | Was wir gemacht haben | Status |
+|---|---|---|---|
+| T-179 | Pfeile ▲▼ in der Bauliste gehen nicht, „Decke/Boden“ rutscht beim Ziehen zurück | Ursache: Ein Rohr-Auftrag durfte an derselben Stelle nie überholen oder überholt werden. Jetzt nur noch gesperrt, wenn das Rohr wirklich in der geplanten Decke liegt; dann sagt die Meldung „… braucht … – das muss zuerst fertig sein“. Pfeil per echtem Mausklick in der Eingabeprobe geprüft (Test T179) | ✅ |
+| T-180 | Rohr wird erst gelegt, wenn man oben in der Ecke der Installationswand ist; Klick auf die Installationswand macht alles rot | Der Weg endet jetzt am nächsten Träger bei der Maus (bis 2,5 m daneben), auch wenn man mitten im Raum loslässt; Start neben einem Träger rastet auf ihn ein (Test T180) | ✅ |
+| T-181 | Unten links kleine Lücke zwischen Installationswand und Querleitung | Ecken werden jetzt bis zur Spur der anderen Leitung gezeichnet, keine Lücke mehr | ✅ |
+| T-182 | Stütze durchgehend über die Decke hinaus gezogen trägt nicht – sollte gar nicht gehen | Geht nicht mehr: „Eine Stütze endet an Decke/Boden Nr. … – darüber eine neue setzen“ (Test T182) | ✅ |
+| T-183 | Stütze/Träger im Zimmer Standard ohne Wirkung in der Verformung | Ursache: Die Stütze wurde gebaut, als darüber noch keine Decke war, und endete 0,5 m darunter. Kam die Decke später, war sie nicht verbunden (erst nach Laden). Jetzt reicht sie sofort an die neue Decke und trägt (Test T183) | ✅ |
+| T-184 | „+22 €/Tag“ rot, obwohl Gewinn, nur weil der Kontostand im Minus ist | Richtig erkannt, das war missverständlich: Kasse und Tagesbilanz haben jetzt eigene Farben (Kasse rot im Minus, Bilanz grün bei Gewinn) | ✅ |
+| T-185 | Leitung stückweise bauen: was fertig ist, versorgt schon; Wasser kommt Stück für Stück weiter; nach Einsturz nicht wieder alles bis zum Anfang weg | Leitungen werden Meter für Meter gebaut, vom Netz her; jeder fertige Meter zählt sofort. Am Ende wieder eine Leitung. Stürzt eine Decke ein, fallen nur die Meter darin weg, der Rest wird weitergebaut (Tests T185, T176b) | ✅ |
+
+Nächste Nummer: T-186, nächste Runde R22.

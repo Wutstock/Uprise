@@ -85,15 +85,30 @@ public sealed class Baufirma : ISpielsystem
 
     /// <summary>
     /// Baut <paramref name="oben"/> auf <paramref name="unten"/> auf, so dass <paramref name="oben"/> nicht zuerst gebaut
-    /// werden darf? Bei Auftraegen ohne Bauteile (Raum, Leitung, Ofen, Zwischendecke, Einbau) vorsichtshalber immer ja.
-    /// Sonst ja, wenn ein senkrechtes Teil von „oben“ auf einem waagrechten von „unten“ steht oder ein waagrechtes
-    /// Teil von „oben“ auf einem senkrechten von „unten“ liegt.
+    /// werden darf? Raum-, Zwischendecken-, Ofen- und Einbau-Aufträge vorsichtshalber immer ja. Bauteile: ja, wenn ein
+    /// senkrechtes Teil auf einem waagrechten steht oder ein waagrechtes auf einem senkrechten liegt. Leitungen: ja, wenn
+    /// sie in einer geplanten Decke, Wand oder Installationswand von „unten“ liegen (T-179); Bauteile brauchen keine Leitung.
     /// </summary>
-    private static bool Haengt(Bauauftrag oben, Bauauftrag unten)
+    private bool Haengt(Bauauftrag oben, Bauauftrag unten)
     {
-        if (oben.RaumId is not null || unten.RaumId is not null) return true;
-        if (oben.Schritte.Any(s => s.Teil is null) || unten.Schritte.Any(s => s.Teil is null)) return true;
-        return oben.OffeneTeile.Any(a => unten.OffeneTeile.Any(b => SitztAuf(a, b)));
+        static bool NurTeile(Bauauftrag a) => a.RaumId is null && a.Schritte.All(s => s.Teil is not null);
+        static bool NurLeitungen(Bauauftrag a) => a.RaumId is null && a.Schritte.All(s => s.LeitungId is not null);
+        if (NurTeile(oben) && NurTeile(unten)) return oben.OffeneTeile.Any(a => unten.OffeneTeile.Any(b => SitztAuf(a, b)));
+        if (NurTeile(oben) && NurLeitungen(unten)) return false;
+        if (NurLeitungen(oben) && NurLeitungen(unten)) return false;
+        if (NurLeitungen(oben) && NurTeile(unten))
+            return oben.Schritte.Select(s => _leitungen.Finde(s.LeitungId!.Value)).OfType<Leitung>()
+                .Any(l => unten.OffeneTeile.Any(t => LiegtIn(l, t)));
+        return true;
+    }
+
+    /// <summary>Liegt die Leitung (ein Stück weit) in diesem Bauteil?</summary>
+    private static bool LiegtIn(Leitung l, Bauteil t)
+    {
+        if (l.IstSenkrecht != t.IstSenkrecht || t.IstFundament) return false;
+        return l.IstSenkrecht
+            ? l.Start.X == t.Start.X && Math.Min(l.Ende.Y, t.Ende.Y) > Math.Max(l.Start.Y, t.Start.Y)
+            : l.Start.Y == t.Start.Y && Math.Min(l.Ende.X, t.Ende.X) > Math.Max(l.Start.X, t.Start.X);
     }
 
     /// <summary>Liegt oder steht <paramref name="oben"/> auf <paramref name="unten"/>?</summary>
@@ -226,13 +241,50 @@ public sealed class Baufirma : ISpielsystem
         double preis = stuecke.Sum(_leitungen.Preis);
         string name = _leitungen.Regeln[materialId].Name;
         if (!_kasse.Bezahlen(Buchungsgruppe.Bau, T("Bauauftrag {0}", name), preis, out grund)) return null;
-        var neu = stuecke.Select(_leitungen.Hinzufuegen).ToList();
         if (Sofort)
-            return neu.Select(l => _leitungen.Fertigstellen(l.Id) ? _leitungen.Finde(l.Id)! : l).ToList();
+            return stuecke.Select(_leitungen.Hinzufuegen).Select(l => _leitungen.Fertigstellen(l.Id) ? _leitungen.Finde(l.Id)! : l).ToList();
+        // T-185 (Normans Test 0.8): Meter für Meter bauen, vom Netz her – was fertig ist, versorgt schon.
+        var neu = Meterweise(stuecke).Select(_leitungen.Hinzufuegen).ToList();
         double meter = neu.Sum(l => l.LaengeMeter);
         Einreihen(new Bauauftrag(NaechsteAuftragId++, T("{0} ({1} m)", name, meter),
             neu.Select(l => new Bauschritt(null, Stunden(l), _leitungen.Preis(l), LeitungId: l.Id)).ToArray()));
         return neu;
+    }
+
+    /// <summary>
+    /// Teilt einen Leitungsweg in Stücke von 1 m, in Bau-Reihenfolge: vom Ende her, das schon an einer fertigen Leitung
+    /// derselben Art hängt (sonst vom Anfang des Wegs). So kommt Strom oder Wasser Stück für Stück weiter (T-185).
+    /// </summary>
+    private IReadOnlyList<Leitung> Meterweise(IReadOnlyList<Leitung> weg)
+    {
+        var punkte = Wegpunkte(weg);
+        var medium = weg[0].Medium;
+        bool AmNetz(Punkt p) => _leitungen.Fertige(medium).Any(l => l.Enthaelt(p));
+        if (!AmNetz(punkte[0]) && AmNetz(punkte[^1])) punkte.Reverse();
+        var stuecke = new List<Leitung>();
+        int schritt = Punkt.ViertelJeMeter;
+        for (int i = 1; i < punkte.Count; i++)
+        {
+            var (a, b) = (punkte[i - 1], punkte[i]);
+            int lang = Math.Abs(b.X - a.X) + Math.Abs(b.Y - a.Y), dx = Math.Sign(b.X - a.X), dy = Math.Sign(b.Y - a.Y);
+            for (int von = 0; von < lang; von += schritt)
+            {
+                int bis = Math.Min(lang, von + schritt);
+                stuecke.Add(Versorgung.Leitung.Gerade(0, medium, weg[0].MaterialId, new Punkt(a.X + dx * von, a.Y + dy * von),
+                    new Punkt(a.X + dx * bis, a.Y + dy * bis), fertig: false));
+            }
+        }
+        return stuecke;
+    }
+
+    /// <summary>Die Eckpunkte eines Wegs aus aneinanderhängenden geraden Stücken, vom Anfang zum Ende.</summary>
+    private static List<Punkt> Wegpunkte(IReadOnlyList<Leitung> weg)
+    {
+        if (weg.Count == 1) return new List<Punkt> { weg[0].Start, weg[0].Ende };
+        var anfang = weg[1].Enthaelt(weg[0].Start) ? weg[0].Ende : weg[0].Start;
+        var punkte = new List<Punkt> { anfang };
+        foreach (var l in weg) punkte.Add(l.Start == punkte[^1] ? l.Ende : l.Start);
+        return punkte;
     }
 
     /// <summary>Bauzeit einer Leitung: Meter × Stunden je Meter × Hoehenaufschlag.</summary>
@@ -314,10 +366,10 @@ public sealed class Baufirma : ISpielsystem
             bool gemeinsam = !(bis + 1 <= v || von >= b + 1);
             bool vorher = _auftraege.IndexOf(anderer) < _auftraege.IndexOf(auftrag);
             bool nachher = neu.IndexOf(anderer) < neu.IndexOf(auftrag);
-            if (gemeinsam && vorher != nachher && Haengt(nachher ? anderer : auftrag, nachher ? auftrag : anderer))
+            var (zuerst, danach) = nachher ? (anderer, auftrag) : (auftrag, anderer);
+            if (gemeinsam && vorher != nachher && Haengt(zuerst, danach))
             {
-                grund = T("Geht nicht: „{0}“ baut an derselben Stelle wie „{1}“. Was darunter oder daneben steht, muss zuerst fertig sein.",
-                    auftrag.Titel, anderer.Titel);
+                grund = T("Geht nicht: „{0}“ braucht „{1}“ – das muss zuerst fertig sein.", zuerst.Titel, danach.Titel);
                 return false;
             }
         }
@@ -455,6 +507,12 @@ public sealed class Baufirma : ISpielsystem
         {
             if (!_leitungen.Fertigstellen(lid))
             {
+                // T-185: Fehlt nur ein Stück (Decke eingestürzt), baut die Firma den Rest weiter und gibt das Stück zurück.
+                if (a.Schritte.Count(s => s.LeitungId is not null) > 1)
+                {
+                    _kasse.Buchen(Buchungsgruppe.Bau, T("Erstattung {0}", a.Titel), schritt.PreisEuro);
+                    return true;
+                }
                 meldungen.Add(new Meldung(Meldungsart.Warnung, T("Baustelle „{0}“ abgebrochen: Das Bauteil für die Leitung gibt es nicht mehr.", a.Titel)));
                 return false;
             }
@@ -486,6 +544,8 @@ public sealed class Baufirma : ISpielsystem
     private void Fertig(Bauauftrag a, List<Meldung> meldungen)
     {
         _auftraege.Remove(a);
+        var leitungen = a.Schritte.Where(s => s.LeitungId is not null).Select(s => s.LeitungId!.Value).ToList();
+        if (leitungen.Count > 1) _leitungen.Zusammenfassen(leitungen); // die Meterstücke wieder zu geraden Leitungen
         var r = a.RaumId is { } id ? _plan.Finde(id) : null;
         meldungen.Add(new Meldung(Meldungsart.Hinweis, T("Fertig gebaut: {0}.", a.Titel),
             r is null ? null : (r.VonM + r.BisM) / 2.0, r is null ? null : r.BodenM(_plan.Katalog.RaumhoeheM) + 1.5));

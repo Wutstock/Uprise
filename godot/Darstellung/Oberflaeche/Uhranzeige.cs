@@ -12,6 +12,7 @@ public partial class Uhranzeige : PanelContainer
 {
     private readonly Label _uhr = new() { CustomMinimumSize = new Vector2(120, 0) };
     private readonly Button _geld;
+    private readonly Button _bilanz;
     private readonly Label _gaeste = new() { TooltipText = T("Bewertung der Gäste der letzten 3 Tage") , MouseFilter = MouseFilterEnum.Pass };
     /// <summary>Gäste im Haus mit Pfeil (T-72) und Belegung, Klick schaltet Zahl/Prozent um (T-73).</summary>
     private readonly Button _belegung = new() { Flat = true, FocusMode = FocusModeEnum.None };
@@ -69,6 +70,10 @@ public partial class Uhranzeige : PanelContainer
         _geld = Knopf("", T("Kontostand und was der laufende Betrieb gestern gebracht hat (Einnahmen minus laufende Kosten, ohne Bauen und Forschung). Klick öffnet die Verwaltung (Taste O)."), () => GeldGedrueckt?.Invoke());
         _geld.Flat = true;
         zeile.AddChild(_geld);
+        // T-184 (Normans Test 0.8): Tagesbilanz eigene Farbe – grün bei Gewinn, auch wenn die Kasse im Minus ist.
+        _bilanz = Knopf("", _geld.TooltipText, () => GeldGedrueckt?.Invoke());
+        _bilanz.Flat = true;
+        zeile.AddChild(_bilanz);
         zeile.AddChild(_gaeste);
         _belegung.Pressed += () =>
         {
@@ -112,6 +117,7 @@ public partial class Uhranzeige : PanelContainer
         bool motel = art == Uprise.Core.Welt.Spielart.Motel;
         _bodenKnopf.Visible = !motel;
         _geld.Visible = motel;
+        _bilanz.Visible = motel;
         _gaeste.Visible = motel;
         _belegung.Visible = motel;
         _motel = motel;
@@ -145,14 +151,20 @@ public partial class Uhranzeige : PanelContainer
     internal Vector2 WarnKnopfMitte => _warnKnopf.GetGlobalRect().GetCenter();
     internal string WarnKnopfText => _warnKnopf.Text;
 
-    /// <summary>„3.120 € ▼ −48 €/Tag“; rot im Minus. Vorschau = noch kein Tag vorbei, die Bilanz ist geschaetzt.</summary>
+    /// <summary>
+    /// „3.120 €“ und „▼ −48 €/Tag“ als zwei Teile mit eigener Farbe (T-184): Kasse rot im Minus, sonst grün; Tagesbilanz
+    /// grün bei Gewinn, gelb bei Verlust. Vorschau = noch kein Tag vorbei, die Bilanz ist geschaetzt.
+    /// </summary>
     public void ZeigeGeld(double kontostand, double bilanz, bool vorschau)
     {
         string pfeil = bilanz < 0 ? "▼" : "▲";
+        _geld.Text = Mass.Euro(kontostand);
         // Hochrechnung für heute aus dem Stand von jetzt (T-95): „≈“ statt „(geschätzt)“, Erklärung am Mauszeiger.
-        _geld.Text = T("{0}  {1} {2}{3}/Tag", Mass.Euro(kontostand), pfeil, vorschau ? "≈ " : "", Mass.EuroVorzeichen(bilanz));
-        _geld.TooltipText = T("Kasse und Hochrechnung für heute: was die Gäste im Haus je Nacht zahlen, minus Löhne und Betriebskosten. Ohne Bau, Forschung und Kredit. Wird alle 5 Spielminuten neu gerechnet.");
-        _geld.AddThemeColorOverride("font_color", kontostand < 0 ? Fehlerrot : bilanz < 0 ? Warngelb : Okgruen);
+        _bilanz.Text = T("{0} {1}{2}/Tag", pfeil, vorschau ? "≈ " : "", Mass.EuroVorzeichen(bilanz));
+        string tipp = T("Kasse und Hochrechnung für heute: was die Gäste im Haus je Nacht zahlen, minus Löhne und Betriebskosten. Ohne Bau, Forschung und Kredit. Wird alle 5 Spielminuten neu gerechnet.");
+        _geld.TooltipText = _bilanz.TooltipText = tipp;
+        _geld.AddThemeColorOverride("font_color", kontostand < 0 ? Fehlerrot : Okgruen);
+        _bilanz.AddThemeColorOverride("font_color", bilanz < 0 ? Warngelb : Okgruen);
     }
 
     /// <summary>„★★½☆☆ · 3/6 belegt“ (UI-Konzept, Statusleiste A).</summary>
@@ -186,7 +198,7 @@ public partial class Uhranzeige : PanelContainer
     internal string GaesteText => _gaeste.Text + " · " + _belegung.Text;
 
     internal Vector2 GeldMitte => _geld.GetGlobalRect().GetCenter();
-    internal string GeldText => _geld.Text;
+    internal string GeldText => _geld.Text + "  " + _bilanz.Text;
 
     internal int GedrueckteTempoKnoepfe => _tempoKnoepfe.Values.Count(k => k.ButtonPressed);
 

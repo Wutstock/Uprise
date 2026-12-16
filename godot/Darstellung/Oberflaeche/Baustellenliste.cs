@@ -124,5 +124,9 @@ public partial class Baustellenliste : PanelContainer
     /// <summary>Eingabeprobe: Pfeil an Zeile <paramref name="zeile"/> (T-87).</summary>
     internal void Pfeil(int zeile, int richtung, bool umschalt = false) => _ziehzeilen[zeile].Pfeil(richtung, _ziehzeilen.Count, umschalt, false);
 
+    /// <summary>Eingabeprobe: Mitte des Pfeils ▲ (−1) oder ▼ (+1) an Zeile <paramref name="zeile"/> (echter Klick, T-179).</summary>
+    internal Vector2 PfeilMitte(int zeile, int richtung) => _ziehzeilen[zeile].GetChildren().OfType<Button>()
+        .First(b => b.Text == (richtung < 0 ? "▲" : "▼")).GetGlobalRect().GetCenter();
+
     internal Vector2 AbbrechenMitte(int auftragId) => _abbrechen[auftragId].GetGlobalRect().GetCenter();
 }
