@@ -46,7 +46,7 @@ Bilder mit Foto-Checkliste abgeglichen: Bild 1 = Nr. 29 ✅ (Raum einrichten Tec
 
 | Nr. | Rückmeldung | Was wir tun | Status |
 |---|---|---|---|
-| T-161 | Baumenü überladen: Räume → erst die Gruppen (Wohnen, Betrieb, Technik), Klick auf eine Gruppe klappt ihre Räume auf | Zweistufig: Gruppenknöpfe, Räume erst nach Klick | 🔴 |
+| T-161 | Baumenü überladen: Räume → erst die Gruppen (Wohnen, Betrieb, Technik), Klick auf eine Gruppe klappt ihre Räume auf | Zweistufig: „Wohnen ▸ Betrieb ▸ Technik ▸“, ein Klick klappt nur die Räume dieser Gruppe auf | ✅ |
 | T-162 | Leitungen schon in Räume legen, die noch im Bau sind (Planung, Kosten gleich verrechnet, Rückerstattung bei Abriss/Einsturz) | Geplante Decken/Wände/Installationswände der Baufirma tragen schon Leitungen; bei Abbruch fällt die Leitung weg, Geld voll zurück (Test T162) | ✅ |
 | T-163 | Forschungsbaum und -liste nach Themen gruppieren; Liste mit aufklappbaren Kategorien | Themen je Forschung (Bau, Versorgung, Betrieb, Komfort …) | 🔴 |
 | T-164 | Linien im Baum gehen wild durcheinander | Rechtwinklig (waagrecht, dann senkrecht), Baum gestreckt und scrollbar | 🔴 |

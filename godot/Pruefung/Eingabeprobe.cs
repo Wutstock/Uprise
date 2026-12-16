@@ -417,8 +417,9 @@ public static class Eingabeprobe
 
         // 24a. Raum oben auf der Motel-Decke (Baumodus, Norman 09.12.2026): erst Raumart unten waehlen, dann Rahmen ziehen.
         await RaumartKlick(s, "imbiss");
-        Pruefe("Gruppe „Räume“: ein Eintrag „Gästezimmer“ statt drei Zimmerstufen, ohne Treppe (T-38)", s.Ui.Leiste.Gruppe == Baugruppe.Raeume
-            && s.Ui.Leiste.RaumartSichtbar(Uprise.Core.Welt.Raumkatalog.Gaestezimmer) && s.Ui.Leiste.RaumartSichtbar("rezeption")
+        Pruefe("Gruppe „Räume“: ein Eintrag „Gästezimmer“ statt drei Zimmerstufen, ohne Treppe (T-38); nur die Gruppe Betrieb aufgeklappt (T-161)",
+            s.Ui.Leiste.Gruppe == Baugruppe.Raeume && s.Ui.Leiste.HatRaumart(Uprise.Core.Welt.Raumkatalog.Gaestezimmer)
+            && !s.Ui.Leiste.RaumartSichtbar(Uprise.Core.Welt.Raumkatalog.Gaestezimmer) && s.Ui.Leiste.RaumartSichtbar("rezeption")
             && !s.Ui.Leiste.HatRaumart("zimmer_einfach") && s.RasterAn);
         await Ziehen(s, (1, 4), (4, 4));
         Pruefe("Imbiss mit 3 m ist zu schmal: Rahmen rot, kein Fenster", !s.Ui.Raumfenster.Visible && s.Welt.Raumplan.Anzahl == 5);
@@ -846,6 +847,7 @@ public static class Eingabeprobe
     private static async Task RaumartKlick(Hauptszene s, string art)
     {
         if (s.Ui.Leiste.Gruppe != Baugruppe.Raeume) await Klick(s, s.Ui.Leiste.GruppeMitte(Baugruppe.Raeume));
+        if (!s.Ui.Leiste.RaumartSichtbar(art)) await Klick(s, s.Ui.Leiste.RaumgruppeMitte(art)); // T-161: erst die Untergruppe
         await Klick(s, s.Ui.Leiste.RaumartMitte(art));
     }
 
