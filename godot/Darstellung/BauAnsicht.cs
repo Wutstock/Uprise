@@ -235,7 +235,7 @@ public partial class BauAnsicht : Node2D
         var material = Bauwerk.Katalog[b.MaterialId];
         var grund = new Color(material.Farbe) with { A = deckkraft };
         if (Bauwerk.ZustandVon(b.Id) < 0.4) grund = grund.Darkened(0.35f); // Platzhalter fuer Moos und Farbe (OF-041)
-        var r = Flaeche(b);
+        var r = b.Art == BauteilArt.Installationswand ? AnWandGerueckt(b, Flaeche(b)) : Flaeche(b);
         if (!ZeichneBauteilKachel(b, r, deckkraft, Bauwerk.ZustandVon(b.Id) < 0.4))
         {
             DrawRect(r, grund);

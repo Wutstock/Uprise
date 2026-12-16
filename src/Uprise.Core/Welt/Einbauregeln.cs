@@ -18,6 +18,21 @@ public sealed record Einbauart(string Id, string Name, bool IstZimmerteil, int P
 
     public string NameIn(int stufe) => Stufe(stufe)?.Name ?? Name;
 
+    /// <summary>
+    /// Was der Teil in dieser Stufe bringt (+) und kostet (−), für Tipps und Karten (T-166, Normans Test 0.8).
+    /// </summary>
+    public string Wirkungstext(int stufe)
+    {
+        if (IstZimmerteil)
+        {
+            var st = Stufe(stufe);
+            return st is null ? "" : Texte.Sprache.T("+ Komfort +{0:0} · + Zimmerpreis +{1:0} € je Nacht\n− einmalig {2:0} €", st.Komfort, st.Preis, st.Euro);
+        }
+        string bringt = Medium == Versorgung.Medium.Strom ? Texte.Sprache.T("+ {0:0} kW Strom fürs Haus", Leistung)
+            : Texte.Sprache.T("+ {0:0} l/min Wasser fürs Haus", Leistung);
+        return bringt + Texte.Sprache.T("\n− {0:0.#} € am Tag Betrieb · {1} Platz", KostenIn(stufe), Plaetze);
+    }
+
     /// <summary>Betriebskosten am Tag in dieser Stufe (die letzte Stufe mit eigenem Wert gilt).</summary>
     public double KostenIn(int stufe) =>
         Enumerable.Range(2, Math.Max(0, stufe - 1)).Select(Stufe).LastOrDefault(s => s?.KostenJeTag is not null)?.KostenJeTag ?? KostenJeTag;

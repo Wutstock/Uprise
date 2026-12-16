@@ -151,3 +151,40 @@ public class Stufe08Tests
             }
     }
 }
+
+/// <summary>Normans Test 0.8 (16.12.2026).</summary>
+public class Test08RueckmeldungTests
+{
+    [Fact]
+    public void T162_Leitung_in_einer_Baustelle_planen_und_beim_Abbruch_erstatten()
+    {
+        var w = new Spielwelt(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
+        w.NeuesMotel(3);
+        int x = w.Bauwerk.Grundstueck.BreiteMeter - 6;
+        var angebot = w.Raumbau.Anbieten("abstellraum", x, x + 2, Raumplan.KellerStockwerk);
+        Assert.True(angebot.Moeglich, angebot.Grund);
+        var raum = w.Raumbau.Bauen(angebot, out var g0);
+        Assert.True(raum is { ImBau: true }, g0);
+        double vorher = w.Kasse.Kontostand;
+        // Rohr im Kellerboden der Baustelle: geht schon jetzt.
+        var rohr = w.Baufirma.Leitung("verzinkt", Punkt.AusMetern(x, -3), Punkt.AusMetern(x + 2, -3), out var g1);
+        Assert.NotNull(rohr);
+        Assert.True(w.Kasse.Kontostand < vorher, g1);
+        var bau = w.Baufirma.Auftraege.First(a => a.RaumId == raum!.Id);
+        w.Baufirma.Abbrechen(bau.Id);
+        Assert.DoesNotContain(w.Leitungen.Alle, l => l.Id == rohr!.Id);
+        Assert.Equal(vorher + angebot.GesamtEuro, w.Kasse.Kontostand, 6);
+    }
+
+    [Fact]
+    public void T167_Rohr_in_eine_Installationswand_die_noch_gebaut_wird()
+    {
+        var w = new Spielwelt(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
+        w.NeuesMotel(3);
+        int x = w.Bauwerk.Grundstueck.BreiteMeter - 3;
+        var iw = w.Baufirma.Teil(BauteilArt.Installationswand, "holz", Punkt.AusMetern(x, 0), Punkt.AusMetern(x, 3), out var g0);
+        Assert.NotNull(iw);
+        var rohr = w.Baufirma.Leitung("verzinkt", Punkt.AusMetern(x, 0), Punkt.AusMetern(x, 3), out var g1);
+        Assert.True(rohr is not null, g1);
+    }
+}

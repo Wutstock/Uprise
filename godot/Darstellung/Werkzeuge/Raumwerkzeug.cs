@@ -162,6 +162,7 @@ internal sealed class Raumwerkzeug : IWerkzeug
         _k.Ansicht.QueueRedraw(); // Stuetzen sofort an der neuen Stelle zeigen, nicht erst bei der naechsten Mausbewegung (T-29)
         _k.Ui.Raumfenster.GeldPruefen = a => _k.Welt.Kasse.Grund(a.GesamtEuro);
         _k.Ui.Raumfenster.EinbauName = id => _k.Welt.Einbauten.Regeln[id].Name;
+        _k.Ui.Raumfenster.EinbauWirkung = id => _k.Welt.Einbauten.Regeln[id].Wirkungstext(1);
         _k.Ui.Raumfenster.GeldFehlt = grund =>
         {
             _k.Ui.Meldung(grund, fehler: true);
