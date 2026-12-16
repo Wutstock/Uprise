@@ -165,6 +165,7 @@ Im Motel kostet sie 150 €, im Sandkasten nichts. Wo schon gebohrt wurde, koste
 Auf eine Taste klicken und die neue drücken (Esc bricht ab). Ist sie schon vergeben, tauschen beide.;
 Aufgerüstet: {0}.;
 Aufklappen;
+Aufklappen oder zuklappen;
 Aufrüsten: {0};
 Aufrüsten: {0} → {1} ({2});
 Aufrüsten…;
@@ -1133,6 +1134,7 @@ Der letzte Bericht steht in der Verwaltung.";
 {0} vergrößern auf {1} ({2});
 {0} wirklich entlassen?{1};
 {0} zieht ein: {1};
+{0} {1}  ({2} von {3} erforscht);
 {0} {1}/Tag;
 {0} · Tag {1}/{2} · {3:00}:{4:00};
 {0} · bisher {1};

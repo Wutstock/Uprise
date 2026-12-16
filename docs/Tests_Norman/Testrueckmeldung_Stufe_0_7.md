@@ -48,9 +48,9 @@ Bilder mit Foto-Checkliste abgeglichen: Bild 1 = Nr. 29 ✅ (Raum einrichten Tec
 |---|---|---|---|
 | T-161 | Baumenü überladen: Räume → erst die Gruppen (Wohnen, Betrieb, Technik), Klick auf eine Gruppe klappt ihre Räume auf | Zweistufig: „Wohnen ▸ Betrieb ▸ Technik ▸“, ein Klick klappt nur die Räume dieser Gruppe auf | ✅ |
 | T-162 | Leitungen schon in Räume legen, die noch im Bau sind (Planung, Kosten gleich verrechnet, Rückerstattung bei Abriss/Einsturz) | Geplante Decken/Wände/Installationswände der Baufirma tragen schon Leitungen; bei Abbruch fällt die Leitung weg, Geld voll zurück (Test T162) | ✅ |
-| T-163 | Forschungsbaum und -liste nach Themen gruppieren; Liste mit aufklappbaren Kategorien | Themen je Forschung (Bau, Versorgung, Betrieb, Komfort …) | 🔴 |
-| T-164 | Linien im Baum gehen wild durcheinander | Rechtwinklig (waagrecht, dann senkrecht), Baum gestreckt und scrollbar | 🔴 |
-| T-165 | Rezeption, Imbiss usw.: Personal steht hinter dem Tresen und dreht sich nur; Reinigung, Hausmeister, Müll laufen weiter | Stehbild mit Drehen für Dienststellen | 🔴 |
+| T-163 | Forschungsbaum und -liste nach Themen gruppieren; Liste mit aufklappbaren Kategorien | 5 Themen (Bau und Statik, Strom und Wasser, Wohnkomfort, Betrieb und Gäste, Wissen und Messen): im Baum als Bänder mit Namen, in der Liste zum Aufklappen | ✅ |
+| T-164 | Linien im Baum gehen wild durcheinander | Rechtwinklig (waagrecht – senkrecht – waagrecht), jedes Ziel mit eigenem Knick, Baum breiter und scrollbar | ✅ |
+| T-165 | Rezeption, Imbiss usw.: Personal steht hinter dem Tresen und dreht sich nur; Reinigung, Hausmeister, Müll laufen weiter | Rezeption, Imbiss, Büro: Figur steht am Tresen und dreht sich alle paar Sekunden; Hausmeister/Reinigung laufen wie bisher | ✅ |
 | T-166 | Technikraum-Ausstattung: Tipp als kleine Karte, was es bringt (grün) und kostet (rot) | Tipp zeigt jetzt „+ bringt / − kostet“ je Gerät; als echte Bilanzkarte mit T-169 | 🟡 |
 | T-167 | Installationswand schließt nicht an die Turmwand an, Lücke bleibt, Wasserrohr kommt nicht hinein (Bild 2) | Ursache: Die Installationswand war noch Baustelle, darin ging keine Leitung (→ T-162). Dazu reicht sie im Bild jetzt bis an die Stütze, keine Lücke mehr (Test T167) | ✅ |
 | T-168 | Senkrechte Leitungen nur in der Installationswand – in Ordnung, aber man kommt nicht hin | mit T-167 | ✅ |

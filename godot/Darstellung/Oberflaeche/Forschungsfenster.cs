@@ -14,6 +14,9 @@ public partial class Forschungsfenster : Control
 {
     private readonly Label _rate = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly VBoxContainer _liste = new();
+
+    /// <summary>Aufgeklappte Themen in der Liste (anfangs das erste).</summary>
+    private HashSet<string>? _offen;
     /// <summary>Warteschlange zum Umsortieren per Ziehen (T-46).</summary>
     private readonly Forschungsschlange _schlange = new();
     private readonly Dictionary<string, Button> _knoepfe = new();
@@ -103,7 +106,26 @@ public partial class Forschungsfenster : Control
             c.QueueFree();
         }
         _knoepfe.Clear();
-        foreach (var p in w.Forschung.Regeln.Projekte) _liste.AddChild(ProjektZeile(w, p));
+        // T-163 (Normans Test 0.8): Liste nach Themen, jede Gruppe zum Aufklappen; Kopf zeigt „erforscht / alle“.
+        var regeln = w.Forschung.Regeln;
+        _offen ??= new HashSet<string>(regeln.Themen.Take(1).Select(t => t.Id));
+        var bekannt = regeln.Themen.Select(t => t.Id).ToHashSet();
+        foreach (var (id, name) in regeln.Themen.Select(t => (t.Id, t.Name)).Append(("", T("Sonstiges"))))
+        {
+            var projekte = regeln.Projekte.Where(p => id == "" ? !bekannt.Contains(p.Thema) : p.Thema == id).ToList();
+            if (projekte.Count == 0) continue;
+            bool offen = _offen.Contains(id);
+            int fertig = projekte.Count(p => w.Forschung.Erforscht(p.Id));
+            var kopf = Knopf(T("{0} {1}  ({2} von {3} erforscht)", offen ? "▾" : "▸", name, fertig, projekte.Count), T("Aufklappen oder zuklappen"), () =>
+            {
+                if (!_offen.Remove(id)) _offen.Add(id);
+                Auffrischen();
+            });
+            kopf.Alignment = HorizontalAlignment.Left;
+            _liste.AddChild(kopf);
+            if (offen)
+                foreach (var p in projekte) _liste.AddChild(ProjektZeile(w, p));
+        }
         if (_baumRahmen.Visible) _baum.Zeigen(w);
         _schlange.Zeigen(w);
     }

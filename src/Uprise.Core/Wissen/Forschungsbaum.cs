@@ -1,7 +1,10 @@
 namespace Uprise.Core.Wissen;
 
-/// <summary>Ein Feld im Tech-Baum: Spalte = Tiefe der Voraussetzungen, Zeile = Platz in der Spalte.</summary>
+/// <summary>Ein Feld im Tech-Baum: Spalte = Tiefe der Voraussetzungen, Zeile = Platz (über alle Themen gezählt).</summary>
 public sealed record Baumfeld(Forschungsprojekt Projekt, int Spalte, int Zeile);
+
+/// <summary>Ein Themenband im Baum: Name, erste Zeile, Anzahl Zeilen (T-163).</summary>
+public sealed record Themenband(string Name, int ErsteZeile, int Zeilen);
 
 /// <summary>
 /// Tech-Baum (Bauplan 0.7b Teil E, Normans Wunsch T-146): Spalte 0 = ohne Voraussetzung, Spalte n = braucht etwas aus
@@ -9,6 +12,36 @@ public sealed record Baumfeld(Forschungsprojekt Projekt, int Spalte, int Zeile);
 /// </summary>
 public static class Forschungsbaum
 {
+    /// <summary>
+    /// T-163 (Normans Test 0.8): Felder nach Themen in waagrechten Bändern; innerhalb eines Bandes wie <see cref="Anordnen"/>.
+    /// </summary>
+    public static (IReadOnlyList<Baumfeld> Felder, IReadOnlyList<Themenband> Baender) NachThemen(
+        IReadOnlyList<Forschungsprojekt> projekte, IReadOnlyList<Forschungsthema> themen)
+    {
+        var spalten = Anordnen(projekte).ToDictionary(f => f.Projekt.Id, f => f.Spalte);
+        var bekannt = themen.Select(t => t.Id).ToHashSet();
+        var reihen = themen.Select(t => (t.Name, Ids: (Func<Forschungsprojekt, bool>)(p => p.Thema == t.Id)))
+            .Append((Texte.Sprache.T("Sonstiges"), p => !bekannt.Contains(p.Thema)));
+        var felder = new List<Baumfeld>();
+        var baender = new List<Themenband>();
+        int erste = 0;
+        foreach (var (name, gehoert) in reihen)
+        {
+            var zeilen = new Dictionary<int, int>();
+            foreach (var p in projekte.Where(gehoert))
+            {
+                int s = spalten[p.Id], z = zeilen.GetValueOrDefault(s);
+                zeilen[s] = z + 1;
+                felder.Add(new Baumfeld(p, s, erste + z));
+            }
+            if (zeilen.Count == 0) continue;
+            int hoehe = zeilen.Values.Max();
+            baender.Add(new Themenband(name, erste, hoehe));
+            erste += hoehe;
+        }
+        return (felder, baender);
+    }
+
     public static IReadOnlyList<Baumfeld> Anordnen(IReadOnlyList<Forschungsprojekt> projekte)
     {
         var nachId = projekte.ToDictionary(p => p.Id);

@@ -13,12 +13,14 @@ namespace Uprise.Darstellung;
 /// </summary>
 public partial class Forschungsbaumansicht : Control
 {
-    private const float Breite = 150, Hoehe = 40, AbstandX = 40, AbstandY = 10;
+    // T-164 (Normans Test 0.8): gestreckt, damit die rechtwinkligen Linien Platz haben; links die Themennamen (T-163).
+    private const float Breite = 150, Hoehe = 40, AbstandX = 70, AbstandY = 14, Rand = 130;
     private static readonly Color Laeuft = new("f4d03f");
     private static readonly Color Gesperrt = new("7f7f7f");
     private static readonly Color Linie = new(1, 1, 1, 0.35f);
     private readonly Dictionary<string, Button> _felder = new();
     private IReadOnlyList<Baumfeld> _baum = Array.Empty<Baumfeld>();
+    private IReadOnlyList<Themenband> _baender = Array.Empty<Themenband>();
 
     /// <summary>Einreihen (true) oder abbrechen (false).</summary>
     public event Action<string, bool>? Gewuenscht;
@@ -32,7 +34,15 @@ public partial class Forschungsbaumansicht : Control
         }
         _felder.Clear();
         var f = w.Forschung;
-        _baum = Forschungsbaum.Anordnen(f.Regeln.Projekte);
+        (_baum, _baender) = Forschungsbaum.NachThemen(f.Regeln.Projekte, f.Regeln.Themen);
+        foreach (var band in _baender)
+        {
+            var titel = new Label { Text = band.Name, Position = new Vector2(6, band.ErsteZeile * (Hoehe + AbstandY) + 4), Size = new Vector2(Rand - 12, Hoehe) };
+            titel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            SchriftSetzen(titel, 13);
+            titel.AddThemeColorOverride("font_color", new Color("d8c9a8"));
+            AddChild(titel);
+        }
         foreach (var feld in _baum)
         {
             var p = feld.Projekt;
@@ -54,16 +64,25 @@ public partial class Forschungsbaumansicht : Control
         }
         int spalten = _baum.Count == 0 ? 0 : _baum.Max(b => b.Spalte) + 1;
         int zeilen = _baum.Count == 0 ? 0 : _baum.Max(b => b.Zeile) + 1;
-        CustomMinimumSize = new Vector2(spalten * (Breite + AbstandX), zeilen * (Hoehe + AbstandY));
+        CustomMinimumSize = new Vector2(Rand + spalten * (Breite + AbstandX), zeilen * (Hoehe + AbstandY));
         QueueRedraw();
     }
 
     private static string Passend(string name) => name.Length > 20 ? name[..19] + "…" : name;
 
-    private static Vector2 Ort(Baumfeld f) => new(f.Spalte * (Breite + AbstandX), f.Zeile * (Hoehe + AbstandY));
+    private static Vector2 Ort(Baumfeld f) => new(Rand + f.Spalte * (Breite + AbstandX), f.Zeile * (Hoehe + AbstandY));
 
     public override void _Draw()
     {
+        // Themenbänder abwechselnd leicht hinterlegt, mit Trennlinie (T-163).
+        for (int i = 0; i < _baender.Count; i++)
+        {
+            var b = _baender[i];
+            float y = b.ErsteZeile * (Hoehe + AbstandY) - AbstandY / 2, h = b.Zeilen * (Hoehe + AbstandY);
+            if (i % 2 == 0) DrawRect(new Rect2(0, y, Size.X, h), new Color(1, 1, 1, 0.04f));
+            if (i > 0) DrawLine(new Vector2(0, y), new Vector2(Size.X, y), new Color(1, 1, 1, 0.15f), 1);
+        }
+        // T-164: Linien rechtwinklig – waagrecht aus der Voraussetzung, im Spalt vor dem Ziel senkrecht, dann waagrecht hinein.
         var nachId = _baum.ToDictionary(b => b.Projekt.Id);
         foreach (var feld in _baum)
             foreach (var v in feld.Projekt.Voraussetzungen)
@@ -71,7 +90,8 @@ public partial class Forschungsbaumansicht : Control
                 {
                     var a = Ort(von) + new Vector2(Breite, Hoehe / 2);
                     var e = Ort(feld) + new Vector2(0, Hoehe / 2);
-                    DrawLine(a, e, Linie, 2); // gerade Linie: gemeinsame Knicke sähen aus wie eine Sammelleitung
+                    float knick = e.X - AbstandX / 2 + (feld.Zeile % 3 - 1) * 10; // je Ziel eigener Knick, keine Sammelleitung
+                    DrawPolyline(new[] { a, new Vector2(knick, a.Y), new Vector2(knick, e.Y), e }, Linie, 2);
                     DrawCircle(e, 3, Linie);
                 }
     }
