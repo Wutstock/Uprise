@@ -185,6 +185,9 @@ public sealed class Bauwerk
             if (Ueberlappt(neu, vorhanden))
                 return Pruefergebnis.Nein(T("Überlappt mit {0} Nr. {1}.", Bauteil.ArtName(vorhanden.Art), vorhanden.Id));
         }
+        if (auflagerPruefen && DurchDecke(neu) is { } decke)
+            return Pruefergebnis.Nein(T("Eine {0} endet an {1} Nr. {2} – darüber eine neue setzen, sonst trägt sie die Decke nicht.",
+                Bauteil.ArtName(art), Bauteil.ArtName(decke.Art), decke.Id));
         if (auflagerPruefen)
         {
             var liste = _bauteile.Values.ToList();
@@ -196,6 +199,31 @@ public sealed class Bauwerk
                 return PruefeUeberstand(neu with { Id = NaechsteId }, liste, ueberstand / (double)Punkt.ViertelJeMeter);
         }
         return Pruefergebnis.Ja;
+    }
+
+    /// <summary>
+    /// Stütze oder Wand, die durch eine Decke oder einen Träger hindurch weiterläuft (Normans Test 0.8, T-182): Sie wäre nur
+    /// an ihren Enden verbunden und trüge die Decke nicht. Darum endet sie an der Decke.
+    /// </summary>
+    private Bauteil? DurchDecke(Bauteil neu)
+    {
+        if (neu.Art is not (BauteilArt.Stuetze or BauteilArt.Wand)) return null;
+        return _bauteile.Values.FirstOrDefault(d => !d.IstSenkrecht && !d.IstFundament
+            && d.Start.Y > neu.Start.Y && d.Start.Y < neu.Ende.Y && neu.Start.X >= d.Start.X && neu.Start.X <= d.Ende.X);
+    }
+
+    /// <summary>
+    /// Neue Decke (T-183): Stützen und Wände, die schon knapp darunter enden (an der sichtbaren Unterkante, weil beim Bau
+    /// noch keine Decke da war), reichen jetzt bis an die Deckenlinie und tragen sie – wie beim Laden.
+    /// </summary>
+    private void UnterDeckeAnschliessen(Bauteil decke)
+    {
+        var nurDecke = new[] { decke };
+        foreach (var t in _bauteile.Values.Where(t => t.IstSenkrecht).ToList())
+        {
+            var neu = Deckenanschluss.Anschliessen(t, nurDecke);
+            if (neu != t) _bauteile[t.Id] = neu;
+        }
     }
 
     /// <summary>Laengerer Ueberstand: erlaubt, solange die Statik ihn haelt (F2, Norman 08.12.2026).</summary>
@@ -281,6 +309,7 @@ public sealed class Bauwerk
         var (start, ende) = Ordnen(a, b);
         var bauteil = new Bauteil(NaechsteId++, art, materialId, start, ende, tiefeMeter);
         _bauteile.Add(bauteil.Id, bauteil);
+        if (art == BauteilArt.Decke) UnterDeckeAnschliessen(bauteil);
         Geaendert?.Invoke();
         return bauteil;
     }

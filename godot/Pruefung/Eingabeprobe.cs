@@ -510,6 +510,22 @@ public static class Eingabeprobe
         if (!s.Ui.Seite.Ausgeklappt) s.Ui.Seite.Ausklappen(true);
         if (!s.Ui.Seite.Offen(0)) await Klick(s, s.Ui.Seite.KopfMitte(0));
         await Bild(s, 6); // ausgeklappte Liste erst fertig anordnen lassen (unter Last brauchte das mehr als 2 Bilder)
+        // T-179 (Normans Test 0.8, Teil 3): Pfeil ▲ mit echtem Mausklick.
+        var dritte = s.Welt.Baufirma.Teil(BauteilArt.Stuetze, "holz", Punkt.AusMetern(30, 0), Punkt.AusMetern(30, 3), out _);
+        s.ZeigeBaustellen();
+        await Bild(s, 6);
+        if (dritte is not null)
+        {
+            int dritterAuftrag = s.Welt.Baufirma.Auftraege[1].Id;
+            s.TempoSetzen(1); // bei laufendem Spiel, wie bei Norman (Bauliste wird dabei laufend aufgefrischt)
+            await Bild(s, 2);
+            await LangsamKlick(s, s.Ui.Baustellen.PfeilMitte(1, -1));
+            s.TempoSetzen(0);
+            Pruefe("Pfeil ▲ per Mausklick schiebt den Auftrag nach vorn (T-179)", s.Welt.Baufirma.Auftraege[0].Id == dritterAuftrag);
+            s.Welt.Baufirma.Abbrechen(dritterAuftrag);
+            s.ZeigeBaustellen();
+            await Bild(s, 6);
+        }
         await Klick(s, s.Ui.Baustellen.AbbrechenMitte(auftrag));
         Pruefe("„✕“ in der Baustellenliste bricht den Auftrag ab", s.Welt.Baufirma.Auftraege.Count == 0 && s.Bauwerk.Anzahl == 11);
 
@@ -861,6 +877,15 @@ public static class Eingabeprobe
     {
         await Senden(s, new InputEventMouseMotion { Position = punkt, GlobalPosition = punkt });
         await Senden(s, new InputEventMouseButton { Position = punkt, GlobalPosition = punkt, ButtonIndex = MouseButton.Left, Pressed = true, ButtonMask = MouseButtonMask.Left });
+        await Senden(s, new InputEventMouseButton { Position = punkt, GlobalPosition = punkt, ButtonIndex = MouseButton.Left, Pressed = false });
+    }
+
+    /// <summary>Klick wie von Hand: zwischen Drücken und Loslassen vergehen einige Bilder (T-179).</summary>
+    private static async Task LangsamKlick(Hauptszene s, Vector2 punkt)
+    {
+        await Senden(s, new InputEventMouseMotion { Position = punkt, GlobalPosition = punkt });
+        await Senden(s, new InputEventMouseButton { Position = punkt, GlobalPosition = punkt, ButtonIndex = MouseButton.Left, Pressed = true, ButtonMask = MouseButtonMask.Left });
+        await Bild(s, 8);
         await Senden(s, new InputEventMouseButton { Position = punkt, GlobalPosition = punkt, ButtonIndex = MouseButton.Left, Pressed = false });
     }
 

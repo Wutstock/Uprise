@@ -208,6 +208,34 @@ public sealed class Leitungsplan
         return weg;
     }
 
+    /// <summary>
+    /// Fasst fertige Stuecke (aus einem Auftrag, T-185), die in gerader Linie aneinanderstossen, wieder zu einer Leitung zusammen.
+    /// </summary>
+    public void Zusammenfassen(IEnumerable<int> ids)
+    {
+        var offen = ids.Select(Finde).OfType<Leitung>().Where(l => l.Fertig).ToList();
+        bool geaendert = false;
+        for (bool weiter = true; weiter;)
+        {
+            weiter = false;
+            foreach (var l in offen)
+            {
+                var n = offen.FirstOrDefault(o => o != l && o.IstSenkrecht == l.IstSenkrecht && o.Medium == l.Medium
+                    && o.MaterialId == l.MaterialId && o.Start == l.Ende);
+                if (n is null) continue;
+                var ganz = l with { Ende = n.Ende, Zustand = Math.Min(l.Zustand, n.Zustand) };
+                _leitungen[_leitungen.IndexOf(l)] = ganz;
+                _leitungen.Remove(n);
+                offen.Remove(l);
+                offen.Remove(n);
+                offen.Add(ganz);
+                weiter = geaendert = true;
+                break;
+            }
+        }
+        if (geaendert) Geaendert?.Invoke();
+    }
+
     /// <summary>Ein Teilstueck einer geraden Leitung von <paramref name="von"/> bis <paramref name="bis"/> (Viertelmeter).</summary>
     private static Leitung Stueck(Leitung l, int id, int von, int bis) => l.IstSenkrecht
         ? l with { Id = id, Start = new Punkt(l.Start.X, von), Ende = new Punkt(l.Start.X, bis) }

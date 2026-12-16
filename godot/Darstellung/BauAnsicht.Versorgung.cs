@@ -86,7 +86,7 @@ public partial class BauAnsicht
                 if (raus) farbe = SicherungRaus;
                 rand = raus ? LastRot : Lastfarbe(e.Auslastung.GetValueOrDefault(l.Id));
             }
-            ZeichneLeitung(l, platz, l.Fertig ? 1f : 0.45f, farbe, rand: rand);
+            ZeichneLeitung(l, platz, l.Fertig ? 1f : 0.45f, farbe, rand: rand, alle: liste);
         }
         foreach (var v in LeitungVorschau ?? Array.Empty<Leitung>())
             ZeichneLeitung(v, Spur(liste.Append(v), v), 0.8f,
@@ -249,7 +249,7 @@ public partial class BauAnsicht
         foreach (var l in liste)
         {
             int platz = Spur(liste, l);
-            ZeichneLeitung(l, platz, l.Fertig ? 0.6f : 0.3f, null, duenn: true); // normale Ansicht: nur angedeutet (Bauplan 9)
+            ZeichneLeitung(l, platz, l.Fertig ? 0.6f : 0.3f, null, duenn: true, alle: liste); // normale Ansicht: nur angedeutet (Bauplan 9)
         }
         foreach (var v in LeitungVorschau ?? Array.Empty<Leitung>())
             ZeichneLeitung(v, Spur(liste.Append(v), v), 0.8f,
@@ -279,19 +279,46 @@ public partial class BauAnsicht
         ? a.Start.X == b.Start.X && a.Start.Y < b.Ende.Y && b.Start.Y < a.Ende.Y
         : a.Start.Y == b.Start.Y && a.Start.X < b.Ende.X && b.Start.X < a.Ende.X;
 
-    private void ZeichneLeitung(Leitung l, int platz, float deckkraft, Color? farbe, bool duenn = false, Color? rand = null)
+    private void ZeichneLeitung(Leitung l, int platz, float deckkraft, Color? farbe, bool duenn = false, Color? rand = null,
+        IReadOnlyList<Leitung>? alle = null)
     {
-        var a = Mass.ZuPixel(l.Start);
-        var e = Mass.ZuPixel(l.Ende);
+        var versatz = Versatz(l, platz);
+        var a = Mass.ZuPixel(l.Start) + versatz;
+        var e = Mass.ZuPixel(l.Ende) + versatz;
+        if (alle is not null)
+        {
+            a += Eckstueck(l, l.Start, alle);
+            e += Eckstueck(l, l.Ende, alle);
+        }
         float m = Mass.PixelJeMeter;
-        Vector2 versatz;
-        if (l.IstSenkrecht) versatz = new Vector2((-0.1f + platz * LeitungsAbstand) * m, 0);
-        else if (l.Start.Y % Punkt.ViertelJeMeter == 0) versatz = new Vector2(0, (0.1f + platz * LeitungsAbstand) * m); // in der Decke (haengt nach unten)
-        else versatz = new Vector2(0, (-0.03f + platz * 0.03f) * m); // Zwischendecke
         var f = (farbe ?? Farbe(l.Medium)) with { A = deckkraft };
         float breite = duenn ? Math.Max(1f, 0.03f * m) : Math.Max(2f, 0.05f * m);
         float randBreite = (rand is null ? 2 : 4) / (Kamera?.Faktor ?? 1);
-        DrawLine(a + versatz, e + versatz, (rand ?? f.Darkened(0.5f)) with { A = deckkraft }, breite + randBreite);
-        DrawLine(a + versatz, e + versatz, f, breite);
+        DrawLine(a, e, (rand ?? f.Darkened(0.5f)) with { A = deckkraft }, breite + randBreite);
+        DrawLine(a, e, f, breite);
+    }
+
+    /// <summary>Wo die Leitung neben ihrer Traegerlinie liegt (Spur), in Pixeln.</summary>
+    private static Vector2 Versatz(Leitung l, int platz)
+    {
+        float m = Mass.PixelJeMeter;
+        if (l.IstSenkrecht) return new Vector2((-0.1f + platz * LeitungsAbstand) * m, 0);
+        if (l.Start.Y % Punkt.ViertelJeMeter == 0) return new Vector2(0, (0.1f + platz * LeitungsAbstand) * m); // in der Decke (haengt nach unten)
+        return new Vector2(0, (-0.03f + platz * 0.03f) * m); // Zwischendecke
+    }
+
+    /// <summary>
+    /// Ecke (Normans Test 0.8, T-181): Trifft am Ende eine quer laufende Leitung derselben Art, laeuft der Strich bis zu
+    /// deren Spur weiter – sonst bleibt durch den Versatz eine kleine Luecke, und es sieht nicht verbunden aus.
+    /// </summary>
+    private static Vector2 Eckstueck(Leitung l, Punkt ende, IReadOnlyList<Leitung> alle)
+    {
+        foreach (var o in alle)
+            if (o.Id != l.Id && o.Medium == l.Medium && o.IstSenkrecht != l.IstSenkrecht && o.Enthaelt(ende))
+            {
+                var v = Versatz(o, Spur(alle, o));
+                return l.IstSenkrecht ? new Vector2(0, v.Y) : new Vector2(v.X, 0);
+            }
+        return Vector2.Zero;
     }
 }
