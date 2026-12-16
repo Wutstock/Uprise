@@ -174,7 +174,8 @@ public class BodenTests
         var schraeg = meldungen.Where(m => m.M.Art == Meldungsart.Schraeglage).ToList();
         Assert.NotEmpty(schraeg);
         Assert.Contains("Türen", schraeg[0].M.Text);
-        Assert.True(schraeg[0].Stunde < 48, "Nach spaetestens zwei Tagen ist die Schraeglage sichtbar.");
+        // Norman R23-2 (16.12.2026): Setzung höchstens 1 mm je Spielstunde – schief wird es erst nach einigen Tagen.
+        Assert.True(schraeg[0].Stunde < 24 * 5, $"Nach spaetestens fuenf Tagen ist die Schraeglage sichtbar (war {schraeg[0].Stunde} Std.).");
         // Die Schieflast waechst, bis etwas nachgibt: erst Warnung, dann Einsturz.
         int warnung = meldungen.FindIndex(m => m.M.Art == Meldungsart.Warnung);
         int einsturz = meldungen.FindIndex(m => m.M.Art == Meldungsart.Einsturz);
@@ -189,10 +190,12 @@ public class BodenTests
         var bw = Mit(Bodenkarte.Geteilt(13, felsLinks, MoorUeberLehm));
         Holzbau(bw, 10, 3);
         var zeit = new Zeitlauf(bw);
-        var meldungen = new List<Meldung>();
-        for (int stunde = 0; stunde < 24; stunde++) meldungen.AddRange(zeit.Voranschreiten(1));
-        Assert.Contains(meldungen, m => m.Art == Meldungsart.Warnung);
-        Assert.Contains(meldungen, m => m.Art == Meldungsart.Einsturz);
+        var meldungen = new List<(int Stunde, Meldung M)>();
+        for (int stunde = 0; stunde < 24 * 10; stunde++) meldungen.AddRange(zeit.Voranschreiten(1).Select(m => (stunde, m)));
+        // Norman R23-2: Setzung langsam (höchstens 1 mm je Spielstunde) → erst Überlast-Warnung, dann Zeit, dann Bruch.
+        var warnung = meldungen.First(m => m.M.Art == Meldungsart.Warnung && !m.M.Text.StartsWith("Fundament fehlt"));
+        var einsturz = meldungen.First(m => m.M.Art == Meldungsart.Einsturz);
+        Assert.True(einsturz.Stunde - warnung.Stunde >= 4, $"Zeit zum Reagieren: Warnung {warnung.Stunde} Std., Bruch {einsturz.Stunde} Std.");
     }
 
     [Fact]

@@ -161,7 +161,7 @@ public class Balance08Tests
             // Was jetzt schon gelten muss; die Befunde (Imbiss, Setzung) stehen in docs/Leyla_Inhalt/Balance_Stufe_0_8.md.
             Assert.False(j.W.Pleite.Pleite, $"Start {sz}: pleite");
             Assert.DoesNotContain(j.W.Raumplan.Raeume, r => !r.ImBau && !r.Kaputt && !j.W.Raumplan.Erreichbar(r) && r.ArtId != "treppe");
-            if (j.ImbissGaeste > 0) Assert.Equal(8, (j.ImbissUmsatz - j.ImbissWare) / j.ImbissGaeste, 3);
+            if (j.ImbissGaeste > 0) Assert.Equal(11, (j.ImbissUmsatz - j.ImbissWare) / j.ImbissGaeste, 3);
         }
     }
 }

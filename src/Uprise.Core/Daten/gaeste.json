@@ -42,7 +42,8 @@
   },
   "rezeption": { "vonStunde": 6, "bisStunde": 22, "checkinsJeKraft": 12 },
   "abreiseStunde": 10,
-  "imbiss": { "anteil": 0.6, "umsatz": 14, "wareneinsatz": 6 },
+  "imbiss": { "anteil": 0.6, "umsatz": 16, "wareneinsatz": 5 },
+  "_imbissPreis": "Norman 16.12.2026 (R23-1): Gewinn je Gast 11 € statt 8 € (Umsatz 16, Ware 5), weil der Imbiss sonst unter ≈8 belegten Zimmern Verlust macht.",
   "naehe": {
     "imbiss": { "grundWegmeter": 24, "jeMeter": 4, "bonus": 10 },
     "gemeinschaftsbad": { "grundWegmeter": 18, "jeMeter": 3, "bonus": 5 }

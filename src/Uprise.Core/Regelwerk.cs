@@ -39,6 +39,9 @@ public sealed class Regelwerk
     public IReadOnlyList<string> FundamentBoeden { get; init; } = new[] { "moor" };
     public double OhneFundamentFaktor { get; init; } = 3;
 
+    /// <summary>Höchstens so viele cm sinkt eine Gründung je Spielstunde (Norman R23-2, 16.12.2026: Zeit zum Reagieren vor dem Bruch).</summary>
+    public double SetzungHoechstensCmJeStunde { get; init; } = 0.1;
+
     public double SchraegSichtbarAbGrad { get; init; } = 0.5;
     public double SchraegWarnungAbGrad { get; init; } = 1.5;
     public double KippenAbGrad { get; init; } = 3;
@@ -123,6 +126,7 @@ public sealed class Regelwerk
             FundamentAbStockwerk = d.Boden.FundamentPflicht.AbStockwerk,
             FundamentBoeden = d.Boden.FundamentPflicht.Boeden,
             OhneFundamentFaktor = d.Boden.FundamentPflicht.Faktor,
+            SetzungHoechstensCmJeStunde = d.Boden.HoechstensCmJeStunde,
             SchraegSichtbarAbGrad = d.Schraeglage.SichtbarAbGrad,
             SchraegWarnungAbGrad = d.Schraeglage.WarnungAbGrad,
             KippenAbGrad = d.Schraeglage.KippenAbGrad,
@@ -156,6 +160,7 @@ public sealed class Regelwerk
         public double BohrtiefeM { get; set; } = 10;
         public double BohrungPreis { get; set; } = 150;
         public PflichtDto FundamentPflicht { get; set; } = new();
+        public double HoechstensCmJeStunde { get; set; } = 0.1;
     }
 
     private sealed class PflichtDto

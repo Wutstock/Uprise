@@ -155,14 +155,17 @@ public static class Gruendungsrechnung
         > regeln.FundamentAbStockwerk * Raster.StockwerkMeter * Punkt.ViertelJeMeter;
 
     /// <summary>Laesst jede Gruendung um ihr Einsinken in dieser Zeit tiefer sinken. Gibt an, ob sich etwas bewegt hat.</summary>
-    public static bool Einsinken(IReadOnlyList<Gruendung> gruendungen, Setzungen setzungen, double spielstunden)
+    /// <param name="hoechstensCmJeStunde">Obergrenze je Spielstunde (Norman R23-2); unendlich = ohne Grenze.</param>
+    public static bool Einsinken(IReadOnlyList<Gruendung> gruendungen, Setzungen setzungen, double spielstunden,
+        double hoechstensCmJeStunde = double.PositiveInfinity)
     {
         bool bewegt = false;
         double tage = spielstunden / 24.0;
+        double grenze = hoechstensCmJeStunde / 100 * spielstunden;
         foreach (var g in gruendungen)
         {
             if (g.CmJeTag <= 0) continue;
-            double dl = g.CmJeTagLinks / 100 * tage, dr = g.CmJeTagRechts / 100 * tage;
+            double dl = Math.Min(grenze, g.CmJeTagLinks / 100 * tage), dr = Math.Min(grenze, g.CmJeTagRechts / 100 * tage);
             if (g.FundamentId is { } id)
             {
                 var (l, r) = setzungen.Fundament(id);
