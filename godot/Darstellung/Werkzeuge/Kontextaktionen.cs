@@ -140,14 +140,21 @@ internal sealed class Kontextaktionen
     {
         var w = _k.Welt;
         var regeln = w.Einbauten.Regeln;
-        // T-166: Was es bringt (+) und kostet (−) steht im Tipp; geht es nicht, steht der Grund darüber.
-        Kontexteintrag Eintrag(string text, string? grund, string wirkung, Func<(bool, string?)> tun, string erfolg) =>
+        // T-166: Was es bringt (+) und kostet (−) zeigt die Gerätekarte neben dem Menü; geht es nicht, sagt der Tipp warum.
+        double zimmerBedarf(Uprise.Core.Versorgung.Medium m) => w.Versorgung.Regeln.Bedarf("zimmer_standard", m);
+        Bilanz Karte(Einbauart art, int stufe)
+        {
+            var m = art.Medium ?? Uprise.Core.Versorgung.Medium.Strom;
+            var k = Einbaukarte.Fuer(art, stufe, art.IstZimmerteil ? null : w.Versorgung.Bilanz(m), zimmerBedarf(m), id => regeln.Finde(id)?.Name ?? id);
+            return new Bilanz(k.Titel, k.Plus, k.Minus, k.Ergebnis, k.Lohnt);
+        }
+        Kontexteintrag Eintrag(string text, string? grund, Bilanz karte, Func<(bool, string?)> tun, string erfolg) =>
             new(text, grund is null ? () =>
             {
                 var (ok, warum) = tun();
                 _k.Ui.Meldung(ok ? erfolg : warum ?? T("Geht nicht."), fehler: !ok);
                 _k.Aktualisieren();
-            } : null, Tipp: grund is null ? wirkung : grund + "\n" + wirkung);
+            } : null, Tipp: grund, Karte: karte);
         if (raum.ArtId == Einbauplan.Technikraum)
         {
             int frei = w.Einbauten.Plaetze(raum) - w.Einbauten.Belegt(raum.Id);
@@ -155,7 +162,7 @@ internal sealed class Kontextaktionen
             {
                 string? grund = w.Einbauten.PasstIn(raum.BreiteM, w.Einbauten.Von(raum.Id).Where(e => !regeln[e.ArtId].IstZimmerteil)
                     .Select(e => e.ArtId).Append(art.Id));
-                yield return Eintrag(T("{0} einbauen ({1}, {2} Platz, frei: {3})", art.Name, Mass.Euro(art.Euro), art.Plaetze, frei), grund, art.Wirkungstext(1),
+                yield return Eintrag(T("{0} einbauen ({1}, {2} Platz, frei: {3})", art.Name, Mass.Euro(art.Euro), art.Plaetze, frei), grund, Karte(art, 1),
                     () => (w.Einbauen(raum.Id, art.Id, out var g), g), T("{0} eingebaut.", art.Name));
             }
         }
@@ -164,7 +171,7 @@ internal sealed class Kontextaktionen
             int stufe = w.Einbauten.Stufe(raum.Id, art.Id);
             if (stufe == 0 || art.Stufe(stufe + 1) is not { } neu) continue;
             yield return Eintrag(T("Aufrüsten: {0} → {1} ({2})", art.NameIn(stufe), neu.Name, Mass.Euro(neu.Euro)), w.AufruestenGrund(raum.Id, art.Id),
-                art.Wirkungstext(stufe + 1),
+                Karte(art, stufe + 1),
                 () => (w.Aufruesten(raum.Id, art.Id, out var g), g), T("Aufgerüstet: {0}.", neu.Name));
         }
     }
