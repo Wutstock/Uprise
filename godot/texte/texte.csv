@@ -9,6 +9,12 @@ Statik: liegt auf dem Boden, trägt nichts.";
 "
 1 vorhandenes Teil mitgenutzt, spart {0}";
 "
+Aufzug fährt noch nirgendwohin: genau darüber oder darunter ein weiteres Aufzugstück bauen (mit Gang daneben).";
+"
+Aufzug fährt vom {0} bis zum {1}. {2} Personen je Fahrt, alle {3:0} min.";
+"
+Aufzug steht: kein Strom.";
+"
 Auslastung etwa {0}";
 "
 Dann ist niemand mehr an der Rezeption: Es checkt kein Gast mehr ein.";
@@ -69,6 +75,7 @@ Wo genau, zeigt die Forschung „Statik-Grundlagen“ (Taste R).";
  (wartet);
  + {0} Tage Aushärten;
  Breiter gebaut versorgt es mehr (je Meter +1, höchstens {0}).;
+ Gestern: {0} Fahrten, Ø Wartezeit {1:0} min, längste Schlange {2}.;
  Gestern: {0} Gäste, Ø Wartezeit {1:0} min, längste Schlange {2};
 " Reichweite {0:0} m Weg über Gang und Treppe (ein Stockwerk zählt 6 m); breiter gebaut reicht weiter.";
  breit, {0} m tief;

@@ -1,3 +1,4 @@
+using Uprise.Core.Gaeste;
 using Uprise.Core.Wege;
 using Uprise.Core.Welt;
 
@@ -75,5 +76,39 @@ public class AufzugTests
         Assert.NotNull(plan.Einrichten("aufzug", x, x + 1, 0, out _, imBau: true));
         Assert.Equal(0, plan.Schachtfuss("aufzug", x, x + 1, 1)); // darüber: nur das Schachtstück
         Assert.Equal(0, plan.Schachtfuss("zimmer_einfach", x, x + 3, 1));
+    }
+
+    [Fact]
+    public void Fall100_Zu_kleiner_Aufzug_bei_vielen_Gaesten_Schlange_und_Abzug()
+    {
+        var w = SpielsimulationTests.Motel(3);
+        w.Forschung.AllesFrei = true;
+        var plan = w.Raumplan;
+        plan.AufzugFaehrt = _ => true; // Strom ist hier nicht das Thema (Prüffall 101)
+        int x = plan.Raeume.Max(r => r.BisM) + 1;
+        for (int k = 0; k <= 3; k++)
+        {
+            plan.Einrichten("aufzug", x, x + 1, k, out _, imBau: true);
+        }
+        var zimmer = plan.Einrichten("zimmer_einfach", x + 1, x + 4, 3, out _, imBau: true)!;
+        foreach (var r in plan.Raeume.ToList()) plan.Fertigstellen(r.Id);
+        Assert.Single(plan.Wege.Aufzuege);
+        var bad = plan.Raeume.First(r => r.ArtId == "gemeinschaftsbad");
+        var schacht = plan.Raeume.First(r => r.ArtId == "aufzug" && r.Stockwerk == 0).Id;
+
+        Dienstbericht Bericht(int anzahl)
+        {
+            var andrang = new Andrang(w.Gaeste.Regeln, plan);
+            var gaeste = Enumerable.Range(1, anzahl).Select(i => new Gast(i, "standard", zimmer.Id, 1, 3, 50, 60, false, Anreiseart.Bus, 600)).ToList();
+            var tag = andrang.Tag(gaeste, new Dictionary<int, int> { [zimmer.Id] = bad.Id }, _ => null, 0, new Random(7));
+            return tag.Berichte.Single(b => b.RaumId == schacht);
+        }
+
+        var wenig = Bericht(2);
+        Assert.Equal(4, wenig.Gaeste);             // hin und zurück
+        Assert.Equal(0, wenig.WarteSchnitt, 6);
+        var viele = Bericht(80);
+        Assert.Equal(160, viele.Gaeste);
+        Assert.True(viele.LaengsteSchlange > 0 && viele.WarteSchnitt > 0, $"Schlange {viele.LaengsteSchlange}, Ø {viele.WarteSchnitt:0.0} min");
     }
 }
