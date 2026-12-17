@@ -32,6 +32,8 @@ public sealed class Andrang
     private readonly Gaesteregeln _regeln;
     private readonly Raumplan _plan;
     private readonly Dictionary<int, List<(Anfrage Anfrage, int ZimmerId, double Los)>> _anfragen = new();
+    // Bauplan 0.9 Prüffall 100: Fahrten je Aufzug (Schlüssel = Aufzugstück am Schachtfuß), hin und zurück.
+    private readonly Dictionary<int, List<Anfrage>> _fahrten = new();
     private Andrangstag? _ergebnis;
 
     public Andrang(Gaesteregeln regeln, Raumplan plan)
@@ -48,6 +50,7 @@ public sealed class Andrang
     public void Leeren()
     {
         _anfragen.Clear();
+        _fahrten.Clear();
         _ergebnis = null;
     }
 
@@ -103,8 +106,28 @@ public sealed class Andrang
             berichte.Add(new Dienstbericht(raumId, plaetze, ablauf.Count, ablauf.Count == 0 ? 0 : ablauf.Average(b => b.Wartezeit),
                 ablauf.Count(b => b.Aufgegeben), Dienststelle.LaengsteSchlange(ablauf)));
         }
+        // Aufzug: je Fahrt so viele Personen, wie in die Kabine passen; wer warten muss, verliert Zufriedenheit wie am Dienst.
+        // Aufgeben gibt es nicht (wer im Haus ist, kommt irgendwann dran).
+        var auf = _plan.Katalog.Aufzug;
+        foreach (var (raumId, fahrten) in _fahrten.OrderBy(f => f.Key))
+        {
+            var ablauf = Dienststelle.Ablauf(auf.PersonenJeFahrt, auf.MinutenJeFahrt, fahrten, double.PositiveInfinity);
+            foreach (var b in ablauf)
+            {
+                double geduld = fahrten.First(f => f.GastId == b.GastId).Geduld;
+                double minus = _regeln.Warten.Abzug(b.Wartezeit / geduld);
+                if (minus > 0) abzug[b.GastId] = abzug.GetValueOrDefault(b.GastId) + minus;
+            }
+            berichte.Add(new Dienstbericht(raumId, auf.PersonenJeFahrt, ablauf.Count, ablauf.Count == 0 ? 0 : ablauf.Average(b => b.Wartezeit),
+                0, Dienststelle.LaengsteSchlange(ablauf)));
+        }
         return new Andrangstag(abzug, gegessen, berichte, gaenge);
     }
+
+    /// <summary>Id des Aufzugstücks am Schachtfuß (für den Bericht im Raumfenster).</summary>
+    private int? AufzugRaum(Wege.Wegenetz.Aufzug aufzug) =>
+        _plan.Raeume.FirstOrDefault(r => _plan.Katalog[r.ArtId].IstAufzug && r.Stockwerk == aufzug.VonStockwerk
+            && Math.Abs((r.VonM + r.BisM) / 2.0 - aufzug.Halte[0].XM) < 1e-6)?.Id;
 
     private void Dazu(Raum dienst, Raum zimmer, int gastId, double geduld, Random zufall, double ab, double bis)
     {
@@ -117,5 +140,12 @@ public sealed class Andrang
         double weg = (_plan.Wegmeter(zimmer, dienst) ?? 0) * _regeln.Warten.MinutenJeWegmeter;
         if (!_anfragen.TryGetValue(dienst.Id, out var liste)) _anfragen[dienst.Id] = liste = new();
         liste.Add((new Anfrage(gastId, los + weg, geduld), zimmer.Id, los));
+        var pfad = _plan.Wege.Pfad(new(zimmer.Stockwerk, (zimmer.VonM + zimmer.BisM) / 2.0), new(dienst.Stockwerk, (dienst.VonM + dienst.BisM) / 2.0));
+        if (_plan.Wege.Benutzt(pfad) is { } aufzug && AufzugRaum(aufzug) is { } schacht)
+        {
+            if (!_fahrten.TryGetValue(schacht, out var fahrten)) _fahrten[schacht] = fahrten = new();
+            fahrten.Add(new Anfrage(gastId, los, geduld));                    // hin
+            fahrten.Add(new Anfrage(gastId, los + 2 * weg + d.BedienMinuten, geduld)); // zurück (ohne Warten am Dienst)
+        }
     }
 }

@@ -104,6 +104,18 @@ public sealed class Wegenetz
     public double Uebergang(Ort von, Ort nach) =>
         ImAufzug(von, nach) ? Fahrt(nach.Stockwerk - von.Stockwerk) : TreppeWegmeter * Math.Abs(nach.Stockwerk - von.Stockwerk);
 
+    /// <summary>Der erste Aufzug, mit dem dieser Pfad fährt, oder null (Bauplan 0.9 Prüffall 100: Schlange am Aufzug).</summary>
+    public Aufzug? Benutzt(IReadOnlyList<Ort> pfad)
+    {
+        for (int i = 1; i < pfad.Count; i++)
+            if (pfad[i - 1].Stockwerk != pfad[i].Stockwerk)
+                foreach (var a in _aufzuege)
+                    if (a.Halte.Any(h => h.Stockwerk == pfad[i - 1].Stockwerk && Math.Abs(h.XM - pfad[i - 1].XM) < 1e-6)
+                        && a.Halte.Any(h => h.Stockwerk == pfad[i].Stockwerk && Math.Abs(h.XM - pfad[i].XM) < 1e-6))
+                        return a;
+        return null;
+    }
+
     /// <summary>Liegen beide Punkte an Halten desselben Aufzugs?</summary>
     public bool ImAufzug(Ort von, Ort nach) => _aufzuege.Any(a =>
         a.Halte.Any(h => h.Stockwerk == von.Stockwerk && Math.Abs(h.XM - von.XM) < 1e-6)

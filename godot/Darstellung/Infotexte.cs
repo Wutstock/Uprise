@@ -196,6 +196,33 @@ internal static class Infotexte
             + Andrang(g, r);
     }
 
+    /// <summary>Stufe 0.9 Teil A: wohin der Aufzug fährt, oder warum nicht, und wie voll er gestern war.</summary>
+    public static string Aufzug(Raumplan plan, Uprise.Core.Gaeste.Gaestesystem g, Raum r)
+    {
+        if (!plan.Katalog[r.ArtId].IstAufzug || r.ImBau) return "";
+        double mitte = (r.VonM + r.BisM) / 2.0;
+        var schacht = plan.Wege.Aufzuege.FirstOrDefault(a => a.Halte.Any(h => h.Stockwerk == r.Stockwerk && Math.Abs(h.XM - mitte) < 1e-6));
+        if (schacht is null)
+            return !plan.AufzugFaehrt(r)
+                ? T("\nAufzug steht: kein Strom.")
+                : T("\nAufzug fährt noch nirgendwohin: genau darüber oder darunter ein weiteres Aufzugstück bauen (mit Gang daneben).");
+        var a = plan.Katalog.Aufzug;
+        string text = T("\nAufzug fährt vom {0} bis zum {1}. {2} Personen je Fahrt, alle {3:0} min.",
+            Stockwerkname(schacht.VonStockwerk), Stockwerkname(schacht.BisStockwerk), a.PersonenJeFahrt, a.MinutenJeFahrt);
+        var fuss = plan.Raeume.FirstOrDefault(x => plan.Katalog[x.ArtId].IstAufzug && x.Stockwerk == schacht.VonStockwerk
+            && Math.Abs((x.VonM + x.BisM) / 2.0 - schacht.Halte[0].XM) < 1e-6);
+        if (fuss is not null && g.Gestern.Berichte.FirstOrDefault(b => b.RaumId == fuss.Id) is { } b)
+            text += T(" Gestern: {0} Fahrten, Ø Wartezeit {1:0} min, längste Schlange {2}.", b.Gaeste, b.WarteSchnitt, b.LaengsteSchlange);
+        return text;
+    }
+
+    private static string Stockwerkname(int k) => k switch
+    {
+        < 0 => T("Keller"),
+        0 => T("Erdgeschoss"),
+        _ => T("{0}. Stock", k),
+    };
+
     /// <summary>Stufe 0.7, Teil C: Plätze und wie es gestern lief („Ø Wartezeit 12 min, 2 aufgegeben“).</summary>
     private static string Andrang(Uprise.Core.Gaeste.Gaestesystem g, Raum r)
     {
