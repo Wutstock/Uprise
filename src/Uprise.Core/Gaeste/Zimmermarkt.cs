@@ -124,7 +124,8 @@ public sealed class Zimmermarkt
     }
 
     /// <summary>Das Zimmer, das der Gast am liebsten nähme (bestes Verhältnis aus Bereitschaft und Preis), auch wenn es ihm zu
-    /// teuer ist; für die Meldung „zieht weiter: zu teuer“ (Normans Test 0.6, T-114).</summary>
+    /// teuer ist; für die Meldung „zieht weiter: zu teuer“ (Normans Test 0.6, T-114). Bei gleichem Verhältnis nimmt er das
+    /// höhere Zimmer (Aussicht, Bauplan 0.9 Teil D, Annahme Q7).</summary>
     public static Zimmerangebot? Wunsch(IReadOnlyList<Zimmerangebot> angebote) =>
-        angebote.OrderByDescending(a => a.Verhaeltnis).ThenBy(a => a.Raum.Id).FirstOrDefault();
+        angebote.OrderByDescending(a => Math.Round(a.Verhaeltnis, 6)).ThenByDescending(a => a.Raum.Stockwerk).ThenBy(a => a.Raum.Id).FirstOrDefault();
 }

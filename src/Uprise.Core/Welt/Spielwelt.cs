@@ -77,7 +77,7 @@ public sealed class Spielwelt
         Versorgung.Geaendert += Raumplan.WegeNeu;
         Raumplan.Erforscht = id => Art != Spielart.Motel || Forschung.Erforscht(id);
         Raumplan.ForschungName = id => Forschung.Regeln.Finde(id)?.Name ?? id;
-        Gaeste.Markt.Aufpreis = r => Einbauten.Zimmerplus(r.Id).Preis;
+        Gaeste.Markt.Aufpreis = r => Einbauten.Zimmerplus(r.Id).Preis + Gaeste.Regeln.Aussicht.Euro(r); // 0.9 Teil D: Aussicht
         Betriebskosten.Versorgung = Versorgung;
         Gaeste.OhneStromFaktor = versorgungsregeln.RezeptionOhneStrom;
         Heizung = new Heizung(Heizregeln.Standard(), Raumplan);
@@ -110,7 +110,8 @@ public sealed class Spielwelt
         Gaeste.Gesundheit = r => Art != Spielart.Motel ? null
             : Raumklima.Gesundheit(r, SchmutzFuerGast(r), Muell.Stinkt(r, Kalender.Jahreszeit));
         Gaeste.Komfortabzug = r => (Art != Spielart.Motel ? 0 : Waerme.Komfortabzug(r, Kalender.Jahreszeit) - Raumklima.Fensterbonus(r) + SchmutzFuerGast(r))
-            - Einbauten.Zimmerplus(r.Id).Komfort; // aufgerüstete Zimmerteile (0.8 Teil C)
+            - Einbauten.Zimmerplus(r.Id).Komfort // aufgerüstete Zimmerteile (0.8 Teil C)
+            - Gaeste.Regeln.Aussicht.Komfort(r); // Aussicht (0.9 Teil D)
         Raumbau = new Raumbau(bauwerk, Raumplan, Baufirma) { Einbauplan = Einbauten };
         Zeit = new Zeitlauf(bauwerk);
         Kalendersystem = new Kalendersystem(bauwerk);
