@@ -23,7 +23,7 @@ public class Balance08Tests
         int ImbissTag, int TechnikTag, int Aufgeruestet, double ZimmerBeiImbiss);
 
     /// <summary>Was der Spieler 0.8 zusätzlich zum Versorger aus Fall 60 tut.</summary>
-    private sealed class Spieler08
+    internal sealed class Spieler08
     {
         private readonly Spielwelt _w;
         private readonly Balance05Tests.Versorger _v;
