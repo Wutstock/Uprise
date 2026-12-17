@@ -38,9 +38,9 @@ public class SpielsimulationTests
     /// <param name="vorTag">Stufe 0.5 (Fall 60): was der Spieler morgens vor dem Bauen erledigt (Leitungen, Oefen).</param>
     internal static List<Messtag> ErstesJahrSpielen(Spielwelt w, Action<int, Spielwelt> nachTag, bool dritteKraft = true,
         Action<int, Spielwelt>? vorTag = null, Func<string, bool>? bauenErlaubt = null,
-        IReadOnlyList<(string Art, int Von, int Bis, int Stock)>? bauliste = null)
+        IReadOnlyList<(string Art, int Von, int Bis, int Stock)>? bauliste = null, int tageAnzahl = 28)
     {
-        bauliste ??= Bauliste;
+        bauliste ??= Balance08Tests.Bauliste08(mitImbiss: false); // Bauplan 0.9 Teil G: Treppe im EG (alte Liste: S1 seit 0.7 unerreichbar)
         w.Aussenanlagen.HaltestelleBauen(out _);
         w.Instandhaltung.Reparieren(w.Raumplan.Raeume.Single(r => r.Kaputt), out _);
         vorTag?.Invoke(0, w); // Stufe 0.5: Vorbereitung vor dem ersten Tag (z. B. Elektrik 1 zuerst forschen)
@@ -52,7 +52,7 @@ public class SpielsimulationTests
         }
         int naechster = 0;
         var tage = new List<Messtag>();
-        for (int tag = 1; tag <= 28; tag++)
+        for (int tag = 1; tag <= tageAnzahl; tag++) // 28 Tage = 1 Spieljahr (Bauplan 0.9 Teil G: auch 2 Jahre)
         {
             vorTag?.Invoke(tag, w);
             while (naechster < bauliste.Count)

@@ -164,8 +164,9 @@ public class Balance05Tests
             Assert.True(w.Forschung.Erforscht("mauerwerk"));
             Assert.False(w.Pleite.Pleite); // Winter ohne Pleite
             // Ziel 0.5: Leitungen höchstens 10 % vom Bau. Seit R17-1 kommt Elektrik 1 oft schon im ersten Jahr, dann baut der
-            // Spieler auf dicke Kabel um (gewollte Investition): mit Umbau höchstens 15 %.
-            double grenze = w.Forschung.Erforscht("elektrik1") ? 0.15 : 0.10;
+            // Spieler auf dicke Kabel um (gewollte Investition): mit Umbau höchstens 15 %. Seit 0.9 (Teil G, Bauliste mit Treppe im
+            // EG) ist der 1. Stock erreichbar und braucht eigene Leitungen: dann auch ohne Umbau bis 15 % (Kabelanteil R17).
+            double grenze = 0.15;
             Assert.True(leitungen <= grenze * bau, $"Leitungen {leitungen:0} € > {grenze:P0} von {bau:0} €");
         }
     }

@@ -35,7 +35,7 @@ public class Balance07Tests
         }, dritteKraft: false, vorTag: (tag, welt) =>
         {
             v.Tag(tag);
-            if (mitImbiss && welt.Raumplan.Finde(ImbissId) is null && welt.Raumplan.Raeume.Any(r => r.Stockwerk == 0 && r.BisM == 30 && !r.ImBau)) ImbissDazu(welt);
+            if (mitImbiss && welt.Raumplan.Finde(ImbissId) is null && welt.Raumplan.Raeume.Any(r => r.Stockwerk == 0 && r.BisM == 29 && !r.ImBau)) ImbissDazu(welt);
         }, bauenErlaubt: v.BauenErlaubt);
         return (w, tage, bediente == 0 ? 0 : warteSumme / bediente, aufgegeben, laengste, bediente);
     }
@@ -48,8 +48,9 @@ public class Balance07Tests
     /// </summary>
     private static void ImbissDazu(Spielwelt w)
     {
-        // Sobald das Erdgeschoss bis 30 m steht: rechts daneben, damit er dem Spieler nichts zubaut und an der Leitung liegt.
-        w.Raumplan.Einsetzen(new Raum(ImbissId, "imbiss", 30, 34, 0));
+        // Sobald das Erdgeschoss bis 29 m steht (Bauliste 0.8/0.9, Treppe 27–29 m): rechts daneben, damit er dem Spieler nichts
+        // zubaut und an der Leitung liegt.
+        w.Raumplan.Einsetzen(new Raum(ImbissId, "imbiss", 29, 33, 0));
         w.Personal.BewerberDazu("imbiss", w.Kalender);
         if (w.Personal.Bewerber.FirstOrDefault(b => b.Rolle == "imbiss") is { } kraft) w.Personal.Einstellen(kraft.Id, out _);
     }
