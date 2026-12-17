@@ -39,6 +39,9 @@ public sealed class Gaesteregeln
     public int AbreiseStunde { get; init; } = 10;
     public ImbissDto Imbiss { get; init; } = new();
 
+    /// <summary>Restaurant (Bauplan 0.9 Teil C): Anteil, Umsatz, Ware je Gast und Küchenkräfte je Restaurant.</summary>
+    public RestaurantDto Restaurant { get; init; } = new();
+
     /// <summary>Reichweite und Nähe-Bonus je Dienst (Bauplan 0.7, Teil B): Raumart → Werte.</summary>
     public IReadOnlyDictionary<string, NaeheDto> Naehe { get; init; } = new Dictionary<string, NaeheDto>();
 
@@ -85,6 +88,7 @@ public sealed class Gaesteregeln
             Rezeption = d.Rezeption,
             AbreiseStunde = d.AbreiseStunde,
             Imbiss = d.Imbiss,
+            Restaurant = d.Restaurant,
             Naehe = d.Naehe,
             Dienste = d.Dienste,
             Warten = d.Warten,
@@ -120,11 +124,23 @@ public sealed class Gaesteregeln
         public int CheckinsJeKraft { get; set; } = 12;
     }
 
-    public sealed class ImbissDto
+    public class ImbissDto
     {
         public double Anteil { get; set; } = 0.6;
         public double Umsatz { get; set; } = 10;
         public double Wareneinsatz { get; set; } = 5;
+    }
+
+    public sealed class RestaurantDto : ImbissDto
+    {
+        public RestaurantDto()
+        {
+            Anteil = 0.7;
+            Umsatz = 25;
+            Wareneinsatz = 9;
+        }
+
+        public int KraefteJeRaum { get; set; } = 2;
     }
 
     /// <summary>Plätze je Meter Breite, Bedienzeit (Spielminuten) und Stoßzeiten als [von, bis] in Stunden.</summary>
@@ -206,6 +222,7 @@ public sealed class Gaesteregeln
     {
         public double OhneImbiss { get; set; } = 35;
         public double MitImbiss { get; set; } = 75;
+        public double MitRestaurant { get; set; } = 90;
     }
 
     public sealed class BewertungDto
@@ -243,6 +260,7 @@ public sealed class Gaesteregeln
         public RezeptionDto Rezeption { get; set; } = new();
         public int AbreiseStunde { get; set; } = 10;
         public ImbissDto Imbiss { get; set; } = new();
+        public RestaurantDto Restaurant { get; set; } = new();
         public Dictionary<string, NaeheDto> Naehe { get; set; } = new();
         public Dictionary<string, DienstDto> Dienste { get; set; } = new();
         public WartenDto Warten { get; set; } = new();

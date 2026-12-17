@@ -184,13 +184,13 @@ internal static class Infotexte
     /// <summary>T-75: wie viele Gästezimmer dieser Raum versorgt (Bad, Imbiss); leer für andere Räume.</summary>
     public static string Wirkbereich(Uprise.Core.Gaeste.Gaestesystem g, Raum r)
     {
-        if (r.ArtId is not ("gemeinschaftsbad" or "imbiss")) return "";
+        if (r.ArtId is not ("gemeinschaftsbad" or "imbiss" or "restaurant")) return "";
         int n = g.Wirkbereich(r).Count;
         // Stufe 0.7 (R16-1): Reichweite als Weg über Gang und Treppe; eine Treppe in der Nähe macht Wege kurz.
         string reichweite = T(" Reichweite {0:0} m Weg über Gang und Treppe (ein Stockwerk zählt 6 m); breiter gebaut reicht weiter.",
             g.Naehe.Reichweite(r));
         return (n == 0 ? T("\nVersorgt gerade kein Gästezimmer.")
-            : r.ArtId == "imbiss" ? T("\nVersorgt {0} Gästezimmer in der Nähe (hell umrandet).", n)
+            : r.ArtId is "imbiss" or "restaurant" ? T("\nVersorgt {0} Gästezimmer in der Nähe (hell umrandet).", n)
             : T("\nVersorgt {0} von höchstens {1} Gästezimmern (hell umrandet).", n, g.Regeln.ZimmerFuerBad(r.BreiteM))
                 + T(" Breiter gebaut versorgt es mehr (je Meter +1, höchstens {0}).", g.Regeln.ZimmerJeBadHoechstens)) + reichweite
             + Andrang(g, r);

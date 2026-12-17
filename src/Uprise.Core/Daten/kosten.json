@@ -4,7 +4,7 @@
   "wartungJeRaumUndTag": 1.5,
   "reinigungJeBelegterNacht": 3,
   "reinigungJeGemeinschaftsraumUndTag": 3,
-  "gemeinschaftsraeume": [ "gemeinschaftsbad", "imbiss" ],
+  "gemeinschaftsraeume": [ "gemeinschaftsbad", "imbiss", "restaurant" ],
   "verbrauchJeBelegterNacht": { "zimmer_einfach": 2, "zimmer_standard": 3, "zimmer_komfort": 4 },
   "stromWasserJeRaumUndTag": 1,
   "stromWasserJeBelegterNacht": 2,

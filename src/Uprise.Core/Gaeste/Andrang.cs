@@ -18,6 +18,9 @@ public sealed record Gang(int GastId, int DienstId, int ZimmerId, double Los, do
 public sealed record Andrangstag(IReadOnlyDictionary<int, double> Abzug, IReadOnlySet<int> Gegessen, IReadOnlyList<Dienstbericht> Berichte,
     IReadOnlyList<Gang> Gaenge)
 {
+    /// <summary>Wer davon im Restaurant gegessen hat (Bauplan 0.9 Teil C); die übrigen im Imbiss.</summary>
+    public IReadOnlySet<int> ImRestaurant { get; init; } = new HashSet<int>();
+
     public static readonly Andrangstag Leer = new(new Dictionary<int, double>(), new HashSet<int>(), Array.Empty<Dienstbericht>(), Array.Empty<Gang>());
 }
 
@@ -88,6 +91,7 @@ public sealed class Andrang
     {
         var abzug = new Dictionary<int, double>();
         var gegessen = new HashSet<int>();
+        var restaurant = new HashSet<int>();
         var berichte = new List<Dienstbericht>();
         var gaenge = new List<Gang>();
         foreach (var (raumId, liste) in _anfragen.OrderBy(a => a.Key))
@@ -100,7 +104,11 @@ public sealed class Andrang
                 var (anfrage, zimmerId, los) = liste.First(l => l.Anfrage.GastId == b.GastId && Math.Abs(l.Anfrage.Minute - b.Minute) < 1e-9);
                 double minus = b.Aufgegeben ? _regeln.Warten.AufgegebenAbzug : _regeln.Warten.Abzug(b.Wartezeit / anfrage.Geduld);
                 if (minus > 0) abzug[b.GastId] = abzug.GetValueOrDefault(b.GastId) + minus;
-                if (raum.ArtId == "imbiss" && !b.Aufgegeben) gegessen.Add(b.GastId);
+                if (Imbissreichweite.IstEssen(raum.ArtId) && !b.Aufgegeben)
+                {
+                    gegessen.Add(b.GastId);
+                    if (raum.ArtId == Imbissreichweite.Restaurant) restaurant.Add(b.GastId);
+                }
                 gaenge.Add(new Gang(b.GastId, raumId, zimmerId, los, b.Minute, b.Wartezeit, dienst.BedienMinuten, b.Aufgegeben));
             }
             berichte.Add(new Dienstbericht(raumId, plaetze, ablauf.Count, ablauf.Count == 0 ? 0 : ablauf.Average(b => b.Wartezeit),
@@ -121,7 +129,7 @@ public sealed class Andrang
             berichte.Add(new Dienstbericht(raumId, auf.PersonenJeFahrt, ablauf.Count, ablauf.Count == 0 ? 0 : ablauf.Average(b => b.Wartezeit),
                 0, Dienststelle.LaengsteSchlange(ablauf)));
         }
-        return new Andrangstag(abzug, gegessen, berichte, gaenge);
+        return new Andrangstag(abzug, gegessen, berichte, gaenge) { ImRestaurant = restaurant };
     }
 
     /// <summary>Id des Aufzugstücks am Schachtfuß (für den Bericht im Raumfenster).</summary>

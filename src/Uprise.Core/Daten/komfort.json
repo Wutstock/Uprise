@@ -3,6 +3,7 @@
   "laerm": {
     "quellen": {
       "imbiss": { "laut": 60, "von": 6, "bis": 22 },
+      "restaurant": { "laut": 55, "von": 11, "bis": 23 },
       "technikraum": { "laut": 50 },
       "rezeption": { "laut": 30 },
       "treppe": { "laut": 25 },

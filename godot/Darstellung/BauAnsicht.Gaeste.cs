@@ -34,6 +34,7 @@ public partial class BauAnsicht
     {
         ["rezeption"] = ("rezeption", new Color("b03a2e"), new[] { 0.12, 0.22 }),
         ["imbiss"] = ("imbiss", new Color("e8e8e8"), new[] { 0.15, 0.4 }),
+        ["restaurant"] = ("koch", new Color("e8e8e8"), new[] { 0.12, 0.3 }),
         ["planungsbuero"] = ("forscher", new Color("3a7a4a"), new[] { 0.15, 0.45 }),
     };
 
@@ -80,7 +81,7 @@ public partial class BauAnsicht
                 // Eine Kraft arbeitet nur tagsüber: nachts ist der Tresen leer (T-98).
                 Text(new Vector2(f.GetCenter().X, f.End.Y - 10 / Kamera.Faktor), Gaeste.RezeptionNachtsSchild, 11, new Color("ffd890"));
             else if (PersonalZahl(rolle) > 0)
-                FigurAmTresen(f, rolle, r.Id * 31, plaetze[0], farbe);
+                FigurAmTresen(f, rolle == "koch" ? "imbiss" : rolle, r.Id * 31, plaetze[0], farbe);
             else
                 Text(new Vector2(f.GetCenter().X, f.End.Y - 10 / Kamera.Faktor), T("unbesetzt"), 11, new Color("ffb0a0"));
         }

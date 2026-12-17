@@ -184,6 +184,17 @@
     "10": 1440
    },
    "wandstueckX": 1760
+  },
+  "restaurant": {
+   "datei": "raeume/restaurant.png",
+   "spaltenX": {
+    "6": 0,
+    "7": 192,
+    "8": 416,
+    "9": 672,
+    "10": 960
+   },
+   "wandstueckX": 1280
   }
  },
  "gaeste": {

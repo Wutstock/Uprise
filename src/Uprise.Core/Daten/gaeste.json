@@ -43,13 +43,17 @@
   "rezeption": { "vonStunde": 6, "bisStunde": 22, "checkinsJeKraft": 12 },
   "abreiseStunde": 10,
   "imbiss": { "anteil": 0.6, "umsatz": 16, "wareneinsatz": 5 },
+  "restaurant": { "anteil": 0.7, "umsatz": 25, "wareneinsatz": 9, "kraefteJeRaum": 2 },
+  "_restaurant": "Bauplan 0.9 Teil C (Norman R24-1, 17.12.2026; Annahme Q2): Restaurant ab 6 m, Gewinn 16 € je Gast (Umsatz 25, Ware 9), 2 Küchenkräfte à 24 €, Reichweite 40 Wegmeter + 4 je Meter, Soziales 90 statt 75 (Ruf-Bonus über die Zufriedenheit, Annahme Q6). Wer ein Restaurant erreicht, isst dort statt im Imbiss.",
   "_imbissPreis": "Norman 16.12.2026 (R23-1): Gewinn je Gast 11 € statt 8 € (Umsatz 16, Ware 5), weil der Imbiss sonst unter ≈8 belegten Zimmern Verlust macht.",
   "naehe": {
     "imbiss": { "grundWegmeter": 24, "jeMeter": 4, "bonus": 10 },
+    "restaurant": { "grundWegmeter": 40, "jeMeter": 4, "bonus": 12 },
     "gemeinschaftsbad": { "grundWegmeter": 18, "jeMeter": 3, "bonus": 5 }
   },
   "dienste": {
     "imbiss": { "plaetzeJeMeter": 1, "bedienMinuten": 20, "zeiten": [ [ 12, 14 ], [ 18, 21 ] ] },
+    "restaurant": { "plaetzeJeMeter": 1, "bedienMinuten": 40, "zeiten": [ [ 12, 14 ], [ 18, 22 ] ] },
     "gemeinschaftsbad": { "plaetzeJeMeter": 0.6667, "bedienMinuten": 15, "zeiten": [ [ 6, 9 ] ] },
     "rezeption": { "plaetzeJeMeter": 0, "bedienMinuten": 5, "zeiten": [] }
   },
@@ -59,7 +63,7 @@
   "_dienste": "Bauplan 0.7 Teil C (Konzept L1–L3, M6): Plätze je Meter (Imbiss 1, Bad 1 je 1,5 m), Bedienzeit, Stoßzeiten in Stunden. Warten bis 15 min ok, bis 45 min bis −10 Zufriedenheit, danach gibt der Gast auf. Rucksacktouristen geduldiger.",
   "_naehe": "Bauplan 0.7 Teil B (Norman R16-1 „Weglänge“, ersetzt R12-1 ±1 Stockwerk/12 m): Reichweite in Wegmetern (Gang 1 je m, Treppe 6 je Stockwerk) in Mindestbreite, je Meter mehr dazu (Konzept L5, Annahme M4). Bonus = Zufriedenheit bei 100 % Nähe (Imbiss Soziales, Bad Komfort, M5).",
   "anbindung": { "ohne": 20, "haltestelle": 50, "haltestelleStufe2": 65, "parkplatz": 15 },
-  "soziales": { "ohneImbiss": 35, "mitImbiss": 75 },
+  "soziales": { "ohneImbiss": 35, "mitImbiss": 75, "mitRestaurant": 90 },
   "_ruf": "Bauplan 0.6, Abschnitt 8e: je halber Stern Ruf über 2,5 +5 % Gäste (darunter −5 %); je Stern über 3 +5 % Zahlungsbereitschaft.",
   "ruf": { "mitte": 2.5, "jeHalberStern": 0.05, "bereitschaftAb": 3, "bereitschaftJeStern": 0.05 },
   "neutral": 50,
