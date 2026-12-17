@@ -10,8 +10,9 @@ public sealed class Raumkatalog
     private readonly Dictionary<string, Raumart> _arten;
 
     private Raumkatalog(IEnumerable<Raumart> arten, int raumhoeheM, double abrissErstattung, double alterungJeJahr, double reparaturAnteil,
-        double treppeWegmeter, Kellerregeln? keller = null)
+        double treppeWegmeter, Kellerregeln? keller = null, Aufzugregeln? aufzug = null)
     {
+        Aufzug = aufzug ?? Aufzugregeln.Standard;
         Keller = keller ?? new Kellerregeln(150, 1.5, new Dictionary<string, double>());
         TreppeWegmeter = treppeWegmeter;
         _arten = arten.ToDictionary(a => a.Id);
@@ -38,6 +39,9 @@ public sealed class Raumkatalog
 
     /// <summary>Wegmeter je Stockwerk auf der Treppe (Bauplan 0.7, Konzept L4: 6).</summary>
     public double TreppeWegmeter { get; }
+
+    /// <summary>Aufzug: Grundpreis, Wartezeit, Fahrt (Bauplan 0.9 Teil A/B).</summary>
+    public Aufzugregeln Aufzug { get; }
 
     /// <summary>Aushub und Bauzeit im Keller (Bauplan 0.7b Teil B).</summary>
     public Kellerregeln Keller { get; }
@@ -99,9 +103,10 @@ public sealed class Raumkatalog
         var d = JsonSerializer.Deserialize<DateiDto>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
             ?? throw new FormatException(T("Raumdatei ist leer."));
         return new Raumkatalog((d.Raumarten ?? new()).Select(a => new Raumart(a.Id, a.Name, a.Gruppe, a.MinBreiteM, a.AusbauEuro,
-            a.FensterEuro, a.AusbauStunden, a.NutzlastKgM2, a.BraucheFenster, a.Farbe, a.Keller, a.OhneZugang)), d.RaumhoeheM, d.AbrissErstattung,
+            a.FensterEuro, a.AusbauStunden, a.NutzlastKgM2, a.BraucheFenster, a.Farbe, a.Keller, a.OhneZugang, a.Forschung)), d.RaumhoeheM, d.AbrissErstattung,
             d.AlterungJeJahr, d.ReparaturAnteil, d.TreppeWegmeter,
-            d.Keller is { } k ? new Kellerregeln(k.AushubJeMeter, k.BauzeitFaktor, k.Boden) : null);
+            d.Keller is { } k ? new Kellerregeln(k.AushubJeMeter, k.BauzeitFaktor, k.Boden) : null,
+            d.Aufzug is { } z ? new Aufzugregeln(z.GrundEuro, z.WarteWegmeter, z.JeStockwerkWegmeter, z.PersonenJeFahrt, z.MinutenJeFahrt) : null);
     }
 
     private sealed class DateiDto
@@ -113,6 +118,7 @@ public sealed class Raumkatalog
         public double TreppeWegmeter { get; set; } = 6;
         public List<ArtDto>? Raumarten { get; set; }
         public KellerDto? Keller { get; set; }
+        public Aufzugregeln? Aufzug { get; set; }
     }
 
     private sealed class KellerDto
@@ -136,5 +142,6 @@ public sealed class Raumkatalog
         public string Farbe { get; set; } = "#C9A46B";
         public bool Keller { get; set; }
         public bool OhneZugang { get; set; }
+        public string? Forschung { get; set; }
     }
 }

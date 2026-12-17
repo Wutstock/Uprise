@@ -171,6 +171,7 @@ public partial class Hauptszene : Node2D
             new Auswahlwerkzeug(_kontext),
             new Raumwerkzeug(_kontext),
             new Raumwerkzeug(_kontext, Werkzeug.Treppe, "treppe"),
+            new Raumwerkzeug(_kontext, Werkzeug.Aufzug, "aufzug"),
             new Raumwerkzeug(_kontext, Werkzeug.Flur, "flur"),
             new Bauwerkzeug(_kontext, Werkzeug.Stuetze, BauteilArt.Stuetze),
             new Bauwerkzeug(_kontext, Werkzeug.Traeger, BauteilArt.Traeger),
@@ -404,7 +405,7 @@ public partial class Hauptszene : Node2D
             _ui.Leiste.GruppeSchliessen();
             WaehleWerkzeug(Werkzeug.Auswahl);
         }
-        else if (_werkzeugId is Werkzeug.Raum or Werkzeug.Treppe or Werkzeug.Flur) WaehleWerkzeug(Werkzeug.Stuetze);
+        else if (_werkzeugId is Werkzeug.Raum or Werkzeug.Treppe or Werkzeug.Flur or Werkzeug.Aufzug) WaehleWerkzeug(Werkzeug.Stuetze);
         else _ui.WaehleWerkzeug(_werkzeugId); // Gruppe der Hauptleiste passend zur Spielart
         _nachAenderung = true;
         ZeigeUhr();

@@ -13,7 +13,8 @@ public sealed record Raumart(
     bool BrauchtFenster,
     string Farbe,
     bool Keller = false,
-    bool OhneZugang = false)
+    bool OhneZugang = false,
+    string? Forschung = null)
 {
     /// <summary>Braucht einen Weg für Gäste und Personal? Technikräume laufen von selbst (Normans Test 0.7b, N8).</summary>
     public bool BrauchtZugang => !OhneZugang;
@@ -22,6 +23,9 @@ public sealed record Raumart(
     public bool KellerErlaubt => Keller;
 
     public bool IstTreppe => Id == "treppe";
+
+    /// <summary>Ein Stück Aufzugsschacht auf einem Stockwerk (Bauplan 0.9 Teil A).</summary>
+    public bool IstAufzug => Id == "aufzug";
 
     public bool IstZimmer => Gruppe == "zimmer";
 

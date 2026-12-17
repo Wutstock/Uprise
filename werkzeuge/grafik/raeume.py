@@ -28,7 +28,7 @@ def wand_waehlen(art, variante):
     rng = random.Random(startzahl('wand', art, variante))
     tap = rng.choice(list(TAPETEN))
     muster = rng.choice(['streifen', 'punkte', 'rauten', 'blumen', 'glatt'])
-    if art.startswith('technik'):
+    if art.startswith('technik') or art == 'aufzug':
         return {'art': 'beton'}
     if art in ('abstellraum', 'treppe'):
         return {'art': 'holz', 'ramp': P['wood_light'] if variante % 2 == 0 else P['wood'][1:], 'brett': 7}
@@ -330,6 +330,33 @@ def technik(r):
     r.lichter += m.deckenlampe(r.cv, r.w // 2, 0, rng, an=not r.kaputt)
 
 
+def aufzug(r):
+    """Aufzug (Stufe 0.9 Teil F, Emre): Stahltür mit zwei Schiebeflügeln, darüber die Stockwerksanzeige, daneben der Rufknopf.
+    Ab 1 m breit; die Tür steht in der Mitte."""
+    cv, fy = r.cv, r.fy
+    tw, th = 22, 58
+    tx = (r.w - tw) // 2
+    ty = fy - th
+    cv.rect(tx - 2, ty - 2, tw + 4, th + 2, P['steel'][0])           # Rahmen
+    for k, x in enumerate((tx, tx + tw // 2)):                        # zwei Flügel
+        cv.rect(x, ty, tw // 2, th, P['metal'][1])
+        cv.vline(x + 1, ty, th, P['metal'][2])
+        cv.vline(x + tw // 2 - 1, ty, th, P['metal'][0])
+    cv.vline(tx + tw // 2, ty, th, P['iron'][1])                      # Spalt
+    if r.kaputt:
+        cv.rect(tx + 3, ty + 20, tw - 6, 4, hexc('c8a028'))             # Absperrband
+        cv.rect(tx + 3, ty + 34, tw - 6, 4, hexc('c8a028'))
+    an = not r.kaputt
+    cv.rect(tx + tw // 2 - 5, ty - 9, 10, 5, P['iron'][0])            # Anzeige
+    cv.rect(tx + tw // 2 - 1, ty - 8, 2, 3, hexc('f07a22') if an else P['iron'][2], leuchtet=an)
+    bx = min(r.w - 4, tx + tw + 3)
+    if bx + 3 <= r.w:
+        cv.rect(bx, ty + 24, 3, 7, P['steel'][1])                     # Rufknopf
+        cv.p(bx + 1, ty + 27, hexc('ffe08a') if an else P['iron'][3], leuchtet=an)
+    if an:
+        r.lichter.append((r.w // 2, 4, 34, (235, 235, 245)))  # Deckenleuchte im Schacht-Vorraum
+
+
 def imbiss(r):
     rng = r.rng
     theke_w = min(64, max(48, r.w // 3))
@@ -408,6 +435,7 @@ EINRICHTUNG = {
     'imbiss': imbiss,
     'planungsbuero': planungsbuero,
     'technikraum': technik,
+    'aufzug': aufzug,
 }
 
 

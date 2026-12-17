@@ -72,6 +72,11 @@ public sealed class Spielwelt
         Einbauten.Geaendert += () => Technik.Legen();
         Raumplan.Geaendert += () => Technik.Legen();
         Raumplan.Geaendert += Versorgung.Auffrischen;
+        // Bauplan 0.9 Teil A/B: Aufzug fährt nur mit Strom; Raumarten wie Aufzug und Restaurant brauchen ihre Forschung.
+        Raumplan.AufzugFaehrt = r => Art != Spielart.Motel || Versorgung.HatStrom(r);
+        Versorgung.Geaendert += Raumplan.WegeNeu;
+        Raumplan.Erforscht = id => Art != Spielart.Motel || Forschung.Erforscht(id);
+        Raumplan.ForschungName = id => Forschung.Regeln.Finde(id)?.Name ?? id;
         Gaeste.Markt.Aufpreis = r => Einbauten.Zimmerplus(r.Id).Preis;
         Betriebskosten.Versorgung = Versorgung;
         Gaeste.OhneStromFaktor = versorgungsregeln.RezeptionOhneStrom;

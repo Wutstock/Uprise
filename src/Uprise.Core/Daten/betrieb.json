@@ -6,7 +6,7 @@
     "gemeinschaftJeGast": 0.02,
     "sonstigeJeTag": 0.05,
     "gemeinschaftsraeume": [ "gemeinschaftsbad", "imbiss" ],
-    "sonstige": [ "rezeption", "flur", "treppe" ],
+    "sonstige": [ "rezeption", "flur", "treppe", "aufzug" ],
     "maessigUnter": 0.60,
     "maessigAbzug": 15,
     "schmutzigUnter": 0.30,
