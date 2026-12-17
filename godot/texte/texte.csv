@@ -171,6 +171,7 @@ Aufklappen oder zuklappen;
 Aufrüsten: {0};
 Aufrüsten: {0} → {1} ({2});
 Aufrüsten…;
+Aufzug;
 Ausbau {0}, Tragwerk {1}. Ab {2} m breit, Last {3:0} kg je m².;
 Ausbauen ({0});
 Ausgaben;
@@ -705,6 +706,9 @@ Probebohrung bei {0} m: {1};
 Pumpe (Wassertank);
 Qualität {0};
 Rahmen auf einem Stockwerk ziehen, dann die Raumart wählen. Oben braucht ein Raum eine Decke darunter.;
+"Rahmen ziehen (1 m breit) und ein Stück Aufzugsschacht bauen. Stücke genau übereinander bilden einen Schacht über mehrere Stockwerke.
+Gäste kommen damit viel schneller nach oben als über die Treppe. Braucht Strom (2 kW) und die Forschung „Aufzug 1“.
+Kosten: 300 € je Stockwerk, am Schachtfuß dazu 900 € für Antrieb und Kabine.";
 Rahmen ziehen und eine Treppe bauen. Ab dem 1. Stock braucht jedes Stockwerk eine Treppe nach unten.;
 Rahmen ziehen und einen Flur bauen: günstiger Durchgang, schon ab 1 m breit. Füllt Lücken zwischen Räumen und Treppe.;
 Rahmen ziehen: Raum bauen;
@@ -855,7 +859,7 @@ Tragwerk belastet bis {0};
 Tragwerk liegt auf dem Boden;
 Tragwerk: alles schon da;
 Treppe;
-Treppen und Flure (Aufzüge kommen später);
+Treppen, Aufzüge und Flure;
 Träger;
 "Träger = Balken (schmal). Trägt Last und leitet sie zu den Stützen.
 Liegt auf mindestens zwei Stützen oder Wänden. Rastet auf 25 cm ein.";
@@ -1126,6 +1130,7 @@ Der letzte Bericht steht in der Verwaltung.";
 {0} bis {1};
 {0} braucht ein Fenster: an die linke oder rechte Gebäudekante bauen.;
 {0} braucht mindestens {1} m Breite.;
+{0} braucht zuerst die Forschung „{1}“.;
 {0} darf nicht in den Keller (kein Tageslicht). Im Keller gehen Technikraum, Abstellraum, Treppe und Flur.;
 {0} einbauen ({1}, {2} Platz, frei: {3});
 {0} eingebaut.;

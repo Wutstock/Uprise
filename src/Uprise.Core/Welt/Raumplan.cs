@@ -78,6 +78,8 @@ public sealed class Raumplan
         if (vonM < 0 || bisM > _bw.Grundstueck.BreiteMeter || stockwerk < KellerStockwerk
             || (stockwerk + 1) * Katalog.RaumhoeheM > Raster.BaugelaendeHoeheMeter)
             return Pruefergebnis.Nein(T("Außerhalb des Baugeländes."));
+        if (art.Forschung is { } f && !Erforscht(f))
+            return Pruefergebnis.Nein(T("{0} braucht zuerst die Forschung „{1}“.", art.Name, ForschungName(f)));
         if (stockwerk < 0 && !art.KellerErlaubt)
             return Pruefergebnis.Nein(T("{0} darf nicht in den Keller (kein Tageslicht). Im Keller gehen Technikraum, Abstellraum, Treppe und Flur.", art.Name));
         var im = Ueberlappende(vonM, bisM, stockwerk);
@@ -196,7 +198,29 @@ public sealed class Raumplan
 
     /// <summary>Wege im Haus; wird nach jeder Änderung der Räume neu gebaut (nicht gespeichert).</summary>
     public global::Uprise.Core.Wege.Wegenetz Wege => _wege ??= new global::Uprise.Core.Wege.Wegenetz(_raeume.Values, r => !Eingestuerzt(r),
-        r => !r.ImBau && Katalog[r.ArtId].IstTreppe, Katalog.TreppeWegmeter);
+        r => !r.ImBau && Katalog[r.ArtId].IstTreppe, Katalog.TreppeWegmeter,
+        r => !r.ImBau && Katalog[r.ArtId].IstAufzug && AufzugFaehrt(r), Katalog.Aufzug.WarteWegmeter, Katalog.Aufzug.JeStockwerkWegmeter);
+
+    /// <summary>Fährt dieses Aufzugstück (Strom da)? Setzt die Spielwelt aus der Versorgung (Bauplan 0.9 Prüffall 101).</summary>
+    public Func<Raum, bool> AufzugFaehrt { get; set; } = _ => true;
+
+    /// <summary>Ist die Forschung fertig, die eine Raumart braucht (Bauplan 0.9: Aufzug, Restaurant)? Setzt die Spielwelt.</summary>
+    public Func<string, bool> Erforscht { get; set; } = _ => true;
+
+    /// <summary>Name einer Forschung für Meldungen; setzt die Spielwelt.</summary>
+    public Func<string, string> ForschungName { get; set; } = id => id;
+
+    /// <summary>Wege neu bauen, wenn sich etwas außerhalb der Räume ändert (z. B. Strom für den Aufzug).</summary>
+    public void WegeNeu() => _wege = null;
+
+    /// <summary>
+    /// Grundpreis für Antrieb und Kabine, wenn hier ein neuer Schacht beginnt (kein Aufzugstück direkt darunter, Annahme Q1).
+    /// </summary>
+    public double Schachtfuss(string artId, int vonM, int bisM, int stockwerk) =>
+        Katalog.Gibt(artId) && Katalog[artId].IstAufzug
+        && !_raeume.Values.Any(r => Katalog[r.ArtId].IstAufzug && r.Stockwerk == stockwerk - 1 && r.VonM < bisM && r.BisM > vonM)
+        && !_raeume.Values.Any(r => Katalog[r.ArtId].IstAufzug && r.Stockwerk == stockwerk + 1 && r.VonM < bisM && r.BisM > vonM)
+            ? Katalog.Aufzug.GrundEuro : 0;
 
     /// <summary>Weglänge in Wegmetern zwischen zwei Räumen (Mitte zu Mitte), null wenn kein Weg.</summary>
     public double? Wegmeter(Raum von, Raum nach) =>

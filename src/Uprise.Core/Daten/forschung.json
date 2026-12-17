@@ -15,6 +15,7 @@
     { "id": "statik", "thema": "bau", "name": "Statik-Grundlagen", "fp": 15, "euro": 150, "bringt": "Warnzeichen an kritischen Stellen in der Bau-Vorschau." },
     { "id": "haltestelle2", "thema": "betrieb", "name": "Haltestelle Stufe 2", "fp": 10, "euro": 100, "bringt": "Die Bushaltestelle darf ausgebaut werden (5 Busse statt 4)." },
     { "id": "mauerwerk", "thema": "bau", "name": "Mauerwerk", "fp": 30, "euro": 300, "material": "mauerwerk", "boostAus": "holz", "bringt": "Material Mauerwerk für Stützen, Wände und Decken." },
+    { "id": "aufzug1", "thema": "bau", "name": "Aufzug 1", "fp": 10, "euro": 150, "voraussetzungen": ["elektrik1"], "bringt": "Aufzug bauen: Gäste kommen schnell in obere Stockwerke (Bauplan 0.9)." },
     { "id": "elektrik1", "thema": "versorgung", "name": "Elektrik 1", "fp": 15, "euro": 150, "bringt": "Kupferkabel dick; Hausanschluss Strom Stufe 2 (25 kW)." },
     { "id": "sanitaer1", "thema": "versorgung", "name": "Sanitär 1", "fp": 20, "euro": 200, "bringt": "Verzinktes Rohr dick (70 l/min); Hausanschluss Wasser Stufe 2 (150 l/min)." },
     { "id": "hauswirtschaft1", "thema": "betrieb", "name": "Hauswirtschaft 1", "fp": 10, "euro": 100, "bringt": "Eigenes Reinigungspersonal einstellen (Stufe 0.6)." },

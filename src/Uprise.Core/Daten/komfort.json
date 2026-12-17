@@ -6,6 +6,7 @@
       "technikraum": { "laut": 50 },
       "rezeption": { "laut": 30 },
       "treppe": { "laut": 25 },
+      "aufzug": { "laut": 30 },
       "gemeinschaftsbad": { "laut": 20 }
     },
     "baustelle": 70,

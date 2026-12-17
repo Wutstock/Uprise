@@ -155,12 +155,27 @@ def nur_einbauten():
         json.dump(verzeichnis, f, ensure_ascii=False, indent=1)
 
 
+def nur_neue_raeume():
+    """Nur Raumarten zeichnen, die noch kein Bild haben (Stufe 0.9: Aufzug, Restaurant); alle anderen Bilder bleiben gleich."""
+    pfad = os.path.join(ZIEL, 'grafik.json')
+    with open(pfad, encoding='utf-8') as f:
+        verzeichnis = json.load(f)
+    for ra in lade('raumarten.json')['raumarten']:
+        if ra['id'] not in verzeichnis['raeume']:
+            verzeichnis['raeume'][ra['id']] = raumbogen(ra['id'], ra['minBreiteM'])
+    with open(pfad, 'w', encoding='utf-8') as f:
+        json.dump(verzeichnis, f, ensure_ascii=False, indent=1)
+
+
 if __name__ == '__main__':
     # --nur-figuren: nur figuren.png neu (Emre 11.12.2026)
     # --nur-einbauten: nur Technikraum + Einbauten (Stufe 0.8)
+    # --nur-neue-raeume: nur Raumarten ohne Bild (Stufe 0.9)
     if '--nur-figuren' in sys.argv:
         nur_figuren()
     elif '--nur-einbauten' in sys.argv:
         nur_einbauten()
+    elif '--nur-neue-raeume' in sys.argv:
+        nur_neue_raeume()
     else:
         main()

@@ -115,7 +115,14 @@ public static class Aufenthalte
         {
             var p = punkte[i - 1];
             var q = punkte[i];
-            if (p.Stockwerk != q.Stockwerk)
+            if (p.Stockwerk != q.Stockwerk && plan.Wege.ImAufzug(p, q))
+            {
+                // Im Aufzug (Bauplan 0.9): erst warten, dann senkrecht im Schacht.
+                double fahrt = plan.Wege.Uebergang(p, q), warten = plan.Wege.AufzugWarteWegmeter;
+                stuecke.Add((p.XM, p.Stockwerk * h, p.XM, p.Stockwerk * h, warten));
+                stuecke.Add((p.XM, p.Stockwerk * h, q.XM, q.Stockwerk * h, fahrt - warten));
+            }
+            else if (p.Stockwerk != q.Stockwerk)
             {
                 // Auf der Treppe: von unten links nach oben rechts (bzw. umgekehrt beim Hinuntergehen).
                 bool hoch = q.Stockwerk > p.Stockwerk;
