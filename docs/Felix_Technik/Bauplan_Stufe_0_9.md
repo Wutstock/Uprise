@@ -1,6 +1,6 @@
 # Bauplan Stufe 0.9 – Vom Motel zum kleinen Tower
 
-Fassung 0.2 · 17.12.2026 · geschrieben von Felix, gegengeprüft von Leyla · R23 und R24 entschieden · **wartet auf Normans Freigabe** 🟡
+Fassung 1.0 · 17.12.2026 · geschrieben von Felix, gegengeprüft von Leyla · **von Norman freigegeben 17.12.2026 ✅** (mit Auflage zu Teil D, siehe Abschnitt 5)
 
 ## 1. Worum es geht (für Norman)
 
@@ -22,7 +22,7 @@ Ohne neue Grafik-Stile und ohne Ton; neue Räume bekommen Pixelbilder im bisheri
 | A | Aufzug: Schacht über mehrere Stockwerke (1 m breit), Forschung „Aufzug 1“, Kapazität je Stunde, Wartezeit wie bei Bad/Imbiss (Schlange), Strom 2 kW | Felix |
 | B | Wegenetz: Aufzug verbindet alle Stockwerke, die er durchläuft; Weg = kürzer von Treppe oder Aufzug (Wegmeter + Wartezeit) | Felix |
 | C | Restaurant: Raumart ab 6 m, Forschung „Gastronomie 1“, 2 Kräfte, Gewinn je Gast höher als Imbiss, Reichweite größer, Ruf-Bonus | Leyla (Zahlen), Felix |
-| D | Aussicht: Zimmer ab Stockwerk 2 +1 € je Stockwerk (höchstens +5 €), in der Gerätekarte/Raumkarte sichtbar | Leyla |
+| D | Aussicht: Zimmer ab Stockwerk 2 +1 € je Stockwerk (höchstens +5 €). **Auflage Norman:** höher muss auch attraktiver sein, nicht nur teurer – die Aussicht hebt Preis **und** Zahlungsbereitschaft der Gäste gleich stark (wie die Zimmerteile in 0.8) und gibt zusätzlich Komfort je Stockwerk; so wählen Gäste ein oberes Zimmer eher lieber als ein unteres. In der Raumkarte sichtbar („Aussicht: +3 €, Komfort +…“) | Leyla |
 | E | ✅ Vorgezogen (R23-2, PR 79): Setzung höchstens 1 mm je Spielstunde, Decke knarzt vor dem Bruch | Felix |
 | F | Bilder: Aufzug (Schacht, Kabine fährt), Restaurant | Emre |
 | G | Balance: Prüffälle 46/60/69/85 auf die neue Bauliste (Treppe im Erdgeschoss), zweites Spieljahr messen | Leyla, Felix |
@@ -36,6 +36,7 @@ Ohne neue Grafik-Stile und ohne Ton; neue Räume bekommen Pixelbilder im bisheri
 | 101 | Aufzug ohne Strom | fährt nicht, Gäste nehmen die Treppe, Raumkarte sagt warum |
 | 102 | Restaurant | trägt sich ab etwa 10 belegten Zimmern, bringt mehr Ruf als der Imbiss |
 | 103 | Aussicht | gleiches Zimmer im 3. Stock bringt 2 € mehr je Nacht als im 1. Stock |
+| 103b | Aussicht lohnt (Auflage Norman) | bei sonst gleichen Zimmern wählt der Gast das obere zuerst; über einen Monat sind obere Zimmer nicht seltener belegt als untere, ihre Zufriedenheit ist nicht niedriger |
 | 104 | Setzung | ✅ vorgezogen: SetzungGrenzeTests + Prüffall 23 (mindestens 4 Std. zwischen Überlast-Warnung und Bruch), Jahreslauf ohne Einsturz |
 | 105 | Zwei Spieljahre | ordentlicher Spieler hat nach 2 Jahren mindestens 4 Stockwerke, Aufzug, im Plus, kein Einsturz ohne Warnung |
 
@@ -43,7 +44,7 @@ Ohne neue Grafik-Stile und ohne Ton; neue Räume bekommen Pixelbilder im bisheri
 
 - Q1 Aufzug: 1 m breit, 1.200 € + 300 € je Stockwerk, 4 Personen je Fahrt, 1 Fahrt je 2 Minuten; Forschung 10 FP / 150 €.
 - Q2 Restaurant: 6 m, Umsatz 25 €, Ware 9 € je Gast, 2 Kräfte à 24 €, Ruf +0,2 Sterne.
-- Q3 Aussicht: +1 € je Stockwerk ab dem 2., höchstens +5 € – **von Norman entschieden (R24-2) ✅**.
+- Q3 Aussicht: +1 € je Stockwerk ab dem 2., höchstens +5 € – **von Norman entschieden (R24-2) ✅**. Dazu (Auflage 17.12.): Zahlungsbereitschaft steigt um denselben Betrag, Komfort +3 je Stockwerk ab dem 2. (höchstens +15).
 - Q4 Materialtransport (Seilwinde/Kran, DR 3.9) bleibt für später ⏸ – sonst wird 0.9 zu groß.
 - Q5 Größe fertiger Räume ändern (OF-080) bleibt ⏸.
 
@@ -51,3 +52,5 @@ Ohne neue Grafik-Stile und ohne Ton; neue Räume bekommen Pixelbilder im bisheri
 
 1. Aufzug und Restaurant in 0.9 – oder lieber erst eins davon? Vorschlag: beide. **Norman: „Ja, beide in 0.9“ ✅**
 2. Aussicht-Bonus für höhere Zimmer? Vorschlag: +1 € je Stockwerk ab dem 2., höchstens +5 €. **Norman: „Ja, +1 € je Stockwerk“ ✅**
+
+**Freigabe Norman 17.12.2026:** „Ja der Bauplan ist eigentlich so frei gegeben aber wir müssen darauf achten dass die Zimmer die höher liegen auch mehr Attraktivität bekommen wenn sie teurer werden sonst werden sie nicht besucht weil zu teuer.“ → Teil D, Prüffall 103b, Q3.
