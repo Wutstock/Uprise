@@ -333,7 +333,7 @@ public sealed class Spielwelt
     {
         var bad = Gaeste.Markt.BadZuteilung();
         var offene = Gaeste.Imbisse.Offene();
-        var schmutzig = Sauberkeit.Verschmutzen(belegtGestern, r => r.ArtId == "imbiss"
+        var schmutzig = Sauberkeit.Verschmutzen(belegtGestern, r => Uprise.Core.Gaeste.Imbissreichweite.IstEssen(r.ArtId)
             ? belegtGestern.Count(id => Raumplan.Finde(id) is { } z && Gaeste.Imbisse.Fuer(z, offene)?.Id == r.Id)
             : bad.Count(z => z.Value == r.Id && belegtGestern.Contains(z.Key)));
         var geputzt = Reinigung.Putzen(Personal.Team).Concat(Sauberkeit.FirmaPutzt()).Distinct().ToList();

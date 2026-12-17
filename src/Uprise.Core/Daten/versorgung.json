@@ -7,6 +7,7 @@
     "rezeption": { "strom": 1.0 },
     "gemeinschaftsbad": { "strom": 1.5, "wasser": 10 },
     "imbiss": { "strom": 4.0, "wasser": 10 },
+    "restaurant": { "strom": 6.0, "wasser": 15 },
     "planungsbuero": { "strom": 1.5 },
     "treppe": { "strom": 0.2 },
     "aufzug": { "strom": 2.0 },
@@ -23,7 +24,7 @@
     "stromJeNacht": 0.5,
     "wasserJeNacht": 0.5,
     "betriebstag": 1.5,
-    "betriebstagRaeume": [ "gemeinschaftsbad", "imbiss" ],
+    "betriebstagRaeume": [ "gemeinschaftsbad", "imbiss", "restaurant" ],
     "unterhaltLeitungenJeTag": 0.0005
   },
   "pflicht": {

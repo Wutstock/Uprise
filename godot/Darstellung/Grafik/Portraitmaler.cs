@@ -43,6 +43,7 @@ public static class Portraitmaler
     /// <summary>Das ganze Bild: Hintergrund mit hellerer Mitte, Figur mit Kontur, Rahmen.</summary>
     internal static Image Malen(Aussehen a, string rolle, bool alt, bool freundlich, bool muede = false)
     {
+        if (rolle == "koch") rolle = "imbiss"; // Stufe 0.9: Küche im Restaurant trägt dieselbe Kochjacke
         var (kleidung, hintergrund) = Rollen.GetValueOrDefault(rolle, (new Color("7a7a7a"), new Color("c8c8c8")));
         var bild = Image.CreateEmpty(Breite, Hoehe, false, Image.Format.Rgba8);
         for (int x = 0; x < Breite; x++)

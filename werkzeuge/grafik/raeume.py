@@ -38,6 +38,8 @@ def wand_waehlen(art, variante):
     if art == 'imbiss':
         return {'art': 'fliesen', 'tapete': TAPETEN['senf' if variante == 0 else 'lachs'], 'muster': muster, 'hoehe': 30,
                 'fliesen': P['white'], 'akzent': hexc('b43c34')}
+    if art == 'restaurant':
+        return {'art': 'tapete+holz', 'tapete': TAPETEN['lachs' if variante % 2 == 0 else 'taube'], 'muster': 'streifen', 'hoehe': 16}
     if art == 'planungsbuero':
         return {'art': 'tapete+holz', 'tapete': TAPETEN[rng.choice(['taube', 'beige', 'mint'])], 'muster': 'streifen', 'hoehe': 20}
     if art == 'rezeption':
@@ -382,6 +384,31 @@ def imbiss(r):
     r.lichter += m.deckenlampe(r.cv, r.w // 2 + rng.randint(-8, 8), 0, rng, an=not r.kaputt)
 
 
+def restaurant(r):
+    """Restaurant (Bauplan 0.9 Teil C/F): Kuechentresen mit Tafel, Tischgruppen mit je zwei Stuehlen, Bilder, warmes Licht."""
+    rng = r.rng
+    tresen_w = min(60, max(44, r.w // 4))
+    teile = mit_optionen(r, [('kueche', tresen_w), ('tisch', 40)],
+                         [('tisch2', 40, 1.0), ('tisch3', 40, 1.0), ('pflanze', 14, 0.9), ('tisch4', 40, 1.0)])
+    reihe = r.reihe(teile, [['kueche', 'tisch', 'tisch2', 'pflanze', 'tisch3', 'tisch4'],
+                            ['tisch', 'tisch2', 'pflanze', 'tisch3', 'tisch4', 'kueche']])
+    for name in reihe:
+        x = r.pos[name]
+        if name == 'kueche':
+            kx = r.mx(x, tresen_w)
+            m.menuetafel(r.cv, kx + 4, 8, tresen_w - 8, rng)
+            m.tresen(r.cv, kx, r.fy, tresen_w, rng)
+            r.lichter += m.deckenlampe(r.cv, kx + tresen_w // 2, 0, rng, an=not r.kaputt)
+        elif name.startswith('tisch'):
+            m.stuhl(r.cv, r.mx(x + 1, 10), r.fy, rng, spiegel=r.spiegel, umgekippt=r.kaputt and name == 'tisch2')
+            m.tischchen(r.cv, r.mx(x + 11, 18), r.fy, 18, rng)
+            m.stuhl(r.cv, r.mx(x + 29, 10), r.fy, rng, spiegel=not r.spiegel)
+            m.bild(r.cv, r.mx(x + 26, 14), 14, rng)
+            r.lichter += m.deckenlampe(r.cv, r.mx(x + 15, 1), 0, rng, an=not r.kaputt)
+        elif name == 'pflanze':
+            m.topf(r.cv, r.mx(x + 2, 10), r.fy, rng, gross=True, vertrocknet=r.kaputt)
+
+
 def planungsbuero(r):
     rng = r.rng
     teile = mit_optionen(r, [('zeichentisch', 32), ('akten', 18)], [('schreibtisch', 40, 1.0), ('stuhl', 12, 1.0), ('regal', 28, 1.0), ('pflanze', 14, 0.8)])
@@ -434,6 +461,7 @@ EINRICHTUNG = {
     'abstellraum': abstellraum,
     'imbiss': imbiss,
     'planungsbuero': planungsbuero,
+    'restaurant': restaurant,
     'technikraum': technik,
     'aufzug': aufzug,
 }

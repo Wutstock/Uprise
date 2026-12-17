@@ -27,7 +27,8 @@ public sealed class Zufriedenheit
 
     public Zufriedenheit(Gaesteregeln regeln) => _regeln = regeln;
 
-    public Erfuellung Erfuellung(Raum zimmer, int extraMeter, double preis, double bereitschaft, int haltestelleStufe, int stellplaetze, bool imbiss)
+    public Erfuellung Erfuellung(Raum zimmer, int extraMeter, double preis, double bereitschaft, int haltestelleStufe, int stellplaetze, bool imbiss,
+        bool restaurant = false)
     {
         double n = _regeln.Neutral;
         var typ = _regeln.ZimmerVon(zimmer.ArtId)!;
@@ -35,7 +36,7 @@ public sealed class Zufriedenheit
         var a = _regeln.Anbindung;
         double anbindung = Math.Min(100, (haltestelleStufe switch { 0 => a.Ohne, 1 => a.Haltestelle, _ => a.HaltestelleStufe2 })
             + (stellplaetze > 0 ? a.Parkplatz : 0));
-        double soziales = imbiss ? _regeln.Soziales.MitImbiss : _regeln.Soziales.OhneImbiss;
+        double soziales = restaurant ? _regeln.Soziales.MitRestaurant : imbiss ? _regeln.Soziales.MitImbiss : _regeln.Soziales.OhneImbiss;
         double pl = bereitschaft <= 0 ? 0 : Math.Clamp(50 + 100 * (bereitschaft - preis) / bereitschaft, 0, 100);
         return new Erfuellung(komfort, n, anbindung, n, soziales, n, n, pl);
     }

@@ -738,6 +738,8 @@ Reparieren ({0});
 Reparieren kostet {0};
 Reparieren kostet {0} (Rechtsklick → Info → Reparieren);
 Repariert für {0}. Wieder wie neu.;
+Restaurant: Wareneinsatz;
+Restaurant: {0} Gäste;
 Rezeption nachts zu ({0}–{1} Uhr besetzt);
 Rezeption überlastet;
 "Rohr ziehen: waagrecht in einer Decke oder Zwischendecke, senkrecht in einer Wand. Rastet auf 1 m ein.
@@ -1081,6 +1083,7 @@ zieht ;
 zu lange Schlange an der Rezeption;
 zu teuer;
 zu wenig;
+zu wenig Küchenpersonal (2 je Restaurant);
 {0:0.#} kW;
 {0:0.#} l/min;
 {0:0.#} € am Tag Betrieb;

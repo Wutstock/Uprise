@@ -53,7 +53,8 @@ public sealed class Gaestesystem : ISpielsystem
         _minuten = spielminuten;
         _startzahl = startzahl;
         _personal = personal;
-        Imbisse = new Imbissreichweite(plan, Naehe, r => Versorgt(r), () => personal().Count(k => k.Rolle == "imbiss"));
+        Imbisse = new Imbissreichweite(plan, Naehe, r => Versorgt(r), () => personal().Count(k => k.Rolle == "imbiss"),
+            () => personal().Count(k => k.Rolle == "koch"), regeln.Restaurant.KraefteJeRaum);
     }
 
     public Gaesteregeln Regeln => _regeln;
@@ -156,8 +157,10 @@ public sealed class Gaestesystem : ISpielsystem
         if (!r.Benutzbar) return null;
         return r.ArtId switch
         {
-            "imbiss" when !Versorgt(r) => Texte.Sprache.T("kein Strom oder Wasser"),
+            "imbiss" or Imbissreichweite.Restaurant when !Versorgt(r) => Texte.Sprache.T("kein Strom oder Wasser"),
             "imbiss" when r.Benutzbar && Imbisse.Offene().All(i => i.Id != r.Id) => Texte.Sprache.T("kein Personal"),
+            Imbissreichweite.Restaurant when r.Benutzbar && Imbisse.Offene().All(i => i.Id != r.Id)
+                => Texte.Sprache.T("zu wenig Küchenpersonal (2 je Restaurant)"),
             "gemeinschaftsbad" when !Versorgt(r) => Texte.Sprache.T("kein Wasser oder Strom"),
             _ => null,
         };
@@ -170,7 +173,7 @@ public sealed class Gaestesystem : ISpielsystem
     public IReadOnlyList<int> Wirkbereich(Raum raum) => raum.ArtId switch
     {
         "gemeinschaftsbad" => _markt.BadZuteilung().Where(z => z.Value == raum.Id).Select(z => z.Key).OrderBy(id => id).ToList(),
-        "imbiss" when Imbisse.Offene() is var offene && offene.Any(i => i.Id == raum.Id)
+        "imbiss" or Imbissreichweite.Restaurant when Imbisse.Offene() is var offene && offene.Any(i => i.Id == raum.Id)
             => _markt.Zimmer.Where(z => Imbisse.Fuer(z, offene)?.Id == raum.Id).Select(z => z.Id).OrderBy(id => id).ToList(),
         _ => Array.Empty<int>(),
     };
@@ -255,9 +258,23 @@ public sealed class Gaestesystem : ISpielsystem
     public Func<string, double> Forschungsfaktor { get; set; } = _ => 1;
 
     /// <summary>Was die Gäste im Haus je Nacht bringen: Zimmerpreis plus erwarteter Imbiss-Gewinn (Hochrechnung, T-95).</summary>
-    public double EinnahmenJeNachtJetzt() =>
-        _gaeste.Sum(g => g.PreisJeNacht)
-        + (ImbissOffen ? GaesteMitImbiss() * _regeln.Imbiss.Anteil * Arbeitsfaktor("imbiss") * (_regeln.Imbiss.Umsatz * Forschungsfaktor("imbiss") - _regeln.Imbiss.Wareneinsatz) : 0);
+    public double EinnahmenJeNachtJetzt()
+    {
+        var offene = Imbisse.Offene();
+        double essen = offene.Count == 0 ? 0 : _gaeste.Sum(g => _plan.Finde(g.ZimmerId) is { } z && Imbisse.Fuer(z, offene) is { } ort
+            ? Essensgewinn(ort.ArtId) : 0);
+        return _gaeste.Sum(g => g.PreisJeNacht) + essen;
+    }
+
+    /// <summary>Erwarteter Gewinn je Gast und Tag an diesem Ort zum Essen (Anteil × Arbeit × (Umsatz − Ware)).</summary>
+    private double Essensgewinn(string art)
+    {
+        var r = Essensregeln(art);
+        string rolle = art == Imbissreichweite.Restaurant ? "koch" : "imbiss";
+        return r.Anteil * Arbeitsfaktor(rolle) * (r.Umsatz * Forschungsfaktor("imbiss") - r.Wareneinsatz);
+    }
+
+    private Gaesteregeln.ImbissDto Essensregeln(string art) => art == Imbissreichweite.Restaurant ? _regeln.Restaurant : _regeln.Imbiss;
 
     /// <summary>
     /// Stufe 0.7, Teil C: Andrang an Bad und Imbiss des vergangenen Tages. Wer beim Imbiss bedient wurde, kauft dort; wer
@@ -271,10 +288,18 @@ public sealed class Gaestesystem : ISpielsystem
         for (int i = 0; i < _gaeste.Count; i++)
             if (ergebnis.Abzug.TryGetValue(_gaeste[i].Id, out double minus))
                 _gaeste[i] = _gaeste[i] with { Warteabzug = _gaeste[i].Warteabzug + minus };
-        int kaeufer = ergebnis.Gegessen.Count;
-        if (kaeufer == 0) return;
-        _kasse.Buchen(Buchungsgruppe.Imbiss, T("Imbiss: {0} Gäste", kaeufer), kaeufer * _regeln.Imbiss.Umsatz * Forschungsfaktor("imbiss"), tag: tag);
-        _kasse.Buchen(Buchungsgruppe.Imbiss, T("Imbiss: Wareneinsatz"), -kaeufer * _regeln.Imbiss.Wareneinsatz, tag: tag);
+        int imRestaurant = ergebnis.ImRestaurant.Count;
+        int kaeufer = ergebnis.Gegessen.Count - imRestaurant;
+        if (kaeufer > 0)
+        {
+            _kasse.Buchen(Buchungsgruppe.Imbiss, T("Imbiss: {0} Gäste", kaeufer), kaeufer * _regeln.Imbiss.Umsatz * Forschungsfaktor("imbiss"), tag: tag);
+            _kasse.Buchen(Buchungsgruppe.Imbiss, T("Imbiss: Wareneinsatz"), -kaeufer * _regeln.Imbiss.Wareneinsatz, tag: tag);
+        }
+        if (imRestaurant > 0)
+        {
+            _kasse.Buchen(Buchungsgruppe.Imbiss, T("Restaurant: {0} Gäste", imRestaurant), imRestaurant * _regeln.Restaurant.Umsatz * Forschungsfaktor("imbiss"), tag: tag);
+            _kasse.Buchen(Buchungsgruppe.Imbiss, T("Restaurant: Wareneinsatz"), -imRestaurant * _regeln.Restaurant.Wareneinsatz, tag: tag);
+        }
     }
 
     /// <summary>Für welchen Tag die Gänge geplant sind (−1 = noch keiner).</summary>
@@ -302,7 +327,8 @@ public sealed class Gaestesystem : ISpielsystem
         var imbiss = offene.Count == 0 ? null : Imbisse.Fuer(zimmer, offene);
         double ab = g.AnkunftTag == tag ? g.AnkunftMinute + g.Checkinwarte + Checkinminuten : 0;
         double bis = g.AbreiseTag <= tag ? _regeln.AbreiseStunde * 60 : Kalender.MinutenJeTag;
-        _andrang.Eintragen(g, zimmer, bad, imbiss, _regeln.Imbiss.Anteil * Arbeitsfaktor("imbiss"), Zufall.Fuer(_startzahl(), tag, 70_000 + g.Id), ab, bis);
+        double anteil = imbiss is null ? 0 : Essensregeln(imbiss.ArtId).Anteil * Arbeitsfaktor(imbiss.ArtId == Imbissreichweite.Restaurant ? "koch" : "imbiss");
+        _andrang.Eintragen(g, zimmer, bad, imbiss, anteil, Zufall.Fuer(_startzahl(), tag, 70_000 + g.Id), ab, bis);
     }
 
     /// <summary>Wie lange ein Check-in dauert (Spielminuten, Bauplan 0.7 Teil C/D: 5).</summary>
@@ -546,10 +572,11 @@ public sealed class Gaestesystem : ISpielsystem
     private Erfuellung Erfuellung(Raum raum, double preis, double bereitschaft)
     {
         var e = _zufriedenheit.Erfuellung(raum, Math.Max(0, raum.BreiteM - _plan.Katalog[raum.ArtId].MinBreiteM), preis,
-            bereitschaft, _aussen.HaltestelleStufe, _aussen.Stellplaetze, Imbisse.Fuer(raum) is not null);
+            bereitschaft, _aussen.HaltestelleStufe, _aussen.Stellplaetze, Imbisse.Fuer(raum) is not null,
+            Imbisse.Fuer(raum)?.ArtId == Imbissreichweite.Restaurant);
         // Stufe 0.7 (M5): Nähe zu Imbiss und Bad gibt einen kleinen Bonus, nie einen Abzug.
-        if (LebenWirkt && Imbisse.NaeheFuer(raum, Imbisse.Offene()) is double imbissNah)
-            e = e with { Soziales = Math.Min(100, e.Soziales + Naehe.Bonus("imbiss") * imbissNah) };
+        if (LebenWirkt && Imbisse.Fuer(raum) is { } essen && Imbisse.NaeheFuer(raum, Imbisse.Offene()) is double imbissNah)
+            e = e with { Soziales = Math.Min(100, e.Soziales + Naehe.Bonus(essen.ArtId) * imbissNah) };
         if (LebenWirkt && _markt.BadZuteilung().TryGetValue(raum.Id, out int badId) && _plan.Finde(badId) is { } bad && Naehe.Wert(bad, raum) is double badNah)
             e = e with { Komfort = Math.Min(100, e.Komfort + Naehe.Bonus(bad.ArtId) * badNah) };
         double abzug = Komfortabzug(raum);
