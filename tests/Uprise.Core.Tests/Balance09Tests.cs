@@ -6,8 +6,8 @@ using Xunit.Abstractions;
 namespace Uprise.Core.Tests;
 
 /// <summary>
-/// Bauplan 0.9 Teil G, Prüffall 105: ein ordentlicher Spieler über zwei Spieljahre (56 Tage). Im ersten Jahr wie 0.8
-/// (Bauliste08 ohne Imbiss), im zweiten Jahr geht er mit einem Aufzug in die Höhe: Schacht am rechten Hausende, oben je
+/// Bauplan 0.9 Teil G, Prüffall 105 (Norman R25: Turm im 3. Spieljahr): ein ordentlicher Spieler über drei Spieljahre (84 Tage).
+/// Im ersten Jahr wie 0.8 (Bauliste08 ohne Imbiss), danach geht er mit Fundamenten, Steigleitung und Aufzug in die Höhe: Schacht am rechten Hausende, oben je
 /// Stockwerk Zimmer und ein Bad. Ergebnisse in docs/Leyla_Inhalt/Balance_Stufe_0_9.md.
 /// </summary>
 public class Balance09Tests
@@ -17,7 +17,7 @@ public class Balance09Tests
     public Balance09Tests(ITestOutputHelper aus) => _aus = aus;
 
     internal const int SchachtM = 29;
-    private const int Tage = 56;
+    private const int Tage = 84;
 
     /// <summary>Bauliste 0.9: Bauliste08, dann Aufzug 29–30 m vom EG bis zum 4. Stock, darüber je Stockwerk 4 Zimmer + Bad.</summary>
     internal static (string Art, int Von, int Bis, int Stock)[] Bauliste09()
@@ -46,13 +46,88 @@ public class Balance09Tests
         {
             _s.Tag(tag);
             if (tag == 0) return;
+            LeitungenOben();
+            Fundamente();
             foreach (var f in new[] { "elektrik1", "aufzug1" })
                 if (_w.Forschung.Erforscht("mauerwerk") && !_w.Forschung.Erforscht(f) && !_w.Forschung.Schlange.Contains(f))
                     _w.Forschung.Einreihen(f, out _);
         }
 
 
-        public bool BauenErlaubt(string art) => (art != "aufzug" || _w.Forschung.Erforscht("aufzug1")) && _s.BauenErlaubt(art);
+        /// <summary>Senkrechte Leitungen laufen nur in Installationswänden (Leyla 17.12.: das Haus der Bauliste hat keine
+        /// anderen Wände). Der Spieler setzt je Stockwerk eine bei 15 m und legt von dort Strom und Wasser in jede Stockwerksdecke.</summary>
+        internal const int SteigM = 15;
+
+        public double LeitungsEuro;
+        private int _iwVersuche;
+
+        public void LeitungenOben()
+        {
+            int vier = Punkt.ViertelJeMeter, h = Raster.StockwerkMeter;
+            for (int k = 1; k <= 6; k++)
+            {
+                var raeume = _w.Raumplan.Raeume.Where(r => r.Stockwerk == k && !r.ImBau && !r.Kaputt).ToList();
+                if (raeume.Count == 0) continue;
+                int y = (k + 1) * h * vier, unten = k * h * vier;
+                // Installationswand vom Boden bis zur Decke dieses Stockwerks (gibt es sie schon oder ist sie bestellt?)
+                bool iw = _w.Bauwerk.Bauteile.Concat(_w.Baufirma.GeplanteTeile).Any(b => b.Art == BauteilArt.Installationswand && b.Start.X == SteigM * vier && b.Start.Y == unten);
+                if (!iw)
+                {
+                    if (_w.Kasse.Kontostand < 600 || _iwVersuche >= 3) return;
+                    _iwVersuche++;
+                    _w.Baufirma.Teil(BauteilArt.Installationswand, "holz", new Punkt(SteigM * vier, unten), new Punkt(SteigM * vier, y), out _);
+                    return; // Leitungen am nächsten Tag, wenn die Wand steht
+                }
+                if (_w.Baufirma.GeplanteTeile.Any(b => b.Art == BauteilArt.Installationswand)) return;
+                foreach (var m in new[] { Medium.Strom, Medium.Wasser })
+                {
+                    bool dick = _w.Forschung.Erforscht(m == Medium.Strom ? "elektrik1" : "sanitaer1");
+                    string material = m == Medium.Strom ? (dick ? "kupfer_dick" : "kupfer_duenn") : dick ? "verzinkt_dick" : "verzinkt";
+                    // Steigleitung in der Installationswand ein Stockwerk hoch, dann in der Decke nach rechts und links.
+                    var fuss = new Punkt(SteigM * vier, unten);
+                    var kopf = new Punkt(SteigM * vier, y);
+                    var stuecke = new List<(Punkt A, Punkt B)> { (fuss, kopf) };
+                    foreach (int ziel in new[] { raeume.Max(r => r.BisM), raeume.Min(r => r.VonM) })
+                        if (ziel != SteigM) stuecke.Add((kopf, new Punkt(ziel * vier, y)));
+                    foreach (var (pa, pb) in stuecke)
+                    {
+                        var (lo, hi) = (pa.X <= pb.X && pa.Y <= pb.Y) ? (pa, pb) : (pb, pa);
+                        if (_w.Leitungen.Alle.Any(l => l.Medium == m && l.Start.X <= lo.X && l.Start.Y <= lo.Y && l.Ende.X >= hi.X && l.Ende.Y >= hi.Y)) continue;
+                        var l = _w.Leitungen.Pruefen(material, pa, pb, out _);
+                        if (l is null || _w.Kasse.Kontostand - _w.Leitungen.Preis(l) < 300) continue;
+                        if (_w.Baufirma.Leitung(material, pa, pb, out _) is not null) LeitungsEuro += _w.Leitungen.Preis(l);
+                    }
+                }
+            }
+        }
+
+        /// <summary>Ab dem 3. Stock sinkt ein Fuß ohne Fundament dreimal so schnell (R20-2). Bevor der Spieler in die Höhe
+        /// baut, setzt er unter jeden Fuß ein Fundament (1 m breit, 1 m tief), so weit das Geld reicht.</summary>
+        private void Fundamente()
+        {
+            if (!_w.Forschung.Erforscht("aufzug1")) return;
+            foreach (int x in FehlendeFundamente())
+            {
+                if (_w.Kasse.Kontostand < 700) return;
+                int halb = Punkt.ViertelJeMeter / 2;
+                if (_w.Baufirma.Teil(BauteilArt.Fundament, "mauerwerk", new Punkt(x - halb, 0), new Punkt(x + halb, 0), out string? grund, 1) is null)
+                    _ohneFundament.Add(x); // geht hier nicht (Platz belegt): nicht immer wieder versuchen
+            }
+        }
+
+        private readonly HashSet<int> _ohneFundament = new();
+
+        private IEnumerable<int> FehlendeFundamente()
+        {
+            var teile = _w.Bauwerk.Bauteile.Concat(_w.Baufirma.GeplanteTeile).ToList();
+            var fundamente = teile.Where(b => b.Art == BauteilArt.Fundament).ToList();
+            return teile.Where(b => b.IstSenkrecht && b.Start.Y == 0).Select(b => b.Start.X).Distinct()
+                .Where(x => !_ohneFundament.Contains(x) && !fundamente.Any(f => f.Start.X <= x && x <= f.Ende.X)).ToList();
+        }
+
+        public bool BauenErlaubt(string art) =>
+            (art != "aufzug" || _w.Forschung.Erforscht("aufzug1") && !FehlendeFundamente().Any() && !_w.Baufirma.GeplanteTeile.Any(b => b.Art == BauteilArt.Fundament))
+            && _s.BauenErlaubt(art);
     }
 
     private static bool Erlaubt(Spielwelt w, string art) => new Spieler09(w).BauenErlaubt(art);
@@ -84,7 +159,7 @@ public class Balance09Tests
     }
 
     [Fact]
-    public void Prueffall105_Zwei_Spieljahre()
+    public void Prueffall105_Drei_Spieljahre_Turm_im_dritten_Jahr()
     {
         for (int sz = 1; sz <= 6; sz++)
         {
@@ -93,23 +168,26 @@ public class Balance09Tests
             var zimmer = w.Raumplan.Raeume.Where(r => r.ArtId.StartsWith("zimmer") && !r.ImBau).ToList();
             int hoechstes = w.Raumplan.Raeume.Where(r => !r.ImBau).Max(r => r.Stockwerk);
             var j1 = l.Tage[27];
-            _aus.WriteLine($"Start {sz}: Jahr 1 Zimmer {j1.Zimmer}, Kasse {j1.Konto:0} € | Jahr 2 Zimmer {zimmer.Count}, höchstes Stockwerk {hoechstes}, " +
+            _aus.WriteLine($"Start {sz}: Jahr 1 Zimmer {j1.Zimmer}, Kasse {j1.Konto:0} € | nach 3 Jahren Zimmer {zimmer.Count}, höchstes Stockwerk {hoechstes}, " +
                 $"Aufzug ab Tag {l.AufzugTag}, Kasse {w.Kasse.Kontostand:0} € (tiefster {l.Tiefster:0}), Ruf {l.Tage[^1].Ruf:0.0}, Einstürze {l.Einstuerze}, " +
-                $"belegt Ø Jahr 2 {l.Tage.Skip(28).Average(t => (double)t.Belegt):0.0}, " +
+                $"belegt Ø Jahr 3 {l.Tage.Skip(56).Average(t => (double)t.Belegt):0.0}, " +
                 $"oben belegt {zimmer.Count(r => r.Stockwerk >= 2 && w.Gaeste.BelegteZimmer.Contains(r.Id))}/{zimmer.Count(r => r.Stockwerk >= 2)}, " +
                 $"Forschung E1 {w.Forschung.Erforscht("elektrik1")} A1 {w.Forschung.Erforscht("aufzug1")}");
             var fehlt = Bauliste09().FirstOrDefault(b => !w.Raumplan.Raeume.Any(r => r.ArtId == b.Art && r.VonM == b.Von && r.Stockwerk == b.Stock));
             _aus.WriteLine($"   nächstes: {fehlt}, Angebot {w.Raumbau.Anbieten(fehlt.Art, fehlt.Von, fehlt.Bis, fehlt.Stock).GesamtEuro:0} €, erlaubt {Erlaubt(w, fehlt.Art)}, Strom {w.Versorgung.Gesamtleistung(Uprise.Core.Versorgung.Medium.Strom):0} kW, " +
-                "Einstürze: " + string.Join(" ", w.Raumplan.Raeume.Where(r => r.Kaputt).Select(r => $"{r.ArtId}:{r.VonM}-{r.BisM}/S{r.Stockwerk}")) + $" Gewinn/Tag J1 {l.Tage.Take(28).Average(t => t.Bilanz):0} J2 {l.Tage.Skip(28).Average(t => t.Bilanz):0}, Zimmer S2 kostet {w.Raumbau.Anbieten("zimmer_einfach", 26, 29, 2).GesamtEuro:0} € (möglich {w.Raumbau.Anbieten("zimmer_einfach", 26, 29, 2).Moeglich}), Bad S2 {w.Raumbau.Anbieten("gemeinschaftsbad", 20, 23, 2).GesamtEuro:0} €" + $" Aufgerüstet-Ausgaben {-w.Kasse.Buchungen.Where(b => b.Text.Contains("ufrüst")).Sum(b => b.Betrag):0} €");
+                "Einstürze: " + string.Join(" ", w.Raumplan.Raeume.Where(r => r.Kaputt).Select(r => $"{r.ArtId}:{r.VonM}-{r.BisM}/S{r.Stockwerk}")) + $" Bilanz/Tag J1 {l.Tage.Take(28).Average(t => t.Bilanz):0} J2 {l.Tage.Skip(28).Take(28).Average(t => t.Bilanz):0} J3 {l.Tage.Skip(56).Average(t => t.Bilanz):0}, Zimmer S2 kostet {w.Raumbau.Anbieten("zimmer_einfach", 26, 29, 2).GesamtEuro:0} € (möglich {w.Raumbau.Anbieten("zimmer_einfach", 26, 29, 2).Moeglich}), Bad S2 {w.Raumbau.Anbieten("gemeinschaftsbad", 20, 23, 2).GesamtEuro:0} €" + $" Aufgerüstet-Ausgaben {-w.Kasse.Buchungen.Where(b => b.Text.Contains("ufrüst")).Sum(b => b.Betrag):0} €");
             foreach (var b in Bericht) _aus.WriteLine("   " + b);
+            _aus.WriteLine("   Aufzüge: " + string.Join(" ", w.Raumplan.Wege.Aufzuege.Select(a => $"{a.VonStockwerk}-{a.BisStockwerk}")));
             Bericht.Clear();
             if (sz == 1)
                 foreach (var g in w.Kasse.Buchungen.Where(b => b.Tag > 28).GroupBy(b => b.Gruppe))
                     _aus.WriteLine($"   J2 {g.Key}: {g.Sum(b => b.Betrag):0} €  [{string.Join("; ", g.GroupBy(b => System.Text.RegularExpressions.Regex.Replace(b.Text, @"\d+", "#")).Select(t => $"{t.Key} {t.Sum(b => b.Betrag):0}").Take(8))}]");
-            // Was gilt: zwei Jahre ohne Pleite, Aufzug erforscht. Ziel „4 Stockwerke nach 2 Jahren“ wird noch nicht erreicht
-            // (Befund Leyla 17.12.2026, Runde R25 an Norman) – siehe docs/Leyla_Inhalt/Balance_Stufe_0_9.md.
+            // Norman R25 (17.12.2026): Der kleine Turm ist ein Ziel fürs 3. Spieljahr. Nach drei Jahren: nicht pleite, kein
+            // Einsturz, ein fahrender Aufzug und Bauten bis mindestens zum 3. Stock (Bericht docs/Leyla_Inhalt/Balance_Stufe_0_9.md).
             Assert.False(w.Pleite.Pleite, $"Start {sz}: pleite");
-            Assert.True(w.Forschung.Erforscht("aufzug1"), $"Start {sz}: Aufzug nicht erforscht");
+            Assert.Equal(0, l.Einstuerze);
+            Assert.NotEmpty(w.Raumplan.Wege.Aufzuege);
+            Assert.True(hoechstes >= 3, $"Start {sz}: nur bis Stockwerk {hoechstes}");
         }
     }
 }

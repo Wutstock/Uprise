@@ -38,7 +38,7 @@ Ohne neue Grafik-Stile und ohne Ton; neue Räume bekommen Pixelbilder im bisheri
 | 103 | Aussicht | gleiches Zimmer im 3. Stock bringt 2 € mehr je Nacht als im 1. Stock |
 | 103b | Aussicht lohnt (Auflage Norman) | bei sonst gleichen Zimmern wählt der Gast das obere zuerst; über einen Monat sind obere Zimmer nicht seltener belegt als untere, ihre Zufriedenheit ist nicht niedriger |
 | 104 | Setzung | ✅ vorgezogen: SetzungGrenzeTests + Prüffall 23 (mindestens 4 Std. zwischen Überlast-Warnung und Bruch), Jahreslauf ohne Einsturz |
-| 105 | Zwei Spieljahre | ordentlicher Spieler hat nach 2 Jahren mindestens 4 Stockwerke, Aufzug, im Plus, kein Einsturz ohne Warnung |
+| 105 | Drei Spieljahre (R25) | ~~nach 2 Jahren mindestens 4 Stockwerke~~ → **Norman R25 17.12.: Turm im 3. Spieljahr.** Nach 3 Jahren fahrender Aufzug, Bauten bis mindestens zum 3. Stock, nicht pleite, kein Einsturz |
 
 ## 4. Annahmen (Team, bis Norman anders entscheidet)
 
@@ -54,5 +54,7 @@ Ohne neue Grafik-Stile und ohne Ton; neue Räume bekommen Pixelbilder im bisheri
 
 1. Aufzug und Restaurant in 0.9 – oder lieber erst eins davon? Vorschlag: beide. **Norman: „Ja, beide in 0.9“ ✅**
 2. Aussicht-Bonus für höhere Zimmer? Vorschlag: +1 € je Stockwerk ab dem 2., höchstens +5 €. **Norman: „Ja, +1 € je Stockwerk“ ✅**
+
+**R25 Norman 17.12.2026 ✅:** „Turm im 3. Spieljahr“. Die Preise bleiben, der kleine Turm (Aufzug + 4 Stockwerke) ist ein Ziel fürs 3. Jahr (Messung: Überschuss ≈ 3.600 € im 2. Jahr, Turm ≈ 7.300 €; Bericht docs/Leyla_Inhalt/Balance_Stufe_0_9.md).
 
 **Freigabe Norman 17.12.2026:** „Ja der Bauplan ist eigentlich so frei gegeben aber wir müssen darauf achten dass die Zimmer die höher liegen auch mehr Attraktivität bekommen wenn sie teurer werden sonst werden sie nicht besucht weil zu teuer.“ → Teil D, Prüffall 103b, Q3.
