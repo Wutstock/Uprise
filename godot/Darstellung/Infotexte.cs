@@ -77,6 +77,9 @@ internal static class Infotexte
         bool mitBad = g.Markt.MitBad().Contains(r.Id);
         string text = "\n" + T("Preis: {0} je Nacht", Mass.Euro(g.Markt.Preis(r, !mitBad)))
             + (mitBad ? "" : T(" ⚠ Kein Bad in Reichweite: nur Tiefstpreis (ein Bad reicht für 4 Zimmer)")) + "\n";
+        double aussicht = g.Regeln.Aussicht.Euro(r);
+        if (aussicht > 0) // Bauplan 0.9 Teil D: Aussicht sichtbar machen
+            text += T("Aussicht: +{0}, Komfort +{1:0} (Gäste zahlen gern mehr)", Mass.Euro(aussicht), g.Regeln.Aussicht.Komfort(r)) + "\n";
         var gast = g.Gaeste.FirstOrDefault(x => x.ZimmerId == r.Id);
         if (gast is null) return text + T("Frei");
         var klasse = g.Regeln.Klasse(gast.KlasseId);

@@ -42,6 +42,9 @@ public sealed class Gaesteregeln
     /// <summary>Restaurant (Bauplan 0.9 Teil C): Anteil, Umsatz, Ware je Gast und Küchenkräfte je Restaurant.</summary>
     public RestaurantDto Restaurant { get; init; } = new();
 
+    /// <summary>Aussicht höherer Zimmer (Bauplan 0.9 Teil D).</summary>
+    public Aussicht Aussicht { get; init; } = new();
+
     /// <summary>Reichweite und Nähe-Bonus je Dienst (Bauplan 0.7, Teil B): Raumart → Werte.</summary>
     public IReadOnlyDictionary<string, NaeheDto> Naehe { get; init; } = new Dictionary<string, NaeheDto>();
 
@@ -89,6 +92,7 @@ public sealed class Gaesteregeln
             AbreiseStunde = d.AbreiseStunde,
             Imbiss = d.Imbiss,
             Restaurant = d.Restaurant,
+            Aussicht = d.Aussicht,
             Naehe = d.Naehe,
             Dienste = d.Dienste,
             Warten = d.Warten,
@@ -261,6 +265,7 @@ public sealed class Gaesteregeln
         public int AbreiseStunde { get; set; } = 10;
         public ImbissDto Imbiss { get; set; } = new();
         public RestaurantDto Restaurant { get; set; } = new();
+        public Aussicht Aussicht { get; set; } = new();
         public Dictionary<string, NaeheDto> Naehe { get; set; } = new();
         public Dictionary<string, DienstDto> Dienste { get; set; } = new();
         public WartenDto Warten { get; set; } = new();

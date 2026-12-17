@@ -47,6 +47,8 @@ Ohne neue Grafik-Stile und ohne Ton; neue Räume bekommen Pixelbilder im bisheri
 - Q3 Aussicht: +1 € je Stockwerk ab dem 2., höchstens +5 € – **von Norman entschieden (R24-2) ✅**. Dazu (Auflage 17.12.): Zahlungsbereitschaft steigt um denselben Betrag, Komfort +3 je Stockwerk ab dem 2. (höchstens +15).
 - Q4 Materialtransport (Seilwinde/Kran, DR 3.9) bleibt für später ⏸ – sonst wird 0.9 zu groß.
 - Q5 Größe fertiger Räume ändern (OF-080) bleibt ⏸.
+- Q6 (Umsetzung 17.12., Felix, geprüft Leyla): Der Ruf-Bonus des Restaurants läuft über die Zufriedenheit – Soziales 90 statt 75 beim Imbiss – statt als feste „+0,2 Sterne“. So steigt der Ruf nur, wenn Gäste das Restaurant auch erreichen. Gäste, die ein offenes Restaurant erreichen, essen dort statt im Imbiss.
+- Q7 (Umsetzung 17.12., Leyla, geprüft Felix): Zur Auflage aus Teil D – bei gleichem Preis-Leistungs-Verhältnis nimmt der Gast das höhere Zimmer. Die Aussicht steht im Zimmerfenster („Aussicht: +2 €, Komfort +6“).
 
 ## 5. Entscheidungen Norman (Runde R24, 17.12.2026)
 
