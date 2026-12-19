@@ -33,7 +33,10 @@ public partial class Infofenster : PanelContainer
     /// <summary>Strom, Wasser, Waerme des Raums (Bauplan 0.5, Abschnitt 9).</summary>
     private readonly Label _versorgung = new() { Name = T("Versorgung"), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(ReiterBreite, 0) };
 
-    public const int UeberblickReiter = 0, BauReiter = 1, GeldReiter = 2, ZufriedenReiter = 3, VersorgungReiter = 4;
+    public const int UeberblickReiter = 0, BauReiter = 1, GeldReiter = 2, ZufriedenReiter = 3, VersorgungReiter = 4, PersonalReiter = 5;
+
+    /// <summary>Reiter „Personal“ im Serviceraum (Normans Test 0.9, T-192).</summary>
+    internal Personalreiter Personal { get; } = new(ReiterBreite);
 
     public event Action? AbreissenGedrueckt;
     public event Action? ReparierenGedrueckt;
@@ -95,6 +98,7 @@ public partial class Infofenster : PanelContainer
         _reiter.AddChild(_geld);
         _reiter.AddChild(_zufrieden);
         _reiter.AddChild(_versorgung);
+        _reiter.AddChild(Personal);
         spalte.AddChild(_reiter);
         _reparieren = Knopf("", T("Auf 100 % reparieren lassen (1 % Zustand kostet 0,5 % des Baupreises)"), () => ReparierenGedrueckt?.Invoke());
         _einbauen = Knopf("", T("Geräte einbauen oder Teile aufrüsten: was es bringt und kostet, steht im Tipp jedes Eintrags."),
@@ -166,6 +170,7 @@ public partial class Infofenster : PanelContainer
         _reiter.SetTabHidden(GeldReiter, quelle._reiter.IsTabHidden(GeldReiter));
         _reiter.SetTabHidden(VersorgungReiter, quelle._reiter.IsTabHidden(VersorgungReiter));
         _reiter.SetTabHidden(ZufriedenReiter, quelle._reiter.IsTabHidden(ZufriedenReiter));
+        _reiter.SetTabHidden(PersonalReiter, true); // das angeheftete Fenster zeigt kein Personal (Knöpfe gehören zum offenen)
         _reiter.CurrentTab = quelle._reiter.CurrentTab;
         Size = Vector2.Zero;
         Position = quelle.Position;
@@ -207,9 +212,14 @@ public partial class Infofenster : PanelContainer
 
     /// <summary>Raum mit Reitern; <paramref name="geld"/>, <paramref name="zufrieden"/> bzw. <paramref name="versorgung"/> null = Reiter ausblenden.</summary>
     public void ZeigeRaum(string ueberblick, string bau, Bilanz? geld, Bilanz? zufrieden = null, string? versorgung = null,
-        string? name = null)
+        string? name = null, Uprise.Core.Belegschaft.Besetzung? personal = null, Uprise.Core.Belegschaft.Personalregeln? regeln = null)
     {
         TitelSetzen(name);
+        if (regeln is not null) Personal.Setzen(personal, regeln);
+        _reiter.SetTabHidden(PersonalReiter, personal is null);
+        if (personal is null && _reiter.CurrentTab == PersonalReiter) _reiter.CurrentTab = UeberblickReiter;
+        // Fehlt Personal, steht „Personal ⚠“ auf dem Reiter, damit man es sieht, ohne ihn zu öffnen.
+        _reiter.SetTabTitle(PersonalReiter, personal is { Fehlen: > 0 } ? T("Personal ⚠") : T("Personal"));
         _versorgung.Text = versorgung ?? "";
         _reiter.SetTabHidden(VersorgungReiter, versorgung is null);
         if (versorgung is null && _reiter.CurrentTab == VersorgungReiter) _reiter.CurrentTab = UeberblickReiter;

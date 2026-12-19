@@ -21,6 +21,7 @@ internal sealed class Personalsteuerung
         welt.Forschung.Abgeschlossen += _ => materialienPruefen();
         ui.EinstellenGewuenscht += Einstellen;
         ui.AkteGewuenscht += id => ui.Personalakte.Zeigen(welt, id);
+        ui.RolleEinstellenGewuenscht += BewerberZeigen;
         ui.EntlassenGewuenscht += Entlassen;
         ui.ForschungGewuenscht += Forschen;
         ui.ForschungVerschieben += (id, platz) =>
@@ -52,6 +53,17 @@ internal sealed class Personalsteuerung
                 : T("Der zweite Bautrupp zieht ab."));
             Auffrischen();
         };
+    }
+
+    /// <summary>
+    /// Plus im Serviceraum (T-192): Verwaltung → Personal, nur die Bewerbungen dieser Rolle. Gibt es gerade keine, schickt die
+    /// Arbeitsvermittlung eine (Annahme T-192: sonst bliebe ein neuer Raum bis zur nächsten Jahreszeit zu).
+    /// </summary>
+    private void BewerberZeigen(string rolle)
+    {
+        if (!_welt.Personal.Bewerber.Any(b => b.Rolle == rolle)) _welt.Personal.BewerberDazu(rolle, _welt.Kalender);
+        _ui.Verwaltung.Personal.Filter = rolle;
+        _ui.Verwaltung.Oeffnen(_welt, Verwaltung.PersonalReiter);
     }
 
     /// <summary>Taste R: nur im Motel (im Sandkasten ist alles erforscht).</summary>

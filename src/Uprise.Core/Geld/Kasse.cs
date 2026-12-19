@@ -72,6 +72,17 @@ public sealed class Kasse
     public double Betriebsbilanz(int tag) => Summe(tag, tag, b => b.Gruppe is not (Buchungsgruppe.Finanzierung
         or Buchungsgruppe.Bau or Buchungsgruppe.Forschung));
 
+    /// <summary>
+    /// Echter Schnitt des laufenden Betriebs über die letzten <paramref name="tage"/> fertigen Tage vor <paramref name="heute"/>
+    /// (Normans Test 0.9, T-196: die Hochrechnung aus dem Augenblick schwankte zwischen −45 € und +56 €). null am ersten Tag.
+    /// </summary>
+    public double? BetriebsSchnitt(int heute, int tage = 3)
+    {
+        int bis = heute - 1, von = Math.Max(1, heute - tage);
+        if (bis < von) return null;
+        return Enumerable.Range(von, bis - von + 1).Average(Betriebsbilanz);
+    }
+
     public void Leeren(double startgeld, bool unbegrenzt)
     {
         _buchungen.Clear();

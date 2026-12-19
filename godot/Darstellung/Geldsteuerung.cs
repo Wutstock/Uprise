@@ -72,7 +72,10 @@ internal sealed class Geldsteuerung
     private void GeldZeigen()
     {
         if (_welt.Art != Spielart.Motel) return;
-        _ui.ZeigeGeld(_welt.Kasse.Kontostand, _welt.Hochrechnung(), vorschau: true);
+        // T-196 (Normans Test 0.9): oben der echte Schnitt der letzten 3 Tage, die Hochrechnung von jetzt im Tipp.
+        double jetzt = _welt.Hochrechnung();
+        double? schnitt = _welt.Kasse.BetriebsSchnitt(_welt.Kalender.Tag);
+        _ui.ZeigeGeld(_welt.Kasse.Kontostand, schnitt ?? jetzt, vorschau: schnitt is null, hochrechnung: jetzt);
     }
 
     /// <summary>Alle 5 Spielminuten die Hochrechnung oben neu (Norman 10.12.2026, T-95).</summary>

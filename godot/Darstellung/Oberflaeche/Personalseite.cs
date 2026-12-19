@@ -42,6 +42,9 @@ public partial class Personalseite : VBoxContainer
         AddChild(_bewerber);
     }
 
+    /// <summary>Nur Bewerbungen dieser Rolle zeigen (T-192); null = alle.</summary>
+    public string? Filter { get; set; }
+
     public void Fuellen(Spielwelt w)
     {
         var p = w.Personal;
@@ -56,8 +59,17 @@ public partial class Personalseite : VBoxContainer
         foreach (var m in p.Team) _team.AddChild(Akte(p.Regeln, m, T("Entlassen"), () => EntlassenGewuenscht?.Invoke(m.Id),
             w.Stimmung(m) == Uprise.Core.Belegschaft.Stimmung.Ueberlastet));
         Leeren(_bewerber);
-        if (p.Bewerber.Count == 0) _bewerber.AddChild(new Label { Text = T("Gerade keine. Zur nächsten Jahreszeit kommen neue.") });
-        foreach (var b in p.Bewerber) _bewerber.AddChild(Akte(p.Regeln, b, T("Einstellen"), () => EinstellenGewuenscht?.Invoke(b.Id)));
+        // T-192: vom Plus im Serviceraum aus nur die Bewerbungen dieser Rolle, mit Knopf zurück zu allen.
+        var bewerber = Filter is null ? p.Bewerber : p.Bewerber.Where(b => b.Rolle == Filter).ToList();
+        if (Filter is not null)
+        {
+            var zeile = Zeile(8);
+            zeile.AddChild(new Label { Text = T("Nur Bewerbungen für: {0}", p.Regeln.Rolle(Filter).Name) });
+            zeile.AddChild(Knopf(T("Alle zeigen"), "", () => { Filter = null; Fuellen(w); }));
+            _bewerber.AddChild(zeile);
+        }
+        if (bewerber.Count == 0) _bewerber.AddChild(new Label { Text = T("Gerade keine. Zur nächsten Jahreszeit kommen neue.") });
+        foreach (var b in bewerber) _bewerber.AddChild(Akte(p.Regeln, b, T("Einstellen"), () => EinstellenGewuenscht?.Invoke(b.Id)));
     }
 
     internal Vector2 KnopfMitte(int id) => _knoepfe[id].GetGlobalRect().GetCenter();

@@ -8,6 +8,13 @@
     { "id": "forscher", "name": "Forschung", "grundlohn": 80, "aufgabe": "Forscht im Planungsbüro (3 Forschungspunkte am Tag)." },
     { "id": "reinigung", "name": "Reinigung", "grundlohn": 18, "forschung": "hauswirtschaft1", "aufgabe": "Putzt bis zu 8 Räume am Tag, zuerst die Zimmer. Braucht einen Abstellraum, sonst halb so schnell." }
   ],
+  "arbeitsplaetze": {
+    "rezeption": { "rolle": "rezeption", "kraefte": 1 },
+    "imbiss": { "rolle": "imbiss", "kraefte": 1 },
+    "restaurant": { "rolle": "koch", "kraefte": 2 },
+    "planungsbuero": { "rolle": "forscher", "nachBreite": true }
+  },
+  "_arbeitsplaetze": "Normans Test 0.9 (T-192): Reiter „Personal“ im Serviceraum mit leeren Plätzen (Plus öffnet die Bewerber dieser Rolle). Restaurant 2 Köche wie gaeste.json restaurant.kraefteJeRaum; Planungsbüro 1 Platz je planungsbueroMeterJePlatz.",
   "lohnJeStufe": 0.25,
   "eigenschaften": [
     { "id": "fleissig", "name": "fleißig", "tempo": 0.15, "qualitaet": 0, "lohn": 0 },
