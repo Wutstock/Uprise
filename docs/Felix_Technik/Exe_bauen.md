@@ -1,8 +1,8 @@
 # Die Spiel-Exe bauen (T-191, R26-2)
 
 **Entscheidung Norman 19.12.2026 (R26-2): „Exe-Ordner auf deinem PC“.** Nach jedem fertigen Stand baut das Team
-die Exe und legt sie nach `F:\GitHub\Uprise_Spiel\Uprise.exe`. Auf dem Desktop liegt eine Verknüpfung
-„Uprise“ mit dem Logo. Norman muss nichts tun; `Sandkasten_starten.cmd` bleibt für Notfälle.
+die Exe und legt sie nach `F:\GitHub\Uprise\build\windows\Uprise.exe`. Auf dem Desktop liegt eine Verknüpfung
+„Uprise“ mit dem Logo. **Norman 19.12. nachträglich:** kein eigener Ordner neben dem Repo, alles bleibt in `F:\GitHub\Uprise`; `build/` steht in `.gitignore`, landet also nicht auf GitHub. Norman muss nichts tun; `Sandkasten_starten.cmd` bleibt für Notfälle.
 
 ## Was die Exe ist
 - **Eine einzige Datei** (`Uprise.exe`, etwa 190 MB): Spiel, Bilder, Daten und .NET stecken darin
@@ -16,7 +16,7 @@ die Exe und legt sie nach `F:\GitHub\Uprise_Spiel\Uprise.exe`. Auf dem Desktop l
 ## So baut das Team (Felix)
 1. `werkzeuge/exe/exe_bauen.sh <Godot-Programm>` (Linux-Godot 4.7.2 .NET mit Windows-Exportvorlage).
 2. Die Übertragung auf Normans PC schafft höchstens 25 MB je Datei. Darum: `split -b 24000000 -d -a 2 build/windows/Uprise.exe Uprise.exe.teil`
-   und die Teile `Uprise.exe.teil00 …` nach `F:\GitHub\Uprise_Spiel` legen, dazu `icon.ico` und `werkzeuge/exe/starten.cmd`.
+   und die Teile `Uprise.exe.teil00 …` nach `F:\GitHub\Uprise\build\windows` legen, dazu `icon.ico` und `werkzeuge/exe/starten.cmd`.
 3. Die Desktop-Verknüpfung „Uprise“ (Logo) startet `starten.cmd` unsichtbar (minimiert): Liegen neue Teile da, setzt sie
    sie einmal zur `Uprise.exe` zusammen, löscht die Teile und startet das Spiel. Danach startet nur noch die Exe.
    Später bei Steam fällt das weg, dort lädt Steam die ganze Exe.
