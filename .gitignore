@@ -29,3 +29,6 @@ desktop.ini
 # Arbeitsablage der KI-Sitzungen - Zwischenstaende, keine Quelle.
 Claude outputs/
 __pycache__/
+
+# Exe-Bau (R26-2)
+build/
