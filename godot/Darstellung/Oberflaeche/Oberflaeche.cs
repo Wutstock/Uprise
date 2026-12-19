@@ -111,9 +111,12 @@ public partial class Oberflaeche : CanvasLayer
     /// <summary>Klick auf einen Namen (Verwaltung oder Übersicht): Personalakte öffnen (T-77).</summary>
     public event Action<int>? AkteGewuenscht
     {
-        add { _verwaltung.Personal.AkteGewuenscht += value; Seite.AkteGewuenscht += value; }
-        remove { _verwaltung.Personal.AkteGewuenscht -= value; Seite.AkteGewuenscht -= value; }
+        add { _verwaltung.Personal.AkteGewuenscht += value; Seite.AkteGewuenscht += value; _info.Personal.AkteGewuenscht += value; }
+        remove { _verwaltung.Personal.AkteGewuenscht -= value; Seite.AkteGewuenscht -= value; _info.Personal.AkteGewuenscht -= value; }
     }
+
+    /// <summary>Plus im Reiter „Personal“ eines Serviceraums (T-192): Bewerber dieser Rolle zeigen.</summary>
+    public event Action<string>? RolleEinstellenGewuenscht { add => _info.Personal.EinstellenGewuenscht += value; remove => _info.Personal.EinstellenGewuenscht -= value; }
 
     public event Action<int>? EinstellenGewuenscht { add => _verwaltung.Personal.EinstellenGewuenscht += value; remove => _verwaltung.Personal.EinstellenGewuenscht -= value; }
     public event Action<int>? EntlassenGewuenscht { add => _verwaltung.Personal.EntlassenGewuenscht += value; remove => _verwaltung.Personal.EntlassenGewuenscht -= value; }
@@ -271,7 +274,8 @@ public partial class Oberflaeche : CanvasLayer
     }
 
     internal bool PauseSichtbar => _pause.Visible;
-    public void ZeigeGeld(double kontostand, double bilanz, bool vorschau) => _uhr.ZeigeGeld(kontostand, bilanz, vorschau);
+    public void ZeigeGeld(double kontostand, double bilanz, bool vorschau, double? hochrechnung = null) =>
+        _uhr.ZeigeGeld(kontostand, bilanz, vorschau, hochrechnung);
     internal Vector2 GeldMitte => _uhr.GeldMitte;
     internal int GedrueckteTempoKnoepfe => _uhr.GedrueckteTempoKnoepfe;
     public void ZeigeGaeste(double halbeSterne, int belegt, int zimmer, int gaeste = 0, int an = 0, int ab = 0) =>
@@ -295,8 +299,8 @@ public partial class Oberflaeche : CanvasLayer
     internal Vector2 EinbauenMitte => _info.EinbauenMitte;
     internal Vector2 ReparierenMitte => _info.ReparierenMitte;
     public void ZeigeRaum(string ueberblick, string bau, Bilanz? geld, Bilanz? zufrieden = null, string? versorgung = null,
-        string? name = null) =>
-        _info.ZeigeRaum(ueberblick, bau, geld, zufrieden, versorgung, name);
+        string? name = null, Uprise.Core.Belegschaft.Besetzung? personal = null, Uprise.Core.Belegschaft.Personalregeln? regeln = null) =>
+        _info.ZeigeRaum(ueberblick, bau, geld, zufrieden, versorgung, name, personal, regeln);
     internal Infofenster Info => _info;
     public void ZeigeBaustellen(Baufirma firma, Spielart art) => _baustellen.Zeigen(firma, art);
 

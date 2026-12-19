@@ -177,6 +177,10 @@ public sealed class Spielwelt
     public Forschungsabteilung Forschung { get; }
 
     /// <summary>Arbeitsplaetze fuer Forscher: je 2 m Planungsbuero, benutzbar und erreichbar (Zahlenpaket 11).</summary>
+    /// <summary>Personal eines Serviceraums mit leeren Plätzen (Normans Test 0.9, T-192); null bei Räumen ohne Personal.</summary>
+    public Belegschaft.Besetzung? Besetzung(Raum raum) =>
+        Belegschaft.Arbeitsplaetze.Fuer(raum, Personal.Regeln.Arbeitsplaetze, Raumplan.Raeume, Personal.Team);
+
     public int Forscherplaetze => Buero(nurOhneStrom: false);
 
     private int Buero(bool nurOhneStrom) => Raumplan.Raeume.Where(r => r.ArtId == "planungsbuero" && r.Benutzbar && Raumplan.Erreichbar(r))

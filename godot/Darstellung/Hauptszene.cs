@@ -787,7 +787,7 @@ public partial class Hauptszene : Node2D
             + Infotexte.Muell(_welt.Muell, raum, _welt.Kalender) + Infotexte.Wirkbereich(_welt.Gaeste, raum) + Infotexte.Aufzug(_welt.Raumplan, _welt.Gaeste, raum) + Infotexte.Gaeste(_welt.Gaeste, raum) : ""),
             Infotexte.RaumBau(_bauwerk, _welt.Raumplan, raum), motel ? Infotexte.RaumGeld(_welt, raum) : null,
             motel ? Infotexte.Zufriedenheit(_welt.Gaeste, raum, mangel) : null, _welt.Auskunft.Raum(raum, _welt.Kalender.Jahreszeit),
-            Infotexte.Raumname(_welt.Raumplan, raum));
+            Infotexte.Raumname(_welt.Raumplan, raum), motel ? _welt.Besetzung(raum) : null, _welt.Personal.Regeln);
         _ui.ZeigeReparatur(_welt.Instandhaltung.ReparaturEuro(raum));
         _ui.ZeigeEinbauten(Kontextaktionen.EinbauKnopf(_welt, raum));
     }

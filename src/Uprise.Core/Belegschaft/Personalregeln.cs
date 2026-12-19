@@ -34,6 +34,9 @@ public sealed class Personalregeln
     public double ForscherFp { get; init; } = 3;
     public double ForscherFpJeStufe { get; init; } = 1.25;
     public int PlanungsbueroMeterJePlatz { get; init; } = 2;
+
+    /// <summary>Serviceräume und ihr Personal (Normans Test 0.9, T-192): Raumart → Arbeitsplatz.</summary>
+    public IReadOnlyDictionary<string, Arbeitsplatz> Arbeitsplaetze { get; init; } = new Dictionary<string, Arbeitsplatz>();
     public double HausmeisterJeTag { get; init; } = 0.02;
     public double HausmeisterWartungsrabatt { get; init; } = 0.3;
     /// <summary>Eigene Reinigungskraft: Räume am Tag (× Tempo), ohne Abstellraum × 0,5 (Bauplan 0.6, Abschnitt 5).</summary>
@@ -93,6 +96,8 @@ public sealed class Personalregeln
             ForscherFp = d.ForscherFp,
             ForscherFpJeStufe = d.ForscherFpJeStufe,
             PlanungsbueroMeterJePlatz = d.PlanungsbueroMeterJePlatz,
+            Arbeitsplaetze = d.Arbeitsplaetze.ToDictionary(a => a.Key, a => new Arbeitsplatz(a.Value.Rolle, a.Value.Kraefte,
+                a.Value.NachBreite ? d.PlanungsbueroMeterJePlatz : 0)),
             HausmeisterJeTag = d.HausmeisterJeTag,
             HausmeisterWartungsrabatt = d.HausmeisterWartungsrabatt,
             ReinigungenJeTag = d.ReinigungenJeTag,
@@ -107,6 +112,13 @@ public sealed class Personalregeln
         };
     }
 
+    private sealed class ArbeitsplatzDto
+    {
+        public string Rolle { get; set; } = "";
+        public int Kraefte { get; set; } = 1;
+        public bool NachBreite { get; set; }
+    }
+
     private sealed class DateiDto
     {
         public List<RolleDto> Rollen { get; set; } = new();
@@ -119,6 +131,7 @@ public sealed class Personalregeln
         public double ForscherFp { get; set; } = 3;
         public double ForscherFpJeStufe { get; set; } = 1.25;
         public int PlanungsbueroMeterJePlatz { get; set; } = 2;
+        public Dictionary<string, ArbeitsplatzDto> Arbeitsplaetze { get; set; } = new();
         public double HausmeisterJeTag { get; set; } = 0.02;
         public double HausmeisterWartungsrabatt { get; set; } = 0.3;
         public double ReinigungenJeTag { get; set; } = 8;

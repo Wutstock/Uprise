@@ -164,13 +164,16 @@ public partial class Uhranzeige : PanelContainer
     /// „3.120 €“ und „▼ −48 €/Tag“ als zwei Teile mit eigener Farbe (T-184): Kasse rot im Minus, sonst grün; Tagesbilanz
     /// grün bei Gewinn, gelb bei Verlust. Vorschau = noch kein Tag vorbei, die Bilanz ist geschaetzt.
     /// </summary>
-    public void ZeigeGeld(double kontostand, double bilanz, bool vorschau)
+    public void ZeigeGeld(double kontostand, double bilanz, bool vorschau, double? hochrechnung = null)
     {
         string pfeil = bilanz < 0 ? "▼" : "▲";
         _geld.Text = Mass.Euro(kontostand);
         // Hochrechnung für heute aus dem Stand von jetzt (T-95): „≈“ statt „(geschätzt)“, Erklärung am Mauszeiger.
         _bilanz.Text = T("{0} {1}{2}/Tag", pfeil, vorschau ? "≈ " : "", Mass.EuroVorzeichen(bilanz));
-        string tipp = T("Kasse und Hochrechnung für heute: was die Gäste im Haus je Nacht zahlen, minus Löhne und Betriebskosten. Ohne Bau, Forschung und Kredit. Wird alle 5 Spielminuten neu gerechnet.");
+        string tipp = vorschau
+            ? T("Kasse und Hochrechnung für heute: was die Gäste im Haus je Nacht zahlen, minus Löhne und Betriebskosten. Ohne Bau, Forschung und Kredit. Wird alle 5 Spielminuten neu gerechnet.")
+            : T("Kasse und laufender Betrieb: Schnitt der letzten 3 Tage (Zimmer und Imbiss minus Löhne und Betriebskosten, ohne Bau, Forschung und Kredit).")
+              + "\n" + T("Hochrechnung, wenn es so bleibt wie jetzt: {0}/Tag", Mass.EuroVorzeichen(hochrechnung ?? bilanz));
         _geld.TooltipText = _bilanz.TooltipText = tipp;
         _geld.AddThemeColorOverride("font_color", kontostand < 0 ? Fehlerrot : Okgruen);
         _bilanz.AddThemeColorOverride("font_color", bilanz < 0 ? Warngelb : Okgruen);

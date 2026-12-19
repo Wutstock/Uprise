@@ -51,9 +51,21 @@ public partial class Forschungsschlange : VBoxContainer
         {
             var p = w.Forschung.Regeln.Finde(ids[i])!;
             var zeile = new Ziehzeile { Liste = "forschung", Platz = i, Vorschau = p.Name };
-            var text = new Label { Text = T("{0}. {1}", i + 1, texte[i]), MouseFilter = MouseFilterEnum.Pass };
+            var text = new Label
+            {
+                Text = T("{0}. {1}", i + 1, texte[i]), MouseFilter = MouseFilterEnum.Pass, SizeFlagsHorizontal = SizeFlags.ExpandFill,
+                ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis, TooltipText = texte[i],
+            };
             if (!_mitTitel) UiBaukasten.SchriftSetzen(text, 13);
             zeile.AddChild(text);
+            // T-194 (Normans Test 0.9): Fortschritt als Schauglas mit Prozent wie in der Bauliste (T-151).
+            var balken = new ProgressBar
+            {
+                CustomMinimumSize = new Vector2(44, 14), SizeFlagsVertical = SizeFlags.ShrinkCenter, MaxValue = 100, ShowPercentage = true,
+                MouseFilter = MouseFilterEnum.Pass, Value = p.Fp <= 0 ? 100 : Math.Clamp(100 * w.Forschung.PunkteVon(p.Id) / p.Fp, 0, 100),
+            };
+            balken.AddThemeFontSizeOverride("font_size", 10);
+            zeile.AddChild(balken);
             zeile.Abgelegt += (von, nach) => Verschieben?.Invoke(ids[von], nach);
             zeile.PfeileAnhaengen(ids.Count);
             _ziehzeilen.Add(zeile);
