@@ -226,6 +226,18 @@ public sealed class Spielwelt
     public bool MaterialErforscht(string materialId, BauteilArt art) =>
         Art != Spielart.Motel || art == BauteilArt.Fundament || Forschung.MaterialFrei(materialId);
 
+    /// <summary>Upgrade-Werkzeug (Normans Test 0.9, T-195): Preis, Statik und ob das Material schon erforscht ist.</summary>
+    public Aufwertungsangebot Aufwertung(int teilId, string materialId)
+    {
+        var a = Baufirma.Aufwertung(teilId, materialId);
+        if (a.Erlaubt && a.Teil is { } t && !MaterialErforscht(materialId, t.Art))
+            a = a with { Grund = T("Braucht die Forschung „{0}“ (Taste R).", Forschung.FuerMaterial(materialId)?.Name ?? materialId) };
+        return a;
+    }
+
+    /// <summary>Ein Bauteil in einem besseren Material neu bauen lassen (T-195).</summary>
+    public bool Aufwerten(int teilId, string materialId, out string? grund) => Baufirma.Aufwerten(Aufwertung(teilId, materialId), out grund);
+
     /// <summary>Gaeste: Anreise, Rezeption, Zimmer, Abreise (Bauplan 0.4, Abschnitt 11).</summary>
     public Gaestesystem Gaeste { get; }
 

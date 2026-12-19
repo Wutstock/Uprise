@@ -30,6 +30,7 @@ public partial class Werkzeugleiste : PanelContainer
         (Werkzeug.Testlast, T("Testlast"), T("Sandsäcke zum Ausprobieren: auf einen Träger, eine Decke oder einen Stützenkopf klicken.\nAuf vorhandene Sandsäcke klicken = wieder wegnehmen.")),
         (Werkzeug.Bohrung, T("Probebohrung"), T("Auf den Boden klicken: zeigt die Bodenschichten an dieser Stelle bis 10 m Tiefe.\nIm Motel kostet sie 150 €, im Sandkasten nichts. Wo schon gebohrt wurde, kostet es nichts.")),
         (Werkzeug.Abriss, T("Abriss"), T("Bauteil anklicken und abreißen. Was dann nicht mehr aufliegt, stürzt mit ein (das Spiel fragt vorher).\nAuf Trümmer klicken = wegräumen.")),
+        (Werkzeug.Aufwerten, T("Aufwerten"), T("Material wählen, dann ein fertiges Bauteil anklicken: Es wird in diesem Material neu gebaut.\nKosten: neues Teil minus die Hälfte des alten. Die Statik rechnet vorher nach – bricht danach etwas, geht es nicht.")),
         (Werkzeug.Treppe, T("Treppe"), T("Rahmen ziehen und eine Treppe bauen. Ab dem 1. Stock braucht jedes Stockwerk eine Treppe nach unten.")),
         (Werkzeug.Aufzug, T("Aufzug"), T("Rahmen ziehen (1 m breit) und ein Stück Aufzugsschacht bauen. Stücke genau übereinander bilden einen Schacht über mehrere Stockwerke.\nGäste kommen damit viel schneller nach oben als über die Treppe. Braucht Strom (2 kW) und die Forschung „Aufzug 1“.\nKosten: 300 € je Stockwerk, am Schachtfuß dazu 900 € für Antrieb und Kabine.")),
         (Werkzeug.Flur, T("Flur"), T("Rahmen ziehen und einen Flur bauen: günstiger Durchgang, schon ab 1 m breit. Füllt Lücken zwischen Räumen und Treppe.")),
@@ -46,7 +47,7 @@ public partial class Werkzeugleiste : PanelContainer
         (Baugruppe.Tragwerk, T("Tragwerk"), T("Stützen, Träger, Decken, Wände und Fundamente einzeln bauen")),
         (Baugruppe.Wege, T("Wege"), T("Treppen, Aufzüge und Flure")),
         (Baugruppe.Versorgung, T("Versorgung"), T("Stromkabel, Wasserrohre, Installationswand, Zwischendecke und Holzofen")),
-        (Baugruppe.Werkzeuge, T("Werkzeuge"), T("Auswählen, Probebohrung, Abriss")),
+        (Baugruppe.Werkzeuge, T("Werkzeuge"), T("Auswählen, Probebohrung, Abriss, Aufwerten")),
     };
 
     /// <summary>Zu welcher Gruppe ein Werkzeug gehoert.</summary>
@@ -253,7 +254,7 @@ public partial class Werkzeugleiste : PanelContainer
         }
         if (_hilfe is not null) _hilfe.Visible = !_nurEbenen;
         foreach (var (wz, k) in _werkzeugKnoepfe) k.Visible = GruppeVon(wz) == _gruppe && Erlaubt(wz);
-        foreach (var c in _materialTeile) c.Visible = _gruppe is not (Baugruppe.Werkzeuge or Baugruppe.Versorgung) || _aktiv == Werkzeug.Installationswand;
+        foreach (var c in _materialTeile) c.Visible = _gruppe is not (Baugruppe.Werkzeuge or Baugruppe.Versorgung) || _aktiv is Werkzeug.Installationswand or Werkzeug.Aufwerten;
         var medium = _aktiv switch { Werkzeug.Stromkabel => Medium.Strom, Werkzeug.Wasserrohr => (Medium?)Medium.Wasser, _ => null };
         foreach (var c in _leitungTitel) c.Visible = _gruppe == Baugruppe.Versorgung && medium is not null;
         foreach (var (m, k) in _leitungKnoepfe) k.Visible = _gruppe == Baugruppe.Versorgung && m.Medium == medium;

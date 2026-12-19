@@ -179,13 +179,15 @@ Aufklappen oder zuklappen;
 Aufrüsten: {0};
 Aufrüsten: {0} → {1} ({2});
 Aufrüsten…;
+Auftrag erteilt: {0}.;
+Aufwerten;
 Aufzug;
 Ausbau {0}, Tragwerk {1}. Ab {2} m breit, Last {3:0} kg je m².;
 Ausbauen ({0});
 Ausgaben;
 Aussicht: +{0}, Komfort +{1:0} (Gäste zahlen gern mehr);
 Auswahl;
-Auswählen, Probebohrung, Abriss;
+Auswählen, Probebohrung, Abriss, Aufwerten;
 Automatisch gespeichert.;
 Automatisch speichern;
 Autosave;
@@ -209,6 +211,7 @@ Baustelle;
 Baustelle „{0}“ abbrechen? Es gibt {1} zurück. Was schon steht, bleibt stehen.;
 Baustelle „{0}“ abgebrochen. Zurück: {1}.;
 Baustelle „{0}“ abgebrochen: Das Bauteil für die Leitung gibt es nicht mehr.;
+Baustelle „{0}“ abgebrochen: Das Bauteil gibt es nicht mehr.;
 Baustelle „{0}“ abgebrochen: Den Raum gibt es nicht mehr.;
 Baustelle „{0}“ abgebrochen: {1};
 Baustelle: wird gerade gebaut;
@@ -217,6 +220,7 @@ Bauteil Nr. {0} gibt es schon.;
 Bauteil Nr. {0} passt nicht: {1};
 "Bauteil anklicken und abreißen. Was dann nicht mehr aufliegt, stürzt mit ein (das Spiel fragt vorher).
 Auf Trümmer klicken = wegräumen.";
+Bauteil anklicken: wird aus {0} neu gebaut;
 Bauteile: {0} · Gewicht: {1} · Tragwerk gekostet: {2};
 "Bauzeit: {0}
 ";
@@ -272,6 +276,7 @@ Bushaltestelle Stufe 2;
 5 Busse am Tag. Weiter ausbauen geht in dieser Stufe nicht.";
 Check-in to Skyline;
 Dafür reicht das Geld nicht.;
+Danach wäre {0} Nr. {1} überlastet ({2:0} %). Erst darunter verstärken.;
 Daneben passt kein {0}: {1};
 Darunter fehlt eine Decke, auf der der Raum stehen kann.;
 Das Konto ist im Minus. Noch {0} Tage, dann ist das Motel pleite.;
@@ -449,6 +454,7 @@ Kein eigenes Speichern, kein Laden eines alten Stands – jede Entscheidung blei
 Gilt für diesen Spielstand und lässt sich später nicht mehr ändern.";
 Für dieses Bauteil nicht möglich.;
 Für eine Probebohrung auf den Boden klicken.;
+Für {0} Nr. {1} gibt es schon einen Auftrag.;
 Ganzer Bildschirm oder Fenster (auch mit F11);
 Gast;
 Gast reist ab: {0};
@@ -503,6 +509,7 @@ Hier liegen keine Trümmer.;
 Hier liegt schon ein Stromkabel. Je Decke oder Wand nur eins: dickeres Kabel nehmen oder einen zweiten Weg bauen.;
 Hier liegt schon ein Wasserrohr. Je Decke oder Wand nur eins: dickeres Rohr nehmen oder einen zweiten Weg bauen.;
 Hier stehen schon: {0}. Diese Räume müssten dafür verkleinert oder abgerissen werden.;
+Hier steht kein fertiges Bauteil.;
 Hier steht schon eine Testlast.;
 Hier steht schon: {0}. Der Raum müsste dafür verkleinert oder abgerissen werden.;
 Hilft: Bushaltestelle oder Parkplatz.;
@@ -633,6 +640,8 @@ Los geht's;
 Lärm;
 Lärmquelle;
 Löhne;
+"Material wählen, dann ein fertiges Bauteil anklicken: Es wird in diesem Material neu gebaut.
+Kosten: neues Teil minus die Hälfte des alten. Die Statik rechnet vorher nach – bricht danach etwas, geht es nicht.";
 Material:;
 "Material: {0}
 ";
@@ -1102,6 +1111,8 @@ zu wenig Küchenpersonal (2 je Restaurant);
 {0:0} l/min;
 {0:0} von 100;
 {0:0} € einmalig;
+"{0}
+{1} · Auslastung {2:0} % → {3:0} %";
 {0} %;
 "{0} (Raum Nr. {1})
 ";
@@ -1119,7 +1130,10 @@ zu wenig Küchenpersonal (2 je Restaurant);
 {0} Nr. {1};
 "{0} Nr. {1}
 ";
+{0} Nr. {1} ist schon aus {2}.;
 {0} Nr. {1} ist überlastet und hält nicht mehr lange.;
+{0} Nr. {1} → {2};
+{0} Nr. {1}: {2} → {3};
 {0} Nr. {1}: {2}{3};
 {0} Nächte {1};
 {0} Platz im Technikraum;
