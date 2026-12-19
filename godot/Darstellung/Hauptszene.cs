@@ -186,6 +186,7 @@ public partial class Hauptszene : Node2D
             new Testlastwerkzeug(_kontext),
             new Bohrwerkzeug(_kontext),
             new Abrisswerkzeug(_kontext, _abriss),
+            new Aufwertwerkzeug(_kontext),
         };
         foreach (var w in alle) _werkzeuge[w.Art] = w;
         _werkzeug = _werkzeuge[Werkzeug.Stuetze];

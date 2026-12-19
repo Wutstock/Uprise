@@ -131,6 +131,7 @@ public sealed class Baufirma : ISpielsystem
         foreach (var s in a.Schritte)
         {
             if (s.LeitungId is { } lid && _leitungen.Finde(lid) is { } l) xs.AddRange(new[] { l.Start.XMeter, l.Ende.XMeter });
+            if (s.AufwertenTeilId is { } tid && _bw.Finde(tid) is { } at) xs.AddRange(new[] { at.Start.XMeter, at.Ende.XMeter });
             if ((s.ZwischendeckeRaumId ?? s.OfenRaumId) is { } zid && _plan.Finde(zid) is { } z) xs.AddRange(new double[] { z.VonM, z.BisM });
         }
         return xs.Count == 0 ? (0, 0) : (xs.Min(), xs.Max());
@@ -346,6 +347,55 @@ public sealed class Baufirma : ISpielsystem
     }
 
     /// <summary>
+    /// Was es kostet, ein stehendes Teil in einem anderen Material neu zu bauen (Upgrade-Werkzeug, Normans Test 0.9, T-195),
+    /// und ob die Statik danach hält. Preis = neues Teil minus Erstattung für das alte (wie beim Abbruch: 50 %).
+    /// </summary>
+    public Aufwertungsangebot Aufwertung(int teilId, string materialId)
+    {
+        var alt = _bw.Finde(teilId);
+        if (alt is null) return new Aufwertungsangebot(null, materialId, 0, 0, 0, 0, T("Hier steht kein fertiges Bauteil."));
+        var neu = alt with { MaterialId = materialId };
+        double vorher = _bw.Statik.Teile.TryGetValue(teilId, out var v) ? v.Auslastung : 0;
+        string? grund = null;
+        if (!_bw.Katalog.Gibt(materialId)) grund = T("Unbekanntes Material „{0}“.", materialId);
+        else if (alt.MaterialId == materialId)
+            grund = T("{0} Nr. {1} ist schon aus {2}.", Bauteil.ArtName(alt.Art), alt.Id, _bw.Katalog[materialId].Name);
+        else if (!_bw.Katalog.Erlaubt(alt.Art, materialId))
+            grund = _bw.Katalog[materialId].Hinweis ?? T("{0} aus {1} gibt es nicht.", Bauteil.ArtName(alt.Art), _bw.Katalog[materialId].Name);
+        else if (_auftraege.Any(a => a.Schritte.Skip(a.Index).Any(s => s.AufwertenTeilId == teilId)))
+            grund = T("Für {0} Nr. {1} gibt es schon einen Auftrag.", Bauteil.ArtName(alt.Art), alt.Id);
+        if (grund is not null) return new Aufwertungsangebot(alt, materialId, 0, 0, vorher, vorher, grund);
+
+        double preis = Math.Max(0, _bw.Katalog.Berechne(neu).PreisEuro - ErstattungGebaut * _bw.Katalog.Berechne(alt).PreisEuro);
+        var statik = _bw.StatikMit(_bw.Bauteile.Select(b => b.Id == teilId ? neu : b).ToList());
+        double nachher = statik.Teile.TryGetValue(teilId, out var n) ? n.Auslastung : 0;
+        if (!statik.Berechnet) grund = statik.Fehler;
+        else if (statik.Teile.Values
+                     .Where(t => t.Auslastung > 1 && (!_bw.Statik.Teile.TryGetValue(t.Id, out var a) || a.Auslastung <= 1))
+                     .MaxBy(t => t.Auslastung) is { } zuviel && _bw.Finde(zuviel.Id) is { } teil)
+            grund = T("Danach wäre {0} Nr. {1} überlastet ({2:0} %). Erst darunter verstärken.", Bauteil.ArtName(teil.Art), teil.Id, zuviel.Auslastung * 100);
+        return new Aufwertungsangebot(alt, materialId, preis, Stunden(neu), vorher, nachher, grund);
+    }
+
+    /// <summary>Ein Teil aufwerten (T-195): bezahlen und als Auftrag einreihen; im Sandkasten sofort.</summary>
+    public bool Aufwerten(Aufwertungsangebot angebot, out string? grund)
+    {
+        grund = angebot.Grund;
+        if (!angebot.Erlaubt || angebot.Teil is not { } alt) return false;
+        string titel = T("{0} Nr. {1} → {2}", Bauteil.ArtName(alt.Art), alt.Id, _bw.Katalog[angebot.MaterialId].Name);
+        if (!_kasse.Bezahlen(Buchungsgruppe.Bau, T("Bauauftrag {0}", titel), angebot.PreisEuro, out grund)) return false;
+        if (Sofort)
+        {
+            _bw.MaterialTauschen(alt.Id, angebot.MaterialId);
+            Geaendert?.Invoke();
+            return true;
+        }
+        Einreihen(new Bauauftrag(NaechsteAuftragId++, titel,
+            new[] { new Bauschritt(null, angebot.Stunden, angebot.PreisEuro, AufwertenTeilId: alt.Id, AufwertenMaterial: angebot.MaterialId) }));
+        return true;
+    }
+
+    /// <summary>
     /// Reihenfolge aendern (Norman 09.12.2026, T-46): Auftrag an <paramref name="platz"/> ziehen, Fortschritt bleibt im Auftrag.
     /// Auftraege am selben Platz (Bereiche naeher als 1 m, wie bei <see cref="InArbeit"/>) behalten ihre Reihenfolge,
     /// wenn einer auf dem anderen aufbaut. Reine Bauteil-Auftraege duerfen sich ueberholen, solange keiner auf dem anderen
@@ -522,6 +572,14 @@ public sealed class Baufirma : ISpielsystem
                 return false;
             }
             _plan.ZwischendeckeSetzen(zid, true);
+        }
+        else if (schritt.AufwertenTeilId is { } aid)
+        {
+            if (!_bw.MaterialTauschen(aid, schritt.AufwertenMaterial ?? ""))
+            {
+                meldungen.Add(new Meldung(Meldungsart.Warnung, T("Baustelle „{0}“ abgebrochen: Das Bauteil gibt es nicht mehr.", a.Titel)));
+                return false;
+            }
         }
         else if (schritt.OfenRaumId is { } oid)
         {

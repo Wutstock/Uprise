@@ -363,6 +363,20 @@ public sealed class Bauwerk
         return true;
     }
 
+    /// <summary>
+    /// Ein stehendes Teil in einem anderen Material neu bauen (Upgrade-Werkzeug, T-195): gleiche Stelle und ID, damit Leitungen
+    /// darin und Räume darauf bleiben. Das neue Teil ist unbeschädigt.
+    /// </summary>
+    public bool MaterialTauschen(int id, string materialId)
+    {
+        if (!_bauteile.TryGetValue(id, out var alt) || !Katalog.Gibt(materialId)) return false;
+        _bauteile[id] = alt with { MaterialId = materialId };
+        _schaden.Remove(id);
+        _zustand.Remove(id);
+        Geaendert?.Invoke();
+        return true;
+    }
+
     /// <summary>Leert das Bauwerk; die ID-Zaehlung beginnt neu (nur beim Laden).</summary>
     public void Leeren(int naechsteId = 1, int naechsteLastId = 1, int naechsteTruemmerId = 1)
     {

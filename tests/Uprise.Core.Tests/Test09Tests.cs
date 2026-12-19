@@ -1,6 +1,7 @@
 using Uprise.Core.Boden;
 using Uprise.Core.Geld;
 using Uprise.Core.Statik;
+using Uprise.Core.Versagen;
 using Uprise.Core.Welt;
 
 namespace Uprise.Core.Tests;
@@ -53,6 +54,55 @@ public class Test09Tests
         Assert.False(mit.FehltFundament);
         Assert.True(mit.DruckKNm2 < ohne.DruckKNm2 / 3); // trägt wie ein 1-m-Fundament, nicht nur ohne Strafe
         Assert.True(mit.CmJeTag <= ohne.CmJeTag);
+    }
+
+    [Fact]
+    public void T195_Upgrade_baut_eine_Holzstuetze_als_Auftrag_in_Mauerwerk_neu()
+    {
+        var w = Stock();
+        // Ohne Forschung geht Mauerwerk nicht – mit verständlichem Grund.
+        Assert.Contains("Forschung", w.Aufwertung(1, "mauerwerk").Grund);
+        w.Forschung.AllesFrei = true;
+        Assert.Contains("schon aus", w.Aufwertung(1, "holz").Grund);
+        Assert.False(w.Aufwertung(9999, "mauerwerk").Erlaubt);
+        var a = w.Aufwertung(1, "mauerwerk");
+        Assert.True(a.Erlaubt, a.Grund);
+        var k = w.Bauwerk.Katalog;
+        var alt = w.Bauwerk.Finde(1)!;
+        Assert.Equal(k.Berechne(alt with { MaterialId = "mauerwerk" }).PreisEuro - 0.5 * k.Berechne(alt).PreisEuro, a.PreisEuro, 6);
+        Assert.True(a.AuslastungNachher < a.AuslastungVorher); // Stein trägt mehr als Holz
+        double kasse = w.Kasse.Kontostand + 5000;
+        w.Kasse.Buchen(Buchungsgruppe.Kredit, "Test", 5000);
+        Assert.True(w.Aufwerten(1, "mauerwerk", out var grund), grund);
+        Assert.Equal(kasse - a.PreisEuro, w.Kasse.Kontostand, 6);
+        Assert.Equal("holz", w.Bauwerk.Finde(1)!.MaterialId); // erst, wenn die Baufirma fertig ist
+        Assert.Contains("schon einen Auftrag", w.Aufwertung(1, "stahl").Grund);
+        // Speichern und Laden behält den Auftrag.
+        var w2 = SpielsimulationTests.Motel(3);
+        Spielstand.Laden(w2, Spielstand.Speichern(w));
+        Assert.Contains(w2.Baufirma.Auftraege, x => x.Schritte.Any(s => s.AufwertenTeilId == 1 && s.AufwertenMaterial == "mauerwerk"));
+        w.Baufirma.Fortschreiten(a.Stunden + 50, new List<Meldung>());
+        Assert.Equal("mauerwerk", w.Bauwerk.Finde(1)!.MaterialId);
+        Assert.Equal(1.0, w.Bauwerk.ZustandVon(1));
+    }
+
+    [Fact]
+    public void T195_Upgrade_wird_abgelehnt_wenn_darunter_etwas_bricht()
+    {
+        var w = new Spielwelt(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
+        w.Sandkasten();
+        var v = w.Verlauf;
+        // Holzdecke über 6 m auf zwei Holzstützen, darauf eine Stütze: aus Stahlbeton wäre sie zu schwer für das Holz darunter.
+        var unten = v.Setzen(BauteilArt.Stuetze, "holz", Punkt.AusMetern(10, 0), Punkt.AusMetern(10, 3), out _)!;
+        v.Setzen(BauteilArt.Stuetze, "holz", Punkt.AusMetern(16, 0), Punkt.AusMetern(16, 3), out _);
+        v.Setzen(BauteilArt.Decke, "holz", Punkt.AusMetern(10, 3), Punkt.AusMetern(16, 3), out _);
+        var oben = v.Setzen(BauteilArt.Wand, "holz", Punkt.AusMetern(13, 3), Punkt.AusMetern(13, 6), out _)!;
+        var a = w.Aufwertung(oben.Id, "stahlbeton");
+        Assert.False(a.Erlaubt);
+        Assert.Contains("überlastet", a.Grund);
+        // Im Sandkasten geht ein erlaubtes Upgrade sofort.
+        Assert.True(w.Aufwerten(unten.Id, "stahl", out var g), g);
+        Assert.Equal("stahl", w.Bauwerk.Finde(unten.Id)!.MaterialId);
     }
 
     [Fact]

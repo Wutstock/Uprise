@@ -556,6 +556,8 @@ public static class Spielstand
                     Leitung = s.LeitungId,
                     Zwischendecke = s.ZwischendeckeRaumId,
                     Ofen = s.OfenRaumId,
+                    Aufwerten = s.AufwertenTeilId,
+                    AufwertenMaterial = s.AufwertenMaterial,
                 }).ToList(),
             }).ToList(),
         };
@@ -573,7 +575,7 @@ public static class Spielstand
         public double Stunden { get; set; }
         public List<SchrittDto> Schritte { get; set; } = new();
 
-        public Bauauftrag Auftrag() => new(Id, Titel, Schritte.Select(s => new Bauschritt(s.Teil?.Teil(), s.Stunden, s.Preis, s.Leitung, s.Zwischendecke, s.Ofen)).ToList(), RaumId);
+        public Bauauftrag Auftrag() => new(Id, Titel, Schritte.Select(s => new Bauschritt(s.Teil?.Teil(), s.Stunden, s.Preis, s.Leitung, s.Zwischendecke, s.Ofen, s.Aufwerten, s.AufwertenMaterial)).ToList(), RaumId);
     }
 
     private sealed class SchrittDto
@@ -592,6 +594,12 @@ public static class Spielstand
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? Ofen { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public int? Aufwerten { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? AufwertenMaterial { get; set; }
     }
 
     /// <summary>Strom- und Wasserleitungen (Stufe 0.5). Unbekannte Materialien werden beim Laden uebergangen.</summary>
