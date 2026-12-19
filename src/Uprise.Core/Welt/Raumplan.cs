@@ -333,7 +333,9 @@ public sealed class Raumplan
         if (!_pauschal)
             foreach (var r in _raeume.Values)
                 lasten.AddRange(LastenVon(r));
-        _bw.NutzlastenSetzen(_pauschal, lasten);
+        var keller = _raeume.Values.Where(r => r.Stockwerk < 0 && !r.ImBau && !Eingestuerzt(r))
+            .Select(r => (r.VonM * Punkt.ViertelJeMeter, r.BisM * Punkt.ViertelJeMeter)).ToList();
+        _bw.NutzlastenSetzen(_pauschal, lasten, keller);
         Geaendert?.Invoke();
     }
 }
