@@ -48,11 +48,22 @@ public class Balance09Tests
             if (tag == 0) return;
             LeitungenOben();
             Fundamente();
+            Aussenanlagen();
             foreach (var f in new[] { "elektrik1", "aufzug1" })
                 if (_w.Forschung.Erforscht("mauerwerk") && !_w.Forschung.Erforscht(f) && !_w.Forschung.Schlange.Contains(f))
                     _w.Forschung.Einreihen(f, out _);
         }
 
+
+        /// <summary>Stufe 0.9b (Leyla 19.12.): Ab dem 2. Jahr, wenn 1.000 € in der Kasse sind, baut der Spieler Parkplätze
+        /// und die größere Haltestelle aus – wie es Erwins Tipp „mehrgaeste“ rät.</summary>
+        private void Aussenanlagen()
+        {
+            var a = _w.Aussenanlagen;
+            if (_w.Kalender.Tag < 28 || _w.Kasse.Kontostand < 1000) return;
+            if (a.HaltestelleStufe == 1 && a.Stufe2Erlaubt) a.HaltestelleBauen(out _);
+            else if (a.Stellplaetze < a.HoechstensStellplaetze) a.StellplaetzeBauen(out _);
+        }
 
         /// <summary>Senkrechte Leitungen laufen nur in Installationswänden (Leyla 17.12.: das Haus der Bauliste hat keine
         /// anderen Wände). Der Spieler setzt je Stockwerk eine bei 15 m und legt von dort Strom und Wasser in jede Stockwerksdecke.</summary>
@@ -170,12 +181,13 @@ public class Balance09Tests
             var j1 = l.Tage[27];
             _aus.WriteLine($"Start {sz}: Jahr 1 Zimmer {j1.Zimmer}, Kasse {j1.Konto:0} € | nach 3 Jahren Zimmer {zimmer.Count}, höchstes Stockwerk {hoechstes}, " +
                 $"Aufzug ab Tag {l.AufzugTag}, Kasse {w.Kasse.Kontostand:0} € (tiefster {l.Tiefster:0}), Ruf {l.Tage[^1].Ruf:0.0}, Einstürze {l.Einstuerze}, " +
-                $"belegt Ø Jahr 3 {l.Tage.Skip(56).Average(t => (double)t.Belegt):0.0}, " +
+                $"belegt Ø Jahr 3 {l.Tage.Skip(56).Average(t => (double)t.Belegt):0.0}, letzte 7 Tage {l.Tage.TakeLast(7).Average(t => (double)t.Belegt):0.0}, " +
                 $"oben belegt {zimmer.Count(r => r.Stockwerk >= 2 && w.Gaeste.BelegteZimmer.Contains(r.Id))}/{zimmer.Count(r => r.Stockwerk >= 2)}, " +
                 $"Forschung E1 {w.Forschung.Erforscht("elektrik1")} A1 {w.Forschung.Erforscht("aufzug1")}");
             var fehlt = Bauliste09().FirstOrDefault(b => !w.Raumplan.Raeume.Any(r => r.ArtId == b.Art && r.VonM == b.Von && r.Stockwerk == b.Stock));
             _aus.WriteLine($"   nächstes: {fehlt}, Angebot {w.Raumbau.Anbieten(fehlt.Art, fehlt.Von, fehlt.Bis, fehlt.Stock).GesamtEuro:0} €, erlaubt {Erlaubt(w, fehlt.Art)}, Strom {w.Versorgung.Gesamtleistung(Uprise.Core.Versorgung.Medium.Strom):0} kW, " +
                 "Einstürze: " + string.Join(" ", w.Raumplan.Raeume.Where(r => r.Kaputt).Select(r => $"{r.ArtId}:{r.VonM}-{r.BisM}/S{r.Stockwerk}")) + $" Bilanz/Tag J1 {l.Tage.Take(28).Average(t => t.Bilanz):0} J2 {l.Tage.Skip(28).Take(28).Average(t => t.Bilanz):0} J3 {l.Tage.Skip(56).Average(t => t.Bilanz):0}, Zimmer S2 kostet {w.Raumbau.Anbieten("zimmer_einfach", 26, 29, 2).GesamtEuro:0} € (möglich {w.Raumbau.Anbieten("zimmer_einfach", 26, 29, 2).Moeglich}), Bad S2 {w.Raumbau.Anbieten("gemeinschaftsbad", 20, 23, 2).GesamtEuro:0} €" + $" Aufgerüstet-Ausgaben {-w.Kasse.Buchungen.Where(b => b.Text.Contains("ufrüst")).Sum(b => b.Betrag):0} €");
+            _aus.WriteLine("   Weitergezogen: " + string.Join("; ", w.Gaeste.Weitergezogen.Select(e => $"{e.Key} {e.Value}")) + $" | Park {w.Aussenanlagen.Stellplaetze}, Halt {w.Aussenanlagen.HaltestelleStufe}");
             foreach (var b in Bericht) _aus.WriteLine("   " + b);
             _aus.WriteLine("   Aufzüge: " + string.Join(" ", w.Raumplan.Wege.Aufzuege.Select(a => $"{a.VonStockwerk}-{a.BisStockwerk}")));
             Bericht.Clear();
@@ -188,6 +200,9 @@ public class Balance09Tests
             Assert.Equal(0, l.Einstuerze);
             Assert.NotEmpty(w.Raumplan.Wege.Aufzuege);
             Assert.True(hoechstes >= 3, $"Start {sz}: nur bis Stockwerk {hoechstes}");
+            // Stufe 0.9b (R27, Norman 19.12.2026): Mit Turm-Gästen und Parkplatz sind im 3. Jahr mehr als die alten ≈ 7 Zimmer belegt.
+            double belegt = l.Tage.Skip(56).Average(t => (double)t.Belegt);
+            Assert.True(belegt >= 8.5, $"Start {sz}: nur {belegt:0.0} Zimmer belegt");
         }
     }
 }

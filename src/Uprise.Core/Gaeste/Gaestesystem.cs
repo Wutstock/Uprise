@@ -243,7 +243,12 @@ public sealed class Gaestesystem : ISpielsystem
     }
 
     private List<Ankunft> PlanFuer(Kalender k) => _anreise.Plan(_startzahl(), k.Tag, k.Jahreszeit, _bewertung.Bewertung,
-        _aussen.HaltestelleStufe, Math.Max(0, _aussen.Stellplaetze - Stellplaetzebelegt), RufWirkt ? _bewertung.Ruf : null);
+        _aussen.HaltestelleStufe, Math.Max(0, _aussen.Stellplaetze - Stellplaetzebelegt), RufWirkt ? _bewertung.Ruf : null,
+        HoechstesStockwerk);
+
+    /// <summary>Oberstes Stockwerk mit einem fertigen, stehenden Raum (Stufe 0.9b: „der Turm wird gesehen“).</summary>
+    public int HoechstesStockwerk =>
+        _plan.Raeume.Where(r => !r.ImBau && !_plan.Eingestuerzt(r)).Select(r => r.Stockwerk).DefaultIfEmpty(0).Max();
 
     /// <summary>Ruf wirkt auf Anreise und Zahlungsbereitschaft (Stufe 0.6, Teil J); die Spielwelt schaltet es im Motel ein.</summary>
     public bool RufWirkt { get; set; }

@@ -117,6 +117,16 @@ public sealed class Gaesteregeln
         public double Stufe2Mehr { get; set; } = 0.1;
         public double BusRucksackAnteil { get; set; } = 0.9;
         public double JeStellplatzUndTag { get; set; } = 0.3;
+
+        /// <summary>Stufe 0.9b (R27, Norman 19.12.2026): Den Turm sieht man von weitem – je Stockwerk ab
+        /// <see cref="TurmAbStockwerk"/> mehr Zufallsgäste am Tag, höchstens <see cref="TurmHoechstens"/>.</summary>
+        public int TurmAbStockwerk { get; set; } = 2;
+        public double TurmJeStockwerk { get; set; } = 0.5;
+        public double TurmHoechstens { get; set; } = 3;
+
+        /// <summary>Zusätzliche Zufallsgäste am Tag für ein Haus bis zu diesem Stockwerk (0 = Erdgeschoss).</summary>
+        public double Turmgaeste(int hoechstesStockwerk) =>
+            Math.Min(TurmHoechstens, Math.Max(0, hoechstesStockwerk - TurmAbStockwerk + 1) * TurmJeStockwerk);
         public List<double> Bewertung { get; set; } = new() { 0.6, 0.8, 1.0, 1.25, 1.5 };
         public List<double> Jahreszeit { get; set; } = new() { 1.0, 1.3, 0.9, 0.6 };
     }

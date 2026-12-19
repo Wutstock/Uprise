@@ -24,8 +24,9 @@ public sealed class Anreise
 
     /// <summary>Plan fuer einen Tag, nach Uhrzeit sortiert. <paramref name="freieStellplaetze"/> zaehlt zu Tagesbeginn.</summary>
     /// <param name="ruf">Ruf des Hauses (Stufe 0.6, Teil J); null = wirkt nicht.</param>
+    /// <param name="hoechstesStockwerk">Oberstes fertiges Stockwerk: ab dem 2. kommen mehr Zufallsgäste (Stufe 0.9b).</param>
     public List<Ankunft> Plan(int startzahl, int tag, Jahreszeit jahreszeit, double bewertung, int haltestelleStufe, int freieStellplaetze,
-        double? ruf = null)
+        double? ruf = null, int hoechstesStockwerk = 0)
     {
         var a = _regeln.Anreise;
         var z = Zufall.Fuer(startzahl, tag);
@@ -33,7 +34,7 @@ public sealed class Anreise
         var plan = new List<Ankunft>();
         string Klasse(double rucksackAnteil) => z.NextDouble() < rucksackAnteil ? "rucksack" : "standard";
 
-        for (int i = Zufall.Poisson(z, a.ZufallsgaesteJeTag * f); i > 0; i--)
+        for (int i = Zufall.Poisson(z, (a.ZufallsgaesteJeTag + a.Turmgaeste(hoechstesStockwerk)) * f); i > 0; i--)
             plan.Add(new Ankunft(z.Next(0, 24 * 60), Klasse(a.ZufallsRucksackAnteil), Anreiseart.Zufall));
         if (haltestelleStufe > 0)
         {

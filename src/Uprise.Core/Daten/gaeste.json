@@ -30,6 +30,10 @@
   ],
   "anreise": {
     "zufallsgaesteJeTag": 1,
+    "turmAbStockwerk": 2,
+    "turmJeStockwerk": 0.5,
+    "turmHoechstens": 3,
+    "_turm": "Stufe 0.9b (R27, Norman 19.12.2026): je Stockwerk ab dem 2. kommen 0,5 Zufallsgäste mehr am Tag (Turm sieht man von weitem), höchstens 3.",
     "zufallsRucksackAnteil": 0.5,
     "busse": [ 8, 12, 16, 20 ],
     "busseStufe2": [ 8, 11, 14, 17, 20 ],

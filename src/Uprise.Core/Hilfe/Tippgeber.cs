@@ -49,7 +49,7 @@ public sealed class Tippgeber
         Aus || w.Art != Spielart.Motel ? null : _tipps.FirstOrDefault(t => !_gesehen.Contains(t.Id) && Passt(t.Id, w));
 
     private static readonly HashSet<string> Bekannt = new()
-        { "start", "haltestelle", "raumbauen", "bad", "treppe", "weitergezogen", "forschung", "ueberlastet", "knapp", "preise", "versorgung", "winter" };
+        { "start", "haltestelle", "raumbauen", "bad", "treppe", "weitergezogen", "forschung", "ueberlastet", "knapp", "preise", "versorgung", "winter", "mehrgaeste" };
 
     private static bool Passt(string id, Spielwelt w) => id switch
     {
@@ -67,8 +67,19 @@ public sealed class Tippgeber
             && (w.Versorgung.Regeln.Bedarf(r.ArtId, Versorgung.Medium.Strom) > 0 || w.Versorgung.Regeln.Bedarf(r.ArtId, Versorgung.Medium.Wasser) > 0)),
         "winter" => w.Kalender.Jahreszeit == Jahreszeit.Sommer && w.Kalender.TagDerJahreszeit >= Kalender.TageJeJahreszeit - 2
             || Versorgung.Heizung.Heizzeit(w.Kalender.Jahreszeit) && w.Raumplan.Raeume.Any(r => r.Benutzbar && !w.Heizung.Warm(r, w.Kalender.Jahreszeit)),
+        "mehrgaeste" => LeereZimmer(w), // Stufe 0.9b (R27)
         _ => false,
     };
+
+    /// <summary>Stufe 0.9b: mindestens 8 Zimmer, an den letzten 3 Tagen im Schnitt weniger als 60 % belegt,
+    /// und Parkplatz oder Haltestelle lassen sich noch ausbauen.</summary>
+    private static bool LeereZimmer(Spielwelt w)
+    {
+        var tage = w.Gaeste.Belegung.TakeLast(3).ToList();
+        if (tage.Count < 3 || tage[^1].Zimmer < 8) return false;
+        bool ausbaubar = w.Aussenanlagen.HaltestelleStufe < 2 || w.Aussenanlagen.Stellplaetze < w.Aussenanlagen.HoechstensStellplaetze;
+        return ausbaubar && tage.Average(t => t.Zimmer == 0 ? 1 : t.Belegt / (double)t.Zimmer) < 0.6;
+    }
 
     private sealed class Datei
     {
