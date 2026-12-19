@@ -94,7 +94,7 @@ public sealed class Bauwerk
 
     /// <summary>Bodendruck und Einsinken je Fundament und freiem Fuss fuer den aktuellen Stand.</summary>
     public IReadOnlyList<Gruendung> Gruendungen() =>
-        Gruendungsrechnung.Ermitteln(_bauteile.Values, Statik, Boden, Regeln, Katalog);
+        Gruendungsrechnung.Ermitteln(_bauteile.Values, Statik, Boden, Regeln, Katalog, UeberKeller);
 
     public IEnumerable<Bauteil> Bauteile => _bauteile.Values;
 
@@ -127,8 +127,16 @@ public sealed class Bauwerk
     /// <summary>Lasten der Raeume (Punktlasten, Id negativ). Setzt der <see cref="Welt.Raumplan"/> nach jeder Aenderung.</summary>
     public IReadOnlyList<Testlast> Nutzlasten => _nutzlasten;
 
-    public void NutzlastenSetzen(bool pauschal, IReadOnlyList<Testlast> lasten)
+    /// <summary>Wo Kellerräume liegen (von/bis in Viertelmetern). Ein Kellerraum trägt wie ein Fundament
+    /// (Normans Test 0.9, R26-1, 19.12.2026). Setzt der <see cref="Welt.Raumplan"/>.</summary>
+    public IReadOnlyList<(int VonX, int BisX)> Kellerbereiche { get; private set; } = Array.Empty<(int, int)>();
+
+    /// <summary>Steht diese Stelle der Bodenlinie auf einem Kellerraum (Ränder zählen mit, dort stehen die Kellerwände)?</summary>
+    public bool UeberKeller(int xViertel) => Kellerbereiche.Any(k => k.VonX <= xViertel && xViertel <= k.BisX);
+
+    public void NutzlastenSetzen(bool pauschal, IReadOnlyList<Testlast> lasten, IReadOnlyList<(int VonX, int BisX)>? keller = null)
     {
+        Kellerbereiche = keller ?? Array.Empty<(int, int)>();
         PauschaleNutzlast = pauschal;
         _nutzlasten = lasten;
         Geaendert?.Invoke();
@@ -162,6 +170,9 @@ public sealed class Bauwerk
                 return Pruefergebnis.Nein(T("Ein Fundament kommt in den Boden: auf der Bodenlinie ziehen."));
             if (tiefeMeter is < MinFundamentTiefe or > MaxFundamentTiefe)
                 return Pruefergebnis.Nein(T("Ein Fundament ist {0} bis {1} m tief.", MinFundamentTiefe, MaxFundamentTiefe));
+            int von = Math.Min(a.X, b.X), bis = Math.Max(a.X, b.X);
+            if (Kellerbereiche.Any(k => von < k.BisX && bis > k.VonX))
+                return Pruefergebnis.Nein(T("Hier ist schon ein Keller. Der Keller trägt wie ein Fundament, darüber braucht es keins."));
         }
         else if (!Katalog.Erlaubt(art, materialId))
             return Pruefergebnis.Nein(Katalog[materialId].Hinweis ?? T("{0} aus {1} gibt es nicht.", Bauteil.ArtName(art), Katalog[materialId].Name));
