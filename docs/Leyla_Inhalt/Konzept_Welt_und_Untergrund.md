@@ -1,6 +1,6 @@
 # Konzept „Welt und Untergrund“ (Paket nach Stufe 0.9b)
 
-**Fassung 0.1 · 21.12.2026** · Geschrieben: Leyla (Inhalt) · Gegengeprüft: Felix (Technik, machbar) ✅ · Bilder: Emre (später) · Freigabe: Norman 🔴 (Runde R29)
+**Fassung 0.2 · 21.12.2026** · Geschrieben: Leyla (Inhalt) · Gegengeprüft: Felix (Technik, machbar) ✅ · Bilder: Emre (später) · Freigabe: Norman ✅ Umfang und Funde (R29, 21.12.2026), 🔴 Grundwasser (R30)
 
 **Statuszeichen:** ✅ erledigt · 🟡 halboffen · 🔴 offen · ⏸ zurückgestellt · ⚪ nicht mehr benötigt
 
@@ -56,7 +56,7 @@ U-Bahn, Serverraum und Ölförderung kommen später (andere Pakete).
 - **Statik:** Ein Kellerraum zählt weiter als Fundament (R26-1). Tiefe Keller tragen besser: Ein Fuß über −2 oder tiefer steht praktisch auf der Schicht dort unten.
 - **Grundwasser** 🔴 (Vorschlag: ab −4 ohne Wasserhaltung läuft der Raum voll und ist gesperrt; Pumpe kostet Strom).
 
-## 5. Funde beim Graben
+## 5. Funde beim Graben – ✅ Norman 21.12.2026 (R29-2 „Ausstellen oder verkaufen“)
 
 - Jeder neu gegrabene Meter hat eine kleine Chance auf einen Fund, je nach Schicht und Tiefe (tiefer = seltener, aber wertvoller).
 - **Arten (Start):** Tonscherben (wenig wert), Münzschatz, Fossil, Artefakt (selten), Ölader (sehr selten).
@@ -80,7 +80,6 @@ U-Bahn, Serverraum und Ölförderung kommen später (andere Pakete).
 
 ## 8. Fragen an Norman (Runde R29)
 
-- **R29-1 Umfang:** Paket wie oben (Boden-Zufall, verdeckt, −1 bis −5 mit Forschung, Funde, Tiefgarage und Facility). U-Bahn, Serverraum und Ölförderung später. **Vorschlag: ja, so.**
-- **R29-2 Funde:** ausstellen (Ruf und Freizeit) oder verkaufen, Öl nur verkaufen. **Vorschlag: ja, so.**
-
-Danach folgen Grundwasser (Abschnitt 4) und die Zahlen (Bauplan).
+- **R29-1 Umfang:** Paket wie oben (Boden-Zufall, verdeckt, −1 bis −5 mit Forschung, Funde, Tiefgarage und Facility). U-Bahn, Serverraum und Ölförderung später. **✅ Norman 21.12.2026: „Ja, so“.**
+- **R29-2 Funde:** ausstellen (Ruf und Freizeit) oder verkaufen, Öl nur verkaufen. **✅ Norman 21.12.2026: „Ausstellen oder verkaufen“.**
+- **R30 Grundwasser** 🔴 (Abschnitt 4). Danach die Zahlen im Bauplan.
