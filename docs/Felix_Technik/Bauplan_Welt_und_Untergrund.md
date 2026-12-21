@@ -64,6 +64,7 @@ Der Boden wird ein eigener Spielteil. In jedem Spiel liegt er anders, und unter 
 - **W2** Eine Vitrine gibt Ruf +0,05 (höchstens 3 Vitrinen zählen) und Freizeit +10 im Umkreis von 15 Wegmetern.
 - **W3** Alte Spielstände behalten ihren Boden (Lehm mit Moorlinse) und gelten als ganz aufgedeckt.
 - **W4** Kellergeschosse bleiben 3 m hoch wie oben.
+- **W5–W7 von Norman bestätigt (21.12.2026, „Passt“) ✅**
 - **W5** (Felix, 21.12.) Die Tabelle in 4. nennt −4 nicht: −4 braucht wie −5 den „Felsbohrer“. Steht in raumarten.json („tiefen“) und lässt sich dort ändern.
 - **W7** (Felix, 21.12.) Die Pumpe steckt im Kellerraum selbst (+1 kW auf seinen Strombedarf), nicht als eigener Einbau im Technikraum. Grund: Ein Raum, der vollläuft, soll genau dort zeigen, warum. Kann später ein Einbau werden.
 - **W6** (Felix, 21.12.) Ein Fuß über dem Keller zählt jetzt ab dem echten Kellerboden (−1 = 3 m statt bisher 1 m Fundamenttiefe), so wie Teil C es verlangt.
