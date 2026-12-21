@@ -118,6 +118,8 @@ public sealed class Spielwelt
         Instandhaltung = new Instandhaltung(bauwerk, Raumplan, Kasse);
         Kalendersystem.Tagesabschluss += Tagesabschluss;
         Kalendersystem.Jahreszeitabschluss += Jahreszeitabschluss;
+        // R28-1: vor dem Kalender, damit um 0:00 der letzte Abschnitt noch zum alten Tag zählt.
+        Zeit.Anmelden(new Abrechnungstakt(bauwerk, Betriebskosten.Saetze.AbrechnungAlleStunden, Abrechnen));
         Zeit.Anmelden(Kalendersystem);
         Zeit.Anmelden(Baufirma);
         Zeit.Anmelden(Gaeste);
@@ -316,7 +318,7 @@ public sealed class Spielwelt
         meldungen.AddRange(Versorgung.MeldungenAbholen());
         var belegtGestern = Gaeste.BelegteZimmer;
         Verschmutzen(heute, belegtGestern, meldungen);
-        Betriebskosten.Buchen(heute.Tag - 1, belegtGestern.Select(Raumplan.Finde).OfType<Raum>());
+        Betriebskosten.Nacht(heute.Tag - 1, belegtGestern.Select(Raumplan.Finde).OfType<Raum>());
         Bewertung.Tagesabschluss(heute.Tag - 1);
         Gaeste.NeuerTag(heute, meldungen);
         var feuer = Heizung.NeuerTag(Gestern.Jahreszeit, heute.Jahreszeit, belegtGestern, Gaeste.BelegteZimmer,
@@ -325,7 +327,27 @@ public sealed class Spielwelt
         Forschung.Tagesabschluss(0, Bauwerk.Bauteile.GroupBy(b => b.MaterialId)
             .ToDictionary(g => g.Key, g => g.Sum(b => b.LaengeMeter)), meldungen, Forschungsrate);
         StimmungFolgen(meldungen);
+        Kasse.Verdichten(heute.Tag - 1);
         Pleite.Tagesabschluss(meldungen);
+    }
+
+    /// <summary>R28-2: Was im Gebäude steckt, zum Baupreis (Tragwerk, Räume mit Ausbau und Fenstern, fertige Leitungen).</summary>
+    public IReadOnlyList<(string Name, double Euro)> Anlagewerte() => new[]
+    {
+        (Texte.Sprache.T("Tragwerk"), Bauwerk.Bauteile.Sum(b => Bauwerk.Katalog.Berechne(b).PreisEuro)),
+        (Texte.Sprache.T("Räume"), Raumplan.Raeume.Where(r => !r.ImBau && !r.Kaputt).Sum(r => Raumplan.Kosten(r.ArtId))),
+        (Texte.Sprache.T("Leitungen"), Leitungen.Alle.Where(l => l.Fertig).Sum(Leitungen.Preis)),
+    };
+
+    /// <summary>R28-2: Kontenblatt für den Reiter „Konten“ (Zeitraum von Tag bis Tag).</summary>
+    public Kontenblatt Konten(int vonTag, int bisTag) => Kontenblatt.Erstellen(Kasse, Kredit.Schuld, Anlagewerte(), vonTag, bisTag);
+
+    /// <summary>R28-1: Zwischenabrechnung (alle 4 Stunden): Anteil der Tageskosten, Zimmer anteilig, fertige Essen.</summary>
+    private void Abrechnen(int tag, double bisMinute, double anteil)
+    {
+        if (Art != Spielart.Motel) return;
+        Betriebskosten.Anteil(tag, bisMinute / Kalender.MinutenJeTag - anteil, bisMinute / Kalender.MinutenJeTag);
+        Gaeste.Zwischenabrechnung(tag, bisMinute, anteil);
     }
 
     /// <summary>Stufe 0.6, Teil E: Überlastungstage zählen; Warnung nach 4 Tagen, Kündigung nach 7.</summary>

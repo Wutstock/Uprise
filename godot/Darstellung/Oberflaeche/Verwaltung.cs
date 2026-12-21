@@ -43,6 +43,12 @@ public partial class Verwaltung : Control
     /// <summary>Reiter Turm: Rohdaten, Bestwerte, Meilensteine (T-71).</summary>
     internal Turmseite Turm { get; } = new();
 
+    /// <summary>Unterreiter „Konten“ unter Finanzen (R28-2).</summary>
+    internal Kontenseite Konten { get; } = new();
+
+    /// <summary>Unterreiter unter Finanzen: Überblick und Konten.</summary>
+    private readonly TabContainer _finanzReiter = new() { Name = T("Finanzen") };
+
     /// <summary>Reiter Grafiken: Finanzen, Gäste, Personal (T-92).</summary>
     internal Grafikseite Grafiken { get; } = new();
 
@@ -80,7 +86,7 @@ public partial class Verwaltung : Control
         uebersicht.AddChild(_uebersicht);
         _reiter.AddChild(uebersicht);
 
-        var finanzen = Seite(T("Finanzen"), _finanzen);
+        var finanzen = Seite(T("Überblick"), _finanzen);
         var kredit = Zeile(6);
         _aufnehmen = Knopf(T("+{0} Kredit", Mass.Euro(KreditSchritt)), T("Geld von der Bank leihen. Zinsen am Ende jeder Jahreszeit."), () => KreditGewuenscht?.Invoke(KreditSchritt));
         _tilgen = Knopf(T("{0} tilgen", Mass.Euro(KreditSchritt)), T("Einen Teil des Kredits zurückzahlen"), () => KreditGewuenscht?.Invoke(-KreditSchritt));
@@ -89,7 +95,9 @@ public partial class Verwaltung : Control
         kredit.AddChild(_tilgen);
         kredit.AddChild(_allesTilgen);
         finanzen.AddChild(kredit);
-        _reiter.AddChild(finanzen);
+        _finanzReiter.AddChild(finanzen);
+        _finanzReiter.AddChild(Konten);
+        _reiter.AddChild(_finanzReiter);
 
         var berichte = new VBoxContainer { Name = T("Berichte") };
         _berichtWahl.ItemSelected += _ => ZeigeBericht();
@@ -109,6 +117,13 @@ public partial class Verwaltung : Control
 
     public int Reiter => _reiter.CurrentTab;
 
+    /// <summary>Für Probefoto und Eingabeprobe: Finanzen → Konten.</summary>
+    internal void KontenZeigen()
+    {
+        _reiter.CurrentTab = FinanzenReiter;
+        _finanzReiter.CurrentTab = 1;
+    }
+
     public void Oeffnen(Spielwelt welt, int reiter)
     {
         _welt = welt;
@@ -126,6 +141,7 @@ public partial class Verwaltung : Control
         _uebersicht.Text = UebersichtText(_welt);
         ProblemeFuellen(_welt);
         _finanzen.Text = FinanzenText(_welt);
+        Konten.Fuellen(_welt);
         _aufnehmen.Disabled = _welt.Kredit.Frei < KreditSchritt;
         _tilgen.Disabled = _welt.Kredit.Schuld <= 0;
         _allesTilgen.Disabled = _welt.Kredit.Schuld <= 0;
@@ -189,13 +205,8 @@ public partial class Verwaltung : Control
                 Mass.Euro(g.SummeErtraege), Mass.Euro(g.SummeAufwendungen), Mass.EuroVorzeichen(g.Ergebnis)));
         }
         t.AppendLine();
-        t.AppendLine(T("[b]Bilanz (Kasse)[/b]"));
-        double eigen = w.Kasse.Kontostand - w.Kredit.Schuld;
-        t.AppendLine("[table=2]"
-            + Zelle(T("[b]Aktiva[/b]")) + Zelle(T("[b]Passiva[/b]"))
-            + Zelle(T("Kasse: {0}", Mass.Euro(w.Kasse.Kontostand))) + Zelle(T("Kredit: {0}", Mass.Euro(w.Kredit.Schuld)))
-            + Zelle("") + Zelle(T("Eigenkapital: {0}", Farbig(eigen, Mass.Euro(eigen))))
-            + "[/table]");
+        t.AppendLine(T("[color=#9aa]Bilanz mit Gebäude und alle Unterkonten: Unterreiter „Konten“ oben.[/color]"));
+        t.AppendLine(T("[color=#9aa]Zimmer, Imbiss, Löhne und laufende Kosten werden alle 4 Stunden gebucht.[/color]"));
         t.AppendLine();
         t.AppendLine(T("[b]Kredit[/b]"));
         t.AppendLine(T("Schuld {0} · frei {1} · Zinsen {2} je Jahreszeit (nächste: {3})",

@@ -293,17 +293,54 @@ public sealed class Gaestesystem : ISpielsystem
         for (int i = 0; i < _gaeste.Count; i++)
             if (ergebnis.Abzug.TryGetValue(_gaeste[i].Id, out double minus))
                 _gaeste[i] = _gaeste[i] with { Warteabzug = _gaeste[i].Warteabzug + minus };
-        int imRestaurant = ergebnis.ImRestaurant.Count;
-        int kaeufer = ergebnis.Gegessen.Count - imRestaurant;
-        if (kaeufer > 0)
+        EssenBuchen(tag, double.PositiveInfinity);
+    }
+
+    /// <summary>R28-1: Was heute schon an Essen gebucht ist (Tag, Gäste im Imbiss, Gäste im Restaurant); für den Spielstand.</summary>
+    public (int Tag, int Imbiss, int Restaurant) EssenGebucht { get; set; } = (-1, 0, 0);
+
+    /// <summary>
+    /// R28-1 (Norman 21.12.2026): Zwischenabrechnung alle paar Stunden. Jeder Gast zahlt seinen Anteil am Nachtpreis (höchstens
+    /// den ganzen Aufenthalt, der Rest kommt bei der Abreise), Imbiss und Restaurant buchen, wer bis <paramref name="bisMinute"/>
+    /// fertig gegessen hat.
+    /// </summary>
+    public void Zwischenabrechnung(int tag, double bisMinute, double anteil)
+    {
+        if (!Aktiv) return;
+        for (int i = 0; i < _gaeste.Count; i++)
         {
-            _kasse.Buchen(Buchungsgruppe.Imbiss, T("Imbiss: {0} Gäste", kaeufer), kaeufer * _regeln.Imbiss.Umsatz * Forschungsfaktor("imbiss"), tag: tag);
-            _kasse.Buchen(Buchungsgruppe.Imbiss, T("Imbiss: Wareneinsatz"), -kaeufer * _regeln.Imbiss.Wareneinsatz, tag: tag);
+            var g = _gaeste[i];
+            double teil = Math.Round(Math.Min(g.PreisJeNacht * anteil, g.Gesamtpreis - g.Bezahlt), 2);
+            if (teil < 0.005 || _plan.Finde(g.ZimmerId) is null) continue;
+            _kasse.Buchen(Buchungsgruppe.Zimmer, ZimmerText(_regeln.Klasse(g.KlasseId)), teil, g.ZimmerId, tag);
+            _gaeste[i] = g with { Bezahlt = g.Bezahlt + teil };
         }
-        if (imRestaurant > 0)
+        if (_geplantTag == tag) EssenBuchen(tag, bisMinute);
+    }
+
+    private static string ZimmerText(Gaesteklasse klasse) => T("Zimmer {0}", klasse.Name);
+
+    /// <summary>Bucht die Essen bis zur Minute, die noch nicht gebucht sind.</summary>
+    private void EssenBuchen(int tag, double bisMinute)
+    {
+        var ergebnis = _andrang.Ergebnis();
+        var fertig = ergebnis.Gaenge.Where(g => !g.Aufgegeben && g.Fertig <= bisMinute && ergebnis.Gegessen.Contains(g.GastId)
+                && _plan.Finde(g.DienstId) is { } r && Imbissreichweite.IstEssen(r.ArtId))
+            .Select(g => g.GastId).Distinct().ToList();
+        int restaurant = fertig.Count(ergebnis.ImRestaurant.Contains), imbiss = fertig.Count - restaurant;
+        var schon = EssenGebucht.Tag == tag ? EssenGebucht : (Tag: tag, Imbiss: 0, Restaurant: 0);
+        EssenGebucht = (tag, imbiss, restaurant);
+        int neuImbiss = imbiss - schon.Imbiss, neuRestaurant = restaurant - schon.Restaurant;
+        double faktor = Forschungsfaktor("imbiss");
+        if (neuImbiss != 0)
         {
-            _kasse.Buchen(Buchungsgruppe.Imbiss, T("Restaurant: {0} Gäste", imRestaurant), imRestaurant * _regeln.Restaurant.Umsatz * Forschungsfaktor("imbiss"), tag: tag);
-            _kasse.Buchen(Buchungsgruppe.Imbiss, T("Restaurant: Wareneinsatz"), -imRestaurant * _regeln.Restaurant.Wareneinsatz, tag: tag);
+            _kasse.Buchen(Buchungsgruppe.Imbiss, T("Imbiss: {0} Gäste", neuImbiss), neuImbiss * _regeln.Imbiss.Umsatz * faktor, tag: tag);
+            _kasse.Buchen(Buchungsgruppe.Imbiss, T("Imbiss: Wareneinsatz"), -neuImbiss * _regeln.Imbiss.Wareneinsatz, tag: tag);
+        }
+        if (neuRestaurant != 0)
+        {
+            _kasse.Buchen(Buchungsgruppe.Imbiss, T("Restaurant: {0} Gäste", neuRestaurant), neuRestaurant * _regeln.Restaurant.Umsatz * faktor, tag: tag);
+            _kasse.Buchen(Buchungsgruppe.Imbiss, T("Restaurant: Wareneinsatz"), -neuRestaurant * _regeln.Restaurant.Wareneinsatz, tag: tag);
         }
     }
 
@@ -523,8 +560,8 @@ public sealed class Gaestesystem : ISpielsystem
         var raum = _plan.Finde(g.ZimmerId);
         if (raum is null) return;
         var klasse = _regeln.Klasse(g.KlasseId);
-        _kasse.Buchen(Buchungsgruppe.Zimmer, g.Naechte == 1 ? T("Übernachtung {0}", klasse.Name) : T("{0} Nächte {1}", g.Naechte, klasse.Name),
-            g.PreisJeNacht * g.Naechte, raum.Id);
+        // R28-1: Bezahlt wird laufend (Zwischenabrechnung); bei der Abreise nur noch der Rest.
+        _kasse.Buchen(Buchungsgruppe.Zimmer, ZimmerText(klasse), g.Gesamtpreis - g.Bezahlt, raum.Id);
         _bewertung.Eintragen(tag, Zufriedenheit(g, raum));
     }
 
@@ -619,6 +656,7 @@ public sealed class Gaestesystem : ISpielsystem
         CheckinsHeute = 0;
         _andrang.Leeren();
         _geplantTag = -1;
+        EssenGebucht = (-1, 0, 0);
         _rezeptionFrei.Clear();
         Geaendert?.Invoke();
     }

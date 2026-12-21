@@ -57,11 +57,11 @@ public class Betrieb06Tests
         w.Zeit.SetzeTempo(1);
         w.Zeit.Voranschreiten(24.01);
         Assert.Empty(w.Sauberkeit.Werte);
-        Assert.Contains(w.Kasse.Buchungen, b => b.Text == "Reinigungsfirma" && b.Betrag == -3);
+        // R28-1: alle 4 Stunden ein Sechstel; Tag 1 ab 8 Uhr = 4 Abschnitte = 2 € je Gemeinschaftsraum.
+        Assert.Contains(w.Kasse.Buchungen, b => b.Text == "Reinigungsfirma" && b.Tag == 1 && b.Betrag == -2);
         w.Sauberkeit.FirmaGebucht = false;
-        int vorher = w.Kasse.Buchungen.Count(b => b.Text == "Reinigungsfirma");
         w.Zeit.Voranschreiten(24.01);
-        Assert.Equal(vorher, w.Kasse.Buchungen.Count(b => b.Text == "Reinigungsfirma"));
+        Assert.DoesNotContain(w.Kasse.Buchungen, b => b.Text == "Reinigungsfirma" && b.Tag == 3);
         Assert.NotEmpty(w.Sauberkeit.Werte); // ohne Firma bleibt der Schmutz liegen
     }
 

@@ -645,8 +645,10 @@ public static class Eingabeprobe
         await Bild(s);
         string finanzen = s.Ui.Verwaltung.Text(Verwaltung.FinanzenReiter);
         Pruefe("Finanzen als GuV: Erträge links, Aufwendungen rechts, Ergebnis, Bilanz mit Eigenkapital (T-48)",
-            finanzen.Contains("Erträge") && finanzen.Contains("Aufwendungen") && finanzen.Contains("Ergebnis") && finanzen.Contains("Eigenkapital")
-            && !finanzen.Contains("Kredit aufnehmen"));
+            finanzen.Contains("Erträge") && finanzen.Contains("Aufwendungen") && finanzen.Contains("Ergebnis") && !finanzen.Contains("Kredit aufnehmen"));
+        string konten = s.Ui.Verwaltung.Konten.Text;
+        Pruefe("Unterreiter Konten: Aktiva mit Gebäude, Passiva mit Eigenkapital und Kredit (R28-2)",
+            konten.Contains("Aktiva") && konten.Contains("Gebäude") && konten.Contains("Eigenkapital") && konten.Contains("Kredit") && konten.Contains("Erfolgskonten"));
         s.Ui.Verwaltung.Schliessen();
         await Taste(s, Key.M);
         await Bild(s);

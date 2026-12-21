@@ -60,6 +60,22 @@ public sealed class Kasse
         Geaendert?.Invoke();
     }
 
+    /// <summary>R28-1: Die Teilbuchungen eines vergangenen Tags (alle 4 Stunden) zu je einer Zeile je Posten zusammenfassen,
+    /// damit das Kassenbuch und der Spielstand nicht sechsmal so lang werden.</summary>
+    public void Verdichten(int tag)
+    {
+        int erste = _buchungen.FindIndex(b => b.Tag == tag);
+        if (erste < 0) return;
+        var tagesBuchungen = _buchungen.Where(b => b.Tag == tag).ToList();
+        // Imbiss und Restaurant nennen im Text die Zahl der Gäste („Imbiss: 3 Gäste“) und bleiben einzeln.
+        var zusammen = tagesBuchungen.Select((b, i) => (b, i))
+            .GroupBy(x => (x.b.Gruppe, x.b.Text, x.b.RaumId, Plus: x.b.Betrag > 0, Einzeln: x.b.Gruppe == Buchungsgruppe.Imbiss ? x.i : -1))
+            .Select(g => g.First().b with { Betrag = Math.Round(g.Sum(x => x.b.Betrag), 2) }).ToList();
+        if (zusammen.Count == tagesBuchungen.Count) return;
+        _buchungen.RemoveAll(b => b.Tag == tag);
+        _buchungen.InsertRange(Math.Min(erste, _buchungen.Count), zusammen);
+    }
+
     /// <summary>Summe der Buchungen von Tag bis Tag (beide eingeschlossen), wahlweise gefiltert.</summary>
     public double Summe(int vonTag, int bisTag, Func<Buchung, bool>? filter = null) =>
         _buchungen.Where(b => b.Tag >= vonTag && b.Tag <= bisTag && (filter is null || filter(b))).Sum(b => b.Betrag);
