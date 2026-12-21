@@ -75,13 +75,14 @@ public sealed class Raumplan
         var art = Katalog[artId];
         if (bisM - vonM < art.MinBreiteM)
             return Pruefergebnis.Nein(T("{0} braucht mindestens {1} m Breite.", art.Name, art.MinBreiteM));
-        if (vonM < 0 || bisM > _bw.Grundstueck.BreiteMeter || stockwerk < KellerStockwerk
+        if (vonM < 0 || bisM > _bw.Grundstueck.BreiteMeter || stockwerk < Math.Min(KellerStockwerk, Katalog.Keller.TiefstesStockwerk)
             || (stockwerk + 1) * Katalog.RaumhoeheM > Raster.BaugelaendeHoeheMeter)
             return Pruefergebnis.Nein(T("Außerhalb des Baugeländes."));
         if (art.Forschung is { } f && !Erforscht(f))
             return Pruefergebnis.Nein(T("{0} braucht zuerst die Forschung „{1}“.", art.Name, ForschungName(f)));
         if (stockwerk < 0 && !art.KellerErlaubt)
             return Pruefergebnis.Nein(T("{0} darf nicht in den Keller (kein Tageslicht). Im Keller gehen Technikraum, Abstellraum, Treppe und Flur.", art.Name));
+        if (stockwerk < KellerStockwerk && TiefKellerGrund(vonM, bisM, stockwerk) is { } tief) return Pruefergebnis.Nein(tief);
         var im = Ueberlappende(vonM, bisM, stockwerk);
         if (im.Count > 0)
             return Pruefergebnis.Nein(im.Count == 1
@@ -93,6 +94,29 @@ public sealed class Raumplan
         if (art.BrauchtFenster && !Fensterplatz(vonM, bisM, stockwerk, ohne: null))
             return Pruefergebnis.Nein(T("{0} braucht ein Fenster: an die linke oder rechte Gebäudekante bauen.", art.Name));
         return Pruefergebnis.Ja;
+    }
+
+    /// <summary>
+    /// Tiefe Keller (Paket Welt und Untergrund, Teil C): Forschung je Geschoss, darüber muss auf ganzer Breite ein fertiger
+    /// Kellerraum liegen, Sand ab −2 nur mit Verbau. Null = erlaubt.
+    /// </summary>
+    private string? TiefKellerGrund(int vonM, int bisM, int stockwerk)
+    {
+        var k = Katalog.Keller;
+        if (k.ForschungFuer(stockwerk) is { } f && !Erforscht(f))
+            return T("Für das Geschoss {0} braucht es zuerst die Forschung „{1}“.", stockwerk, ForschungName(f));
+        for (int m = vonM; m < bisM; m++)
+            if (!_raeume.Values.Any(r => r.Stockwerk == stockwerk + 1 && !r.ImBau && r.VonM <= m && m < r.BisM))
+                return T("Ein Geschoss tiefer geht nur unter einem fertigen Kellerraum darüber (bei {0} m fehlt er).", m);
+        if (k.VerbauBoden is { } sand && stockwerk <= k.VerbauAbStockwerk && k.VerbauForschung is { } verbau && !Erforscht(verbau))
+        {
+            int h = Katalog.RaumhoeheM;
+            for (int m = vonM; m < bisM; m++)
+                for (int t = -stockwerk * h - h; t < -stockwerk * h; t++)
+                    if (_bw.Boden.ArtBei(m + 0.5, t + 0.5, _bw.Regeln).Id == sand)
+                        return T("Hier liegt {0}: Die Grube würde einstürzen. Erst die Forschung „{1}“.", _bw.Regeln.Bodenart(sand).Name, ForschungName(verbau));
+        }
+        return null;
     }
 
     /// <summary>Raeume, die eine Strecke auf diesem Stockwerk schon belegen, von links nach rechts (Norman 09.12.2026: beim
@@ -344,7 +368,7 @@ public sealed class Raumplan
             foreach (var r in _raeume.Values)
                 lasten.AddRange(LastenVon(r));
         var keller = _raeume.Values.Where(r => r.Stockwerk < 0 && !r.ImBau && !Eingestuerzt(r))
-            .Select(r => (r.VonM * Punkt.ViertelJeMeter, r.BisM * Punkt.ViertelJeMeter)).ToList();
+            .Select(r => (r.VonM * Punkt.ViertelJeMeter, r.BisM * Punkt.ViertelJeMeter, -r.BodenM(Katalog.RaumhoeheM))).ToList();
         _bw.NutzlastenSetzen(_pauschal, lasten, keller);
         Geaendert?.Invoke();
     }

@@ -22,6 +22,7 @@ public enum Werkzeug
     Holzofen,
     Aufzug,
     Aufwerten,
+    Gutachten,
 }
 
 /// <summary>Gruppen des Baumenues (UI-Konzept 2 B und 3): oben die Gruppe, darunter ihre Eintraege.</summary>

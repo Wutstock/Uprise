@@ -230,7 +230,7 @@ internal sealed class Raumwerkzeug : IWerkzeug
     /// <summary>Stockwerk nach der Mitte des gezogenen Rahmens: Wer von links oben nach rechts unten zieht, beginnt oft
     /// knapp ueber der Decke und meint trotzdem das Stockwerk darunter (T-04).</summary>
     private int Stockwerk(double startY, Mauspunkt p) =>
-        Math.Max(Raumplan.KellerStockwerk, (int)Math.Floor((startY + p.Meter.Y) / 2 / Plan.Katalog.RaumhoeheM));
+        Math.Max(Math.Min(Raumplan.KellerStockwerk, Plan.Katalog.Keller.TiefstesStockwerk), (int)Math.Floor((startY + p.Meter.Y) / 2 / Plan.Katalog.RaumhoeheM));
 
     private static (int Von, int Bis) Strecke(int start, Mauspunkt p)
     {

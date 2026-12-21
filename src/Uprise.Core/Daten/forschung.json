@@ -9,7 +9,8 @@
     { "id": "versorgung", "name": "Strom und Wasser" },
     { "id": "komfort", "name": "Wohnkomfort" },
     { "id": "betrieb", "name": "Betrieb und Gäste" },
-    { "id": "wissen", "name": "Wissen und Messen" }
+    { "id": "wissen", "name": "Wissen und Messen" },
+    { "id": "untergrund", "name": "Untergrund" }
   ],
   "projekte": [
     { "id": "statik", "thema": "bau", "name": "Statik-Grundlagen", "fp": 15, "euro": 150, "bringt": "Warnzeichen an kritischen Stellen in der Bau-Vorschau." },
@@ -34,6 +35,11 @@
     { "id": "sanitaer2", "thema": "komfort", "name": "Sanitär 2", "fp": 25, "euro": 400, "voraussetzungen": ["sanitaer1"], "bringt": "Zimmer aufrüsten: eigene Toilette, besserer Ofen (Stufe 0.8)." },
     { "id": "wohnkomfort2", "thema": "komfort", "name": "Wohnkomfort 2", "fp": 40, "euro": 800, "voraussetzungen": ["wohnkomfort1", "sanitaer2"], "bringt": "Zimmer aufrüsten: Boxspringbett, kleines Bad, Heizkörper, Parkett, Stofftapete (Stufe 0.8)." },
     { "id": "stahl", "thema": "bau", "name": "Stahl", "fp": 80, "euro": 1500, "material": "stahl", "voraussetzungen": ["statik"], "bringt": "Material Stahl." },
+    { "id": "bagger1", "thema": "untergrund", "name": "Bagger 1", "fp": 10, "euro": 200, "voraussetzungen": ["mauerwerk"], "bringt": "Keller bis zum 2. Untergeschoss (−2) graben." },
+    { "id": "verbau", "thema": "untergrund", "name": "Verbau", "fp": 12, "euro": 250, "voraussetzungen": ["bagger1"], "bringt": "Keller bis −3; Gruben im Sand halten ab −2." },
+    { "id": "bodengutachten", "thema": "untergrund", "name": "Bodengutachten", "fp": 8, "euro": 150, "voraussetzungen": ["bagger1"], "bringt": "Ein Gutachter deckt einen 5 m breiten Streifen bis 15 m Tiefe auf (150 € je Streifen)." },
+    { "id": "wasserhaltung", "thema": "untergrund", "name": "Wasserhaltung", "fp": 15, "euro": 300, "voraussetzungen": ["verbau"], "bringt": "Keller unter dem Grundwasser bauen; jeder braucht eine Pumpe (1 kW)." },
+    { "id": "felsbohrer", "thema": "untergrund", "name": "Felsbohrer", "fp": 15, "euro": 350, "voraussetzungen": ["verbau"], "bringt": "Keller bis −5; Fels kostet beim Aushub nur noch so viel wie Sand." },
     { "id": "stahlbeton", "thema": "bau", "name": "Stahlbeton", "fp": 160, "euro": 3000, "material": "stahlbeton", "voraussetzungen": ["mauerwerk", "stahl"], "boostAus": "mauerwerk", "bringt": "Material Stahlbeton." }
   ]
 }

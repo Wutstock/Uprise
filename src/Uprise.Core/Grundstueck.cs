@@ -52,10 +52,15 @@ public sealed class Grundstueck
     public const int GrabenRandM = 1;
 
     /// <summary>Eine Grube wurde ausgehoben: Sie und 1 m Rand ringsum (seitlich und darunter) sind jetzt bekannt.</summary>
-    public void Graben(int vonM, int bisM, int tiefeVonM, int tiefeBisM)
+    public void Graben(int vonM, int bisM, int tiefeVonM, int tiefeBisM) =>
+        Aufdecken(vonM - GrabenRandM, bisM + GrabenRandM, tiefeVonM, tiefeBisM + GrabenRandM);
+
+    /// <summary>Deckt ein Rechteck im Boden auf (Graben, Gutachten); meldet nur, wenn sich etwas geaendert hat.</summary>
+    public int Aufdecken(int vonM, int bisM, int tiefeVonM, int tiefeBisM)
     {
-        if (Boden.Aufdecken(vonM - GrabenRandM, bisM + GrabenRandM, tiefeVonM, tiefeBisM + GrabenRandM) > 0)
-            Geaendert?.Invoke();
+        int neu = Boden.Aufdecken(vonM, bisM, tiefeVonM, tiefeBisM);
+        if (neu > 0) Geaendert?.Invoke();
+        return neu;
     }
 
     /// <summary>Nach dem Einsinken: Statik neu rechnen lassen und die Ansicht auffrischen.</summary>

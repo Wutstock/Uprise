@@ -23,7 +23,7 @@ public class Test09Tests
         var w = Stock();
         var bw = w.Bauwerk;
         // Technikraum im Keller von 1 bis 4 m: Füße dort stehen auf dem Keller.
-        Assert.Contains((Punkt.AusMetern(1, 0).X, Punkt.AusMetern(4, 0).X), bw.Kellerbereiche);
+        Assert.Contains((Punkt.AusMetern(1, 0).X, Punkt.AusMetern(4, 0).X, 3), bw.Kellerbereiche);
         Assert.True(bw.UeberKeller(Punkt.AusMetern(4, 0).X));
         Assert.False(bw.UeberKeller(Punkt.AusMetern(5, 0).X));
         // Ein Fundament über dem Keller wird abgelehnt, mit verständlichem Grund; daneben geht es.
@@ -45,7 +45,7 @@ public class Test09Tests
                 bw.Setze(BauteilArt.Stuetze, "holz", Punkt.AusMetern(34, s * 3), Punkt.AusMetern(34, s * 3 + 3));
                 bw.Setze(BauteilArt.Decke, "holz", Punkt.AusMetern(30, s * 3 + 3), Punkt.AusMetern(34, s * 3 + 3));
             }
-            if (keller) bw.NutzlastenSetzen(true, Array.Empty<Testlast>(), new[] { (Punkt.AusMetern(30, 0).X, Punkt.AusMetern(34, 0).X) });
+            if (keller) bw.NutzlastenSetzen(true, Array.Empty<Testlast>(), new[] { (Punkt.AusMetern(30, 0).X, Punkt.AusMetern(34, 0).X, 3) });
             return bw.Gruendungen().Single(g => g.XVon == Punkt.AusMetern(30, 0).X);
         }
         var ohne = Fuss(false);

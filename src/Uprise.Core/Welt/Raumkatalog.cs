@@ -105,7 +105,17 @@ public sealed class Raumkatalog
         return new Raumkatalog((d.Raumarten ?? new()).Select(a => new Raumart(a.Id, a.Name, a.Gruppe, a.MinBreiteM, a.AusbauEuro,
             a.FensterEuro, a.AusbauStunden, a.NutzlastKgM2, a.BraucheFenster, a.Farbe, a.Keller, a.OhneZugang, a.Forschung)), d.RaumhoeheM, d.AbrissErstattung,
             d.AlterungJeJahr, d.ReparaturAnteil, d.TreppeWegmeter,
-            d.Keller is { } k ? new Kellerregeln(k.AushubJeMeter, k.BauzeitFaktor, k.Boden) : null,
+            d.Keller is { } k ? new Kellerregeln(k.AushubJeMeter, k.BauzeitFaktor, k.Boden)
+            {
+                TiefstesStockwerk = k.TiefstesStockwerk,
+                Tiefen = (k.Tiefen ?? new()).ToDictionary(t => int.Parse(t.Key), t => t.Value),
+                AufschlagJeGeschoss = k.AufschlagJeGeschoss,
+                VerbauBoden = k.Verbau?.Boden,
+                VerbauAbStockwerk = k.Verbau?.AbStockwerk ?? -2,
+                VerbauForschung = k.Verbau?.Forschung,
+                FelsbohrerForschung = k.Felsbohrer?.Forschung,
+                FelsbohrerFaktor = k.Felsbohrer?.Faktor ?? 1,
+            } : null,
             d.Aufzug is { } z ? new Aufzugregeln(z.GrundEuro, z.WarteWegmeter, z.JeStockwerkWegmeter, z.PersonenJeFahrt, z.MinutenJeFahrt) : null);
     }
 
@@ -126,6 +136,24 @@ public sealed class Raumkatalog
         public double AushubJeMeter { get; set; } = 150;
         public double BauzeitFaktor { get; set; } = 1.5;
         public Dictionary<string, double> Boden { get; set; } = new();
+        public int TiefstesStockwerk { get; set; } = -1;
+        public Dictionary<string, string>? Tiefen { get; set; }
+        public double AufschlagJeGeschoss { get; set; } = 0.5;
+        public VerbauDto? Verbau { get; set; }
+        public FelsbohrerDto? Felsbohrer { get; set; }
+    }
+
+    private sealed class VerbauDto
+    {
+        public string Boden { get; set; } = "sand";
+        public int AbStockwerk { get; set; } = -2;
+        public string Forschung { get; set; } = "";
+    }
+
+    private sealed class FelsbohrerDto
+    {
+        public string Forschung { get; set; } = "";
+        public double Faktor { get; set; } = 1;
     }
 
     private sealed class ArtDto

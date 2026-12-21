@@ -50,6 +50,10 @@ public static class Probefoto
         if (erforscht.Length > 0)
             szene.Welt.Forschung.Setzen(erforscht, System.Array.Empty<KeyValuePair<string, double>>(),
                 System.Array.Empty<KeyValuePair<string, double>>(), System.Array.Empty<string>(), 0);
+        // --keller=x,n: Abstellräume 3 m breit ab x, Geschoss −1 bis −n (Paket Welt und Untergrund, Teil C).
+        if (args.FirstOrDefault(a => a.StartsWith("--keller=")) is { } keller
+            && keller["--keller=".Length..].Split(',') is [var kellerXText, var kellerNText] && int.TryParse(kellerXText, out int kellerX) && int.TryParse(kellerNText, out int kellerN))
+            for (int s = -1; s >= -kellerN; s--) if (szene.Welt.Raumplan.Einrichten("abstellraum", kellerX, kellerX + 3, s, out var kellerGrund) is null) GD.Print($"Keller {s}: {kellerGrund}");
         if (args.FirstOrDefault(a => a.StartsWith("--geld=")) is { } geld)
             szene.Welt.Kasse.Buchen(Uprise.Core.Geld.Buchungsgruppe.Bau, "Probe", double.Parse(geld["--geld=".Length..]), null);
         foreach (var raumbau in args.Where(a => a.StartsWith("--raumbau=")).Select(a => a["--raumbau=".Length..]))

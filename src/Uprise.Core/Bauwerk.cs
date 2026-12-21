@@ -94,7 +94,7 @@ public sealed class Bauwerk
 
     /// <summary>Bodendruck und Einsinken je Fundament und freiem Fuss fuer den aktuellen Stand.</summary>
     public IReadOnlyList<Gruendung> Gruendungen() =>
-        Gruendungsrechnung.Ermitteln(_bauteile.Values, Statik, Boden, Regeln, Katalog, UeberKeller);
+        Gruendungsrechnung.Ermitteln(_bauteile.Values, Statik, Boden, Regeln, Katalog, KellerTiefe);
 
     public IEnumerable<Bauteil> Bauteile => _bauteile.Values;
 
@@ -129,14 +129,24 @@ public sealed class Bauwerk
 
     /// <summary>Wo Kellerräume liegen (von/bis in Viertelmetern). Ein Kellerraum trägt wie ein Fundament
     /// (Normans Test 0.9, R26-1, 19.12.2026). Setzt der <see cref="Welt.Raumplan"/>.</summary>
-    public IReadOnlyList<(int VonX, int BisX)> Kellerbereiche { get; private set; } = Array.Empty<(int, int)>();
+    /// <remarks>TiefeM = Kellerboden in Metern unter der Bodenlinie (−1 → 3 m, −5 → 15 m).</remarks>
+    public IReadOnlyList<(int VonX, int BisX, int TiefeM)> Kellerbereiche { get; private set; } = Array.Empty<(int, int, int)>();
 
     /// <summary>Steht diese Stelle der Bodenlinie auf einem Kellerraum (Ränder zählen mit, dort stehen die Kellerwände)?</summary>
-    public bool UeberKeller(int xViertel) => Kellerbereiche.Any(k => k.VonX <= xViertel && xViertel <= k.BisX);
+    public bool UeberKeller(int xViertel) => KellerTiefe(xViertel) is not null;
 
-    public void NutzlastenSetzen(bool pauschal, IReadOnlyList<Testlast> lasten, IReadOnlyList<(int VonX, int BisX)>? keller = null)
+    /// <summary>Boden des tiefsten Kellers an dieser Stelle (Meter unter der Bodenlinie) oder null (Paket Welt und Untergrund, Teil C).</summary>
+    public int? KellerTiefe(int xViertel)
     {
-        Kellerbereiche = keller ?? Array.Empty<(int, int)>();
+        int? tiefe = null;
+        foreach (var k in Kellerbereiche)
+            if (k.VonX <= xViertel && xViertel <= k.BisX) tiefe = Math.Max(tiefe ?? 0, k.TiefeM);
+        return tiefe;
+    }
+
+    public void NutzlastenSetzen(bool pauschal, IReadOnlyList<Testlast> lasten, IReadOnlyList<(int VonX, int BisX, int TiefeM)>? keller = null)
+    {
+        Kellerbereiche = keller ?? Array.Empty<(int, int, int)>();
         PauschaleNutzlast = pauschal;
         _nutzlasten = lasten;
         Geaendert?.Invoke();

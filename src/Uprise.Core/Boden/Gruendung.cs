@@ -97,13 +97,13 @@ public sealed record Gruendung(
 /// <summary>Bodendruck und Einsinken (Bauplan 0.3, 4.2 und 4.3).</summary>
 public static class Gruendungsrechnung
 {
-    /// <summary>Wie ein Fuss auf einem Kellerraum zählt: wie ein schmales Fundament (1 m breit, 1 m tief).</summary>
+    /// <summary>Wie ein Fuss auf einem Kellerraum zählt: wie ein schmales Fundament (1 m breit), das bis zum Boden des
+    /// tiefsten Kellers reicht (R26-1; Paket Welt und Untergrund, Teil C).</summary>
     public const double KellerBreite = 1.0;
-    public const int KellerTiefe = 1;
 
     /// <summary>Alle Gruendungen: jedes Fundament und jeder Fuss am Boden, der nicht auf einem Fundament steht.</summary>
     public static IReadOnlyList<Gruendung> Ermitteln(IReadOnlyCollection<Bauteil> bauteile, Statikergebnis statik,
-        Bodenkarte boden, Regelwerk regeln, Materialkatalog katalog, Func<int, bool>? ueberKeller = null)
+        Bodenkarte boden, Regelwerk regeln, Materialkatalog katalog, Func<int, int?>? kellerTiefe = null)
     {
         var fundamente = bauteile.Where(b => b.IstFundament).OrderBy(b => b.Start.X).ToList();
         var lastJeFundament = new Dictionary<int, double>();
@@ -134,10 +134,11 @@ public static class Gruendungsrechnung
                 .DefaultIfEmpty(0).Max();
             if (dicke <= 0) dicke = 0.2;
             double xm = x / (double)Punkt.ViertelJeMeter;
-            if (ueberKeller?.Invoke(x) == true)
+            if (kellerTiefe?.Invoke(x) is int tiefe)
             {
-                // R26-1 (Norman 19.12.2026): Der Kellerraum trägt wie ein Fundament von 1 m Breite und 1 m Tiefe.
-                ergebnis.Add(Neu(null, x, x, KellerTiefe, Math.Max(dicke, KellerBreite) * Materialkatalog.GebaeudetiefeMeter, last, xm, xm));
+                // R26-1 (Norman 19.12.2026): Der Kellerraum trägt wie ein Fundament von 1 m Breite; die Tragkraft kommt aus
+                // der Schicht unter dem tiefsten Keller (Paket Welt und Untergrund, Teil C).
+                ergebnis.Add(Neu(null, x, x, tiefe, Math.Max(dicke, KellerBreite) * Materialkatalog.GebaeudetiefeMeter, last, xm, xm));
                 continue;
             }
             var g = Neu(null, x, x, 0, dicke * Materialkatalog.GebaeudetiefeMeter, last, xm, xm);

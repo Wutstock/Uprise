@@ -29,6 +29,7 @@ public partial class Werkzeugleiste : PanelContainer
         (Werkzeug.Fundament, T("Fundament"), T("Liegt im Boden und verteilt das Gewicht auf mehr Fläche. Auf der Bodenlinie ziehen:\nBreite = gezogene Länge, Tiefe 1, 2 oder 3 m (rechts wählen). Ein tieferes Fundament reicht in eine bessere Bodenschicht.\nAus Mauerwerk (Stein) oder Stahlbeton.")),
         (Werkzeug.Testlast, T("Testlast"), T("Sandsäcke zum Ausprobieren: auf einen Träger, eine Decke oder einen Stützenkopf klicken.\nAuf vorhandene Sandsäcke klicken = wieder wegnehmen.")),
         (Werkzeug.Bohrung, T("Probebohrung"), T("Auf den Boden klicken: zeigt die Bodenschichten an dieser Stelle bis 10 m Tiefe.\nIm Motel kostet sie 150 €, im Sandkasten nichts. Wo schon gebohrt wurde, kostet es nichts.")),
+        (Werkzeug.Gutachten, T("Bodengutachten"), T("Auf den Boden klicken: Ein Gutachter deckt einen 5 m breiten Streifen bis 15 m Tiefe auf.\nKostet 150 € und braucht die Forschung „Bodengutachten“.")),
         (Werkzeug.Abriss, T("Abriss"), T("Bauteil anklicken und abreißen. Was dann nicht mehr aufliegt, stürzt mit ein (das Spiel fragt vorher).\nAuf Trümmer klicken = wegräumen.")),
         (Werkzeug.Aufwerten, T("Aufwerten"), T("Material wählen, dann ein fertiges Bauteil anklicken: Es wird in diesem Material neu gebaut.\nKosten: neues Teil minus die Hälfte des alten. Die Statik rechnet vorher nach – bricht danach etwas, geht es nicht.")),
         (Werkzeug.Treppe, T("Treppe"), T("Rahmen ziehen und eine Treppe bauen. Ab dem 1. Stock braucht jedes Stockwerk eine Treppe nach unten.")),
@@ -47,7 +48,7 @@ public partial class Werkzeugleiste : PanelContainer
         (Baugruppe.Tragwerk, T("Tragwerk"), T("Stützen, Träger, Decken, Wände und Fundamente einzeln bauen")),
         (Baugruppe.Wege, T("Wege"), T("Treppen, Aufzüge und Flure")),
         (Baugruppe.Versorgung, T("Versorgung"), T("Stromkabel, Wasserrohre, Installationswand, Zwischendecke und Holzofen")),
-        (Baugruppe.Werkzeuge, T("Werkzeuge"), T("Auswählen, Probebohrung, Abriss, Aufwerten")),
+        (Baugruppe.Werkzeuge, T("Werkzeuge"), T("Auswählen, Probebohrung, Bodengutachten, Abriss, Aufwerten")),
     };
 
     /// <summary>Zu welcher Gruppe ein Werkzeug gehoert.</summary>
@@ -232,6 +233,7 @@ public partial class Werkzeugleiste : PanelContainer
         Werkzeug.Raum => _motel && _raumartKnoepfe.Count == 0, // sonst stehen die Raumarten selbst in der Leiste
         Werkzeug.Treppe or Werkzeug.Flur or Werkzeug.Aufzug => _motel,
         Werkzeug.Testlast => !_motel,
+        Werkzeug.Gutachten => _motel,
         _ => true,
     };
 

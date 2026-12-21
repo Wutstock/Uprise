@@ -16,6 +16,11 @@ public sealed class Kostensaetze
     public double StromWasserJeBelegterNacht { get; init; } = 2;
     public double Probebohrung { get; init; } = 150;
 
+    /// <summary>Bodengutachten je Streifen (Paket Welt und Untergrund, Teil C): Breite und Tiefe des Streifens.</summary>
+    public double Bodengutachten { get; init; } = 150;
+    public int GutachtenBreiteM { get; init; } = 5;
+    public int GutachtenTiefeM { get; init; } = 15;
+
     /// <summary>Zweiten Bautrupp dazumieten (Zahlenpaket N3, Bauplan 0.4 Abschnitt 8).</summary>
     public double ZweiterBautruppJeTag { get; init; } = 40;
     public double KreditMehrJeRufstern { get; init; } = 1000;

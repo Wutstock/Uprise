@@ -250,8 +250,7 @@ public sealed class Wegenetz
             var a = offen.Dequeue();
             foreach (var t in _treppen.Where(t => t.Stockwerk == a.Stockwerk && a.Enthaelt(t.XM)))
             {
-                var oben = AbschnittBei(t.Stockwerk + 1, t.XM)!;
-                if (_erreichbar.Add(oben)) offen.Enqueue(oben);
+                if (AbschnittBei(t.Stockwerk + 1, t.XM) is { } oben && _erreichbar.Add(oben)) offen.Enqueue(oben);
             }
             foreach (var auf in _aufzuege.Where(x => x.Halte.Any(h => h.Stockwerk == a.Stockwerk && a.Enthaelt(h.XM))))
                 foreach (var h in auf.Halte)
