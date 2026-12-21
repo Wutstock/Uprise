@@ -13,10 +13,20 @@ public partial class Fundfenster : AcceptDialog
     private Fundbuero? _buero;
     private Fund? _fund;
     private readonly Button _verkaufen;
+    private readonly TextureRect _bild = new() { CustomMinimumSize = new Vector2(96, 96), StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
+    private readonly Label _text = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(520, 0) };
+
+    /// <summary>Bild zu einer Fundart (Teil H); null = ohne Bild.</summary>
+    public Func<string, Bildausschnitt?> Bild { get; set; } = _ => null;
 
     public Fundfenster()
     {
         Title = T("Fund beim Graben");
+        var zeile = new HBoxContainer();
+        zeile.AddThemeConstantOverride("separation", 16);
+        zeile.AddChild(_bild);
+        zeile.AddChild(_text);
+        AddChild(zeile);
         OkButtonText = T("Ausstellen");
         _verkaufen = AddButton(T("Verkaufen"), true, "verkaufen");
         Confirmed += () => Antworten(true);
@@ -32,10 +42,13 @@ public partial class Fundfenster : AcceptDialog
         var art = buero.Art(_fund);
         GetOkButton().Visible = art.Ausstellbar;
         _verkaufen.Text = T("Verkaufen ({0} €)", art.WertEuro);
-        DialogText = T("{0}\n\n{1}\n\nGefunden bei {2} m, {3}.", art.Name, art.Text, _fund.XM, Infotexte.Stockwerk(_fund.Stockwerk))
+        _bild.Texture = Bild(art.Id) is { } b ? new AtlasTexture { Atlas = b.Bild, Region = b.Bereich } : null;
+        _bild.Visible = _bild.Texture is not null;
+        _text.Text = T("{0}\n\n{1}\n\nGefunden bei {2} m, {3}.", art.Name, art.Text, _fund.XM, Infotexte.Stockwerk(_fund.Stockwerk))
             + (art.Ausstellbar
                 ? T("\n\nAusstellen: in einer Vitrine (Raum „Vitrine“, 1 m). Jede Vitrine mit Fund hebt den Ruf (bis 3 Vitrinen), Gäste in der Nähe freuen sich.")
                 : T("\n\nDas lässt sich nur verkaufen."));
+        ResetSize();
         PopupCentered();
     }
 

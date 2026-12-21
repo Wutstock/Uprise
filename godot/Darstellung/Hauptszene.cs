@@ -217,6 +217,8 @@ public partial class Hauptszene : Node2D
         };
         _welt.Leitungen.Geaendert += () => _ansicht.QueueRedraw();
         _welt.Funde.Geaendert += () => { _ui.FundZeigen(_welt.Funde); _ansicht.QueueRedraw(); };
+        _ansicht.VitrinenFund = r => r.ArtId == _welt.Funde.Regeln.Vitrine.Raumart && _welt.Funde.InVitrine(r) is { } f ? FundIndex(f.ArtId) : null;
+        _ui.Fundbild = id => _ansicht.Grafik?.Fund(FundIndex(id));
         _ui.AbreissenGedrueckt += _abriss.Auswahl;
         _ui.ReparierenGedrueckt += Reparieren;
         _ui.EinbauenGedrueckt += ort =>
@@ -684,6 +686,9 @@ public partial class Hauptszene : Node2D
         _ui.SetzeVerformung(an);
         Aktualisieren();
     }
+
+    /// <summary>Stelle der Fundart in funde.json = Stelle ihres Bilds in funde.png.</summary>
+    private int FundIndex(string artId) => _welt.Funde.Regeln.Arten.ToList().FindIndex(a => a.Id == artId);
 
     internal void BodenZeigen(bool an)
     {
