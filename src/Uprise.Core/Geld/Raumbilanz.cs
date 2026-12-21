@@ -13,7 +13,8 @@ public static class Raumbilanz
 
     public static IReadOnlyDictionary<int, double> JeTag(Kasse kasse, Betriebskosten kosten, IEnumerable<Raum> raeume, int heute)
     {
-        int bis = heute - 1, von = Math.Max(1, bis - Tage + 1), anzahl = bis - von + 1;
+        // R28-1: Tag 1 beginnt erst um 8 Uhr und ist nur zum Teil gebucht → zählt nur, solange es keinen ganzen Tag gibt.
+        int bis = heute - 1, von = Math.Max(bis >= 2 ? 2 : 1, bis - Tage + 1), anzahl = bis - von + 1;
         var ergebnis = new Dictionary<int, double>();
         foreach (var r in raeume.Where(r => !r.ImBau))
             ergebnis[r.Id] = anzahl <= 0

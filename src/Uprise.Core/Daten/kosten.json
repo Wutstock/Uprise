@@ -1,5 +1,6 @@
 {
   "quelle": "Zahlenpaket v0.3, Abschnitte 7.2, 7.3 und 10 (Bauplan 0.4, Abschnitt 10). Werte für „Normal“, die Schwierigkeit rechnet ×Kosten.",
+  "abrechnungAlleStunden": 4,
   "pachtJeTag": 10,
   "wartungJeRaumUndTag": 1.5,
   "reinigungJeBelegterNacht": 3,

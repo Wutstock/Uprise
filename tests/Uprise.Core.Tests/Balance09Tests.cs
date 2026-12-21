@@ -113,10 +113,13 @@ public class Balance09Tests
         }
 
         /// <summary>Ab dem 3. Stock sinkt ein Fuß ohne Fundament dreimal so schnell (R20-2). Bevor der Spieler in die Höhe
-        /// baut, setzt er unter jeden Fuß ein Fundament (1 m breit, 1 m tief), so weit das Geld reicht.</summary>
+        /// baut, setzt er unter jeden Fuß ein Fundament (1 m breit, 1 m tief), so weit das Geld reicht.
+        /// R28-1 (Leyla 21.12.): Seit die Kasse über den Tag bucht, hat der Spieler früher Geld und baut den 1. Stock schneller.
+        /// Auf Karte 2 (Moor) sinken die Füße dann unter dem vollen 1. Stock, bis die Holzdecke bricht. Darum setzt er die
+        /// Fundamente schon, sobald ein Raum im 1. Stock steht.</summary>
         private void Fundamente()
         {
-            if (!_w.Forschung.Erforscht("aufzug1")) return;
+            if (!_w.Forschung.Erforscht("aufzug1") && !_w.Raumplan.Raeume.Any(r => r.Stockwerk >= 1 && !r.ImBau)) return;
             foreach (int x in FehlendeFundamente())
             {
                 if (_w.Kasse.Kontostand < 700) return;

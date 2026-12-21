@@ -65,11 +65,12 @@ public class GeldTests
         var welt = Motel();
         double kosten = welt.Betriebskosten.Tageskosten();
         Assert.InRange(kosten, 65, 75);
-        TageVorspulen(welt, 1);
-        Assert.Equal(-kosten, welt.Kasse.Tagesbilanz(1), 2);
-        Assert.Equal(3000 - kosten, welt.Kasse.Kontostand, 2);
-        Assert.Contains(welt.Kasse.Buchungen, b => b.Gruppe == Buchungsgruppe.Personal && b.Betrag == -22);
-        Assert.Equal(5, welt.Kasse.Buchungen.Count(b => b.Text == "Wartung" && b.RaumId is not null));
+        // R28-1: alle 4 Stunden ein Sechstel; Tag 1 beginnt um 8 Uhr (4 von 6 Abschnitten), Tag 2 ist ganz.
+        TageVorspulen(welt, 2);
+        Assert.Equal(-kosten * 4 / 6, welt.Kasse.Tagesbilanz(1), 0);
+        Assert.Equal(-kosten, welt.Kasse.Summe(2, 2, b => b.Text != "Müllabfuhr"), 2); // Müllabfuhr kommt alle 2 Tage extra
+        Assert.Contains(welt.Kasse.Buchungen, b => b.Tag == 2 && b.Gruppe == Buchungsgruppe.Personal && b.Betrag == -22);
+        Assert.Equal(5, welt.Kasse.Buchungen.Count(b => b.Tag == 2 && b.Text == "Wartung" && b.RaumId is not null));
     }
 
     [Fact]

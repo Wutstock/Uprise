@@ -86,11 +86,12 @@ public static class Spielstand
             var klassen = welt.Gaeste.Regeln.Klassen.Select(k => k.Id).ToHashSet();
             welt.Gaeste.Setzen(
                 (g.Gaeste ?? new()).Where(x => klassen.Contains(x.Klasse ?? "") && welt.Raumplan.Finde(x.Zimmer) is not null)
-                    .Select(x => new Gast(x.Id, x.Klasse!, x.Zimmer, x.Ankunft, x.Abreise, x.Preis, x.Bereitschaft, x.Mangelhaft, x.Art, x.Minute, x.Warte, x.Checkin)),
+                    .Select(x => new Gast(x.Id, x.Klasse!, x.Zimmer, x.Ankunft, x.Abreise, x.Preis, x.Bereitschaft, x.Mangelhaft, x.Art, x.Minute, x.Warte, x.Checkin, x.Bezahlt)),
                 (g.Plan ?? new()).Where(a => klassen.Contains(a.Klasse ?? "")).Select(a => new Ankunft(a.Minute, a.Klasse!, a.Art)),
                 g.NaechsteId, g.CheckinsHeute, g.Weitergezogen ?? new(),
                 (g.Belegung ?? new()).Select(b => new Belegungstag(b.Tag, b.Belegt, b.Zimmer)));
             welt.Gaeste.Markt.PreiseSetzen(g.Preise ?? new());
+            welt.Gaeste.EssenGebucht = g.Essen is { Count: 3 } e ? (e[0], e[1], e[2]) : (-1, 0, 0);
         }
         welt.Baufirma.TruppsSetzen(geld?.Bautrupps ?? 1);
         if (dto.Personal is { } p)
@@ -351,6 +352,8 @@ public static class Spielstand
         public bool Stufe2Erlaubt { get; set; }
         public int NaechsteId { get; set; } = 1;
         public int CheckinsHeute { get; set; }
+        /// <summary>R28-1: heute schon gebuchte Essen [Tag, Imbiss, Restaurant]; fehlt in älteren Ständen.</summary>
+        public List<int>? Essen { get; set; }
         public List<GastDto>? Gaeste { get; set; }
         public List<AnkunftDto>? Plan { get; set; }
         public List<StimmeDto>? Stimmen { get; set; }
@@ -371,10 +374,12 @@ public static class Spielstand
             Stufe2Erlaubt = w.Aussenanlagen.Stufe2Erlaubt,
             NaechsteId = w.Gaeste.NaechsteId,
             CheckinsHeute = w.Gaeste.CheckinsHeute,
+            Essen = new() { w.Gaeste.EssenGebucht.Tag, w.Gaeste.EssenGebucht.Imbiss, w.Gaeste.EssenGebucht.Restaurant },
             Gaeste = w.Gaeste.Gaeste.Select(g => new GastDto
             {
                 Id = g.Id, Klasse = g.KlasseId, Zimmer = g.ZimmerId, Ankunft = g.AnkunftTag, Abreise = g.AbreiseTag, Preis = g.PreisJeNacht,
                 Bereitschaft = g.Bereitschaft, Mangelhaft = g.Mangelhaft, Art = g.Art, Minute = g.AnkunftMinute, Warte = g.Warteabzug, Checkin = g.Checkinwarte,
+                Bezahlt = g.Bezahlt,
             }).ToList(),
             Plan = w.Gaeste.Ankuenfte.Select(a => new AnkunftDto { Minute = a.Minute, Klasse = a.KlasseId, Art = a.Art }).ToList(),
             Stimmen = w.Bewertung.Stimmen.Select(s => new StimmeDto { Tag = s.Tag, Wert = s.Zufriedenheit }).ToList(),
@@ -509,6 +514,8 @@ public static class Spielstand
         public double Warte { get; set; }
         /// <summary>Wartezeit an der Rezeption bei der Ankunft (Stufe 0.7, Teil D).</summary>
         public double Checkin { get; set; }
+        /// <summary>R28-1: schon laufend bezahlt; fehlt in älteren Ständen = 0 (alles bei der Abreise).</summary>
+        public double Bezahlt { get; set; }
     }
 
     private sealed class AnkunftDto

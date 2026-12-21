@@ -57,7 +57,22 @@ public sealed class Betriebskosten
     /// <param name="belegt">Zimmer, in denen in der Nacht ein Gast schlief (Reinigung, Verbrauch, Strom je belegter Nacht).</param>
     public void Buchen(int tag, IEnumerable<Raum>? belegt = null)
     {
-        foreach (var p in Posten().Concat(Nachtkosten(belegt ?? Array.Empty<Raum>()))) _kasse.Buchen(p.Gruppe, p.Text, -p.Betrag, p.RaumId, tag);
+        Anteil(tag, 0, 1);
+        Nacht(tag, belegt ?? Array.Empty<Raum>());
+    }
+
+    /// <summary>R28-1: der Abschnitt <paramref name="von"/>–<paramref name="bis"/> (Anteile am Tag, z. B. 8/24–12/24) der Kosten
+    /// je Tag, gebucht für <paramref name="tag"/>. Auf Cent so verteilt, dass sechs Abschnitte genau einen Tag ergeben.</summary>
+    public void Anteil(int tag, double von, double bis)
+    {
+        foreach (var p in Posten())
+            _kasse.Buchen(p.Gruppe, p.Text, -(Math.Round(p.Betrag * bis, 2) - Math.Round(p.Betrag * von, 2)), p.RaumId, tag);
+    }
+
+    /// <summary>Kosten der vergangenen Nacht je belegtem Zimmer (um 0:00).</summary>
+    public void Nacht(int tag, IEnumerable<Raum> belegt)
+    {
+        foreach (var p in Nachtkosten(belegt)) _kasse.Buchen(p.Gruppe, p.Text, -p.Betrag, p.RaumId, tag);
     }
 
     /// <summary>Kosten je belegter Nacht (Zahlenpaket 7.3): Reinigung 3 € (V1, Norman 09.12.2026), Verbrauch 2–4 €, Strom und Wasser 2 €.</summary>

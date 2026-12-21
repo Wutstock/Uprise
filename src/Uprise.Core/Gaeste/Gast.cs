@@ -27,8 +27,12 @@ public sealed record Gast(
     Anreiseart Art,
     double AnkunftMinute,
     double Warteabzug = 0,
-    double Checkinwarte = 0)
+    double Checkinwarte = 0,
+    double Bezahlt = 0)
 {
+    /// <summary>Was der ganze Aufenthalt kostet.</summary>
+    public double Gesamtpreis => PreisJeNacht * Naechte;
+
     /// <summary>Warteabzug (Stufe 0.7, Teil C) im Schnitt je gebuchter Nacht.</summary>
     public double WarteabzugJeNacht => Warteabzug / Math.Max(1, Naechte);
 
