@@ -419,7 +419,7 @@ public static class Eingabeprobe
         Pruefe("Kalender zählt in Tag 2, die Stütze steht", s.Welt.Uhrzeit.StartsWith("Frühling · Tag 2/7")
             && s.Bauwerk.Anzahl == 8 && !s.Ui.Baustellen.Visible);
         Pruefe("um Mitternacht sind die laufenden Kosten gebucht", s.Ui.GeldText.Contains("▼")
-            && s.Welt.Kasse.Tagesbilanz(1) < -60);
+            && s.Welt.Kasse.Tagesbilanz(1) < -40); // Tag 1 ab 8 Uhr: 4/6 der Kosten, Gast zahlt anteilig
 
         // 24a. Raum oben auf der Motel-Decke (Baumodus, Norman 09.12.2026): erst Raumart unten waehlen, dann Rahmen ziehen.
         await RaumartKlick(s, "imbiss");

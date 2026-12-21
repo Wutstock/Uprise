@@ -1,6 +1,6 @@
 # Bauplan Paket „Welt und Untergrund“
 
-**Fassung 0.2 · 21.12.2026** · Geschrieben: Felix (Technik) · Gegengeprüft: Leyla (Inhalt, Zahlen) ✅ · Bilder: Emre · Freigabe: Norman 🔴
+**Fassung 1.0 · 21.12.2026** · Geschrieben: Felix (Technik) · Gegengeprüft: Leyla (Inhalt, Zahlen) ✅ · Bilder: Emre · Freigabe: Norman ✅ 21.12.2026 („Freigeben, loslegen“)
 
 **Grundlage:** Konzept repo docs/Leyla_Inhalt/Konzept_Welt_und_Untergrund.md Fassung 0.2. Norman hat am 21.12.2026 entschieden: R29-1 Umfang „Ja, so“ ✅, R29-2 Funde „Ausstellen oder verkaufen“ ✅. R30 Grundwasser „je Karte verschieden“ ✅.
 
@@ -68,3 +68,9 @@ Der Boden wird ein eigener Spielteil. In jedem Spiel liegt er anders, und unter 
 ## 7. Reihenfolge
 
 A → B → C → (R30) G → D → E → F → H → I. Nach jedem Teil Prüfung, Commit, PR; Exe nach dem Paket.
+
+## 8. Umsetzungsstand
+
+| Teil | Stand | Notiz |
+|---|---|---|
+| A | ✅ 21.12. | `Boden/Bodenerzeuger.cs`, Werte `Daten/boden.json`; Kies und Sand in statikregeln.json, Kies im Keller-Aushub 1,1. Prüffall 106 (BodenErzeugungTests). Felix gebaut, Leyla Zahlen gegengeprüft. Die Moorlinse liegt weiter rechts vom Motel, darunter jetzt die normale Schichtfolge statt Lehm |
