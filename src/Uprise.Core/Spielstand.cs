@@ -125,7 +125,7 @@ public static class Spielstand
             Spielart = art == Spielart.Motel ? art : null,
             NaechsteRaumId = raeume is { Anzahl: > 0 } ? raeume.NaechsteId : null,
             Raeume = raeume is { Anzahl: > 0 }
-                ? raeume.Raeume.Select(r => new RaumDto { Id = r.Id, Art = r.ArtId, Von = r.VonM, Bis = r.BisM, Stockwerk = r.Stockwerk, Zustand = r.Zustand, Kaputt = r.Kaputt, ImBau = r.ImBau, Zwischendecke = r.Zwischendecke, Ofen = r.Ofen, Gesperrt = r.Gesperrt }).ToList()
+                ? raeume.Raeume.Select(r => new RaumDto { Id = r.Id, Art = r.ArtId, Von = r.VonM, Bis = r.BisM, Stockwerk = r.Stockwerk, Zustand = r.Zustand, Kaputt = r.Kaputt, ImBau = r.ImBau, Zwischendecke = r.Zwischendecke, Ofen = r.Ofen, Gesperrt = r.Gesperrt, Ueberflutet = r.Ueberflutet }).ToList()
                 : null,
             Baufirma = firma is { Auftraege.Count: > 0 } ? BaufirmaDto.Von(firma) : null,
             Spielminuten = bauwerk.Spielminuten,
@@ -140,6 +140,7 @@ public static class Spielstand
                 }).ToList(),
                 Gebohrt = bauwerk.Boden.Gebohrt.Count > 0 ? bauwerk.Boden.Gebohrt.ToList() : null,
                 Aufgedeckt = bauwerk.Boden.AllesAufgedeckt ? null : new Dictionary<int, ulong>(bauwerk.Boden.Aufgedeckt),
+                Grundwasser = bauwerk.Boden.GrundwasserTiefeM,
             },
             Setzungen = SetzungenDto.Von(bauwerk),
             Schaden = bauwerk.Schaden.Any(kv => bauwerk.Finde(kv.Key) is not null)
@@ -233,7 +234,8 @@ public static class Spielstand
                 ? new Bodenkarte(abschnitte.Select(a => new Bodenabschnitt(a.Von, a.Bis,
                     (a.Schichten ?? new()).Select(x => new Schicht(PruefeArt(x.Art, bauwerk.Regeln), x.Bis)).ToList())),
                     dto.Boden.Startzahl, dto.Boden.Gebohrt, dto.Boden.Aufgedeckt,
-                    allesAufgedeckt: dto.Boden.Aufgedeckt is null) // W3: alte Staende kennen ihren Boden
+                    allesAufgedeckt: dto.Boden.Aufgedeckt is null, // W3: alte Staende kennen ihren Boden
+                    grundwasserTiefeM: dto.Boden.Grundwasser)
                 : Bodenkarte.Zufall(0, bauwerk.Regeln);
         }
         catch (ArgumentException ex)
@@ -259,7 +261,7 @@ public static class Spielstand
             raeume.Leeren(dto.NaechsteRaumId ?? 1);
             foreach (var r in dto.Raeume ?? new())
                 if (AlteArt(r.Art).Art is var artId && raeume.Katalog.Gibt(artId))
-                    raeume.Einsetzen(new Raum(r.Id, artId, r.Von, r.Bis, r.Stockwerk, Math.Clamp(r.Zustand, 0, 1), r.Kaputt, r.ImBau, r.Zwischendecke, r.Ofen, r.Gesperrt));
+                    raeume.Einsetzen(new Raum(r.Id, artId, r.Von, r.Bis, r.Stockwerk, Math.Clamp(r.Zustand, 0, 1), r.Kaputt, r.ImBau, r.Zwischendecke, r.Ofen, r.Gesperrt, r.Ueberflutet));
         }
         if (firma is not null)
         {
@@ -705,6 +707,9 @@ public static class Spielstand
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public bool Gesperrt { get; set; }
 
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public bool Ueberflutet { get; set; }
+
         /// <summary>Einbauten und aufgerüstete Zimmerteile (Stufe 0.8), z. B. „generator:2“.</summary>
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<string>? Einbauten { get; set; }
@@ -820,6 +825,10 @@ public static class Spielstand
         /// <summary>Aufgedeckte Felder je Meter als Bitfeld (Teil B); fehlt in alten Staenden = alles bekannt.</summary>
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public Dictionary<int, ulong>? Aufgedeckt { get; set; }
+
+        /// <summary>Grundwasserspiegel in Metern unter der Bodenlinie (Teil G); fehlt = kein Grundwasser.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public double? Grundwasser { get; set; }
     }
 
     private sealed class AbschnittDto

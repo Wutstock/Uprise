@@ -115,6 +115,8 @@ public sealed class Raumkatalog
                 VerbauForschung = k.Verbau?.Forschung,
                 FelsbohrerForschung = k.Felsbohrer?.Forschung,
                 FelsbohrerFaktor = k.Felsbohrer?.Faktor ?? 1,
+                WasserhaltungForschung = k.Grundwasser?.Forschung,
+                PumpeKw = k.Grundwasser?.PumpeKw ?? 1,
             } : null,
             d.Aufzug is { } z ? new Aufzugregeln(z.GrundEuro, z.WarteWegmeter, z.JeStockwerkWegmeter, z.PersonenJeFahrt, z.MinutenJeFahrt) : null);
     }
@@ -141,6 +143,13 @@ public sealed class Raumkatalog
         public double AufschlagJeGeschoss { get; set; } = 0.5;
         public VerbauDto? Verbau { get; set; }
         public FelsbohrerDto? Felsbohrer { get; set; }
+        public GrundwasserDto? Grundwasser { get; set; }
+    }
+
+    private sealed class GrundwasserDto
+    {
+        public string Forschung { get; set; } = "";
+        public double PumpeKw { get; set; } = 1;
     }
 
     private sealed class VerbauDto

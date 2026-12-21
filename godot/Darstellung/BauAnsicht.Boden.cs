@@ -68,7 +68,7 @@ public partial class BauAnsicht
         var boden = Bauwerk.Boden;
         var regeln = Bauwerk.Regeln;
         float m = Mass.PixelJeMeter, k = Kamera!.Faktor;
-        int tiefeM = BodenZeigen || boden.AllesAufgedeckt ? (int)regeln.BohrtiefeM : SichtbareTiefe(boden, (int)regeln.BohrtiefeM);
+        int tiefeM = BodenZeigen || boden.AllesAufgedeckt ? Math.Max((int)regeln.BohrtiefeM, 16) : SichtbareTiefe(boden, (int)regeln.BohrtiefeM);
         float tiefe = tiefeM * m;
         foreach (var abschnitt in boden.Abschnitte)
         {
@@ -77,6 +77,8 @@ public partial class BauAnsicht
             if (BodenZeigen || boden.AllesAufgedeckt)
             {
                 ZeichneSaeule(abschnitt, ax0, ax1, 0, tiefeM, beschriften: true);
+                if (boden.GrundwasserTiefeM is { } gwAlles)
+                    DrawLine(new Vector2(ax0, (float)gwAlles * m), new Vector2(ax1, (float)gwAlles * m), Grundwasserfarbe, 3 / k);
                 continue;
             }
             for (int meter = abschnitt.VonMeter; meter < abschnitt.BisMeter; meter++)
@@ -92,6 +94,9 @@ public partial class BauAnsicht
                     ZeichneSaeule(abschnitt, x0, x1, t, bis, beschriften: false);
                     t = bis - 1;
                 }
+                // Grundwasserspiegel (Teil G): nur wo der Boden in dieser Tiefe aufgedeckt ist.
+                if (boden.GrundwasserTiefeM is { } gw && boden.IstAufgedeckt(meter, (int)gw))
+                    DrawLine(new Vector2(x0, (float)gw * m), new Vector2(x1, (float)gw * m), Grundwasserfarbe, 3 / k);
                 if (boden.IstGebohrt(meter))
                 {
                     DrawRect(new Rect2(x0, 0, m, (float)regeln.BohrtiefeM * m), BohrRand, false, 2 / k);
@@ -101,6 +106,8 @@ public partial class BauAnsicht
         }
         DrawRect(new Rect2(sicht.Position.X, 0, sicht.Size.X, 4), new Color("5d7a3a"));
     }
+
+    private static readonly Color Grundwasserfarbe = new("3a78d8");
 
     /// <summary>Wie tief aufgedeckt wurde (mindestens die Bohrtiefe), damit tiefe Gruben ganz zu sehen sind.</summary>
     private static int SichtbareTiefe(Bodenkarte boden, int mindestens)

@@ -108,6 +108,8 @@ public sealed class Raumplan
         for (int m = vonM; m < bisM; m++)
             if (!_raeume.Values.Any(r => r.Stockwerk == stockwerk + 1 && !r.ImBau && r.VonM <= m && m < r.BisM))
                 return T("Ein Geschoss tiefer geht nur unter einem fertigen Kellerraum darüber (bei {0} m fehlt er).", m);
+        if (_bw.Boden.ImGrundwasser(-stockwerk * Katalog.RaumhoeheM) && k.WasserhaltungForschung is { } wh && !Erforscht(wh))
+            return T("Hier steht Grundwasser: Die Grube läuft voll. Erst die Forschung „{0}“, dann hält eine Pumpe den Raum trocken.", ForschungName(wh));
         if (k.VerbauBoden is { } sand && stockwerk <= k.VerbauAbStockwerk && k.VerbauForschung is { } verbau && !Erforscht(verbau))
         {
             int h = Katalog.RaumhoeheM;
@@ -118,6 +120,9 @@ public sealed class Raumplan
         }
         return null;
     }
+
+    /// <summary>Reicht der Raum ins Grundwasser (Teil G)? Dann braucht er eine Pumpe mit Strom.</summary>
+    public bool ImGrundwasser(Raum r) => r.Stockwerk < 0 && _bw.Boden.ImGrundwasser(-r.BodenM(Katalog.RaumhoeheM));
 
     /// <summary>Raeume, die eine Strecke auf diesem Stockwerk schon belegen, von links nach rechts (Norman 09.12.2026: beim
     /// Platzieren, z. B. einer Treppe, zeigen, welche Raeume weichen muessten).</summary>

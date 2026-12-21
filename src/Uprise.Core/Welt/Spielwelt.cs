@@ -126,6 +126,9 @@ public sealed class Spielwelt
         Meilensteine = new Meilensteine(Welt.Meilensteine.Standard(), Messwerte, () => Bauwerk.Spielminuten);
         Zeit.Anmelden(Meilensteine);
         Zeit.Anmelden(new Forschungstakt(Forschung, () => Art == Spielart.Motel ? Forschungsrate : 0));
+        // Teil G: Keller im Grundwasser brauchen Pumpenstrom, sonst laufen sie voll.
+        Versorgung.Zusatzstrom = r => !r.ImBau && Raumplan.ImGrundwasser(r) ? Raumplan.Katalog.Keller.PumpeKw : 0;
+        Zeit.Anmelden(new Versorgung.Grundwasser(Raumplan, Versorgung));
         Raumanzeigen = new Hilfe.Raumanzeigen(Kasse, Gaeste, Raumplan, () => Art == Spielart.Motel, () => Bauwerk.Spielminuten);
         Zeit.Anmelden(Raumanzeigen);
         Gaeste.Freundlichkeit = () => Personal.Team.Where(m => m.Rolle == "rezeption")

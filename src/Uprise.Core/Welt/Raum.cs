@@ -6,16 +6,18 @@ namespace Uprise.Core.Welt;
 /// <see cref="Ofen"/> = eigener Holzofen (Stufe 0.5, Abschnitt 7); <see cref="Gesperrt"/> = nach einem Ofenfeuer 1 Tag zu.
 /// <see cref="Zwischendecke"/> = abgehaengte Decke fuer Leitungen (Stufe 0.5, Bauplan 4.2), 0,25 m unter der Decke.
 /// <see cref="ImBau"/> = Baustelle der Baufirma (Abschnitt 8): Platz ist belegt, aber noch ohne Last und nicht benutzbar.
+/// <see cref="Ueberflutet"/> = Keller im Grundwasser, dessen Pumpe keinen Strom hat (Paket Welt und Untergrund, Teil G).
 /// </summary>
 public sealed record Raum(int Id, string ArtId, int VonM, int BisM, int Stockwerk, double Zustand = 1.0, bool Kaputt = false, bool ImBau = false,
     bool Zwischendecke = false,
     bool Ofen = false,
-    bool Gesperrt = false)
+    bool Gesperrt = false,
+    bool Ueberflutet = false)
 {
     public int BreiteM => BisM - VonM;
 
-    /// <summary>Fertig und nicht kaputt.</summary>
-    public bool Benutzbar => !ImBau && !Kaputt && !Gesperrt;
+    /// <summary>Fertig, nicht kaputt, nicht gesperrt und nicht vollgelaufen (Grundwasser ohne Pumpenstrom, Teil G).</summary>
+    public bool Benutzbar => !ImBau && !Kaputt && !Gesperrt && !Ueberflutet;
 
     /// <summary>Hoehe des Fussbodens in Metern.</summary>
     public int BodenM(int raumhoeheM) => Stockwerk * raumhoeheM;

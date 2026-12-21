@@ -25,6 +25,10 @@ public sealed record Kellerregeln(double AushubJeMeter, double BauzeitFaktor, IR
     public string? FelsbohrerForschung { get; init; }
     public double FelsbohrerFaktor { get; init; } = 1;
 
+    /// <summary>Unter dem Grundwasser braucht ein Kellerraum diese Forschung und eine Pumpe mit <see cref="PumpeKw"/> (Teil G).</summary>
+    public string? WasserhaltungForschung { get; init; }
+    public double PumpeKw { get; init; } = 1;
+
     /// <summary>Kellerraum-Tiefe, in der die Bodenart zählt (Mitte des Raums) im Geschoss −1.</summary>
     public const double TiefeM = 1.5;
 

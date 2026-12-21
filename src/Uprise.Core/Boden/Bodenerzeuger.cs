@@ -12,7 +12,8 @@ public sealed record Bodenregeln(
     int AbschnittBreiteMinM, int AbschnittBreiteMaxM,
     int FelstiefeMinM, int FelstiefeMaxM, int FelstiefeStreuungM,
     int WeicheSchichtenMin, int WeicheSchichtenMax,
-    IReadOnlyDictionary<string, int> WeicheArten, string Unten, Moorlinsenregel Moorlinsen)
+    IReadOnlyDictionary<string, int> WeicheArten, string Unten, Moorlinsenregel Moorlinsen,
+    int GrundwasserTiefeMinM = 3, int GrundwasserTiefeMaxM = 14)
 {
     public static Bodenregeln Standard()
     {
@@ -34,7 +35,7 @@ public sealed record Bodenregeln(
 /// <summary>
 /// Erzeugt den Boden eines neuen Spiels (Bauplan Welt und Untergrund, Teil A): je Abschnitt (6–14 m) zwei bis vier weiche
 /// Schichten aus Lehm, Sand und Kies bis zur Felstiefe (je Karte 4–12 m, je Abschnitt leicht gestreut), darunter Fels.
-/// Dazu ein bis zwei Moorlinsen oben, nie unter dem Motel. Alles folgt aus der Startzahl.
+/// Dazu ein bis zwei Moorlinsen oben, nie unter dem Motel, und der Grundwasserspiegel (Teil G). Alles folgt aus der Startzahl.
 /// </summary>
 public sealed class Bodenerzeuger
 {
@@ -56,7 +57,9 @@ public sealed class Bodenerzeuger
         }
         foreach (var (von, bis, dicke) in Moorlinsen(breiteM, motelVonM, motelBisM, zufall))
             for (int m = von; m < bis; m++) spalten[m] = MitMoor(spalten[m], dicke);
-        return new Bodenkarte(Zusammenfassen(spalten), startzahl);
+        // Teil G (R30): Grundwasserspiegel je Karte, ganze Meter; 3 m = Unterkante von −1, 14 m = in −5.
+        int grundwasser = zufall.Next(_r.GrundwasserTiefeMinM, _r.GrundwasserTiefeMaxM + 1);
+        return new Bodenkarte(Zusammenfassen(spalten), startzahl, grundwasserTiefeM: grundwasser);
     }
 
     private IEnumerable<(int Von, int Bis)> Abschnitte(int breiteM, Random zufall)

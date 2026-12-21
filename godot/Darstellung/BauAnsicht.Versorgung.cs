@@ -142,7 +142,7 @@ public partial class BauAnsicht
             foreach (var m in new[] { Medium.Strom, Medium.Wasser })
             {
                 bool erzeugt = Versorgung.Erzeugt(r, m); // Technikraum mit Einbau (0.8)
-                if (Versorgung.Regeln.Bedarf(r.ArtId, m) <= 0 && !erzeugt || Versorgung.Anschlusspunkt(r, m) is not { } a) continue;
+                if (Versorgung.Bedarf(r, m) <= 0 && !erzeugt || Versorgung.Anschlusspunkt(r, m) is not { } a) continue;
                 // Strom und Wasser hängen oft am selben Meter: Wasser leicht versetzt, damit beide Stiche zu sehen sind.
                 var oben = Mass.ZuPixel(a) + new Vector2(m == Medium.Wasser ? punkt * 2 : 0, 0);
                 var unten = new Vector2(oben.X, Mass.ZuPixel(0, deckeM).Y);

@@ -27,8 +27,9 @@ public sealed class Bodenkarte
     /// <param name="aufgedeckt">Je Meter (Spalte) ein Bitfeld der aufgedeckten Tiefen-Meter.</param>
     /// <param name="allesAufgedeckt">Alte Spielstaende (Annahme W3): der ganze Boden gilt als bekannt.</param>
     public Bodenkarte(IEnumerable<Bodenabschnitt> abschnitte, int startzahl, IEnumerable<int>? gebohrt = null,
-        IReadOnlyDictionary<int, ulong>? aufgedeckt = null, bool allesAufgedeckt = false)
+        IReadOnlyDictionary<int, ulong>? aufgedeckt = null, bool allesAufgedeckt = false, double? grundwasserTiefeM = null)
     {
+        GrundwasserTiefeM = grundwasserTiefeM;
         _abschnitte = abschnitte.OrderBy(a => a.VonMeter).ToList();
         if (_abschnitte.Count == 0) throw new ArgumentException(T("Die Bodenkarte braucht mindestens einen Abschnitt."));
         foreach (var a in _abschnitte)
@@ -40,6 +41,12 @@ public sealed class Bodenkarte
             foreach (var (meter, bits) in aufgedeckt) if (bits != 0) _aufgedeckt[meter] = bits;
         AllesAufgedeckt = allesAufgedeckt;
     }
+
+    /// <summary>Grundwasserspiegel in Metern unter der Bodenlinie (Teil G, R30 „je Karte verschieden“); null = keins.</summary>
+    public double? GrundwasserTiefeM { get; }
+
+    /// <summary>Reicht ein Raum mit diesem Boden (Meter unter der Bodenlinie) ins Grundwasser?</summary>
+    public bool ImGrundwasser(double bodenTiefeM) => GrundwasserTiefeM is { } g && bodenTiefeM > g + 1e-9;
 
     /// <summary>Der ganze Boden ist bekannt (alte Spielstaende, W3).</summary>
     public bool AllesAufgedeckt { get; }
