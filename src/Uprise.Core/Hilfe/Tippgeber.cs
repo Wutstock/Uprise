@@ -64,7 +64,7 @@ public sealed class Tippgeber
         "knapp" => w.Kasse.Kontostand < KnappAb,
         "preise" => w.PreiseEinstellbar,
         "versorgung" => w.Raumplan.Raeume.Any(r => r.Benutzbar && !w.Versorgung.Erfuellt(r)
-            && (w.Versorgung.Regeln.Bedarf(r.ArtId, Versorgung.Medium.Strom) > 0 || w.Versorgung.Regeln.Bedarf(r.ArtId, Versorgung.Medium.Wasser) > 0)),
+            && (w.Versorgung.Bedarf(r, Versorgung.Medium.Strom) > 0 || w.Versorgung.Bedarf(r, Versorgung.Medium.Wasser) > 0)),
         "winter" => w.Kalender.Jahreszeit == Jahreszeit.Sommer && w.Kalender.TagDerJahreszeit >= Kalender.TageJeJahreszeit - 2
             || Versorgung.Heizung.Heizzeit(w.Kalender.Jahreszeit) && w.Raumplan.Raeume.Any(r => r.Benutzbar && !w.Heizung.Warm(r, w.Kalender.Jahreszeit)),
         "mehrgaeste" => LeereZimmer(w), // Stufe 0.9b (R27)

@@ -27,7 +27,10 @@ internal sealed class Bohrwerkzeug : IWerkzeug
             _k.Ui.Meldung(grund, fehler: true);
             return;
         }
-        _k.Ui.Meldung(T("Probebohrung bei {0} m: {1}", meter, _k.Bauwerk.Boden.Beschreibung(meter + 0.5, _k.Bauwerk.Regeln))
+        var boden = _k.Bauwerk.Boden;
+        // Grundwasser (Teil G) zeigt die Bohrung nur, wenn sie so tief reicht.
+        string wasser = boden.GrundwasserTiefeM is { } gw && gw < _k.Bauwerk.Regeln.BohrtiefeM ? T(" · Grundwasser ab {0:0} m", gw) : "";
+        _k.Ui.Meldung(T("Probebohrung bei {0} m: {1}", meter, boden.Beschreibung(meter + 0.5, _k.Bauwerk.Regeln)) + wasser
             + (neu ? "" : T(" (hier wurde schon gebohrt)")));
     }
 

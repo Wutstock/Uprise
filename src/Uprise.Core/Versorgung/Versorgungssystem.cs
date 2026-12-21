@@ -72,6 +72,12 @@ public sealed class Versorgungssystem
     /// <summary>Betriebskosten der Einbauten am Tag (Diesel, Pumpe); setzt die Spielwelt.</summary>
     public Func<Raum, Medium, double> Erzeugerkosten { get; set; } = (_, _) => 0;
 
+    /// <summary>Zusätzlicher Strom eines Raums, z. B. die Pumpe im Grundwasser (Paket Welt und Untergrund, Teil G); setzt die Spielwelt.</summary>
+    public Func<Raum, double> Zusatzstrom { get; set; } = _ => 0;
+
+    /// <summary>Bedarf eines Raums: nach Raumart, beim Strom dazu der Zusatz (Pumpe).</summary>
+    public double Bedarf(Raum r, Medium m) => Regeln.Bedarf(r.ArtId, m) + (m == Medium.Strom ? Zusatzstrom(r) : 0);
+
     /// <summary>Einbauten haben sich geändert: neu rechnen.</summary>
     public void Auffrischen() => Veraltet();
 
@@ -193,8 +199,9 @@ public sealed class Versorgungssystem
         var fertig = _leitungen.Fertige(m).ToList();
         int hoehe = _plan.Katalog.RaumhoeheM;
         // Technikräume hängen mit Bedarf 0 im Netz, damit man sieht, ob sie angeschlossen sind.
-        return _plan.Raeume.Where(r => r.Benutzbar && (Regeln.Bedarf(r.ArtId, m) > 0 || Erzeugung(r, m) > 0))
-            .Select(r => new Verbraucher(r.Id, Anschlusspruefung.Anschlusspunkte(r, hoehe, fertig), Regeln.Bedarf(r.ArtId, m)))
+        // Ein vollgelaufener Keller bleibt am Netz, damit seine Pumpe wieder anspringt, sobald Strom da ist (Teil G).
+        return _plan.Raeume.Where(r => (r.Benutzbar || r.Ueberflutet) && (Bedarf(r, m) > 0 || Erzeugung(r, m) > 0))
+            .Select(r => new Verbraucher(r.Id, Anschlusspruefung.Anschlusspunkte(r, hoehe, fertig), Bedarf(r, m)))
             .ToList();
     }
 
@@ -204,9 +211,9 @@ public sealed class Versorgungssystem
     /// </summary>
     public Netzbilanz Bilanz(Medium m)
     {
-        var raeume = _plan.Raeume.Where(r => r.Benutzbar && Regeln.Bedarf(r.ArtId, m) > 0).ToList();
-        double bedarf = raeume.Sum(r => Regeln.Bedarf(r.ArtId, m));
-        double an = raeume.Sum(r => Regeln.Bedarf(r.ArtId, m) * Anteil(r, m));
+        var raeume = _plan.Raeume.Where(r => (r.Benutzbar || r.Ueberflutet) && Bedarf(r, m) > 0).ToList();
+        double bedarf = raeume.Sum(r => Bedarf(r, m));
+        double an = raeume.Sum(r => Bedarf(r, m) * Anteil(r, m));
         int ohneAnschluss = raeume.Count(r => !Angeschlossen(r, m));
         int zuWenig = raeume.Count(r => Angeschlossen(r, m) && Anteil(r, m) < 1 - 1e-9);
         return new Netzbilanz(bedarf, an, Gesamtleistung(m), Haus.Kapazitaet(m), ohneAnschluss, zuWenig);
@@ -216,7 +223,7 @@ public sealed class Versorgungssystem
 
     /// <summary>Wie viel vom Bedarf ankommt, 0–1; 1, wenn der Raum das Medium nicht braucht.</summary>
     public double Anteil(Raum r, Medium m) =>
-        Regeln.Bedarf(r.ArtId, m) <= 0 ? 1 : Ergebnis(m).Anteil.GetValueOrDefault(r.Id);
+        Bedarf(r, m) <= 0 ? 1 : Ergebnis(m).Anteil.GetValueOrDefault(r.Id);
 
     public bool HatStrom(Raum r) => Anteil(r, Medium.Strom) >= 1 - 1e-9;
 
@@ -242,7 +249,7 @@ public sealed class Versorgungssystem
     /// <summary>Kurzer Grund, warum Strom/Wasser fehlt (für das rote Schild im Raum); null = kommt an.</summary>
     public string? FehltWeil(Raum r, Medium m)
     {
-        if (Regeln.Bedarf(r.ArtId, m) <= 0 || (m == Medium.Strom ? HatStrom(r) : HatWasser(r))) return null;
+        if (Bedarf(r, m) <= 0 || (m == Medium.Strom ? HatStrom(r) : HatWasser(r))) return null;
         if (LeitungOhneNetz(r, m)) return T("Leitung ohne Netz");
         if (!Angeschlossen(r, m)) return T("keine Leitung");
         return T("zu wenig");
@@ -277,9 +284,9 @@ public sealed class Versorgungssystem
     {
         foreach (var r in belegt)
         {
-            if (HatStrom(r) && Regeln.Bedarf(r.ArtId, Medium.Strom) > 0)
+            if (HatStrom(r) && Bedarf(r, Medium.Strom) > 0)
                 yield return (Buchungsgruppe.Betrieb, T("Strom"), Regeln.StromJeNacht * faktor, r.Id);
-            if (HatWasser(r) && Regeln.Bedarf(r.ArtId, Medium.Wasser) > 0)
+            if (HatWasser(r) && Bedarf(r, Medium.Wasser) > 0)
                 yield return (Buchungsgruppe.Betrieb, T("Wasser"), Regeln.WasserJeNacht * Verlustfaktor(r) * faktor, r.Id);
         }
     }

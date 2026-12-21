@@ -26,8 +26,8 @@ public sealed class Versorgungsauskunft
     public IReadOnlyList<string> Fehlt(Raum r, Jahreszeit jetzt)
     {
         var fehlt = new List<string>();
-        if (_versorgung.Regeln.Bedarf(r.ArtId, Medium.Strom) > 0 && !_versorgung.HatStrom(r)) fehlt.Add(T("Strom"));
-        if (_versorgung.Regeln.Bedarf(r.ArtId, Medium.Wasser) > 0 && !_versorgung.HatWasser(r)) fehlt.Add(T("Wasser"));
+        if (_versorgung.Bedarf(r, Medium.Strom) > 0 && !_versorgung.HatStrom(r)) fehlt.Add(T("Strom"));
+        if (_versorgung.Bedarf(r, Medium.Wasser) > 0 && !_versorgung.HatWasser(r)) fehlt.Add(T("Wasser"));
         if (_heizung.BrauchtWaerme(r.ArtId) && !_heizung.Warm(r, jetzt)) fehlt.Add(T("Wärme"));
         return fehlt;
     }
@@ -59,7 +59,7 @@ public sealed class Versorgungsauskunft
                 ? T("Liefert ✔ {0} ins Netz ({1:0.#} € am Tag)", mehr, _versorgung.Erzeugerkosten(r, m))
                 : T("Liefert ✘ nichts: nicht angeschlossen. Eine Leitung bis an den Raum ziehen.");
         }
-        double bedarf = _versorgung.Regeln.Bedarf(r.ArtId, m);
+        double bedarf = _versorgung.Bedarf(r, m);
         string name = m == Medium.Strom ? T("Strom") : T("Wasser");
         if (bedarf <= 0) return T("{0}: nicht nötig", name);
         string menge = m == Medium.Strom ? T("{0:0.#} kW", bedarf) : T("{0:0.#} l/min", bedarf);

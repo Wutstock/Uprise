@@ -97,6 +97,12 @@ public partial class BauAnsicht
             if (eingestuerzt) ZeichneEinsturzKreuz(flaeche);
             if (r.Kaputt)
                 Text(namensOrt + new Vector2(0, 14 / Kamera.Faktor), Passend(eingestuerzt ? T("eingestürzt") : T("kaputt"), platz, 13), 13, KaputtSchrift);
+            else if (r.Ueberflutet)
+            {
+                // Grundwasser ohne Pumpenstrom (Paket Welt und Untergrund, Teil G): Wasser steht bis zur halben Höhe.
+                DrawRect(new Rect2(flaeche.Position.X, flaeche.GetCenter().Y, flaeche.Size.X, flaeche.Size.Y / 2), new Color(0.2f, 0.45f, 0.85f, 0.6f));
+                Text(namensOrt + new Vector2(0, 14 / Kamera.Faktor), Passend(T("vollgelaufen: Pumpe ohne Strom"), platz, 12), 12, KaputtSchrift);
+            }
             else if (Geschlossen?.Invoke(r) is { } weil)
             {
                 // Raum arbeitet gerade nicht: Absperrband und Grund (Norman 10.12.2026, T-57).
