@@ -129,6 +129,11 @@ public sealed class Spielwelt
         // Teil G: Keller im Grundwasser brauchen Pumpenstrom, sonst laufen sie voll.
         Versorgung.Zusatzstrom = r => !r.ImBau && Raumplan.ImGrundwasser(r) ? Raumplan.Katalog.Keller.PumpeKw : 0;
         Zeit.Anmelden(new Versorgung.Grundwasser(Raumplan, Versorgung));
+        // Teil D: Funde beim Graben, ausstellen (Ruf, Freizeit) oder verkaufen.
+        Funde = new Fundbuero(Fundregeln.Standard(), Raumplan, bauwerk, Kasse) { Aktiv = () => Art == Spielart.Motel };
+        Bewertung.Zusatz = () => Art == Spielart.Motel ? Funde.RufZusatz : 0;
+        Gaeste.Freizeitbonus = r => Art == Spielart.Motel ? Funde.Freizeit(r) : 0;
+        Zeit.Anmelden(Funde);
         Raumanzeigen = new Hilfe.Raumanzeigen(Kasse, Gaeste, Raumplan, () => Art == Spielart.Motel, () => Bauwerk.Spielminuten);
         Zeit.Anmelden(Raumanzeigen);
         Gaeste.Freundlichkeit = () => Personal.Team.Where(m => m.Rolle == "rezeption")
@@ -270,7 +275,7 @@ public sealed class Spielwelt
     /// <summary>Ruf des Motels, 1 bis 5 Sterne (Start 2,0); wandert taeglich zur Bewertung.</summary>
     public double Ruf
     {
-        get => Bewertung.Ruf;
+        get => Bewertung.RufWirksam; // mit Vitrinen (Teil D)
         set => Bewertung.RufSetzen(value);
     }
 
@@ -473,6 +478,9 @@ public sealed class Spielwelt
 
     /// <summary>Hausanschluss, Netze, Pflicht und Kosten fuer Strom und Wasser (Stufe 0.5).</summary>
     public Versorgungssystem Versorgung { get; }
+
+    /// <summary>Funde beim Graben (Paket Welt und Untergrund, Teil D).</summary>
+    public Fundbuero Funde { get; }
 
     /// <summary>Holzoefen: Waerme im Herbst und Winter, Nachlegen durch den Hausmeister, kleines Ofenfeuer (Stufe 0.5 Teil D).</summary>
     public Heizung Heizung { get; }

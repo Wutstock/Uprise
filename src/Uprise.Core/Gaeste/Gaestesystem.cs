@@ -243,7 +243,7 @@ public sealed class Gaestesystem : ISpielsystem
     }
 
     private List<Ankunft> PlanFuer(Kalender k) => _anreise.Plan(_startzahl(), k.Tag, k.Jahreszeit, _bewertung.Bewertung,
-        _aussen.HaltestelleStufe, Math.Max(0, _aussen.Stellplaetze - Stellplaetzebelegt), RufWirkt ? _bewertung.Ruf : null,
+        _aussen.HaltestelleStufe, Math.Max(0, _aussen.Stellplaetze - Stellplaetzebelegt), RufWirkt ? _bewertung.RufWirksam : null,
         HoechstesStockwerk);
 
     /// <summary>Oberstes Stockwerk mit einem fertigen, stehenden Raum (Stufe 0.9b: „der Turm wird gesehen“).</summary>
@@ -524,7 +524,7 @@ public sealed class Gaestesystem : ISpielsystem
         Zimmerangebot? wahl = null, wunsch = null;
         if (grund is null)
         {
-            var angebote = _markt.Angebote(klasse, BelegteZimmer, Zahlungsfaktor * Forschungsfaktor("zimmerpreis") * (RufWirkt ? _regeln.Ruf.Bereitschaft(_bewertung.Ruf) : 1));
+            var angebote = _markt.Angebote(klasse, BelegteZimmer, Zahlungsfaktor * Forschungsfaktor("zimmerpreis") * (RufWirkt ? _regeln.Ruf.Bereitschaft(_bewertung.RufWirksam) : 1));
             if (angebote.Count == 0) grund = T("kein Zimmer frei");
             else
             {
@@ -605,6 +605,9 @@ public sealed class Gaestesystem : ISpielsystem
     /// <summary>Gesundheit aus Sauberkeit, Gestank und Raumklima (Stufe 0.6, Teil I); null = noch neutral.</summary>
     public Func<Raum, double?> Gesundheit { get; set; } = _ => null;
 
+    /// <summary>Freizeit-Zuschlag, z. B. eine Vitrine mit Fund in der Nähe (Paket Welt und Untergrund, W2).</summary>
+    public Func<Raum, double> Freizeitbonus { get; set; } = _ => 0;
+
     /// <summary>Ruhe im Zimmer aus dem Lärm (Stufe 0.6, Teil G); null = noch neutral.</summary>
     public Func<Raum, double?> Ruhe { get; set; } = _ => null;
 
@@ -623,6 +626,7 @@ public sealed class Gaestesystem : ISpielsystem
             e = e with { Komfort = Math.Min(100, e.Komfort + Naehe.Bonus(bad.ArtId) * badNah) };
         double abzug = Komfortabzug(raum);
         if (abzug != 0) e = e with { Komfort = Math.Clamp(e.Komfort - abzug, 0, 100) };
+        if (Freizeitbonus(raum) is > 0 and var freizeit) e = e with { Freizeit = Math.Min(100, e.Freizeit + freizeit) };
         if (Ruhe(raum) is double ruhe) e = e with { Ruhe = ruhe, RuheBerechnet = true };
         if (Gesundheit(raum) is double gesund) e = e with { Gesundheit = gesund, GesundheitBerechnet = true };
         return e;

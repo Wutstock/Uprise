@@ -12,6 +12,7 @@
     <EmbeddedResource Include="Daten\statikregeln.json" LogicalName="Daten/statikregeln.json" />
     <EmbeddedResource Include="Daten\start.json" LogicalName="Daten/start.json" />
     <EmbeddedResource Include="Daten\boden.json" LogicalName="Daten/boden.json" />
+    <EmbeddedResource Include="Daten\funde.json" LogicalName="Daten/funde.json" />
     <EmbeddedResource Include="Daten\raumarten.json" LogicalName="Daten/raumarten.json" />
     <EmbeddedResource Include="Daten\schwierigkeit.json" LogicalName="Daten/schwierigkeit.json" />
     <EmbeddedResource Include="Daten\kosten.json" LogicalName="Daten/kosten.json" />
