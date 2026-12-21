@@ -74,3 +74,4 @@ A → B → C → (R30) G → D → E → F → H → I. Nach jedem Teil Prüfun
 | Teil | Stand | Notiz |
 |---|---|---|
 | A | ✅ 21.12. | `Boden/Bodenerzeuger.cs`, Werte `Daten/boden.json`; Kies und Sand in statikregeln.json, Kies im Keller-Aushub 1,1. Prüffall 106 (BodenErzeugungTests). Felix gebaut, Leyla Zahlen gegengeprüft. Die Moorlinse liegt weiter rechts vom Motel, darunter jetzt die normale Schichtfolge statt Lehm |
+| B | ✅ 21.12. | Bodenkarte merkt Felder 1 m × 1 m (Bitfeld je Meter, im Spielstand „aufgedeckt“). Bohrung = Säule bis Bohrtiefe, fertiger Kellerraum = Grube + 1 m Rand (Raumplan.Ausheben → Grundstueck.Graben). Alte Stände ohne Feld = alles bekannt (W3). Ansicht zeichnet nur Aufgedecktes. Gutachten kommt mit der Forschung in Teil C. Prüffall 107 (BodenVerdecktTests). Felix gebaut, Emre Ansicht geprüft (Probefoto `--graben=`) |

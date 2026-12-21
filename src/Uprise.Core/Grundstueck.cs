@@ -41,11 +41,21 @@ public sealed class Grundstueck
     }
 
     /// <summary>Probebohrung an diesem Meter (Bauplan 0.3, 4.6); false, wenn dort schon gebohrt wurde.</summary>
-    public bool Bohren(int meter)
+    public bool Bohren(int meter, int tiefeM = 10)
     {
-        if (!Boden.Bohren(meter)) return false;
+        if (!Boden.Bohren(meter, tiefeM)) return false;
         Geaendert?.Invoke();
         return true;
+    }
+
+    /// <summary>Rand um eine Grube, der beim Graben mit sichtbar wird (Paket Welt und Untergrund, Teil B).</summary>
+    public const int GrabenRandM = 1;
+
+    /// <summary>Eine Grube wurde ausgehoben: Sie und 1 m Rand ringsum (seitlich und darunter) sind jetzt bekannt.</summary>
+    public void Graben(int vonM, int bisM, int tiefeVonM, int tiefeBisM)
+    {
+        if (Boden.Aufdecken(vonM - GrabenRandM, bisM + GrabenRandM, tiefeVonM, tiefeBisM + GrabenRandM) > 0)
+            Geaendert?.Invoke();
     }
 
     /// <summary>Nach dem Einsinken: Statik neu rechnen lassen und die Ansicht auffrischen.</summary>

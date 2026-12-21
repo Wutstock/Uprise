@@ -12,14 +12,22 @@ public sealed record Bodenabschnitt(int VonMeter, int BisMeter, IReadOnlyList<Sc
 
 /// <summary>
 /// Was unter dem Baugelaende liegt (Designreferenz 6.1, Bauplan 0.3 Abschnitt 4.1): Abschnitte von 6 bis 14 m mit
-/// Schichten. Verdeckt, bis eine Probebohrung die Stelle zeigt (4.6).
+/// Schichten. Verdeckt in Feldern von 1 m × 1 m, bis Bohrung, Graben oder Gutachten sie aufdecken
+/// (Paket Welt und Untergrund, Teil B).
 /// </summary>
 public sealed class Bodenkarte
 {
+    /// <summary>Tiefste Zeile, die als aufgedeckt gemerkt wird (ein Bit je Meter Tiefe).</summary>
+    public const int TiefeMaxM = 63;
+
     private readonly List<Bodenabschnitt> _abschnitte;
     private readonly SortedSet<int> _gebohrt = new();
+    private readonly SortedDictionary<int, ulong> _aufgedeckt = new();
 
-    public Bodenkarte(IEnumerable<Bodenabschnitt> abschnitte, int startzahl, IEnumerable<int>? gebohrt = null)
+    /// <param name="aufgedeckt">Je Meter (Spalte) ein Bitfeld der aufgedeckten Tiefen-Meter.</param>
+    /// <param name="allesAufgedeckt">Alte Spielstaende (Annahme W3): der ganze Boden gilt als bekannt.</param>
+    public Bodenkarte(IEnumerable<Bodenabschnitt> abschnitte, int startzahl, IEnumerable<int>? gebohrt = null,
+        IReadOnlyDictionary<int, ulong>? aufgedeckt = null, bool allesAufgedeckt = false)
     {
         _abschnitte = abschnitte.OrderBy(a => a.VonMeter).ToList();
         if (_abschnitte.Count == 0) throw new ArgumentException(T("Die Bodenkarte braucht mindestens einen Abschnitt."));
@@ -28,6 +36,42 @@ public sealed class Bodenkarte
                 throw new ArgumentException(T("Bodenabschnitt {0}–{1} m ist leer.", a.VonMeter, a.BisMeter));
         Startzahl = startzahl;
         if (gebohrt is not null) _gebohrt.UnionWith(gebohrt);
+        if (aufgedeckt is not null)
+            foreach (var (meter, bits) in aufgedeckt) if (bits != 0) _aufgedeckt[meter] = bits;
+        AllesAufgedeckt = allesAufgedeckt;
+    }
+
+    /// <summary>Der ganze Boden ist bekannt (alte Spielstaende, W3).</summary>
+    public bool AllesAufgedeckt { get; }
+
+    /// <summary>Aufgedeckte Felder je Meter als Bitfeld (Bit n = Tiefe n bis n+1 m); fuer den Spielstand.</summary>
+    public IReadOnlyDictionary<int, ulong> Aufgedeckt => _aufgedeckt;
+
+    /// <summary>Ist das Feld an diesem Meter in dieser Tiefe (ganze Meter unter der Bodenlinie) bekannt?</summary>
+    public bool IstAufgedeckt(int meter, int tiefeM)
+    {
+        if (AllesAufgedeckt) return true;
+        if (tiefeM < 0 || tiefeM > TiefeMaxM) return false;
+        return _aufgedeckt.TryGetValue(meter, out ulong bits) && (bits & (1UL << tiefeM)) != 0;
+    }
+
+    /// <summary>
+    /// Deckt die Felder von <paramref name="vonM"/> bis <paramref name="bisM"/> (rechts ausschliesslich) in den Tiefen
+    /// <paramref name="tiefeVonM"/> bis <paramref name="tiefeBisM"/> (ausschliesslich) auf. Gibt die Zahl neuer Felder zurueck.
+    /// </summary>
+    public int Aufdecken(int vonM, int bisM, int tiefeVonM, int tiefeBisM)
+    {
+        int neu = 0;
+        int t0 = Math.Max(0, tiefeVonM), t1 = Math.Min(TiefeMaxM + 1, tiefeBisM);
+        for (int m = Math.Max(0, vonM); m < Math.Min(BreiteMeter, bisM); m++)
+        {
+            ulong alt = _aufgedeckt.GetValueOrDefault(m), bits = alt;
+            for (int t = t0; t < t1; t++) bits |= 1UL << t;
+            if (bits == alt) continue;
+            neu += System.Numerics.BitOperations.PopCount(bits & ~alt);
+            _aufgedeckt[m] = bits;
+        }
+        return neu;
     }
 
     /// <summary>Startzahl des Zufalls; bestimmt auch die Streuung auf Moor.</summary>
@@ -43,11 +87,14 @@ public sealed class Bodenkarte
 
     public bool IstGebohrt(int meter) => _gebohrt.Contains(meter);
 
-    /// <summary>Probebohrung an diesem Meter. Gibt false zurueck, wenn dort schon gebohrt wurde oder es ausserhalb liegt.</summary>
-    public bool Bohren(int meter)
+    /// <summary>Probebohrung an diesem Meter: deckt die Saeule bis <paramref name="tiefeM"/> auf. Gibt false zurueck, wenn
+    /// dort schon gebohrt wurde oder es ausserhalb liegt.</summary>
+    public bool Bohren(int meter, int tiefeM = 10)
     {
         if (meter < 0 || meter >= BreiteMeter) return false;
-        return _gebohrt.Add(meter);
+        if (!_gebohrt.Add(meter)) return false;
+        Aufdecken(meter, meter + 1, 0, tiefeM);
+        return true;
     }
 
     /// <summary>Der Abschnitt an dieser Stelle (Meter); ausserhalb gilt der naechste Rand.</summary>

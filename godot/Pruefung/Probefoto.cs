@@ -43,6 +43,8 @@ public static class Probefoto
         string? bohren = args.FirstOrDefault(a => a.StartsWith("--bohren="))?["--bohren=".Length..];
         if (bohren is not null)
             foreach (var m in bohren.Split(',')) if (int.TryParse(m, out int meter)) szene.Bauwerk.Grundstueck.Bohren(meter);
+        string? graben = args.FirstOrDefault(a => a.StartsWith("--graben="))?["--graben=".Length..];
+        if (int.TryParse(graben, out int grube)) szene.Bauwerk.Grundstueck.Graben(grube, grube + 3, 0, 3); // Grube 3 m × 3 m
         if (args.Contains("--haltestelle")) szene.Welt.Aussenanlagen.HaltestelleBauen(out _);
         var erforscht = args.Where(a => a.StartsWith("--erforscht=")).Select(a => a["--erforscht=".Length..]).ToArray();
         if (erforscht.Length > 0)

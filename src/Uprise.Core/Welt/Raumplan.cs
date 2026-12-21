@@ -112,6 +112,7 @@ public sealed class Raumplan
         if (!p.Erlaubt) return null;
         var raum = new Raum(NaechsteId++, artId, vonM, bisM, stockwerk, ImBau: imBau, Ofen: OfenpreisFuer(artId) > 0);
         _raeume.Add(raum.Id, raum);
+        if (!imBau) Ausheben(raum);
         _wege = null;
         LastenWeitergeben();
         return raum;
@@ -232,9 +233,18 @@ public sealed class Raumplan
         if (_raeume.TryGetValue(id, out var r) && r.ImBau)
         {
             _raeume[id] = r with { ImBau = false };
+            Ausheben(r);
             _wege = null;
             LastenWeitergeben();
         }
+    }
+
+    /// <summary>Ein fertiger Kellerraum ist ausgehoben: Die Grube deckt den Boden auf (Paket Welt und Untergrund, Teil B).</summary>
+    private void Ausheben(Raum r)
+    {
+        if (r.Stockwerk >= 0) return;
+        int h = Katalog.RaumhoeheM;
+        _bw.Grundstueck.Graben(r.VonM, r.BisM, -r.DeckeM(h), -r.BodenM(h));
     }
 
     /// <summary>Entfernt einen Raum ohne Erstattung (abgebrochene Baustelle).</summary>
