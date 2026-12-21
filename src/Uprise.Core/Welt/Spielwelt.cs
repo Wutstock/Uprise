@@ -281,6 +281,41 @@ public sealed class Spielwelt
         return Bauwerk.Grundstueck.Bohren(meter, (int)Bauwerk.Regeln.BohrtiefeM);
     }
 
+    /// <summary>Forschung fuer das Bodengutachten (Paket Welt und Untergrund, Teil C).</summary>
+    public const string GutachtenForschung = "bodengutachten";
+
+    /// <summary>Streifen (von/bis Meter), den ein Gutachten an dieser Stelle aufdeckt.</summary>
+    public (int Von, int Bis) GutachtenStreifen(int meter)
+    {
+        int b = Betriebskosten.Saetze.GutachtenBreiteM;
+        int von = Math.Clamp(meter, 0, Bauwerk.Grundstueck.BreiteMeter - 1) / b * b;
+        return (von, Math.Min(Bauwerk.Grundstueck.BreiteMeter, von + b));
+    }
+
+    /// <summary>
+    /// Bodengutachten: deckt einen 5-m-Streifen bis 15 m Tiefe auf (150 €, braucht die Forschung). Ergebnis wie
+    /// <see cref="Bohren"/>: true = aufgedeckt; false mit Grund = nicht moeglich; false ohne Grund = war schon bekannt.
+    /// </summary>
+    public bool Gutachten(int meter, out string? grund)
+    {
+        grund = null;
+        if (Art == Spielart.Motel && !Forschung.Erforscht(GutachtenForschung))
+        {
+            grund = Texte.Sprache.T("Ein Bodengutachten braucht zuerst die Forschung „{0}“.", Forschung.Regeln.Finde(GutachtenForschung)?.Name ?? GutachtenForschung);
+            return false;
+        }
+        var (von, bis) = GutachtenStreifen(meter);
+        int tiefe = Betriebskosten.Saetze.GutachtenTiefeM;
+        bool unbekannt = false;
+        for (int m = von; m < bis && !unbekannt; m++)
+            for (int t = 0; t < tiefe && !unbekannt; t++) unbekannt = !Bauwerk.Boden.IstAufgedeckt(m, t);
+        if (!unbekannt) return false;
+        if (Art == Spielart.Motel && !Kasse.Bezahlen(Buchungsgruppe.Bau, Texte.Sprache.T("Bodengutachten {0}–{1} m", von, bis),
+                Betriebskosten.Saetze.Bodengutachten, out grund)) return false;
+        Bauwerk.Grundstueck.Aufdecken(von, bis, 0, tiefe);
+        return true;
+    }
+
     /// <summary>
     /// Raum abreissen: 30 % des Ausbaus zurueck (Annahme A4), das Tragwerk bleibt. Lag er zwischen zwei Raeumen, bleibt an
     /// seiner Stelle ein leerer Flur stehen, kostenlos, statt eines Lochs im Haus (Norman 10.12.2026, T-56).

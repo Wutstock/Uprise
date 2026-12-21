@@ -10,6 +10,9 @@
   "stromWasserJeRaumUndTag": 1,
   "stromWasserJeBelegterNacht": 2,
   "probebohrung": 150,
+  "bodengutachten": 150,
+  "gutachtenBreiteM": 5,
+  "gutachtenTiefeM": 15,
   "zweiterBautruppJeTag": 40,
   "kreditMehrJeRufstern": 1000,
   "kreditAbRufsterne": 2

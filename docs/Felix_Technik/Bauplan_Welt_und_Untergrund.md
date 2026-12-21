@@ -64,6 +64,8 @@ Der Boden wird ein eigener Spielteil. In jedem Spiel liegt er anders, und unter 
 - **W2** Eine Vitrine gibt Ruf +0,05 (höchstens 3 Vitrinen zählen) und Freizeit +10 im Umkreis von 15 Wegmetern.
 - **W3** Alte Spielstände behalten ihren Boden (Lehm mit Moorlinse) und gelten als ganz aufgedeckt.
 - **W4** Kellergeschosse bleiben 3 m hoch wie oben.
+- **W5** (Felix, 21.12.) Die Tabelle in 4. nennt −4 nicht: −4 braucht wie −5 den „Felsbohrer“. Steht in raumarten.json („tiefen“) und lässt sich dort ändern.
+- **W6** (Felix, 21.12.) Ein Fuß über dem Keller zählt jetzt ab dem echten Kellerboden (−1 = 3 m statt bisher 1 m Fundamenttiefe), so wie Teil C es verlangt.
 
 ## 7. Reihenfolge
 
@@ -75,3 +77,4 @@ A → B → C → (R30) G → D → E → F → H → I. Nach jedem Teil Prüfun
 |---|---|---|
 | A | ✅ 21.12. | `Boden/Bodenerzeuger.cs`, Werte `Daten/boden.json`; Kies und Sand in statikregeln.json, Kies im Keller-Aushub 1,1. Prüffall 106 (BodenErzeugungTests). Felix gebaut, Leyla Zahlen gegengeprüft. Die Moorlinse liegt weiter rechts vom Motel, darunter jetzt die normale Schichtfolge statt Lehm |
 | B | ✅ 21.12. | Bodenkarte merkt Felder 1 m × 1 m (Bitfeld je Meter, im Spielstand „aufgedeckt“). Bohrung = Säule bis Bohrtiefe, fertiger Kellerraum = Grube + 1 m Rand (Raumplan.Ausheben → Grundstueck.Graben). Alte Stände ohne Feld = alles bekannt (W3). Ansicht zeichnet nur Aufgedecktes. Gutachten kommt mit der Forschung in Teil C. Prüffall 107 (BodenVerdecktTests). Felix gebaut, Emre Ansicht geprüft (Probefoto `--graben=`) |
+| C | ✅ 21.12. | Forschungsthema „Untergrund“ (Bagger 1, Verbau, Bodengutachten, Wasserhaltung, Felsbohrer; Parkservice folgt mit E). Kellerregeln: tiefstes Geschoss −5, Forschung je Geschoss, darüber fertiger Kellerraum auf ganzer Breite, Sand ab −2 nur mit Verbau, Aushub × (1 + 0,5 je Geschoss unter −1), Fels mit Felsbohrer Faktor 1. Statik: Bauwerk.KellerTiefe → Gründung ab Boden des tiefsten Kellers. Werkzeug „Bodengutachten“ (5-m-Streifen bis 15 m, 150 €). Prüffälle 108/109 (KellerTiefTests). Probefoto `--keller=x,n`. Felix gebaut, Leyla Regeln gegengeprüft |

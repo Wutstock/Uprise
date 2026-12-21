@@ -185,6 +185,7 @@ public partial class Hauptszene : Node2D
             new Ofenwerkzeug(_kontext),
             new Testlastwerkzeug(_kontext),
             new Bohrwerkzeug(_kontext),
+            new Gutachtenwerkzeug(_kontext),
             new Abrisswerkzeug(_kontext, _abriss),
             new Aufwertwerkzeug(_kontext),
         };

@@ -130,15 +130,21 @@ public sealed class Raumbau
             stuetzen is null || stuetzen.IstStandard ? null : stuetzen, aushub, einbauten);
     }
 
-    /// <summary>Aushub für einen Kellerraum (Bauplan 0.7b Teil B): je Meter Aushub × Faktor der Bodenart dort; sonst 0.</summary>
+    /// <summary>Aushub für einen Kellerraum (Bauplan 0.7b Teil B): je Meter Aushub × Faktor der Bodenart in Raummitte;
+    /// tiefer +50 % je Geschoss, Fels mit Felsbohrer billiger (Paket Welt und Untergrund, Teil C); sonst 0.</summary>
     public double Aushub(int vonM, int bisM, int stockwerk)
     {
         if (stockwerk >= 0) return 0;
         var k = _plan.Katalog.Keller;
+        double tiefe = Kellerregeln.MitteM(stockwerk, _plan.Katalog.RaumhoeheM);
+        bool bohrer = k.FelsbohrerForschung is { } f && _plan.Erforscht(f);
         double summe = 0;
         for (int m = vonM; m < bisM; m++)
-            summe += k.AushubJeMeter * k.Bodenfaktor(_bw.Boden.ArtBei(m + 0.5, Kellerregeln.TiefeM, _bw.Regeln).Id);
-        return summe;
+        {
+            string art = _bw.Boden.ArtBei(m + 0.5, tiefe, _bw.Regeln).Id;
+            summe += k.AushubJeMeter * (bohrer && art == "fels" ? k.FelsbohrerFaktor : k.Bodenfaktor(art));
+        }
+        return summe * k.Geschossfaktor(stockwerk);
     }
 
     /// <summary>Gibt den Raum mit seinem Tragwerk der Baufirma (im Sandkasten steht er sofort).</summary>

@@ -54,6 +54,7 @@ public class Stufe07bTests
     public void Fall88_Kellerraum_2_m_auf_Fels_kostet_600_Euro_Aushub_und_dauert_anderthalbmal_so_lang()
     {
         var w = Leer(Bodenkarte.Einheitlich("fels"));
+        w.Raumplan.Erforscht = id => id != "felsbohrer"; // ohne Felsbohrer (Paket Welt und Untergrund, Teil C)
         int x = w.Bauwerk.Grundstueck.BreiteMeter - 4;
         var a = w.Raumbau.Anbieten(Einbauplan.Technikraum, x, x + 2, Raumplan.KellerStockwerk);
         Assert.True(a.Moeglich, a.Grund);
@@ -88,7 +89,7 @@ public class Stufe07bTests
         int x = w.Bauwerk.Grundstueck.BreiteMeter - 5;
         var p = w.Raumplan.Pruefe("zimmer_einfach", x, x + 3, -1);
         Assert.Contains("Keller", p.Grund);
-        Assert.Contains("Außerhalb", w.Raumplan.Pruefe("abstellraum", x, x + 2, -2).Grund);
+        Assert.Contains("Außerhalb", w.Raumplan.Pruefe("abstellraum", x, x + 2, -6).Grund); // tiefstes Geschoss −5 (Teil C)
     }
 
     [Fact]
