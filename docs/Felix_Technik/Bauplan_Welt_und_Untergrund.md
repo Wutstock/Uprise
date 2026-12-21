@@ -1,0 +1,70 @@
+# Bauplan Paket „Welt und Untergrund“
+
+**Fassung 0.1 · 21.12.2026** · Geschrieben: Felix (Technik) · Gegengeprüft: Leyla (Inhalt, Zahlen) ✅ · Bilder: Emre · Freigabe: Norman 🔴
+
+**Grundlage:** Konzept repo docs/Leyla_Inhalt/Konzept_Welt_und_Untergrund.md Fassung 0.2. Norman hat am 21.12.2026 entschieden: R29-1 Umfang „Ja, so“ ✅, R29-2 Funde „Ausstellen oder verkaufen“ ✅. Zum Grundwasser fehlt noch R30 🔴.
+
+**Statuszeichen:** ✅ erledigt · 🟡 halboffen · 🔴 offen · ⏸ zurückgestellt · ⚪ nicht mehr benötigt
+
+## 1. Worum es geht (für Norman)
+
+Der Boden wird ein eigener Spielteil. In jedem Spiel liegt er anders, und unter der Erde sieht man nur, was man erbohrt oder ausgegraben hat. Man kann bis zu fünf Geschosse tief bauen, findet dabei ab und zu etwas und nutzt den Platz unten für eine Tiefgarage und große Technik.
+
+## 2. Teile
+
+| Teil | Inhalt | Wer |
+|---|---|---|
+| A | **Bodenerzeugung:** neue Bodenarten Kies und Sand. Je Abschnitt (6–14 m) 3–5 Schichten bis ≈ 15 m, darunter Fels. Regeln: unter dem Motel oben nie Moor, je Karte 1–2 Moorlinsen, die Felstiefe streut von 4 bis 12 m. Alles aus der Startzahl, Werte in boden.json | Felix, Zahlen Leyla |
+| B | **Verdeckt (Fog of War):** Bodenkarte merkt aufgedeckte Felder (1 m × 1 m). Aufgedeckt wird durch Bohrung (Säule), Graben (Grube + 1 m Rand) und die Forschung „Bodengutachten“ (5-m-Streifen). Steht im Spielstand. Bodenansicht zeigt nur Aufgedecktes | Felix, Bild Emre |
+| C | **Tiefe Keller −1 bis −5:** Raumplan erlaubt Stockwerke bis −5. Ein Geschoss geht nur unter einem fertigen darüber. Forschung je Tiefe (siehe 4.). Aushub = Meter × Faktor der Schicht in der Tiefe × (1 + 0,5 je Geschoss unter −1). Wegenetz: Treppe und Aufzug reichen nach unten. Statik: Ein Fuß über einem Keller zählt weiter als Fundament (R26-1), die Tragkraft kommt aus der Schicht unter dem tiefsten Keller | Felix |
+| D | **Funde:** Je neu gegrabenem Meter eine Chance nach Schicht und Tiefe (funde.json). Meldung mit Bild und zwei Knöpfen: **Ausstellen** (Raumart „Vitrine“, 1 m, Ruf +, Freizeit + in der Nähe) oder **Verkaufen** (einmalig Geld). Ölader nur verkaufen. Funde im Spielstand | Leyla, Felix |
+| E | **Tiefgarage:** Raumart ab −1, ab 8 m breit. Je 2 m ein Stellplatz, der bei „Anbindung“ mehr zählt als einer auf dem Parkplatz. Forschung „Parkservice“ (1 Kraft, Komfort +) | Leyla, Felix |
+| F | **Facility-Bereich:** Technikraum nur unten, 2 Plätze je Meter statt 1 | Felix |
+| G | **Grundwasser:** nach R30 🔴 | Felix |
+| H | **Bilder:** Kies, Sand, Schichtgrenzen, verdeckter Boden („?“), Funde (5 kleine Bilder), Vitrine, Tiefgarage mit Autos, Facility | Emre |
+| I | **Balance:** 3 Jahre auf 6 Karten. Ziel: Karten fühlen sich verschieden an (Fundamentkosten streuen), aber keine Karte ist unspielbar; Funde bringen im Schnitt höchstens 10 % des Bau-Geldes | Leyla, Felix |
+
+## 3. Zahlen (Vorschlag Leyla, in Dateien)
+
+| Boden | Trägt (kN/m²) | Aushub-Faktor | Setzt sich |
+|---|---|---|---|
+| Fels | 1000 | 2,0 (mit Felsbohrer 1,0) | nein |
+| Kies | 400 | 1,1 | nein |
+| Lehm | 180 | 1,2 | wenig |
+| Sand | 220 | 1,0 | wenig; Grube ab −2 nur mit „Verbau“ |
+| Moor | 50 | 1,5 | ja (wie heute) |
+
+## 4. Forschung „Untergrund“ (neues Thema)
+
+| Forschung | Punkte | Geld | Braucht | Bringt |
+|---|---|---|---|---|
+| Bagger 1 | 10 | 200 € | Mauerwerk | Keller −2 |
+| Verbau | 12 | 250 € | Bagger 1 | −3, Sandgruben sicher |
+| Bodengutachten | 8 | 150 € | Bagger 1 | 5-m-Streifen aufdecken (150 € je Streifen) |
+| Wasserhaltung | 15 | 300 € | Verbau | nach R30 |
+| Felsbohrer | 15 | 350 € | Verbau | −5, Fels zum normalen Preis |
+| Parkservice | 10 | 200 € | Bagger 1 | Parkservice in der Tiefgarage |
+
+## 5. Prüffälle (neu ab 106)
+
+| Nr. | Was geprüft wird |
+|---|---|
+| 106 | Gleiche Startzahl → gleicher Boden; 100 Startzahlen: nie Moor oben unter dem Motel, Felstiefe 4–12 m |
+| 107 | Verdeckt: vor der Bohrung unbekannt, nach Bohrung die Säule bekannt, nach dem Graben die Grube + 1 m; bleibt nach Laden |
+| 108 | Keller −2 nur mit „Bagger 1“ und unter fertigem −1; Aushub mit Tiefenzuschlag |
+| 109 | Statik: Fuß über Keller −3 trägt wie auf der Schicht unter −3 |
+| 110 | Fund: Ausstellen hebt den Ruf, Verkaufen bucht Geld; Öl lässt sich nicht ausstellen |
+| 111 | Tiefgarage zählt bei Anbindung mehr als Parkplatz; Parkservice hebt Komfort |
+| 112 | Facility: 2 Plätze je Meter, nur unter der Erde |
+| 113 | Balance 3 Jahre, 6 Karten |
+
+## 6. Annahmen (Team, bis Norman anders entscheidet)
+
+- **W1** Funde liegen nicht fest im Boden, sondern werden beim Graben gewürfelt (aus Startzahl und Stelle, also beim Neuladen gleich).
+- **W2** Eine Vitrine gibt Ruf +0,05 (höchstens 3 Vitrinen zählen) und Freizeit +10 im Umkreis von 15 Wegmetern.
+- **W3** Alte Spielstände behalten ihren Boden (Lehm mit Moorlinse) und gelten als ganz aufgedeckt.
+- **W4** Kellergeschosse bleiben 3 m hoch wie oben.
+
+## 7. Reihenfolge
+
+A → B → C → (R30) G → D → E → F → H → I. Nach jedem Teil Prüfung, Commit, PR; Exe nach dem Paket.
