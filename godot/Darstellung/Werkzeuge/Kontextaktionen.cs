@@ -161,7 +161,7 @@ internal sealed class Kontextaktionen
             foreach (var art in regeln.Technik)
             {
                 string? grund = w.Einbauten.PasstIn(raum.BreiteM, w.Einbauten.Von(raum.Id).Where(e => !regeln[e.ArtId].IstZimmerteil)
-                    .Select(e => e.ArtId).Append(art.Id));
+                    .Select(e => e.ArtId).Append(art.Id), raum.Stockwerk);
                 yield return Eintrag(T("{0} einbauen ({1}, {2} Platz, frei: {3})", art.Name, Mass.Euro(art.Euro), art.Plaetze, frei), grund, Karte(art, 1),
                     () => (w.Einbauen(raum.Id, art.Id, out var g), g), T("{0} eingebaut.", art.Name));
             }

@@ -111,7 +111,8 @@ public sealed class Spielwelt
             : Raumklima.Gesundheit(r, SchmutzFuerGast(r), Muell.Stinkt(r, Kalender.Jahreszeit));
         Gaeste.Komfortabzug = r => (Art != Spielart.Motel ? 0 : Waerme.Komfortabzug(r, Kalender.Jahreszeit) - Raumklima.Fensterbonus(r) + SchmutzFuerGast(r))
             - Einbauten.Zimmerplus(r.Id).Komfort // aufgerüstete Zimmerteile (0.8 Teil C)
-            - Gaeste.Regeln.Aussicht.Komfort(r); // Aussicht (0.9 Teil D)
+            - Gaeste.Regeln.Aussicht.Komfort(r) // Aussicht (0.9 Teil D)
+            - (Parkservice ? Gaeste.Regeln.Tiefgarage.ParkserviceKomfort : 0); // Welt und Untergrund Teil E
         Raumbau = new Raumbau(bauwerk, Raumplan, Baufirma) { Einbauplan = Einbauten };
         Zeit = new Zeitlauf(bauwerk);
         Kalendersystem = new Kalendersystem(bauwerk);
@@ -133,6 +134,9 @@ public sealed class Spielwelt
         Funde = new Fundbuero(Fundregeln.Standard(), Raumplan, bauwerk, Kasse) { Aktiv = () => Art == Spielart.Motel };
         Bewertung.Zusatz = () => Art == Spielart.Motel ? Funde.RufZusatz : 0;
         Gaeste.Freizeitbonus = r => Art == Spielart.Motel ? Funde.Freizeit(r) : 0;
+        // Teil E: Tiefgarage (1 Stellplatz je 2 m) und Parkservice (Komfort +5 für alle Gäste).
+        Gaeste.TiefgaragePlaetze = () => Raumplan.Raeume.Where(r => r.ArtId == Tiefgarage && r.Benutzbar)
+            .Sum(r => (int)Math.Floor(r.BreiteM / Gaeste.Regeln.Tiefgarage.MeterJeStellplatz));
         Zeit.Anmelden(Funde);
         Raumanzeigen = new Hilfe.Raumanzeigen(Kasse, Gaeste, Raumplan, () => Art == Spielart.Motel, () => Bauwerk.Spielminuten);
         Zeit.Anmelden(Raumanzeigen);
@@ -478,6 +482,13 @@ public sealed class Spielwelt
 
     /// <summary>Hausanschluss, Netze, Pflicht und Kosten fuer Strom und Wasser (Stufe 0.5).</summary>
     public Versorgungssystem Versorgung { get; }
+
+    /// <summary>Raumart der Tiefgarage (Teil E).</summary>
+    public const string Tiefgarage = "tiefgarage";
+
+    /// <summary>Parkservice wirkt: erforscht, eine Kraft eingestellt und eine Tiefgarage in Betrieb (Teil E).</summary>
+    public bool Parkservice => Art == Spielart.Motel && Forschung.Erforscht("parkservice") && Personal.Anzahl("parkservice") > 0
+        && Raumplan.Raeume.Any(r => r.ArtId == Tiefgarage && r.Benutzbar);
 
     /// <summary>Funde beim Graben (Paket Welt und Untergrund, Teil D).</summary>
     public Fundbuero Funde { get; }

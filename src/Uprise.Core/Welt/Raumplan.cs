@@ -80,6 +80,8 @@ public sealed class Raumplan
             return Pruefergebnis.Nein(T("Außerhalb des Baugeländes."));
         if (art.Forschung is { } f && !Erforscht(f))
             return Pruefergebnis.Nein(T("{0} braucht zuerst die Forschung „{1}“.", art.Name, ForschungName(f)));
+        if (stockwerk >= 0 && art.NurKeller)
+            return Pruefergebnis.Nein(T("{0} geht nur unter der Erde (Keller).", art.Name));
         if (stockwerk < 0 && !art.KellerErlaubt)
             return Pruefergebnis.Nein(T("{0} darf nicht in den Keller (kein Tageslicht). Im Keller gehen Technikraum, Abstellraum, Treppe und Flur.", art.Name));
         if (stockwerk < KellerStockwerk && TiefKellerGrund(vonM, bisM, stockwerk) is { } tief) return Pruefergebnis.Nein(tief);

@@ -27,15 +27,16 @@ public sealed class Zufriedenheit
 
     public Zufriedenheit(Gaesteregeln regeln) => _regeln = regeln;
 
+    /// <param name="tiefgarage">Es gibt Stellplätze in einer Tiefgarage (Teil E): zählt bei der Anbindung mehr als der Parkplatz.</param>
     public Erfuellung Erfuellung(Raum zimmer, int extraMeter, double preis, double bereitschaft, int haltestelleStufe, int stellplaetze, bool imbiss,
-        bool restaurant = false)
+        bool restaurant = false, bool tiefgarage = false)
     {
         double n = _regeln.Neutral;
         var typ = _regeln.ZimmerVon(zimmer.ArtId)!;
         double komfort = Math.Clamp(typ.Komfort + _regeln.KomfortJeMeter * extraMeter, 0, 100) * (0.5 + 0.5 * zimmer.Zustand);
         var a = _regeln.Anbindung;
         double anbindung = Math.Min(100, (haltestelleStufe switch { 0 => a.Ohne, 1 => a.Haltestelle, _ => a.HaltestelleStufe2 })
-            + (stellplaetze > 0 ? a.Parkplatz : 0));
+            + (tiefgarage ? a.Tiefgarage : stellplaetze > 0 ? a.Parkplatz : 0));
         double soziales = restaurant ? _regeln.Soziales.MitRestaurant : imbiss ? _regeln.Soziales.MitImbiss : _regeln.Soziales.OhneImbiss;
         double pl = bereitschaft <= 0 ? 0 : Math.Clamp(50 + 100 * (bereitschaft - preis) / bereitschaft, 0, 100);
         return new Erfuellung(komfort, n, anbindung, n, soziales, n, n, pl);

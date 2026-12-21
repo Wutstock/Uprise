@@ -30,6 +30,8 @@ def wand_waehlen(art, variante):
     muster = rng.choice(['streifen', 'punkte', 'rauten', 'blumen', 'glatt'])
     if art.startswith('technik') or art == 'aufzug':
         return {'art': 'beton'}
+    if art == 'tiefgarage':
+        return {'art': 'beton'}
     if art == 'vitrine':
         return {'art': 'tapete+holz', 'tapete': TAPETEN['taube' if variante % 2 == 0 else 'beige'], 'muster': 'streifen', 'hoehe': 16}
     if art in ('abstellraum', 'treppe'):
@@ -351,6 +353,41 @@ def vitrine(r):
         r.lichter += m.deckenlampe(cv, x + 12, 0, rng, an=not r.kaputt)
 
 
+AUTOFARBEN = ['8a2a26', '3e5c94', '4a7a50', 'b0842c', 'b4b0a6', '3a3a42']
+
+
+def auto(cv, x, fy, farbe, rng):
+    """Kleines Auto von der Seite, 56 px lang (1,75 m im Bild, gestaucht wie die Moebel)."""
+    k = hexc(farbe)
+    d = tuple(max(0, int(c * 0.7)) for c in k)
+    h = tuple(min(255, int(c * 1.25) + 10) for c in k)
+    cv.rect(x, fy - 16, 56, 9, k)                         # Unterteil
+    cv.rect(x + 12, fy - 26, 30, 10, k)                   # Kabine
+    cv.hline(x + 12, fy - 26, 30, h); cv.hline(x, fy - 16, 56, h)
+    cv.rect(x + 15, fy - 24, 11, 7, hexc('9ab0c4')); cv.rect(x + 28, fy - 24, 11, 7, hexc('9ab0c4'))  # Scheiben
+    cv.vline(x + 27, fy - 24, 7, d)
+    cv.rect(x + 1, fy - 14, 3, 3, hexc('ffe08a')); cv.rect(x + 52, fy - 14, 3, 3, hexc('c43c34'))      # Lichter
+    for rx in (x + 8, x + 40):                            # Raeder
+        cv.rect(rx, fy - 8, 9, 8, P['iron'][0]); cv.rect(rx + 3, fy - 5, 3, 3, P['metal'][1])
+    cv.hline(x, fy - 8, 56, d)
+
+
+def tiefgarage(r):
+    """Tiefgarage (Paket Welt und Untergrund, Teil E): Betonhalle, je 2 m ein Stellplatz mit gelber Linie, Autos darauf."""
+    rng = r.rng
+    cv, fy = r.cv, r.fy
+    gelb = hexc('d0a648')
+    for i in range(r.breite_m // 2):
+        x = r.mx(i * 2 * PPM, 2 * PPM)
+        cv.vline(x, fy - 4, 4, gelb); cv.hline(x, fy - 1, 2 * PPM, P['concrete'][1])
+        if not r.kaputt and rng.random() < 0.75:
+            auto(cv, x + 4, fy - 1, rng.choice(AUTOFARBEN), rng)
+        # Stellplatznummer an der Wand
+        cv.rect(x + 26, 18, 10, 8, P['concrete'][3]); cv.rect(x + 29, 20, 4, 4, P['iron'][2])
+    for i in range(0, r.w, 3 * PPM):
+        r.lichter += m.deckenlampe(cv, i + PPM, 0, rng, an=not r.kaputt)
+
+
 def technik(r):
     """Technikraum (Stufe 0.8, Norman R19): leerer Betonraum mit Schaltkasten; die Einbauten (Generator, Tank, Pumpe)
     zeichnet das Spiel als eigene Bilder darueber, je nach Einbau und Stufe (siehe einbau_bild)."""
@@ -492,6 +529,7 @@ EINRICHTUNG = {
     'technikraum': technik,
     'aufzug': aufzug,
     'vitrine': vitrine,
+    'tiefgarage': tiefgarage,
 }
 
 

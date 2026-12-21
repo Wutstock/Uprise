@@ -42,16 +42,18 @@ public sealed class Einbauplan
 
     // ---------- Technikraum ----------
 
-    public int Plaetze(Raum r) => r.ArtId == Technikraum ? (int)Math.Floor(r.BreiteM * Regeln.PlatzJeMeter) : 0;
+    public int Plaetze(Raum r) => r.ArtId == Technikraum ? (int)Math.Floor(r.BreiteM * Regeln.PlaetzeJeMeter(r.Stockwerk)) : 0;
 
     public int Belegt(int raumId) => Von(raumId).Where(e => !Regeln[e.ArtId].IstZimmerteil).Sum(e => Regeln[e.ArtId].Plaetze);
 
     /// <summary>Passen diese Einbauten in einen Technikraum dieser Breite? null = ja, sonst der Grund (Prüffall 92).</summary>
-    public string? PasstIn(int breiteM, IEnumerable<string> arten)
+    /// <param name="stockwerk">Unter der Erde (Facility-Bereich) gibt es mehr Plätze je Meter (Teil F).</param>
+    public string? PasstIn(int breiteM, IEnumerable<string> arten, int stockwerk = 0)
     {
         var liste = arten.ToList();
-        int platz = (int)Math.Floor(breiteM * Regeln.PlatzJeMeter), noetig = liste.Sum(a => Regeln[a].Plaetze);
-        if (noetig > platz) return T("Passt nicht: braucht {0} Plätze, der Raum hat {1} (1 Platz je Meter).", noetig, platz);
+        double jeMeter = Regeln.PlaetzeJeMeter(stockwerk);
+        int platz = (int)Math.Floor(breiteM * jeMeter), noetig = liste.Sum(a => Regeln[a].Plaetze);
+        if (noetig > platz) return T("Passt nicht: braucht {0} Plätze, der Raum hat {1} ({2:0.#} Platz je Meter).", noetig, platz, jeMeter);
         foreach (var a in liste)
             if (Regeln[a].Braucht is { } b && !liste.Contains(b))
                 return T("{0} geht nur zusammen mit {1}.", Regeln[a].Name, Regeln[b].Name);
@@ -74,7 +76,7 @@ public sealed class Einbauplan
     public bool Einbauen(Raum r, string artId, Kasse kasse, out string? grund)
     {
         grund = r.ArtId != Technikraum ? T("Nur im Technikraum.") : null;
-        grund ??= PasstIn(r.BreiteM, Von(r.Id).Where(e => !Regeln[e.ArtId].IstZimmerteil).Select(e => e.ArtId).Append(artId));
+        grund ??= PasstIn(r.BreiteM, Von(r.Id).Where(e => !Regeln[e.ArtId].IstZimmerteil).Select(e => e.ArtId).Append(artId), r.Stockwerk);
         if (grund is not null) return false;
         if (!kasse.Bezahlen(Buchungsgruppe.Bau, T("Einbau {0}", Regeln[artId].Name), Regeln[artId].Euro, out grund, r.Id)) return false;
         Setzen(r.Id, Von(r.Id).Append(new Einbau(artId)));

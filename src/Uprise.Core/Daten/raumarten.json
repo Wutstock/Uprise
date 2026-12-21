@@ -27,6 +27,7 @@
     { "id": "aufzug", "name": "Aufzug", "gruppe": "wege", "minBreiteM": 1, "ausbauEuro": 300, "ausbauStunden": 6, "nutzlastKgM2": 350, "keller": true, "forschung": "aufzug1", "farbe": "#8A96A8" },
     { "id": "flur", "name": "Flur", "gruppe": "wege", "minBreiteM": 1, "ausbauEuro": 30, "ausbauStunden": 1, "nutzlastKgM2": 300, "keller": true, "farbe": "#B8AE9C" },
     { "id": "gemeinschaftsbad", "name": "Gemeinschaftsbad", "gruppe": "betrieb", "minBreiteM": 3, "ausbauEuro": 400, "ausbauStunden": 8, "nutzlastKgM2": 300, "farbe": "#8DB7D6" },
+    { "id": "tiefgarage", "name": "Tiefgarage", "gruppe": "betrieb", "minBreiteM": 8, "ausbauEuro": 600, "ausbauStunden": 12, "nutzlastKgM2": 250, "keller": true, "nurKeller": true, "ohneZugang": true, "farbe": "#7A7E84" },
     { "id": "vitrine", "name": "Vitrine", "gruppe": "betrieb", "minBreiteM": 1, "ausbauEuro": 120, "ausbauStunden": 2, "nutzlastKgM2": 150, "keller": true, "farbe": "#B8C8D8" },
     { "id": "abstellraum", "name": "Abstellraum", "gruppe": "betrieb", "minBreiteM": 2, "ausbauEuro": 80, "ausbauStunden": 2, "nutzlastKgM2": 500, "keller": true, "farbe": "#9C8C78" },
     { "id": "imbiss", "name": "Kleiner Imbiss", "gruppe": "betrieb", "minBreiteM": 4, "ausbauEuro": 600, "ausbauStunden": 10, "nutzlastKgM2": 300, "farbe": "#D9906A" },

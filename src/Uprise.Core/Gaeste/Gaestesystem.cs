@@ -243,7 +243,7 @@ public sealed class Gaestesystem : ISpielsystem
     }
 
     private List<Ankunft> PlanFuer(Kalender k) => _anreise.Plan(_startzahl(), k.Tag, k.Jahreszeit, _bewertung.Bewertung,
-        _aussen.HaltestelleStufe, Math.Max(0, _aussen.Stellplaetze - Stellplaetzebelegt), RufWirkt ? _bewertung.RufWirksam : null,
+        _aussen.HaltestelleStufe, Math.Max(0, Stellplaetze - Stellplaetzebelegt), RufWirkt ? _bewertung.RufWirksam : null,
         HoechstesStockwerk);
 
     /// <summary>Oberstes Stockwerk mit einem fertigen, stehenden Raum (Stufe 0.9b: „der Turm wird gesehen“).</summary>
@@ -605,6 +605,12 @@ public sealed class Gaestesystem : ISpielsystem
     /// <summary>Gesundheit aus Sauberkeit, Gestank und Raumklima (Stufe 0.6, Teil I); null = noch neutral.</summary>
     public Func<Raum, double?> Gesundheit { get; set; } = _ => null;
 
+    /// <summary>Stellplätze in Tiefgaragen (Paket Welt und Untergrund, Teil E); setzt die Spielwelt.</summary>
+    public Func<int> TiefgaragePlaetze { get; set; } = () => 0;
+
+    /// <summary>Alle Stellplätze: Parkplatz draußen und Tiefgarage.</summary>
+    public int Stellplaetze => _aussen.Stellplaetze + TiefgaragePlaetze();
+
     /// <summary>Freizeit-Zuschlag, z. B. eine Vitrine mit Fund in der Nähe (Paket Welt und Untergrund, W2).</summary>
     public Func<Raum, double> Freizeitbonus { get; set; } = _ => 0;
 
@@ -617,8 +623,8 @@ public sealed class Gaestesystem : ISpielsystem
     private Erfuellung Erfuellung(Raum raum, double preis, double bereitschaft)
     {
         var e = _zufriedenheit.Erfuellung(raum, Math.Max(0, raum.BreiteM - _plan.Katalog[raum.ArtId].MinBreiteM), preis,
-            bereitschaft, _aussen.HaltestelleStufe, _aussen.Stellplaetze, Imbisse.Fuer(raum) is not null,
-            Imbisse.Fuer(raum)?.ArtId == Imbissreichweite.Restaurant);
+            bereitschaft, _aussen.HaltestelleStufe, Stellplaetze, Imbisse.Fuer(raum) is not null,
+            Imbisse.Fuer(raum)?.ArtId == Imbissreichweite.Restaurant, TiefgaragePlaetze() > 0);
         // Stufe 0.7 (M5): Nähe zu Imbiss und Bad gibt einen kleinen Bonus, nie einen Abzug.
         if (LebenWirkt && Imbisse.Fuer(raum) is { } essen && Imbisse.NaeheFuer(raum, Imbisse.Offene()) is double imbissNah)
             e = e with { Soziales = Math.Min(100, e.Soziales + Naehe.Bonus(essen.ArtId) * imbissNah) };

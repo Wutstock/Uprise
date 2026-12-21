@@ -34,7 +34,7 @@ public class Stufe08Tests
         Assert.NotNull(w.Einbauten.PasstIn(3, new[] { "pumpe" })); // Pumpe nur mit Tank
         // Im Fenster „Raum einrichten“: die Ausstattung ist gesperrt, der Grund steht dabei.
         int x = w.Bauwerk.Grundstueck.BreiteMeter - 4;
-        var angebote = w.Raumbau.Angebote(new[] { w.Raumplan.Katalog[Einbauplan.Technikraum] }, x, x + 2, Raumplan.KellerStockwerk);
+        var angebote = w.Raumbau.Angebote(new[] { w.Raumplan.Katalog[Einbauplan.Technikraum] }, x, x + 2, 0); // im Erdgeschoss: unten hätte der Facility-Bereich 2 Plätze je Meter (Teil F)
         var beide = angebote.Single(a => a.Einbauliste.SequenceEqual(new[] { "generator", "wassertank" }));
         Assert.False(beide.Moeglich);
         var nurGenerator = angebote.Single(a => a.Einbauliste.SequenceEqual(new[] { "generator" }));
