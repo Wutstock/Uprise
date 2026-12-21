@@ -24,6 +24,12 @@ public sealed class Bewertungssystem
 
     public double Ruf { get; private set; }
 
+    /// <summary>Zuschlag auf den Ruf, solange etwas steht (Vitrinen, Paket Welt und Untergrund W2); setzt die Spielwelt.</summary>
+    public Func<double> Zusatz { get; set; } = () => 0;
+
+    /// <summary>Ruf mit Zuschlag: wirkt auf Anreise und Zahlungsbereitschaft und steht in der Anzeige.</summary>
+    public double RufWirksam => Math.Clamp(Ruf + Zusatz(), 0, 5);
+
     public IReadOnlyList<Stimme> Stimmen => _stimmen;
 
     /// <summary>Ruf auf eine Stelle gerundet (fuer Schwellen).</summary>

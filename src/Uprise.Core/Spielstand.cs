@@ -46,6 +46,7 @@ public static class Spielstand
             dto.Forschung = ForschungDto.Von(welt);
             dto.Meilensteine = MeilensteineDto.Von(welt);
             dto.Betrieb = BetriebDto.Von(welt);
+            dto.Funde = FundeDto.Von(welt.Funde);
         }
         return JsonSerializer.Serialize(dto, Optionen);
     }
@@ -111,6 +112,7 @@ public static class Spielstand
             (m?.Rekorde ?? new()).Select(r => KeyValuePair.Create(r.Wert ?? "", new Rekord(r.Hoechst, r.Tag))),
             m?.Erreicht ?? new());
         BetriebDto.Laden(dto.Betrieb, welt);
+        FundeDto.Laden(dto.Funde, welt.Funde);
     }
 
     public static string Speichern(Bauwerk bauwerk, Spielart art = Spielart.Sandkasten, Raumplan? raeume = null, Baufirma? firma = null) =>
@@ -781,6 +783,9 @@ public static class Spielstand
         public BetriebDto? Betrieb { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public FundeDto? Funde { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? NaechsteRaumId { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -812,6 +817,43 @@ public static class Spielstand
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<TruemmerDto>? Truemmer { get; set; }
+    }
+
+    /// <summary>Funde beim Graben (Paket Welt und Untergrund, Teil D): gegrabene Stellen „x:geschoss“, offene und ausgestellte Funde.</summary>
+    private sealed class FundeDto
+    {
+        public List<string>? Gegraben { get; set; }
+        public List<FundDto>? Offen { get; set; }
+        public List<FundDto>? Sammlung { get; set; }
+        public int NaechsteNr { get; set; } = 1;
+
+        public static FundeDto? Von(Fundbuero f) => f.Gegraben.Count == 0 && f.Offen.Count == 0 && f.Sammlung.Count == 0 ? null : new()
+        {
+            Gegraben = f.Gegraben.Select(g => $"{g.X}:{g.Stockwerk}").ToList(),
+            Offen = f.Offen.Select(FundDto.Von).ToList(),
+            Sammlung = f.Sammlung.Select(FundDto.Von).ToList(),
+            NaechsteNr = f.NaechsteNr,
+        };
+
+        public static void Laden(FundeDto? dto, Fundbuero f)
+        {
+            var gegraben = (dto?.Gegraben ?? new()).Select(s => s.Split(':'))
+                .Where(t => t.Length == 2 && int.TryParse(t[0], out _) && int.TryParse(t[1], out _))
+                .Select(t => (int.Parse(t[0]), int.Parse(t[1])));
+            f.Setzen(gegraben, (dto?.Offen ?? new()).Select(x => x.Fund()), (dto?.Sammlung ?? new()).Select(x => x.Fund()), dto?.NaechsteNr ?? 1);
+        }
+    }
+
+    private sealed class FundDto
+    {
+        public int Nr { get; set; }
+        public string Art { get; set; } = "";
+        public int X { get; set; }
+        public int Stockwerk { get; set; }
+
+        public static FundDto Von(Fund f) => new() { Nr = f.Nr, Art = f.ArtId, X = f.XM, Stockwerk = f.Stockwerk };
+
+        public Fund Fund() => new(Nr, Art, X, Stockwerk);
     }
 
     private sealed class BodenDto

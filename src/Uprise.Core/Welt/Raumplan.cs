@@ -274,7 +274,11 @@ public sealed class Raumplan
         if (r.Stockwerk >= 0) return;
         int h = Katalog.RaumhoeheM;
         _bw.Grundstueck.Graben(r.VonM, r.BisM, -r.DeckeM(h), -r.BodenM(h));
+        Ausgehoben?.Invoke(r);
     }
+
+    /// <summary>Ein Kellerraum ist fertig ausgehoben (für Funde, Teil D).</summary>
+    public event Action<Raum>? Ausgehoben;
 
     /// <summary>Entfernt einen Raum ohne Erstattung (abgebrochene Baustelle).</summary>
     public bool Entfernen(int id)

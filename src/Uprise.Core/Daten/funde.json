@@ -1,0 +1,11 @@
+{
+  "quelle": "Paket Welt und Untergrund, Teil D (Leyla, Norman R29-2 21.12.2026: ausstellen oder verkaufen; W1, W2)",
+  "arten": [
+    { "id": "oel", "name": "Ölader", "wertEuro": 1500, "ausstellbar": false, "chance": 0.003, "abTiefeM": 9, "boeden": ["fels", "kies"], "text": "Ein schwarzer Schimmer im Gestein: eine kleine Ölader. Eine Ölfirma kauft das Bohrrecht." },
+    { "id": "artefakt", "name": "Artefakt", "wertEuro": 700, "ausstellbar": true, "chance": 0.006, "abTiefeM": 3, "boeden": ["lehm", "moor", "sand"], "text": "Ein verziertes Stück aus alter Zeit. Das Museum würde es nehmen – oder es kommt in eine Vitrine." },
+    { "id": "fossil", "name": "Fossil", "wertEuro": 400, "ausstellbar": true, "chance": 0.01, "abTiefeM": 6, "boeden": ["lehm", "sand", "fels", "kies"], "text": "Ein versteinerter Abdruck, Millionen Jahre alt." },
+    { "id": "muenzen", "name": "Münzschatz", "wertEuro": 250, "ausstellbar": true, "chance": 0.015, "abTiefeM": 0, "boeden": ["lehm", "sand", "kies"], "text": "Ein Tonkrug voller alter Münzen." },
+    { "id": "scherben", "name": "Tonscherben", "wertEuro": 40, "ausstellbar": true, "chance": 0.04, "abTiefeM": 0, "boeden": ["lehm", "sand", "kies", "moor"], "text": "Ein paar alte Tonscherben. Nett anzusehen, viel wert sind sie nicht." }
+  ],
+  "vitrine": { "raumart": "vitrine", "rufJeVitrine": 0.05, "hoechstens": 3, "freizeit": 10, "reichweiteWegmeter": 15 }
+}

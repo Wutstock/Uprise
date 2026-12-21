@@ -216,6 +216,7 @@ public partial class Hauptszene : Node2D
             LeitungenPruefen();
         };
         _welt.Leitungen.Geaendert += () => _ansicht.QueueRedraw();
+        _welt.Funde.Geaendert += () => { _ui.FundZeigen(_welt.Funde); _ansicht.QueueRedraw(); };
         _ui.AbreissenGedrueckt += _abriss.Auswahl;
         _ui.ReparierenGedrueckt += Reparieren;
         _ui.EinbauenGedrueckt += ort =>

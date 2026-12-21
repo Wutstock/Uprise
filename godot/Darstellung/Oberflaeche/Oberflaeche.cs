@@ -19,6 +19,7 @@ public partial class Oberflaeche : CanvasLayer
     private readonly Pauseanzeige _pause = new();
     private readonly Warnkarte _warnung = new();
     private readonly Rueckfrage _rueckfrage = new();
+    private readonly Fundfenster _fundfenster = new();
     private readonly Werkzeugleiste _werkzeuge = new();
     private readonly Infofenster _info = new();
     private readonly Infofenster _angeheftet = new(angeheftet: true);
@@ -141,6 +142,7 @@ public partial class Oberflaeche : CanvasLayer
         AddChild(_pause);
         AddChild(_warnung);
         AddChild(_rueckfrage);
+        AddChild(_fundfenster);
         // Oben links stapeln sich Tipp, „Raum einrichten“ und Statik-Legende untereinander, statt sich zu verdecken (T-23).
         var linksOben = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         linksOben.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopLeft);
@@ -373,6 +375,10 @@ public partial class Oberflaeche : CanvasLayer
     internal Vector2 StatikKnopfMitte => _kopf.StatikKnopfMitte;
     internal Vector2 TempoKnopfMitte(int tempo) => _uhr.TempoKnopfMitte(tempo);
     internal bool RueckfrageOffen => _rueckfrage.Visible;
+
+    /// <summary>Fund beim Graben (Teil D): Fenster mit „Ausstellen“ / „Verkaufen“.</summary>
+    public void FundZeigen(Uprise.Core.Welt.Fundbuero buero) => _fundfenster.Zeigen(buero);
+    internal Fundfenster Fundfenster => _fundfenster;
     internal string WarnungText => _warnung.Text;
     internal string MeldungText => _meldung.Text;
     internal void RueckfrageBeantworten(bool ja) => _rueckfrage.Beantworten(ja);

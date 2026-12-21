@@ -11,7 +11,7 @@ import zlib
 from PIL import ImageOps
 
 import moebel as m
-from pixel import P, PPM, RAUM_H, TAPETEN, DECKEN, Leinwand, licht_anwenden, konturen_schaerfen, hexc
+from pixel import P, PPM, RAUM_H, TAPETEN, DECKEN, Leinwand, licht_anwenden, konturen_schaerfen, hexc, heller
 
 STUFEN = ['neu', 'gebraucht', 'verwittert', 'kaputt']
 GRUNDHELLIGKEIT = {'neu': 0.46, 'gebraucht': 0.42, 'verwittert': 0.35, 'kaputt': 0.27}
@@ -30,6 +30,8 @@ def wand_waehlen(art, variante):
     muster = rng.choice(['streifen', 'punkte', 'rauten', 'blumen', 'glatt'])
     if art.startswith('technik') or art == 'aufzug':
         return {'art': 'beton'}
+    if art == 'vitrine':
+        return {'art': 'tapete+holz', 'tapete': TAPETEN['taube' if variante % 2 == 0 else 'beige'], 'muster': 'streifen', 'hoehe': 16}
     if art in ('abstellraum', 'treppe'):
         return {'art': 'holz', 'ramp': P['wood_light'] if variante % 2 == 0 else P['wood'][1:], 'brett': 7}
     if art == 'gemeinschaftsbad':
@@ -324,6 +326,31 @@ def abstellraum(r):
     r.lichter += m.deckenlampe(r.cv, r.w // 2, 0, rng, an=not r.kaputt)
 
 
+def vitrine(r):
+    """Vitrine (Paket Welt und Untergrund, Teil D): Sockel aus Holz, Glaskasten mit Fund, Strahler von oben.
+    Was genau darin steht, zeichnet das Spiel nicht einzeln (ein Bild fuer alle Funde)."""
+    rng = r.rng
+    cv, fy = r.cv, r.fy
+    for i in range(max(1, r.breite_m)):
+        x = r.mx(i * PPM + 4, 24)
+        W = P['wood_dark']
+        cv.rect(x, fy - 22, 24, 22, W[2]); cv.outline(x + 2, fy - 19, 20, 15, W[1]); cv.hline(x, fy - 22, 24, W[3])
+        # Glaskasten: Rahmen aus Messing, Glas leicht blaeulich
+        gx, gy, gw, gh = x + 1, fy - 46, 22, 24
+        for yy in range(gy + 1, gy + gh):
+            for xx in range(gx + 1, gx + gw - 1):
+                cv.tint(xx, yy, hexc('cfe6ee'), 0.25)
+        messing = hexc('b8963c')
+        cv.outline(gx, gy, gw, gh, messing); cv.hline(gx, gy, gw, heller(messing, 30))
+        # Fund: kleine Vase/Krug in Ocker, mit Glanz
+        vx = gx + gw // 2 - 3
+        cv.rect(vx, fy - 34, 6, 10, hexc('9c6a2c')); cv.rect(vx + 1, fy - 37, 4, 3, hexc('86581e'))
+        cv.vline(vx + 1, fy - 33, 7, hexc('d0a050')); cv.p(vx + 4, fy - 31, hexc('5c3a14'))
+        # Lichtreflex auf dem Glas
+        cv.vline(gx + 3, gy + 3, 8, hexc('f4fbff')); cv.vline(gx + 4, gy + 5, 4, hexc('f4fbff'))
+        r.lichter += m.deckenlampe(cv, x + 12, 0, rng, an=not r.kaputt)
+
+
 def technik(r):
     """Technikraum (Stufe 0.8, Norman R19): leerer Betonraum mit Schaltkasten; die Einbauten (Generator, Tank, Pumpe)
     zeichnet das Spiel als eigene Bilder darueber, je nach Einbau und Stufe (siehe einbau_bild)."""
@@ -464,6 +491,7 @@ EINRICHTUNG = {
     'restaurant': restaurant,
     'technikraum': technik,
     'aufzug': aufzug,
+    'vitrine': vitrine,
 }
 
 
