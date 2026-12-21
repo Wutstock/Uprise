@@ -54,6 +54,7 @@ public partial class Forschungsschlange : VBoxContainer
             var text = new Label
             {
                 Text = T("{0}. {1}", i + 1, texte[i]), MouseFilter = MouseFilterEnum.Pass, SizeFlagsHorizontal = SizeFlags.ExpandFill,
+                CustomMinimumSize = new Vector2(150, 0), // T-209: ohne Mindestbreite blieb vom Namen nur „1. S“
                 ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis, TooltipText = texte[i],
             };
             if (!_mitTitel) UiBaukasten.SchriftSetzen(text, 13);

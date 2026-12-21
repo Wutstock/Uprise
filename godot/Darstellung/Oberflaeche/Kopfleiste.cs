@@ -45,6 +45,7 @@ public partial class Kopfleiste : PanelContainer
             T("Ansichten wählen: Normal, Statik und im Motel Geld.\n{0} kurz antippen = zwischen Normal und der letzten Ansicht wechseln, {0} halten = Liste.\n", Tastenbelegung.Name(Tastenbelegung.StatikAnsicht)) +
             T("Statik färbt jedes Teil danach, wie viel Prozent seiner Kraft es braucht:\ngrün unter 70 %, gelb bis 85 %, orange bis 100 %, rot = überlastet."),
             () => AnsichtenGedrueckt?.Invoke());
+        _statikKnopf.CustomMinimumSize = new Vector2(220, 0); // Normans Test 0.9 Teil 2: Leiste springt nicht beim Ansichtswechsel
         zeile.AddChild(_statikKnopf);
         _verformungKnopf = Knopf(T("Verformung (V)"),
             T("Zeichnet den Bau verbogen, so wie er unter der Last nachgibt – stark übertrieben, damit man es sieht."),

@@ -104,12 +104,21 @@ internal sealed class Personalsteuerung
     {
         var p = _welt.Forschung.Regeln.Finde(id);
         if (p is null) return;
+        // T-207 (Normans Test 0.9 Teil 2): Starten und Abbrechen erst nach Rückfrage.
         if (!einreihen)
         {
-            if (_welt.Forschung.Abbrechen(id)) _ui.Meldung(T("Forschung „{0}“ abgebrochen, das Geld ist zurück.", p.Name));
+            _ui.Rueckfrage(T("Forschung „{0}“ abbrechen? Der Fortschritt geht verloren, das Geld ({1}) kommt zurück.", p.Name, Mass.Euro(p.Euro)),
+                () =>
+                {
+                    if (_welt.Forschung.Abbrechen(id)) _ui.Meldung(T("Forschung „{0}“ abgebrochen, das Geld ist zurück.", p.Name));
+                }, T("Forschung abbrechen?"), T("Abbrechen"));
             return;
         }
-        if (_welt.Forschung.Einreihen(id, out var grund)) _ui.Meldung(T("Forschung „{0}“ eingereiht ({1}).", p.Name, Mass.Euro(p.Euro)));
-        else _ui.Meldung(grund ?? T("Geht nicht."), fehler: true);
+        _ui.Rueckfrage(T("Forschung „{0}“ für {1} in die Warteschlange stellen? Bezahlt wird sofort.", p.Name, Mass.Euro(p.Euro)),
+            () =>
+            {
+                if (_welt.Forschung.Einreihen(id, out var grund)) _ui.Meldung(T("Forschung „{0}“ eingereiht ({1}).", p.Name, Mass.Euro(p.Euro)));
+                else _ui.Meldung(grund ?? T("Geht nicht."), fehler: true);
+            }, T("Forschung starten?"), T("Starten"));
     }
 }

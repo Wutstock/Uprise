@@ -334,7 +334,8 @@ public partial class Oberflaeche : CanvasLayer
     public void Meldung(string text, bool fehler = false) => _meldung.Zeigen(text, fehler);
     public void CursorHinweis(string? text, Vector2 position, bool ok) => _hinweis.Zeigen(text, position, ok);
     public void Warnung(Meldung m, bool gebremst) => _warnung.Zeigen(m, gebremst);
-    public void Rueckfrage(string text, Action ja) => _rueckfrage.Fragen(text, ja);
+    public void Rueckfrage(string text, Action ja, string? titel = null, string? jaText = null) =>
+        _rueckfrage.Fragen(text, ja, titel, jaText);
     public void RaumAnbieten(Raumplan plan, IReadOnlyList<Raumangebot> angebote, Action<Raumangebot> gewaehlt, Action abgebrochen,
         bool mitStelle = true, string material = "Holz", Action<Stuetzenplan>? stuetzenGeaendert = null, string? versorgung = null) =>
         _raumfenster.Anbieten(plan, angebote, gewaehlt, abgebrochen, mitStelle, material, stuetzenGeaendert, versorgung);

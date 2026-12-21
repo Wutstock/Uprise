@@ -27,6 +27,12 @@ public sealed record Gewinnrechnung(IReadOnlyList<GuvPosten> Ertraege, IReadOnly
         {
             double plus = kasse.Summe(vonTag, bisTag, b => b.Gruppe == g && b.Betrag > 0);
             double minus = -kasse.Summe(vonTag, bisTag, b => b.Gruppe == g && b.Betrag < 0);
+            if (g == Buchungsgruppe.Forschung)
+            {
+                // Normans Test 0.9 Teil 2: Geld für abgebrochene Forschung ist kein Ertrag, es mindert nur die Forschungskosten.
+                double netto = plus - minus;
+                (plus, minus) = netto >= 0 ? (netto, 0.0) : (0.0, -netto);
+            }
             if (plus > 0) ertraege.Add(new GuvPosten(Name(g, true), plus));
             if (minus > 0) aufwand.Add(new GuvPosten(Name(g, false), minus));
         }
