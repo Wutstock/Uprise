@@ -1,8 +1,8 @@
 # Bauplan Paket „Welt und Untergrund“
 
-**Fassung 0.1 · 21.12.2026** · Geschrieben: Felix (Technik) · Gegengeprüft: Leyla (Inhalt, Zahlen) ✅ · Bilder: Emre · Freigabe: Norman 🔴
+**Fassung 0.2 · 21.12.2026** · Geschrieben: Felix (Technik) · Gegengeprüft: Leyla (Inhalt, Zahlen) ✅ · Bilder: Emre · Freigabe: Norman 🔴
 
-**Grundlage:** Konzept repo docs/Leyla_Inhalt/Konzept_Welt_und_Untergrund.md Fassung 0.2. Norman hat am 21.12.2026 entschieden: R29-1 Umfang „Ja, so“ ✅, R29-2 Funde „Ausstellen oder verkaufen“ ✅. Zum Grundwasser fehlt noch R30 🔴.
+**Grundlage:** Konzept repo docs/Leyla_Inhalt/Konzept_Welt_und_Untergrund.md Fassung 0.2. Norman hat am 21.12.2026 entschieden: R29-1 Umfang „Ja, so“ ✅, R29-2 Funde „Ausstellen oder verkaufen“ ✅. R30 Grundwasser „je Karte verschieden“ ✅.
 
 **Statuszeichen:** ✅ erledigt · 🟡 halboffen · 🔴 offen · ⏸ zurückgestellt · ⚪ nicht mehr benötigt
 
@@ -20,7 +20,7 @@ Der Boden wird ein eigener Spielteil. In jedem Spiel liegt er anders, und unter 
 | D | **Funde:** Je neu gegrabenem Meter eine Chance nach Schicht und Tiefe (funde.json). Meldung mit Bild und zwei Knöpfen: **Ausstellen** (Raumart „Vitrine“, 1 m, Ruf +, Freizeit + in der Nähe) oder **Verkaufen** (einmalig Geld). Ölader nur verkaufen. Funde im Spielstand | Leyla, Felix |
 | E | **Tiefgarage:** Raumart ab −1, ab 8 m breit. Je 2 m ein Stellplatz, der bei „Anbindung“ mehr zählt als einer auf dem Parkplatz. Forschung „Parkservice“ (1 Kraft, Komfort +) | Leyla, Felix |
 | F | **Facility-Bereich:** Technikraum nur unten, 2 Plätze je Meter statt 1 | Felix |
-| G | **Grundwasser:** nach R30 🔴 | Felix |
+| G | **Grundwasser** (R30 ✅ „je Karte verschieden“): Je Karte liegt der Grundwasserspiegel zufällig zwischen −2 und −5 (aus der Startzahl) und ist verdeckt wie der Boden; eine Bohrung zeigt ihn. Ein Kellerraum unter dem Spiegel ist ohne „Wasserhaltung“ nicht baubar; mit ihr braucht er eine Pumpe (Einbau im Technik-/Facility-Raum, 1 kW je Raum darunter). Fällt der Strom aus, läuft der Raum voll und ist gesperrt, bis wieder Strom da ist | Felix |
 | H | **Bilder:** Kies, Sand, Schichtgrenzen, verdeckter Boden („?“), Funde (5 kleine Bilder), Vitrine, Tiefgarage mit Autos, Facility | Emre |
 | I | **Balance:** 3 Jahre auf 6 Karten. Ziel: Karten fühlen sich verschieden an (Fundamentkosten streuen), aber keine Karte ist unspielbar; Funde bringen im Schnitt höchstens 10 % des Bau-Geldes | Leyla, Felix |
 
@@ -41,7 +41,7 @@ Der Boden wird ein eigener Spielteil. In jedem Spiel liegt er anders, und unter 
 | Bagger 1 | 10 | 200 € | Mauerwerk | Keller −2 |
 | Verbau | 12 | 250 € | Bagger 1 | −3, Sandgruben sicher |
 | Bodengutachten | 8 | 150 € | Bagger 1 | 5-m-Streifen aufdecken (150 € je Streifen) |
-| Wasserhaltung | 15 | 300 € | Verbau | nach R30 |
+| Wasserhaltung | 15 | 300 € | Verbau | Keller unter dem Grundwasser (mit Pumpe) |
 | Felsbohrer | 15 | 350 € | Verbau | −5, Fels zum normalen Preis |
 | Parkservice | 10 | 200 € | Bagger 1 | Parkservice in der Tiefgarage |
 
