@@ -1,6 +1,6 @@
 # Konzept „Welt und Untergrund“ (Paket nach Stufe 0.9b)
 
-**Fassung 0.2 · 21.12.2026** · Geschrieben: Leyla (Inhalt) · Gegengeprüft: Felix (Technik, machbar) ✅ · Bilder: Emre (später) · Freigabe: Norman ✅ Umfang und Funde (R29, 21.12.2026), 🔴 Grundwasser (R30)
+**Fassung 1.0 · 21.12.2026** · Geschrieben: Leyla (Inhalt) · Gegengeprüft: Felix (Technik, machbar) ✅ · Bilder: Emre (später) · Freigabe: Norman ✅ Umfang und Funde (R29, 21.12.2026), ✅ Grundwasser (R30, 21.12.2026)
 
 **Statuszeichen:** ✅ erledigt · 🟡 halboffen · 🔴 offen · ⏸ zurückgestellt · ⚪ nicht mehr benötigt
 
@@ -54,7 +54,7 @@ U-Bahn, Serverraum und Ölförderung kommen später (andere Pakete).
 
 - **Kosten:** Aushub je Meter × Faktor der Schicht, die man durchgräbt (heute schon für −1). Je tiefer, desto mehr: je Geschoss +50 %.
 - **Statik:** Ein Kellerraum zählt weiter als Fundament (R26-1). Tiefe Keller tragen besser: Ein Fuß über −2 oder tiefer steht praktisch auf der Schicht dort unten.
-- **Grundwasser** 🔴 (Vorschlag: ab −4 ohne Wasserhaltung läuft der Raum voll und ist gesperrt; Pumpe kostet Strom).
+- **Grundwasser** ✅ Norman 21.12.2026 (R30 „je Karte verschieden“): Der Spiegel liegt je Karte zufällig zwischen −2 und −5 und muss erbohrt werden. Darunter geht ein Keller nur mit „Wasserhaltung“ und Pumpe (Strom); ohne Strom läuft er voll.
 
 ## 5. Funde beim Graben – ✅ Norman 21.12.2026 (R29-2 „Ausstellen oder verkaufen“)
 
@@ -82,4 +82,4 @@ U-Bahn, Serverraum und Ölförderung kommen später (andere Pakete).
 
 - **R29-1 Umfang:** Paket wie oben (Boden-Zufall, verdeckt, −1 bis −5 mit Forschung, Funde, Tiefgarage und Facility). U-Bahn, Serverraum und Ölförderung später. **✅ Norman 21.12.2026: „Ja, so“.**
 - **R29-2 Funde:** ausstellen (Ruf und Freizeit) oder verkaufen, Öl nur verkaufen. **✅ Norman 21.12.2026: „Ausstellen oder verkaufen“.**
-- **R30 Grundwasser** 🔴 (Abschnitt 4). Danach die Zahlen im Bauplan.
+- **R30 Grundwasser:** **✅ Norman 21.12.2026: „Grundwasser je Karte verschieden“.**
