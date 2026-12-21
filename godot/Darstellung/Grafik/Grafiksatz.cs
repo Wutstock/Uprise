@@ -101,6 +101,18 @@ public sealed class Grafiksatz
         return null;
     }
 
+    /// <summary>Größe eines Fundbilds in funde.png (Paket Welt und Untergrund, Teil H; werkzeuge/grafik/funde.py).</summary>
+    public const int FundGroesse = 24;
+
+    /// <summary>Bild des Funds an dieser Stelle der Fundliste (Reihenfolge wie funde.json); null = nicht gezeichnet.</summary>
+    public Bildausschnitt? Fund(int index)
+    {
+        if (index < 0 || !ResourceLoader.Exists(Pfad + "funde.png")) return null;
+        var bild = Bild("funde.png");
+        if ((index + 1) * FundGroesse > bild.GetWidth()) return null;
+        return new Bildausschnitt(bild, new Rect2(index * FundGroesse, 0, FundGroesse, FundGroesse));
+    }
+
     private Texture2D Bild(string datei)
     {
         if (!_bilder.TryGetValue(datei, out var t))

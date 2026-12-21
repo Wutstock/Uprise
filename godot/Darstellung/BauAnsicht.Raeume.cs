@@ -61,6 +61,19 @@ public partial class BauAnsicht
     /// <summary>Warnzeichen an den Engstellen des angebotenen Raums zeigen (nach „Statik-Grundlagen“, im Sandkasten immer).</summary>
     public bool EngstellenZeigen { get; set; } = true;
 
+    /// <summary>Welcher Fund in einer Vitrine steht (Index in funde.json) oder null (Paket Welt und Untergrund, Teil H).</summary>
+    public Func<Raum, int?>? VitrinenFund { get; set; }
+
+    /// <summary>Fund im Glaskasten der Vitrine (erster Meter): deckt die Vase im Raumbild ab.</summary>
+    private void ZeichneFund(Bildausschnitt fund, Rect2 flaeche)
+    {
+        float s = flaeche.Size.Y / 80f; // Raumbild: 80 px hoch
+        var glas = new Rect2(flaeche.Position.X + 6 * s, flaeche.End.Y - 45 * s, 20 * s, 22 * s);
+        DrawRect(glas, new Color("b9d2da"));
+        float g = 18 * s;
+        DrawTextureRectRegion(fund.Bild, new Rect2(glas.GetCenter().X - g / 2, glas.End.Y - g - 1 * s, g, g), fund.Bereich);
+    }
+
     private void ZeichneRaeume()
     {
         if (Raeume is null) return;
@@ -116,6 +129,8 @@ public partial class BauAnsicht
                 else DrawRect(flaeche, new Color(0.1f, 0.1f, 0.1f, 0.45f));
                 Text(namensOrt + new Vector2(0, 14 / Kamera.Faktor), Passend(T("gesperrt (Ofenfeuer)"), platz, 13), 13, KaputtSchrift);
             }
+            if (VitrinenFund?.Invoke(r) is int fundIndex && Grafik?.Fund(fundIndex) is { } fundBild)
+                ZeichneFund(fundBild, flaeche);
             if (einfaerbung is { Text.Length: > 0 } et)
                 Text(flaeche.GetCenter() + new Vector2(0, 12 / Kamera.Faktor), Passend(et.Text, platz, 12), 12, Colors.White);
             else if (ZustandAnsicht)

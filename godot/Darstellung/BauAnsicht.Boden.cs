@@ -104,7 +104,26 @@ public partial class BauAnsicht
                 }
             }
         }
+        if (!BodenZeigen && !boden.AllesAufgedeckt) ZeichneVerdeckt(boden, sicht);
         DrawRect(new Rect2(sicht.Position.X, 0, sicht.Size.X, 4), new Color("5d7a3a"));
+    }
+
+    /// <summary>Verdeckter Boden (Teil H): ein blasses „?“ je Feld von 5 m × 5 m, in dem noch nichts aufgedeckt ist.</summary>
+    private void ZeichneVerdeckt(Bodenkarte boden, Rect2 sicht)
+    {
+        float m = Mass.PixelJeMeter, k = Kamera!.Faktor;
+        if (5 * m * k < 40) return; // zu weit weg: nur Unruhe
+        const int feld = 5;
+        for (int x = 0; x < boden.BreiteMeter; x += feld)
+            for (int t = 0; t < 15; t += feld)
+            {
+                var mitte = new Vector2((x + feld / 2f) * m, (t + feld / 2f) * m);
+                if (!sicht.HasPoint(mitte)) continue;
+                bool bekannt = false;
+                for (int xx = x; xx < Math.Min(boden.BreiteMeter, x + feld) && !bekannt; xx++)
+                    for (int tt = t; tt < t + feld && !bekannt; tt++) bekannt = boden.IstAufgedeckt(xx, tt);
+                if (!bekannt) Text(mitte, "?", 22, new Color(1, 1, 1, 0.18f));
+            }
     }
 
     private static readonly Color Grundwasserfarbe = new("3a78d8");
@@ -135,6 +154,9 @@ public partial class BauAnsicht
                 DrawRect(r, new Color(art.Farbe));
                 // Krume, damit man die Bodenart auch ohne Farbe erkennt.
                 ZeichneBodenmuster(art.Id, r);
+                // Schichtgrenze (Teil H): dunkle Linie, wo die nächste Schicht beginnt.
+                if (unten < bisM && unten < Schicht.Endlos)
+                    DrawLine(new Vector2(x0, y1), new Vector2(x1, y1), new Color(0, 0, 0, 0.35f), 2 / k);
                 if (beschriften && y1 - y0 >= 0.8f * m && (x1 - x0) * k > 60)
                     Text(new Vector2((x0 + x1) / 2, y0 + 18 / k), art.Name, 13, new Color(1, 1, 1, 0.85f));
             }
@@ -158,6 +180,21 @@ public partial class BauAnsicht
                 for (float y = r.Position.Y + m * 0.3f; y < r.End.Y; y += m * 0.6f)
                     for (float x = r.Position.X; x < r.End.X - m * 0.25f; x += m * 0.5f)
                         DrawLine(new Vector2(x, y), new Vector2(x + m * 0.25f, y - m * 0.1f), punkt, -1);
+                break;
+            case "kies": // Kiesel: kleine helle und dunkle Steinchen
+                var hell = new Color(1, 1, 1, 0.22f);
+                for (float x = r.Position.X + m * 0.15f; x < r.End.X - 3; x += m * 0.35f)
+                    for (float y = r.Position.Y + m * 0.15f; y < r.End.Y - 2; y += m * 0.3f)
+                    {
+                        float versatz = ((int)(x * 7 + y * 13) % 5) * 1.2f;
+                        DrawRect(new Rect2(x + versatz, y, 4, 3), punkt);
+                        DrawRect(new Rect2(x + versatz, y, 2, 1), hell);
+                    }
+                break;
+            case "sand": // Sand: feine, dichte Körner
+                for (float x = r.Position.X + m * 0.1f; x < r.End.X; x += m * 0.2f)
+                    for (float y = r.Position.Y + m * 0.1f + ((int)(x / (m * 0.2f)) % 2) * m * 0.1f; y < r.End.Y; y += m * 0.2f)
+                        DrawRect(new Rect2(x, y, 1, 1), punkt);
                 break;
             default: // Lehm: Punkte
                 for (float x = r.Position.X + m * 0.25f; x < r.End.X; x += m * 0.5f)

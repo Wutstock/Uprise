@@ -378,6 +378,9 @@ public partial class Oberflaeche : CanvasLayer
 
     /// <summary>Fund beim Graben (Teil D): Fenster mit „Ausstellen“ / „Verkaufen“.</summary>
     public void FundZeigen(Uprise.Core.Welt.Fundbuero buero) => _fundfenster.Zeigen(buero);
+
+    /// <summary>Bild zu einer Fundart (setzt die Hauptszene aus dem Grafiksatz).</summary>
+    public Func<string, Bildausschnitt?> Fundbild { set => _fundfenster.Bild = value; }
     internal Fundfenster Fundfenster => _fundfenster;
     internal string WarnungText => _warnung.Text;
     internal string MeldungText => _meldung.Text;
