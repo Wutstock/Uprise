@@ -735,7 +735,7 @@ Pacht;
 "Parkplatz
 {0} von {1} Stellplätzen, {2} gerade belegt. Jeder freie Stellplatz bringt etwa 0,3 Standardgäste am Tag; sie zahlen mehr als Rucksacktouristen und bleiben länger.";
 Parkplatz: {0} Stellplätze, {1} belegt;
-Passt nicht: braucht {0} Plätze, der Raum hat {1} (1 Platz je Meter).;
+Passt nicht: braucht {0} Plätze, der Raum hat {1} ({2:0.#} Platz je Meter).;
 Pause;
 Pause an/aus (Taste {0}). Das Spiel startet in Pause. Bauen geht auch in der Pause.;
 Pause beim Sprung zur Gefahr;
@@ -1220,6 +1220,7 @@ Der letzte Bericht steht in der Verwaltung.";
 {0} fehlt im Kern.;
 {0} fängt morgen an. Lohn: {1} am Tag.;
 {0} gebaut ({1} m, {2}).;
+{0} geht nur unter der Erde (Keller).;
 {0} geht nur zusammen mit {1}.;
 {0} gibt es nicht mehr zu kaufen.;
 {0} hängen in der Luft;

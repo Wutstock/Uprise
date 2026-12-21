@@ -6,12 +6,14 @@
     { "id": "imbiss", "name": "Imbiss", "grundlohn": 22, "aufgabe": "Betreibt den Imbiss. Ohne Imbisskraft bleibt er zu." },
     { "id": "koch", "name": "Küche", "grundlohn": 24, "forschung": "gastronomie1", "aufgabe": "Kocht im Restaurant. Ein Restaurant braucht zwei Kräfte, sonst bleibt es zu." },
     { "id": "forscher", "name": "Forschung", "grundlohn": 80, "aufgabe": "Forscht im Planungsbüro (3 Forschungspunkte am Tag)." },
+    { "id": "parkservice", "name": "Parkservice", "grundlohn": 18, "forschung": "parkservice", "aufgabe": "Parkt die Autos der Gäste in der Tiefgarage. Mit Parkservice fühlen sich alle Gäste wohler (Komfort +5)." },
     { "id": "reinigung", "name": "Reinigung", "grundlohn": 18, "forschung": "hauswirtschaft1", "aufgabe": "Putzt bis zu 8 Räume am Tag, zuerst die Zimmer. Braucht einen Abstellraum, sonst halb so schnell." }
   ],
   "arbeitsplaetze": {
     "rezeption": { "rolle": "rezeption", "kraefte": 1 },
     "imbiss": { "rolle": "imbiss", "kraefte": 1 },
     "restaurant": { "rolle": "koch", "kraefte": 2 },
+    "tiefgarage": { "rolle": "parkservice", "kraefte": 1 },
     "planungsbuero": { "rolle": "forscher", "nachBreite": true }
   },
   "_arbeitsplaetze": "Normans Test 0.9 (T-192): Reiter „Personal“ im Serviceraum mit leeren Plätzen (Plus öffnet die Bewerber dieser Rolle). Restaurant 2 Köche wie gaeste.json restaurant.kraefteJeRaum; Planungsbüro 1 Platz je planungsbueroMeterJePlatz.",

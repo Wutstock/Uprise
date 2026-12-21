@@ -86,7 +86,7 @@ public sealed class Raumbau
             if (art.Id != Einbauplan.Technikraum || Einbauplan is null) continue;
             foreach (var v in Technikausstattungen)
             {
-                string? grund = a.Grund ?? Einbauplan.PasstIn(bisM - vonM, v);
+                string? grund = a.Grund ?? Einbauplan.PasstIn(bisM - vonM, v, stockwerk);
                 liste.Add(a with { Grund = grund, Einbauten = v, AusbauEuro = a.AusbauEuro + Einbauplan.Preis(v) });
             }
         }
@@ -114,7 +114,7 @@ public sealed class Raumbau
         var (neu, mit, grund) = Tragwerk(vonM, bisM, stockwerk, materialId, positionen);
         grund = pruefung.Grund ?? stuetzen?.Grund ?? grund;
         if (grund is null && einbauten is { Count: > 0 } && Einbauplan is not null)
-            grund = artId != Einbauplan.Technikraum ? T("Einbauten gibt es nur im Technikraum.") : Einbauplan.PasstIn(bisM - vonM, einbauten);
+            grund = artId != Einbauplan.Technikraum ? T("Einbauten gibt es nur im Technikraum.") : Einbauplan.PasstIn(bisM - vonM, einbauten, stockwerk);
         var art = _plan.Katalog[artId];
         var tragwerk = neu.Aggregate(new Kennzahlen(), (s, b) => s + _bw.Katalog.Berechne(b));
         double voll = VollesTragwerk(vonM, bisM, stockwerk, materialId, positionen).Sum(b => _bw.Katalog.Berechne(b).PreisEuro);

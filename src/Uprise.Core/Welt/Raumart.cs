@@ -16,6 +16,9 @@ public sealed record Raumart(
     bool OhneZugang = false,
     string? Forschung = null)
 {
+    /// <summary>Nur unter der Erde (Tiefgarage, Paket Welt und Untergrund Teil E).</summary>
+    public bool NurKeller { get; init; }
+
     /// <summary>Braucht einen Weg für Gäste und Personal? Technikräume laufen von selbst (Normans Test 0.7b, N8).</summary>
     public bool BrauchtZugang => !OhneZugang;
 

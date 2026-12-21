@@ -52,6 +52,12 @@ public sealed class Einbauregeln
     /// <summary>R19-1 (Norman 13.12.2026): 1 Platz je Meter Breite.</summary>
     public double PlatzJeMeter { get; }
 
+    /// <summary>Facility-Bereich (Paket Welt und Untergrund, Teil F): Technikraum unter der Erde hat 2 Plätze je Meter.</summary>
+    public double FacilityPlatzJeMeter { get; private init; } = 2;
+
+    /// <summary>Plätze je Meter auf diesem Stockwerk.</summary>
+    public double PlaetzeJeMeter(int stockwerk) => stockwerk < 0 ? FacilityPlatzJeMeter : PlatzJeMeter;
+
     public IEnumerable<Einbauart> Technik => _arten.Values.Where(a => !a.IstZimmerteil);
 
     public IEnumerable<Einbauart> Zimmerteile => _arten.Values.Where(a => a.IstZimmerteil);
@@ -74,12 +80,13 @@ public sealed class Einbauregeln
                 var z = i < d.ZimmerStufen.Count ? d.ZimmerStufen[i] : new ZimmerstufeDto();
                 return new Einbaustufe(s.Name, z.Euro, s.Forschung, null, z.Komfort, z.Preis);
             }).ToList()));
-        return new Einbauregeln(technik.Concat(teile), d.PlatzJeMeter);
+        return new Einbauregeln(technik.Concat(teile), d.PlatzJeMeter) { FacilityPlatzJeMeter = d.FacilityPlatzJeMeter };
     }
 
     private sealed class DateiDto
     {
         public double PlatzJeMeter { get; set; } = 1;
+        public double FacilityPlatzJeMeter { get; set; } = 2;
         public List<ArtDto> Technik { get; set; } = new();
         public List<ArtDto> Zimmerteile { get; set; } = new();
         public List<ZimmerstufeDto> ZimmerStufen { get; set; } = new();

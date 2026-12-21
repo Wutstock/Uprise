@@ -1,6 +1,8 @@
 {
   "_hinweis": "Bauplan 0.8 (Konzept „Technik und Aufrüsten“, Norman R19/R20). Technikraum: 1 Platz je Meter Breite. Zimmerteile: Stufe 1 ist da, 2 und 3 per Forschung. Startwerte Leyla.",
   "platzJeMeter": 1,
+  "facilityPlatzJeMeter": 2,
+  "_facility": "Paket Welt und Untergrund, Teil F (Norman 21.12.2026): Technikraum unter der Erde = Facility-Bereich, 2 Plätze je Meter.",
   "technik": [
     { "id": "generator", "name": "Generator", "plaetze": 2, "euro": 400, "medium": "strom", "leistung": 10, "kostenJeTag": 3,
       "stufen": [ { "name": "Effizienz-Generator", "euro": 300, "kostenJeTag": 2 } ] },

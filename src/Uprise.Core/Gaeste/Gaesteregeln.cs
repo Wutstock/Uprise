@@ -57,6 +57,8 @@ public sealed class Gaesteregeln
     /// <summary>Lebenszeichen im Bild: Fensterlicht, Seufzer, sichtbare Schlange (Bauplan 0.7, Teil E).</summary>
     public LebenDto Leben { get; init; } = new();
     public AnbindungDto Anbindung { get; init; } = new();
+
+    public TiefgarageDto Tiefgarage { get; init; } = new();
     public SozialesDto Soziales { get; init; } = new();
     public RufDto Ruf { get; init; } = new();
     public double Neutral { get; init; } = 50;
@@ -98,6 +100,7 @@ public sealed class Gaesteregeln
             Warten = d.Warten,
             Leben = d.Leben,
             Anbindung = d.Anbindung,
+            Tiefgarage = d.Tiefgarage,
             Soziales = d.Soziales,
             Ruf = d.Ruf,
             Neutral = d.Neutral,
@@ -215,6 +218,16 @@ public sealed class Gaesteregeln
         public double Haltestelle { get; set; } = 50;
         public double HaltestelleStufe2 { get; set; } = 65;
         public double Parkplatz { get; set; } = 15;
+
+        /// <summary>Stellplatz in der Tiefgarage (Paket Welt und Untergrund, Teil E): zählt mehr als einer draußen.</summary>
+        public double Tiefgarage { get; set; } = 25;
+    }
+
+    /// <summary>Tiefgarage (Teil E): ein Stellplatz je 2 m, Parkservice hebt den Komfort aller Gäste.</summary>
+    public sealed class TiefgarageDto
+    {
+        public double MeterJeStellplatz { get; set; } = 2;
+        public double ParkserviceKomfort { get; set; } = 5;
     }
 
     /// <summary>Ruf wirkt (Stufe 0.6, Teil J): mehr Gäste und höhere Zahlungsbereitschaft bei gutem Ruf.</summary>
@@ -281,6 +294,7 @@ public sealed class Gaesteregeln
         public WartenDto Warten { get; set; } = new();
         public LebenDto Leben { get; set; } = new();
         public AnbindungDto Anbindung { get; set; } = new();
+        public TiefgarageDto Tiefgarage { get; set; } = new();
         public SozialesDto Soziales { get; set; } = new();
         public RufDto Ruf { get; set; } = new();
         public double Neutral { get; set; } = 50;
