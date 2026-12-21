@@ -278,7 +278,7 @@ public sealed class Spielwelt
         grund = null;
         if (Bauwerk.Boden.Gebohrt.Contains(meter)) return false;
         if (!Kasse.Bezahlen(Buchungsgruppe.Bau, Texte.Sprache.T("Probebohrung bei {0} m", meter), Betriebskosten.Saetze.Probebohrung, out grund)) return false;
-        return Bauwerk.Grundstueck.Bohren(meter);
+        return Bauwerk.Grundstueck.Bohren(meter, (int)Bauwerk.Regeln.BohrtiefeM);
     }
 
     /// <summary>

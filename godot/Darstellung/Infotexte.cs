@@ -32,8 +32,8 @@ internal static class Infotexte
             ? Math.Max(bauwerk.Setzungen.Fundament(fid).Links, bauwerk.Setzungen.Fundament(fid).Rechts)
             : bauwerk.Setzungen.Fuss(b.Start.X);
         bool bekannt = bodenAufgedeckt;
-        for (int m = g.XVon / 4; m <= (g.XBis - 1) / 4 && !bekannt; m++) bekannt = bauwerk.Boden.IstGebohrt(m);
-        if (g.XVon == g.XBis) bekannt = bekannt || bauwerk.Boden.IstGebohrt(g.XVon / 4);
+        for (int m = g.XVon / 4; m <= (g.XBis - 1) / 4 && !bekannt; m++) bekannt = bauwerk.Boden.IstAufgedeckt(m, 0);
+        if (g.XVon == g.XBis) bekannt = bekannt || bauwerk.Boden.IstAufgedeckt(g.XVon / 4, 0);
         return Infofenster.GruendungText(g, bekannt, setzung);
     }
 

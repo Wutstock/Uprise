@@ -1,6 +1,7 @@
 using static Uprise.Core.Texte.Sprache;
 using Godot;
 using Uprise.Core;
+using Uprise.Core.Boden;
 using Uprise.Core.Versagen;
 
 namespace Uprise.Darstellung;
@@ -57,49 +58,82 @@ public partial class BauAnsicht
         DrawSetTransformMatrix(_basis);
     }
 
-    /// <summary>Bodenschichten: ganz mit „Boden zeigen“, sonst nur die gebohrten Meter (Probebohrung, Bauplan 4.6).</summary>
+    /// <summary>
+    /// Bodenschichten: ganz mit „Boden zeigen“ (Sandkasten), sonst nur die aufgedeckten Felder von 1 m × 1 m
+    /// (Bohrung, Graben, Gutachten; Paket Welt und Untergrund, Teil B).
+    /// </summary>
     private void ZeichneBodenschichten(Rect2 sicht)
     {
         if (Bauwerk is null || sicht.End.Y <= 0) return;
         var boden = Bauwerk.Boden;
         var regeln = Bauwerk.Regeln;
         float m = Mass.PixelJeMeter, k = Kamera!.Faktor;
-        float tiefe = (float)regeln.BohrtiefeM * m;
+        int tiefeM = BodenZeigen || boden.AllesAufgedeckt ? (int)regeln.BohrtiefeM : SichtbareTiefe(boden, (int)regeln.BohrtiefeM);
+        float tiefe = tiefeM * m;
         foreach (var abschnitt in boden.Abschnitte)
         {
+            float ax0 = abschnitt.VonMeter * m, ax1 = abschnitt.BisMeter * m;
+            if (ax1 < sicht.Position.X || ax0 > sicht.End.X) continue;
+            if (BodenZeigen || boden.AllesAufgedeckt)
+            {
+                ZeichneSaeule(abschnitt, ax0, ax1, 0, tiefeM, beschriften: true);
+                continue;
+            }
             for (int meter = abschnitt.VonMeter; meter < abschnitt.BisMeter; meter++)
             {
-                bool gebohrt = boden.IstGebohrt(meter);
-                if (!BodenZeigen && !gebohrt) continue;
-                // Mit „Boden zeigen“ ganze Abschnitte am Stueck zeichnen, sonst Meter fuer Meter.
-                int bis = BodenZeigen ? abschnitt.BisMeter : meter + 1;
-                float x0 = meter * m, x1 = bis * m;
-                if (x1 < sicht.Position.X || x0 > sicht.End.X) { meter = bis - 1; continue; }
-                double von = 0;
-                foreach (var s in abschnitt.Schichten)
+                float x0 = meter * m, x1 = x0 + m;
+                if (x1 < sicht.Position.X || x0 > sicht.End.X) continue;
+                // Zusammenhaengende aufgedeckte Tiefen am Stueck zeichnen.
+                for (int t = 0; t < tiefeM; t++)
                 {
-                    float y0 = (float)von * m, y1 = Math.Min(tiefe, (float)s.BisTiefeM * m);
-                    if (y1 > y0)
-                    {
-                        var art = regeln.Bodenart(s.ArtId);
-                        DrawRect(new Rect2(x0, y0, x1 - x0, y1 - y0), new Color(art.Farbe));
-                        // Krume, damit man die Bodenart auch ohne Farbe erkennt.
-                        ZeichneBodenmuster(art.Id, new Rect2(x0, y0, x1 - x0, y1 - y0));
-                        if (BodenZeigen && y1 - y0 >= 0.8f * m && (x1 - x0) * k > 60)
-                            Text(new Vector2((x0 + x1) / 2, y0 + 18 / k), art.Name, 13, new Color(1, 1, 1, 0.85f));
-                    }
-                    von = s.BisTiefeM;
-                    if (von * m >= tiefe) break;
+                    if (!boden.IstAufgedeckt(meter, t)) continue;
+                    int bis = t + 1;
+                    while (bis < tiefeM && boden.IstAufgedeckt(meter, bis)) bis++;
+                    ZeichneSaeule(abschnitt, x0, x1, t, bis, beschriften: false);
+                    t = bis - 1;
                 }
-                if (gebohrt && !BodenZeigen)
+                if (boden.IstGebohrt(meter))
                 {
-                    DrawRect(new Rect2(x0, 0, x1 - x0, tiefe), BohrRand, false, 2 / k);
+                    DrawRect(new Rect2(x0, 0, m, (float)regeln.BohrtiefeM * m), BohrRand, false, 2 / k);
                     DrawLine(new Vector2(x0 + m / 2, -0.3f * m), new Vector2(x0 + m / 2, 0.1f * m), BohrRand, 3 / k);
                 }
-                meter = bis - 1;
             }
         }
         DrawRect(new Rect2(sicht.Position.X, 0, sicht.Size.X, 4), new Color("5d7a3a"));
+    }
+
+    /// <summary>Wie tief aufgedeckt wurde (mindestens die Bohrtiefe), damit tiefe Gruben ganz zu sehen sind.</summary>
+    private static int SichtbareTiefe(Bodenkarte boden, int mindestens)
+    {
+        int tiefe = mindestens;
+        foreach (ulong bits in boden.Aufgedeckt.Values)
+            tiefe = Math.Max(tiefe, 64 - System.Numerics.BitOperations.LeadingZeroCount(bits));
+        return tiefe;
+    }
+
+    /// <summary>Schichten eines Abschnitts zwischen zwei Tiefen (ganze Meter) als Rechtecke mit Muster.</summary>
+    private void ZeichneSaeule(Bodenabschnitt abschnitt, float x0, float x1, int vonM, int bisM, bool beschriften)
+    {
+        var regeln = Bauwerk!.Regeln;
+        float m = Mass.PixelJeMeter, k = Kamera!.Faktor;
+        double oben = 0;
+        foreach (var s in abschnitt.Schichten)
+        {
+            double unten = s.BisTiefeM;
+            float y0 = (float)Math.Max(oben, vonM) * m, y1 = (float)Math.Min(unten, bisM) * m;
+            if (y1 > y0)
+            {
+                var art = regeln.Bodenart(s.ArtId);
+                var r = new Rect2(x0, y0, x1 - x0, y1 - y0);
+                DrawRect(r, new Color(art.Farbe));
+                // Krume, damit man die Bodenart auch ohne Farbe erkennt.
+                ZeichneBodenmuster(art.Id, r);
+                if (beschriften && y1 - y0 >= 0.8f * m && (x1 - x0) * k > 60)
+                    Text(new Vector2((x0 + x1) / 2, y0 + 18 / k), art.Name, 13, new Color(1, 1, 1, 0.85f));
+            }
+            oben = unten;
+            if (oben >= bisM) break;
+        }
     }
 
     private void ZeichneBodenmuster(string art, Rect2 r)

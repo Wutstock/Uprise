@@ -139,6 +139,7 @@ public static class Spielstand
                     Schichten = a.Schichten.Select(x => new SchichtDto { Art = x.ArtId, Bis = x.BisTiefeM }).ToList(),
                 }).ToList(),
                 Gebohrt = bauwerk.Boden.Gebohrt.Count > 0 ? bauwerk.Boden.Gebohrt.ToList() : null,
+                Aufgedeckt = bauwerk.Boden.AllesAufgedeckt ? null : new Dictionary<int, ulong>(bauwerk.Boden.Aufgedeckt),
             },
             Setzungen = SetzungenDto.Von(bauwerk),
             Schaden = bauwerk.Schaden.Any(kv => bauwerk.Finde(kv.Key) is not null)
@@ -231,7 +232,8 @@ public static class Spielstand
             boden = dto.Boden?.Abschnitte is { Count: > 0 } abschnitte
                 ? new Bodenkarte(abschnitte.Select(a => new Bodenabschnitt(a.Von, a.Bis,
                     (a.Schichten ?? new()).Select(x => new Schicht(PruefeArt(x.Art, bauwerk.Regeln), x.Bis)).ToList())),
-                    dto.Boden.Startzahl, dto.Boden.Gebohrt)
+                    dto.Boden.Startzahl, dto.Boden.Gebohrt, dto.Boden.Aufgedeckt,
+                    allesAufgedeckt: dto.Boden.Aufgedeckt is null) // W3: alte Staende kennen ihren Boden
                 : Bodenkarte.Zufall(0, bauwerk.Regeln);
         }
         catch (ArgumentException ex)
@@ -814,6 +816,10 @@ public static class Spielstand
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<int>? Gebohrt { get; set; }
+
+        /// <summary>Aufgedeckte Felder je Meter als Bitfeld (Teil B); fehlt in alten Staenden = alles bekannt.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public Dictionary<int, ulong>? Aufgedeckt { get; set; }
     }
 
     private sealed class AbschnittDto
