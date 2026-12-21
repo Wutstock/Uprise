@@ -1,0 +1,13 @@
+{
+  "quelle": "Bauplan Welt und Untergrund 0.2, Teil A (Zahlen Leyla, Norman freigegeben 21.12.2026)",
+  "abschnittBreiteMinM": 6,
+  "abschnittBreiteMaxM": 14,
+  "felstiefeMinM": 4,
+  "felstiefeMaxM": 12,
+  "felstiefeStreuungM": 1,
+  "weicheSchichtenMin": 2,
+  "weicheSchichtenMax": 4,
+  "weicheArten": { "lehm": 5, "sand": 3, "kies": 2 },
+  "unten": "fels",
+  "moorlinsen": { "anzahlMin": 1, "anzahlMax": 2, "breiteMinM": 3, "breiteMaxM": 5, "dickeMinM": 1, "dickeMaxM": 3, "abstandMotelM": 1 }
+}

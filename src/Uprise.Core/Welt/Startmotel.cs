@@ -8,20 +8,13 @@ namespace Uprise.Core.Welt;
 /// </summary>
 public static class Startmotel
 {
-    /// <summary>Lehm ueber die ganze Breite, an einer zufaelligen Stelle rechts vom Motel eine Moorlinse.</summary>
-    public static Bodenkarte Grundstueck(Startwerte s, int startzahl)
-    {
-        var zufall = new Random(startzahl);
-        var l = s.Moorlinse;
-        int breite = zufall.Next(l.BreiteMinM, l.BreiteMaxM + 1);
-        int von = zufall.Next(Math.Max(l.AbM, s.MotelLinksM + s.MotelBreiteM + 1), s.GrundstueckBreiteM - breite + 1);
-        int dicke = zufall.Next(l.DickeMinM, l.DickeMaxM + 1);
-        var lehm = new[] { new Schicht(s.Bodenart, Schicht.Endlos) };
-        var moor = new[] { new Schicht("moor", dicke), new Schicht(s.Bodenart, Schicht.Endlos) };
-        var abschnitte = new List<Bodenabschnitt> { new(0, von, lehm), new(von, von + breite, moor) };
-        if (von + breite < s.GrundstueckBreiteM) abschnitte.Add(new(von + breite, s.GrundstueckBreiteM, lehm));
-        return new Bodenkarte(abschnitte, startzahl);
-    }
+    /// <summary>
+    /// Boden je Spiel (Paket Welt und Untergrund, Teil A): Schichten aus Lehm, Sand und Kies ueber Fels, dazu Moorlinsen
+    /// rechts vom Motel. Gleiche Startzahl, gleicher Boden.
+    /// </summary>
+    public static Bodenkarte Grundstueck(Startwerte s, int startzahl, Bodenregeln? regeln = null) =>
+        new Bodenerzeuger(regeln ?? Bodenregeln.Standard())
+            .Erzeugen(s.GrundstueckBreiteM, s.MotelLinksM, s.MotelLinksM + s.MotelBreiteM, startzahl);
 
     /// <summary>Baut das Tragwerk des Motels in ein leeres Bauwerk.</summary>
     public static void Bauen(Bauwerk bw, Startwerte s)

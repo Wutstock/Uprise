@@ -43,16 +43,16 @@ public class WeltTests
     [InlineData(1)]
     [InlineData(7)]
     [InlineData(42)]
-    public void Startgrundstueck_ist_30_m_Lehm_mit_Moorlinse_neben_dem_Motel(int startzahl)
+    public void Startgrundstueck_ist_30_m_mit_Moorlinse_neben_dem_Motel(int startzahl)
     {
         var s = Startwerte.Standard();
         var boden = Startmotel.Grundstueck(s, startzahl);
         var regeln = Regelwerk.Standard();
         Assert.Equal(30, boden.BreiteMeter);
         var moor = Enumerable.Range(0, 30).Where(m => boden.ArtBei(m + 0.5, 0, regeln).Id == "moor").ToList();
-        Assert.InRange(moor.Count, 3, 5);
+        Assert.InRange(moor.Count, 3, 10);
         Assert.True(moor.Min() >= s.MotelLinksM + s.MotelBreiteM, "keine Moorlinse unter dem Motel");
-        Assert.Equal("lehm", boden.ArtBei(moor[0] + 0.5, 3.5, regeln).Id);
+        Assert.NotEqual("moor", boden.ArtBei(moor[0] + 0.5, 3.5, regeln).Id);
     }
 
     [Fact]

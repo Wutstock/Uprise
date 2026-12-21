@@ -21,6 +21,8 @@
   "boden": {
     "arten": [
       { "id": "fels", "name": "Fels", "traegtKNm2": 1000, "farbe": "#77736C", "streuung": 0 },
+      { "id": "kies", "name": "Kies", "traegtKNm2": 400, "farbe": "#A39A86", "streuung": 0 },
+      { "id": "sand", "name": "Sand", "traegtKNm2": 220, "farbe": "#C9A96A", "streuung": 0 },
       { "id": "lehm", "name": "Lehm", "traegtKNm2": 180, "farbe": "#9A6B3F", "streuung": 0 },
       { "id": "moor", "name": "Moor", "traegtKNm2": 50, "farbe": "#4B4A2C", "streuung": 0.3 }
     ],

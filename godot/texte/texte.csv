@@ -252,6 +252,8 @@ Boden zeigen;
 ";
 Bodenabschnitt {0}–{1} m ist leer.;
 Bodenart „{0}“ gibt es nicht.;
+Bodendatei ist leer.;
+Bodendatei: weicheArten fehlen.;
 "Bodendruck: {0} von dem, was der Boden trägt – {1}
 ";
 Braucht die Forschung „{0}“ (Taste R).;
@@ -1050,6 +1052,7 @@ alle {0} Tage;
 am Limit;
 aus;
 außer Reichweite;
+boden.json fehlt im Kern.;
 braucht zuerst: {0};
 braucht {0};
 bricht gleich!;

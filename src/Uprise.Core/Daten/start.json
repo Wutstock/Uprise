@@ -1,9 +1,7 @@
 {
   "quelle": "Bauplan Stufe 0.4, Abschnitte 5 und 6; Zahlenpaket v0.3, Abschnitt 7.1. Startwerte, Feinabstimmung im Test.",
   "grundstueck": {
-    "breiteM": 30,
-    "bodenart": "lehm",
-    "moorlinse": { "abM": 17, "breiteMinM": 3, "breiteMaxM": 5, "dickeMinM": 1, "dickeMaxM": 3 }
+    "breiteM": 30
   },
   "hotelnamen": {
     "quelle": "Norman 09.12.2026, R6-1 (T-40): Name beim neuen Spiel, Vorschlag per Zufall aus Art + Name.",
