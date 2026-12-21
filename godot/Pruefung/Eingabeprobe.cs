@@ -746,7 +746,13 @@ public static class Eingabeprobe
         Pruefe("Mauerwerk-Stützen im Motel erst nach der Forschung", s.Ui.MaterialGesperrt("mauerwerk") && !s.Ui.MaterialGesperrt("holz"));
         await Taste(s, Key.R);
         await Bild(s);
+        Pruefe("Forschung öffnet mit dem Baum (T-205)", s.Ui.Forschung.BaumSichtbar);
+        s.Ui.Forschung.BaumUmschalten();
+        await Bild(s, 3);
         await Klick(s, s.Ui.Forschung.KnopfMitte("statik"));
+        Pruefe("Einreihen fragt erst nach (T-207)", s.Ui.RueckfrageOffen && !s.Welt.Forschung.Schlange.Contains("statik"));
+        s.Ui.RueckfrageBeantworten(true);
+        await Bild(s);
         Pruefe("R öffnet die Forschung, „Einreihen“ startet Statik-Grundlagen", s.Ui.Forschung.Visible
             && s.Welt.Forschung.Schlange.Contains("statik") && s.Ui.Forschung.ZeilenText("statik").Contains("läuft"));
         if (s.Welt.Forschung.Einreihen("buchhaltung1", out _))

@@ -10,16 +10,17 @@ public partial class Rueckfrage : ConfirmationDialog
 
     public Rueckfrage()
     {
-        Title = T("Wirklich abreißen?");
-        OkButtonText = T("Abreißen");
         CancelButtonText = T("Abbrechen");
         Confirmed += () => { var ja = _ja; _ja = null; ja?.Invoke(); };
         Canceled += () => _ja = null;
     }
 
-    public void Fragen(string text, Action ja)
+    /// <summary>Fragt nach; ohne Titel und Ja-Text wie beim Abriss.</summary>
+    public void Fragen(string text, Action ja, string? titel = null, string? jaText = null)
     {
         _ja = ja;
+        Title = titel ?? T("Wirklich abreißen?");
+        OkButtonText = jaText ?? T("Abreißen");
         DialogText = text;
         PopupCentered();
     }

@@ -22,7 +22,7 @@ public partial class Forschungsfenster : Control
     private readonly Dictionary<string, Button> _knoepfe = new();
     /// <summary>Tech-Baum (Bauplan 0.7b Teil E) statt der Liste, umschaltbar.</summary>
     private readonly Forschungsbaumansicht _baum = new();
-    private readonly ScrollContainer _baumRahmen = new() { CustomMinimumSize = new Vector2(860, 360), Visible = false };
+    private readonly ScrollContainer _baumRahmen = new() { CustomMinimumSize = new Vector2(860, 360) };
     private Button? _umschalter;
     private Spielwelt? _welt;
 
@@ -55,7 +55,8 @@ public partial class Forschungsfenster : Control
         var titel = new Label { Text = T("Forschung"), SizeFlagsHorizontal = SizeFlags.ExpandFill };
         SchriftSetzen(titel, 22);
         kopf.AddChild(titel);
-        _umschalter = Knopf(T("Baum"), T("Zwischen Liste und Tech-Baum umschalten"), BaumUmschalten);
+        // T-205 (Normans Test 0.9 Teil 2): erst der Baum, die Liste per Knopf.
+        _umschalter = Knopf(T("Liste"), T("Zwischen Liste und Tech-Baum umschalten"), BaumUmschalten);
         kopf.AddChild(_umschalter);
         kopf.AddChild(Knopf("✕", T("Schließen (R oder Esc)"), Schliessen));
         spalte.AddChild(kopf);
@@ -64,6 +65,7 @@ public partial class Forschungsfenster : Control
         _schlange.Verschieben += (id, platz) => Verschieben?.Invoke(id, platz);
         spalte.AddChild(new HSeparator());
         _liste.AddThemeConstantOverride("separation", 6);
+        _liste.Visible = false;
         spalte.AddChild(_liste);
         _baumRahmen.AddChild(_baum);
         _baum.Gewuenscht += (id, ja) => Gewuenscht?.Invoke(id, ja);

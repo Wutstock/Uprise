@@ -6,7 +6,7 @@ namespace Uprise.Core.Wissen;
 
 /// <summary>
 /// Forschung (Bauplan 0.4, Abschnitt 12; Zahlenpaket 11; UI-Konzept 9): eine Warteschlange mit 3 Plaetzen, die erste laeuft.
-/// Geld wird beim Einreihen bezahlt. Punkte kommen um 0:00 (Grundforschung und Planungsbuero, von der Spielwelt
+/// Geld wird beim Einreihen bezahlt. Punkte kommen stündlich (Forschungstakt) (Grundforschung und Planungsbuero, von der Spielwelt
 /// gerechnet) und durch Uebung: je 100 m verbautes Holz +5 Punkte auf Mauerwerk, hoechstens die Haelfte der Kosten.
 /// </summary>
 public sealed class Forschungsabteilung
@@ -134,10 +134,12 @@ public sealed class Forschungsabteilung
 
     /// <summary>Um 0:00 fuer den vergangenen Tag. <paramref name="punkte"/>: Grundforschung plus Planungsbuero;
     /// <paramref name="meterJeMaterial"/>: was insgesamt aus welchem Material steht (fuer die Uebung).</summary>
-    public void Tagesabschluss(double punkte, IReadOnlyDictionary<string, double> meterJeMaterial, List<Meldung> meldungen)
+    /// <param name="rate">Punkte je Tag für die Anzeige (Tage bis fertig); ohne Angabe = <paramref name="punkte"/>. Im Spiel kommen
+    /// die Punkte laufend über <see cref="Forschen"/> (Normans Test 0.9, T-197); dann ist <paramref name="punkte"/> 0.</param>
+    public void Tagesabschluss(double punkte, IReadOnlyDictionary<string, double> meterJeMaterial, List<Meldung> meldungen, double? rate = null)
     {
         if (AllesFrei) return;
-        LetzteRate = punkte;
+        LetzteRate = rate ?? punkte;
         foreach (var p in Regeln.Projekte.Where(p => p.BoostAus is not null && !_fertig.Contains(p.Id)))
         {
             double ziel = Math.Min(Math.Floor(meterJeMaterial.GetValueOrDefault(p.BoostAus!) / Regeln.BoostMeter) * Regeln.BoostFp,
@@ -147,6 +149,15 @@ public sealed class Forschungsabteilung
             _boost[p.Id] = ziel;
             _punkte[p.Id] = Math.Min(p.Fp, PunkteVon(p.Id) + neu);
         }
+        Forschen(punkte, meldungen);
+    }
+
+    /// <summary>Punkte auf die Schlange verteilen (vorne zuerst); was fertig wird, meldet sich. Im Spiel laufend über den Tag
+    /// (Normans Test 0.9, T-197: der Balken soll mitlaufen, nicht erst um Mitternacht springen).</summary>
+    public void Forschen(double punkte, List<Meldung> meldungen)
+    {
+        if (AllesFrei || _schlange.Count == 0) return;
+        int vorher = Prozent(), fertigVorher = _fertig.Count;
         double rest = punkte;
         while (_schlange.Count > 0)
         {
@@ -161,8 +172,12 @@ public sealed class Forschungsabteilung
             meldungen.Add(new Meldung(Meldungsart.Hinweis, T("Forschung fertig: {0}. {1}", p.Name, p.Bringt)));
             Abgeschlossen?.Invoke(p.Id);
         }
-        Geaendert?.Invoke();
+        // Laufend aufgerufen: nur melden, wenn sich die Anzeige (ganzes Prozent) ändert oder etwas fertig ist.
+        if (Prozent() != vorher || _fertig.Count != fertigVorher) Geaendert?.Invoke();
     }
+
+    private int Prozent() => _schlange.Count == 0 ? -1
+        : (int)(100 * PunkteVon(_schlange[0]) / Math.Max(Genauigkeit, Regeln.Finde(_schlange[0])!.Fp));
 
     /// <summary>Tage bis fertig bei der letzten Rate (null = steht still).</summary>
     public double? TageBisFertig(string id, double rate)

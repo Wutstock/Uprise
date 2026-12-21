@@ -123,6 +123,7 @@ public sealed class Spielwelt
         Zeit.Anmelden(Gaeste);
         Meilensteine = new Meilensteine(Welt.Meilensteine.Standard(), Messwerte, () => Bauwerk.Spielminuten);
         Zeit.Anmelden(Meilensteine);
+        Zeit.Anmelden(new Forschungstakt(Forschung, () => Art == Spielart.Motel ? Forschungsrate : 0));
         Raumanzeigen = new Hilfe.Raumanzeigen(Kasse, Gaeste, Raumplan, () => Art == Spielart.Motel, () => Bauwerk.Spielminuten);
         Zeit.Anmelden(Raumanzeigen);
         Gaeste.Freundlichkeit = () => Personal.Team.Where(m => m.Rolle == "rezeption")
@@ -321,8 +322,8 @@ public sealed class Spielwelt
         var feuer = Heizung.NeuerTag(Gestern.Jahreszeit, heute.Jahreszeit, belegtGestern, Gaeste.BelegteZimmer,
             Personal.Anzahl("hausmeister"), Zufall.Fuer(Bauwerk.Boden.Startzahl, heute.Tag, -2), meldungen);
         foreach (var r in feuer) Gaeste.FeuerImZimmer(r.Id, heute.Tag);
-        Forschung.Tagesabschluss(Forschungsrate, Bauwerk.Bauteile.GroupBy(b => b.MaterialId)
-            .ToDictionary(g => g.Key, g => g.Sum(b => b.LaengeMeter)), meldungen);
+        Forschung.Tagesabschluss(0, Bauwerk.Bauteile.GroupBy(b => b.MaterialId)
+            .ToDictionary(g => g.Key, g => g.Sum(b => b.LaengeMeter)), meldungen, Forschungsrate);
         StimmungFolgen(meldungen);
         Pleite.Tagesabschluss(meldungen);
     }

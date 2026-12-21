@@ -110,7 +110,7 @@ public static class Probefoto
         if (int.TryParse(akte, out int person)) szene.Ui.Personalakte.Zeigen(szene.Welt, person);
         foreach (var f in args.Where(a => a.StartsWith("--forschen="))) szene.Welt.Forschung.Einreihen(f["--forschen=".Length..], out _);
         if (args.Contains("--forschung")) szene.Ui.Forschung.Oeffnen(szene.Welt);
-        if (args.Contains("--baum")) szene.Ui.Forschung.BaumUmschalten();
+        if (args.Contains("--baum") != szene.Ui.Forschung.BaumSichtbar) szene.Ui.Forschung.BaumUmschalten();
         if (args.Contains("--karte")) szene.Ui.KarteZeigen(szene.Welt, true);
         if (args.Contains("--schweben")) // T-74: Anzeigen über Räumen
             foreach (var r in szene.Welt.Raumplan.Raeume.Take(3))

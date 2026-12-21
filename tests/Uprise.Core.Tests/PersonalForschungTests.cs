@@ -103,8 +103,29 @@ public class PersonalForschungTests
         Tage(welt, 4);
         Assert.False(welt.Forschung.Erforscht("statik")); // seit R17-1 rund 5 Tage statt 2 Jahreszeiten
         Tage(welt, 1);
+        welt.Zeit.Voranschreiten(8.1); // T-197: Punkte laufen stündlich, das Spiel beginnt um 8 Uhr → 5 volle Tage = Tag 6, 8 Uhr
         Assert.True(welt.Forschung.Erforscht("statik"));
         Assert.Contains(welt.Kasse.Buchungen, b => b.Gruppe == Buchungsgruppe.Forschung);
+    }
+
+    [Fact]
+    public void T197_Forschung_waechst_im_Laufe_des_Tages()
+    {
+        var welt = Motel();
+        Assert.True(welt.Forschung.Einreihen("statik", out _));
+        welt.Zeit.Voranschreiten(6); // 8 → 14 Uhr, noch kein Tageswechsel
+        Assert.Equal(3.0 * 6 / 24, welt.Forschung.PunkteVon("statik"), 3);
+    }
+
+    [Fact]
+    public void T208_Abgebrochene_Forschung_ist_kein_Ertrag()
+    {
+        var welt = Motel();
+        Assert.True(welt.Forschung.Einreihen("statik", out _));
+        Assert.True(welt.Forschung.Abbrechen("statik"));
+        var guv = Gewinnrechnung.Erstellen(welt.Kasse, welt.Zeit.Tag, welt.Zeit.Tag);
+        Assert.DoesNotContain(guv.Ertraege, p => p.Euro > 0 && p.Name.Contains("Forschung"));
+        Assert.DoesNotContain(guv.Aufwendungen, p => p.Euro > 0 && p.Name.Contains("Forschung"));
     }
 
     [Fact]
