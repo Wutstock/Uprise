@@ -46,7 +46,7 @@ public partial class Fundfenster : AcceptDialog
         _bild.Visible = _bild.Texture is not null;
         _text.Text = T("{0}\n\n{1}\n\nGefunden bei {2} m, {3}.", art.Name, art.Text, _fund.XM, Infotexte.Stockwerk(_fund.Stockwerk))
             + (art.Ausstellbar
-                ? T("\n\nAusstellen: in einer Vitrine (Raum „Vitrine“, 1 m). Jede Vitrine mit Fund hebt den Ruf (bis 3 Vitrinen), Gäste in der Nähe freuen sich.")
+                ? T("\n\nAusstellen: im Ausstellungsraum (4 Plätze, hebt den Ruf am meisten) oder in einer Vitrine (1 m, bis 3 zählen). Gäste in der Nähe freuen sich.")
                 : T("\n\nDas lässt sich nur verkaufen."));
         ResetSize();
         PopupCentered();

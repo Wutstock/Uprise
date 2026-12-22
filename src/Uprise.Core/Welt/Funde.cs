@@ -11,7 +11,11 @@ public sealed record Fundart(string Id, string Name, double WertEuro, bool Ausst
 /// <summary>Vitrine (Annahme W2): Ruf je Vitrine mit Fund (höchstens so viele), Freizeit für Gäste in Wegreichweite.</summary>
 public sealed record Vitrinenregel(string Raumart, double RufJeVitrine, int Hoechstens, double Freizeit, double ReichweiteWegmeter);
 
-public sealed record Fundregeln(IReadOnlyList<Fundart> Arten, Vitrinenregel Vitrine)
+/// <summary>Ausstellungsraum (Norman R31, 22.12.2026): ein Raum mit mehreren Plätzen für Funde. Ruf je ausgestelltem Fund
+/// (höchstens so viele Funde zählen), Freizeit für Gäste in Wegreichweite. Werte in <c>Daten/funde.json</c>.</summary>
+public sealed record Ausstellungsregel(string Raumart, int Plaetze, double RufJeFund, int Hoechstens, double Freizeit, double ReichweiteWegmeter);
+
+public sealed record Fundregeln(IReadOnlyList<Fundart> Arten, Vitrinenregel Vitrine, Ausstellungsregel? Ausstellung = null)
 {
     public static Fundregeln Standard() => Datenquelle.Json<Fundregeln>(Datenquelle.Text("funde.json"));
 
@@ -126,27 +130,56 @@ public sealed class Fundbuero : ISpielsystem
         return true;
     }
 
-    /// <summary>Vitrinen, in denen ein Fund steht: so viele wie Funde in der Sammlung, nach Raum-Nummer.</summary>
-    public IReadOnlyList<Raum> BestueckteVitrinen() =>
-        _plan.Raeume.Where(r => r.ArtId == Regeln.Vitrine.Raumart && r.Benutzbar).OrderBy(r => r.Id).Take(_sammlung.Count).ToList();
-
-    /// <summary>Fund, der in dieser Vitrine steht (für Bild und Info), oder null.</summary>
-    public Fund? InVitrine(Raum vitrine)
+    /// <summary>Wo jeder Fund der Sammlung steht (R31): zuerst die Plätze der Ausstellungsräume, dann die Vitrinen, je nach
+    /// Raum-Nummer. Funde ohne freien Platz warten in der Sammlung.</summary>
+    private List<(Raum Raum, Fund Fund)> Belegung()
     {
-        var liste = BestueckteVitrinen();
-        int i = liste.ToList().FindIndex(r => r.Id == vitrine.Id);
-        return i < 0 ? null : _sammlung[i];
+        var plaetze = new List<Raum>();
+        if (Regeln.Ausstellung is { } a)
+            foreach (var r in BenutzbareRaeume(a.Raumart))
+                for (int i = 0; i < a.Plaetze; i++) plaetze.Add(r);
+        plaetze.AddRange(BenutzbareRaeume(Regeln.Vitrine.Raumart));
+        return plaetze.Zip(_sammlung, (r, f) => (r, f)).ToList();
     }
 
-    /// <summary>Ruf-Zuschlag (W2): je bestückte Vitrine, höchstens <see cref="Vitrinenregel.Hoechstens"/>.</summary>
-    public double RufZusatz => Math.Min(BestueckteVitrinen().Count, Regeln.Vitrine.Hoechstens) * Regeln.Vitrine.RufJeVitrine;
+    private IEnumerable<Raum> BenutzbareRaeume(string art) => _plan.Raeume.Where(r => r.ArtId == art && r.Benutzbar).OrderBy(r => r.Id);
 
-    /// <summary>Freizeit-Zuschlag für ein Zimmer (W2): eine bestückte Vitrine in Wegreichweite.</summary>
+    /// <summary>Vitrinen, in denen ein Fund steht.</summary>
+    public IReadOnlyList<Raum> BestueckteVitrinen() =>
+        Belegung().Where(b => b.Raum.ArtId == Regeln.Vitrine.Raumart).Select(b => b.Raum).ToList();
+
+    /// <summary>Fund, der in dieser Vitrine steht (für Bild und Info), oder null.</summary>
+    public Fund? InVitrine(Raum vitrine) => Belegung().Where(b => b.Raum.Id == vitrine.Id).Select(b => b.Fund).FirstOrDefault();
+
+    /// <summary>Alle Funde in einem Raum (Vitrine: höchstens einer, Ausstellungsraum: bis zu seinen Plätzen).</summary>
+    public IReadOnlyList<Fund> FundeIn(Raum raum) => Belegung().Where(b => b.Raum.Id == raum.Id).Select(b => b.Fund).ToList();
+
+    /// <summary>Ruf-Zuschlag: je bestückte Vitrine (W2, höchstens <see cref="Vitrinenregel.Hoechstens"/>) plus je Fund
+    /// in einem Ausstellungsraum (R31, höchstens <see cref="Ausstellungsregel.Hoechstens"/>).</summary>
+    public double RufZusatz
+    {
+        get
+        {
+            var b = Belegung();
+            double ruf = Math.Min(b.Count(x => x.Raum.ArtId == Regeln.Vitrine.Raumart), Regeln.Vitrine.Hoechstens) * Regeln.Vitrine.RufJeVitrine;
+            if (Regeln.Ausstellung is { } a) ruf += Math.Min(b.Count(x => x.Raum.ArtId == a.Raumart), a.Hoechstens) * a.RufJeFund;
+            return ruf;
+        }
+    }
+
+    /// <summary>Freizeit-Zuschlag für ein Zimmer: der größte Zuschlag eines bestückten Raums in Wegreichweite
+    /// (Vitrine W2, Ausstellungsraum R31).</summary>
     public double Freizeit(Raum zimmer)
     {
-        foreach (var v in BestueckteVitrinen())
-            if (_plan.Wegmeter(zimmer, v) is double weg && weg <= Regeln.Vitrine.ReichweiteWegmeter) return Regeln.Vitrine.Freizeit;
-        return 0;
+        double best = 0;
+        foreach (var raum in Belegung().Select(b => b.Raum).DistinctBy(r => r.Id))
+        {
+            bool ausstellung = Regeln.Ausstellung is { } a && raum.ArtId == a.Raumart;
+            double reichweite = ausstellung ? Regeln.Ausstellung!.ReichweiteWegmeter : Regeln.Vitrine.ReichweiteWegmeter;
+            double wert = ausstellung ? Regeln.Ausstellung!.Freizeit : Regeln.Vitrine.Freizeit;
+            if (wert > best && _plan.Wegmeter(zimmer, raum) is double weg && weg <= reichweite) best = wert;
+        }
+        return best;
     }
 
     public void Fortschreiten(double stunden, List<Meldung> meldungen) => Abgeben(meldungen);
