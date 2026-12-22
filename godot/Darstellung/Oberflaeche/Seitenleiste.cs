@@ -119,3 +119,19 @@ public static class Leistenbilder
         return _bogen is null ? null : new AtlasTexture { Atlas = _bogen, Region = new Rect2(index * Groesse, 0, Groesse, Groesse) };
     }
 }
+
+/// <summary>Icons der Forschungen (T-206) aus <c>grafik/forschung.png</c> (werkzeuge/grafik/forschung_icons.py), in der
+/// Reihenfolge von forschung.json.</summary>
+public static class Forschungsbilder
+{
+    private static Texture2D? _bogen;
+    private static Dictionary<string, int>? _platz;
+
+    public static Texture2D? Bild(string forschungId)
+    {
+        _bogen ??= ResourceLoader.Exists("res://grafik/forschung.png") ? GD.Load<Texture2D>("res://grafik/forschung.png") : null;
+        _platz ??= Uprise.Core.Wissen.Forschungsregeln.Standard().Projekte.Select((p, i) => (p.Id, i)).ToDictionary(x => x.Id, x => x.i);
+        if (_bogen is null || !_platz.TryGetValue(forschungId, out int i) || (i + 1) * Leistenbilder.Groesse > _bogen.GetWidth()) return null;
+        return new AtlasTexture { Atlas = _bogen, Region = new Rect2(i * Leistenbilder.Groesse, 0, Leistenbilder.Groesse, Leistenbilder.Groesse) };
+    }
+}

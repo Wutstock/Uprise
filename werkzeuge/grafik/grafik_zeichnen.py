@@ -19,6 +19,8 @@ sys.path.insert(0, HIER)
 import bauteile  # noqa: E402
 import figuren  # noqa: E402
 import funde  # noqa: E402
+import forschung_icons  # noqa: E402
+import leiste  # noqa: E402
 from pixel import PPM, RAUM_H  # noqa: E402
 from raeume import STUFEN, einbau_bild, raum_zeichnen, wandstueck_zeichnen  # noqa: E402
 
@@ -180,6 +182,11 @@ if __name__ == '__main__':
         nur_neue_raeume()
     elif '--nur-funde' in sys.argv:
         funde.main()
+    elif '--nur-icons' in sys.argv:
+        leiste.main()
+        forschung_icons.main()
     else:
         main()
         funde.main()
+        leiste.main()
+        forschung_icons.main()

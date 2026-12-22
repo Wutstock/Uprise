@@ -23,6 +23,7 @@ public class RaumanzeigenTests
         int raum = welt.Raumplan.Raeume.First().Id;
         welt.Kasse.Buchen(Buchungsgruppe.Zimmer, "Übernachtung", 85, raum);
         welt.Kasse.Buchen(Buchungsgruppe.Betrieb, "Strom", -12); // ohne Raum: keine Anzeige
+        welt.Kasse.Buchen(Buchungsgruppe.Betrieb, "Strom-Anteil", -0.5, raum); // bis 50 Cent: keine „−0 €“-Anzeige
         var a = Assert.Single(welt.Raumanzeigen.Abholen());
         Assert.Equal(new Hilfe.Raumanzeige(raum, "+85 €", true), a);
         Assert.Empty(welt.Raumanzeigen.Abholen());

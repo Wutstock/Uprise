@@ -82,6 +82,7 @@ public sealed class Raumanzeigen : ISpielsystem
     private void Gebucht(Buchung b)
     {
         if (!_aktiv() || b.RaumId is not { } raum) return;
+        if (Math.Round(Math.Abs(b.Betrag)) == 0) return; // „−0 €“ sagt nichts (Anteile der 4-Stunden-Abrechnung, 22.12.2026)
         _neu.Add(new Raumanzeige(raum, (b.Betrag > 0 ? "+" : "−") + Format.Euro(Math.Abs(b.Betrag)), b.Betrag > 0));
     }
 }

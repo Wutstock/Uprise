@@ -187,16 +187,22 @@ public sealed class Gaesteregeln
     }
 
     /// <summary>
-    /// Lebenszeichen (Bauplan 0.7, Abschnitt 8): Fensterlicht belegter Zimmer von <see cref="LichtAb"/> bis <see cref="LichtBis"/> Uhr,
-    /// ab <see cref="DunklerAb"/> Uhr bei <see cref="SchlafenAnteil"/> der Zimmer gedimmt; Seufzer ab den OK-Minuten des Wartens;
+    /// Lebenszeichen (Bauplan 0.7, Abschnitt 8) und Tag und Nacht (OF-079, Norman R4-2): Sonnenauf- und -untergang je
+    /// Jahreszeit; belegte Zimmer leuchten ab kurz vor Sonnenuntergang, gehen zwischen <see cref="SchlafenVon"/> und
+    /// <see cref="SchlafenBis"/> Uhr schlafen (nur <see cref="NachtAnAnteil"/> bleibt gedimmt an), wachen in den
+    /// <see cref="AufwachenVorAufgang"/> Stunden vor Sonnenaufgang auf. Seufzer ab den OK-Minuten des Wartens;
     /// höchstens <see cref="SchlangeSichtbar"/> Wartende im Bild, der Rest als „+N“.
     /// </summary>
     public sealed class LebenDto
     {
-        public int LichtAb { get; set; } = 19;
-        public int LichtBis { get; set; } = 6;
-        public int DunklerAb { get; set; } = 23;
-        public double SchlafenAnteil { get; set; } = 0.5;
+        public Dictionary<string, double> Aufgang { get; set; } = new() { ["fruehling"] = 6.5, ["sommer"] = 5, ["herbst"] = 7, ["winter"] = 8 };
+        public Dictionary<string, double> Untergang { get; set; } = new() { ["fruehling"] = 19.5, ["sommer"] = 21.5, ["herbst"] = 18.5, ["winter"] = 16.5 };
+        public double Daemmerung { get; set; } = 1;
+        public double NachtDunkel { get; set; } = 0.55;
+        public double SchlafenVon { get; set; } = 22;
+        public double SchlafenBis { get; set; } = 25;
+        public double NachtAnAnteil { get; set; } = 0.15;
+        public double AufwachenVorAufgang { get; set; } = 2;
         public int SchlangeSichtbar { get; set; } = 6;
 
         /// <summary>Ansicht „Nähe“ (Teil F): ab diesem Anteil grün bzw. gelb, darunter rot.</summary>
