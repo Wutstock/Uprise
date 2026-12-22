@@ -23,20 +23,71 @@ public partial class BauAnsicht
         if (Gaeste is not { Aktiv: true } || Raeume is null) return;
         int h = Raeume.Katalog.RaumhoeheM;
         var belegt = Gaeste.BelegteZimmer;
-        var jetzt = Gaeste.Uhrzeit;
         foreach (var r in Raeume.Raeume.Where(r => Raeume.Katalog[r.ArtId].IstZimmer && r.Benutzbar))
             ZeichneBelegtZeichen(RaumFlaeche(r.VonM, r.BisM, r.Stockwerk, h), belegt.Contains(r.Id));
         foreach (var r in Raeume.Raeume.Where(r => belegt.Contains(r.Id) && !r.ImBau))
         {
             var f = RaumFlaeche(r.VonM, r.BisM, r.Stockwerk, h);
-            var licht = Gaeste.Leben.Licht(r.Id, true, jetzt);
-            if (licht != Fensterlicht.Aus) DrawRect(f, licht == Fensterlicht.Hell ? LichtHell : LichtGedimmt);
             // Türklinke in Hüfthöhe (1,1 m), Hänger hängt darunter, knapp innen an der rechten Wand.
             float x = f.End.X - 9;
             float y = f.End.Y - 1.1f * Mass.PixelJeMeter;
             DrawRect(new Rect2(x - 1, y - 2, 6, 2), TuerhaengerKante);
             DrawRect(new Rect2(x, y, 4, 7), Tuerhaenger);
             DrawRect(new Rect2(x, y, 4, 7), TuerhaengerKante, false, 1);
+        }
+    }
+
+    private static readonly Color Nachtfarbe = new(0.04f, 0.06f, 0.16f);
+
+    /// <summary>
+    /// Tag und Nacht (OF-079, Norman R4-2): Das Bild dunkelt in der Dämmerung ab (Sonne je Jahreszeit); belegte Zimmer
+    /// leuchten abends, gehen nachts nach und nach aus und morgens wieder an; die Rezeption leuchtet, solange es dunkel ist.
+    /// In Statik-, Versorgungs- und Zustandsansicht bleibt es hell, damit man alles erkennt.
+    /// </summary>
+    private void ZeichneNacht(Rect2 sicht)
+    {
+        if (Gaeste is not { Aktiv: true } || Raeume is null || StatikAnsicht || VersorgungAnsicht || ZustandAnsicht) return;
+        var jetzt = Gaeste.Uhrzeit;
+        var leben = Gaeste.Leben;
+        float dunkel = (float)leben.Dunkelheit(jetzt);
+        int h = Raeume.Katalog.RaumhoeheM;
+        var belegt = Gaeste.BelegteZimmer;
+        bool betrieb = leben.BetriebLeuchtet(jetzt);
+        var hell = new List<Rect2>();
+        var gedimmt = new List<Rect2>();
+        foreach (var r in Raeume.Raeume.Where(r => !r.ImBau))
+        {
+            var licht = belegt.Contains(r.Id) ? leben.Licht(r.Id, true, jetzt)
+                : r.ArtId == "rezeption" && betrieb ? Fensterlicht.Hell : Fensterlicht.Aus;
+            if (licht == Fensterlicht.Hell) hell.Add(RaumFlaeche(r.VonM, r.BisM, r.Stockwerk, h));
+            else if (licht == Fensterlicht.Gedimmt) gedimmt.Add(RaumFlaeche(r.VonM, r.BisM, r.Stockwerk, h));
+        }
+        // Dunkel überall außer in hellen Räumen; gedimmte bekommen die halbe Dunkelheit. Darüber warmes Licht.
+        var nacht = Nachtfarbe with { A = dunkel * (float)leben.NachtDunkel };
+        if (dunkel > 0)
+        {
+            foreach (var teil in Ohne(sicht, hell.Concat(gedimmt).ToList())) DrawRect(teil, nacht);
+            foreach (var f in gedimmt) DrawRect(f, nacht with { A = nacht.A / 2 });
+        }
+        foreach (var f in hell) DrawRect(f, LichtHell with { A = 0.1f + 0.12f * dunkel });
+        foreach (var f in gedimmt) DrawRect(f, LichtGedimmt);
+    }
+
+    /// <summary>Die Fläche <paramref name="ganz"/> ohne die Löcher, als Streifen (senkrecht geschnitten an jeder Lochkante).</summary>
+    private static IEnumerable<Rect2> Ohne(Rect2 ganz, List<Rect2> loecher)
+    {
+        var xs = loecher.SelectMany(l => new[] { l.Position.X, l.End.X }).Append(ganz.Position.X).Append(ganz.End.X)
+            .Where(x => x >= ganz.Position.X && x <= ganz.End.X).Distinct().OrderBy(x => x).ToList();
+        for (int i = 0; i + 1 < xs.Count; i++)
+        {
+            float x0 = xs[i], x1 = xs[i + 1], mitte = (x0 + x1) / 2;
+            float y = ganz.Position.Y;
+            foreach (var l in loecher.Where(l => l.Position.X <= mitte && l.End.X >= mitte).OrderBy(l => l.Position.Y))
+            {
+                if (l.Position.Y > y) yield return new Rect2(x0, y, x1 - x0, l.Position.Y - y);
+                y = Math.Max(y, l.End.Y);
+            }
+            if (ganz.End.Y > y) yield return new Rect2(x0, y, x1 - x0, ganz.End.Y - y);
         }
     }
 

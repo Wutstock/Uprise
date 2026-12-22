@@ -45,6 +45,17 @@ public class GrafikTests
                 Assert.True(bauteile.GetProperty(m.Id).TryGetProperty(form, out _), $"Material {m.Id}: Kachel {form} fehlt.");
     }
 
+    [Fact]
+    public void Jede_Forschung_hat_ein_Icon_T206()
+    {
+        // werkzeuge/grafik/forschung_icons.py zeichnet je Forschung ein 20-px-Bild in der Reihenfolge von forschung.json.
+        using var datei = File.OpenRead(Path.Combine(Wurzel(), "godot", "grafik", "forschung.png"));
+        var kopf = new byte[24];
+        datei.ReadExactly(kopf);
+        int breite = (kopf[16] << 24) | (kopf[17] << 16) | (kopf[18] << 8) | kopf[19];
+        Assert.Equal(20 * Uprise.Core.Wissen.Forschungsregeln.Standard().Projekte.Count, breite);
+    }
+
     private static string Wurzel()
     {
         var d = new DirectoryInfo(AppContext.BaseDirectory);

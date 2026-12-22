@@ -151,6 +151,12 @@ public partial class Forschungsfenster : Control
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
         };
         if (f.Erforscht(p.Id)) text.AddThemeColorOverride("font_color", Okgruen);
+        // T-206: Icon vor dem Text.
+        zeile.AddChild(new TextureRect
+        {
+            Texture = Forschungsbilder.Bild(p.Id), TextureFilter = TextureFilterEnum.Nearest, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, CustomMinimumSize = new Vector2(24, 24), MouseFilter = MouseFilterEnum.Ignore,
+        });
         zeile.AddChild(text);
         if (!f.Erforscht(p.Id))
         {

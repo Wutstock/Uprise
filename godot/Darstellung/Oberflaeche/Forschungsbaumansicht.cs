@@ -55,6 +55,8 @@ public partial class Forschungsbaumansicht : Control
             k.Position = Ort(feld);
             k.Size = new Vector2(Breite, h);
             k.ClipText = true;
+            k.Icon = Forschungsbilder.Bild(p.Id); // T-206
+            k.TextureFilter = TextureFilterEnum.Nearest;
             var farbe = fertig ? Okgruen : drin ? Laeuft : grund is not null ? Gesperrt : Colors.White;
             if (p.IstMini) farbe = farbe.Lightened(0.25f);
             k.AddThemeColorOverride("font_color", farbe);

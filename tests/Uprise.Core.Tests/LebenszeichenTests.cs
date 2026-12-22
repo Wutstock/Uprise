@@ -20,13 +20,39 @@ public class LebenszeichenTests
     }
 
     [Fact]
-    public void Ab_23_Uhr_schlaeft_etwa_die_Haelfte_und_bleibt_es_bis_morgens()
+    public void Nachts_sind_80_bis_90_Prozent_aus_und_bleiben_es_bis_zum_Aufwachen_OF079()
     {
-        var spaet = Enumerable.Range(1, 200).Select(z => Leben.Licht(z, true, Um(3, 23.5))).ToList();
-        int gedimmt = spaet.Count(l => l == Fensterlicht.Gedimmt);
-        Assert.InRange(gedimmt, 70, 130);
-        // Dieselbe Nacht: wer um 23:30 schläft, schläft auch um 3 Uhr am nächsten Tag (kein Flackern).
-        for (int z = 1; z <= 200; z++) Assert.Equal(spaet[z - 1], Leben.Licht(z, true, Um(4, 3)));
+        // Tag 3 = Frühling: Sonnenaufgang 6:30. Um 3 Uhr schlafen alle, nur die Nachteulen (15 %) lassen es gedimmt an.
+        var nacht = Enumerable.Range(1, 400).Select(z => Leben.Licht(z, true, Um(4, 3))).ToList();
+        int an = nacht.Count(l => l != Fensterlicht.Aus);
+        Assert.InRange(an, 400 * 0.10, 400 * 0.20);
+        Assert.DoesNotContain(Fensterlicht.Hell, nacht);
+        // Dieselbe Nacht: kein Flackern zwischen 3 und 4 Uhr.
+        for (int z = 1; z <= 400; z++) Assert.Equal(nacht[z - 1], Leben.Licht(z, true, Um(4, 3.9)));
+        // Gegen Morgen gehen mehr Lichter an, nach dem Sonnenaufgang alle aus.
+        int frueh(double h) => Enumerable.Range(1, 400).Count(z => Leben.Licht(z, true, Um(4, h)) == Fensterlicht.Hell);
+        Assert.True(frueh(5) < frueh(6.2));
+        Assert.Equal(0, frueh(7));
+        // Zwischen 22 und 1 Uhr gehen sie nach und nach schlafen.
+        int abends(double h) => Enumerable.Range(1, 400).Count(z => Leben.Licht(z, true, Um(3, h)) == Fensterlicht.Hell);
+        Assert.Equal(400, abends(21.5));
+        Assert.True(abends(23.5) < abends(22.2));
+    }
+
+    [Fact]
+    public void Im_Winter_frueher_dunkel_als_im_Sommer_Rezeption_leuchtet_nur_im_Dunkeln()
+    {
+        var sommer = Um(8 + 3, 17.5); // Tag 11 = Sommer
+        var winter = Um(22 + 3, 17.5); // Tag 25 = Winter
+        Assert.Equal(Jahreszeit.Sommer, sommer.Jahreszeit);
+        Assert.Equal(Jahreszeit.Winter, winter.Jahreszeit);
+        Assert.Equal(0, Leben.Dunkelheit(sommer));
+        Assert.Equal(1, Leben.Dunkelheit(winter));
+        Assert.Equal(Fensterlicht.Aus, Leben.Licht(1, true, sommer));
+        Assert.Equal(Fensterlicht.Hell, Leben.Licht(1, true, winter));
+        Assert.True(Leben.BetriebLeuchtet(winter) && !Leben.BetriebLeuchtet(sommer));
+        Assert.InRange(Leben.Dunkelheit(Um(3, 19.5)), 0.4, 0.6); // Dämmerung im Frühling
+        Assert.Equal(1, Leben.Dunkelheit(Um(3, 2)));
     }
 
     [Fact]
