@@ -62,13 +62,14 @@ public partial class BauAnsicht
     public bool EngstellenZeigen { get; set; } = true;
 
     /// <summary>Welcher Fund in einer Vitrine steht (Index in funde.json) oder null (Paket Welt und Untergrund, Teil H).</summary>
-    public Func<Raum, int?>? VitrinenFund { get; set; }
+    /// <summary>Bild-Nummern der Funde in einem Raum (Vitrine: einer, Ausstellungsraum: bis zu vier, R31).</summary>
+    public Func<Raum, IReadOnlyList<int>>? FundeImRaum { get; set; }
 
     /// <summary>Fund im Glaskasten der Vitrine (erster Meter): deckt die Vase im Raumbild ab.</summary>
-    private void ZeichneFund(Bildausschnitt fund, Rect2 flaeche)
+    private void ZeichneFund(Bildausschnitt fund, Rect2 flaeche, int meter)
     {
-        float s = flaeche.Size.Y / 80f; // Raumbild: 80 px hoch
-        var glas = new Rect2(flaeche.Position.X + 6 * s, flaeche.End.Y - 45 * s, 20 * s, 22 * s);
+        float s = flaeche.Size.Y / 80f; // Raumbild: 80 px hoch, 32 px je Meter
+        var glas = new Rect2(flaeche.Position.X + (6 + 32 * meter) * s, flaeche.End.Y - 45 * s, 20 * s, 22 * s);
         DrawRect(glas, new Color("b9d2da"));
         float g = 18 * s;
         DrawTextureRectRegion(fund.Bild, new Rect2(glas.GetCenter().X - g / 2, glas.End.Y - g - 1 * s, g, g), fund.Bereich);
@@ -129,8 +130,9 @@ public partial class BauAnsicht
                 else DrawRect(flaeche, new Color(0.1f, 0.1f, 0.1f, 0.45f));
                 Text(namensOrt + new Vector2(0, 14 / Kamera.Faktor), Passend(T("gesperrt (Ofenfeuer)"), platz, 13), 13, KaputtSchrift);
             }
-            if (VitrinenFund?.Invoke(r) is int fundIndex && Grafik?.Fund(fundIndex) is { } fundBild)
-                ZeichneFund(fundBild, flaeche);
+            if (FundeImRaum?.Invoke(r) is { Count: > 0 } funde)
+                for (int i = 0; i < funde.Count; i++)
+                    if (Grafik?.Fund(funde[i]) is { } fundBild) ZeichneFund(fundBild, flaeche, i);
             if (einfaerbung is { Text.Length: > 0 } et)
                 Text(flaeche.GetCenter() + new Vector2(0, 12 / Kamera.Faktor), Passend(et.Text, platz, 12), 12, Colors.White);
             else if (ZustandAnsicht)

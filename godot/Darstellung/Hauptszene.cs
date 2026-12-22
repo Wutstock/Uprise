@@ -217,7 +217,7 @@ public partial class Hauptszene : Node2D
         };
         _welt.Leitungen.Geaendert += () => _ansicht.QueueRedraw();
         _welt.Funde.Geaendert += () => { _ui.FundZeigen(_welt.Funde); _ansicht.QueueRedraw(); };
-        _ansicht.VitrinenFund = r => r.ArtId == _welt.Funde.Regeln.Vitrine.Raumart && _welt.Funde.InVitrine(r) is { } f ? FundIndex(f.ArtId) : null;
+        _ansicht.FundeImRaum = r => _welt.Funde.FundeIn(r).Select(f => FundIndex(f.ArtId)).ToList();
         _ui.Fundbild = id => _ansicht.Grafik?.Fund(FundIndex(id));
         _ui.AbreissenGedrueckt += _abriss.Auswahl;
         _ui.ReparierenGedrueckt += Reparieren;

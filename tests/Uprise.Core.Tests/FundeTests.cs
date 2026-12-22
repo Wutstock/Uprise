@@ -61,6 +61,26 @@ public class FundeTests
         Assert.Equal(0.05, f.RufZusatz, 6);
     }
 
+    /// <summary>Norman R31 (22.12.2026): Ein Ausstellungsraum hat 4 Plätze und wird vor den Vitrinen gefüllt; jeder Fund darin
+    /// hebt den Ruf etwas mehr als eine Vitrine. Prüffall 114.</summary>
+    [Fact]
+    public void Prueffall114_Ausstellungsraum_hat_vier_Plaetze_und_hebt_den_Ruf()
+    {
+        var w = Motel();
+        var a = Fundregeln.Standard().Ausstellung!;
+        Assert.Equal(4, a.Plaetze);
+        var funde = Enumerable.Range(1, 6).Select(i => new Fund(i, "muenzen", 20 + i, -1)).ToList();
+        w.Funde.Setzen(Array.Empty<(int, int)>(), Array.Empty<Fund>(), funde, 7);
+        Assert.NotNull(w.Raumplan.Einrichten("vitrine", 26, 27, 0, out _));
+        Assert.Equal(0.05, w.Funde.RufZusatz, 6); // 6 Funde, nur eine Vitrine: ein Fund steht, die anderen warten
+        var raum = w.Raumplan.Einrichten("ausstellungsraum", 22, 26, 0, out var grund);
+        Assert.True(raum is not null, grund);
+        Assert.Equal(4, w.Funde.FundeIn(raum!).Count);                 // die ersten vier Funde im Raum
+        Assert.Equal(5, w.Funde.InVitrine(w.Raumplan.Raeume.Single(r => r.ArtId == "vitrine"))!.Nr); // der fünfte in der Vitrine
+        Assert.Equal(4 * a.RufJeFund + 0.05, w.Funde.RufZusatz, 6);
+        Assert.True(a.RufJeFund > Fundregeln.Standard().Vitrine.RufJeVitrine);
+    }
+
     [Fact]
     public void Prueffall110_Oel_laesst_sich_nicht_ausstellen()
     {

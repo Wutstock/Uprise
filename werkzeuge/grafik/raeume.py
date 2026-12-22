@@ -32,6 +32,8 @@ def wand_waehlen(art, variante):
         return {'art': 'beton'}
     if art == 'tiefgarage':
         return {'art': 'beton'}
+    if art == 'ausstellungsraum':
+        return {'art': 'tapete+holz', 'tapete': TAPETEN['beige' if variante % 2 == 0 else 'taube'], 'muster': 'glatt', 'hoehe': 20}
     if art == 'vitrine':
         return {'art': 'tapete+holz', 'tapete': TAPETEN['taube' if variante % 2 == 0 else 'beige'], 'muster': 'streifen', 'hoehe': 16}
     if art in ('abstellraum', 'treppe'):
@@ -328,6 +330,30 @@ def abstellraum(r):
     r.lichter += m.deckenlampe(r.cv, r.w // 2, 0, rng, an=not r.kaputt)
 
 
+def ausstellungsraum(r):
+    """Ausstellungsraum (Norman R31, 22.12.2026): vier leere Glaskaesten auf Sockeln, je Meter einer; das Spiel setzt die
+    Funde hinein. Dazu eine Bank fuer die Besucher, wenn der Raum breiter ist."""
+    rng = r.rng
+    cv, fy = r.cv, r.fy
+    for i in range(min(4, max(1, r.breite_m))):
+        x = r.mx(i * PPM + 4, 24)
+        W = P['wood_dark']
+        cv.rect(x, fy - 22, 24, 22, W[2]); cv.outline(x + 2, fy - 19, 20, 15, W[1]); cv.hline(x, fy - 22, 24, W[3])
+        gx, gy, gw, gh = x + 1, fy - 46, 22, 24
+        for yy in range(gy + 1, gy + gh):
+            for xx in range(gx + 1, gx + gw - 1):
+                cv.tint(xx, yy, hexc('cfe6ee'), 0.25)
+        messing = hexc('b8963c')
+        cv.outline(gx, gy, gw, gh, messing); cv.hline(gx, gy, gw, heller(messing, 30))
+        cv.vline(gx + 3, gy + 3, 8, hexc('f4fbff'))
+        r.lichter += m.deckenlampe(cv, x + 12, 0, rng, an=not r.kaputt)
+    if r.breite_m >= 6:
+        bx = r.mx(4 * PPM + 8, 40)
+        W = P['wood']
+        cv.rect(bx, fy - 12, 40, 4, W[2]); cv.hline(bx, fy - 12, 40, W[3])
+        cv.rect(bx + 2, fy - 8, 3, 8, W[1]); cv.rect(bx + 35, fy - 8, 3, 8, W[1])
+
+
 def vitrine(r):
     """Vitrine (Paket Welt und Untergrund, Teil D): Sockel aus Holz, Glaskasten mit Fund, Strahler von oben.
     Was genau darin steht, zeichnet das Spiel nicht einzeln (ein Bild fuer alle Funde)."""
@@ -529,6 +555,7 @@ EINRICHTUNG = {
     'technikraum': technik,
     'aufzug': aufzug,
     'vitrine': vitrine,
+    'ausstellungsraum': ausstellungsraum,
     'tiefgarage': tiefgarage,
 }
 

@@ -54,6 +54,13 @@ public static class Probefoto
         if (args.FirstOrDefault(a => a.StartsWith("--keller=")) is { } keller
             && keller["--keller=".Length..].Split(',') is [var kellerXText, var kellerNText] && int.TryParse(kellerXText, out int kellerX) && int.TryParse(kellerNText, out int kellerN))
             for (int s = -1; s >= -kellerN; s--) if (szene.Welt.Raumplan.Einrichten("abstellraum", kellerX, kellerX + 3, s, out var kellerGrund) is null) GD.Print($"Keller {s}: {kellerGrund}");
+        // --funde=n: n Funde (Arten der Reihe nach) liegen schon in der Sammlung (R31 Ausstellungsraum).
+        if (args.FirstOrDefault(a => a.StartsWith("--funde=")) is { } fundeArg && int.TryParse(fundeArg["--funde=".Length..], out int fundeZahl))
+        {
+            var arten = szene.Welt.Funde.Regeln.Arten.Where(a => a.Ausstellbar).ToList();
+            szene.Welt.Funde.Setzen(System.Array.Empty<(int, int)>(), System.Array.Empty<Uprise.Core.Welt.Fund>(),
+                Enumerable.Range(0, fundeZahl).Select(i => new Uprise.Core.Welt.Fund(i + 1, arten[i % arten.Count].Id, i, -1)), fundeZahl + 1);
+        }
         if (args.FirstOrDefault(a => a.StartsWith("--geld=")) is { } geld)
             szene.Welt.Kasse.Buchen(Uprise.Core.Geld.Buchungsgruppe.Bau, "Probe", double.Parse(geld["--geld=".Length..]), null);
         foreach (var raumbau in args.Where(a => a.StartsWith("--raumbau=")).Select(a => a["--raumbau=".Length..]))
