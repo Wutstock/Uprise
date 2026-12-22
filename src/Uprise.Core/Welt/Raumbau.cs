@@ -111,6 +111,10 @@ public sealed class Raumbau
         if (stuetzen is not null && (stuetzen.VonM != vonM || stuetzen.BisM != bisM)) stuetzen = null;
         var positionen = (stuetzen ?? Stuetzenplan.Standard(vonM, bisM)).Positionen;
         var pruefung = _plan.Pruefe(artId, vonM, bisM, stockwerk, deckePruefen: false);
+        // Skylobby (Norman R32): erst den Aufzug bis hierher bauen. Nur beim Planen geprüft, nicht beim Laden.
+        if (pruefung.Erlaubt && _plan.Katalog[artId].BrauchtAufzug
+            && !_plan.Raeume.Any(r => r.Stockwerk == stockwerk && _plan.Katalog[r.ArtId].IstAufzug))
+            pruefung = Pruefergebnis.Nein(T("{0} braucht einen Aufzug, der auf dieser Etage hält (erst den Aufzug bauen).", _plan.Katalog[artId].Name));
         var (neu, mit, grund) = Tragwerk(vonM, bisM, stockwerk, materialId, positionen);
         grund = pruefung.Grund ?? stuetzen?.Grund ?? grund;
         if (grund is null && einbauten is { Count: > 0 } && Einbauplan is not null)

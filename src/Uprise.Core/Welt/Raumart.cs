@@ -19,6 +19,15 @@ public sealed record Raumart(
     /// <summary>Nur unter der Erde (Tiefgarage, Paket Welt und Untergrund Teil E).</summary>
     public bool NurKeller { get; init; }
 
+    /// <summary>Erst ab diesem Stockwerk (Skylobby: 4, Norman R32).</summary>
+    public int AbStockwerk { get; init; } = int.MinValue;
+
+    /// <summary>Nur einmal im Turm (Skylobby, Norman R32).</summary>
+    public bool Einmalig { get; init; }
+
+    /// <summary>Beim Planen muss auf der Etage schon ein Aufzug halten (Skylobby).</summary>
+    public bool BrauchtAufzug { get; init; }
+
     /// <summary>Braucht einen Weg für Gäste und Personal? Technikräume laufen von selbst (Normans Test 0.7b, N8).</summary>
     public bool BrauchtZugang => !OhneZugang;
 

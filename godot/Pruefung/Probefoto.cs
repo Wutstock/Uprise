@@ -82,6 +82,15 @@ public static class Probefoto
         if (args.Contains("--verformung")) szene.VerformungZeigen(true);
         string? auswahl = args.FirstOrDefault(a => a.StartsWith("--auswahl="))?["--auswahl=".Length..];
         if (int.TryParse(auswahl, out int id)) szene.Auswaehlen(id);
+        // --skylobby: Aufzug bis zum 4. Stock und eine Skylobby darüber, ohne Tragwerk (Norman R32, 22.12.2026).
+        if (args.Contains("--skylobby"))
+        {
+            szene.Welt.Forschung.AllesFrei = true;
+            for (int k = 0; k <= 4; k++)
+                if (szene.Welt.Raumplan.Einrichten("aufzug", 15, 16, k, out _, imBau: true) is { } a) szene.Welt.Raumplan.Fertigstellen(a.Id);
+            if (szene.Welt.Raumplan.Einrichten("skylobby", 16, 24, 4, out var nein, imBau: true) is { } s) szene.Welt.Raumplan.Fertigstellen(s.Id);
+            else GD.Print($"Probefoto skylobby: {nein}");
+        }
         // --ausstellen=n: die ersten n Funde aus dem Inventar in freie Plätze legen (Norman 22.12.2026).
         if (args.FirstOrDefault(a => a.StartsWith("--ausstellen=")) is { } ausArg && int.TryParse(ausArg["--ausstellen=".Length..], out int ausZahl))
             foreach (var r in szene.Welt.Raumplan.Raeume.ToList())

@@ -1,6 +1,6 @@
-# Konzept Skylobby – Kurzfassung 0.1
+# Konzept Skylobby – Fassung 1.0
 
-Stand 22.12.2026 · geschrieben von Leyla (Inhalt), gegengeprüft von Felix (Technik, machbar mit dem heutigen Code) und Emre (Form) · wartet auf Normans Freigabe
+Stand 22.12.2026 · geschrieben von Leyla (Inhalt), gegengeprüft von Felix (Technik, machbar mit dem heutigen Code) und Emre (Form) · **Norman 22.12.2026: „Freigeben wie vorgeschlagen“ ✅** (R32-1 ab 4. Stock, eine je Turm; R32-2 Terrasse später als eigenes Paket). Umsetzung: docs/Felix_Technik/Bauplan_Skylobby.md
 
 Grundlage: Designreferenz 3.7 („Terrassen … als Skylobby für alle“), Normans Wunsch vom 21.12.2026 (ausgestellte Funde in einer Lobby auf einer Zwischenstufe im Turm), Runde R31 (erst Ausstellungsraum, Skylobby als eigenes Paket) und Normans Karte vom 22.12.2026 („Alles, Skylobby danach“).
 

@@ -1,0 +1,11 @@
+{
+  "quelle": "Norman R32 22.12.2026: Skylobby-Konzept 0.1 freigegeben (ab 4. Stock, eine je Turm, Terrasse später). Startwerte Leyla.",
+  "raumart": "skylobby",
+  "freizeit": 20,
+  "reichweiteWegmeter": 40,
+  "komfort": 5,
+  "komfortEtagen": 2,
+  "ruf": 0.2,
+  "fundPlaetze": 6,
+  "fundFaktor": 1.5
+}
