@@ -380,7 +380,10 @@ public partial class Oberflaeche : CanvasLayer
     public void FundZeigen(Uprise.Core.Welt.Fundbuero buero) => _fundfenster.Zeigen(buero);
 
     /// <summary>Bild zu einer Fundart (setzt die Hauptszene aus dem Grafiksatz).</summary>
-    public Func<string, Bildausschnitt?> Fundbild { set => _fundfenster.Bild = value; }
+    public Func<string, Bildausschnitt?> Fundbild { set { _fundfenster.Bild = value; _info.Ausstellung.Bild = value; _verwaltung.Inventar.Bild = value; } }
+
+    /// <summary>Plätze für Funde im Infofenster (Vitrine, Ausstellungsraum).</summary>
+    public void ZeigeAusstellung(Uprise.Core.Welt.Fundbuero? buero, Uprise.Core.Welt.Raum? raum) => _info.ZeigeAusstellung(buero, raum);
     internal Fundfenster Fundfenster => _fundfenster;
     internal string WarnungText => _warnung.Text;
     internal string MeldungText => _meldung.Text;

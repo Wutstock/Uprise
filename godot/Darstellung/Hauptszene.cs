@@ -216,8 +216,8 @@ public partial class Hauptszene : Node2D
             LeitungenPruefen();
         };
         _welt.Leitungen.Geaendert += () => _ansicht.QueueRedraw();
-        _welt.Funde.Geaendert += () => { _ui.FundZeigen(_welt.Funde); _ansicht.QueueRedraw(); };
-        _ansicht.FundeImRaum = r => _welt.Funde.FundeIn(r).Select(f => FundIndex(f.ArtId)).ToList();
+        _welt.Funde.Geaendert += () => { _ui.FundZeigen(_welt.Funde); _ansicht.QueueRedraw(); RauminfoAuffrischen(); _ui.Verwaltung.Auffrischen(); };
+        _ansicht.FundeImRaum = r => _welt.Funde.PlaetzeVon(r).Select(f => f is null ? (int?)null : FundIndex(f.ArtId)).ToList();
         _ui.Fundbild = id => _ansicht.Grafik?.Fund(FundIndex(id));
         _ui.AbreissenGedrueckt += _abriss.Auswahl;
         _ui.ReparierenGedrueckt += Reparieren;
@@ -798,6 +798,7 @@ public partial class Hauptszene : Node2D
             Infotexte.Raumname(_welt.Raumplan, raum), motel ? _welt.Besetzung(raum) : null, _welt.Personal.Regeln);
         _ui.ZeigeReparatur(_welt.Instandhaltung.ReparaturEuro(raum));
         _ui.ZeigeEinbauten(Kontextaktionen.EinbauKnopf(_welt, raum));
+        _ui.ZeigeAusstellung(motel ? _welt.Funde : null, raum);
     }
 
     private void Aktualisieren()

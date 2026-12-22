@@ -4,9 +4,12 @@ using static Uprise.Core.Texte.Sprache;
 
 namespace Uprise.Core.Welt;
 
-/// <summary>Eine Fundart aus <c>Daten/funde.json</c>: Wert beim Verkauf, ob man sie ausstellen kann, Chance je gegrabenem Meter.</summary>
+/// <summary>Eine Fundart aus <c>Daten/funde.json</c>: Wert beim Verkauf, ob man sie ausstellen kann, Chance je gegrabenem Meter.
+/// <paramref name="RufFaktor"/>: ausgestellt zählt der Fund so viel mehr (Mammutzahn, Dinosaurierknochen). <paramref name="Blindgaenger"/>:
+/// kein Schatz, sondern ein Ereignis (Fundliste Nr. 10, Norman 22.12.2026): Räumdienst kostet <paramref name="WertEuro"/> (negativ),
+/// die Baustelle ruht <paramref name="RuheStunden"/>.</summary>
 public sealed record Fundart(string Id, string Name, double WertEuro, bool Ausstellbar, double Chance, double AbTiefeM,
-    IReadOnlyList<string> Boeden, string Text);
+    IReadOnlyList<string> Boeden, string Text, double RufFaktor = 1, bool Blindgaenger = false, double RuheStunden = 0);
 
 /// <summary>Vitrine (Annahme W2): Ruf je Vitrine mit Fund (höchstens so viele), Freizeit für Gäste in Wegreichweite.</summary>
 public sealed record Vitrinenregel(string Raumart, double RufJeVitrine, int Hoechstens, double Freizeit, double ReichweiteWegmeter);
@@ -30,6 +33,15 @@ public sealed record Fund(int Nr, string ArtId, int XM, int Stockwerk);
 /// Kellerraums hat eine kleine Chance nach Schicht und Tiefe (W1: gewürfelt aus Startzahl und Stelle, beim Neuladen gleich).
 /// Der Spieler entscheidet: ausstellen (Vitrine: Ruf und Freizeit) oder verkaufen (einmalig Geld). Öl nur verkaufen.
 /// </summary>
+/// <summary>Ein ausgestellter Fund: Raum und Platz darin (Vitrine 1 Platz, Ausstellungsraum mehrere).</summary>
+public sealed record Ausstellplatz(int RaumId, int Platz, int FundNr);
+
+/// <summary>
+/// Funde beim Graben (Paket Welt und Untergrund, Teil D; Norman R29-2 21.12.2026): Jeder neu ausgehobene Meter eines
+/// Kellerraums hat eine kleine Chance nach Schicht und Tiefe (W1: gewürfelt aus Startzahl und Stelle, beim Neuladen gleich).
+/// Der Spieler entscheidet: behalten (ins Inventar) oder verkaufen (einmalig Geld). Norman 22.12.2026: Behaltene Funde liegen im
+/// Inventar (Verwaltung), bis der Spieler sie selbst in einen freien Platz einer Vitrine oder eines Ausstellungsraums legt.
+/// </summary>
 public sealed class Fundbuero : ISpielsystem
 {
     private readonly Raumplan _plan;
@@ -38,6 +50,7 @@ public sealed class Fundbuero : ISpielsystem
     private readonly HashSet<(int X, int Stockwerk)> _gegraben = new();
     private readonly List<Fund> _offen = new();
     private readonly List<Fund> _sammlung = new();
+    private readonly List<Ausstellplatz> _plaetze = new();
     private readonly List<Meldung> _neu = new();
 
     public Fundbuero(Fundregeln regeln, Raumplan plan, Bauwerk bauwerk, Kasse kasse)
@@ -59,10 +72,16 @@ public sealed class Fundbuero : ISpielsystem
     /// <summary>Funde, über die der Spieler noch entscheiden muss (ältester zuerst).</summary>
     public IReadOnlyList<Fund> Offen => _offen;
 
-    /// <summary>Ausgestellte Funde (in Vitrinen oder wartend auf eine).</summary>
+    /// <summary>Alle behaltenen Funde (im Inventar oder ausgestellt).</summary>
     public IReadOnlyList<Fund> Sammlung => _sammlung;
 
+    /// <summary>Gespeicherte Plätze (auch solche, deren Raum gerade nicht benutzbar ist).</summary>
+    public IReadOnlyList<Ausstellplatz> Plaetze => _plaetze;
+
     public IReadOnlyCollection<(int X, int Stockwerk)> Gegraben => _gegraben;
+
+    /// <summary>Blindgänger: so viele Spielstunden ruht die Baustelle noch.</summary>
+    public double RuhtNochStunden { get; private set; }
 
     public event Action? Geaendert;
 
@@ -76,10 +95,18 @@ public sealed class Fundbuero : ISpielsystem
         {
             if (!_gegraben.Add((m, r.Stockwerk))) continue;
             if (Wuerfeln(m, r.Stockwerk, tiefe) is not { } art) continue;
-            var fund = new Fund(NaechsteNr++, art.Id, m, r.Stockwerk);
-            _offen.Add(fund);
-            _neu.Add(new Meldung(Meldungsart.Hinweis, T("Fund beim Graben: {0} (Wert {1} €). Ausstellen oder verkaufen?", art.Name, art.WertEuro),
-                m + 0.5, r.BodenM(_plan.Katalog.RaumhoeheM) + 1.5) { Bremst = true });
+            double x = m + 0.5, y = r.BodenM(_plan.Katalog.RaumhoeheM) + 1.5;
+            if (art.Blindgaenger)
+            {
+                _kasse.Buchen(Buchungsgruppe.Bau, T("Kampfmittelräumdienst: {0}", art.Name), art.WertEuro);
+                RuhtNochStunden = Math.Max(RuhtNochStunden, art.RuheStunden);
+                _neu.Add(new Meldung(Meldungsart.Warnung, T("{0} beim Graben! Der Räumdienst kostet {1} €, die Baustelle ruht {2} Stunden.",
+                    art.Name, -art.WertEuro, art.RuheStunden), x, y) { Bremst = true });
+                continue;
+            }
+            _offen.Add(new Fund(NaechsteNr++, art.Id, m, r.Stockwerk));
+            _neu.Add(new Meldung(Meldungsart.Hinweis, T("Fund beim Graben: {0} (Wert {1} €). Behalten oder verkaufen?", art.Name, art.WertEuro), x, y)
+                { Bremst = true });
         }
         Geaendert?.Invoke();
     }
@@ -107,8 +134,8 @@ public sealed class Fundbuero : ISpielsystem
         }
     }
 
-    /// <summary>Entscheidung zu einem offenen Fund. Ausstellen geht nicht bei Öl (Grund).</summary>
-    public bool Entscheiden(int nr, bool ausstellen, out string? grund)
+    /// <summary>Entscheidung zu einem offenen Fund: behalten (ins Inventar) oder verkaufen.</summary>
+    public bool Entscheiden(int nr, bool behalten, out string? grund)
     {
         grund = null;
         var fund = _offen.FirstOrDefault(f => f.Nr == nr);
@@ -117,52 +144,93 @@ public sealed class Fundbuero : ISpielsystem
             grund = T("Diesen Fund gibt es nicht mehr.");
             return false;
         }
-        var art = Art(fund);
-        if (ausstellen && !art.Ausstellbar)
-        {
-            grund = T("{0} lässt sich nicht ausstellen, nur verkaufen.", art.Name);
-            return false;
-        }
         _offen.Remove(fund);
-        if (ausstellen) _sammlung.Add(fund);
-        else _kasse.Buchen(Buchungsgruppe.Betrieb, T("Fund verkauft: {0}", art.Name), art.WertEuro);
+        if (behalten) _sammlung.Add(fund);
+        else _kasse.Buchen(Buchungsgruppe.Betrieb, T("Fund verkauft: {0}", Art(fund).Name), Art(fund).WertEuro);
         Geaendert?.Invoke();
         return true;
     }
 
-    /// <summary>Wo jeder Fund der Sammlung steht (R31): zuerst die Plätze der Ausstellungsräume, dann die Vitrinen, je nach
-    /// Raum-Nummer. Funde ohne freien Platz warten in der Sammlung.</summary>
-    private List<(Raum Raum, Fund Fund)> Belegung()
+    /// <summary>Einen behaltenen Fund verkaufen (aus dem Inventar oder aus seinem Platz).</summary>
+    public bool Verkaufen(int nr, out string? grund)
     {
-        var plaetze = new List<Raum>();
-        if (Regeln.Ausstellung is { } a)
-            foreach (var r in BenutzbareRaeume(a.Raumart))
-                for (int i = 0; i < a.Plaetze; i++) plaetze.Add(r);
-        plaetze.AddRange(BenutzbareRaeume(Regeln.Vitrine.Raumart));
-        return plaetze.Zip(_sammlung, (r, f) => (r, f)).ToList();
+        grund = null;
+        var fund = _sammlung.FirstOrDefault(f => f.Nr == nr);
+        if (fund is null)
+        {
+            grund = T("Diesen Fund gibt es nicht mehr.");
+            return false;
+        }
+        _sammlung.Remove(fund);
+        _plaetze.RemoveAll(p => p.FundNr == nr);
+        _kasse.Buchen(Buchungsgruppe.Betrieb, T("Fund verkauft: {0}", Art(fund).Name), Art(fund).WertEuro);
+        Geaendert?.Invoke();
+        return true;
     }
 
-    private IEnumerable<Raum> BenutzbareRaeume(string art) => _plan.Raeume.Where(r => r.ArtId == art && r.Benutzbar).OrderBy(r => r.Id);
+    /// <summary>Wie viele Plätze ein Raum für Funde hat: Vitrine 1, Ausstellungsraum laut Regel, sonst 0.</summary>
+    public int PlaetzeIn(Raum raum) =>
+        raum.ArtId == Regeln.Vitrine.Raumart ? 1 : Regeln.Ausstellung is { } a && raum.ArtId == a.Raumart ? a.Plaetze : 0;
+
+    private bool Gueltig(Ausstellplatz p) =>
+        _plan.Raeume.FirstOrDefault(r => r.Id == p.RaumId) is { } r && p.Platz < PlaetzeIn(r) && _sammlung.Any(f => f.Nr == p.FundNr);
+
+    /// <summary>Funde im Inventar: behalten, aber in keinem Platz (oder ihr Raum ist abgerissen).</summary>
+    public IReadOnlyList<Fund> Inventar => _sammlung.Where(f => !_plaetze.Any(p => p.FundNr == f.Nr && Gueltig(p))).ToList();
+
+    /// <summary>Die Plätze eines Raums: je Platz der Fund darin oder null (leer).</summary>
+    public IReadOnlyList<Fund?> PlaetzeVon(Raum raum)
+    {
+        var liste = new Fund?[PlaetzeIn(raum)];
+        foreach (var p in _plaetze.Where(p => p.RaumId == raum.Id && Gueltig(p)))
+            liste[p.Platz] = _sammlung.First(f => f.Nr == p.FundNr);
+        return liste;
+    }
+
+    /// <summary>Einen Fund aus dem Inventar in einen Platz legen; ein Fund, der dort lag, geht zurück ins Inventar.</summary>
+    public bool Einlegen(Raum raum, int platz, int nr, out string? grund)
+    {
+        grund = null;
+        var fund = Inventar.FirstOrDefault(f => f.Nr == nr);
+        if (fund is null) grund = T("Der Fund liegt nicht im Inventar.");
+        else if (!Art(fund).Ausstellbar) grund = T("{0} lässt sich nicht ausstellen, nur verkaufen.", Art(fund).Name);
+        else if (platz < 0 || platz >= PlaetzeIn(raum)) grund = T("Hier ist kein Platz für Funde.");
+        if (grund is not null) return false;
+        _plaetze.RemoveAll(p => (p.RaumId == raum.Id && p.Platz == platz) || p.FundNr == nr);
+        _plaetze.Add(new Ausstellplatz(raum.Id, platz, nr));
+        Geaendert?.Invoke();
+        return true;
+    }
+
+    /// <summary>Den Fund aus einem Platz zurück ins Inventar nehmen.</summary>
+    public void Herausnehmen(Raum raum, int platz)
+    {
+        if (_plaetze.RemoveAll(p => p.RaumId == raum.Id && p.Platz == platz) > 0) Geaendert?.Invoke();
+    }
+
+    /// <summary>Ausgestellte Funde, die gerade wirken (Raum benutzbar), mit ihrem Raum.</summary>
+    private List<(Raum Raum, Fund Fund)> Wirksam() =>
+        _plaetze.Where(Gueltig).Select(p => (Raum: _plan.Raeume.First(r => r.Id == p.RaumId), Fund: _sammlung.First(f => f.Nr == p.FundNr)))
+            .Where(x => x.Raum.Benutzbar).ToList();
 
     /// <summary>Vitrinen, in denen ein Fund steht.</summary>
     public IReadOnlyList<Raum> BestueckteVitrinen() =>
-        Belegung().Where(b => b.Raum.ArtId == Regeln.Vitrine.Raumart).Select(b => b.Raum).ToList();
+        Wirksam().Where(b => b.Raum.ArtId == Regeln.Vitrine.Raumart).Select(b => b.Raum).ToList();
 
     /// <summary>Fund, der in dieser Vitrine steht (für Bild und Info), oder null.</summary>
-    public Fund? InVitrine(Raum vitrine) => Belegung().Where(b => b.Raum.Id == vitrine.Id).Select(b => b.Fund).FirstOrDefault();
+    public Fund? InVitrine(Raum vitrine) => PlaetzeVon(vitrine).FirstOrDefault();
 
-    /// <summary>Alle Funde in einem Raum (Vitrine: höchstens einer, Ausstellungsraum: bis zu seinen Plätzen).</summary>
-    public IReadOnlyList<Fund> FundeIn(Raum raum) => Belegung().Where(b => b.Raum.Id == raum.Id).Select(b => b.Fund).ToList();
-
-    /// <summary>Ruf-Zuschlag: je bestückte Vitrine (W2, höchstens <see cref="Vitrinenregel.Hoechstens"/>) plus je Fund
-    /// in einem Ausstellungsraum (R31, höchstens <see cref="Ausstellungsregel.Hoechstens"/>).</summary>
+    /// <summary>Ruf-Zuschlag: je bestückte Vitrine (W2, die besten <see cref="Vitrinenregel.Hoechstens"/>) plus je Fund in einem
+    /// Ausstellungsraum (R31, die besten <see cref="Ausstellungsregel.Hoechstens"/>); seltene Stücke zählen mit ihrem Ruf-Faktor mehr.</summary>
     public double RufZusatz
     {
         get
         {
-            var b = Belegung();
-            double ruf = Math.Min(b.Count(x => x.Raum.ArtId == Regeln.Vitrine.Raumart), Regeln.Vitrine.Hoechstens) * Regeln.Vitrine.RufJeVitrine;
-            if (Regeln.Ausstellung is { } a) ruf += Math.Min(b.Count(x => x.Raum.ArtId == a.Raumart), a.Hoechstens) * a.RufJeFund;
+            var w = Wirksam();
+            double Summe(string art, int hoechstens, double je) =>
+                w.Where(x => x.Raum.ArtId == art).Select(x => Art(x.Fund).RufFaktor).OrderByDescending(f => f).Take(hoechstens).Sum() * je;
+            double ruf = Summe(Regeln.Vitrine.Raumart, Regeln.Vitrine.Hoechstens, Regeln.Vitrine.RufJeVitrine);
+            if (Regeln.Ausstellung is { } a) ruf += Summe(a.Raumart, a.Hoechstens, a.RufJeFund);
             return ruf;
         }
     }
@@ -172,7 +240,7 @@ public sealed class Fundbuero : ISpielsystem
     public double Freizeit(Raum zimmer)
     {
         double best = 0;
-        foreach (var raum in Belegung().Select(b => b.Raum).DistinctBy(r => r.Id))
+        foreach (var raum in Wirksam().Select(b => b.Raum).DistinctBy(r => r.Id))
         {
             bool ausstellung = Regeln.Ausstellung is { } a && raum.ArtId == a.Raumart;
             double reichweite = ausstellung ? Regeln.Ausstellung!.ReichweiteWegmeter : Regeln.Vitrine.ReichweiteWegmeter;
@@ -182,7 +250,22 @@ public sealed class Fundbuero : ISpielsystem
         return best;
     }
 
-    public void Fortschreiten(double stunden, List<Meldung> meldungen) => Abgeben(meldungen);
+    /// <summary>Für die Baufirma: ruht die Baustelle wegen eines Blindgängers?</summary>
+    public bool BaustelleRuht => RuhtNochStunden > 0;
+
+    public void Fortschreiten(double stunden, List<Meldung> meldungen)
+    {
+        if (RuhtNochStunden > 0)
+        {
+            RuhtNochStunden = Math.Max(0, RuhtNochStunden - stunden);
+            if (RuhtNochStunden == 0)
+            {
+                meldungen.Add(new Meldung(Meldungsart.Hinweis, T("Der Räumdienst ist fertig. Auf der Baustelle wird wieder gearbeitet.")));
+                Geaendert?.Invoke();
+            }
+        }
+        Abgeben(meldungen);
+    }
 
     public void NachAenderung(List<Meldung> meldungen) => Abgeben(meldungen);
 
@@ -196,7 +279,8 @@ public sealed class Fundbuero : ISpielsystem
     public void Zuruecksetzen() => Setzen(Array.Empty<(int, int)>(), Array.Empty<Fund>(), Array.Empty<Fund>(), 1);
 
     /// <summary>Spielstand laden.</summary>
-    public void Setzen(IEnumerable<(int X, int Stockwerk)> gegraben, IEnumerable<Fund> offen, IEnumerable<Fund> sammlung, int naechsteNr)
+    public void Setzen(IEnumerable<(int X, int Stockwerk)> gegraben, IEnumerable<Fund> offen, IEnumerable<Fund> sammlung, int naechsteNr,
+        IEnumerable<Ausstellplatz>? plaetze = null, double ruhtNochStunden = 0)
     {
         _gegraben.Clear();
         _gegraben.UnionWith(gegraben);
@@ -204,6 +288,9 @@ public sealed class Fundbuero : ISpielsystem
         _offen.AddRange(offen.Where(f => Regeln.Finde(f.ArtId) is not null));
         _sammlung.Clear();
         _sammlung.AddRange(sammlung.Where(f => Regeln.Finde(f.ArtId) is not null));
+        _plaetze.Clear();
+        if (plaetze is not null) _plaetze.AddRange(plaetze.Where(p => _sammlung.Any(f => f.Nr == p.FundNr)));
+        RuhtNochStunden = Math.Max(0, ruhtNochStunden);
         _neu.Clear();
         NaechsteNr = Math.Max(naechsteNr, _offen.Concat(_sammlung).Select(f => f.Nr + 1).DefaultIfEmpty(1).Max());
         Geaendert?.Invoke();

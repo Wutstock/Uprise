@@ -355,8 +355,8 @@ def ausstellungsraum(r):
 
 
 def vitrine(r):
-    """Vitrine (Paket Welt und Untergrund, Teil D): Sockel aus Holz, Glaskasten mit Fund, Strahler von oben.
-    Was genau darin steht, zeichnet das Spiel nicht einzeln (ein Bild fuer alle Funde)."""
+    """Vitrine (Paket Welt und Untergrund, Teil D): Sockel aus Holz, leerer Glaskasten, Strahler von oben.
+    Den Fund zeichnet das Spiel selbst hinein (Bild aus funde.png)."""
     rng = r.rng
     cv, fy = r.cv, r.fy
     for i in range(max(1, r.breite_m)):
@@ -370,10 +370,7 @@ def vitrine(r):
                 cv.tint(xx, yy, hexc('cfe6ee'), 0.25)
         messing = hexc('b8963c')
         cv.outline(gx, gy, gw, gh, messing); cv.hline(gx, gy, gw, heller(messing, 30))
-        # Fund: kleine Vase/Krug in Ocker, mit Glanz
-        vx = gx + gw // 2 - 3
-        cv.rect(vx, fy - 34, 6, 10, hexc('9c6a2c')); cv.rect(vx + 1, fy - 37, 4, 3, hexc('86581e'))
-        cv.vline(vx + 1, fy - 33, 7, hexc('d0a050')); cv.p(vx + 4, fy - 31, hexc('5c3a14'))
+        # Leer (Norman 22.12.2026): den Fund setzt das Spiel hinein, wenn der Spieler einen hineinlegt.
         # Lichtreflex auf dem Glas
         cv.vline(gx + 3, gy + 3, 8, hexc('f4fbff')); cv.vline(gx + 4, gy + 5, 4, hexc('f4fbff'))
         r.lichter += m.deckenlampe(cv, x + 12, 0, rng, an=not r.kaputt)

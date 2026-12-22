@@ -827,12 +827,21 @@ public static class Spielstand
         public List<FundDto>? Sammlung { get; set; }
         public int NaechsteNr { get; set; } = 1;
 
-        public static FundeDto? Von(Fundbuero f) => f.Gegraben.Count == 0 && f.Offen.Count == 0 && f.Sammlung.Count == 0 ? null : new()
+        /// <summary>Ausgestellt (Norman 22.12.2026): „raum:platz:fund“.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<string>? Plaetze { get; set; }
+
+        /// <summary>Blindgänger: Stunden, die die Baustelle noch ruht.</summary>
+        public double Ruht { get; set; }
+
+        public static FundeDto? Von(Fundbuero f) => f.Gegraben.Count == 0 && f.Offen.Count == 0 && f.Sammlung.Count == 0 && f.RuhtNochStunden == 0 ? null : new()
         {
             Gegraben = f.Gegraben.Select(g => $"{g.X}:{g.Stockwerk}").ToList(),
             Offen = f.Offen.Select(FundDto.Von).ToList(),
             Sammlung = f.Sammlung.Select(FundDto.Von).ToList(),
             NaechsteNr = f.NaechsteNr,
+            Plaetze = f.Plaetze.Count == 0 ? null : f.Plaetze.Select(p => $"{p.RaumId}:{p.Platz}:{p.FundNr}").ToList(),
+            Ruht = f.RuhtNochStunden,
         };
 
         public static void Laden(FundeDto? dto, Fundbuero f)
@@ -840,7 +849,11 @@ public static class Spielstand
             var gegraben = (dto?.Gegraben ?? new()).Select(s => s.Split(':'))
                 .Where(t => t.Length == 2 && int.TryParse(t[0], out _) && int.TryParse(t[1], out _))
                 .Select(t => (int.Parse(t[0]), int.Parse(t[1])));
-            f.Setzen(gegraben, (dto?.Offen ?? new()).Select(x => x.Fund()), (dto?.Sammlung ?? new()).Select(x => x.Fund()), dto?.NaechsteNr ?? 1);
+            var plaetze = (dto?.Plaetze ?? new()).Select(s => s.Split(':'))
+                .Where(t => t.Length == 3 && t.All(z => int.TryParse(z, out _)))
+                .Select(t => new Ausstellplatz(int.Parse(t[0]), int.Parse(t[1]), int.Parse(t[2])));
+            f.Setzen(gegraben, (dto?.Offen ?? new()).Select(x => x.Fund()), (dto?.Sammlung ?? new()).Select(x => x.Fund()), dto?.NaechsteNr ?? 1,
+                plaetze, dto?.Ruht ?? 0);
         }
     }
 

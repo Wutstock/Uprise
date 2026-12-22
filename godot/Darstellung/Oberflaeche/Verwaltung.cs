@@ -13,7 +13,7 @@ namespace Uprise.Darstellung;
 /// </summary>
 public partial class Verwaltung : Control
 {
-    public const int UebersichtReiter = 0, FinanzenReiter = 1, BerichteReiter = 2, PersonalReiter = 3, PreiseReiter = 4, DienstleisterReiter = 5, TurmReiter = 6, GrafikReiter = 7;
+    public const int UebersichtReiter = 0, FinanzenReiter = 1, BerichteReiter = 2, PersonalReiter = 3, PreiseReiter = 4, DienstleisterReiter = 5, TurmReiter = 6, GrafikReiter = 7, InventarReiter = 8;
 
     /// <summary>Kredit-Knoepfe: so viel auf einmal.</summary>
     public const double KreditSchritt = 1000;
@@ -51,6 +51,9 @@ public partial class Verwaltung : Control
 
     /// <summary>Reiter Grafiken: Finanzen, Gäste, Personal (T-92).</summary>
     internal Grafikseite Grafiken { get; } = new();
+
+    /// <summary>Reiter Inventar: behaltene Funde (Norman 22.12.2026).</summary>
+    internal Inventarseite Inventar { get; } = new();
 
     /// <summary>Betrag &gt; 0 = Kredit aufnehmen, &lt; 0 = tilgen.</summary>
     public event Action<double>? KreditGewuenscht;
@@ -113,6 +116,7 @@ public partial class Verwaltung : Control
         _reiter.AddChild(Dienstleister);
         _reiter.AddChild(Turm);
         _reiter.AddChild(Grafiken);
+        _reiter.AddChild(Inventar);
     }
 
     public int Reiter => _reiter.CurrentTab;
@@ -151,6 +155,7 @@ public partial class Verwaltung : Control
         Dienstleister.Fuellen(_welt);
         Turm.Fuellen(_welt);
         Grafiken.Fuellen(_welt);
+        Inventar.Fuellen(_welt);
     }
 
     internal Vector2 KreditKnopfMitte => _aufnehmen.GetGlobalRect().GetCenter();

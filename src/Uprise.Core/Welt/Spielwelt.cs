@@ -62,7 +62,8 @@ public sealed class Spielwelt
         Versorgung.Haus.Faktor = m => Forschung.Faktor(m == Uprise.Core.Versorgung.Medium.Strom ? "strom" : "wasser");
         Forschung.Abgeschlossen += _ => Versorgung.Haus.Auffrischen();
         Gaeste.Forschungsfaktor = Forschung.Faktor;
-        Baufirma.Tempo = () => Forschung.Faktor("bau");
+        // Blindgänger (Fundliste Nr. 10, Norman 22.12.2026): Solange der Räumdienst arbeitet, ruht die Baustelle (Annahme W8: die ganze).
+        Baufirma.Tempo = () => Funde!.BaustelleRuht ? 0 : Forschung.Faktor("bau");
         // Bauplan 0.8 (Norman R19/R20): Einbauten im Technikraum, aufgerüstete Zimmerteile.
         Einbauten = new Einbauplan(Einbauregeln.Standard(), Raumplan) { Erforscht = id => Art != Spielart.Motel || Forschung.Erforscht(id), ForschungName = id => Forschung.Regeln.Finde(id)?.Name ?? id };
         Versorgung.Erzeugung = Einbauten.Leistung;
