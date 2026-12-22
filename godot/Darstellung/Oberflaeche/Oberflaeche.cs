@@ -101,7 +101,20 @@ public partial class Oberflaeche : CanvasLayer
     /// <summary>Liste unter dem Warnsymbol (T-45).</summary>
     public Warnanzeige Warnungen { get; } = new();
 
-    public void ZeigeWarnzahl(int anzahl) => _uhr.ZeigeWarnzahl(anzahl);
+    public void ZeigeWarnzahl(int anzahl)
+    {
+        if (anzahl > _warnzahl) WarnzahlGestiegen?.Invoke();
+        _warnzahl = anzahl;
+        _uhr.ZeigeWarnzahl(anzahl);
+    }
+
+    private int _warnzahl;
+
+    /// <summary>Eine Warnung mehr als vorher (für den Ton, Norman 22.12.2026).</summary>
+    public event Action? WarnzahlGestiegen;
+
+    /// <summary>Eine rote Meldung (für den Ton).</summary>
+    public event Action? FehlerGemeldet;
     internal Vector2 WarnKnopfMitte => _uhr.WarnKnopfMitte;
     internal string WarnKnopfText => _uhr.WarnKnopfText;
     internal string KopfTitel => _kopf.Titel;
@@ -343,7 +356,11 @@ public partial class Oberflaeche : CanvasLayer
 
     public event Action<double, double>? TurmSprung { add => Turm.Springen += value; remove => Turm.Springen -= value; }
     internal Baustellenliste Baustellen => _baustellen;
-    public void Meldung(string text, bool fehler = false) => _meldung.Zeigen(text, fehler);
+    public void Meldung(string text, bool fehler = false)
+    {
+        _meldung.Zeigen(text, fehler);
+        if (fehler) FehlerGemeldet?.Invoke();
+    }
     public void CursorHinweis(string? text, Vector2 position, bool ok) => _hinweis.Zeigen(text, position, ok);
     public void Warnung(Meldung m, bool gebremst) => _warnung.Zeigen(m, gebremst);
     public void Rueckfrage(string text, Action ja, string? titel = null, string? jaText = null) =>

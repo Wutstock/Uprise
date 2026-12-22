@@ -82,7 +82,18 @@ public partial class Optionsfenster : Menue
         tasten.AddChild(TastenStandard);
 
         var ton = Seite(T("Ton"));
-        Hinweis(ton, T("Ton und Musik kommen mit einer späteren Stufe."));
+        // Norman 22.12.2026: Ton-Grundpaket mit drei Reglern; Musik kommt später.
+        foreach (var (kanal, name, tipp) in new[]
+        {
+            (Tonanlage.Gesamt, T("Gesamt"), T("Alles zusammen (0 % = stumm)")),
+            (Tonanlage.Effekte, T("Effekte"), T("Klicks, Bauen, Geld, Meldungen, Einsturz, Funde")),
+            (Tonanlage.Umgebung, T("Umgebung"), T("Leiser Wind (stärker im Winter und oben am Turm) und Stimmen der Gäste")),
+        })
+        {
+            string k = kanal;
+            Ton[k] = Regler(ton, name, tipp, Uprise.Core.Ton.Tonregeln.Regler, p => TonGeaendert?.Invoke(k, p), sofort: true);
+        }
+        Hinweis(ton, T("Die Töne sind schlicht und selbst erzeugt; Musik kommt mit einer späteren Stufe."));
 
         Hinzufuegen(_reiter);
         Zurueck = Eintrag(T("Zurück"), T("Optionen schließen (Esc)"), () => Visible = false);
@@ -99,6 +110,13 @@ public partial class Optionsfenster : Menue
 
     /// <summary>Bauleiste rechts (true) oder unten (false) gewählt.</summary>
     public event Action<bool>? LeisteGeaendert;
+
+    internal Dictionary<string, HSlider> Ton { get; } = new();
+
+    /// <summary>Ein Lautstärkeregler (Kanal, Prozent) wurde bewegt.</summary>
+    public event Action<string, int>? TonGeaendert;
+
+    public void TonAnzeigen(string kanal, int prozent) => Setzen(Ton[kanal], prozent);
 
     public void LeisteAnzeigen(bool rechts) => Leiste.Select(Leiste.GetItemIndex(rechts ? 1 : 0));
     internal Button Zurueck { get; }

@@ -18,6 +18,7 @@ public static class Eingabeprobe
         Pruefe("Spiel startet in Pause", s.Zeit.Pausiert);
         Tastenbelegung.Speichert = false; // T-109: Normans eigene Tasten bleiben
         Leistenort.Speichert = false; // Normans Wahl „Bauleiste rechts/unten“ bleibt
+        Tonanlage.Speichert = false; // Normans Lautstärke bleibt
         // Eigener Ordner, damit Normans Spielstände bleiben; jedes Mal leer (T-116).
         s.SpeicherOrdner = "user://saves_eingabeprobe";
         string probeOrdner = ProjectSettings.GlobalizePath(s.SpeicherOrdner);
@@ -393,6 +394,16 @@ public static class Eingabeprobe
             && s.Bauwerk.Anzahl == 7 && s.Zeit.Pausiert && s.Welt.Uhrzeit.StartsWith("Frühling · Tag 1/7"));
         Pruefe("Motel startet ohne offene Baugruppe: Auswahl, kein Raster (Baumodus)", s.Ui.Leiste.Gruppe is null && !s.RasterAn);
         Pruefe("Statusleiste zeigt 3.000 € und die Hochrechnung für heute (T-95)", s.Ui.GeldText.StartsWith("3.000 €") && s.Ui.GeldText.Contains("≈"));
+        // Norman 22.12.2026: Ton-Grundpaket. Knöpfe klicken, Umgebung läuft im Motel, Regler 0 % = stumm.
+        s.Tonanlage.Gespielt.Clear();
+        await Klick(s, s.Ui.Seitenleiste.RubrikMitte(0));
+        await Klick(s, s.Ui.Seitenleiste.RubrikMitte(0));
+        await Bild(s, 40);
+        Pruefe("Ton: Knopf klickt, Wind läuft leise", s.Tonanlage.Gespielt.Contains("klick") && s.Tonanlage.Pegel("wind") > 0);
+        int gesamtVorher = s.Tonanlage.Prozent(Tonanlage.Gesamt);
+        s.Ui.Optionen.Ton[Tonanlage.Gesamt].Value = 0;
+        Pruefe("Ton: Regler „Gesamt“ auf 0 % schaltet stumm", AudioServer.IsBusMute(AudioServer.GetBusIndex(Tonanlage.Gesamt)) && s.Ui.Optionen.Ton.Count == 3);
+        s.Ui.Optionen.Ton[Tonanlage.Gesamt].Value = gesamtVorher;
         // Norman 22.12.2026: F-Tasten für die Menüs; Baumenü klappt rechts neben den Icons auf; Leiste wahlweise unten.
         await Taste(s, Key.F2);
         await Bild(s, 3);
