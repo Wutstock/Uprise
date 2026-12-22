@@ -87,6 +87,8 @@ public static class Probefoto
             foreach (var r in szene.Welt.Raumplan.Raeume.ToList())
                 for (int p = 0; p < szene.Welt.Funde.PlaetzeIn(r) && ausZahl > 0; p++, ausZahl--)
                     if (szene.Welt.Funde.Inventar.FirstOrDefault(f => szene.Welt.Funde.Art(f).Ausstellbar) is { } f) szene.Welt.Funde.Einlegen(r, p, f.Nr, out _);
+        // --rubrik=n: Icon n der Seitenleiste drücken (0 Bau, 1 Forschung, 2 Personal; Norman 22.12.2026).
+        if (int.TryParse(args.FirstOrDefault(a => a.StartsWith("--rubrik="))?["--rubrik=".Length..], out int rubrik)) szene.Ui.Seite.Rubrik(rubrik);
         string? raum = args.FirstOrDefault(a => a.StartsWith("--raum="))?["--raum=".Length..];
         if (int.TryParse(raum, out int raumId)) szene.RaumAuswaehlen(raumId);
         string? inforeiter = args.FirstOrDefault(a => a.StartsWith("--inforeiter="))?["--inforeiter=".Length..];

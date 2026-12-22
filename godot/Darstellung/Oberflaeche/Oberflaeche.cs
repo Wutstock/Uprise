@@ -54,6 +54,9 @@ public partial class Oberflaeche : CanvasLayer
 
     /// <summary>Klapp-Übersicht rechts: Bau, Forschung, Personal (T-44).</summary>
     public Seitenuebersicht Seite { get; } = new();
+
+    /// <summary>Symbolleiste am rechten Rand (Norman 22.12.2026).</summary>
+    public Seitenleiste Seitenleiste { get; private set; } = null!;
     internal Tippkarte Tipp { get; } = new();
     private bool _turmGewuenscht;
     internal bool MaterialKnopfSichtbar => _werkzeuge.BauenSichtbar;
@@ -165,7 +168,9 @@ public partial class Oberflaeche : CanvasLayer
         _seitenForschung.Verschieben += (id, platz) => _forschung.VerschiebenAusloesen(id, platz);
         Seite.ForschungEinsetzen(_seitenForschung);
         AddChild(Seite);
-        AddChild(Seite.Lasche); // T-66: Übersicht am Rand versteckt
+        // Norman 22.12.2026: Statt der Lasche (T-66) steht rechts eine Symbolleiste: Rubriken der Übersicht, darunter das Baumenü.
+        Seitenleiste = new Seitenleiste(Seite, _werkzeuge.Gruppenspalte);
+        AddChild(Seitenleiste);
         AddChild(_zoomHinweis);
         AddChild(Schwebetexte); // unter allen Fenstern (T-74)
         AddChild(Warnungen); // T-83: Listen unter ⚠ und ℹ

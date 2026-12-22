@@ -755,6 +755,7 @@ Pause. Bauen geht weiter.;
 Personal;
 Personal ⚠;
 Personal: Lohnkosten je Tag, nach Aufgabe (Stand heute);
+Personal: wer gerade arbeitet (Klick klappt es aus oder zu);
 Personalakte;
 Personalakte öffnen;
 Personalakte öffnen. {0};
@@ -993,7 +994,9 @@ Willkommen im Motel. Das Spiel steht auf Pause: Schau dich in Ruhe um. 1 2 3 = T
 Winter;
 Wird auseinandergezogen mit {0};
 Wird gebaut;
+Wird gebaut: die Bauliste mit Fortschritt (Klick klappt sie aus oder zu);
 Wird geforscht;
+Wird geforscht: die Forschungsschlange (Klick klappt sie aus oder zu);
 Wird zusammengedrückt mit {0};
 Wirklich abreißen?;
 Wofür das Geld weggeht ({0});

@@ -7,7 +7,8 @@ using static Uprise.Darstellung.UiBaukasten;
 namespace Uprise.Darstellung;
 
 /// <summary>
-/// Hauptleiste unten (UI-Konzept 2 B, 3): oben die Gruppen des Baumenues (Räume, Tragwerk, Wege, Werkzeuge) und rechts die
+/// Hauptleiste unten (UI-Konzept 2 B, 3): die Gruppen des Baumenues (Räume, Tragwerk, Wege, Werkzeuge) stehen seit Norman 22.12.2026
+/// als Icons in der <see cref="Seitenleiste"/> rechts (<see cref="Gruppenspalte"/>); hier oben rechts die
 /// Knoepfe fuer die anderen Ebenen (Karte, Verwaltung, Forschung); darunter die Eintraege der gewaehlten Gruppe mit Material,
 /// Fundamenttiefe bzw. Testlast; ganz unten die Tastenhilfe. Im Sandkasten nur Tragwerk und Werkzeuge, ohne Ebenen-Knoepfe.
 /// Baumodus (Norman 09.12.2026, R1-2): Gruppe Räume zeigt gleich die Raumarten; erst Art waehlen, dann Rahmen ziehen.
@@ -64,6 +65,9 @@ public partial class Werkzeugleiste : PanelContainer
     private readonly Dictionary<Baugruppe, Button> _gruppenKnoepfe = new();
     private readonly Dictionary<Baugruppe, Werkzeug> _zuletzt = new();
     private readonly HBoxContainer _kopf = Zeile(6);
+
+    /// <summary>Die Baugruppen als Icons; die Oberfläche hängt sie in die Seitenleiste rechts (Norman 22.12.2026).</summary>
+    public VBoxContainer Gruppenspalte { get; } = new();
     private readonly HBoxContainer _ebenen = Zeile(6);
     private readonly List<Control> _materialTeile = new();
     private readonly List<Control> _tiefeTeile = new();
@@ -110,11 +114,15 @@ public partial class Werkzeugleiste : PanelContainer
         spalte.AddChild(_kopf);
         spalte.AddChild(_zeile);
         var gruppen = new ButtonGroup { AllowUnpress = true };
+        int bild = 3; // Icons 3–7 in grafik/leiste.png
         foreach (var (g, name, tipp) in Gruppen)
         {
-            _gruppenKnoepfe[g] = Gruppenknopf(name, tipp, gruppen, () => GruppeGewaehlt(g));
-            SchriftSetzen(_gruppenKnoepfe[g], 17);
-            _kopf.AddChild(_gruppenKnoepfe[g]);
+            // Norman 22.12.2026: Die Gruppen stehen als Icons in der Seitenleiste rechts (Gruppenspalte), ihre Einträge hier unten.
+            var k = Seitenleiste.Symbolknopf(Leistenbilder.Bild(bild++), name + ": " + tipp, () => GruppeGewaehlt(g));
+            k.ToggleMode = true;
+            k.ButtonGroup = gruppen;
+            _gruppenKnoepfe[g] = k;
+            Gruppenspalte.AddChild(k);
         }
         _kopf.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
         _kopf.AddChild(_ebenen);

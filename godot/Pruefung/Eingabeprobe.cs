@@ -373,18 +373,20 @@ public static class Eingabeprobe
         else Pruefe("Steht nichts mehr an, gehen Liste und ⚠ von selbst zu (T-83)", !s.Ui.Warnungen.Visible && s.Ui.WarnKnopfText == "⚠ 0");
         s.Welt.Warnungen.Leeren();
         // T-44: Klapp-Übersicht rechts, zum Start zugeklappt; Klick klappt „Personal“ auf.
-        // T-66: Sie ist am Rand versteckt; die Lasche klappt sie heraus.
+        // Norman 22.12.2026: Statt der Lasche (T-66) steht rechts eine Symbolleiste; das Icon „Personal“ klappt genau diese Rubrik aus.
         s.Ui.Seite.Auffrischen();
+        s.Ui.Seitenleiste.Auffrischen();
         await Bild(s);
-        Pruefe("Übersicht ist versteckt, nur die Lasche am Rand ist zu sehen (T-66)", !s.Ui.Seite.Visible && s.Ui.Seite.Lasche.Visible);
-        await Klick(s, s.Ui.Seite.LascheMitte);
+        Pruefe("Übersicht ist versteckt, rechts stehen die Rubrik-Icons und darunter das Baumenü", !s.Ui.Seite.Visible && s.Ui.Seitenleiste.RubrikSichtbar(2)
+            && s.Ui.Leiste.GruppeSichtbar(Baugruppe.Raeume));
+        await Klick(s, s.Ui.Seitenleiste.RubrikMitte(2));
         await Bild(s);
-        Pruefe("Übersicht rechts zeigt Bau, Forschung, Personal zugeklappt (T-44)", s.Ui.Seite.Visible && !s.Ui.Seite.Offen(0) && !s.Ui.Seite.Offen(2)
-            && s.Ui.Seite.KopfText(2).Contains($"({s.Welt.Personal.Team.Count})"));
-        await Klick(s, s.Ui.Seite.KopfMitte(2));
         s.Ui.Seite.Auffrischen();
-        Pruefe("Klick klappt „Personal“ auf, eine Zeile je Person", s.Ui.Seite.Offen(2) && s.Ui.Seite.Zeilen(2) == s.Welt.Personal.Team.Count);
-        await Klick(s, s.Ui.Seite.KopfMitte(2));
+        Pruefe("Icon „Personal“ klappt die Übersicht mit „Personal“ auf, eine Zeile je Person", s.Ui.Seite.Visible && s.Ui.Seite.Offen(2) && !s.Ui.Seite.Offen(0)
+            && s.Ui.Seite.KopfText(2).Contains($"({s.Welt.Personal.Team.Count})") && s.Ui.Seite.Zeilen(2) == s.Welt.Personal.Team.Count);
+        await Klick(s, s.Ui.Seitenleiste.RubrikMitte(2));
+        await Bild(s);
+        Pruefe("zweiter Klick aufs Icon klappt die Übersicht wieder zu", !s.Ui.Seite.Visible);
         Pruefe("Neues Spiel: Motel auf 30 m mit Startmotel, in Pause, Frühling", !s.Ui.Hauptmenue.Visible
             && s.Welt.Art == Uprise.Core.Welt.Spielart.Motel && s.Bauwerk.Grundstueck.BreiteMeter == 30
             && s.Bauwerk.Anzahl == 7 && s.Zeit.Pausiert && s.Welt.Uhrzeit.StartsWith("Frühling · Tag 1/7"));

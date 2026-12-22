@@ -1,0 +1,108 @@
+using Godot;
+using Uprise.Core.Welt;
+using static Uprise.Core.Texte.Sprache;
+using static Uprise.Darstellung.UiBaukasten;
+
+namespace Uprise.Darstellung;
+
+/// <summary>
+/// Symbolleiste am rechten Rand (Norman 22.12.2026, Vorbild Strategiespiele): zweigeteilt. Oben die Rubriken der Übersicht
+/// (Wird gebaut, Wird geforscht, Personal) mit eigenen Icons – ein Klick klappt genau diese Rubrik links daneben aus, ein zweiter
+/// wieder zu. Kurz abgesetzt darunter das Baumenü (Räume, Tragwerk, Wege, Versorgung, Werkzeuge); dessen Einträge stehen weiter
+/// in der Hauptleiste unten. Ersetzt die Lasche der Übersicht (T-66).
+/// </summary>
+public partial class Seitenleiste : PanelContainer
+{
+    /// <summary>Breite der Leiste in Bildschirmpixeln (die Übersicht klappt links daneben aus).</summary>
+    public const float Breite = 56;
+
+    /// <summary>Unter der Turmübersicht am rechten Rand.</summary>
+    public const float Oben = Turmuebersicht.Oben + 84;
+
+    private const double Takt = 0.5;
+    private readonly Seitenuebersicht _seite;
+    private readonly List<Button> _rubriken = new();
+    private readonly Control _abstand = new() { CustomMinimumSize = new Vector2(0, 14) };
+    private double _bisNaechstes;
+
+    private static readonly (string Name, string Tipp)[] Rubriken =
+    {
+        (T("Wird gebaut"), T("Wird gebaut: die Bauliste mit Fortschritt (Klick klappt sie aus oder zu)")),
+        (T("Wird geforscht"), T("Wird geforscht: die Forschungsschlange (Klick klappt sie aus oder zu)")),
+        (T("Personal"), T("Personal: wer gerade arbeitet (Klick klappt es aus oder zu)")),
+    };
+
+    public Seitenleiste(Seitenuebersicht seite, Control baugruppen)
+    {
+        _seite = seite;
+        Gestalten(this);
+        SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
+        GrowHorizontal = GrowDirection.Begin;
+        OffsetTop = Oben;
+        OffsetRight = 0;
+        CustomMinimumSize = new Vector2(Breite, 0);
+        var spalte = new VBoxContainer();
+        spalte.AddThemeConstantOverride("separation", 4);
+        AddChild(spalte);
+        for (int i = 0; i < Rubriken.Length; i++)
+        {
+            int rubrik = i;
+            var k = Symbolknopf(Leistenbilder.Bild(i), Rubriken[i].Tipp, () => { _seite.Rubrik(rubrik); Auffrischen(); });
+            k.ToggleMode = true;
+            _rubriken.Add(k);
+            spalte.AddChild(k);
+        }
+        spalte.AddChild(_abstand);
+        baugruppen.GetParent()?.RemoveChild(baugruppen);
+        spalte.AddChild(baugruppen);
+    }
+
+    /// <summary>Quadratischer Knopf nur mit Icon; der Name steht im Tipp.</summary>
+    public static Button Symbolknopf(Texture2D? bild, string tipp, Action gedrueckt)
+    {
+        var k = Knopf("", tipp, gedrueckt);
+        k.Icon = bild;
+        k.ExpandIcon = true;
+        k.IconAlignment = HorizontalAlignment.Center;
+        k.TextureFilter = TextureFilterEnum.Nearest;
+        k.CustomMinimumSize = new Vector2(44, 44);
+        return k;
+    }
+
+    public override void _Process(double delta)
+    {
+        _bisNaechstes -= delta;
+        if (_bisNaechstes > 0) return;
+        _bisNaechstes = Takt;
+        Auffrischen();
+    }
+
+    public void Auffrischen()
+    {
+        bool motel = _seite.Welt is { Art: Spielart.Motel } && _seite.IsProcessing();
+        _abstand.Visible = motel;
+        for (int i = 0; i < _rubriken.Count; i++)
+        {
+            _rubriken[i].Visible = motel;
+            _rubriken[i].SetPressedNoSignal(_seite.Ausgeklappt && _seite.Offen(i));
+        }
+    }
+
+    /// <summary>Für die Eingabeprobe.</summary>
+    internal Vector2 RubrikMitte(int i) => _rubriken[i].GetGlobalRect().GetCenter();
+
+    internal bool RubrikSichtbar(int i) => _rubriken[i].IsVisibleInTree();
+}
+
+/// <summary>Icons der Seitenleiste aus <c>grafik/leiste.png</c> (werkzeuge/grafik/leiste.py): 0–2 Rubriken, 3–7 Baugruppen.</summary>
+public static class Leistenbilder
+{
+    public const int Groesse = 20;
+    private static Texture2D? _bogen;
+
+    public static Texture2D? Bild(int index)
+    {
+        _bogen ??= ResourceLoader.Exists("res://grafik/leiste.png") ? GD.Load<Texture2D>("res://grafik/leiste.png") : null;
+        return _bogen is null ? null : new AtlasTexture { Atlas = _bogen, Region = new Rect2(index * Groesse, 0, Groesse, Groesse) };
+    }
+}
