@@ -66,7 +66,7 @@ public partial class Personalreiter : VBoxContainer
     }
 
     /// <summary>Knopf ohne Rahmen, mit gestricheltem Rechteck an der Stelle des Bildes.</summary>
-    private partial class LeererPlatz : Button
+    internal partial class LeererPlatz : Button
     {
         public LeererPlatz()
         {

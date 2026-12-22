@@ -82,6 +82,11 @@ public static class Probefoto
         if (args.Contains("--verformung")) szene.VerformungZeigen(true);
         string? auswahl = args.FirstOrDefault(a => a.StartsWith("--auswahl="))?["--auswahl=".Length..];
         if (int.TryParse(auswahl, out int id)) szene.Auswaehlen(id);
+        // --ausstellen=n: die ersten n Funde aus dem Inventar in freie Plätze legen (Norman 22.12.2026).
+        if (args.FirstOrDefault(a => a.StartsWith("--ausstellen=")) is { } ausArg && int.TryParse(ausArg["--ausstellen=".Length..], out int ausZahl))
+            foreach (var r in szene.Welt.Raumplan.Raeume.ToList())
+                for (int p = 0; p < szene.Welt.Funde.PlaetzeIn(r) && ausZahl > 0; p++, ausZahl--)
+                    if (szene.Welt.Funde.Inventar.FirstOrDefault(f => szene.Welt.Funde.Art(f).Ausstellbar) is { } f) szene.Welt.Funde.Einlegen(r, p, f.Nr, out _);
         string? raum = args.FirstOrDefault(a => a.StartsWith("--raum="))?["--raum=".Length..];
         if (int.TryParse(raum, out int raumId)) szene.RaumAuswaehlen(raumId);
         string? inforeiter = args.FirstOrDefault(a => a.StartsWith("--inforeiter="))?["--inforeiter=".Length..];

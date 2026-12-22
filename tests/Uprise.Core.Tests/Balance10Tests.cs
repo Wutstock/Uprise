@@ -39,7 +39,9 @@ public class Balance10Tests
             }
         var funde = w.Funde.Offen;
         int moor = Enumerable.Range(0, boden.BreiteMeter).Count(m => boden.SchichtenBei(m + 0.5).Any(s => s.ArtId == "moor"));
-        return new Messung(startzahl, aushub, flach, bau, funde.Sum(f => w.Funde.Art(f).WertEuro), funde.Count, raeume, boden.GrundwasserTiefeM, moor);
+        // Blindgänger (Fundliste Nr. 10) ziehen ihren Räumdienst vom Fundwert ab.
+        double raeumdienst = w.Kasse.Buchungen.Where(b => b.Text.StartsWith("Kampfmittel")).Sum(b => b.Betrag);
+        return new Messung(startzahl, aushub, flach, bau, funde.Sum(f => w.Funde.Art(f).WertEuro) + raeumdienst, funde.Count, raeume, boden.GrundwasserTiefeM, moor);
     }
 
     [Fact]

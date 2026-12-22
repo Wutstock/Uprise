@@ -196,22 +196,6 @@
    },
    "wandstueckX": 1280
   },
-  "vitrine": {
-   "datei": "raeume/vitrine.png",
-   "spaltenX": {
-    "1": 0,
-    "2": 32,
-    "3": 96,
-    "4": 192,
-    "5": 320,
-    "6": 480,
-    "7": 672,
-    "8": 896,
-    "9": 1152,
-    "10": 1440
-   },
-   "wandstueckX": 1760
-  },
   "tiefgarage": {
    "datei": "raeume/tiefgarage.png",
    "spaltenX": {
@@ -233,6 +217,22 @@
     "10": 1248
    },
    "wandstueckX": 1568
+  },
+  "vitrine": {
+   "datei": "raeume/vitrine.png",
+   "spaltenX": {
+    "1": 0,
+    "2": 32,
+    "3": 96,
+    "4": 192,
+    "5": 320,
+    "6": 480,
+    "7": 672,
+    "8": 896,
+    "9": 1152,
+    "10": 1440
+   },
+   "wandstueckX": 1760
   }
  },
  "gaeste": {

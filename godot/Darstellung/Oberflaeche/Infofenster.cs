@@ -33,10 +33,13 @@ public partial class Infofenster : PanelContainer
     /// <summary>Strom, Wasser, Waerme des Raums (Bauplan 0.5, Abschnitt 9).</summary>
     private readonly Label _versorgung = new() { Name = T("Versorgung"), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(ReiterBreite, 0) };
 
-    public const int UeberblickReiter = 0, BauReiter = 1, GeldReiter = 2, ZufriedenReiter = 3, VersorgungReiter = 4, PersonalReiter = 5;
+    public const int UeberblickReiter = 0, BauReiter = 1, GeldReiter = 2, ZufriedenReiter = 3, VersorgungReiter = 4, PersonalReiter = 5, AusstellungReiter = 6;
 
     /// <summary>Reiter „Personal“ im Serviceraum (Normans Test 0.9, T-192).</summary>
     internal Personalreiter Personal { get; } = new(ReiterBreite);
+
+    /// <summary>Reiter „Ausstellung“ in Vitrine und Ausstellungsraum (Norman 22.12.2026).</summary>
+    internal Ausstellungsreiter Ausstellung { get; } = new(ReiterBreite);
 
     public event Action? AbreissenGedrueckt;
     public event Action? ReparierenGedrueckt;
@@ -99,6 +102,8 @@ public partial class Infofenster : PanelContainer
         _reiter.AddChild(_zufrieden);
         _reiter.AddChild(_versorgung);
         _reiter.AddChild(Personal);
+        _reiter.AddChild(Ausstellung);
+        _reiter.SetTabHidden(AusstellungReiter, true);
         spalte.AddChild(_reiter);
         _reparieren = Knopf("", T("Auf 100 % reparieren lassen (1 % Zustand kostet 0,5 % des Baupreises)"), () => ReparierenGedrueckt?.Invoke());
         _einbauen = Knopf("", T("Geräte einbauen oder Teile aufrüsten: was es bringt und kostet, steht im Tipp jedes Eintrags."),
@@ -234,6 +239,16 @@ public partial class Infofenster : PanelContainer
         _reiter.SetTabHidden(ZufriedenReiter, zufrieden is null);
         if ((geld is null && _reiter.CurrentTab == GeldReiter) || (zufrieden is null && _reiter.CurrentTab == ZufriedenReiter))
             _reiter.CurrentTab = UeberblickReiter;
+    }
+
+    /// <summary>Plätze für Funde zeigen (nach <see cref="ZeigeRaum"/>); ohne Plätze bleibt der Reiter verborgen.</summary>
+    public void ZeigeAusstellung(Uprise.Core.Welt.Fundbuero? buero, Uprise.Core.Welt.Raum? raum)
+    {
+        bool zeigen = buero is not null && raum is not null && buero.PlaetzeIn(raum) > 0 && !Angeheftet;
+        Ausstellung.Setzen(zeigen ? buero : null, zeigen ? raum : null);
+        _reiter.SetTabHidden(AusstellungReiter, !zeigen);
+        if (!zeigen && _reiter.CurrentTab == AusstellungReiter) _reiter.CurrentTab = UeberblickReiter;
+        if (zeigen) _reiter.SetTabTitle(AusstellungReiter, buero!.PlaetzeVon(raum!).Any(f => f is null) ? T("Ausstellung +") : T("Ausstellung"));
     }
 
     internal int Reiter { get => _reiter.CurrentTab; set => _reiter.CurrentTab = value; }

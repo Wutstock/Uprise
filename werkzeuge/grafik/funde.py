@@ -1,4 +1,4 @@
-"""Funde beim Graben (Paket Welt und Untergrund, Teil H, Emre): fuenf kleine Bilder 24 x 24 in einer Reihe,
+"""Funde beim Graben (Paket Welt und Untergrund, Teil H, Emre; Fundliste Norman 22.12.2026): kleine Bilder 24 x 24 in einer Reihe,
 Reihenfolge wie in src/Uprise.Core/Daten/funde.json. Aufruf: python3 funde.py"""
 import json
 import os
@@ -56,7 +56,87 @@ def scherben(cv, x):
     cv.hline(x + 11, 13, 7, d)                                                   # Muster
 
 
-BILDER = {'oel': oel, 'artefakt': artefakt, 'fossil': fossil, 'muenzen': muenzen, 'scherben': scherben}
+def dinoknochen(cv, x):
+    k = hexc('e4d8b8'); d = hexc('a8987a'); h = hexc('f8f0dc')
+    cv.rect(x + 7, 10, 10, 4, k)                                                 # Schaft
+    for (a, b) in [(3, 7), (3, 13), (17, 7), (17, 13)]:                          # Gelenkkoepfe
+        cv.rect(x + a, b, 4, 4, k); cv.p(x + a, b, h)
+    cv.hline(x + 7, 13, 10, d); cv.hline(x + 7, 10, 10, h)
+    cv.hline(x + 3, 20, 18, P['concrete'][1])
+
+
+def bronzeschwert(cv, x):
+    b = hexc('b07a3a'); h = hexc('e0b070'); d = hexc('6a4418')
+    for i in range(12):                                                          # Klinge schraeg
+        cv.rect(x + 6 + i, 15 - i, 2, 2, b); cv.p(x + 6 + i, 15 - i, h)
+    cv.rect(x + 3, 15, 6, 2, d); cv.rect(x + 5, 13, 2, 6, d)                     # Parierstange
+    cv.rect(x + 2, 18, 3, 3, hexc('4a8a7a'))                                     # Patina am Knauf
+
+
+def einbaum(cv, x):
+    w = P['wood_dark']
+    cv.rect(x + 2, 13, 20, 5, w[2]); cv.rect(x + 4, 18, 16, 2, w[1])
+    cv.hline(x + 3, 13, 18, w[3]); cv.rect(x + 5, 14, 14, 2, w[0])               # ausgehoehlt
+    cv.hline(x + 2, 21, 20, hexc('4a5a3a'))                                      # Moorwasser
+
+
+def mammutzahn(cv, x):
+    e = hexc('ece2c6'); d = hexc('b8a888')
+    pts = [(3, 19), (5, 17), (7, 15), (9, 13), (11, 11), (13, 9), (15, 8), (17, 7), (19, 7), (20, 8)]
+    for i, (a, b) in enumerate(pts):
+        dicke = 4 - i // 3
+        cv.rect(x + a, b, 2, dicke, e); cv.p(x + a, b + dicke - 1, d)
+    cv.hline(x + 2, 22, 20, P['concrete'][1])
+
+
+def goldnugget(cv, x):
+    g = hexc('d8b040'); h = hexc('fff0a0'); d = hexc('8a6a18')
+    cv.rect(x + 7, 10, 10, 8, g); cv.rect(x + 9, 8, 6, 2, g); cv.rect(x + 6, 12, 2, 4, g); cv.rect(x + 17, 13, 1, 3, g)
+    cv.p(x + 9, 10, h); cv.p(x + 10, 9, h); cv.p(x + 13, 12, h); cv.hline(x + 8, 17, 8, d)
+    for (a, b) in [(4, 19), (18, 20), (11, 20)]:
+        cv.p(x + a, b, P['concrete'][1])                                         # Kies
+
+
+def kristalldruse(cv, x):
+    s = P['concrete'][1]
+    cv.rect(x + 3, 9, 18, 12, s); cv.outline(x + 3, 9, 18, 12, P['concrete'][0])
+    cv.rect(x + 6, 12, 12, 7, hexc('3a2a4a'))
+    for (a, b, c) in [(7, 13, 'b08ad8'), (10, 12, 'd8c0f0'), (13, 14, '9a72c8'), (15, 12, 'c8a8e8'), (9, 16, 'e8dcf8')]:
+        cv.rect(x + a, b, 2, 3, hexc(c)); cv.p(x + a, b, hexc('ffffff'))
+
+
+def bernstein(cv, x):
+    a = hexc('d8902a'); h = hexc('f8c060'); d = hexc('9a5a14')
+    cv.rect(x + 6, 8, 12, 10, a); cv.rect(x + 8, 6, 8, 2, a); cv.rect(x + 8, 18, 8, 2, a)
+    cv.p(x + 8, 9, h); cv.p(x + 9, 8, h); cv.hline(x + 8, 19, 8, d)
+    cv.rect(x + 11, 12, 2, 3, hexc('2a1a0a')); cv.p(x + 10, 12, hexc('5a4a3a')); cv.p(x + 13, 12, hexc('5a4a3a'))  # Muecke
+
+
+def blindgaenger(cv, x):
+    m = hexc('5a6048'); d = hexc('3a3e2e'); h = hexc('7a8260')
+    cv.rect(x + 5, 10, 12, 6, m); cv.rect(x + 3, 11, 2, 4, m); cv.rect(x + 17, 9, 3, 8, d)
+    cv.rect(x + 20, 8, 2, 2, d); cv.rect(x + 20, 16, 2, 2, d)                    # Leitwerk
+    cv.hline(x + 5, 10, 12, h); cv.rect(x + 9, 10, 1, 6, hexc('b0a040'))         # Ring
+    cv.rect(x + 2, 3, 3, 5, hexc('c43c34')); cv.rect(x + 2, 9, 3, 2, hexc('c43c34'))  # Ausrufezeichen
+
+
+def oellampe(cv, x):
+    t = hexc('b8784a'); d = hexc('7a4a24'); h = hexc('d8a070')
+    cv.rect(x + 5, 13, 12, 5, t); cv.rect(x + 17, 14, 4, 3, t); cv.rect(x + 3, 14, 2, 2, t)
+    cv.hline(x + 5, 13, 12, h); cv.rect(x + 10, 12, 3, 1, d); cv.hline(x + 6, 17, 10, d)
+    cv.rect(x + 20, 11, 2, 3, hexc('f8c040')); cv.p(x + 20, 10, hexc('fff0a0'))   # Flamme
+
+
+def bierflasche(cv, x):
+    g = hexc('3a7a3a'); h = hexc('6ab06a'); d = hexc('1e4a1e')
+    cv.rect(x + 9, 10, 6, 11, g); cv.rect(x + 10, 6, 4, 4, g); cv.rect(x + 10, 4, 4, 2, P['metal'][1])
+    cv.vline(x + 10, 11, 8, h); cv.rect(x + 9, 14, 6, 3, hexc('e8dcb8')); cv.hline(x + 9, 20, 6, d)
+
+
+BILDER = {'oel': oel, 'artefakt': artefakt, 'fossil': fossil, 'muenzen': muenzen, 'scherben': scherben,
+          'dinoknochen': dinoknochen, 'bronzeschwert': bronzeschwert, 'einbaum': einbaum, 'mammutzahn': mammutzahn,
+          'goldnugget': goldnugget, 'kristalldruse': kristalldruse, 'bernstein': bernstein, 'blindgaenger': blindgaenger,
+          'oellampe': oellampe, 'bierflasche': bierflasche}
 
 
 def main():

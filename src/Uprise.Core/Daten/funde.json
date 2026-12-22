@@ -1,12 +1,226 @@
 {
-  "quelle": "Paket Welt und Untergrund, Teil D (Leyla, Norman R29-2 21.12.2026: ausstellen oder verkaufen; W1, W2)",
+  "quelle": "Paket Welt und Untergrund, Teil D (Leyla, Norman R29-2 21.12.2026: ausstellen oder verkaufen; W1, W2); Fundliste Norman 22.12.2026: alle 10 Vorschläge übernommen",
   "arten": [
-    { "id": "oel", "name": "Ölader", "wertEuro": 1500, "ausstellbar": false, "chance": 0.003, "abTiefeM": 9, "boeden": ["fels", "kies"], "text": "Ein schwarzer Schimmer im Gestein: eine kleine Ölader. Eine Ölfirma kauft das Bohrrecht." },
-    { "id": "artefakt", "name": "Artefakt", "wertEuro": 700, "ausstellbar": true, "chance": 0.006, "abTiefeM": 3, "boeden": ["lehm", "moor", "sand"], "text": "Ein verziertes Stück aus alter Zeit. Das Museum würde es nehmen – oder es kommt in eine Vitrine." },
-    { "id": "fossil", "name": "Fossil", "wertEuro": 400, "ausstellbar": true, "chance": 0.01, "abTiefeM": 6, "boeden": ["lehm", "sand", "fels", "kies"], "text": "Ein versteinerter Abdruck, Millionen Jahre alt." },
-    { "id": "muenzen", "name": "Münzschatz", "wertEuro": 250, "ausstellbar": true, "chance": 0.015, "abTiefeM": 0, "boeden": ["lehm", "sand", "kies"], "text": "Ein Tonkrug voller alter Münzen." },
-    { "id": "scherben", "name": "Tonscherben", "wertEuro": 40, "ausstellbar": true, "chance": 0.04, "abTiefeM": 0, "boeden": ["lehm", "sand", "kies", "moor"], "text": "Ein paar alte Tonscherben. Nett anzusehen, viel wert sind sie nicht." }
+    {
+      "id": "dinoknochen",
+      "name": "Dinosaurierknochen",
+      "wertEuro": 1200,
+      "ausstellbar": true,
+      "chance": 0.003,
+      "abTiefeM": 12,
+      "boeden": [
+        "fels",
+        "lehm"
+      ],
+      "text": "Ein riesiger versteinerter Knochen. Museen in aller Welt würden ihn nehmen – oder er wird der Star deiner Ausstellung.",
+      "rufFaktor": 3
+    },
+    {
+      "id": "oel",
+      "name": "Ölader",
+      "wertEuro": 1500,
+      "ausstellbar": false,
+      "chance": 0.003,
+      "abTiefeM": 9,
+      "boeden": [
+        "fels",
+        "kies"
+      ],
+      "text": "Ein schwarzer Schimmer im Gestein: eine kleine Ölader. Eine Ölfirma kauft das Bohrrecht."
+    },
+    {
+      "id": "bronzeschwert",
+      "name": "Bronzeschwert",
+      "wertEuro": 900,
+      "ausstellbar": true,
+      "chance": 0.004,
+      "abTiefeM": 3,
+      "boeden": [
+        "lehm",
+        "moor"
+      ],
+      "text": "Ein Schwert aus der Bronzezeit, im feuchten Boden erstaunlich gut erhalten."
+    },
+    {
+      "id": "einbaum",
+      "name": "Einbaum",
+      "wertEuro": 800,
+      "ausstellbar": true,
+      "chance": 0.02,
+      "abTiefeM": 2,
+      "boeden": [
+        "moor"
+      ],
+      "text": "Ein uraltes Boot, aus einem einzigen Baumstamm geschnitzt. Das Moor hat es jahrtausendelang bewahrt."
+    },
+    {
+      "id": "artefakt",
+      "name": "Artefakt",
+      "wertEuro": 700,
+      "ausstellbar": true,
+      "chance": 0.006,
+      "abTiefeM": 3,
+      "boeden": [
+        "lehm",
+        "moor",
+        "sand"
+      ],
+      "text": "Ein verziertes Stück aus alter Zeit. Das Museum würde es nehmen – oder es kommt in eine Vitrine."
+    },
+    {
+      "id": "mammutzahn",
+      "name": "Mammutzahn",
+      "wertEuro": 600,
+      "ausstellbar": true,
+      "chance": 0.006,
+      "abTiefeM": 6,
+      "boeden": [
+        "lehm",
+        "kies"
+      ],
+      "text": "Ein gewaltiger Stoßzahn aus der Eiszeit. Gäste bleiben davor stehen.",
+      "rufFaktor": 1.5
+    },
+    {
+      "id": "goldnugget",
+      "name": "Goldnugget",
+      "wertEuro": 500,
+      "ausstellbar": true,
+      "chance": 0.006,
+      "abTiefeM": 3,
+      "boeden": [
+        "kies"
+      ],
+      "text": "Ein Klumpen Gold im Kies. Glänzt in der Vitrine – oder auf dem Konto."
+    },
+    {
+      "id": "kristalldruse",
+      "name": "Kristalldruse",
+      "wertEuro": 450,
+      "ausstellbar": true,
+      "chance": 0.008,
+      "abTiefeM": 9,
+      "boeden": [
+        "fels"
+      ],
+      "text": "Ein aufgebrochener Stein voller Kristalle. Ohne Felsbohrer wäre man nie so tief gekommen."
+    },
+    {
+      "id": "fossil",
+      "name": "Fossil",
+      "wertEuro": 400,
+      "ausstellbar": true,
+      "chance": 0.01,
+      "abTiefeM": 6,
+      "boeden": [
+        "lehm",
+        "sand",
+        "fels",
+        "kies"
+      ],
+      "text": "Ein versteinerter Abdruck, Millionen Jahre alt."
+    },
+    {
+      "id": "bernstein",
+      "name": "Bernstein mit Insekt",
+      "wertEuro": 350,
+      "ausstellbar": true,
+      "chance": 0.01,
+      "abTiefeM": 4,
+      "boeden": [
+        "sand"
+      ],
+      "text": "Ein Tropfen Harz, Millionen Jahre alt – mit einer Mücke darin."
+    },
+    {
+      "id": "blindgaenger",
+      "name": "Blindgänger",
+      "wertEuro": -300,
+      "ausstellbar": false,
+      "chance": 0.004,
+      "abTiefeM": 1,
+      "boeden": [
+        "fels",
+        "kies",
+        "lehm",
+        "sand",
+        "moor"
+      ],
+      "text": "Eine alte Fliegerbombe. Der Kampfmittelräumdienst muss kommen.",
+      "blindgaenger": true,
+      "ruheStunden": 24
+    },
+    {
+      "id": "muenzen",
+      "name": "Münzschatz",
+      "wertEuro": 250,
+      "ausstellbar": true,
+      "chance": 0.015,
+      "abTiefeM": 0,
+      "boeden": [
+        "lehm",
+        "sand",
+        "kies"
+      ],
+      "text": "Ein Tonkrug voller alter Münzen."
+    },
+    {
+      "id": "oellampe",
+      "name": "Römische Öllampe",
+      "wertEuro": 180,
+      "ausstellbar": true,
+      "chance": 0.02,
+      "abTiefeM": 2,
+      "boeden": [
+        "lehm",
+        "sand"
+      ],
+      "text": "Eine kleine Lampe aus Ton, wie sie die Römer benutzten."
+    },
+    {
+      "id": "scherben",
+      "name": "Tonscherben",
+      "wertEuro": 40,
+      "ausstellbar": true,
+      "chance": 0.04,
+      "abTiefeM": 0,
+      "boeden": [
+        "lehm",
+        "sand",
+        "kies",
+        "moor"
+      ],
+      "text": "Ein paar alte Tonscherben. Nett anzusehen, viel wert sind sie nicht."
+    },
+    {
+      "id": "bierflasche",
+      "name": "Alte Bierflasche von 1900",
+      "wertEuro": 30,
+      "ausstellbar": true,
+      "chance": 0.04,
+      "abTiefeM": 0,
+      "boeden": [
+        "sand",
+        "kies",
+        "lehm"
+      ],
+      "text": "Eine grüne Flasche mit Bügelverschluss. Jemand hat hier vor über hundert Jahren Feierabend gemacht."
+    }
   ],
-  "vitrine": { "raumart": "vitrine", "rufJeVitrine": 0.05, "hoechstens": 3, "freizeit": 10, "reichweiteWegmeter": 15 },
-  "ausstellung": { "quelle": "Norman R31 22.12.2026: erst ein eigener Ausstellungsraum, Skylobby später", "raumart": "ausstellungsraum", "plaetze": 4, "rufJeFund": 0.06, "hoechstens": 8, "freizeit": 15, "reichweiteWegmeter": 25 }
+  "vitrine": {
+    "raumart": "vitrine",
+    "rufJeVitrine": 0.05,
+    "hoechstens": 3,
+    "freizeit": 10,
+    "reichweiteWegmeter": 15
+  },
+  "ausstellung": {
+    "quelle": "Norman R31 22.12.2026: erst ein eigener Ausstellungsraum, Skylobby später",
+    "raumart": "ausstellungsraum",
+    "plaetze": 4,
+    "rufJeFund": 0.06,
+    "hoechstens": 8,
+    "freizeit": 15,
+    "reichweiteWegmeter": 25
+  }
 }

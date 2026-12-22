@@ -62,8 +62,8 @@ public partial class BauAnsicht
     public bool EngstellenZeigen { get; set; } = true;
 
     /// <summary>Welcher Fund in einer Vitrine steht (Index in funde.json) oder null (Paket Welt und Untergrund, Teil H).</summary>
-    /// <summary>Bild-Nummern der Funde in einem Raum (Vitrine: einer, Ausstellungsraum: bis zu vier, R31).</summary>
-    public Func<Raum, IReadOnlyList<int>>? FundeImRaum { get; set; }
+    /// <summary>Je Platz die Bild-Nummer des Fundes oder null (leerer Platz); Vitrine 1, Ausstellungsraum 4 Plätze (Norman 22.12.2026).</summary>
+    public Func<Raum, IReadOnlyList<int?>>? FundeImRaum { get; set; }
 
     /// <summary>Fund im Glaskasten der Vitrine (erster Meter): deckt die Vase im Raumbild ab.</summary>
     private void ZeichneFund(Bildausschnitt fund, Rect2 flaeche, int meter)
@@ -132,7 +132,7 @@ public partial class BauAnsicht
             }
             if (FundeImRaum?.Invoke(r) is { Count: > 0 } funde)
                 for (int i = 0; i < funde.Count; i++)
-                    if (Grafik?.Fund(funde[i]) is { } fundBild) ZeichneFund(fundBild, flaeche, i);
+                    if (funde[i] is int fundIndex && Grafik?.Fund(fundIndex) is { } fundBild) ZeichneFund(fundBild, flaeche, i);
             if (einfaerbung is { Text.Length: > 0 } et)
                 Text(flaeche.GetCenter() + new Vector2(0, 12 / Kamera.Faktor), Passend(et.Text, platz, 12), 12, Colors.White);
             else if (ZustandAnsicht)
