@@ -9,7 +9,18 @@ namespace Uprise.Core.Welt;
 /// kein Schatz, sondern ein Ereignis (Fundliste Nr. 10, Norman 22.12.2026): Räumdienst kostet <paramref name="WertEuro"/> (negativ),
 /// die Baustelle ruht <paramref name="RuheStunden"/>.</summary>
 public sealed record Fundart(string Id, string Name, double WertEuro, bool Ausstellbar, double Chance, double AbTiefeM,
-    IReadOnlyList<string> Boeden, string Text, double RufFaktor = 1, bool Blindgaenger = false, double RuheStunden = 0);
+    IReadOnlyList<string> Boeden, string Text, double RufFaktor = 1, bool Blindgaenger = false, double RuheStunden = 0, string Geschichte = "");
+
+/// <summary>Was der Spieler mit einem Fund macht (Pop-up, Norman 22.12.2026). Beim Blindgänger: Räumdienst normal oder Express.</summary>
+public enum Fundwahl { Inventar, Haendler, Schwarzmarkt, Raeumdienst, Express }
+
+/// <summary>Eine Auswirkung einer Wahl für das Pop-up: Text und ob sie hilft (grün) oder schadet (rot).</summary>
+public sealed record Auswirkung(string Text, bool Gut);
+
+/// <summary>Schwarzmarkt und Räumdienst (Norman 22.12.2026, Startwerte Leyla): Schwarzmarkt zahlt mehr, kann aber auffliegen
+/// (Strafe und Ruf weg auf Zeit). Räumdienst: normal oder Express (teurer, kürzer).</summary>
+public sealed record Marktregel(double SchwarzmarktFaktor, double Risiko, double StrafeFaktor, double RufMalus, double RufMalusStunden,
+    double ExpressEuro, double ExpressStunden);
 
 /// <summary>Vitrine (Annahme W2): Ruf je Vitrine mit Fund (höchstens so viele), Freizeit für Gäste in Wegreichweite.</summary>
 public sealed record Vitrinenregel(string Raumart, double RufJeVitrine, int Hoechstens, double Freizeit, double ReichweiteWegmeter);
@@ -18,7 +29,7 @@ public sealed record Vitrinenregel(string Raumart, double RufJeVitrine, int Hoec
 /// (höchstens so viele Funde zählen), Freizeit für Gäste in Wegreichweite. Werte in <c>Daten/funde.json</c>.</summary>
 public sealed record Ausstellungsregel(string Raumart, int Plaetze, double RufJeFund, int Hoechstens, double Freizeit, double ReichweiteWegmeter);
 
-public sealed record Fundregeln(IReadOnlyList<Fundart> Arten, Vitrinenregel Vitrine, Ausstellungsregel? Ausstellung = null)
+public sealed record Fundregeln(IReadOnlyList<Fundart> Arten, Vitrinenregel Vitrine, Ausstellungsregel? Ausstellung = null, Marktregel? Markt = null)
 {
     public static Fundregeln Standard() => Datenquelle.Json<Fundregeln>(Datenquelle.Text("funde.json"));
 
@@ -96,15 +107,14 @@ public sealed class Fundbuero : ISpielsystem
             if (!_gegraben.Add((m, r.Stockwerk))) continue;
             if (Wuerfeln(m, r.Stockwerk, tiefe) is not { } art) continue;
             double x = m + 0.5, y = r.BodenM(_plan.Katalog.RaumhoeheM) + 1.5;
+            _offen.Add(new Fund(NaechsteNr++, art.Id, m, r.Stockwerk));
             if (art.Blindgaenger)
             {
-                _kasse.Buchen(Buchungsgruppe.Bau, T("Kampfmittelräumdienst: {0}", art.Name), art.WertEuro);
-                RuhtNochStunden = Math.Max(RuhtNochStunden, art.RuheStunden);
-                _neu.Add(new Meldung(Meldungsart.Warnung, T("{0} beim Graben! Der Räumdienst kostet {1} €, die Baustelle ruht {2} Stunden.",
-                    art.Name, -art.WertEuro, art.RuheStunden), x, y) { Bremst = true });
+                // Bis der Spieler den Räumdienst ruft, ruht die Kellerbaustelle schon (Sperrzone).
+                _neu.Add(new Meldung(Meldungsart.Warnung, T("{0} beim Graben! Die Kellerbaustelle ist gesperrt, bis der Räumdienst da war.", art.Name), x, y)
+                    { Bremst = true });
                 continue;
             }
-            _offen.Add(new Fund(NaechsteNr++, art.Id, m, r.Stockwerk));
             _neu.Add(new Meldung(Meldungsart.Hinweis, T("Fund beim Graben: {0} (Wert {1} €). Behalten oder verkaufen?", art.Name, art.WertEuro), x, y)
                 { Bremst = true });
         }
@@ -134,8 +144,45 @@ public sealed class Fundbuero : ISpielsystem
         }
     }
 
-    /// <summary>Entscheidung zu einem offenen Fund: behalten (ins Inventar) oder verkaufen.</summary>
-    public bool Entscheiden(int nr, bool behalten, out string? grund)
+    /// <summary>Entscheidung zu einem offenen Fund: behalten (ins Inventar) oder beim Händler verkaufen.</summary>
+    public bool Entscheiden(int nr, bool behalten, out string? grund) => Entscheiden(nr, behalten ? Fundwahl.Inventar : Fundwahl.Haendler, out grund);
+
+    private Marktregel Markt => Regeln.Markt ?? new Marktregel(1, 0, 0, 0, 0, 0, 0);
+
+    /// <summary>Welche Wahlen das Pop-up für diesen Fund anbietet.</summary>
+    public IReadOnlyList<Fundwahl> Wahlen(Fund fund) => Art(fund).Blindgaenger
+        ? new[] { Fundwahl.Raeumdienst, Fundwahl.Express }
+        : Regeln.Markt is null ? new[] { Fundwahl.Inventar, Fundwahl.Haendler } : new[] { Fundwahl.Inventar, Fundwahl.Haendler, Fundwahl.Schwarzmarkt };
+
+    /// <summary>Was eine Wahl bringt (grün) und kostet (rot); das Pop-up zeigt es über den Knöpfen.</summary>
+    public IReadOnlyList<Auswirkung> Auswirkungen(Fund fund, Fundwahl wahl)
+    {
+        var a = Art(fund);
+        var m = Markt;
+        double rufAus = Regeln.Ausstellung?.RufJeFund ?? Regeln.Vitrine.RufJeVitrine;
+        return wahl switch
+        {
+            Fundwahl.Inventar when a.Ausstellbar => new[] { new Auswirkung(T("Ausstellen möglich: Ruf +{0:0.##}", rufAus * a.RufFaktor), true),
+                new Auswirkung(T("Später verkaufen geht noch"), true), new Auswirkung(T("Kein Geld jetzt"), false) },
+            Fundwahl.Inventar => new[] { new Auswirkung(T("Später verkaufen geht noch"), true), new Auswirkung(T("Lässt sich nicht ausstellen"), false),
+                new Auswirkung(T("Kein Geld jetzt"), false) },
+            Fundwahl.Haendler => new[] { new Auswirkung(T("+{0} € sofort", a.WertEuro), true), new Auswirkung(T("Sicher und legal"), true) },
+            Fundwahl.Schwarzmarkt => new[] { new Auswirkung(T("+{0} € sofort", Math.Round(a.WertEuro * m.SchwarzmarktFaktor)), true),
+                new Auswirkung(T("{0:0} % Risiko: Strafe −{1} € und Ruf −{2:0.##} für {3} Tage", m.Risiko * 100, Math.Round(a.WertEuro * m.StrafeFaktor),
+                    m.RufMalus, m.RufMalusStunden / 24), false) },
+            Fundwahl.Raeumdienst => new[] { new Auswirkung(T("Kosten −{0} €", -a.WertEuro), false), new Auswirkung(T("Keller ruht {0} Stunden", a.RuheStunden), false),
+                new Auswirkung(T("Der Rest der Baustelle läuft weiter"), true) },
+            Fundwahl.Express => new[] { new Auswirkung(T("Kosten −{0} €", m.ExpressEuro), false), new Auswirkung(T("Keller ruht nur {0} Stunden", m.ExpressStunden), true),
+                new Auswirkung(T("Der Rest der Baustelle läuft weiter"), true) },
+            _ => Array.Empty<Auswirkung>(),
+        };
+    }
+
+    /// <summary>Ruf-Abzug, solange ein aufgeflogener Schwarzmarkt-Verkauf nachwirkt.</summary>
+    public double RufMalusNochStunden { get; private set; }
+
+    /// <summary>Entscheidung zu einem offenen Fund (Pop-up, Norman 22.12.2026).</summary>
+    public bool Entscheiden(int nr, Fundwahl wahl, out string? grund)
     {
         grund = null;
         var fund = _offen.FirstOrDefault(f => f.Nr == nr);
@@ -144,9 +191,41 @@ public sealed class Fundbuero : ISpielsystem
             grund = T("Diesen Fund gibt es nicht mehr.");
             return false;
         }
+        if (!Wahlen(fund).Contains(wahl))
+        {
+            grund = T("Das geht bei diesem Fund nicht.");
+            return false;
+        }
+        var a = Art(fund);
+        var m = Markt;
         _offen.Remove(fund);
-        if (behalten) _sammlung.Add(fund);
-        else _kasse.Buchen(Buchungsgruppe.Betrieb, T("Fund verkauft: {0}", Art(fund).Name), Art(fund).WertEuro);
+        switch (wahl)
+        {
+            case Fundwahl.Inventar:
+                _sammlung.Add(fund);
+                break;
+            case Fundwahl.Haendler:
+                _kasse.Buchen(Buchungsgruppe.Betrieb, T("Fund verkauft: {0}", a.Name), a.WertEuro);
+                break;
+            case Fundwahl.Schwarzmarkt:
+                _kasse.Buchen(Buchungsgruppe.Betrieb, T("Fund auf dem Schwarzmarkt verkauft: {0}", a.Name), Math.Round(a.WertEuro * m.SchwarzmarktFaktor));
+                if (Zufall(_bw.Boden.Startzahl, fund.Nr, 0, 99) < m.Risiko)
+                {
+                    _kasse.Buchen(Buchungsgruppe.Betrieb, T("Strafe: Schwarzmarkt-Verkauf aufgeflogen ({0})", a.Name), -Math.Round(a.WertEuro * m.StrafeFaktor));
+                    RufMalusNochStunden = Math.Max(RufMalusNochStunden, m.RufMalusStunden);
+                    _neu.Add(new Meldung(Meldungsart.Warnung, T("Aufgeflogen! Die Zeitung berichtet über den Schwarzmarkt-Verkauf ({0}). Strafe und Ruf −{1:0.##} für {2} Tage.",
+                        a.Name, m.RufMalus, m.RufMalusStunden / 24)) { Bremst = true });
+                }
+                break;
+            case Fundwahl.Raeumdienst:
+                _kasse.Buchen(Buchungsgruppe.Bau, T("Kampfmittelräumdienst: {0}", a.Name), a.WertEuro);
+                RuhtNochStunden = Math.Max(RuhtNochStunden, a.RuheStunden);
+                break;
+            case Fundwahl.Express:
+                _kasse.Buchen(Buchungsgruppe.Bau, T("Kampfmittelräumdienst (Express): {0}", a.Name), -m.ExpressEuro);
+                RuhtNochStunden = Math.Max(RuhtNochStunden, m.ExpressStunden);
+                break;
+        }
         Geaendert?.Invoke();
         return true;
     }
@@ -226,12 +305,13 @@ public sealed class Fundbuero : ISpielsystem
     {
         get
         {
+            double malus = RufMalusNochStunden > 0 ? Markt.RufMalus : 0;
             var w = Wirksam();
             double Summe(string art, int hoechstens, double je) =>
                 w.Where(x => x.Raum.ArtId == art).Select(x => Art(x.Fund).RufFaktor).OrderByDescending(f => f).Take(hoechstens).Sum() * je;
             double ruf = Summe(Regeln.Vitrine.Raumart, Regeln.Vitrine.Hoechstens, Regeln.Vitrine.RufJeVitrine);
             if (Regeln.Ausstellung is { } a) ruf += Summe(a.Raumart, a.Hoechstens, a.RufJeFund);
-            return ruf;
+            return ruf - malus;
         }
     }
 
@@ -250,11 +330,15 @@ public sealed class Fundbuero : ISpielsystem
         return best;
     }
 
-    /// <summary>Für die Baufirma: ruht die Baustelle wegen eines Blindgängers?</summary>
-    public bool BaustelleRuht => RuhtNochStunden > 0;
+    /// <summary>Für die Baufirma: ruht die Kellerbaustelle wegen eines Blindgängers (gesperrt bis zur Entscheidung, dann Räumdienst)?</summary>
+    public bool BaustelleRuht => RuhtNochStunden > 0 || _offen.Any(f => Art(f).Blindgaenger);
+
+    /// <summary>Der Zeitlauf hält genau dann an, wenn der Räumdienst fertig ist.</summary>
+    public double StundenBisZumNaechstenTermin => RuhtNochStunden > 0 ? RuhtNochStunden : double.PositiveInfinity;
 
     public void Fortschreiten(double stunden, List<Meldung> meldungen)
     {
+        if (RufMalusNochStunden > 0) RufMalusNochStunden = Math.Max(0, RufMalusNochStunden - stunden);
         if (RuhtNochStunden > 0)
         {
             RuhtNochStunden = Math.Max(0, RuhtNochStunden - stunden);
@@ -280,7 +364,7 @@ public sealed class Fundbuero : ISpielsystem
 
     /// <summary>Spielstand laden.</summary>
     public void Setzen(IEnumerable<(int X, int Stockwerk)> gegraben, IEnumerable<Fund> offen, IEnumerable<Fund> sammlung, int naechsteNr,
-        IEnumerable<Ausstellplatz>? plaetze = null, double ruhtNochStunden = 0)
+        IEnumerable<Ausstellplatz>? plaetze = null, double ruhtNochStunden = 0, double rufMalusStunden = 0)
     {
         _gegraben.Clear();
         _gegraben.UnionWith(gegraben);
@@ -291,6 +375,7 @@ public sealed class Fundbuero : ISpielsystem
         _plaetze.Clear();
         if (plaetze is not null) _plaetze.AddRange(plaetze.Where(p => _sammlung.Any(f => f.Nr == p.FundNr)));
         RuhtNochStunden = Math.Max(0, ruhtNochStunden);
+        RufMalusNochStunden = Math.Max(0, rufMalusStunden);
         _neu.Clear();
         NaechsteNr = Math.Max(naechsteNr, _offen.Concat(_sammlung).Select(f => f.Nr + 1).DefaultIfEmpty(1).Max());
         Geaendert?.Invoke();
