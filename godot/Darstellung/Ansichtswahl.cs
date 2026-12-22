@@ -58,7 +58,7 @@ internal sealed class Ansichtswahl
         Ansicht.Versorgung => T("Versorgung"),
         Ansicht.Laerm => T("Lärm"),
         Ansicht.Waerme => T("Wärme"),
-        Ansicht.NaeheImbiss => T("Nähe Imbiss"),
+        Ansicht.NaeheImbiss => T("Nähe Essen"),
         Ansicht.NaeheBad => T("Nähe Bad"),
         _ => T("Normal"),
     };

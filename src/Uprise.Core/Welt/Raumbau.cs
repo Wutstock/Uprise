@@ -1,4 +1,4 @@
-using Uprise.Core.Statik;
+﻿using Uprise.Core.Statik;
 using static Uprise.Core.Texte.Sprache;
 
 namespace Uprise.Core.Welt;
@@ -130,7 +130,7 @@ public sealed class Raumbau
         var engstellen = grund is null ? Engstellen(neu, new Raum(_plan.NaechsteId, artId, vonM, bisM, stockwerk)) : null;
         bool knapp = engstellen is not null && (engstellen.Count > 0 || _letzteRechnungFehlte);
         return new Raumangebot(artId, vonM, bisM, stockwerk, grund, neu, mit, tragwerk.PreisEuro,
-            Math.Max(0, voll - tragwerk.PreisEuro), _plan.Kosten(artId) + _plan.OfenpreisFuer(artId) + aushub + einbau + _plan.Schachtfuss(artId, vonM, bisM, stockwerk), stunden, aushaerten, tragwerk.GewichtKg, knapp, engstellen,
+            Math.Max(0, voll - tragwerk.PreisEuro), _plan.Kosten(artId, bisM - vonM) + _plan.OfenpreisFuer(artId) + aushub + einbau + _plan.Schachtfuss(artId, vonM, bisM, stockwerk), stunden, aushaerten, tragwerk.GewichtKg, knapp, engstellen,
             stuetzen is null || stuetzen.IstStandard ? null : stuetzen, aushub, einbauten);
     }
 

@@ -541,9 +541,16 @@ public partial class Werkzeugleiste : PanelContainer
 
     private static Label Hilfe()
     {
+        string N(string aktion) => Tastenbelegung.Name(aktion);
+        // OF-076 (22.12.2026): sichtbar nur das Wichtigste samt F-Tasten; alle Tasten stehen im Tooltip.
         var hilfe = new Label
         {
-            Text = T("Linksklick ziehen = bauen (fängt an Enden und Kanten, gelbe Hilfslinien) · Mausrad = Zoom · mittlere Maustaste / WASD / Pfeile = Ansicht verschieben · Entf = löschen · Strg+Z / Strg+Y · Esc = abbrechen · {0} = Ansicht (halten = Liste) · {1} = Baumenü · V = Verformung · {2} = Pause · 1 2 3 = Tempo · Leertaste = zur letzten Meldung · F11 = Vollbild", Tastenbelegung.Name(Tastenbelegung.StatikAnsicht), Tastenbelegung.Name(Tastenbelegung.Baumenue), Tastenbelegung.Name(Tastenbelegung.Pause)),
+            Text = T("Linksklick ziehen = bauen · Mausrad = Zoom · WASD = verschieben · Entf = löschen · Esc = abbrechen · {0} Firma · {1} Baumenü · {2} Karte · {3} Forschung · {4} Schnellspeichern · Maus hierher = alle Tasten",
+                N(Tastenbelegung.Verwaltung), N(Tastenbelegung.Baumenue), N(Tastenbelegung.Karte), N(Tastenbelegung.Forschung), N(Tastenbelegung.Schnellspeichern)),
+            TooltipText = T("Linksklick ziehen = bauen (fängt an Enden und Kanten, gelbe Hilfslinien) · Mausrad = Zoom · mittlere Maustaste / WASD / Pfeile = Ansicht verschieben · Entf = löschen · Strg+Z / Strg+Y · Esc = abbrechen · {0} = Ansicht (halten = Liste) · {1} = Baumenü · V = Verformung · {2} = Pause · 1 2 3 = Tempo · Leertaste = zur letzten Meldung · F11 = Vollbild", N(Tastenbelegung.StatikAnsicht), N(Tastenbelegung.Baumenue), N(Tastenbelegung.Pause))
+                + "\n" + T("{0} Firma · {1} Karte · {2} Forschung · {3} Übersicht · {4} Inventar · {5} Schnellspeichern · Alle Tasten lassen sich in den Optionen ändern.",
+                    N(Tastenbelegung.Verwaltung), N(Tastenbelegung.Karte), N(Tastenbelegung.Forschung), N(Tastenbelegung.Uebersicht), N(Tastenbelegung.Inventar), N(Tastenbelegung.Schnellspeichern)),
+            MouseFilter = Control.MouseFilterEnum.Pass,
         };
         hilfe.ClipText = true; // lange Tastenhilfe schneidet ab, statt die Leiste breiter als den Bildschirm zu machen
         hilfe.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;

@@ -6,7 +6,7 @@ Stand 22.12.2026 · gebaut von Felix (Technik) und Emre (Bild), gegengeprüft vo
 
 | Teil | Umsetzung | Status |
 |---|---|---|
-| Raumart | `skylobby` in raumarten.json: Gruppe Betrieb, ab 8 m, 1.800 €, 24 Std. Ausbau, **ab dem 4. Stockwerk**, **eine je Turm**, braucht einen Aufzug, der auf der Etage hält | ✅ |
+| Raumart | `skylobby` in raumarten.json: Gruppe Betrieb, ab 8 m, 1.800 € + 150 € je Meter über 8 m, 24 Std. Ausbau, **ab dem 4. Stockwerk**, **eine je Turm**, braucht einen Aufzug, der auf der Etage hält | ✅ |
 | Forschung | `skylobby` (Thema Betrieb, 120 Punkte, 1.200 €, braucht Aufzug 1) | ✅ |
 | Wirkung | src/Uprise.Core/Welt/Skylobby.cs, Zahlen in Daten/skylobby.json: Freizeit +20 in 40 Wegmetern, Komfort +5 für Zimmer bis 2 Etagen darüber oder darunter (nicht auf derselben Etage), Ruf +0,2 | ✅ |
 | Funde | 6 Plätze wie im Ausstellungsraum, jeder Fund wirkt hier ×1,5 auf den Ruf | ✅ |
@@ -18,7 +18,7 @@ Stand 22.12.2026 · gebaut von Felix (Technik) und Emre (Bild), gegengeprüft vo
 
 ## Annahmen (warten auf Normans Bestätigung)
 
-- **S1 🟡 Fester Preis:** 1.800 € für jede Breite. Der Aufschlag „+150 € je Meter über 8 m“ aus dem Konzept fehlt noch, weil Räume heute einen festen Ausbaupreis haben.
+- **S1 ⚪ entfällt (22.12.2026):** Der Aufschlag +150 € je Meter über 8 m ist jetzt wie freigegeben eingebaut (Raumart.EuroJeMeterMehr).
 - **S2 🟡 „Geöffnet“ heißt:** Die Skylobby wirkt, solange ein fertiger Aufzug auf ihrer Etage hält. Ein Stromausfall schaltet sie heute nicht ab.
 
 ## Probefoto

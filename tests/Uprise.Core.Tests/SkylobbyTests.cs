@@ -23,6 +23,15 @@ public class SkylobbyTests
     }
 
     [Fact]
+    public void Skylobby_kostet_1800_Euro_plus_150_je_Meter_ueber_8()
+    {
+        var w = Motel();
+        Assert.Equal(1800, w.Raumplan.Kosten("skylobby", 8));
+        Assert.Equal(1800 + 3 * 150, w.Raumplan.Kosten("skylobby", 11));
+        Assert.Equal(w.Raumplan.Kosten("zimmer_einfach"), w.Raumplan.Kosten("zimmer_einfach", 9));
+    }
+
+    [Fact]
     public void Prueffall118_Skylobby_erst_ab_dem_4_Stock_nur_einmal_und_nur_mit_Aufzughalt()
     {
         var w = Motel();

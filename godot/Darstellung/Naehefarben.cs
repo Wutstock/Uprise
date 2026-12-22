@@ -18,15 +18,18 @@ internal static class Naehefarben
     private static readonly Color Ausser = new(0.35f, 0.35f, 0.38f);
     private static readonly Color Dienst = new("7a4aa8");
 
-    /// <summary>Welche Dienst-Art die Ansicht zeigt.</summary>
-    public static string ArtVon(Ansicht a) => a == Ansicht.NaeheBad ? "gemeinschaftsbad" : "imbiss";
+    private static readonly string[] Essen = { "imbiss", "restaurant" };
+    private static readonly string[] Bad = { "gemeinschaftsbad" };
 
-    public static (Color Farbe, string Text)? Farbe(Spielwelt w, Raum r, string art, Raum? gewaehlt)
+    /// <summary>Welche Dienst-Arten die Ansicht zeigt: „Nähe Essen“ zählt Imbiss und Restaurant (22.12.2026), „Nähe Bad“ das Bad.</summary>
+    public static IReadOnlyCollection<string> ArtVon(Ansicht a) => a == Ansicht.NaeheBad ? Bad : Essen;
+
+    public static (Color Farbe, string Text)? Farbe(Spielwelt w, Raum r, IReadOnlyCollection<string> art, Raum? gewaehlt)
     {
         if (w.Art != Spielart.Motel) return null;
         var karte = w.Gaeste.Naehekarte;
         bool dienstGewaehlt = gewaehlt is not null && w.Gaeste.Naehe.IstDienst(gewaehlt.ArtId);
-        if (dienstGewaehlt ? r.Id == gewaehlt!.Id : r.ArtId == art && r.Benutzbar) return (Dienst, T("Dienst"));
+        if (dienstGewaehlt ? r.Id == gewaehlt!.Id : art.Contains(r.ArtId) && r.Benutzbar) return (Dienst, T("Dienst"));
         if (!w.Raumplan.Katalog[r.ArtId].IstZimmer || !r.Benutzbar) return (Ausser, "");
         var feld = dienstGewaehlt ? karte.ZumDienst(r, gewaehlt!) : karte.ZurArt(r, art);
         string text = feld.Wert is { } v && w.Forschung.Erforscht(Komfortfarben.Messtechnik) ? Mass.Prozent(v) : Name(feld.Stufe);
@@ -45,7 +48,7 @@ internal static class Naehefarben
     /// Weglinie in Metern (x, Höhe über Boden): beim gewählten Zimmer zum nächsten Dienst, beim gewählten Dienst zum
     /// entferntesten Zimmer, das er noch versorgt. Leer ohne Auswahl oder ohne Weg.
     /// </summary>
-    public static IReadOnlyList<(double XM, double HoeheM)> Weglinie(Spielwelt w, string art, Raum? gewaehlt)
+    public static IReadOnlyList<(double XM, double HoeheM)> Weglinie(Spielwelt w, IReadOnlyCollection<string> art, Raum? gewaehlt)
     {
         if (gewaehlt is null || w.Art != Spielart.Motel) return Array.Empty<(double, double)>();
         var karte = w.Gaeste.Naehekarte;

@@ -248,6 +248,6 @@ internal static class Infotexte
             + (art.BrauchtFenster && !plan.HatFenster(r) ? T("⚠ Kein Fenster mehr: Beide Seiten sind zugebaut.\n") : "")
             + (plan.Eingestuerzt(r) ? T("⚠ Eingestürzt: Die Decke darunter ist weg. Erst eine neue Decke bauen, dann reparieren.\n")
                 : plan.Getragen(r) ? "" : T("⚠ Steht auf keiner Decke mehr.\n"))
-            + T("Abreißen gibt {0} zurück; das Tragwerk bleibt stehen.", Mass.Euro(plan.Kosten(r.ArtId) * plan.Katalog.AbrissErstattung));
+            + T("Abreißen gibt {0} zurück; das Tragwerk bleibt stehen.", Mass.Euro(plan.Kosten(r) * plan.Katalog.AbrissErstattung));
     }
 }

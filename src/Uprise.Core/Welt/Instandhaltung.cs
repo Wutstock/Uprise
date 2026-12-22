@@ -1,4 +1,4 @@
-namespace Uprise.Core.Welt;
+﻿namespace Uprise.Core.Welt;
 
 /// <summary>
 /// Zustand von Bauteilen und Raeumen (Bauplan 0.4, Abschnitt 9): Alterung je Tag nach Material, Reparaturkosten und Reparieren.
@@ -33,7 +33,7 @@ public sealed class Instandhaltung
         Prozentpunkte(_bw.ZustandVon(teil.Id)) * _plan.Katalog.ReparaturAnteil * _bw.Katalog.Berechne(teil).PreisEuro;
 
     public double ReparaturEuro(Raum raum) =>
-        Prozentpunkte(raum.Kaputt ? 0 : raum.Zustand) * _plan.Katalog.ReparaturAnteil * _plan.Kosten(raum.ArtId);
+        Prozentpunkte(raum.Kaputt ? 0 : raum.Zustand) * _plan.Katalog.ReparaturAnteil * _plan.Kosten(raum);
 
     /// <summary>Repariert ein Bauteil auf 100 %, wenn das Geld reicht. Gibt die Kosten zurueck, -1 mit Grund, wenn nicht.</summary>
     public double Reparieren(Bauteil teil, out string? grund)

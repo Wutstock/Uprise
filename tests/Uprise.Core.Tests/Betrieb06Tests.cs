@@ -1,4 +1,4 @@
-using Uprise.Core;
+﻿using Uprise.Core;
 using Uprise.Core.Betrieb;
 using Uprise.Core.Belegschaft;
 using Uprise.Core.Gaeste;
@@ -259,6 +259,9 @@ public class Betrieb06Tests
         Assert.Equal(Naehestufe.Ausser, karte.ZurArt(weit, "imbiss").Stufe);
         Assert.Equal(Naehestufe.Ausser, karte.ZurArt(nah, "gemeinschaftsbad").Stufe);
         Assert.Equal(imbiss.Id, karte.ZurArt(fern, "imbiss").DienstId);
+        // „Nähe Essen“ (22.12.2026): mehrere Arten zählen zusammen, der beste Dienst gewinnt.
+        Assert.Equal(imbiss.Id, karte.ZurArt(fern, new[] { "restaurant", "imbiss" }).DienstId);
+        Assert.Equal(Naehestufe.Ausser, karte.ZurArt(nah, new[] { "restaurant" }).Stufe);
         // Gewählter Imbiss: die Weglinie geht zum entferntesten Zimmer, das er noch erreicht.
         Assert.Equal(fern.Id, karte.Fernstes(imbiss)?.Id);
         var linie = karte.Weglinie(imbiss, fern);
