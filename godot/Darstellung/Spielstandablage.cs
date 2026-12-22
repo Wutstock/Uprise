@@ -98,9 +98,12 @@ internal sealed class Spielstandablage
         try
         {
             if (!File.Exists(eintrag.Pfad)) return new(false, T("Diesen Spielstand gibt es nicht mehr."));
-            Spielstand.Laden(welt, File.ReadAllText(eintrag.Pfad));
+            // Code-Prüfung D-01: Ist die Datei kaputt (Absturz beim Speichern), den vorigen Stand (.bak) laden.
+            var (text, ausSicherung) = SichereDatei.Lesen(eintrag.Pfad, t => Spielstand.Laden(welt, t));
             AktuellerName = eintrag.Art == Spielstandart.Eigener ? eintrag.Name : null;
-            return new(true, T("„{0}“ geladen.", eintrag.Name));
+            return new(true, ausSicherung
+                ? T("„{0}“ war beschädigt. Der vorige Stand wurde geladen.", eintrag.Name)
+                : T("„{0}“ geladen.", eintrag.Name));
         }
         catch (SpielstandFehler ex)
         {
@@ -120,7 +123,7 @@ internal sealed class Spielstandablage
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(pfad)!);
-            File.WriteAllText(pfad, Spielstand.Speichern(welt));
+            SichereDatei.Schreiben(pfad, Spielstand.Speichern(welt)); // Code-Prüfung D-01: Absturz zerstört den alten Stand nicht
             return new(true, ok);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

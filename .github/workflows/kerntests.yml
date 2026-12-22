@@ -1,0 +1,30 @@
+# Kern-Tests bei jeder Änderung (Code-Prüfung 0.9, Vorschlag D-02; Koordination 22.12.2026).
+# Sparsam fürs Freikontingent des privaten Repos: nur Linux, nur wenn Kern, Tests oder Texte sich ändern,
+# ältere Läufe desselben Zweigs werden abgebrochen, die lange Jahres-Balance (Prüffall 105) läuft nur lokal mit pruefen.cmd.
+name: Kerntests
+
+on:
+  pull_request:
+    paths: [ "src/**", "tests/**", "godot/texte/**", "godot/Darstellung/**", ".github/workflows/kerntests.yml" ]
+  push:
+    branches: [ main ]
+    paths: [ "src/**", "tests/**", "godot/texte/**", "godot/Darstellung/**", ".github/workflows/kerntests.yml" ]
+
+concurrency:
+  group: kerntests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Kern-Tests (ohne Prüffall 105)
+        run: dotnet test tests/Uprise.Core.Tests -nologo -v q --filter "FullyQualifiedName!~Prueffall105"
