@@ -58,7 +58,7 @@ public partial class BauAnsicht
         foreach (var r in Raeume.Raeume.Where(r => !r.ImBau))
         {
             var licht = belegt.Contains(r.Id) ? leben.Licht(r.Id, true, jetzt)
-                : r.ArtId == "rezeption" && betrieb ? Fensterlicht.Hell : Fensterlicht.Aus;
+                : r.ArtId is "rezeption" or "skylobby" && betrieb ? Fensterlicht.Hell : Fensterlicht.Aus;
             if (licht == Fensterlicht.Hell) hell.Add(RaumFlaeche(r.VonM, r.BisM, r.Stockwerk, h));
             else if (licht == Fensterlicht.Gedimmt) gedimmt.Add(RaumFlaeche(r.VonM, r.BisM, r.Stockwerk, h));
         }

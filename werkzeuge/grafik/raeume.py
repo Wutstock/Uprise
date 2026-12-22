@@ -34,6 +34,8 @@ def wand_waehlen(art, variante):
         return {'art': 'beton'}
     if art == 'ausstellungsraum':
         return {'art': 'tapete+holz', 'tapete': TAPETEN['beige' if variante % 2 == 0 else 'taube'], 'muster': 'glatt', 'hoehe': 20}
+    if art == 'skylobby':
+        return {'art': 'tapete+holz', 'tapete': TAPETEN['taube' if variante % 2 == 0 else 'mint'], 'muster': 'glatt', 'hoehe': 12}
     if art == 'vitrine':
         return {'art': 'tapete+holz', 'tapete': TAPETEN['taube' if variante % 2 == 0 else 'beige'], 'muster': 'streifen', 'hoehe': 16}
     if art in ('abstellraum', 'treppe'):
@@ -354,6 +356,48 @@ def ausstellungsraum(r):
         cv.rect(bx + 2, fy - 8, 3, 8, W[1]); cv.rect(bx + 35, fy - 8, 3, 8, W[1])
 
 
+def skylobby(r):
+    """Skylobby (Norman R32, 22.12.2026): breite Fensterfront mit Blick über die Landschaft, links sechs leere Glaskästen
+    (je Meter einer, das Spiel setzt die Funde hinein), rechts Sessel und Pflanzen, Hängelampen."""
+    # Nicht gespiegelt: das Spiel setzt die Funde von links in die Kästen (BauAnsicht.ZeichneFund).
+    rng = r.rng
+    cv, fy = r.cv, r.fy
+    # Fensterfront über die ganze Breite: Himmel mit Verlauf, ferne Hügel, Sprossen.
+    oben, unten = 8, fy - 50
+    himmel_o, himmel_u = hexc('7ab0d8'), hexc('cfe6ee')
+    for yy in range(oben, unten):
+        t = (yy - oben) / max(1, unten - oben - 1)
+        c = tuple(int(himmel_o[i] + (himmel_u[i] - himmel_o[i]) * t) for i in range(3))
+        cv.hline(r.x0, yy, r.x1 - r.x0, c)
+    for xx in range(r.x0, r.x1):
+        h = int(6 + 4 * abs(((xx * 7919) % 97) / 97 - 0.5) + 3 * ((xx // 23) % 2))
+        cv.vline(xx, unten - h, h, hexc('6a8a7a'))
+    rahmen = P['metal'][1]
+    cv.hline(r.x0, oben, r.x1 - r.x0, rahmen); cv.hline(r.x0, unten, r.x1 - r.x0, rahmen)
+    for xx in range(r.x0, r.x1, PPM):
+        cv.vline(xx, oben, unten - oben, rahmen)
+    for i in range(min(6, r.breite_m)):
+        x = i * PPM + 4
+        W = P['wood_dark']
+        cv.rect(x, fy - 22, 24, 22, W[2]); cv.outline(x + 2, fy - 19, 20, 15, W[1]); cv.hline(x, fy - 22, 24, W[3])
+        gx, gy, gw, gh = x + 1, fy - 46, 22, 24
+        for yy in range(gy + 1, gy + gh):
+            for xx in range(gx + 1, gx + gw - 1):
+                cv.tint(xx, yy, hexc('cfe6ee'), 0.25)
+        messing = hexc('b8963c')
+        cv.outline(gx, gy, gw, gh, messing); cv.hline(gx, gy, gw, heller(messing, 30))
+        if i % 2 == 0:
+            r.lichter += m.deckenlampe(cv, x + 12, 0, rng, an=not r.kaputt)
+    rest = r.breite_m - 6
+    for j in range(max(0, rest)):
+        x = (6 + j) * PPM + 2
+        if j % 3 == 2:
+            m.topf(cv, x + 6, fy, rng, gross=True, vertrocknet=r.kaputt)
+        else:
+            m.sessel(cv, x, fy, rng, spiegel=j % 2 == 1)
+            r.lichter += m.deckenlampe(cv, x + 12, 0, rng, an=not r.kaputt)
+
+
 def vitrine(r):
     """Vitrine (Paket Welt und Untergrund, Teil D): Sockel aus Holz, leerer Glaskasten, Strahler von oben.
     Den Fund zeichnet das Spiel selbst hinein (Bild aus funde.png)."""
@@ -553,6 +597,7 @@ EINRICHTUNG = {
     'aufzug': aufzug,
     'vitrine': vitrine,
     'ausstellungsraum': ausstellungsraum,
+    'skylobby': skylobby,
     'tiefgarage': tiefgarage,
 }
 

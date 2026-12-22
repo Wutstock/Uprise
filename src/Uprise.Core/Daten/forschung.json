@@ -30,6 +30,7 @@
     { "id": "spararmatur", "thema": "versorgung", "name": "Spararmaturen", "fp": 5, "euro": 50, "wirkung": { "wasser": 1.25 }, "bringt": "Mini-Tech: Der Hausanschluss reicht für 25 % mehr Wasser." },
     { "id": "laecheln", "thema": "betrieb", "name": "Lächeln am Empfang", "fp": 6, "euro": 60, "wirkung": { "zimmerpreis": 1.05 }, "bringt": "Mini-Tech: Gäste zahlen 5 % mehr." },
     { "id": "gastronomie1", "thema": "betrieb", "name": "Gastronomie 1", "fp": 15, "euro": 200, "bringt": "Restaurant bauen: mehr Gewinn je Gast als der Imbiss, größere Reichweite, zufriedenere Gäste (Bauplan 0.9)." },
+    { "id": "skylobby", "thema": "betrieb", "name": "Skylobby", "fp": 120, "euro": 1200, "voraussetzungen": ["aufzug1"], "bringt": "Skylobby bauen (ab dem 4. Stock, eine je Turm, braucht einen Aufzughalt): Freizeit, Komfort und Ruf für den ganzen Turm, 6 Plätze für Funde (Norman R32)." },
     { "id": "speisekarte", "thema": "betrieb", "name": "Neue Speisekarte", "fp": 6, "euro": 60, "wirkung": { "imbiss": 1.15 }, "bringt": "Mini-Tech: Der Imbiss nimmt je Gast 15 % mehr ein." },
     { "id": "wohnkomfort1", "thema": "komfort", "name": "Wohnkomfort 1", "fp": 20, "euro": 300, "bringt": "Zimmer aufrüsten: gutes Bett, Teppich, neue Tapete (Stufe 0.8)." },
     { "id": "sanitaer2", "thema": "komfort", "name": "Sanitär 2", "fp": 25, "euro": 400, "voraussetzungen": ["sanitaer1"], "bringt": "Zimmer aufrüsten: eigene Toilette, besserer Ofen (Stufe 0.8)." },

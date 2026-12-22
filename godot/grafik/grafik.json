@@ -233,6 +233,15 @@
     "10": 1440
    },
    "wandstueckX": 1760
+  },
+  "skylobby": {
+   "datei": "raeume/skylobby.png",
+   "spaltenX": {
+    "8": 0,
+    "9": 256,
+    "10": 544
+   },
+   "wandstueckX": 864
   }
  },
  "gaeste": {

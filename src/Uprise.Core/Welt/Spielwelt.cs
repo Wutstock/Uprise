@@ -114,7 +114,8 @@ public sealed class Spielwelt
         Gaeste.Komfortabzug = r => (Art != Spielart.Motel ? 0 : Waerme.Komfortabzug(r, Kalender.Jahreszeit) - Raumklima.Fensterbonus(r) + SchmutzFuerGast(r))
             - Einbauten.Zimmerplus(r.Id).Komfort // aufgerüstete Zimmerteile (0.8 Teil C)
             - Gaeste.Regeln.Aussicht.Komfort(r) // Aussicht (0.9 Teil D)
-            - (Parkservice ? Gaeste.Regeln.Tiefgarage.ParkserviceKomfort : 0); // Welt und Untergrund Teil E
+            - (Parkservice ? Gaeste.Regeln.Tiefgarage.ParkserviceKomfort : 0) // Welt und Untergrund Teil E
+            - (Art == Spielart.Motel && Skylobby is not null ? Skylobby.Komfort(r) : 0); // Skylobby (Norman R32)
         Raumbau = new Raumbau(bauwerk, Raumplan, Baufirma) { Einbauplan = Einbauten };
         Zeit = new Zeitlauf(bauwerk);
         Kalendersystem = new Kalendersystem(bauwerk);
@@ -134,8 +135,11 @@ public sealed class Spielwelt
         Zeit.Anmelden(new Versorgung.Grundwasser(Raumplan, Versorgung));
         // Teil D: Funde beim Graben, ausstellen (Ruf, Freizeit) oder verkaufen.
         Funde = new Fundbuero(Fundregeln.Standard(), Raumplan, bauwerk, Kasse) { Aktiv = () => Art == Spielart.Motel };
-        Bewertung.Zusatz = () => Art == Spielart.Motel ? Funde.RufZusatz : 0;
-        Gaeste.Freizeitbonus = r => Art == Spielart.Motel ? Funde.Freizeit(r) : 0;
+        // Skylobby (Norman R32): Ruf als Wahrzeichen, Freizeit in Reichweite; Funde dort zählen mehr.
+        Skylobby = new Skylobby(Skylobbyregeln.Standard(), Raumplan);
+        Funde.Skylobby = Skylobby.Regeln;
+        Bewertung.Zusatz = () => Art == Spielart.Motel ? Funde.RufZusatz + Skylobby.Ruf : 0;
+        Gaeste.Freizeitbonus = r => Art == Spielart.Motel ? Math.Max(Funde.Freizeit(r), Skylobby.Freizeit(r)) : 0;
         // Teil E: Tiefgarage (1 Stellplatz je 2 m) und Parkservice (Komfort +5 für alle Gäste).
         Gaeste.TiefgaragePlaetze = () => Raumplan.Raeume.Where(r => r.ArtId == Tiefgarage && r.Benutzbar)
             .Sum(r => (int)Math.Floor(r.BreiteM / Gaeste.Regeln.Tiefgarage.MeterJeStellplatz));
@@ -494,6 +498,9 @@ public sealed class Spielwelt
 
     /// <summary>Funde beim Graben (Paket Welt und Untergrund, Teil D).</summary>
     public Fundbuero Funde { get; }
+
+    /// <summary>Die Skylobby hoch im Turm (Norman R32, 22.12.2026).</summary>
+    public Skylobby Skylobby { get; private set; } = null!;
 
     /// <summary>Holzoefen: Waerme im Herbst und Winter, Nachlegen durch den Hausmeister, kleines Ofenfeuer (Stufe 0.5 Teil D).</summary>
     public Heizung Heizung { get; }

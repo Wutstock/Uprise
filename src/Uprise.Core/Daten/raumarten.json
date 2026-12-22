@@ -30,6 +30,7 @@
     { "id": "tiefgarage", "name": "Tiefgarage", "gruppe": "betrieb", "minBreiteM": 8, "ausbauEuro": 600, "ausbauStunden": 12, "nutzlastKgM2": 250, "keller": true, "nurKeller": true, "ohneZugang": true, "farbe": "#7A7E84" },
     { "id": "vitrine", "name": "Vitrine", "gruppe": "betrieb", "minBreiteM": 1, "ausbauEuro": 120, "ausbauStunden": 2, "nutzlastKgM2": 150, "keller": true, "farbe": "#B8C8D8" },
     { "id": "ausstellungsraum", "name": "Ausstellungsraum", "gruppe": "betrieb", "minBreiteM": 4, "ausbauEuro": 450, "ausbauStunden": 6, "nutzlastKgM2": 300, "keller": true, "farbe": "#C9A27A" },
+    { "id": "skylobby", "name": "Skylobby", "gruppe": "betrieb", "minBreiteM": 8, "ausbauEuro": 1800, "ausbauStunden": 24, "nutzlastKgM2": 300, "abStockwerk": 4, "einmalig": true, "brauchtAufzug": true, "forschung": "skylobby", "farbe": "#7FA8C0" },
     { "id": "abstellraum", "name": "Abstellraum", "gruppe": "betrieb", "minBreiteM": 2, "ausbauEuro": 80, "ausbauStunden": 2, "nutzlastKgM2": 500, "keller": true, "farbe": "#9C8C78" },
     { "id": "imbiss", "name": "Kleiner Imbiss", "gruppe": "betrieb", "minBreiteM": 4, "ausbauEuro": 600, "ausbauStunden": 10, "nutzlastKgM2": 300, "farbe": "#D9906A" },
     { "id": "restaurant", "name": "Restaurant", "gruppe": "betrieb", "minBreiteM": 6, "ausbauEuro": 1500, "ausbauStunden": 16, "nutzlastKgM2": 300, "forschung": "gastronomie1", "farbe": "#B5655A" },

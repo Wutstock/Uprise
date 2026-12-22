@@ -11,6 +11,7 @@
     "planungsbuero": { "strom": 1.5 },
     "treppe": { "strom": 0.2 },
     "aufzug": { "strom": 2.0 },
+    "skylobby": { "strom": 1.0 },
     "abstellraum": { "strom": 0.2 }
   },
   "hausanschluss": {

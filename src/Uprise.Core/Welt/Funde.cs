@@ -249,7 +249,11 @@ public sealed class Fundbuero : ISpielsystem
 
     /// <summary>Wie viele Plätze ein Raum für Funde hat: Vitrine 1, Ausstellungsraum laut Regel, sonst 0.</summary>
     public int PlaetzeIn(Raum raum) =>
-        raum.ArtId == Regeln.Vitrine.Raumart ? 1 : Regeln.Ausstellung is { } a && raum.ArtId == a.Raumart ? a.Plaetze : 0;
+        raum.ArtId == Regeln.Vitrine.Raumart ? 1 : Regeln.Ausstellung is { } a && raum.ArtId == a.Raumart ? a.Plaetze
+        : Skylobby is { } s && raum.ArtId == s.Raumart ? s.FundPlaetze : 0;
+
+    /// <summary>Skylobby (Norman R32): Plätze für Funde, dort zählen sie mit <see cref="Skylobbyregeln.FundFaktor"/> mehr.</summary>
+    public Skylobbyregeln? Skylobby { get; set; }
 
     private bool Gueltig(Ausstellplatz p) =>
         _plan.Raeume.FirstOrDefault(r => r.Id == p.RaumId) is { } r && p.Platz < PlaetzeIn(r) && _sammlung.Any(f => f.Nr == p.FundNr);
@@ -311,6 +315,7 @@ public sealed class Fundbuero : ISpielsystem
                 w.Where(x => x.Raum.ArtId == art).Select(x => Art(x.Fund).RufFaktor).OrderByDescending(f => f).Take(hoechstens).Sum() * je;
             double ruf = Summe(Regeln.Vitrine.Raumart, Regeln.Vitrine.Hoechstens, Regeln.Vitrine.RufJeVitrine);
             if (Regeln.Ausstellung is { } a) ruf += Summe(a.Raumart, a.Hoechstens, a.RufJeFund);
+            if (Skylobby is { } s && Regeln.Ausstellung is { } aus) ruf += Summe(s.Raumart, s.FundPlaetze, aus.RufJeFund * s.FundFaktor);
             return ruf - malus;
         }
     }
