@@ -1,6 +1,6 @@
 # Code-Richtlinie Uprise
 
-**Fassung:** 1.2 · **Datum:** 09.12.2026 · **Verantwortlich:** Felix (Technik) · **Gegengelesen:** Emre (Verständlichkeit) ✅
+**Fassung:** 1.3 · **Datum:** 22.12.2026 · **Verantwortlich:** Felix (Technik) · **Gegengelesen:** Emre (Verständlichkeit) ✅
 **Grundlage:** Norman, 09.12.2026: „Das ganze bitte objektorientiert und wartungsfreundlich aufbauen, wie es der Standard für solche Projekte ist (das bitte festschreiben für die Kollegen).“
 **Festgehalten als:** Leitplanke **L12** in `Designreferenz_v0_24.md` (Drive). Diese Datei ist die ausführliche Fassung für das Team.
 **Gilt für:** allen Code in diesem Repo, ab Stufe 0.4 verbindlich. Bestehender Code wird schrittweise angepasst (Bauplan 0.4, Abschnitt „Umbau“).
@@ -121,6 +121,25 @@ Ausnahmen (z. B. die eigentliche Rechenschleife des Lösers) werden im Kopfkomme
 
 ---
 
+## 6. Leistung, Sicherheit und Pflege (ergänzt 22.12.2026)
+
+Abgleich mit den Godot- und Microsoft-Empfehlungen (Auftrag Norman 22.12.2026). Quellen und Befunde: `docs/Felix_Technik/Code-Pruefung_Stufe_0_9.md`.
+
+| Thema | Regel |
+|---|---|
+| **Messen vor Optimieren** | Beschleunigt wird nur, was gemessen bremst: größter Spielstand, Release-Fassung, Godot-Profiler oder `Stopwatch`. Größte Bremse zuerst, danach neu messen. Zahlen vorher/nachher im PR. |
+| **Zeichnen** | `QueueRedraw()` nur bei Änderung. Nur zeichnen, was im sichtbaren Bereich liegt. Ruhendes und Bewegtes auf getrennte Zeichenflächen (Nodes), damit eine laufende Figur nicht das ganze Haus neu zeichnet. |
+| **Bildschirmtakt** (`_Process`, `_Draw`) | Keine unnötigen Listen, LINQ-Ketten und Texte je Bild. Werte von Godot-Objekten einmal in eine lokale Variable holen. Häufig benutzte Namen als `static readonly StringName`. |
+| **Bildrate egal** | Die Simulation liefert bei 30, 60 und 144 Bildern je Sekunde dasselbe Ergebnis. Neue Systeme melden Termine über `StundenBisZumNaechstenTermin`, statt je Bild zu würfeln oder zu runden. |
+| **Ereignisse abmelden** | Lebt der Sender länger als der Empfänger, im `_ExitTree` mit `-=` abmelden. Bei eigenen Signalen und Lambdas mit eingefangenen Variablen macht Godot das nicht von selbst. |
+| **Spielstand schreiben** | Hilfsdatei schreiben, dann austauschen (`File.Replace`), voriger Stand bleibt als `.bak`. Nie direkt über die einzige gute Datei schreiben. |
+| **Spielstand laden** | Passt eine Änderung nicht mehr als optionales Feld, `AktuellesFormat` erhöhen und eine Umwandlung je Schritt schreiben. Je Stufe liegt ein echter Spielstand in `tests/…/Spielstaende`. |
+| **Fehler** | Jeder behobene Fehler bekommt einen Test, der ohne die Reparatur rot wäre. |
+| **Aufräumen** | Am Ende jeder Stufe Überschreitungen von 3.3 auflisten und die schlimmsten teilen: eigener PR, kein neues Verhalten. |
+| **Neue Godot-/.NET-Fassung** | Nur zwischen zwei Stufen, eigener PR, volle Prüfung. |
+
+---
+
 ## Änderungsverlauf
 
 | Fassung | Datum | Änderung |
@@ -128,3 +147,4 @@ Ausnahmen (z. B. die eigentliche Rechenschleife des Lösers) werden im Kopfkomme
 | 1.0 | 09.12.2026 | Erste Fassung nach Normans Vorgabe; Prüfung des bestehenden Codes in `docs/Code-Pruefung_Stufe_0_3.md` |
 | 1.2 | 09.12.2026 | Ablauf Punkt 5: Das Team führt geprüfte Stände selbst nach `main` zusammen (Norman nach dem ersten 0.4-Test) |
 | 1.1 | 09.12.2026 | Texte: deutscher Satz als Schlüssel statt Kunstnamen wie `MELDUNG_EINSTURZ` (Felix beim Umbau U5). Grund: lesbarer Code, keine zweite Namensliste, ein Test hält die Sprachdatei vollständig. Tasten: Ort der Tabelle genannt |
+| 1.3 | 22.12.2026 | Abschnitt 6 „Leistung, Sicherheit und Pflege“ neu (Auftrag Norman 22.12.2026). Verfasst Felix, gegengelesen Emre (Verständlichkeit) und Leyla (passt zu den Abläufen) |
