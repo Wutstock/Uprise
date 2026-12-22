@@ -44,6 +44,13 @@ public partial class Optionsfenster : Menue
         Schrift = Regler(anzeige, T("Schriftgröße"),
             T("Nur die Texte kleiner oder größer, Knöpfe und Bild bleiben. Das Spielfeld zoomst du mit dem Mausrad."),
             Schriftmassstab.Regler, p => SchriftGeaendert?.Invoke(p), sofort: true);
+        // Norman 22.12.2026: wo die Bauleiste (Icons für Bauen, Übersicht) stehen soll.
+        var leistenZeile = Zeile(anzeige, T("Bauleiste"), T("Icons fürs Bauen rechts am Rand (Einträge klappen daneben auf) oder unten in der Hauptleiste."));
+        Leiste.AddItem(T("rechts am Rand"), 1);
+        Leiste.AddItem(T("unten"), 0);
+        Leiste.FocusMode = FocusModeEnum.None;
+        Leiste.ItemSelected += i => LeisteGeaendert?.Invoke(Leiste.GetItemId((int)i) == 1);
+        leistenZeile.AddChild(Leiste);
 
         var grafik = Seite(T("Grafik"));
         Vollbild = Schalter(grafik, T("Vollbild"), T("Ganzer Bildschirm oder Fenster (auch mit F11)"), an => VollbildGeaendert?.Invoke(an));
@@ -88,6 +95,12 @@ public partial class Optionsfenster : Menue
     internal CheckButton Schwebend { get; }
     internal CheckButton Gefahrenpause { get; }
     internal OptionButton Autospeichern { get; } = new() { CustomMinimumSize = new Vector2(220, 0) };
+    internal OptionButton Leiste { get; } = new() { CustomMinimumSize = new Vector2(220, 0) };
+
+    /// <summary>Bauleiste rechts (true) oder unten (false) gewählt.</summary>
+    public event Action<bool>? LeisteGeaendert;
+
+    public void LeisteAnzeigen(bool rechts) => Leiste.Select(Leiste.GetItemIndex(rechts ? 1 : 0));
     internal Button Zurueck { get; }
     internal TabContainer Reiter => _reiter;
     internal Button TastenStandard { get; }

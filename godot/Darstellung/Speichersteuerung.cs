@@ -7,7 +7,7 @@ namespace Uprise.Darstellung;
 
 /// <summary>
 /// Alles ums Speichern und Laden (Norman 11.12.2026, Paket „Optionen und Speichern“): Spielstände mit Namen über das
-/// Esc-Menü (T-116), Strg+S unter dem letzten Namen, F5 schnell, automatisch alle paar Spielstunden (T-117, in den
+/// Esc-Menü (T-116), Strg+S unter dem letzten Namen, F9 schnell, automatisch alle paar Spielstunden (T-117, in den
 /// Optionen einstellbar, steht in der Einstellungsdatei) und der Fundament-Modus ohne eigenes Speichern und Laden (T-118).
 /// </summary>
 internal sealed class Speichersteuerung
@@ -61,7 +61,7 @@ internal sealed class Speichersteuerung
         Melden(Ablage.Speichern(_welt, name));
     }
 
-    /// <summary>F5 (T-117).</summary>
+    /// <summary>F9 (T-117, Norman 22.12.2026: vorher F5).</summary>
     public void Schnellspeichern()
     {
         if (FundamentMelden()) return;

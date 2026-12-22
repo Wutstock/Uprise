@@ -28,9 +28,14 @@ public partial class Meldungszeile : Label
         _rest = AnzeigeSekunden;
     }
 
+    /// <summary>Leiste, über der die Zeile steht; sie wandert mit, wenn die Leiste unten höher wird (Norman 22.12.2026).</summary>
+    public Control? Ueber { get; set; }
+
     public override void _Process(double delta)
     {
         if (_rest <= 0) return;
+        if (Ueber is { } leiste)
+            OffsetBottom = Mathf.Min(-124, leiste.GetGlobalRect().Position.Y - GetViewportRect().End.Y - 8);
         _rest -= delta;
         if (_rest <= 0) Visible = false;
     }

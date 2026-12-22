@@ -24,6 +24,8 @@ public partial class Seitenleiste : PanelContainer
     private readonly List<Button> _rubriken = new();
     private readonly Control _abstand = new() { CustomMinimumSize = new Vector2(0, 14) };
     private double _bisNaechstes;
+    private readonly VBoxContainer _spalte = new();
+    private readonly Control _baugruppen;
 
     private static readonly (string Name, string Tipp)[] Rubriken =
     {
@@ -41,7 +43,8 @@ public partial class Seitenleiste : PanelContainer
         OffsetTop = Oben;
         OffsetRight = 0;
         CustomMinimumSize = new Vector2(Breite, 0);
-        var spalte = new VBoxContainer();
+        _baugruppen = baugruppen;
+        var spalte = _spalte;
         spalte.AddThemeConstantOverride("separation", 4);
         AddChild(spalte);
         for (int i = 0; i < Rubriken.Length; i++)
@@ -53,8 +56,18 @@ public partial class Seitenleiste : PanelContainer
             spalte.AddChild(k);
         }
         spalte.AddChild(_abstand);
-        baugruppen.GetParent()?.RemoveChild(baugruppen);
-        spalte.AddChild(baugruppen);
+        Baugruppen(true);
+    }
+
+    /// <summary>Leiste rechts: die Baugruppen-Icons stehen hier unter den Rubriken; unten: die Hauptleiste hat sie (Optionen).</summary>
+    public void Baugruppen(bool rechts)
+    {
+        if (rechts && _baugruppen.GetParent() != _spalte)
+        {
+            _baugruppen.GetParent()?.RemoveChild(_baugruppen);
+            _spalte.AddChild(_baugruppen);
+        }
+        Auffrischen();
     }
 
     /// <summary>Quadratischer Knopf nur mit Icon; der Name steht im Tipp.</summary>
@@ -80,7 +93,7 @@ public partial class Seitenleiste : PanelContainer
     public void Auffrischen()
     {
         bool motel = _seite.Welt is { Art: Spielart.Motel } && _seite.IsProcessing();
-        _abstand.Visible = motel;
+        _abstand.Visible = motel && _baugruppen.GetParent() == _spalte;
         for (int i = 0; i < _rubriken.Count; i++)
         {
             _rubriken[i].Visible = motel;

@@ -17,6 +17,7 @@ public static class Eingabeprobe
     {
         Pruefe("Spiel startet in Pause", s.Zeit.Pausiert);
         Tastenbelegung.Speichert = false; // T-109: Normans eigene Tasten bleiben
+        Leistenort.Speichert = false; // Normans Wahl „Bauleiste rechts/unten“ bleibt
         // Eigener Ordner, damit Normans Spielstände bleiben; jedes Mal leer (T-116).
         s.SpeicherOrdner = "user://saves_eingabeprobe";
         string probeOrdner = ProjectSettings.GlobalizePath(s.SpeicherOrdner);
@@ -84,8 +85,8 @@ public static class Eingabeprobe
         Pruefe("Laden ergibt gespeicherten Bau, Menüs zu", Spielstand.Speichern(s.Welt) == gespeichert && s.Bauwerk.Anzahl == 3
             && !s.Ui.Speicherfenster.Visible && !s.Ui.Pausemenue.Visible);
         s.TempoSetzen(0);
-        await Taste(s, Key.F5);
-        Pruefe("F5 speichert schnell (T-117)", File.Exists(Path.Combine(s.SpielOrdner, "schnellspeicher.json")));
+        await Taste(s, Key.F9);
+        Pruefe("F9 speichert schnell (T-117, vorher F5)", File.Exists(Path.Combine(s.SpielOrdner, "schnellspeicher.json")));
         // T-129: gleicher Name -> erst Rückfrage, dann überschrieben.
         var sandVorher = File.GetLastWriteTimeUtc(sandkastenDatei);
         s.PausemenueOeffnen();
@@ -392,6 +393,31 @@ public static class Eingabeprobe
             && s.Bauwerk.Anzahl == 7 && s.Zeit.Pausiert && s.Welt.Uhrzeit.StartsWith("Frühling · Tag 1/7"));
         Pruefe("Motel startet ohne offene Baugruppe: Auswahl, kein Raster (Baumodus)", s.Ui.Leiste.Gruppe is null && !s.RasterAn);
         Pruefe("Statusleiste zeigt 3.000 € und die Hochrechnung für heute (T-95)", s.Ui.GeldText.StartsWith("3.000 €") && s.Ui.GeldText.Contains("≈"));
+        // Norman 22.12.2026: F-Tasten für die Menüs; Baumenü klappt rechts neben den Icons auf; Leiste wahlweise unten.
+        await Taste(s, Key.F2);
+        await Bild(s, 3);
+        var klappe = s.Ui.Leiste.Klappe.GetGlobalRect();
+        Pruefe("F2 öffnet das Baumenü, die Einträge klappen links neben den Icons auf", s.Ui.Leiste.Gruppe is not null && s.Ui.Leiste.Klappe.Visible
+            && klappe.End.X <= s.Ui.Seitenleiste.GetGlobalRect().Position.X + 1 && klappe.HasPoint(s.Ui.Leiste.RaumartMitte(Uprise.Core.Welt.Raumkatalog.Gaestezimmer)));
+        await Taste(s, Key.F5);
+        await Bild(s, 3);
+        Pruefe("F5 klappt die Übersicht auf und das Baumenü am selben Platz zu", s.Ui.Seite.Visible && s.Ui.Seite.Offen(0) && s.Ui.Leiste.Gruppe is null && !s.Ui.Leiste.Klappe.Visible);
+        await Taste(s, Key.F5);
+        await Taste(s, Key.F1);
+        Pruefe("F5 wieder zu, F1 öffnet die Firma (Verwaltung)", !s.Ui.Seite.Visible && s.Ui.Verwaltung.Visible);
+        await Taste(s, Key.F6);
+        Pruefe("F6 springt zum Inventar", s.Ui.Verwaltung.Visible && s.Ui.Verwaltung.Reiter == Verwaltung.InventarReiter);
+        await Taste(s, Key.F6);
+        Pruefe("F6 noch einmal schließt es", !s.Ui.Verwaltung.Visible);
+        s.Ui.LeisteSetzen(false);
+        await Taste(s, Key.F2);
+        await Bild(s, 3);
+        Pruefe("Leiste unten: Icons und Einträge in der Hauptleiste, keine Klappe rechts", s.Ui.Leiste.BauenSichtbar && !s.Ui.Leiste.Klappe.Visible
+            && s.Ui.Leiste.GruppeMitte(Baugruppe.Raeume).Y > s.Ui.Leiste.GetGlobalRect().Position.Y);
+        await Taste(s, Key.F2);
+        s.Ui.LeisteSetzen(true);
+        await Bild(s, 3);
+        Pruefe("Leiste wieder rechts, Baumenü zu", s.Ui.Leiste.Gruppe is null && s.Ui.Leiste.GruppeMitte(Baugruppe.Raeume).X > s.Ui.Seitenleiste.GetGlobalRect().Position.X);
         s.Tipps.SetzeAn(true);
         s.Tipps.Jetzt();
         await Bild(s, 2);
@@ -456,9 +482,10 @@ public static class Eingabeprobe
         await Taste(s, Key.Escape);
         Pruefe("Esc räumt auch den Rahmen weg", s.RaumRahmen is null && !s.Ui.Raumfenster.Visible);
         // T-14 (Norman 09.12.2026): Nach dem Ziehen lassen sich die Raender des Rahmens noch mit Griffen anpassen.
-        // Bild nach rechts schieben, damit das Fenster „Raum einrichten“ (oben links) die Raender nicht verdeckt.
+        // Bild nach rechts schieben, damit das Fenster „Raum einrichten“ (oben links) die Raender nicht verdeckt – nicht zu weit,
+        // rechts steht die Baumenü-Klappe (Norman 22.12.2026).
         var kameraT14 = s.Kamera.Position;
-        s.Kamera.Position -= new Vector2(700, 0);
+        s.Kamera.Position -= new Vector2(450, 0);
         await Bild(s);
         await Ziehen(s, (9, 4), (12, 4));
         await Ziehen(s, (12, 4), (13, 4));
@@ -832,8 +859,8 @@ public static class Eingabeprobe
         await Taste(s, Key.Escape);
         Pruefe("Fundament-Modus: Speichern und Laden im Menü gesperrt", s.Ui.Pausemenue.Speichern.Disabled && s.Ui.Pausemenue.Laden.Disabled);
         await Taste(s, Key.Escape);
-        await Taste(s, Key.F5);
-        Pruefe("Fundament-Modus: eigene Datei, F5 speichert nichts Neues", File.Exists(Path.Combine(s.SpielOrdner, "fundament.json"))
+        await Taste(s, Key.F9);
+        Pruefe("Fundament-Modus: eigene Datei, F9 speichert nichts Neues", File.Exists(Path.Combine(s.SpielOrdner, "fundament.json"))
             && !File.Exists(Path.Combine(s.SpielOrdner, "schnellspeicher.json")));
 
         // 26. Zurueck in den Sandkasten ueber das Hauptmenue.

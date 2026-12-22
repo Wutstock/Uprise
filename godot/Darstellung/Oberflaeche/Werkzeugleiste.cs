@@ -13,6 +13,8 @@ namespace Uprise.Darstellung;
 /// Fundamenttiefe bzw. Testlast; ganz unten die Tastenhilfe. Im Sandkasten nur Tragwerk und Werkzeuge, ohne Ebenen-Knoepfe.
 /// Baumodus (Norman 09.12.2026, R1-2): Gruppe Räume zeigt gleich die Raumarten; erst Art waehlen, dann Rahmen ziehen.
 /// Ein zweiter Klick auf die offene Gruppe schliesst sie: dann ist „Auswahl“ aktiv, ohne Raster.
+/// Norman 22.12.2026: Steht die Leiste rechts (Standard), klappen die Einträge in der <see cref="Klappe"/> direkt neben den
+/// Icons auf; in den Optionen lässt sich die Leiste nach unten legen (Icons waagerecht, Einträge darüber).
 /// </summary>
 public partial class Werkzeugleiste : PanelContainer
 {
@@ -67,7 +69,22 @@ public partial class Werkzeugleiste : PanelContainer
     private readonly HBoxContainer _kopf = Zeile(6);
 
     /// <summary>Die Baugruppen als Icons; die Oberfläche hängt sie in die Seitenleiste rechts (Norman 22.12.2026).</summary>
-    public VBoxContainer Gruppenspalte { get; } = new();
+    public BoxContainer Gruppenspalte { get; } = new() { Vertical = true };
+
+    /// <summary>Aufklappfeld links neben den Gruppen-Icons, wenn die Leiste rechts steht (Norman 22.12.2026).</summary>
+    public PanelContainer Klappe { get; } = new();
+
+    /// <summary>Breite der Klappe; die Einträge brechen darin um.</summary>
+    public const float KlappeBreite = 480;
+
+    /// <summary>Leiste rechts (true) oder unten (false), aus den Optionen.</summary>
+    public bool Rechts { get; private set; } = true;
+
+    /// <summary>Eine Gruppe ist neu aufgeklappt (die Oberfläche klappt dann die Übersicht rechts zu).</summary>
+    public event Action? GruppeGeoeffnet;
+
+    private readonly VBoxContainer _spalte = new();
+    private bool _klappeOffen;
     private readonly HBoxContainer _ebenen = Zeile(6);
     private readonly List<Control> _materialTeile = new();
     private readonly List<Control> _tiefeTeile = new();
@@ -75,7 +92,7 @@ public partial class Werkzeugleiste : PanelContainer
     private Button _karte = null!;
     /// <summary>Offene Gruppe; null = keine offen, dann ist „Auswahl“ aktiv (Baumodus aus).</summary>
     private Baugruppe? _gruppe = Baugruppe.Tragwerk;
-    private readonly HBoxContainer _raumarten = Zeile(6);
+    private readonly HFlowContainer _raumarten = Fluss(6);
     private readonly Dictionary<string, Button> _raumartKnoepfe = new();
     private string? _letzteRaumart;
     private bool _motel;
@@ -89,7 +106,7 @@ public partial class Werkzeugleiste : PanelContainer
     private readonly Dictionary<string, Button> _materialKnoepfe = new();
     private readonly Dictionary<double, Button> _lastKnoepfe = new();
     private readonly Dictionary<int, Button> _tiefeKnoepfe = new();
-    private readonly HBoxContainer _zeile = Zeile(6);
+    private readonly HFlowContainer _zeile = Fluss(6);
 
     public event Action<Werkzeug>? WerkzeugGewaehlt;
     public event Action<string>? MaterialGewaehlt;
@@ -109,8 +126,13 @@ public partial class Werkzeugleiste : PanelContainer
     /// <summary>Knoepfe anlegen; die Materialien kommen aus dem Katalog.</summary>
     public void Aufbauen(Materialkatalog katalog)
     {
-        var spalte = new VBoxContainer();
+        var spalte = _spalte;
         AddChild(spalte);
+        Gestalten(Klappe);
+        Klappe.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
+        Klappe.GrowHorizontal = GrowDirection.Begin;
+        Klappe.OffsetLeft = Klappe.OffsetRight = -(Seitenleiste.Breite + 4);
+        Klappe.Visible = false;
         spalte.AddChild(_kopf);
         spalte.AddChild(_zeile);
         var gruppen = new ButtonGroup { AllowUnpress = true };
@@ -128,8 +150,8 @@ public partial class Werkzeugleiste : PanelContainer
         _kopf.AddChild(_ebenen);
         _karte = Knopf(T("Karte"), "", () => KarteGedrueckt?.Invoke());
         _ebenen.AddChild(_karte);
-        _ebenen.AddChild(Knopf(T("Verwaltung"), T("Finanzen, Berichte, Preise, Personal, Dienstleister (Taste O)"), () => VerwaltungGedrueckt?.Invoke()));
-        _ebenen.AddChild(Knopf(T("Forschung"), T("Forschungsliste (Taste R)"), () => ForschungGedrueckt?.Invoke()));
+        _ebenen.AddChild(Knopf(T("Verwaltung"), T("Finanzen, Berichte, Preise, Personal, Dienstleister, Inventar (F1)"), () => VerwaltungGedrueckt?.Invoke()));
+        _ebenen.AddChild(Knopf(T("Forschung"), T("Forschungsliste (F4)"), () => ForschungGedrueckt?.Invoke()));
         SetzeKarte(false);
         _zeile.AddChild(_raumarten);
         var werkzeugGruppe = new ButtonGroup();
@@ -143,7 +165,78 @@ public partial class Werkzeugleiste : PanelContainer
         TiefeReihe();
         _hilfe = Hilfe();
         spalte.AddChild(_hilfe);
+        LeisteSetzen(true);
+    }
+
+    private static HFlowContainer Fluss(int abstand)
+    {
+        var f = new HFlowContainer();
+        f.AddThemeConstantOverride("h_separation", abstand);
+        f.AddThemeConstantOverride("v_separation", 4);
+        return f;
+    }
+
+    /// <summary>
+    /// Norman 22.12.2026: Leiste rechts (Icons senkrecht in der Seitenleiste, Einträge in der Klappe daneben) oder unten
+    /// (Icons waagerecht links in der Hauptleiste, Einträge darüber). Die Icons hängt bei „rechts“ die Seitenleiste ein.
+    /// </summary>
+    public void LeisteSetzen(bool rechts)
+    {
+        Rechts = rechts;
+        _zeile.GetParent()?.RemoveChild(_zeile);
+        if (rechts) Klappe.AddChild(_zeile);
+        else
+        {
+            _spalte.AddChild(_zeile);
+            _spalte.MoveChild(_zeile, 1);
+        }
+        float breite = rechts ? KlappeBreite : 0;
+        _zeile.CustomMinimumSize = new Vector2(breite, 0);
+        _raumarten.CustomMinimumSize = new Vector2(breite, 0);
+        Gruppenspalte.Vertical = rechts;
+        if (!rechts)
+        {
+            Gruppenspalte.GetParent()?.RemoveChild(Gruppenspalte);
+            _kopf.AddChild(Gruppenspalte);
+            _kopf.MoveChild(Gruppenspalte, 0);
+        }
+        else if (Gruppenspalte.GetParent() == _kopf) _kopf.RemoveChild(Gruppenspalte);
         Sichtbarkeit();
+    }
+
+    /// <summary>Klappe neben dem Icon der offenen Gruppe halten (jedes Bild, die Icons stehen erst nach dem Layout fest).</summary>
+    public override void _Process(double delta)
+    {
+        // Unten: die Raumarten bekommen eine ganze Zeile (sonst bricht ihr Fluss nach jedem Knopf um).
+        if (!Rechts && Mathf.Abs(_raumarten.CustomMinimumSize.X - _zeile.Size.X) > 1)
+            _raumarten.CustomMinimumSize = new Vector2(_zeile.Size.X, 0);
+        bool zeigen = KlappeZeigen();
+        if (zeigen && !_klappeOffen) GruppeGeoeffnet?.Invoke();
+        _klappeOffen = zeigen;
+        if (!zeigen) return;
+        // Oben bündig mit der Icon-Spalte: so bleibt die Klappe beim Gruppenwechsel stehen.
+        var knopf = Gruppenspalte.GetGlobalRect();
+        float unten = GetGlobalRect().Position.Y - 4;
+        float oben = Mathf.Max(Seitenleiste.Oben, Mathf.Min(knopf.Position.Y - 6, unten - Klappe.Size.Y));
+        Klappe.OffsetTop = Klappe.OffsetBottom = oben;
+        // Rechts bündig an die Seitenleiste (deren Rahmen breiter sein kann als die Icons).
+        Klappe.OffsetLeft = Klappe.OffsetRight = Mathf.Min(-(Seitenleiste.Breite + 4), knopf.Position.X - 14 - GetViewportRect().End.X);
+    }
+
+    /// <summary>Klappe sichtbar, wenn die Leiste rechts steht und eine Gruppe offen ist (sofort, nicht erst im nächsten Bild).</summary>
+    private bool KlappeZeigen()
+    {
+        bool zeigen = Rechts && IsVisibleInTree() && !_nurEbenen && _gruppe is { } g && _gruppenKnoepfe.ContainsKey(g);
+        Klappe.Visible = zeigen;
+        return zeigen;
+    }
+
+    /// <summary>Baumenü zu, „Auswahl“ aktiv (wenn rechts die Übersicht aufklappt).</summary>
+    public void BaumenueZu()
+    {
+        if (_gruppe is null) return;
+        GruppeSchliessen();
+        WerkzeugGewaehlt?.Invoke(Werkzeug.Auswahl);
     }
 
     /// <summary>Knoepfe der Gruppe Räume: „Gästezimmer“ (Stufe erst nach dem Ziehen, Norman 09.12.2026, T-38), dann die
@@ -271,6 +364,7 @@ public partial class Werkzeugleiste : PanelContainer
         foreach (var c in _tiefeTeile) c.Visible = _gruppe == Baugruppe.Tragwerk;
         foreach (var c in _lastTeile) c.Visible = _gruppe == Baugruppe.Werkzeuge && !_motel;
         _ebenen.Visible = _motel;
+        KlappeZeigen();
     }
 
     /// <summary>Auf der Karte: nur die Ebenen-Knoepfe (Turm, Verwaltung, Forschung), kein Baumenue.</summary>
@@ -295,7 +389,7 @@ public partial class Werkzeugleiste : PanelContainer
     public void SetzeKarte(bool offen)
     {
         _karte.Text = offen ? T("Turm") : T("Karte");
-        _karte.TooltipText = offen ? T("Zurück zur Seitenansicht (Taste M oder Esc)") : T("Draufsicht aufs Grundstück mit Bushaltestelle und Parkplatz (Taste M)");
+        _karte.TooltipText = offen ? T("Zurück zur Seitenansicht (F3 oder Esc)") : T("Draufsicht aufs Grundstück mit Bushaltestelle und Parkplatz (F3)");
     }
 
     internal Vector2 KnopfMitte(Werkzeug wz) => _werkzeugKnoepfe[wz].GetGlobalRect().GetCenter();

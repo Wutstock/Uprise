@@ -31,6 +31,8 @@ public partial class Hauptszene : Node2D
     private Kontextaktionen _kontextaktionen = null!;
     private Tippsteuerung _tipps = null!;
     private Schwebeanzeigen _schweben = null!;
+    private Leistenort _leistenort = null!;
+    internal Leistenort Leistenort => _leistenort;
     private Oberflaechengroesse _groesse = null!;
     private Schriftgroesse _schrift = null!;
     private Warnsteuerung _warnungen = null!;
@@ -102,6 +104,7 @@ public partial class Hauptszene : Node2D
         _welt.Neubeginn += NachNeuemSpiel;
         _tipps = new Tippsteuerung(_welt, _ui);
         _schweben = new Schwebeanzeigen(_welt, _ui, ZuBildschirm);
+        _leistenort = new Leistenort(_ui);
         _gefahrenpause = new Gefahrenpause(_meldungen, _ui, () => TempoSetzen(0)); // T-132
         _ui.Seite.Welt = _welt;
         _warnungen = new Warnsteuerung(_welt, _ui, (x, y) =>
@@ -309,6 +312,8 @@ public partial class Hauptszene : Node2D
         _tasten.Belegen(Tastenbelegung.Karte, _gaeste.KarteUmschalten);
         _tasten.Belegen(Tastenbelegung.Vollbild, VollbildUmschalten);
         _tasten.Belegen(Tastenbelegung.Baumenue, _ui.Leiste.BaumenueUmschalten);
+        _tasten.Belegen(Tastenbelegung.Inventar, _geld.InventarUmschalten);
+        _tasten.Belegen(Tastenbelegung.Uebersicht, () => { if (_welt.Art == Spielart.Motel) _ui.Seite.Rubrik(0); });
         _ui.Optionen.VollbildGeaendert += an => DisplayServer.WindowSetMode(
             an ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Maximized);
     }

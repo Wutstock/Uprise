@@ -94,6 +94,9 @@ public static class Probefoto
                 System.Array.Empty<Uprise.Core.Welt.Fund>(), 2);
             szene.Ui.FundZeigen(szene.Welt.Funde);
         }
+        // --leiste=unten: Bauleiste unten statt rechts; --baumenue: Baumenü aufklappen (Norman 22.12.2026).
+        if (args.Contains("--leiste=unten")) szene.Ui.LeisteSetzen(false);
+        if (args.Contains("--baumenue")) szene.Ui.Leiste.BaumenueUmschalten();
         // --rubrik=n: Icon n der Seitenleiste drücken (0 Bau, 1 Forschung, 2 Personal; Norman 22.12.2026).
         if (int.TryParse(args.FirstOrDefault(a => a.StartsWith("--rubrik="))?["--rubrik=".Length..], out int rubrik)) szene.Ui.Seite.Rubrik(rubrik);
         string? raum = args.FirstOrDefault(a => a.StartsWith("--raum="))?["--raum=".Length..];
