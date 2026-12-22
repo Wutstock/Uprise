@@ -11,7 +11,10 @@ public sealed record Windregel(Dictionary<string, double> Jahreszeit, double JeS
 
 public sealed record Stimmenregel(double JeGast, double Hoechstens, double NachtFaktor, int NachtVon, int NachtBis);
 
-public sealed record Umgebungsregeln(Windregel Wind, Stimmenregel Stimmen);
+/// <summary>Paket Wetter: Regen je Wetterlage (Pegel 0–1), Sturm macht Wind lauter und bringt ab und zu Donner.</summary>
+public sealed record Sturmregel(double WindDazu, double DonnerJeMinute);
+
+public sealed record Umgebungsregeln(Windregel Wind, Stimmenregel Stimmen, Dictionary<string, double>? Regen = null, Sturmregel? Sturm = null);
 
 public sealed record Startlautstaerke(int Gesamt, int Effekte, int Umgebung);
 
@@ -39,6 +42,17 @@ public sealed record Tonregeln(Startlautstaerke Lautstaerke, Dictionary<string, 
         double basis = Umgebung.Wind.Jahreszeit.GetValueOrDefault(jahreszeit.ToString().ToLowerInvariant(), 0);
         return Math.Clamp(basis + Umgebung.Wind.JeStockwerk * Math.Max(0, hoechstesStockwerk), 0, Umgebung.Wind.Hoechstens);
     }
+
+    /// <summary>Wind mit Wetter (Paket Wetter): bei Sturm deutlich lauter.</summary>
+    public double Wind(Jahreszeit jahreszeit, int hoechstesStockwerk, Wetter.Wetterlage lage) =>
+        Math.Clamp(Wind(jahreszeit, hoechstesStockwerk) + (lage == Wetter.Wetterlage.Sturm ? Umgebung.Sturm?.WindDazu ?? 0 : 0), 0, Umgebung.Wind.Hoechstens);
+
+    /// <summary>Regen-Schleife: Pegel je Wetterlage (0 bei Sonne).</summary>
+    public double Regen(Wetter.Wetterlage lage) => Umgebung.Regen?.GetValueOrDefault(lage.ToString().ToLowerInvariant()) ?? 0;
+
+    /// <summary>Kommt in diesem Zeitabschnitt ein Donner? Nur bei Sturm; <paramref name="wurf"/> gleichverteilt 0–1.</summary>
+    public bool Donner(Wetter.Wetterlage lage, double sekunden, double wurf) =>
+        lage == Wetter.Wetterlage.Sturm && wurf < (Umgebung.Sturm?.DonnerJeMinute ?? 0) * sekunden / 60;
 
     /// <summary>Stimmen: mehr Gäste im Haus, lauteres Gemurmel; nachts leiser.</summary>
     public double Stimmen(int gaesteImHaus, int stunde)

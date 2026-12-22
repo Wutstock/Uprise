@@ -82,6 +82,9 @@ public static class Probefoto
         if (args.Contains("--verformung")) szene.VerformungZeigen(true);
         string? auswahl = args.FirstOrDefault(a => a.StartsWith("--auswahl="))?["--auswahl=".Length..];
         if (int.TryParse(auswahl, out int id)) szene.Auswaehlen(id);
+        // --wetter=regen|schnee|sturm|sonne: feste Wetterlage im Bild (Paket Wetter).
+        if (args.FirstOrDefault(a => a.StartsWith("--wetter="))?["--wetter=".Length..] is { } wetterArg
+            && System.Enum.TryParse<Uprise.Core.Wetter.Wetterlage>(wetterArg, true, out var lage)) szene.WetterErzwingen(lage);
         // --skylobby: Aufzug bis zum 4. Stock und eine Skylobby darüber, ohne Tragwerk (Norman R32, 22.12.2026).
         if (args.Contains("--skylobby"))
         {

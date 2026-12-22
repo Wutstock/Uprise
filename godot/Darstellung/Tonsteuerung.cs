@@ -54,11 +54,15 @@ internal sealed class Tonsteuerung
         {
             _ton.Umgebungspegel("wind", 0);
             _ton.Umgebungspegel("stimmen", 0);
+            _ton.Umgebungspegel("regen", 0);
             return;
         }
         int oben = _welt.Raumplan.Raeume.Select(r => r.Stockwerk).DefaultIfEmpty(0).Max();
         var kalender = _welt.Kalender;
-        _ton.Umgebungspegel("wind", _regeln.Wind(kalender.Jahreszeit, oben));
+        var lage = _welt.WetterJetzt;
+        _ton.Umgebungspegel("wind", _regeln.Wind(kalender.Jahreszeit, oben, lage));
+        _ton.Umgebungspegel("regen", _regeln.Regen(lage));
+        if (_zeitLaeuft() && _regeln.Donner(lage, Takt, Random.Shared.NextDouble())) _ton.Spielen("donner");
         _ton.Umgebungspegel("stimmen", _regeln.Stimmen(_welt.Gaeste.Gaeste.Count, kalender.Stunde));
     }
 
