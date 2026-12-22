@@ -47,7 +47,11 @@ public partial class Seitenuebersicht : PanelContainer
         }
         for (int k = 0; k < _bereiche.Count; k++) _bereiche[k].Aufklappen(k == i);
         Ausklappen(true);
+        RubrikGeoeffnet?.Invoke();
     }
+
+    /// <summary>Eine Rubrik ist aufgeklappt (die Oberfläche schließt dann die Baumenü-Klappe am selben Platz).</summary>
+    public event Action? RubrikGeoeffnet;
 
     /// <summary>Die echte Bauliste der Baufirma (✕, Ziehen) steht unter „Wird gebaut“ (T-68).</summary>
     public void BaulisteEinsetzen(Control liste) => _bereiche[0].Eigene(liste);

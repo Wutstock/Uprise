@@ -33,6 +33,8 @@ internal static class Tastenbelegung
     public const string KameraHoch = "kamera_hoch";
     public const string KameraRunter = "kamera_runter";
     public const string Baumenue = "baumenue";
+    public const string Uebersicht = "uebersicht";
+    public const string Inventar = "inventar";
 
     /// <summary>Taste nach ihrem Platz auf der Tastatur (^ links neben der 1 liegt je nach Sprache anders beschriftet).</summary>
     private const bool Platz = true;
@@ -42,20 +44,24 @@ internal static class Tastenbelegung
         (Rueckgaengig, Key.Z, true, false),
         (Wiederholen, Key.Y, true, false),
         (Speichern, Key.S, true, false),
-        (Schnellspeichern, Key.F5, false, false),
+        (Schnellspeichern, Key.F9, false, false),
         (Abreissen, Key.Delete, false, false),
         (StatikAnsicht, Key.Q, false, false),
         (Verformung, Key.V, false, false),
         (ZurMeldung, Key.Space, false, false),
         (Pause, Key.Quoteleft, false, Platz),
-        (Baumenue, Key.E, false, false),
+        // Norman 22.12.2026: Menüs auf den F-Tasten (F1 Firma, F2 Baumenü, F3 Karte), Schnellspeichern auf F9. Die alten
+        // Buchstaben bleiben als zweite Taste (nicht umbelegbar, nur die erste Taste steht in den Optionen).
+        (Verwaltung, Key.F1, false, false), (Verwaltung, Key.O, false, false),
+        (Baumenue, Key.F2, false, false), (Baumenue, Key.E, false, false),
+        (Karte, Key.F3, false, false), (Karte, Key.M, false, false),
+        (Forschung, Key.F4, false, false), (Forschung, Key.R, false, false),
+        (Uebersicht, Key.F5, false, false),
+        (Inventar, Key.F6, false, false),
         (Tempo1, Key.Key1, false, false),
         (Tempo2, Key.Key2, false, false),
         (Tempo4, Key.Key3, false, false),
         (Abbrechen, Key.Escape, false, false),
-        (Verwaltung, Key.O, false, false),
-        (Forschung, Key.R, false, false),
-        (Karte, Key.M, false, false),
         (Vollbild, Key.F11, false, false),
         (KameraLinks, Key.A, false, false), (KameraLinks, Key.Left, false, false),
         (KameraRechts, Key.D, false, false), (KameraRechts, Key.Right, false, false),
@@ -79,7 +85,8 @@ internal static class Tastenbelegung
     {
         (Pause, T("Pause")), (Tempo1, T("Tempo 1")), (Tempo2, T("Tempo 2")), (Tempo4, T("Tempo 3")),
         (StatikAnsicht, T("Ansichten (antippen/halten)")), (Baumenue, T("Baumenü")), (ZurMeldung, T("Zur Meldung springen")),
-        (Verwaltung, T("Verwaltung")), (Forschung, T("Forschung")), (Karte, T("Karte")),
+        (Verwaltung, T("Firma / Verwaltung")), (Forschung, T("Forschung")), (Karte, T("Karte")),
+        (Uebersicht, T("Übersicht rechts (Wird gebaut)")), (Inventar, T("Inventar (Funde)")),
         (Rueckgaengig, T("Rückgängig")), (Wiederholen, T("Wiederholen")), (Abreissen, T("Abreißen")),
         (Verformung, T("Verformung zeigen")), (Speichern, T("Speichern (letzter Name)")), (Schnellspeichern, T("Schnellspeichern")),
         (Vollbild, T("Vollbild")), (KameraLinks, T("Kamera links")), (KameraRechts, T("Kamera rechts")),

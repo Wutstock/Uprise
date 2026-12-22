@@ -15,7 +15,7 @@ public partial class Pausemenue : Menue
     public Pausemenue() : base(T("Pause"), 0.35f)
     {
         Weiter = Eintrag(T("Weiter"), T("Zurück ins Spiel (Esc)"), () => WeiterGedrueckt?.Invoke());
-        Speichern = Eintrag(T("Speichern …"), T("Spielstand mit Namen speichern (Strg+S: unter dem letzten Namen, F5: schnell)"), () => SpeichernGedrueckt?.Invoke());
+        Speichern = Eintrag(T("Speichern …"), T("Spielstand mit Namen speichern (Strg+S: unter dem letzten Namen, F9: schnell)"), () => SpeichernGedrueckt?.Invoke());
         Laden = Eintrag(T("Laden …"), T("Einen gespeicherten Stand auswählen und laden"), () => LadenGedrueckt?.Invoke());
         Optionen = Eintrag(T("Optionen"), T("Anzeige, Grafik, Spiel und Ton einstellen"), () => OptionenGedrueckt?.Invoke());
         Hauptmenue = Eintrag(T("Hauptmenü"), T("Zurück ins Hauptmenü. Nicht gespeicherter Fortschritt geht verloren."), () => HauptmenueGedrueckt?.Invoke());
@@ -37,7 +37,7 @@ public partial class Pausemenue : Menue
         Speichern.Disabled = an;
         Laden.Disabled = an;
         string grund = T("Fundament-Modus: Das Spiel speichert selbst, Laden gibt es nicht. Jede Entscheidung bleibt stehen.");
-        Speichern.TooltipText = an ? grund : T("Spielstand mit Namen speichern (Strg+S: unter dem letzten Namen, F5: schnell)");
+        Speichern.TooltipText = an ? grund : T("Spielstand mit Namen speichern (Strg+S: unter dem letzten Namen, F9: schnell)");
         Laden.TooltipText = an ? grund : T("Einen gespeicherten Stand auswählen und laden");
     }
 }

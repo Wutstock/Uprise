@@ -5,7 +5,7 @@ using Uprise.Core.Welt;
 namespace Uprise.Darstellung;
 
 /// <summary>
-/// Verbindet das Geld des Kerns mit der Oberflaeche (Bauplan 0.4, Teil D): Kontostand in der Statusleiste, Verwaltung (Taste O)
+/// Verbindet das Geld des Kerns mit der Oberflaeche (Bauplan 0.4, Teil D): Kontostand in der Statusleiste, Verwaltung (Taste F1, auch O)
 /// mit Kredit, Bericht am Ende jeder Jahreszeit, Geld-Ansicht an den Raeumen und das Pleite-Fenster.
 /// Rechnet nichts selbst; alles kommt aus <see cref="Spielwelt"/>.
 /// </summary>
@@ -56,6 +56,14 @@ internal sealed class Geldsteuerung
         if (_welt.Art != Spielart.Motel) return;
         if (_ui.Verwaltung.Visible) _ui.Verwaltung.Schliessen();
         else _ui.Verwaltung.Oeffnen(_welt, Verwaltung.UebersichtReiter);
+    }
+
+    /// <summary>F6 (Norman 22.12.2026): Inventar der Funde auf oder zu.</summary>
+    public void InventarUmschalten()
+    {
+        if (_welt.Art != Spielart.Motel) return;
+        if (_ui.Verwaltung.Visible && _ui.Verwaltung.Reiter == Verwaltung.InventarReiter) _ui.Verwaltung.Schliessen();
+        else _ui.Verwaltung.Oeffnen(_welt, Verwaltung.InventarReiter);
     }
 
     /// <summary>Statusleiste, offene Verwaltung und Geld-Ansicht neu.</summary>

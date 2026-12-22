@@ -21,7 +21,7 @@ internal sealed record Spielstandeintrag(string Pfad, Spielstandart Art, string 
 
 /// <summary>
 /// Spielstaende als Dateien (Norman 11.12.2026, T-116–T-118, zweiter Test T-129–T-131): je Spiel ein Ordner unter
-/// „saves“, darin eigene Staende mit Namen, Schnellspeicher (F5), drei Autosaves reihum und im Fundament-Modus die eine
+/// „saves“, darin eigene Staende mit Namen, Schnellspeicher (F9), drei Autosaves reihum und im Fundament-Modus die eine
 /// Datei des Spiels. Das Format selbst kennt der Kern (<see cref="Spielstand"/>); hier geht es nur um Dateien und Fehler.
 /// </summary>
 internal sealed class Spielstandablage
@@ -74,10 +74,10 @@ internal sealed class Spielstandablage
         return e;
     }
 
-    /// <summary>F5 (T-117).</summary>
+    /// <summary>F9 (T-117).</summary>
     public Dateiergebnis Schnellspeichern(Spielwelt welt) => welt.FundamentModus
         ? new(false, T("Im Fundament-Modus speichert das Spiel selbst."))
-        : Schreiben(Pfad(welt, Spielstandname.SchnellDatei), welt, T("Schnell gespeichert (F5)."));
+        : Schreiben(Pfad(welt, Spielstandname.SchnellDatei), welt, T("Schnell gespeichert ({0}).", Tastenbelegung.Name(Tastenbelegung.Schnellspeichern)));
 
     /// <summary>
     /// Automatisch (T-117): reihum in drei Plaetze, der aelteste wird ueberschrieben (T-130); im Fundament-Modus in die

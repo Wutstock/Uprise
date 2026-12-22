@@ -159,6 +159,7 @@ public partial class Oberflaeche : CanvasLayer
         AddChild(_angeheftet);
         _info.AnheftenGedrueckt += Anheften;
         AddChild(_meldung);
+        _meldung.Ueber = _werkzeuge;
         AddChild(_hinweis);
         AddChild(Kurzinfo);
         _baustellen.Einbetten();
@@ -171,6 +172,10 @@ public partial class Oberflaeche : CanvasLayer
         // Norman 22.12.2026: Statt der Lasche (T-66) steht rechts eine Symbolleiste: Rubriken der Übersicht, darunter das Baumenü.
         Seitenleiste = new Seitenleiste(Seite, _werkzeuge.Gruppenspalte);
         AddChild(Seitenleiste);
+        AddChild(_werkzeuge.Klappe);
+        // Klappe und Übersicht stehen am selben Platz links neben der Leiste: immer nur eins offen.
+        _werkzeuge.GruppeGeoeffnet += () => { if (_werkzeuge.Rechts && Seite.Ausgeklappt) Seite.Ausklappen(false); };
+        Seite.RubrikGeoeffnet += () => { if (_werkzeuge.Rechts) _werkzeuge.BaumenueZu(); };
         AddChild(_zoomHinweis);
         AddChild(Schwebetexte); // unter allen Fenstern (T-74)
         AddChild(Warnungen); // T-83: Listen unter ⚠ und ℹ
@@ -382,6 +387,13 @@ public partial class Oberflaeche : CanvasLayer
     internal bool RueckfrageOffen => _rueckfrage.Visible;
 
     /// <summary>Fund beim Graben (Teil D): Fenster mit „Ausstellen“ / „Verkaufen“.</summary>
+    /// <summary>Optionen (Norman 22.12.2026): Bauleiste rechts am Rand oder unten.</summary>
+    public void LeisteSetzen(bool rechts)
+    {
+        _werkzeuge.LeisteSetzen(rechts);
+        Seitenleiste.Baugruppen(rechts);
+    }
+
     public void FundZeigen(Uprise.Core.Welt.Fundbuero buero) => _fundfenster.Zeigen(buero);
 
     /// <summary>Bild zu einer Fundart (setzt die Hauptszene aus dem Grafiksatz).</summary>
