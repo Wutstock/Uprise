@@ -32,6 +32,8 @@ public partial class Hauptszene : Node2D
     private Tippsteuerung _tipps = null!;
     private Schwebeanzeigen _schweben = null!;
     private Leistenort _leistenort = null!;
+    private Tonsteuerung _tonsteuerung = null!;
+    internal Tonanlage Tonanlage { get; } = new();
     internal Leistenort Leistenort => _leistenort;
     private Oberflaechengroesse _groesse = null!;
     private Schriftgroesse _schrift = null!;
@@ -105,6 +107,11 @@ public partial class Hauptszene : Node2D
         _tipps = new Tippsteuerung(_welt, _ui);
         _schweben = new Schwebeanzeigen(_welt, _ui, ZuBildschirm);
         _leistenort = new Leistenort(_ui);
+        // Norman 22.12.2026: Ton-Grundpaket.
+        AddChild(Tonanlage);
+        foreach (var (kanal, _) in Tonanlage.Kanaele()) _ui.Optionen.TonAnzeigen(kanal, Tonanlage.Prozent(kanal));
+        _ui.Optionen.TonGeaendert += (kanal, p) => Tonanlage.Setzen(kanal, p);
+        _tonsteuerung = new Tonsteuerung(_welt, _ui, Tonanlage, () => !_zeit.Pausiert);
         _gefahrenpause = new Gefahrenpause(_meldungen, _ui, () => TempoSetzen(0)); // T-132
         _ui.Seite.Welt = _welt;
         _warnungen = new Warnsteuerung(_welt, _ui, (x, y) =>
@@ -345,6 +352,7 @@ public partial class Hauptszene : Node2D
         ZeigeUhr();
         _tipps.Weiter(delta, _ui.MenueOffen || _gaeste.KarteOffen);
         _warnungen.Weiter(delta);
+        _tonsteuerung.Weiter(delta);
         _ansichten.Weiter(delta, _mausBildschirm);
         _ansicht.HervorhebungWeiter(delta, _zeit.Tempo);
         // Ueber Leisten und Fenstern gehoert der Hinweis am Mauszeiger nicht hin (T-22).

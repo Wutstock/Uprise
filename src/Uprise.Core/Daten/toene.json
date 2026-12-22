@@ -1,0 +1,19 @@
+{
+  "quelle": "Norman 22.12.2026: Ton-Grundpaket. Startwerte vom Team (Leyla), selbst erzeugt mit werkzeuge/ton/toene.py",
+  "lautstaerke": { "gesamt": 80, "effekte": 80, "umgebung": 50 },
+  "effekte": {
+    "klick":    { "lautDb": -14, "abstandSek": 0.05 },
+    "bauen":    { "lautDb": -10, "abstandSek": 2.5 },
+    "fertig":   { "lautDb": -6,  "abstandSek": 1.0 },
+    "geld":     { "lautDb": -12, "abstandSek": 4.0 },
+    "meldung":  { "lautDb": -10, "abstandSek": 1.0 },
+    "fehler":   { "lautDb": -10, "abstandSek": 0.3 },
+    "warnung":  { "lautDb": -6,  "abstandSek": 3.0 },
+    "einsturz": { "lautDb": -2,  "abstandSek": 2.0 },
+    "fund":     { "lautDb": -6,  "abstandSek": 1.0 }
+  },
+  "umgebung": {
+    "wind": { "jahreszeit": { "fruehling": 0.35, "sommer": 0.2, "herbst": 0.6, "winter": 0.8 }, "jeStockwerk": 0.05, "hoechstens": 1.0 },
+    "stimmen": { "jeGast": 0.06, "hoechstens": 0.7, "nachtFaktor": 0.3, "nachtVon": 22, "nachtBis": 6 }
+  }
+}
