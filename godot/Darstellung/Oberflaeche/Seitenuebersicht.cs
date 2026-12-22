@@ -14,7 +14,7 @@ public partial class Seitenuebersicht : PanelContainer
 {
     private const double Takt = 0.5;
     /// <summary>Unter der Turmübersicht am rechten Rand.</summary>
-    private const float LascheOben = Turmuebersicht.Oben + 84, LascheBreite = 28;
+    private const float LascheOben = Seitenleiste.Oben, LascheBreite = 28;
     private readonly List<Bereich> _bereiche = new();
     private double _bisNaechstes;
 
@@ -36,6 +36,19 @@ public partial class Seitenuebersicht : PanelContainer
         Auffrischen();
     }
 
+    /// <summary>Icon einer Rubrik in der Seitenleiste (Norman 22.12.2026): genau diese Rubrik aufgeklappt zeigen; ist sie das
+    /// schon, klappt die Übersicht wieder zu.</summary>
+    public void Rubrik(int i)
+    {
+        if (Ausgeklappt && Offen(i))
+        {
+            Ausklappen(false);
+            return;
+        }
+        for (int k = 0; k < _bereiche.Count; k++) _bereiche[k].Aufklappen(k == i);
+        Ausklappen(true);
+    }
+
     /// <summary>Die echte Bauliste der Baufirma (✕, Ziehen) steht unter „Wird gebaut“ (T-68).</summary>
     public void BaulisteEinsetzen(Control liste) => _bereiche[0].Eigene(liste);
 
@@ -46,7 +59,7 @@ public partial class Seitenuebersicht : PanelContainer
     {
         Gestalten(this);
         ObenRechts(this, LascheOben);
-        OffsetRight = -(LascheBreite + 4);
+        OffsetRight = -(Seitenleiste.Breite + 4); // links neben der Seitenleiste (Norman 22.12.2026)
         Visible = false;
         Lasche = UiBaukasten.Knopf("◂", T("Übersicht: was gebaut und geforscht wird, Personal. Klick klappt sie heraus oder weg."),
             () => Ausklappen(!Ausgeklappt));
@@ -149,6 +162,12 @@ public partial class Seitenuebersicht : PanelContainer
             Inhalt.AddChild(_nichts);
             c.GetParent()?.RemoveChild(c);
             Inhalt.AddChild(c);
+        }
+
+        public void Aufklappen(bool an)
+        {
+            Inhalt.Visible = an;
+            KopfSetzen();
         }
 
         private void Umschalten()
