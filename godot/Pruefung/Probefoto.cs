@@ -87,6 +87,13 @@ public static class Probefoto
             foreach (var r in szene.Welt.Raumplan.Raeume.ToList())
                 for (int p = 0; p < szene.Welt.Funde.PlaetzeIn(r) && ausZahl > 0; p++, ausZahl--)
                     if (szene.Welt.Funde.Inventar.FirstOrDefault(f => szene.Welt.Funde.Art(f).Ausstellbar) is { } f) szene.Welt.Funde.Einlegen(r, p, f.Nr, out _);
+        // --fundpopup=art: ein offener Fund dieser Art, das Pop-up geht auf (Norman 22.12.2026).
+        if (args.FirstOrDefault(a => a.StartsWith("--fundpopup="))?["--fundpopup=".Length..] is { } popupArt)
+        {
+            szene.Welt.Funde.Setzen(System.Array.Empty<(int, int)>(), new[] { new Uprise.Core.Welt.Fund(1, popupArt, 12, -2) },
+                System.Array.Empty<Uprise.Core.Welt.Fund>(), 2);
+            szene.Ui.FundZeigen(szene.Welt.Funde);
+        }
         // --rubrik=n: Icon n der Seitenleiste drücken (0 Bau, 1 Forschung, 2 Personal; Norman 22.12.2026).
         if (int.TryParse(args.FirstOrDefault(a => a.StartsWith("--rubrik="))?["--rubrik=".Length..], out int rubrik)) szene.Ui.Seite.Rubrik(rubrik);
         string? raum = args.FirstOrDefault(a => a.StartsWith("--raum="))?["--raum=".Length..];
@@ -187,6 +194,9 @@ public static class Probefoto
 
     private static async Task Aufnehmen(Hauptszene szene, string pfad)
     {
+        // Pop-up: die Auswirkungen kommen erst nach kurzer Wartezeit.
+        if (OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--fundpopup=")))
+            await szene.ToSignal(szene.GetTree().CreateTimer(1.2), SceneTreeTimer.SignalName.Timeout);
         for (int i = 0; i < 5; i++)
             await szene.ToSignal(szene.GetTree(), SceneTree.SignalName.ProcessFrame);
         await szene.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);

@@ -112,19 +112,70 @@ public class FundeTests
         Assert.Single(w.Funde.Inventar);
     }
 
+    /// <summary>Norman 22.12.2026: Blindgänger sperrt die Kellerbaustelle, bis der Räumdienst kommt; normal 300 € und 24 Std.,
+    /// Express teurer und kürzer. Prüffall 116.</summary>
     [Fact]
-    public void Blindgaenger_kostet_Geld_und_die_Baustelle_ruht()
+    public void Prueffall116_Blindgaenger_sperrt_den_Keller_bis_zum_Raeumdienst()
     {
         var w = Motel();
         var bombe = new Fundart("blindgaenger", "Blindgänger", -300, false, 1.0, 0, new[] { "lehm" }, "", Blindgaenger: true, RuheStunden: 24);
-        var f = new Fundbuero(new Fundregeln(new[] { bombe }, Fundregeln.Standard().Vitrine), w.Raumplan, w.Bauwerk, w.Kasse);
+        var regeln = Fundregeln.Standard();
+        var f = new Fundbuero(new Fundregeln(new[] { bombe }, regeln.Vitrine, null, regeln.Markt), w.Raumplan, w.Bauwerk, w.Kasse);
         double kasse = w.Kasse.Kontostand;
         Assert.NotNull(w.Raumplan.Einrichten("abstellraum", 22, 24, -1, out _)); // 2 Meter, je ein Blindgänger
-        Assert.Empty(f.Offen);
-        Assert.Equal(kasse - 600, w.Kasse.Kontostand, 6);
-        Assert.True(f.BaustelleRuht);
+        Assert.Equal(2, f.Offen.Count);
+        Assert.True(f.BaustelleRuht); // gesperrt, noch bevor entschieden ist
+        Assert.Equal(new[] { Fundwahl.Raeumdienst, Fundwahl.Express }, f.Wahlen(f.Offen[0]));
+        Assert.False(f.Entscheiden(f.Offen[0].Nr, Fundwahl.Haendler, out _)); // eine Bombe verkauft man nicht
+        Assert.True(f.Entscheiden(f.Offen[0].Nr, Fundwahl.Raeumdienst, out _));
+        Assert.True(f.Entscheiden(f.Offen[0].Nr, Fundwahl.Express, out _));
+        Assert.Equal(kasse - 300 - regeln.Markt!.ExpressEuro, w.Kasse.Kontostand, 6);
+        Assert.Equal(24, f.RuhtNochStunden, 6);
         f.Fortschreiten(24, new List<Uprise.Core.Versagen.Meldung>());
         Assert.False(f.BaustelleRuht);
+    }
+
+    [Fact]
+    public void Blindgaenger_laesst_nur_die_Kelleraufträge_ruhen()
+    {
+        var w = Motel();
+        w.Raumplan.Erforscht = _ => true;
+        w.Kasse.Buchen(Uprise.Core.Geld.Buchungsgruppe.Bau, "Probe", 20000);
+        w.Funde.Setzen(Array.Empty<(int, int)>(), new[] { new Fund(1, "blindgaenger", 5, -1) }, Array.Empty<Fund>(), 2);
+        Assert.True(w.Funde.BaustelleRuht);
+        var keller = w.Raumbau.Bauen(w.Raumbau.Anbieten("abstellraum", 18, 21, -1), out var g1);
+        Assert.True(keller is not null, g1);
+        var stuetze = w.Baufirma.Teil(BauteilArt.Stuetze, "holz", Punkt.AusMetern(26, 0), Punkt.AusMetern(26, 3), out var g2);
+        Assert.True(stuetze is not null, g2);
+        Assert.DoesNotContain(w.Baufirma.InArbeit, a => w.Baufirma.ImKeller(a));
+        Assert.Contains(w.Baufirma.InArbeit, a => !w.Baufirma.ImKeller(a));
+    }
+
+    /// <summary>Norman 22.12.2026: Schwarzmarkt zahlt mehr, kann aber auffliegen (Strafe, Ruf weg auf Zeit). Prüffall 117.</summary>
+    [Fact]
+    public void Prueffall117_Schwarzmarkt_zahlt_mehr_und_kann_auffliegen()
+    {
+        var regeln = Fundregeln.Standard();
+        var m = regeln.Markt!;
+        int aufgeflogen = 0;
+        for (int nr = 1; nr <= 40; nr++)
+        {
+            var w = Motel();
+            double ruf = w.Ruf, kasse = w.Kasse.Kontostand;
+            w.Funde.Setzen(Array.Empty<(int, int)>(), new[] { new Fund(nr, "muenzen", 5, -1) }, Array.Empty<Fund>(), nr + 1);
+            var aus = w.Funde.Auswirkungen(w.Funde.Offen[0], Fundwahl.Schwarzmarkt);
+            Assert.Contains(aus, a => a.Gut) ;
+            Assert.Contains(aus, a => !a.Gut);
+            Assert.True(w.Funde.Entscheiden(nr, Fundwahl.Schwarzmarkt, out _));
+            if (w.Kasse.Kontostand < kasse + 250 * m.SchwarzmarktFaktor - 1)
+            {
+                aufgeflogen++;
+                Assert.Equal(kasse + 250 * m.SchwarzmarktFaktor - 250 * m.StrafeFaktor, w.Kasse.Kontostand, 6);
+                Assert.Equal(ruf - m.RufMalus, w.Ruf, 6);
+            }
+            else Assert.Equal(ruf, w.Ruf, 6);
+        }
+        Assert.InRange(aufgeflogen, 4, 22); // etwa 30 % von 40
     }
 
     [Fact]

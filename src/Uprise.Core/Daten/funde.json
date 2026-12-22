@@ -13,7 +13,8 @@
         "lehm"
       ],
       "text": "Ein riesiger versteinerter Knochen. Museen in aller Welt würden ihn nehmen – oder er wird der Star deiner Ausstellung.",
-      "rufFaktor": 3
+      "rufFaktor": 3,
+      "geschichte": "Der Bagger stoppt mit einem dumpfen Knirschen. Unter der Schaufel ragt etwas Gewaltiges aus dem Fels – ein Knochen, länger als ein Mensch. Die Arbeiter nehmen die Helme ab. Hier lag etwas, das älter ist als jeder Berg in der Gegend."
     },
     {
       "id": "oel",
@@ -26,7 +27,8 @@
         "fels",
         "kies"
       ],
-      "text": "Ein schwarzer Schimmer im Gestein: eine kleine Ölader. Eine Ölfirma kauft das Bohrrecht."
+      "text": "Ein schwarzer Schimmer im Gestein: eine kleine Ölader. Eine Ölfirma kauft das Bohrrecht.",
+      "geschichte": "Ein Bohrer frisst sich ins Gestein, dann quillt es schwarz und glänzend hervor. Ein Arbeiter reibt es zwischen den Fingern und pfeift leise. Am Abend klingelt schon das Telefon: Eine Ölfirma will das Bohrrecht."
     },
     {
       "id": "bronzeschwert",
@@ -39,7 +41,8 @@
         "lehm",
         "moor"
       ],
-      "text": "Ein Schwert aus der Bronzezeit, im feuchten Boden erstaunlich gut erhalten."
+      "text": "Ein Schwert aus der Bronzezeit, im feuchten Boden erstaunlich gut erhalten.",
+      "geschichte": "Zwischen Wurzeln und nassem Lehm blitzt grünlich Metall. Vorsichtig legen die Männer es frei: ein Schwert, die Klinge noch scharf geschwungen. Vor über dreitausend Jahren hat es jemand hier versenkt – als Opfer, als Versteck, wer weiß."
     },
     {
       "id": "einbaum",
@@ -51,7 +54,8 @@
       "boeden": [
         "moor"
       ],
-      "text": "Ein uraltes Boot, aus einem einzigen Baumstamm geschnitzt. Das Moor hat es jahrtausendelang bewahrt."
+      "text": "Ein uraltes Boot, aus einem einzigen Baumstamm geschnitzt. Das Moor hat es jahrtausendelang bewahrt.",
+      "geschichte": "Das Moor gibt etwas frei, das es jahrtausendelang festgehalten hat: einen ausgehöhlten Baumstamm, geformt wie ein Boot. Die Arbeiter stehen knietief im Schlamm und starren. Jemand hat damit einmal über einen See gepaddelt, den es längst nicht mehr gibt."
     },
     {
       "id": "artefakt",
@@ -65,7 +69,8 @@
         "moor",
         "sand"
       ],
-      "text": "Ein verziertes Stück aus alter Zeit. Das Museum würde es nehmen – oder es kommt in eine Vitrine."
+      "text": "Ein verziertes Stück aus alter Zeit. Das Museum würde es nehmen – oder es kommt in eine Vitrine.",
+      "geschichte": "Ein Spaten stößt auf etwas Hartes, Verziertes. Als der Dreck abgewaschen ist, schimmern Gold und kleine Steine. Niemand auf der Baustelle sagt ein Wort – bis der Vorarbeiter leise fragt: „Wem gehört so was eigentlich?“"
     },
     {
       "id": "mammutzahn",
@@ -79,7 +84,8 @@
         "kies"
       ],
       "text": "Ein gewaltiger Stoßzahn aus der Eiszeit. Gäste bleiben davor stehen.",
-      "rufFaktor": 1.5
+      "rufFaktor": 1.5,
+      "geschichte": "Erst denken alle an ein altes Rohr. Dann wird der Bogen immer länger und gelblich weiß: ein Stoßzahn aus der Eiszeit. Der Polier holt sein Handy heraus – das Foto geht noch am selben Tag durchs ganze Dorf."
     },
     {
       "id": "goldnugget",
@@ -91,7 +97,8 @@
       "boeden": [
         "kies"
       ],
-      "text": "Ein Klumpen Gold im Kies. Glänzt in der Vitrine – oder auf dem Konto."
+      "text": "Ein Klumpen Gold im Kies. Glänzt in der Vitrine – oder auf dem Konto.",
+      "geschichte": "Im Kies glitzert es anders als sonst. Ein Arbeiter hebt einen Klumpen auf, schwer wie ein Hühnerei, und beißt vorsichtig darauf. Gold. Echtes Gold. Ab jetzt wird der Kies noch zweimal durchgesehen."
     },
     {
       "id": "kristalldruse",
@@ -103,7 +110,8 @@
       "boeden": [
         "fels"
       ],
-      "text": "Ein aufgebrochener Stein voller Kristalle. Ohne Felsbohrer wäre man nie so tief gekommen."
+      "text": "Ein aufgebrochener Stein voller Kristalle. Ohne Felsbohrer wäre man nie so tief gekommen.",
+      "geschichte": "Der Felsbohrer bricht einen Stein auf – und innen funkelt es violett. Hunderte Kristalle, gewachsen in völliger Dunkelheit. „So tief hat hier noch keiner gegraben“, sagt der Gutachter."
     },
     {
       "id": "fossil",
@@ -118,7 +126,8 @@
         "fels",
         "kies"
       ],
-      "text": "Ein versteinerter Abdruck, Millionen Jahre alt."
+      "text": "Ein versteinerter Abdruck, Millionen Jahre alt.",
+      "geschichte": "In einer Steinplatte zeichnet sich eine Spirale ab, fein wie mit dem Zirkel gezogen. Ein Meerestier, Millionen Jahre alt – hier, wo heute dein Haus steht, war einmal Ozean."
     },
     {
       "id": "bernstein",
@@ -130,7 +139,8 @@
       "boeden": [
         "sand"
       ],
-      "text": "Ein Tropfen Harz, Millionen Jahre alt – mit einer Mücke darin."
+      "text": "Ein Tropfen Harz, Millionen Jahre alt – mit einer Mücke darin.",
+      "geschichte": "Im Sand liegt ein honiggelber Tropfen. Gegen das Licht gehalten, sieht man darin eine Mücke, die Flügel noch ausgebreitet. Seit Millionen Jahren wartet sie darauf, dass jemand sie findet."
     },
     {
       "id": "blindgaenger",
@@ -148,7 +158,8 @@
       ],
       "text": "Eine alte Fliegerbombe. Der Kampfmittelräumdienst muss kommen.",
       "blindgaenger": true,
-      "ruheStunden": 24
+      "ruheStunden": 24,
+      "geschichte": "„Alle raus! Sofort!“ Der Baggerfahrer springt aus der Kabine. Im Erdreich liegt ein rostiger, länglicher Körper mit Leitwerk – eine Fliegerbombe aus dem Krieg. Die Polizei sperrt die Grube ab. Ohne Kampfmittelräumdienst wird im Keller kein Spatenstich mehr getan."
     },
     {
       "id": "muenzen",
@@ -162,7 +173,8 @@
         "sand",
         "kies"
       ],
-      "text": "Ein Tonkrug voller alter Münzen."
+      "text": "Ein Tonkrug voller alter Münzen.",
+      "geschichte": "Ein Tonkrug zerbricht unter der Schaufel, und Münzen kullern in den Dreck. Alte Prägungen, Gesichter von Königen, die keiner mehr kennt. Jemand hat hier einmal sein ganzes Erspartes vergraben – und ist nie zurückgekommen."
     },
     {
       "id": "oellampe",
@@ -175,7 +187,8 @@
         "lehm",
         "sand"
       ],
-      "text": "Eine kleine Lampe aus Ton, wie sie die Römer benutzten."
+      "text": "Eine kleine Lampe aus Ton, wie sie die Römer benutzten.",
+      "geschichte": "Zwischen Scherben liegt ein kleines Gefäß mit Tülle, sogar die Rußspur ist noch zu sehen. Eine römische Öllampe. Vor zweitausend Jahren hat jemand bei ihrem Licht gegessen, gelesen, gelacht."
     },
     {
       "id": "scherben",
@@ -190,7 +203,8 @@
         "kies",
         "moor"
       ],
-      "text": "Ein paar alte Tonscherben. Nett anzusehen, viel wert sind sie nicht."
+      "text": "Ein paar alte Tonscherben. Nett anzusehen, viel wert sind sie nicht.",
+      "geschichte": "Ein paar bemalte Tonscherben im Lehm. Nichts Großes – aber die Muster sind hübsch, und irgendwer hat aus diesem Krug einmal getrunken."
     },
     {
       "id": "bierflasche",
@@ -204,7 +218,8 @@
         "kies",
         "lehm"
       ],
-      "text": "Eine grüne Flasche mit Bügelverschluss. Jemand hat hier vor über hundert Jahren Feierabend gemacht."
+      "text": "Eine grüne Flasche mit Bügelverschluss. Jemand hat hier vor über hundert Jahren Feierabend gemacht.",
+      "geschichte": "Grünes Glas, ein Bügelverschluss, eine verblasste Brauerei-Prägung. Jemand hat hier vor über hundert Jahren Feierabend gemacht und die Flasche einfach liegen lassen. Die Arbeiter grinsen: Manche Dinge ändern sich nie."
     }
   ],
   "vitrine": {
@@ -222,5 +237,15 @@
     "hoechstens": 8,
     "freizeit": 15,
     "reichweiteWegmeter": 25
+  },
+  "markt": {
+    "quelle": "Norman 22.12.2026: Pop-up mit Schwarzmarkt, Händler, Inventar; Startwerte Leyla",
+    "schwarzmarktFaktor": 1.6,
+    "risiko": 0.3,
+    "strafeFaktor": 1.0,
+    "rufMalus": 0.2,
+    "rufMalusStunden": 168,
+    "expressEuro": 700,
+    "expressStunden": 6
   }
 }

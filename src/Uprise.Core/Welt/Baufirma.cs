@@ -74,6 +74,7 @@ public sealed class Baufirma : ISpielsystem
             var aktiv = new List<Bauauftrag>();
             for (int i = 0; i < _auftraege.Count && aktiv.Count < Trupps; i++)
             {
+                if (Ruht(_auftraege[i])) continue; // Blindgänger: dieser Auftrag wartet (Norman 22.12.2026)
                 var (von, bis) = Bereich(_auftraege[i]);
                 bool frei = _auftraege.Take(i).All(f => Bereich(f) is var (v, b) && (bis + 1 <= v || von >= b + 1));
                 if (i == 0 || frei) aktiv.Add(_auftraege[i]);
@@ -469,6 +470,13 @@ public sealed class Baufirma : ISpielsystem
 
     private static double Noetig(Bauauftrag a) => Math.Max(0, a.Aktuell!.Stunden - a.StundenImSchritt);
 
+    /// <summary>Aufträge, die gerade ruhen müssen (Blindgänger im Keller); setzt die Spielwelt.</summary>
+    public Func<Bauauftrag, bool> Ruht { get; set; } = _ => false;
+
+    /// <summary>Liegt der Auftrag unter der Erde (Kellerraum oder Bauteil unter der Bodenlinie)?</summary>
+    public bool ImKeller(Bauauftrag a) =>
+        (a.RaumId is int id && _plan.Finde(id) is { Stockwerk: < 0 }) || a.Aktuell?.Teil is { } t && Math.Min(t.Start.Y, t.Ende.Y) < 0;
+
     /// <summary>Bautempo aus Mini-Techs (R17-1), 1 = normal; setzt die Spielwelt.</summary>
     public Func<double> Tempo { get; set; } = () => 1;
 
@@ -478,6 +486,7 @@ public sealed class Baufirma : ISpielsystem
         while (_auftraege.Count > 0 && rest > Genauigkeit)
         {
             var aktiv = InArbeit;
+            if (aktiv.Count == 0) break; // alles ruht (Blindgänger im Keller)
             double schritt = Math.Min(rest, aktiv.Min(Noetig));
             foreach (var a in aktiv) a.StundenImSchritt += schritt;
             rest -= schritt;

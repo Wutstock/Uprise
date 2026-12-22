@@ -834,7 +834,10 @@ public static class Spielstand
         /// <summary>Blindgänger: Stunden, die die Baustelle noch ruht.</summary>
         public double Ruht { get; set; }
 
-        public static FundeDto? Von(Fundbuero f) => f.Gegraben.Count == 0 && f.Offen.Count == 0 && f.Sammlung.Count == 0 && f.RuhtNochStunden == 0 ? null : new()
+        /// <summary>Schwarzmarkt aufgeflogen: Stunden mit Ruf-Abzug.</summary>
+        public double RufMalus { get; set; }
+
+        public static FundeDto? Von(Fundbuero f) => f.Gegraben.Count == 0 && f.Offen.Count == 0 && f.Sammlung.Count == 0 && f.RuhtNochStunden == 0 && f.RufMalusNochStunden == 0 ? null : new()
         {
             Gegraben = f.Gegraben.Select(g => $"{g.X}:{g.Stockwerk}").ToList(),
             Offen = f.Offen.Select(FundDto.Von).ToList(),
@@ -842,6 +845,7 @@ public static class Spielstand
             NaechsteNr = f.NaechsteNr,
             Plaetze = f.Plaetze.Count == 0 ? null : f.Plaetze.Select(p => $"{p.RaumId}:{p.Platz}:{p.FundNr}").ToList(),
             Ruht = f.RuhtNochStunden,
+            RufMalus = f.RufMalusNochStunden,
         };
 
         public static void Laden(FundeDto? dto, Fundbuero f)
@@ -853,7 +857,7 @@ public static class Spielstand
                 .Where(t => t.Length == 3 && t.All(z => int.TryParse(z, out _)))
                 .Select(t => new Ausstellplatz(int.Parse(t[0]), int.Parse(t[1]), int.Parse(t[2])));
             f.Setzen(gegraben, (dto?.Offen ?? new()).Select(x => x.Fund()), (dto?.Sammlung ?? new()).Select(x => x.Fund()), dto?.NaechsteNr ?? 1,
-                plaetze, dto?.Ruht ?? 0);
+                plaetze, dto?.Ruht ?? 0, dto?.RufMalus ?? 0);
         }
     }
 
