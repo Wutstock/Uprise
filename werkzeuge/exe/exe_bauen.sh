@@ -6,6 +6,10 @@
 set -e
 G="${1:?Pfad zur Godot-Programmdatei angeben}"
 cd "$(dirname "$0")/../.."
+# Spielversion fürs Esc-Menü (Norman 22.12.2026): Buildnummer = Zahl der Commits, Datum, Kurz-Commit.
+BUILD_JSON=src/Uprise.Core/Daten/build.json
+printf '{ "build": %s, "datum": "%s", "commit": "%s" }\n' "$(git rev-list --count HEAD)" "$(date +%d.%m.%Y)" "$(git rev-parse --short HEAD)" > "$BUILD_JSON"
+trap 'rm -f "$BUILD_JSON"' EXIT
 "$G" --headless --path godot --import > /dev/null 2>&1 || true
 rm -rf build/windows && mkdir -p build/windows
 "$G" --headless --path godot --export-release "Windows" ../build/windows/Uprise.exe > build/export.log 2>&1

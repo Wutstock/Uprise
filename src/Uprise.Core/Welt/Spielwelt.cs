@@ -1,4 +1,4 @@
-using static Uprise.Core.Texte.Sprache;
+﻿using static Uprise.Core.Texte.Sprache;
 using Uprise.Core.Belegschaft;
 using Uprise.Core.Boden;
 using Uprise.Core.Gaeste;
@@ -388,7 +388,7 @@ public sealed class Spielwelt
     public IReadOnlyList<(string Name, double Euro)> Anlagewerte() => new[]
     {
         (Texte.Sprache.T("Tragwerk"), Bauwerk.Bauteile.Sum(b => Bauwerk.Katalog.Berechne(b).PreisEuro)),
-        (Texte.Sprache.T("Räume"), Raumplan.Raeume.Where(r => !r.ImBau && !r.Kaputt).Sum(r => Raumplan.Kosten(r.ArtId))),
+        (Texte.Sprache.T("Räume"), Raumplan.Raeume.Where(r => !r.ImBau && !r.Kaputt).Sum(r => Raumplan.Kosten(r))),
         (Texte.Sprache.T("Leitungen"), Leitungen.Alle.Where(l => l.Fertig).Sum(Leitungen.Preis)),
     };
 

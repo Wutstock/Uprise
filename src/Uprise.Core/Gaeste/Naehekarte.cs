@@ -1,4 +1,4 @@
-using Uprise.Core.Wege;
+﻿using Uprise.Core.Wege;
 using Uprise.Core.Welt;
 
 namespace Uprise.Core.Gaeste;
@@ -36,9 +36,12 @@ public sealed class Naehekarte
     };
 
     /// <summary>Nähe des Zimmers zum besten benutzbaren Dienst dieser Art.</summary>
-    public Naehefeld ZurArt(Raum zimmer, string dienstArt)
+    public Naehefeld ZurArt(Raum zimmer, string dienstArt) => ZurArt(zimmer, new[] { dienstArt });
+
+    /// <summary>Nähe zum besten Dienst einer dieser Arten (Ansicht „Nähe Essen“: Imbiss oder Restaurant, 22.12.2026).</summary>
+    public Naehefeld ZurArt(Raum zimmer, IReadOnlyCollection<string> dienstArten)
     {
-        var bester = _plan.Raeume.Where(d => d.ArtId == dienstArt && d.Benutzbar)
+        var bester = _plan.Raeume.Where(d => dienstArten.Contains(d.ArtId) && d.Benutzbar)
             .Select(d => (d.Id, Wert: _naehe.Wert(d, zimmer))).Where(x => x.Wert is not null)
             .OrderByDescending(x => x.Wert).ThenBy(x => x.Id).FirstOrDefault();
         return bester.Wert is null ? new(Naehestufe.Ausser, null, null) : new(Stufe(bester.Wert), bester.Wert, bester.Id);

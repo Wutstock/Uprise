@@ -1,4 +1,4 @@
-using Uprise.Core.Statik;
+﻿using Uprise.Core.Statik;
 using static Uprise.Core.Texte.Sprache;
 
 namespace Uprise.Core.Welt;
@@ -179,7 +179,7 @@ public sealed class Raumplan
         if (!_raeume.Remove(id, out var raum)) return -1;
         _wege = null;
         LastenWeitergeben();
-        return Kosten(raum.ArtId) * Katalog.AbrissErstattung;
+        return Kosten(raum) * Katalog.AbrissErstattung;
     }
 
     /// <summary>Zustand oder „kaputt“ aendern (Alterung, Reparatur).</summary>
@@ -210,6 +210,12 @@ public sealed class Raumplan
 
     /// <summary>Ausbaupreis eines Raums dieser Art (ohne Tragwerk).</summary>
     public double Kosten(string artId) => Katalog[artId].AusbauEuro + Katalog[artId].FensterEuro;
+
+    /// <summary>Ausbaupreis für eine bestimmte Breite: fester Preis plus Aufschlag je Meter über der Mindestbreite.</summary>
+    public double Kosten(string artId, int breiteM) =>
+        Kosten(artId) + Math.Max(0, breiteM - Katalog[artId].MinBreiteM) * Katalog[artId].EuroJeMeterMehr;
+
+    public double Kosten(Raum raum) => Kosten(raum.ArtId, raum.BreiteM);
 
     /// <summary>Holzofen, der mit dem Raum gebaut wird (Norman 10.12.2026: „Ofen kommt mit“): Preis je Raumart, 0 = keiner.
     /// Setzt die Spielwelt aus den Heizregeln; der Raumplan selbst kennt die Heizung nicht.</summary>

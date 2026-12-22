@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <!-- Spielkern ohne Godot (Leitplanken L2-L4): Bauteile, Raster, Pruefungen, Spielstand. -->
   <PropertyGroup>
@@ -29,6 +29,9 @@
     <EmbeddedResource Include="Daten\betrieb.json" LogicalName="Daten/betrieb.json" />
     <EmbeddedResource Include="Daten\komfort.json" LogicalName="Daten/komfort.json" />
     <EmbeddedResource Include="Daten\einbauten.json" LogicalName="Daten/einbauten.json" />
+    <EmbeddedResource Include="Daten\version.json" LogicalName="Daten/version.json" />
+    <!-- build.json schreibt nur werkzeuge/exe/exe_bauen.sh beim Exe-Bau (Buildnummer, Datum, Commit); sonst „Entwicklerstand“. -->
+    <EmbeddedResource Include="Daten\build.json" LogicalName="Daten/build.json" Condition="Exists('Daten\build.json')" />
   </ItemGroup>
 
 </Project>

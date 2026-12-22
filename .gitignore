@@ -32,3 +32,4 @@ __pycache__/
 
 # Exe-Bau (R26-2)
 build/
+src/Uprise.Core/Daten/build.json

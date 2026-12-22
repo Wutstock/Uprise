@@ -1,4 +1,4 @@
-namespace Uprise.Core.Welt;
+﻿namespace Uprise.Core.Welt;
 
 /// <summary>Eine Raumart mit ihren Zahlen (Bauplan 0.4, Abschnitt 7.1; Werte in <c>Daten/raumarten.json</c>).</summary>
 public sealed record Raumart(
@@ -27,6 +27,9 @@ public sealed record Raumart(
 
     /// <summary>Beim Planen muss auf der Etage schon ein Aufzug halten (Skylobby).</summary>
     public bool BrauchtAufzug { get; init; }
+
+    /// <summary>Aufschlag je Meter über der Mindestbreite (Skylobby R32: +150 €/m über 8 m); 0 = fester Preis.</summary>
+    public double EuroJeMeterMehr { get; init; }
 
     /// <summary>Braucht einen Weg für Gäste und Personal? Technikräume laufen von selbst (Normans Test 0.7b, N8).</summary>
     public bool BrauchtZugang => !OhneZugang;
