@@ -85,6 +85,7 @@ public partial class BauAnsicht : Node2D
         if (StatikAnsicht) ZeichneBodenkraefte();
         ZeichneTestlasten();
         ZeichneNacht(sicht);
+        ZeichneWetter(sicht);
         if (AuswahlId is { } id && Bauwerk.Finde(id) is { } auswahl)
             DrawRect(Flaeche(auswahl).Grow(2 / Kamera.Faktor), AuswahlFarbe, false, 2 / Kamera.Faktor);
         if (Vorschau is not null)

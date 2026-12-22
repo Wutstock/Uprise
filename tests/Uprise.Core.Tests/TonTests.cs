@@ -57,4 +57,19 @@ public class TonTests
         while (d is not null && !File.Exists(Path.Combine(d.FullName, "pruefen.cmd"))) d = d.Parent;
         return d?.FullName ?? throw new InvalidOperationException("Repo-Wurzel nicht gefunden.");
     }
+
+    [Fact]
+    public void Wetter_Regen_Sturm_und_Donner_im_Ton()
+    {
+        var r = Tonregeln.Standard();
+        Assert.Equal(0, r.Regen(Wetter.Wetterlage.Sonne));
+        Assert.True(r.Regen(Wetter.Wetterlage.Sturm) > r.Regen(Wetter.Wetterlage.Regen));
+        Assert.True(r.Regen(Wetter.Wetterlage.Regen) > 0);
+        Assert.True(r.Wind(Welt.Jahreszeit.Sommer, 0, Wetter.Wetterlage.Sturm) > r.Wind(Welt.Jahreszeit.Sommer, 0, Wetter.Wetterlage.Sonne));
+        Assert.True(r.Wind(Welt.Jahreszeit.Winter, 20, Wetter.Wetterlage.Sturm) <= r.Umgebung.Wind.Hoechstens);
+        Assert.False(r.Donner(Wetter.Wetterlage.Regen, 60, 0));
+        Assert.True(r.Donner(Wetter.Wetterlage.Sturm, 60, 0.5));
+        Assert.False(r.Donner(Wetter.Wetterlage.Sturm, 0.5, 0.5));
+        Assert.True(r.Effekte.ContainsKey("donner"));
+    }
 }

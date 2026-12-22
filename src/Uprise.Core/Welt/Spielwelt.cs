@@ -135,6 +135,7 @@ public sealed class Spielwelt
         Zeit.Anmelden(new Versorgung.Grundwasser(Raumplan, Versorgung));
         // Teil D: Funde beim Graben, ausstellen (Ruf, Freizeit) oder verkaufen.
         Funde = new Fundbuero(Fundregeln.Standard(), Raumplan, bauwerk, Kasse) { Aktiv = () => Art == Spielart.Motel };
+        Wetter = new Wetter.Wetterdienst(Uprise.Core.Wetter.Wetterregeln.Standard(), () => Bauwerk.Boden.Startzahl);
         // Skylobby (Norman R32): Ruf als Wahrzeichen, Freizeit in Reichweite; Funde dort zählen mehr.
         Skylobby = new Skylobby(Skylobbyregeln.Standard(), Raumplan);
         Funde.Skylobby = Skylobby.Regeln;
@@ -498,6 +499,18 @@ public sealed class Spielwelt
 
     /// <summary>Funde beim Graben (Paket Welt und Untergrund, Teil D).</summary>
     public Fundbuero Funde { get; }
+
+    /// <summary>Wetter und Temperatur (Paket Wetter, Teil A/B); folgt aus der Startzahl der Karte.</summary>
+    public Wetter.Wetterdienst Wetter { get; }
+
+    /// <summary>Wetterlage jetzt.</summary>
+    public Wetter.Wetterlage WetterJetzt => Wetter.Lage(Bauwerk.Spielminuten / 60);
+
+    /// <summary>Temperatur jetzt in °C.</summary>
+    public double TemperaturJetzt => Wetter.Temperatur(Bauwerk.Spielminuten / 60);
+
+    /// <summary>„Regen 8 °C“ für die Kopfleiste.</summary>
+    public string WetterAnzeige => Texte.Sprache.T("{0} {1} °C", Uprise.Core.Wetter.Wetterdienst.Name(WetterJetzt), (int)Math.Round(TemperaturJetzt));
 
     /// <summary>Die Skylobby hoch im Turm (Norman R32, 22.12.2026).</summary>
     public Skylobby Skylobby { get; private set; } = null!;

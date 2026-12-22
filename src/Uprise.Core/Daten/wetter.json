@@ -1,0 +1,25 @@
+{
+  "_quelle": "Paket Wetter, Bauplan 0.1 Teil A/B (DR 11.1, Norman 08.12.2026 Runde 13: Phasen statt Tageswechsel). Alle Zahlen Annahmen 🟡 bis Norman bestätigt (OF-015).",
+  "anteile": {
+    "fruehling": { "sonne": 0.50, "regen": 0.38, "schnee": 0.02, "sturm": 0.10 },
+    "sommer": { "sonne": 0.70, "regen": 0.25, "schnee": 0.0, "sturm": 0.05 },
+    "herbst": { "sonne": 0.35, "regen": 0.40, "schnee": 0.05, "sturm": 0.20 },
+    "winter": { "sonne": 0.35, "regen": 0.15, "schnee": 0.40, "sturm": 0.10 }
+  },
+  "_anteile": "Mit diesem Anteil bekommt die nächste Phase diese Wetterlage. Nie zweimal hintereinander Sturm.",
+  "phasenStunden": {
+    "sonne": [ 12, 72 ],
+    "regen": [ 4, 24 ],
+    "schnee": [ 6, 36 ],
+    "sturm": [ 3, 12 ]
+  },
+  "temperatur": {
+    "grund": { "fruehling": 12, "sommer": 24, "herbst": 10, "winter": -2 },
+    "tagesSchwankung": 5,
+    "kuehlsteStunde": 5,
+    "waermsteStunde": 15,
+    "wetter": { "sonne": 2, "regen": -3, "schnee": -4, "sturm": -2 },
+    "schneeHoechstens": 1
+  },
+  "_temperatur": "Grundwert je Jahreszeit + Tageskurve (±5 °C, kühlster Punkt 5 Uhr, wärmster 15 Uhr) + Zuschlag je Wetter. Schnee über 1 °C fällt als Regen."
+}

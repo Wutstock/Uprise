@@ -149,6 +149,24 @@ def stimmen(sek=8.0):
     return schleife(tiefpass(s, 5), 0.5)
 
 
+def regen(sek=8.0):
+    """Regen (Paket Wetter): helles Rauschen und viele kleine Tropfen-Klicks."""
+    s = bandpass(rauschen(sek), 2, 30) * 0.5
+    for _ in range(int(sek * 60)):
+        start = rng.integers(0, len(s) - RATE // 50)
+        tropfen = tiefpass(rauschen(0.02), 2) * huelle(int(RATE * 0.02), 0.0005, 0.004) * rng.uniform(0.2, 1)
+        s[start:start + len(tropfen)] += tropfen
+    return schleife(s, 0.5)
+
+
+def donner():
+    """Donner (Paket Wetter, bei Sturm): kurzes Krachen, dann langes, tiefes Grollen."""
+    n = int(RATE * 4.0)
+    krach = tiefpass(rauschen(4.0), 4) * huelle(n, 0.002, 0.15)
+    grollen = tiefpass(rauschen(4.0), 120) * huelle(n, 0.3, 1.4) * 6
+    return krach * 0.7 + grollen
+
+
 def main():
     os.makedirs(ZIEL, exist_ok=True)
     for name, f in [("klick", klick), ("bauen", bauen), ("fertig", fertig), ("geld", geld), ("meldung", meldung),
@@ -156,6 +174,8 @@ def main():
         schreiben(name, f())
     schreiben("wind", wind(), 0.5)
     schreiben("stimmen", stimmen(), 0.5)
+    schreiben("regen", regen(), 0.5)  # Paket Wetter: erst nach den alten Tönen, damit diese gleich bleiben
+    schreiben("donner", donner())
     print("Töne geschrieben nach", os.path.abspath(ZIEL))
 
 

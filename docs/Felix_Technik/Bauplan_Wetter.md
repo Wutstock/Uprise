@@ -68,3 +68,13 @@ Wind als Kraft auf den Turm (DR 5.4), Blitz und Brand, Hochwasser, Abfluss/Regen
 
 - **R33-1 Wie stark wirkt das Wetter?** Vorschlag: auf Gäste, Baustellen und Heizung wie in Abschnitt 3.
 - **R33-2 Darf zu viel Schnee ein Dach einstürzen lassen?** Vorschlag: ja, aber erst nach Warnung (wie bei jeder Überlast) und mit Knopf „Dach räumen“ für 50 €.
+
+## 8. Umsetzungsstand
+
+| Teil | Stand |
+|---|---|
+| A Wetterkern | ✅ 22.12.2026 (src/Uprise.Core/Wetter/Wetterdienst.cs, Daten/wetter.json, Prüffall 121). Das Wetter folgt ganz aus der Startzahl der Karte, darum muss es nicht gespeichert werden. |
+| B Temperatur | ✅ 22.12.2026 (Prüffall 122), Anzeige oben in der Kopfleiste („Regen 8 °C“) |
+| F Bilder (ohne Schnee auf Dächern) | ✅ 22.12.2026 Himmel, Regen, schräger Sturmregen, Schneeflocken (BauAnsicht.Wetter.cs), Probefoto `--wetter=regen\|sturm\|schnee` |
+| G Ton | ✅ 22.12.2026 Regen-Schleife, Sturm macht Wind lauter, Donner bei Sturm (toene.py, toene.json, TonTests) |
+| C, D, E, H | warten auf Normans Antwort zu R33 |

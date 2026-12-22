@@ -51,7 +51,7 @@ public partial class Tonanlage : Node
             AddChild(p);
             _abspieler.Add(p);
         }
-        foreach (string name in new[] { "wind", "stimmen" })
+        foreach (string name in new[] { "wind", "stimmen", "regen" })
         {
             if (Laden(name) is not AudioStreamWav s) continue;
             s.LoopMode = AudioStreamWav.LoopModeEnum.Forward;

@@ -227,6 +227,7 @@ public partial class Hauptszene : Node2D
         };
         _welt.Leitungen.Geaendert += () => _ansicht.QueueRedraw();
         _welt.Funde.Geaendert += () => { _ui.FundZeigen(_welt.Funde); _ansicht.QueueRedraw(); RauminfoAuffrischen(); _ui.Verwaltung.Auffrischen(); };
+        _ansicht.WetterJetzt = () => _welt.WetterJetzt;
         _ansicht.FundeImRaum = r => _welt.Funde.PlaetzeVon(r).Select(f => f is null ? (int?)null : FundIndex(f.ArtId)).ToList();
         _ui.Fundbild = id => _ansicht.Grafik?.Fund(FundIndex(id));
         _ui.AbreissenGedrueckt += _abriss.Auswahl;
@@ -379,7 +380,7 @@ public partial class Hauptszene : Node2D
 
     private void ZeigeUhr()
     {
-        _ui.ZeigeUhr(_welt.Uhrzeit, _zeit.Tempo);
+        _ui.ZeigeUhr(_welt.Art == Spielart.Motel ? _welt.Uhrzeit + "  " + _welt.WetterAnzeige : _welt.Uhrzeit, _zeit.Tempo);
         _ui.ZeigeBaustellen(_welt.Baufirma, _welt.Art);
     }
 
@@ -435,6 +436,9 @@ public partial class Hauptszene : Node2D
     }
 
     private int _tempoVorMenue;
+
+    /// <summary>Nur für Probefotos: feste Wetterlage im Bild (Paket Wetter).</summary>
+    internal void WetterErzwingen(Uprise.Core.Wetter.Wetterlage lage) => _ansicht.WetterJetzt = () => lage;
 
     internal void PausemenueOeffnen()
     {
