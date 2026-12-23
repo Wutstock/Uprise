@@ -82,6 +82,9 @@ public static class Probefoto
         if (args.Contains("--verformung")) szene.VerformungZeigen(true);
         string? auswahl = args.FirstOrDefault(a => a.StartsWith("--auswahl="))?["--auswahl=".Length..];
         if (int.TryParse(auswahl, out int id)) szene.Auswaehlen(id);
+        // --schnee=cm: Schnee auf den Dächern (Paket Wetter, Teil C/F).
+        if (args.FirstOrDefault(a => a.StartsWith("--schnee="))?["--schnee=".Length..] is { } schneeArg && double.TryParse(schneeArg, out double cm))
+            szene.Welt.Schnee.Setzen(cm);
         // --wetter=regen|schnee|sturm|sonne: feste Wetterlage im Bild (Paket Wetter).
         if (args.FirstOrDefault(a => a.StartsWith("--wetter="))?["--wetter=".Length..] is { } wetterArg
             && System.Enum.TryParse<Uprise.Core.Wetter.Wetterlage>(wetterArg, true, out var lage)) szene.WetterErzwingen(lage);

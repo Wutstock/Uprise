@@ -1,4 +1,4 @@
-using Uprise.Core.Boden;
+﻿using Uprise.Core.Boden;
 using Uprise.Core.Statik;
 using static Uprise.Core.Texte.Sprache;
 
@@ -18,6 +18,7 @@ public sealed class Bauwerk
 
     private readonly SortedDictionary<int, Testlast> _testlasten = new();
     private IReadOnlyList<Testlast> _nutzlasten = Array.Empty<Testlast>();
+    private IReadOnlyList<Testlast> _wetterlasten = Array.Empty<Testlast>();
     private Statikergebnis? _statik;
 
     private readonly Dictionary<int, double> _schaden = new();
@@ -157,7 +158,16 @@ public sealed class Bauwerk
         Statikrechnung.Berechne(liste, zusatz is null ? AlleLasten() : AlleLasten().Concat(zusatz).ToList(), Katalog,
             Setzungen.Funktion(liste), PauschaleNutzlast, Tragfaktor);
 
-    private List<Testlast> AlleLasten() => _testlasten.Values.Concat(_nutzlasten).ToList();
+    private List<Testlast> AlleLasten() => _testlasten.Values.Concat(_nutzlasten).Concat(_wetterlasten).ToList();
+
+    /// <summary>Schnee und Regen auf den Dächern (Paket Wetter, Teil C/D); löst eine neue Statikrechnung aus.</summary>
+    public IReadOnlyList<Testlast> Wetterlasten => _wetterlasten;
+
+    public void WetterlastenSetzen(IReadOnlyList<Testlast> lasten)
+    {
+        _wetterlasten = lasten;
+        Geaendert?.Invoke();
+    }
 
     public Bauteil? Finde(int id) => _bauteile.GetValueOrDefault(id);
 

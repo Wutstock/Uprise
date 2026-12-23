@@ -244,7 +244,10 @@ public sealed class Gaestesystem : ISpielsystem
 
     private List<Ankunft> PlanFuer(Kalender k) => _anreise.Plan(_startzahl(), k.Tag, k.Jahreszeit, _bewertung.Bewertung,
         _aussen.HaltestelleStufe, Math.Max(0, Stellplaetze - Stellplaetzebelegt), RufWirkt ? _bewertung.RufWirksam : null,
-        HoechstesStockwerk);
+        HoechstesStockwerk, Wetterfaktor(k.Tag));
+
+    /// <summary>Anreise-Faktor des Wetters für einen Tag (Paket Wetter, Teil E); setzt die Spielwelt, 1 = ohne Wetter.</summary>
+    public Func<int, double> Wetterfaktor { get; set; } = _ => 1;
 
     /// <summary>Oberstes Stockwerk mit einem fertigen, stehenden Raum (Stufe 0.9b: „der Turm wird gesehen“).</summary>
     public int HoechstesStockwerk =>

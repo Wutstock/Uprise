@@ -19,6 +19,29 @@ public partial class BauAnsicht
     private static readonly Color Tropfen = new(0.75f, 0.85f, 1f, 0.55f);
     private static readonly Color Flocke = new(1f, 1f, 1f, 0.85f);
 
+    /// <summary>Schneehöhe in cm und die Dachmeter (oberstes waagerechtes Bauteil je Meter), Paket Wetter Teil F.</summary>
+    public Func<(double Cm, IReadOnlyList<(int Meter, Uprise.Core.Bauteil Dach)> Dach)>? Schneedecke { get; set; }
+
+    private static readonly Color Schneeweiss = new(0.95f, 0.97f, 1f);
+    private static readonly Color Schneeschatten = new(0.78f, 0.84f, 0.92f);
+
+    /// <summary>Weiße Schneeschicht auf jedem Dachmeter, so dick wie der Schnee (60 cm = 0,6 m); auch in der Statik-Ansicht sichtbar.</summary>
+    private void ZeichneSchneeAufDaechern()
+    {
+        if (Schneedecke is null || Kamera is null) return;
+        var (cm, dach) = Schneedecke();
+        if (cm < 0.5) return;
+        float dicke = Mathf.Max(2 / Kamera.Faktor, (float)(cm / 100) * Mass.PixelJeMeter);
+        foreach (var (meter, teil) in dach)
+        {
+            var f = Flaeche(teil);
+            float x0 = Mathf.Max(f.Position.X, meter * Mass.PixelJeMeter), x1 = Mathf.Min(f.End.X, (meter + 1) * Mass.PixelJeMeter);
+            if (x1 <= x0) continue;
+            DrawRect(new Rect2(x0, f.Position.Y - dicke, x1 - x0, dicke), Schneeweiss);
+            DrawRect(new Rect2(x0, f.Position.Y - 1 / Kamera.Faktor, x1 - x0, 1 / Kamera.Faktor), Schneeschatten);
+        }
+    }
+
     /// <summary>Regnet oder schneit es gerade (dann zeichnet die Ansicht laufend neu)?</summary>
     internal bool Niederschlag => WetterJetzt?.Invoke() is Wetterlage.Regen or Wetterlage.Schnee or Wetterlage.Sturm;
 

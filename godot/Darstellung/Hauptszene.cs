@@ -67,7 +67,7 @@ public partial class Hauptszene : Node2D
         AddChild(_kamera);
         _ansicht = new BauAnsicht { Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Baufirma = _welt.Baufirma, Gaeste = _welt.Gaeste, PersonalZahl = rolle => _welt.Personal.Anzahl(rolle), Leitungen = _welt.Leitungen, Versorgung = _welt.Versorgung, Einbauten = _welt.Einbauten,
             Kalt = r => _welt.Art == Spielart.Motel && !_welt.Heizung.Warm(r, _welt.Kalender.Jahreszeit),
-            Beheizt = r => _welt.Art == Spielart.Motel && Uprise.Core.Versorgung.Heizung.Heizzeit(_welt.Kalender.Jahreszeit)
+            Beheizt = r => _welt.Art == Spielart.Motel && _welt.Heizung.IstHeizzeit(_welt.Kalender.Jahreszeit)
                 && _welt.Heizung.BrauchtWaerme(r.ArtId) && r.Ofen && !_welt.Heizung.Kalt.Contains(r.Id),
             Muellstand = r => _welt.Art != Spielart.Motel || r.ArtId != _welt.Muell.Regeln.Sammelstelle || _welt.Muell.Platz(_welt.Kalender.Jahreszeit) <= 0 ? null
                 : _welt.Muell.Saecke / _welt.Muell.Platz(_welt.Kalender.Jahreszeit),
@@ -228,6 +228,7 @@ public partial class Hauptszene : Node2D
         _welt.Leitungen.Geaendert += () => _ansicht.QueueRedraw();
         _welt.Funde.Geaendert += () => { _ui.FundZeigen(_welt.Funde); _ansicht.QueueRedraw(); RauminfoAuffrischen(); _ui.Verwaltung.Auffrischen(); };
         _ansicht.WetterJetzt = () => _welt.WetterJetzt;
+        _ansicht.Schneedecke = () => _welt.Art == Spielart.Motel ? (_welt.Schnee.HoeheCm, _welt.Schnee.Dachmeter()) : (0, System.Array.Empty<(int, Uprise.Core.Bauteil)>());
         _ansicht.FundeImRaum = r => _welt.Funde.PlaetzeVon(r).Select(f => f is null ? (int?)null : FundIndex(f.ArtId)).ToList();
         _ui.Fundbild = id => _ansicht.Grafik?.Fund(FundIndex(id));
         _ui.AbreissenGedrueckt += _abriss.Auswahl;
@@ -253,6 +254,13 @@ public partial class Hauptszene : Node2D
         {
             int n = _bauwerk.Grundstueck.AlleTruemmerRaeumen();
             _ui.Meldung(n == 0 ? T("Hier liegen keine Trümmer.") : T("{0} Trümmerhaufen weggeräumt.", n));
+        };
+        _ui.DachRaeumenGedrueckt += () =>
+        {
+            double kosten = _welt.Schnee.RaeumenKosten;
+            if (_welt.Schnee.Raeumen(_welt.Kasse, out var grund)) _ui.Meldung(T("Dächer geräumt ({0}).", Mass.Euro(kosten)));
+            else _ui.Meldung(grund ?? "", fehler: true);
+            ZeigeUhr();
         };
         _ui.ZurStelle += (x, y) =>
         {
@@ -382,6 +390,9 @@ public partial class Hauptszene : Node2D
     {
         _ui.ZeigeUhr(_welt.Art == Spielart.Motel ? _welt.Uhrzeit + "  " + _welt.WetterAnzeige : _welt.Uhrzeit, _zeit.Tempo);
         _ui.ZeigeBaustellen(_welt.Baufirma, _welt.Art);
+        double schnee = _welt.Art == Spielart.Motel ? _welt.Schnee.HoeheCm : 0;
+        _ui.ZeigeTruemmer(_welt.Art != Spielart.Motel || _bauwerk.Grundstueck.Truemmer.Any());
+        _ui.ZeigeSchnee(schnee, schnee >= 5 ? _welt.Schnee.RaeumenKosten : 0, _welt.Schnee.Regeln.WarnCm);
     }
 
     private static void VollbildUmschalten() => DisplayServer.WindowSetMode(

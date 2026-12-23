@@ -136,6 +136,15 @@ public sealed class Spielwelt
         // Teil D: Funde beim Graben, ausstellen (Ruf, Freizeit) oder verkaufen.
         Funde = new Fundbuero(Fundregeln.Standard(), Raumplan, bauwerk, Kasse) { Aktiv = () => Art == Spielart.Motel };
         Wetter = new Wetter.Wetterdienst(Uprise.Core.Wetter.Wetterregeln.Standard(), () => Bauwerk.Boden.Startzahl);
+        Schnee = new Wetter.Schneedecke(Wetter, Uprise.Core.Wetter.Schneeregeln.Standard(), bauwerk, () => WetterWirkt);
+        Zeit.Anmelden(Schnee);
+        // Paket Wetter, Teil E (Norman R33): Wetter wirkt auf Anreise, Baustellen und Heizung.
+        Gaeste.Wetterfaktor = tag => WetterWirkt ? Wetter.AnreiseFaktor(tag) : 1;
+        Heizung.Kaelte = () => WetterWirkt && Wetter.Tagesmittel(Kalender.Tag) < Wetter.Regeln.HeizenUnter;
+        var forschungsTempo = Baufirma.Tempo;
+        Baufirma.Tempo = () => forschungsTempo() * (WetterWirkt ? Wetter.Regeln.BauTempo(WetterJetzt) : 1);
+        var blindgaenger = Baufirma.Ruht;
+        Baufirma.Ruht = a => blindgaenger(a) || WetterWirkt && WetterJetzt == Uprise.Core.Wetter.Wetterlage.Sturm && Baufirma.AmTragwerkDraussen(a);
         // Skylobby (Norman R32): Ruf als Wahrzeichen, Freizeit in Reichweite; Funde dort zählen mehr.
         Skylobby = new Skylobby(Skylobbyregeln.Standard(), Raumplan);
         Funde.Skylobby = Skylobby.Regeln;
@@ -502,6 +511,15 @@ public sealed class Spielwelt
 
     /// <summary>Wetter und Temperatur (Paket Wetter, Teil A/B); folgt aus der Startzahl der Karte.</summary>
     public Wetter.Wetterdienst Wetter { get; }
+
+    /// <summary>Schnee und Regen auf den Dächern (Paket Wetter, Teil C/D).</summary>
+    public Wetter.Schneedecke Schnee { get; }
+
+    /// <summary>Wirkt das Wetter aufs Spiel (Last, Gäste, Bau, Heizung)? Nur im Motel. Die alten Jahrestests der Stufen 0.5–0.8
+    /// schalten es ab, damit sie weiter nur ihr eigenes Thema prüfen; das Wetter prüfen Prüffall 105 und 127.</summary>
+    public bool WetterAn { get; set; } = true;
+
+    public bool WetterWirkt => WetterAn && Art == Spielart.Motel;
 
     /// <summary>Wetterlage jetzt.</summary>
     public Wetter.Wetterlage WetterJetzt => Wetter.Lage(Bauwerk.Spielminuten / 60);

@@ -66,7 +66,7 @@ public sealed class Tippgeber
         "versorgung" => w.Raumplan.Raeume.Any(r => r.Benutzbar && !w.Versorgung.Erfuellt(r)
             && (w.Versorgung.Bedarf(r, Versorgung.Medium.Strom) > 0 || w.Versorgung.Bedarf(r, Versorgung.Medium.Wasser) > 0)),
         "winter" => w.Kalender.Jahreszeit == Jahreszeit.Sommer && w.Kalender.TagDerJahreszeit >= Kalender.TageJeJahreszeit - 2
-            || Versorgung.Heizung.Heizzeit(w.Kalender.Jahreszeit) && w.Raumplan.Raeume.Any(r => r.Benutzbar && !w.Heizung.Warm(r, w.Kalender.Jahreszeit)),
+            || w.Heizung.IstHeizzeit(w.Kalender.Jahreszeit) && w.Raumplan.Raeume.Any(r => r.Benutzbar && !w.Heizung.Warm(r, w.Kalender.Jahreszeit)),
         "mehrgaeste" => LeereZimmer(w), // Stufe 0.9b (R27)
         _ => false,
     };

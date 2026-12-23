@@ -85,6 +85,12 @@ public sealed class Heizung
     /// <summary>Wird im Herbst und Winter geheizt?</summary>
     public static bool Heizzeit(Jahreszeit j) => j is Jahreszeit.Herbst or Jahreszeit.Winter;
 
+    /// <summary>Ist es heute so kalt, dass auch außerhalb von Herbst und Winter geheizt wird (Paket Wetter, Teil E)? Setzt die Spielwelt.</summary>
+    public Func<bool> Kaelte { get; set; } = () => false;
+
+    /// <summary>Wird heute geheizt: Herbst, Winter oder ein kalter Tag.</summary>
+    public bool IstHeizzeit(Jahreszeit j) => Heizzeit(j) || Kaelte();
+
     /// <summary>Braucht diese Raumart Waerme (im Herbst und Winter)?</summary>
     public bool BrauchtWaerme(string artId) => Regeln.WaermePflicht.Contains(artId);
 
@@ -93,10 +99,10 @@ public sealed class Heizung
 
     /// <summary>Ist der Raum warm genug (oder braucht er gerade keine Waerme)?</summary>
     public bool Warm(Raum r, Jahreszeit jetzt) =>
-        !BrauchtWaerme(r.ArtId) || !Heizzeit(jetzt) || r.Ofen && !_kalt.Contains(r.Id);
+        !BrauchtWaerme(r.ArtId) || !IstHeizzeit(jetzt) || r.Ofen && !_kalt.Contains(r.Id);
 
     /// <summary>Oefen, die an einem Tag brennen: Zimmer nur belegt, die anderen Pflicht-Raeume immer.</summary>
-    public IReadOnlyList<Raum> Brennend(Jahreszeit j, IReadOnlySet<int> belegt) => !Heizzeit(j)
+    public IReadOnlyList<Raum> Brennend(Jahreszeit j, IReadOnlySet<int> belegt) => !IstHeizzeit(j)
         ? Array.Empty<Raum>()
         : _plan.Raeume.Where(r => r.Ofen && r.Benutzbar && BrauchtWaerme(r.ArtId)
             && (Regeln.ImmerAn.Contains(r.ArtId) || belegt.Contains(r.Id))).ToList();
@@ -146,7 +152,7 @@ public sealed class Heizung
         var heuteAn = Brennend(heute, belegtHeute);
         int schafft = Schafft(hausmeister);
         // Freie Zimmer bekommen nur, was das Personal danach noch schafft (falls sie im Laufe des Tages belegt werden, A18).
-        var reserve = !Heizzeit(heute) ? new List<Raum>()
+        var reserve = !IstHeizzeit(heute) ? new List<Raum>()
             : _plan.Raeume.Where(r => r.Ofen && BrauchtWaerme(r.ArtId) && !heuteAn.Contains(r)).OrderBy(r => r.Id).ToList();
         foreach (var r in reserve.Skip(Math.Max(0, schafft - heuteAn.Count))) _kalt.Add(r.Id);
         if (heuteAn.Count > schafft)

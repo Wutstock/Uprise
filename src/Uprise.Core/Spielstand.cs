@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.Json.Serialization;
 using Uprise.Core.Belegschaft;
 using Uprise.Core.Boden;
@@ -47,6 +47,7 @@ public static class Spielstand
             dto.Meilensteine = MeilensteineDto.Von(welt);
             dto.Betrieb = BetriebDto.Von(welt);
             dto.Funde = FundeDto.Von(welt.Funde);
+            dto.SchneeCm = welt.Schnee.HoeheCm > 0.05 ? Math.Round(welt.Schnee.HoeheCm, 2) : null; // Paket Wetter; das Wetter selbst folgt aus der Startzahl
         }
         return JsonSerializer.Serialize(dto, Optionen);
     }
@@ -113,6 +114,7 @@ public static class Spielstand
             m?.Erreicht ?? new());
         BetriebDto.Laden(dto.Betrieb, welt);
         FundeDto.Laden(dto.Funde, welt.Funde);
+        welt.Schnee.Setzen(dto.SchneeCm ?? 0); // ältere Stände: kein Schnee
     }
 
     public static string Speichern(Bauwerk bauwerk, Spielart art = Spielart.Sandkasten, Raumplan? raeume = null, Baufirma? firma = null) =>
@@ -784,6 +786,9 @@ public static class Spielstand
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public FundeDto? Funde { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public double? SchneeCm { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? NaechsteRaumId { get; set; }

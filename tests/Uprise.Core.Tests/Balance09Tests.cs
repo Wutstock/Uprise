@@ -1,4 +1,4 @@
-using Uprise.Core.Versorgung;
+﻿using Uprise.Core.Versorgung;
 using Uprise.Core.Geld;
 using Uprise.Core.Welt;
 using Xunit.Abstractions;
@@ -152,7 +152,7 @@ public class Balance09Tests
 
     private static Lauf Spielen(int startzahl)
     {
-        var w = SpielsimulationTests.Motel(startzahl);
+        var w = SpielsimulationTests.Motel(startzahl, wetter: true);
         var s = new Spieler09(w);
         int einstuerze = 0, aufzugTag = 0;
         double tief = double.MaxValue;
@@ -161,7 +161,7 @@ public class Balance09Tests
             einstuerze++;
             var st = w.Bauwerk.Statik;
             var teile = w.Bauwerk.Bauteile.ToDictionary(b => b.Id);
-            Bericht.Add($"Einsturz Tag {w.Kalender.Tag}: " + string.Join(", ", st.Teile.Where(t => t.Value.Auslastung > 0.9 && teile.ContainsKey(t.Key))
+            Bericht.Add($"Einsturz Tag {w.Kalender.Tag} {w.Kalender.Stunde} Uhr, Schnee {w.Schnee.HoeheCm:0} cm, Wetter {w.WetterJetzt}, Teile {w.Bauwerk.Bauteile.Count()}: " + string.Join(", ", st.Teile.Where(t => t.Value.Auslastung > 0.9 && teile.ContainsKey(t.Key))
                 .Select(t => $"{teile[t.Key].Art} {teile[t.Key].MaterialId} {teile[t.Key].Start}-{teile[t.Key].Ende} {t.Value.Auslastung * 100:0}%").Take(6)));
         };
         var tage = SpielsimulationTests.ErstesJahrSpielen(w, (tag, welt) =>
@@ -205,7 +205,8 @@ public class Balance09Tests
             Assert.True(hoechstes >= 3, $"Start {sz}: nur bis Stockwerk {hoechstes}");
             // Stufe 0.9b (R27, Norman 19.12.2026): Mit Turm-Gästen und Parkplatz sind im 3. Jahr mehr als die alten ≈ 7 Zimmer belegt.
             double belegt = l.Tage.Skip(56).Average(t => (double)t.Belegt);
-            Assert.True(belegt >= 8.5, $"Start {sz}: nur {belegt:0.0} Zimmer belegt");
+            // Paket Wetter (Bauplan Prüffall 127): Wetter darf die Belegung um höchstens 5 % senken (8,5 → 8,0).
+            Assert.True(belegt >= 8.0, $"Start {sz}: nur {belegt:0.0} Zimmer belegt");
         }
     }
 }

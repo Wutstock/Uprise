@@ -1,4 +1,4 @@
-using Uprise.Core.Geld;
+﻿using Uprise.Core.Geld;
 using Uprise.Core.Welt;
 
 namespace Uprise.Core.Tests;
@@ -7,13 +7,18 @@ namespace Uprise.Core.Tests;
 /// Dazu der zweite Bautrupp und eigene Preise (Teil H).</summary>
 public class SpielsimulationTests
 {
-    internal static Spielwelt Motel(int startzahl)
+    /// <summary>Motel für die Jahrestests. Ohne Wetter, außer der Test prüft es (Prüffall 105, Paket Wetter Teil H).</summary>
+    internal static Spielwelt Motel(int startzahl, bool wetter = false)
     {
         var w = new Spielwelt(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
         w.NeuesMotel(startzahl);
+        w.WetterAn = wetter;
         w.Zeit.SetzeTempo(1);
         return w;
     }
+
+    /// <summary>Ein Bauteil ist überlastet (Statik-Warnung mit Restzeit), darauf reagiert ein Spieler bei Schnee mit Räumen.</summary>
+    private static bool DachVoll(Spielwelt w) => w.Bauwerk.Statik.Teile.Values.Any(t => t.Auslastung >= w.Bauwerk.Regeln.WarnungAb);
 
     internal static void BisMitternacht(Spielwelt w) =>
         w.Zeit.Voranschreiten((Kalender.MinutenJeTag - w.Bauwerk.Spielminuten % Kalender.MinutenJeTag) / 60 + 0.01);
@@ -67,7 +72,13 @@ public class SpielsimulationTests
             int ankuenfte = w.Gaeste.Ankuenfte.Count;
             string jahreszeit = w.Kalender.Jahreszeit.ToString();
             // Kurz vor Mitternacht ablesen, wer weitergezogen ist (wird um Mitternacht geleert).
-            w.Zeit.Voranschreiten((Kalender.MinutenJeTag - 2 - w.Bauwerk.Spielminuten % Kalender.MinutenJeTag) / 60);
+            // Paket Wetter (Norman R33): Der Spieler folgt dem Hinweis „Viel Schnee“ oder der Statik-Warnung und räumt die Dächer (stündlich geprüft).
+            while (Kalender.MinutenJeTag - 2 - w.Bauwerk.Spielminuten % Kalender.MinutenJeTag > 1e-6)
+            {
+                w.Zeit.Voranschreiten(Math.Min(1, (Kalender.MinutenJeTag - 2 - w.Bauwerk.Spielminuten % Kalender.MinutenJeTag) / 60));
+                if (w.Schnee.HoeheCm >= w.Schnee.Regeln.WarnCm || w.Schnee.HoeheCm >= 5 && DachVoll(w))
+                    w.Schnee.Raeumen(w.Kasse, out _);
+            }
             var gruende = w.Gaeste.Weitergezogen.ToDictionary(x => x.Key, x => x.Value);
             BisMitternacht(w);
             var belegt = w.Gaeste.Belegung.LastOrDefault();

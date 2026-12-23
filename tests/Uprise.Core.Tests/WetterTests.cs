@@ -91,4 +91,50 @@ public class WetterTests
         Assert.Equal(w.Wetter.Lage(w.Bauwerk.Spielminuten / 60), w.WetterJetzt);
         Assert.InRange(w.TemperaturJetzt, -20, 40);
     }
+
+    [Fact]
+    public void Prueffall125_Wetter_wirkt_auf_Anreise_Baustelle_und_Heizung()
+    {
+        var w = new Spielwelt(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
+        w.NeuesMotel(3);
+        Assert.True(Regeln.Anreise(Wetterlage.Sonne) > 1 && Regeln.Anreise(Wetterlage.Sturm) < Regeln.Anreise(Wetterlage.Regen));
+        for (int tag = 1; tag <= 28; tag++)
+        {
+            double f = w.Gaeste.Wetterfaktor(tag);
+            Assert.InRange(f, Regeln.Anreise(Wetterlage.Sturm) - 1e-9, Regeln.Anreise(Wetterlage.Sonne) + 1e-9);
+            Assert.Equal(w.Wetter.AnreiseFaktor(tag), f, 9);
+        }
+        // Sturm: Arbeiten am Tragwerk über der Erde ruhen, Keller und Ausbau nicht; Regen und Schnee machen langsamer.
+        var oben = new Bauteil(1, BauteilArt.Stuetze, "holz", new Punkt(0, 0), new Punkt(0, 12));
+        var unten = new Bauteil(2, BauteilArt.Stuetze, "holz", new Punkt(0, -12), new Punkt(0, -4));
+        Assert.True(w.Baufirma.AmTragwerkDraussen(new Bauauftrag(1, "a", new[] { new Bauschritt(oben, 2, 10) })));
+        Assert.False(w.Baufirma.AmTragwerkDraussen(new Bauauftrag(2, "b", new[] { new Bauschritt(unten, 2, 10) })));
+        Assert.False(w.Baufirma.AmTragwerkDraussen(new Bauauftrag(3, "c", new[] { new Bauschritt(null, 2, 10) })));
+        Assert.Equal(0.75, Regeln.BauTempo(Wetterlage.Regen));
+        Assert.Equal(1, Regeln.BauTempo(Wetterlage.Sonne));
+        // Heizung: an kalten Tagen auch außerhalb der Heizzeit.
+        Assert.Equal(w.Wetter.Tagesmittel(w.Kalender.Tag) < Regeln.HeizenUnter, w.Heizung.Kaelte());
+        Assert.True(w.Heizung.IstHeizzeit(Jahreszeit.Winter));
+        w.Heizung.Kaelte = () => true;
+        Assert.True(w.Heizung.IstHeizzeit(Jahreszeit.Sommer));
+    }
+
+    [Fact]
+    public void Bei_langsamerem_Bautempo_wird_die_Baustelle_fertig_und_die_Uhr_bleibt_nicht_haengen()
+    {
+        // Regen/Schnee: Bautempo 0,75 (Teil E). Vorher klebte die Uhr an winzigen Schritten, wenn nur ein Rundungsrest fehlte.
+        var w = new Spielwelt(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
+        w.NeuesMotel(3);
+        w.Kasse.Buchen(Uprise.Core.Geld.Buchungsgruppe.Finanzierung, "Test", 5000);
+        w.Baufirma.Tempo = () => 0.75;
+        var angebot = w.Raumbau.Anbieten("zimmer_einfach", 15, 18, 0);
+        Assert.True(angebot.Moeglich, angebot.Grund);
+        Assert.NotNull(w.Raumbau.Bauen(angebot, out _));
+        double rest = w.Baufirma.Auftraege.Sum(a => a.RestStunden);
+        Assert.Equal(w.Baufirma.Auftraege.Min(a => a.Aktuell!.Stunden - a.StundenImSchritt) / 0.75, w.Baufirma.StundenBisZumNaechstenTermin, 6);
+        var uhr = System.Diagnostics.Stopwatch.StartNew();
+        w.Zeit.Voranschreiten(rest / 0.75 + 0.5);
+        Assert.Empty(w.Baufirma.Auftraege);
+        Assert.True(uhr.Elapsed.TotalSeconds < 5, $"{uhr.Elapsed.TotalSeconds:0.0} s");
+    }
 }
