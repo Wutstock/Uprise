@@ -26,6 +26,8 @@ public partial class BauAnsicht
     internal bool HebtHervor => _hervorhebung is not null;
 
     private long _letzterTakt;
+    private Vector2 _letzteKamera;
+    private float _letzterFaktor;
 
     /// <summary>Beim letzten Zeichnen war ein Teil kurz vor dem Bruch: weiter neu zeichnen, damit es blinkt (T-37).</summary>
     internal bool WarntGerade { get; private set; }
@@ -35,6 +37,13 @@ public partial class BauAnsicht
     public void HervorhebungWeiter(double delta, int tempo = 1)
     {
         _spielfeldMs += delta * 1000 * tempo;
+        // Kamera bewegt oder gezoomt: neu zeichnen, weil nur der sichtbare Ausschnitt gezeichnet wird (D-03).
+        if (Kamera is not null && (Kamera.Position != _letzteKamera || Kamera.Faktor != _letzterFaktor))
+        {
+            _letzteKamera = Kamera.Position;
+            _letzterFaktor = Kamera.Faktor;
+            QueueRedraw();
+        }
         if (WarntGerade || GeldFehltBlinkt || (tempo > 0 && Niederschlag)) QueueRedraw();
         // Figuren laufen als Daumenkino (DR 1.5): bei laufender Zeit je neuem Laufbild neu zeichnen.
         // Gaeste wechseln alle paar Sekunden ihren Platz im Zimmer (T-80).

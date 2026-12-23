@@ -83,6 +83,7 @@ public partial class BauAnsicht
         {
             var art = Raeume.Katalog[r.ArtId];
             var flaeche = RaumFlaeche(r.VonM, r.BisM, r.Stockwerk, h);
+            if (!_sicht.Intersects(flaeche)) continue;
             var farbe = new Color(art.Farbe);
             if (r.Zustand < 0.4) farbe = farbe.Darkened(0.35f); // Platzhalter fuer Moos und abblaetternde Farbe (OF-041)
             if (r.Kaputt) farbe = farbe.Lerp(RaumKaputt, 0.6f);

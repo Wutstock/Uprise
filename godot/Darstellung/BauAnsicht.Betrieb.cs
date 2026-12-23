@@ -32,7 +32,7 @@ public partial class BauAnsicht
         if (Raeume is null || Kamera is null) return;
         int h = Raeume.Katalog.RaumhoeheM;
         var saecke = Saecke?.Invoke();
-        foreach (var r in Raeume.Raeume.Where(r => r.Benutzbar))
+        foreach (var r in Raeume.Raeume.Where(r => r.Benutzbar && ImBild(r)))
         {
             var f = RaumFlaeche(r.VonM, r.BisM, r.Stockwerk, h);
             if (Sauberkeit?.Invoke(r) is double s && s < 0.6) ZeichneSchmutz(f, r.Id, s < 0.3 ? 10 : 5);
