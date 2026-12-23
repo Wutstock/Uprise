@@ -1,0 +1,99 @@
+﻿using System.Text.Json;
+using System.Text.Json.Serialization;
+using Uprise.Core.Belegschaft;
+using Uprise.Core.Boden;
+using Uprise.Core.Gaeste;
+using Uprise.Core.Geld;
+using Uprise.Core.Versorgung;
+using Uprise.Core.Welt;
+using static Uprise.Core.Texte.Sprache;
+
+namespace Uprise.Core;
+
+/// <summary>Spielstand: Funde und Boden (aus Spielstand.cs ausgelagert, Code-Prüfung 0.9 D-04).</summary>
+public static partial class Spielstand
+{
+    /// <summary>Funde beim Graben (Paket Welt und Untergrund, Teil D): gegrabene Stellen „x:geschoss“, offene und ausgestellte Funde.</summary>
+    private sealed class FundeDto
+    {
+        public List<string>? Gegraben { get; set; }
+        public List<FundDto>? Offen { get; set; }
+        public List<FundDto>? Sammlung { get; set; }
+        public int NaechsteNr { get; set; } = 1;
+
+        /// <summary>Ausgestellt (Norman 22.12.2026): „raum:platz:fund“.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<string>? Plaetze { get; set; }
+
+        /// <summary>Blindgänger: Stunden, die die Baustelle noch ruht.</summary>
+        public double Ruht { get; set; }
+
+        /// <summary>Schwarzmarkt aufgeflogen: Stunden mit Ruf-Abzug.</summary>
+        public double RufMalus { get; set; }
+
+        public static FundeDto? Von(Fundbuero f) => f.Gegraben.Count == 0 && f.Offen.Count == 0 && f.Sammlung.Count == 0 && f.RuhtNochStunden == 0 && f.RufMalusNochStunden == 0 ? null : new()
+        {
+            Gegraben = f.Gegraben.Select(g => $"{g.X}:{g.Stockwerk}").ToList(),
+            Offen = f.Offen.Select(FundDto.Von).ToList(),
+            Sammlung = f.Sammlung.Select(FundDto.Von).ToList(),
+            NaechsteNr = f.NaechsteNr,
+            Plaetze = f.Plaetze.Count == 0 ? null : f.Plaetze.Select(p => $"{p.RaumId}:{p.Platz}:{p.FundNr}").ToList(),
+            Ruht = f.RuhtNochStunden,
+            RufMalus = f.RufMalusNochStunden,
+        };
+
+        public static void Laden(FundeDto? dto, Fundbuero f)
+        {
+            var gegraben = (dto?.Gegraben ?? new()).Select(s => s.Split(':'))
+                .Where(t => t.Length == 2 && int.TryParse(t[0], out _) && int.TryParse(t[1], out _))
+                .Select(t => (int.Parse(t[0]), int.Parse(t[1])));
+            var plaetze = (dto?.Plaetze ?? new()).Select(s => s.Split(':'))
+                .Where(t => t.Length == 3 && t.All(z => int.TryParse(z, out _)))
+                .Select(t => new Ausstellplatz(int.Parse(t[0]), int.Parse(t[1]), int.Parse(t[2])));
+            f.Setzen(gegraben, (dto?.Offen ?? new()).Select(x => x.Fund()), (dto?.Sammlung ?? new()).Select(x => x.Fund()), dto?.NaechsteNr ?? 1,
+                plaetze, dto?.Ruht ?? 0, dto?.RufMalus ?? 0);
+        }
+    }
+
+    private sealed class FundDto
+    {
+        public int Nr { get; set; }
+        public string Art { get; set; } = "";
+        public int X { get; set; }
+        public int Stockwerk { get; set; }
+
+        public static FundDto Von(Fund f) => new() { Nr = f.Nr, Art = f.ArtId, X = f.XM, Stockwerk = f.Stockwerk };
+
+        public Fund Fund() => new(Nr, Art, X, Stockwerk);
+    }
+
+    private sealed class BodenDto
+    {
+        public int Startzahl { get; set; }
+        public List<AbschnittDto>? Abschnitte { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<int>? Gebohrt { get; set; }
+
+        /// <summary>Aufgedeckte Felder je Meter als Bitfeld (Teil B); fehlt in alten Staenden = alles bekannt.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public Dictionary<int, ulong>? Aufgedeckt { get; set; }
+
+        /// <summary>Grundwasserspiegel in Metern unter der Bodenlinie (Teil G); fehlt = kein Grundwasser.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public double? Grundwasser { get; set; }
+    }
+
+    private sealed class AbschnittDto
+    {
+        public int Von { get; set; }
+        public int Bis { get; set; }
+        public List<SchichtDto>? Schichten { get; set; }
+    }
+
+    private sealed class SchichtDto
+    {
+        public string? Art { get; set; }
+        public double Bis { get; set; }
+    }
+}
