@@ -28,6 +28,7 @@ public partial class Uhranzeige : PanelContainer
     public event Action<int>? TempoGewaehlt;
     public event Action<bool>? BodenUmgeschaltet;
     public event Action? TruemmerRaeumenGedrueckt;
+    public event Action? DachRaeumenGedrueckt;
     public event Action? GeldGedrueckt;
     public event Action? VersorgungGedrueckt;
     public event Action? WarnungenGedrueckt;
@@ -124,7 +125,31 @@ public partial class Uhranzeige : PanelContainer
             () => BodenUmgeschaltet?.Invoke(_bodenKnopf!.ButtonPressed));
         _bodenKnopf.ToggleMode = true;
         zeile.AddChild(_bodenKnopf);
-        zeile.AddChild(Knopf(T("Trümmer räumen"), T("Alle Trümmer wegräumen (in Stufe 0.3 kostenlos)"), () => TruemmerRaeumenGedrueckt?.Invoke()));
+        _truemmerKnopf = Knopf(T("Trümmer räumen"), T("Alle Trümmer wegräumen (in Stufe 0.3 kostenlos)"), () => TruemmerRaeumenGedrueckt?.Invoke());
+        zeile.AddChild(_truemmerKnopf);
+        // Paket Wetter (Norman R33): nur sichtbar, wenn Schnee auf den Dächern liegt.
+        _dachKnopf = Knopf("", "", () => DachRaeumenGedrueckt?.Invoke());
+        _dachKnopf.Visible = false;
+        zeile.AddChild(_dachKnopf);
+    }
+
+    private readonly Button _dachKnopf;
+    private readonly Button _truemmerKnopf;
+
+    /// <summary>Paket Wetter: Platz in der Kopfleiste. „Trümmer räumen“ steht nur da, wenn es Trümmer gibt (im Sandkasten immer).</summary>
+    public void ZeigeTruemmer(bool sichtbar) => _truemmerKnopf.Visible = sichtbar;
+
+    internal Button DachKnopf => _dachKnopf;
+
+    /// <summary>„Dach räumen“ zeigen, sobald ein paar Zentimeter Schnee liegen; gelb ab der Warngrenze.</summary>
+    public void ZeigeSchnee(double cm, double kosten, double warnCm)
+    {
+        _dachKnopf.Visible = cm >= 5;
+        if (!_dachKnopf.Visible) return;
+        _dachKnopf.Text = T("Dach räumen ({0} cm)", Math.Round(cm));
+        _dachKnopf.TooltipText = T("Schnee belastet die Dächer. Räumen kostet {0} (2 € je Meter Dach) und wird auch bei knapper Kasse erledigt.", Mass.Euro(kosten));
+        if (cm >= warnCm) _dachKnopf.AddThemeColorOverride("font_color", Warngelb);
+        else _dachKnopf.RemoveThemeColorOverride("font_color");
     }
 
     public void ZeigeSpielart(Uprise.Core.Welt.Spielart art)

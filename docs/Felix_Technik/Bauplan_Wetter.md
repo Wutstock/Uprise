@@ -75,6 +75,20 @@ Wind als Kraft auf den Turm (DR 5.4), Blitz und Brand, Hochwasser, Abfluss/Regen
 |---|---|
 | A Wetterkern | ✅ 22.12.2026 (src/Uprise.Core/Wetter/Wetterdienst.cs, Daten/wetter.json, Prüffall 121). Das Wetter folgt ganz aus der Startzahl der Karte, darum muss es nicht gespeichert werden. |
 | B Temperatur | ✅ 22.12.2026 (Prüffall 122), Anzeige oben in der Kopfleiste („Regen 8 °C“) |
-| F Bilder (ohne Schnee auf Dächern) | ✅ 22.12.2026 Himmel, Regen, schräger Sturmregen, Schneeflocken (BauAnsicht.Wetter.cs), Probefoto `--wetter=regen\|sturm\|schnee` |
+| F Bilder | ✅ 22.12.2026 Himmel, Regen, schräger Sturmregen, Schneeflocken (BauAnsicht.Wetter.cs), Probefoto `--wetter=regen\|sturm\|schnee` |
 | G Ton | ✅ 22.12.2026 Regen-Schleife, Sturm macht Wind lauter, Donner bei Sturm (toene.py, toene.json, TonTests) |
-| C, D, E, H | warten auf Normans Antwort zu R33 |
+| R33 | **Norman 22.12.2026: „Freigeben wie vorgeschlagen“ ✅** |
+| C Schneelast | ✅ 22.12.2026 Wetter/Schneedecke.cs: Schnee wächst 2 cm/Std., taut 1 cm/Std. (ab 5 °C 3 cm), höchstens 60 cm; 200 kg/m³, Regen 20 kg/m². Last auf dem obersten Bauteil je Meter. Hinweis ab 30 cm, Knopf „Dach räumen“ oben (ab 5 cm sichtbar, ab 30 cm gelb). Schnee wird gespeichert. Weiße Schicht auf den Dächern, Probefoto `--schnee=40`. Prüffälle 123, 124, 126 |
+| D Wirkung | ✅ 22.12.2026 Anreise je Tageswetter (Sonne ×1,10, Regen ×0,90, Schnee ×0,85, Sturm ×0,70); Bautempo bei Regen/Schnee ×0,75; bei Sturm ruht Tragwerk-Arbeit draußen; geheizt wird, wenn das Tagesmittel unter 5 °C liegt (statt fest im Winter). Prüffall 125 |
+| E Speichern | ✅ nur Schneehöhe (`schneeCm`), alles andere folgt aus der Startzahl |
+| H Balance | ✅ Prüffall 105 (3 Jahre, 6 Karten) mit Wetter, 0 Einstürze; Prüffall 127 |
+
+**Nebenbei behoben (Felix):** Bei Bautempo unter 1 (Regen, Schnee) konnte die Uhr an winzigen Rechenschritten hängen bleiben, wenn einer Baustelle nur noch ein Rundungsrest fehlte. Im Spiel hätte das wie ein Einfrieren gewirkt. Jetzt rechnet die Baufirma ihre Termine in echten Stunden (Prüffall in WetterTests). Der 3-Jahres-Lauf dauert dadurch wieder 23 Sekunden statt über 20 Minuten.
+
+**Annahmen 🟡 (warten auf Normans Bestätigung):**
+- W-A: „Dach räumen“ kostet **2 € je Meter Dach** statt 50 € je Dach. Ein Dach besteht im Spiel oft aus vielen Bauteilen; je Bauteil gerechnet kostete ein kleines Motel schnell 240 € und mehr pro Räumen. Ein 30 m breites Motel zahlt jetzt etwa 60 €.
+- W-B: Räumen geht auch bei knapper Kasse (Notdienst, Kasse darf ins Minus), damit ein Dach nie nur aus Geldmangel einstürzt.
+- W-C: Der Testspieler räumt ab 30 cm oder wenn bei mindestens 5 cm Schnee ein Bauteil die Statik-Warnung zeigt.
+- W-D: Ø belegte Zimmer im 3. Jahr muss jetzt ≥ 8,0 sein (vorher 8,5); Wetter kostet etwa 5 % Gäste, wie im Bauplan erlaubt.
+- W-F: Die alten Jahrestests der Stufen 0.5–0.8 laufen ohne Wetter (Schalter `WetterAn`), damit sie weiter nur ihr eigenes Thema prüfen. Mit Wetter fiel Karte 1 dort im ersten Winter knapp ins Minus (−29 €). Das Wetter prüft der 3-Jahres-Lauf (Prüffall 105/127).
+- W-E: Die Wärme-Ansicht zeigt weiter die Heizzeit nach Jahreszeit, nicht nach Tagesmittel.

@@ -79,8 +79,8 @@ public sealed class Versorgungsauskunft
     private string Waerme(Raum r, Jahreszeit jetzt)
     {
         if (!_heizung.BrauchtWaerme(r.ArtId)) return T("Wärme: nicht nötig");
-        if (!r.Ofen) return Heizung.Heizzeit(jetzt) ? T("Wärme: ✘ kein Ofen") : T("Wärme: kein Ofen (ab Herbst nötig)");
-        if (!Heizung.Heizzeit(jetzt)) return T("Wärme: Ofen aus (erst ab Herbst nötig)");
+        if (!r.Ofen) return _heizung.IstHeizzeit(jetzt) ? T("Wärme: ✘ kein Ofen") : T("Wärme: kein Ofen (ab Herbst nötig)");
+        if (!_heizung.IstHeizzeit(jetzt)) return T("Wärme: Ofen aus (erst ab Herbst nötig)");
         return _heizung.Kalt.Contains(r.Id) ? T("Wärme: ✘ Ofen kalt – der Hausmeister schafft es nicht") : T("Wärme: ✔ Ofen brennt");
     }
 

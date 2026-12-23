@@ -26,11 +26,11 @@ public sealed class Anreise
     /// <param name="ruf">Ruf des Hauses (Stufe 0.6, Teil J); null = wirkt nicht.</param>
     /// <param name="hoechstesStockwerk">Oberstes fertiges Stockwerk: ab dem 2. kommen mehr Zufallsgäste (Stufe 0.9b).</param>
     public List<Ankunft> Plan(int startzahl, int tag, Jahreszeit jahreszeit, double bewertung, int haltestelleStufe, int freieStellplaetze,
-        double? ruf = null, int hoechstesStockwerk = 0)
+        double? ruf = null, int hoechstesStockwerk = 0, double wetter = 1)
     {
         var a = _regeln.Anreise;
         var z = Zufall.Fuer(startzahl, tag);
-        double f = Faktor(bewertung, jahreszeit) * (ruf is double r ? _regeln.Ruf.Gaeste(r) : 1);
+        double f = Faktor(bewertung, jahreszeit) * (ruf is double r ? _regeln.Ruf.Gaeste(r) : 1) * wetter; // wetter: Paket Wetter, Teil E
         var plan = new List<Ankunft>();
         string Klasse(double rucksackAnteil) => z.NextDouble() < rucksackAnteil ? "rucksack" : "standard";
 

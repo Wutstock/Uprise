@@ -84,6 +84,7 @@ public partial class BauAnsicht : Node2D
         if (VerformungZeigen) ZeichneVerformung();
         if (StatikAnsicht) ZeichneBodenkraefte();
         ZeichneTestlasten();
+        ZeichneSchneeAufDaechern();
         ZeichneNacht(sicht);
         ZeichneWetter(sicht);
         if (AuswahlId is { } id && Bauwerk.Finde(id) is { } auswahl)

@@ -41,6 +41,7 @@ public sealed class Wetterdienst
         if (_startzahl() != _gemerkteStartzahl || _phasen.Count == 0)
         {
             _phasen.Clear();
+            _mittel.Clear();
             _gemerkteStartzahl = _startzahl();
         }
         stunde = Math.Max(0, stunde);
@@ -67,6 +68,18 @@ public sealed class Wetterdienst
         var jz = new Kalender(stunde * 60).Jahreszeit;
         return _regeln.Grund(jz) + _regeln.TagesSchwankung * Tageskurve(stunde % 24) + _regeln.Zuschlag(Phase(stunde).Lage);
     }
+
+    /// <summary>Mittel über die 24 Stunden eines Tags (Tag ab 1): Temperatur und Anreise-Faktor (Teil E).</summary>
+    public double Tagesmittel(int tag)
+    {
+        if (_startzahl() != _gemerkteStartzahl) Phase(0); // neue Karte: Phasen und Merkliste neu
+        if (_mittel.TryGetValue(tag, out double m)) return m;
+        return _mittel[tag] = Enumerable.Range(0, 24).Average(h => Temperatur((tag - 1) * 24 + h + 0.5));
+    }
+
+    private readonly Dictionary<int, double> _mittel = new();
+
+    public double AnreiseFaktor(int tag) => Enumerable.Range(0, 24).Average(h => _regeln.Anreise(Lage((tag - 1) * 24 + h + 0.5)));
 
     /// <summary>−1 zur kühlsten Stunde, +1 zur wärmsten, dazwischen weich (Kosinus).</summary>
     public double Tageskurve(double stundeImTag)

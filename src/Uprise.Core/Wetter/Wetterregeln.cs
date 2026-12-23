@@ -26,7 +26,23 @@ public sealed class Wetterregeln
         KuehlsteStunde = d.Temperatur.KuehlsteStunde;
         WaermsteStunde = d.Temperatur.WaermsteStunde;
         SchneeHoechstens = d.Temperatur.SchneeHoechstens;
+        var w = d.Wirkung ?? new WirkungDto();
+        _anreise = Enum.GetValues<Wetterlage>().ToDictionary(l => l, l => w.Anreise.GetValueOrDefault(Schluessel(l), 1));
+        _bauTempo = Enum.GetValues<Wetterlage>().ToDictionary(l => l, l => w.BauTempo.GetValueOrDefault(Schluessel(l), 1));
+        HeizenUnter = w.HeizenUnter;
     }
+
+    private readonly Dictionary<Wetterlage, double> _anreise;
+    private readonly Dictionary<Wetterlage, double> _bauTempo;
+
+    /// <summary>Anreise-Faktor je Wetterlage (Teil E).</summary>
+    public double Anreise(Wetterlage l) => _anreise[l];
+
+    /// <summary>Bautempo je Wetterlage (Teil E).</summary>
+    public double BauTempo(Wetterlage l) => _bauTempo[l];
+
+    /// <summary>Unter diesem Tagesmittel wird auch außerhalb der Heizzeit geheizt.</summary>
+    public double HeizenUnter { get; }
 
     public static Wetterregeln Standard() => new(Datenquelle.Json<Dto>(Datenquelle.Text("wetter.json")));
 
@@ -58,6 +74,14 @@ public sealed class Wetterregeln
         public Dictionary<string, Dictionary<string, double>> Anteile { get; set; } = new();
         public Dictionary<string, int[]> PhasenStunden { get; set; } = new();
         public TemperaturDto Temperatur { get; set; } = new();
+        public WirkungDto? Wirkung { get; set; }
+    }
+
+    private sealed class WirkungDto
+    {
+        public Dictionary<string, double> Anreise { get; set; } = new();
+        public Dictionary<string, double> BauTempo { get; set; } = new();
+        public double HeizenUnter { get; set; } = double.NegativeInfinity;
     }
 
     private sealed class TemperaturDto

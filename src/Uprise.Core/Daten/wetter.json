@@ -21,5 +21,14 @@
     "wetter": { "sonne": 2, "regen": -3, "schnee": -4, "sturm": -2 },
     "schneeHoechstens": 1
   },
-  "_temperatur": "Grundwert je Jahreszeit + Tageskurve (±5 °C, kühlster Punkt 5 Uhr, wärmster 15 Uhr) + Zuschlag je Wetter. Schnee über 1 °C fällt als Regen."
+  "_temperatur": "Grundwert je Jahreszeit + Tageskurve (±5 °C, kühlster Punkt 5 Uhr, wärmster 15 Uhr) + Zuschlag je Wetter. Schnee über 1 °C fällt als Regen.",
+  "schnee": { "cmJeStunde": 2, "hoechstensCm": 60, "dichteKgM3": 200, "tauenCmJeStunde": 1, "tauenWarmCmJeStunde": 3, "warmAb": 5,
+              "regenKgM2": 20, "warnCm": 30, "raeumenEuroJeMeter": 2, "lastSchrittCm": 5 },
+  "_schnee": "Teil C/D (Norman R33 22.12.2026: „Freigeben wie vorgeschlagen“): Schnee wächst bei Schneefall auf allen Dachflächen, taut über 0 °C (über 5 °C schneller). Last = Höhe × Dichte (60 cm = 120 kg/m²), dazu 20 kg/m² Wasser, solange es regnet. Warnung ab 30 cm. „Dach räumen“ räumt alle Dächer, 2 € je Meter Dach (Bauplan sagte 50 € je Dach; ein Dach besteht oft aus vielen Bauteilen, darum je Meter: Leyla 22.12.). Annahmen 🟡.",
+  "wirkung": {
+    "anreise": { "sonne": 1.10, "regen": 0.90, "schnee": 0.85, "sturm": 0.70 },
+    "bauTempo": { "sonne": 1.0, "regen": 0.75, "schnee": 0.75, "sturm": 1.0 },
+    "heizenUnter": 5
+  },
+  "_wirkung": "Teil E (Norman R33): Anreise × Faktor im Tagesmittel des Wetters; Sturm stoppt Arbeiten am Tragwerk über der Erde (Ausbau innen und Keller gehen weiter), Regen und Schnee machen alle Baustellen langsamer; liegt das Tagesmittel unter 5 °C, wird auch außerhalb von Herbst und Winter geheizt. Annahmen 🟡."
 }

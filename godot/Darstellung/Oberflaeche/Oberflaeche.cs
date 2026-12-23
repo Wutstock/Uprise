@@ -72,6 +72,10 @@ public partial class Oberflaeche : CanvasLayer
     public event Action<int>? TempoGewaehlt { add => _uhr.TempoGewaehlt += value; remove => _uhr.TempoGewaehlt -= value; }
     public event Action<bool>? BodenUmgeschaltet { add => _uhr.BodenUmgeschaltet += value; remove => _uhr.BodenUmgeschaltet -= value; }
     public event Action? TruemmerRaeumenGedrueckt { add => _uhr.TruemmerRaeumenGedrueckt += value; remove => _uhr.TruemmerRaeumenGedrueckt -= value; }
+    public event Action? DachRaeumenGedrueckt { add => _uhr.DachRaeumenGedrueckt += value; remove => _uhr.DachRaeumenGedrueckt -= value; }
+    public void ZeigeSchnee(double cm, double kosten, double warnCm) => _uhr.ZeigeSchnee(cm, kosten, warnCm);
+    public void ZeigeTruemmer(bool sichtbar) => _uhr.ZeigeTruemmer(sichtbar);
+    internal Button DachKnopf => _uhr.DachKnopf;
     /// <summary>„Zur Stelle“ aus der Warnkarte oder aus den Problemen der Verwaltung (Meter).</summary>
     public event Action<double, double>? ZurStelle
     {

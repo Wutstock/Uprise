@@ -464,7 +464,9 @@ public sealed class Baufirma : ISpielsystem
         get
         {
             var aktiv = InArbeit;
-            return aktiv.Count == 0 ? double.PositiveInfinity : aktiv.Min(Noetig);
+            double tempo = Tempo();
+            // In echten Stunden: bei Tempo unter 1 (Regen, Schnee) dauert ein Schritt länger.
+            return aktiv.Count == 0 || tempo <= 0 ? double.PositiveInfinity : aktiv.Min(Noetig) / tempo;
         }
     }
 
@@ -477,6 +479,9 @@ public sealed class Baufirma : ISpielsystem
     public bool ImKeller(Bauauftrag a) =>
         (a.RaumId is int id && _plan.Finde(id) is { Stockwerk: < 0 }) || a.Aktuell?.Teil is { } t && Math.Min(t.Start.Y, t.Ende.Y) < 0;
 
+    /// <summary>Arbeitet der Auftrag gerade an einem Bauteil über der Erde (bei Sturm ruht das, Paket Wetter Teil E)?</summary>
+    public bool AmTragwerkDraussen(Bauauftrag a) => a.Aktuell?.Teil is { } t && Math.Min(t.Start.Y, t.Ende.Y) >= 0;
+
     /// <summary>Bautempo aus Mini-Techs (R17-1), 1 = normal; setzt die Spielwelt.</summary>
     public Func<double> Tempo { get; set; } = () => 1;
 
@@ -487,7 +492,9 @@ public sealed class Baufirma : ISpielsystem
         {
             var aktiv = InArbeit;
             if (aktiv.Count == 0) break; // alles ruht (Blindgänger im Keller)
-            double schritt = Math.Min(rest, aktiv.Min(Noetig));
+            double noetig = aktiv.Min(Noetig);
+            // Fehlt nur noch ein Rundungsrest, gilt der Schritt als fertig (sonst kleben Uhr und Baufirma an winzigen Schritten).
+            double schritt = noetig - rest <= Genauigkeit ? noetig : rest;
             foreach (var a in aktiv) a.StundenImSchritt += schritt;
             rest -= schritt;
             bool etwas = false;
