@@ -14,7 +14,7 @@ namespace Uprise.Core.Welt;
 /// die Uhr mit allen Spielsystemen und den Kalender. Das Bauwerk bleibt dasselbe Objekt; ein neues Spiel
 /// oder Laden setzt es neu auf, damit Ansicht und Werkzeuge verbunden bleiben.
 /// </summary>
-public sealed class Spielwelt
+public sealed partial class Spielwelt
 {
     private readonly Startwerte _start;
 
@@ -242,33 +242,6 @@ public sealed class Spielwelt
     /// <summary>Eigene Zimmerpreise gibt es nach der Forschung „Buchhaltung 1“ (Zahlenpaket 11).</summary>
     public bool PreiseEinstellbar => Art == Spielart.Motel && Forschung.Erforscht("buchhaltung1");
 
-    /// <summary>Preis einer Zimmerart setzen; false mit Grund, wenn es noch nicht geht.</summary>
-    public bool PreisSetzen(string art, double euro, out string? grund)
-    {
-        grund = PreiseEinstellbar ? null : Texte.Sprache.T("Eigene Preise gibt es nach der Forschung „Buchhaltung 1“.");
-        if (grund is not null) return false;
-        Gaeste.Markt.PreisSetzen(art, euro);
-        Gaeste.PreiseGeaendert();
-        return true;
-    }
-
-    /// <summary>Darf dieses Material fuer dieses Bauteil gebaut werden? Im Motel erst nach der Forschung (Annahme F-A1:
-    /// Fundamente aus Stein gehen immer, sonst waere die Moorlinse am Anfang nicht zu bebauen).</summary>
-    public bool MaterialErforscht(string materialId, BauteilArt art) =>
-        Art != Spielart.Motel || art == BauteilArt.Fundament || Forschung.MaterialFrei(materialId);
-
-    /// <summary>Upgrade-Werkzeug (Normans Test 0.9, T-195): Preis, Statik und ob das Material schon erforscht ist.</summary>
-    public Aufwertungsangebot Aufwertung(int teilId, string materialId)
-    {
-        var a = Baufirma.Aufwertung(teilId, materialId);
-        if (a.Erlaubt && a.Teil is { } t && !MaterialErforscht(materialId, t.Art))
-            a = a with { Grund = T("Braucht die Forschung „{0}“ (Taste R).", Forschung.FuerMaterial(materialId)?.Name ?? materialId) };
-        return a;
-    }
-
-    /// <summary>Ein Bauteil in einem besseren Material neu bauen lassen (T-195).</summary>
-    public bool Aufwerten(int teilId, string materialId, out string? grund) => Baufirma.Aufwerten(Aufwertung(teilId, materialId), out grund);
-
     /// <summary>Gaeste: Anreise, Rezeption, Zimmer, Abreise (Bauplan 0.4, Abschnitt 11).</summary>
     public Gaestesystem Gaeste { get; }
 
@@ -299,175 +272,8 @@ public sealed class Spielwelt
         set => Bewertung.RufSetzen(value);
     }
 
-    /// <summary>Probebohrung im Motel: kostet Geld (Bauplan 0.4; im Sandkasten frei). Wo schon gebohrt wurde, kostet sie nichts.
-    /// Ergebnis: true = neu gebohrt; false mit Grund = zu wenig Geld; false ohne Grund = war schon gebohrt.</summary>
-    public bool Bohren(int meter, out string? grund)
-    {
-        grund = null;
-        if (Bauwerk.Boden.Gebohrt.Contains(meter)) return false;
-        if (!Kasse.Bezahlen(Buchungsgruppe.Bau, Texte.Sprache.T("Probebohrung bei {0} m", meter), Betriebskosten.Saetze.Probebohrung, out grund)) return false;
-        return Bauwerk.Grundstueck.Bohren(meter, (int)Bauwerk.Regeln.BohrtiefeM);
-    }
-
     /// <summary>Forschung fuer das Bodengutachten (Paket Welt und Untergrund, Teil C).</summary>
     public const string GutachtenForschung = "bodengutachten";
-
-    /// <summary>Streifen (von/bis Meter), den ein Gutachten an dieser Stelle aufdeckt.</summary>
-    public (int Von, int Bis) GutachtenStreifen(int meter)
-    {
-        int b = Betriebskosten.Saetze.GutachtenBreiteM;
-        int von = Math.Clamp(meter, 0, Bauwerk.Grundstueck.BreiteMeter - 1) / b * b;
-        return (von, Math.Min(Bauwerk.Grundstueck.BreiteMeter, von + b));
-    }
-
-    /// <summary>
-    /// Bodengutachten: deckt einen 5-m-Streifen bis 15 m Tiefe auf (150 €, braucht die Forschung). Ergebnis wie
-    /// <see cref="Bohren"/>: true = aufgedeckt; false mit Grund = nicht moeglich; false ohne Grund = war schon bekannt.
-    /// </summary>
-    public bool Gutachten(int meter, out string? grund)
-    {
-        grund = null;
-        if (Art == Spielart.Motel && !Forschung.Erforscht(GutachtenForschung))
-        {
-            grund = Texte.Sprache.T("Ein Bodengutachten braucht zuerst die Forschung „{0}“.", Forschung.Regeln.Finde(GutachtenForschung)?.Name ?? GutachtenForschung);
-            return false;
-        }
-        var (von, bis) = GutachtenStreifen(meter);
-        int tiefe = Betriebskosten.Saetze.GutachtenTiefeM;
-        bool unbekannt = false;
-        for (int m = von; m < bis && !unbekannt; m++)
-            for (int t = 0; t < tiefe && !unbekannt; t++) unbekannt = !Bauwerk.Boden.IstAufgedeckt(m, t);
-        if (!unbekannt) return false;
-        if (Art == Spielart.Motel && !Kasse.Bezahlen(Buchungsgruppe.Bau, Texte.Sprache.T("Bodengutachten {0}–{1} m", von, bis),
-                Betriebskosten.Saetze.Bodengutachten, out grund)) return false;
-        Bauwerk.Grundstueck.Aufdecken(von, bis, 0, tiefe);
-        return true;
-    }
-
-    /// <summary>
-    /// Raum abreissen: 30 % des Ausbaus zurueck (Annahme A4), das Tragwerk bleibt. Lag er zwischen zwei Raeumen, bleibt an
-    /// seiner Stelle ein leerer Flur stehen, kostenlos, statt eines Lochs im Haus (Norman 10.12.2026, T-56).
-    /// </summary>
-    public bool RaumAbreissen(int id)
-    {
-        var raum = Raumplan.Finde(id);
-        bool luecke = raum is not null && !raum.ImBau && Raumplan.Eingebettet(raum);
-        double zurueck = Raumplan.Abreissen(id);
-        if (zurueck < 0 || raum is null) return false;
-        if (luecke)
-            Raumplan.Einsetzen(new Raum(Raumplan.NaechsteId, Raumplan.LueckenArt, raum.VonM, raum.BisM, raum.Stockwerk,
-                Zustand: raum.Zustand, Zwischendecke: raum.Zwischendecke));
-        if (raum.Zwischendecke) zurueck += Baufirma.ZwischendeckePreis(raum) * Leitungen.Regeln.AbrissErstattung;
-        Kasse.Buchen(Buchungsgruppe.Bau, Texte.Sprache.T("Abriss {0}", Raumplan.Katalog[raum.ArtId].Name), zurueck);
-        return true;
-    }
-
-    /// <summary>Leitung abreissen: 30 % des Preises zurueck (Bauplan 0.5, 4.3).</summary>
-    public bool LeitungAbreissen(int id)
-    {
-        var l = Leitungen.Finde(id);
-        double zurueck = Leitungen.Abreissen(id);
-        if (zurueck < 0 || l is null) return false;
-        Kasse.Buchen(Buchungsgruppe.Bau, Texte.Sprache.T("Abriss {0}", Leitungen.Regeln[l.MaterialId].Name), zurueck);
-        return true;
-    }
-
-    private void Tagesabschluss(Kalender heute, List<Meldung> meldungen)
-    {
-        if (Art != Spielart.Motel) return;
-        Instandhaltung.Altern(1);
-        Hausmeistern();
-        if (Personal.Anzahl("hausmeister") > 0) Versorgung.Hausmeistern();
-        meldungen.AddRange(Versorgung.MeldungenAbholen());
-        var belegtGestern = Gaeste.BelegteZimmer;
-        Verschmutzen(heute, belegtGestern, meldungen);
-        Betriebskosten.Nacht(heute.Tag - 1, belegtGestern.Select(Raumplan.Finde).OfType<Raum>());
-        Bewertung.Tagesabschluss(heute.Tag - 1);
-        Gaeste.NeuerTag(heute, meldungen);
-        var feuer = Heizung.NeuerTag(Gestern.Jahreszeit, heute.Jahreszeit, belegtGestern, Gaeste.BelegteZimmer,
-            Personal.Anzahl("hausmeister"), Zufall.Fuer(Bauwerk.Boden.Startzahl, heute.Tag, -2), meldungen);
-        foreach (var r in feuer) Gaeste.FeuerImZimmer(r.Id, heute.Tag);
-        Forschung.Tagesabschluss(0, Bauwerk.Bauteile.GroupBy(b => b.MaterialId)
-            .ToDictionary(g => g.Key, g => g.Sum(b => b.LaengeMeter)), meldungen, Forschungsrate);
-        StimmungFolgen(meldungen);
-        Kasse.Verdichten(heute.Tag - 1);
-        Pleite.Tagesabschluss(meldungen);
-    }
-
-    /// <summary>R28-2: Was im Gebäude steckt, zum Baupreis (Tragwerk, Räume mit Ausbau und Fenstern, fertige Leitungen).</summary>
-    public IReadOnlyList<(string Name, double Euro)> Anlagewerte() => new[]
-    {
-        (Texte.Sprache.T("Tragwerk"), Bauwerk.Bauteile.Sum(b => Bauwerk.Katalog.Berechne(b).PreisEuro)),
-        (Texte.Sprache.T("Räume"), Raumplan.Raeume.Where(r => !r.ImBau && !r.Kaputt).Sum(r => Raumplan.Kosten(r))),
-        (Texte.Sprache.T("Leitungen"), Leitungen.Alle.Where(l => l.Fertig).Sum(Leitungen.Preis)),
-    };
-
-    /// <summary>R28-2: Kontenblatt für den Reiter „Konten“ (Zeitraum von Tag bis Tag).</summary>
-    public Kontenblatt Konten(int vonTag, int bisTag) => Kontenblatt.Erstellen(Kasse, Kredit.Schuld, Anlagewerte(), vonTag, bisTag);
-
-    /// <summary>R28-1: Zwischenabrechnung (alle 4 Stunden): Anteil der Tageskosten, Zimmer anteilig, fertige Essen.</summary>
-    private void Abrechnen(int tag, double bisMinute, double anteil)
-    {
-        if (Art != Spielart.Motel) return;
-        Betriebskosten.Anteil(tag, bisMinute / Kalender.MinutenJeTag - anteil, bisMinute / Kalender.MinutenJeTag);
-        Gaeste.Zwischenabrechnung(tag, bisMinute, anteil);
-    }
-
-    /// <summary>Stufe 0.6, Teil E: Überlastungstage zählen; Warnung nach 4 Tagen, Kündigung nach 7.</summary>
-    private void StimmungFolgen(List<Meldung> meldungen)
-    {
-        foreach (var (k, folge) in Stimmungsfolgen.Tagesabschluss(Personal.Team.Select(m => (m, Stimmung(m))).ToList()))
-        {
-            string rolle = Personal.Regeln.Rolle(k.Rolle).Name;
-            if (folge == Stimmungsfolge.Kuendigung)
-            {
-                Personal.Entlassen(k.Id);
-                meldungen.Add(new Meldung(Meldungsart.Warnung, Texte.Sprache.T("{0} ({1}) hat gekündigt: {2} Tage am Stück überlastet.", k.Name, rolle,
-                    Stimmungsfolgen.Regeln.KuendigungAbTag)));
-            }
-            else meldungen.Add(new Meldung(Meldungsart.Hinweis, Texte.Sprache.T("{0} ({1}) ist seit {2} Tagen überlastet und denkt an Kündigung.", k.Name, rolle,
-                Stimmungsfolgen.Regeln.WarnungAbTag)));
-        }
-    }
-
-    /// <summary>Stufe 0.6, Teile A–C: Räume verschmutzen, eigene Kräfte putzen, die Firma (falls gebucht) den Rest; der Müll
-    /// kommt in die Sammelstelle, die Müllabfuhr holt ihn an ihrem Tag.</summary>
-    private void Verschmutzen(Kalender heute, IReadOnlySet<int> belegtGestern, List<Meldung> meldungen)
-    {
-        var bad = Gaeste.Markt.BadZuteilung();
-        var offene = Gaeste.Imbisse.Offene();
-        var schmutzig = Sauberkeit.Verschmutzen(belegtGestern, r => Uprise.Core.Gaeste.Imbissreichweite.IstEssen(r.ArtId)
-            ? belegtGestern.Count(id => Raumplan.Finde(id) is { } z && Gaeste.Imbisse.Fuer(z, offene)?.Id == r.Id)
-            : bad.Count(z => z.Value == r.Id && belegtGestern.Contains(z.Key)));
-        var geputzt = Reinigung.Putzen(Personal.Team).Concat(Sauberkeit.FirmaPutzt()).Distinct().ToList();
-        Muell.Tragen(geputzt, Sauberkeit);
-        if (Muell.Abfuhr(heute.Tag) is double abfuhr)
-            Kasse.Buchen(Buchungsgruppe.Dienstleister, Texte.Sprache.T("Müllabfuhr"), -abfuhr * Schwierigkeit.Kosten, null, heute.Tag - 1);
-        foreach (var r in schmutzig.Where(r => Sauberkeit.Stufe(r.Id) == Betrieb.Sauberkeitsstufe.Schmutzig))
-            meldungen.Add(new Meldung(Meldungsart.Hinweis, Texte.Sprache.T("{0} ist schmutzig – die Gäste beschweren sich.", Raumplan.Katalog[r.ArtId].Name),
-                (r.VonM + r.BisM) / 2.0, r.BodenM(Raumplan.Katalog.RaumhoeheM) + 1));
-    }
-
-    /// <summary>Jeder Hausmeister bessert den schlechtesten Raum um 2 % am Tag aus (× Qualitaet; Zahlenpaket 10).
-    /// Kaputte Raeume repariert er nicht, die braucht die Baufirma.</summary>
-    private void Hausmeistern()
-    {
-        foreach (var h in Personal.Team.Where(m => m.Rolle == "hausmeister"))
-        {
-            var raum = Raumplan.Raeume.Where(r => !r.Kaputt && !r.ImBau && r.Zustand < 1).MinBy(r => r.Zustand);
-            if (raum is null) return;
-            Raumplan.Aendern(raum with { Zustand = Math.Min(1, raum.Zustand + Personal.Regeln.HausmeisterJeTag * Personal.Regeln.Qualitaet(h)
-                * Stimmungsfolgen.Faktor(Stimmung(h))) });
-        }
-    }
-
-    private void Jahreszeitabschluss(Kalender neu, List<Meldung> meldungen)
-    {
-        if (Art != Spielart.Motel) return;
-        Kredit.ZinsenBuchen(neu.Tag - 1);
-        Berichte.Jahreszeitabschluss(neu);
-        Personal.NeueBewerber(neu);
-    }
 
     public Bauwerk Bauwerk { get; }
 
@@ -565,68 +371,6 @@ public sealed class Spielwelt
     /// <summary>Texte zu Strom, Wasser und Waerme fuer Infofenster und Kontextmenue.</summary>
     public Versorgungsauskunft Auskunft { get; }
 
-    /// <summary>Holzofen ausbauen (Kontextmenue Raum): sofort, ohne Erstattung.</summary>
-    public bool OfenAusbauen(int raumId)
-    {
-        if (Raumplan.Finde(raumId) is not { Ofen: true } r) return false;
-        Raumplan.Aendern(r with { Ofen = false });
-        return true;
-    }
-
-    /// <summary>
-    /// Raum reparieren (Normans Test 0.8, T-187): fehlt die Decke darüber (eingestürzt), gibt die Spielwelt sie gleich mit in
-    /// Auftrag – im Material der Nachbardecke, sonst Holz. <paramref name="hinweis"/> sagt, was mit der Decke passiert ist.
-    /// Gibt die Reparaturkosten zurück, -1 mit Grund, wenn es nicht geht.
-    /// </summary>
-    public double RaumReparieren(int raumId, out string? grund, out string? hinweis)
-    {
-        hinweis = null;
-        if (Raumplan.Finde(raumId) is not { ImBau: false } raum)
-        {
-            grund = T("Den Raum gibt es nicht mehr.");
-            return -1;
-        }
-        double euro = Instandhaltung.Reparieren(raum, out grund);
-        if (euro < 0) return -1;
-        int hoehe = raum.DeckeM(Raumplan.Katalog.RaumhoeheM), y = hoehe * Punkt.ViertelJeMeter;
-        // Stützen/Wände, die bis zu dieser Höhe reichen: die neue Decke läuft bis zur nächsten (höchstens 1 m weiter), sonst hinge sie in der Luft.
-        var auflager = Bauwerk.Bauteile.Concat(Baufirma.GeplanteTeile)
-            .Where(b => b.IstSenkrecht && Math.Max(b.Start.Y, b.Ende.Y) == y).Select(b => b.Start.X).ToList();
-        foreach (var (lueckeVon, lueckeBis) in Raumplan.DeckenLuecken(raum.VonM, raum.BisM, hoehe, Baufirma.GeplanteTeile))
-        {
-            int von = auflager.Where(x => x <= lueckeVon && x >= lueckeVon - Punkt.ViertelJeMeter).DefaultIfEmpty(lueckeVon).Max();
-            int bis = auflager.Where(x => x >= lueckeBis && x <= lueckeBis + Punkt.ViertelJeMeter).DefaultIfEmpty(lueckeBis).Min();
-            string material = Bauwerk.Bauteile.Where(b => b.Art == BauteilArt.Decke && b.Start.Y == y)
-                .OrderBy(b => Math.Min(Math.Abs(b.Start.X - von), Math.Abs(b.Ende.X - bis))).Select(b => b.MaterialId).FirstOrDefault() ?? "holz";
-            hinweis = Baufirma.Teil(BauteilArt.Decke, material, new Punkt(von, y), new Punkt(bis, y), out var g) is null
-                ? T("Die fehlende Decke darüber ging nicht: {0}", g ?? "")
-                : T("Die fehlende Decke darüber ist mit in Auftrag.");
-        }
-        return euro;
-    }
-
-    /// <summary>Technik nachrüsten (Bauplan 0.8 Teil B): Platz, Voraussetzung, Geld; nur in einem fertigen Technikraum.</summary>
-    public bool Einbauen(int raumId, string artId, out string? grund)
-    {
-        grund = Raumplan.Finde(raumId) is not { ImBau: false } r ? T("Der Raum ist noch nicht fertig.") : null;
-        return grund is null && Einbauten.Einbauen(Raumplan.Finde(raumId)!, artId, Kasse, out grund);
-    }
-
-    /// <summary>Einbau oder Zimmerteil eine Stufe höher (Bauplan 0.8 Teile B, C); Zimmer nur, wenn gerade niemand darin wohnt (P3).</summary>
-    public bool Aufruesten(int raumId, string artId, out string? grund)
-    {
-        if (Raumplan.Finde(raumId) is not { ImBau: false } r)
-        {
-            grund = T("Der Raum ist noch nicht fertig.");
-            return false;
-        }
-        return Einbauten.Aufruesten(r, artId, Kasse, Gaeste.BelegteZimmer.Contains(raumId), out grund);
-    }
-
-    /// <summary>Warum ein Teil gerade nicht aufgerüstet werden kann (null = es geht).</summary>
-    public string? AufruestenGrund(int raumId, string artId) => Raumplan.Finde(raumId) is { ImBau: false } r
-        ? Einbauten.AufruestenGrund(r, artId, Gaeste.BelegteZimmer.Contains(raumId)) : T("Der Raum ist noch nicht fertig.");
-
     /// <summary>Kalender eine Minute vor jetzt; im Tagesabschluss (0:00) ist das der gestrige Tag.</summary>
     private Kalender Gestern => new(Math.Max(0, Bauwerk.Spielminuten - 1));
 
@@ -656,135 +400,15 @@ public sealed class Spielwelt
     /// <summary>Anzeige fuer die Uhr: im Motel mit Jahreszeit, im Sandkasten nur Tag und Uhrzeit.</summary>
     public string Uhrzeit => Art == Spielart.Motel ? Kalender.Anzeige : Zeit.Uhrzeit;
 
-    /// <summary>Neues Motelspiel: 30-m-Grundstueck mit Moorlinse, Startmotel, Fruehling Tag 1, 8:00, Startgeld nach Schwierigkeit.</summary>
-    /// <param name="name">Name des Hauses aus dem Hauptmenue; leer = Zufallsvorschlag (T-40).</param>
-    /// <param name="fundament">Fundament-Modus (Norman 11.12.2026, T-118): kein eigenes Speichern und Laden.</param>
-    public void NeuesMotel(int startzahl, Schwierigkeit? grad = null, string? name = null, bool fundament = false)
-    {
-        Leeren();
-        FundamentModus = fundament;
-        SpielKennung = NeueKennung();
-        Hotelname = Welt.Hotelname.Bereinigen(name, NamensVorschlag(startzahl));
-        GradSetzen(grad ?? Schwierigkeit.Normal());
-        Kasse.Leeren(Schwierigkeit.Startgeld, unbegrenzt: false);
-        Pleite.OhnePleite = Schwierigkeit.OhnePleite;
-        Bauwerk.Grundstueck.BodenSetzen(Startmotel.Grundstueck(_start, startzahl));
-        Startmotel.Bauen(Bauwerk, _start);
-        Startmotel.Abnutzen(Bauwerk, _start);
-        Startmotel.RaeumeEinrichten(Raumplan, _start);
-        Versorgung.Haus.Setzen(Startmotel.HausanschlussOrt(_start));
-        Startmotel.LeitungenVerlegen(Leitungen, _start);
-        Heizung.OefenEinbauen();
-        Personal.Startteam(_start.Startteam);
-        Personal.NeueBewerber(Kalender);
-        Beginnen(Spielart.Motel);
-        Gaeste.Beginnen();
-    }
-
     /// <summary>Warnsymbol oben: ausgeblendete Probleme (T-45).</summary>
     public Hilfe.Warnliste Warnungen { get; } = new();
 
     /// <summary>Name des eigenen Hauses, oben links angezeigt (Norman 09.12.2026, T-40).</summary>
     public string Hotelname { get; private set; } = Welt.Hotelname.Ohne;
 
-    /// <summary>Zufallsvorschlag fuer den Namen („Pension Seeblick“).</summary>
-    public string NamensVorschlag(int zahl) => Welt.Hotelname.Vorschlag(_start, zahl);
-
-    /// <summary>Name nach dem Laden setzen (alte Staende ohne Namen heissen „Motel“).</summary>
-    public void HotelnameSetzen(string? name) => Hotelname = Welt.Hotelname.Bereinigen(name, Welt.Hotelname.Ohne);
-
-    /// <summary>Leerer Bau-Sandkasten wie in Stufe 0.3 (64 m, Fels).</summary>
-    public void Sandkasten()
-    {
-        Leeren();
-        SpielKennung = NeueKennung();
-        Bauwerk.Grundstueck.BodenSetzen(Bodenkarte.Einheitlich(Bauwerk.Regeln.Bodenarten[^1].Id));
-        Kasse.Leeren(0, unbegrenzt: true);
-        Versorgung.Haus.Setzen(new Punkt(0, Raster.StockwerkMeter * Punkt.ViertelJeMeter));
-        Beginnen(Spielart.Sandkasten);
-    }
-
-    /// <summary>Nach dem Laden eines Spielstands (<see cref="Spielstand"/>).</summary>
-    public void Geladen(Spielart art, Schwierigkeit grad, bool fundament = false)
-    {
-        GradSetzen(grad);
-        FundamentModus = fundament && art == Spielart.Motel;
-        if (art == Spielart.Motel)
-        {
-            Personal.Startteam(_start.Startteam); // aeltere Staende ohne Personal; Spielstand setzt danach das echte Team
-            Personal.NeueBewerber(Kalender);
-        }
-        Beginnen(art);
-        Gaeste.Beginnen();
-        Technik.Neu();
-    }
-
-    private void GradSetzen(Schwierigkeit grad)
-    {
-        Schwierigkeit = grad;
-        Kredit.Grad = grad;
-        Betriebskosten.Grad = grad;
-        Pleite.Grad = grad;
-        Gaeste.Zahlungsfaktor = grad.Zahlungsbereitschaft;
-        Gaeste.Ansprueche = grad.Ansprueche;
-    }
-
-    /// <summary>
-    /// Fundament-Modus (Norman 11.12.2026, T-118): Das Spiel speichert nur selbst, der Spieler kann weder speichern noch
-    /// einen alten Stand laden – jede Entscheidung bleibt stehen. Nur im Motelspiel.
-    /// </summary>
-    public bool FundamentModus { get; private set; }
-
     /// <summary>
     /// Kurze Kennung des Spiels (T-131): Alle Spielstaende eines Spiels – eigene, automatische, Schnellspeicher – liegen
     /// zusammen. Neu bei „Neues Spiel“ und „Sandkasten“, beim Laden aus dem Stand.
     /// </summary>
     public string SpielKennung { get; private set; } = NeueKennung();
-
-    public void SpielKennungSetzen(string? kennung) => SpielKennung = string.IsNullOrWhiteSpace(kennung) ? "alt" : kennung;
-
-    private static string NeueKennung() => Guid.NewGuid().ToString("N")[..6];
-
-    private void Leeren()
-    {
-        FundamentModus = false;
-        Warnungen.Leeren();
-        Bauwerk.Leeren(1, 1, 1);
-        Raumplan.Leeren();
-        Baufirma.Leeren();
-        Leitungen.Leeren();
-        Versorgung.SicherungenSetzen(Array.Empty<int>());
-        Heizung.KaltSetzen(Array.Empty<int>());
-        Sauberkeit.Leeren();
-        Reinigung.Leeren();
-        Muell.Leeren();
-        Stimmungsfolgen.Leeren();
-        Verlauf.Leeren();
-        Kredit.Setzen(0);
-        Pleite.Zuruecksetzen();
-        Berichte.Leeren();
-        Personal.Leeren();
-        Forschung.Leeren();
-        Gaeste.Leeren();
-        Meilensteine.Zuruecksetzen();
-        Raumanzeigen.Zuruecksetzen();
-        Gaeste.Markt.PreiseSetzen(Array.Empty<KeyValuePair<string, double>>());
-        Bewertung.Leeren();
-        Aussenanlagen.Setzen(0, 0, false);
-        Bauwerk.Spielminuten = Bauwerk.Regeln.StartStunde * 60;
-    }
-
-    private void Beginnen(Spielart art)
-    {
-        Art = art;
-        Gaeste.Aktiv = art == Spielart.Motel;
-        Gaeste.RufWirkt = art == Spielart.Motel;
-        Forschung.AllesFrei = art != Spielart.Motel;
-        Raumplan.PauschalSetzen(art == Spielart.Sandkasten);
-        Baufirma.Sofort = art == Spielart.Sandkasten;
-        Zeit.Zuruecksetzen();
-        Zeit.SetzeTempo(0);
-        Zeit.NachAenderung();
-        Neubeginn?.Invoke();
-    }
 }
