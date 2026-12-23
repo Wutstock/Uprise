@@ -30,6 +30,12 @@ public static class Probefoto
             _ = EingabeprobeUndEnde(szene, pfad);
             return true;
         }
+        // --zeichenmessung=Stockwerke: Zeichenzeit bei einem großen Turm messen (Code-Prüfung 0.9, D-03).
+        if (int.TryParse(args.FirstOrDefault(a => a.StartsWith("--zeichenmessung="))?["--zeichenmessung=".Length..], out int messStock))
+        {
+            _ = Zeichenmessung.Laufen(szene, messStock);
+            return true;
+        }
         if (pfad is null) return false;
         string? motel = args.FirstOrDefault(a => a.StartsWith("--motel="))?["--motel=".Length..];
         if (int.TryParse(motel, out int startzahl)) szene.NeuesMotel(startzahl);

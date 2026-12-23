@@ -73,7 +73,7 @@ public partial class BauAnsicht
     {
         if (Gaeste is not { Aktiv: true } || Raeume is null || PersonalZahl is null || Kamera is null) return;
         int h = Raeume.Katalog.RaumhoeheM;
-        foreach (var r in Raeume.Raeume.Where(r => r.Benutzbar && Arbeitsplaetze.ContainsKey(r.ArtId)))
+        foreach (var r in Raeume.Raeume.Where(r => r.Benutzbar && Arbeitsplaetze.ContainsKey(r.ArtId) && ImBild(r)))
         {
             var (rolle, farbe, plaetze) = Arbeitsplaetze[r.ArtId];
             var f = RaumFlaeche(r.VonM, r.BisM, r.Stockwerk, h);

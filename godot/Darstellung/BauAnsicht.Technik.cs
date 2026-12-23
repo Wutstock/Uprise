@@ -23,6 +23,7 @@ public partial class BauAnsicht
         foreach (var r in Raeume.Raeume)
         {
             var f = RaumFlaeche(r.VonM, r.BisM, r.Stockwerk, h);
+            if (!_sicht.Intersects(f)) continue;
             if (r.Stockwerk < 0)
             {
                 // Erdreich ringsum, darin die Kellerwand (0,25 m).

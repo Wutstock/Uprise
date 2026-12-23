@@ -23,9 +23,9 @@ public partial class BauAnsicht
         if (Gaeste is not { Aktiv: true } || Raeume is null) return;
         int h = Raeume.Katalog.RaumhoeheM;
         var belegt = Gaeste.BelegteZimmer;
-        foreach (var r in Raeume.Raeume.Where(r => Raeume.Katalog[r.ArtId].IstZimmer && r.Benutzbar))
+        foreach (var r in Raeume.Raeume.Where(r => Raeume.Katalog[r.ArtId].IstZimmer && r.Benutzbar && ImBild(r)))
             ZeichneBelegtZeichen(RaumFlaeche(r.VonM, r.BisM, r.Stockwerk, h), belegt.Contains(r.Id));
-        foreach (var r in Raeume.Raeume.Where(r => belegt.Contains(r.Id) && !r.ImBau))
+        foreach (var r in Raeume.Raeume.Where(r => belegt.Contains(r.Id) && !r.ImBau && ImBild(r)))
         {
             var f = RaumFlaeche(r.VonM, r.BisM, r.Stockwerk, h);
             // Türklinke in Hüfthöhe (1,1 m), Hänger hängt darunter, knapp innen an der rechten Wand.

@@ -45,8 +45,10 @@ public partial class BauAnsicht : Node2D
     public override void _Draw()
     {
         if (Bauwerk is null || Kamera is null) return;
+        long beginn = System.Diagnostics.Stopwatch.GetTimestamp();
         WarntGerade = false;
         var sicht = SichtbarerBereich();
+        _sicht = sicht;
         ZeichneUmgebung(sicht);
         ZeichneBodenschichten(sicht);
         if (RasterZeigen) ZeichneRaster(sicht);
@@ -60,6 +62,7 @@ public partial class BauAnsicht : Node2D
         // Fundamente zuerst (im Boden), Decken zuletzt, damit Stuetzen darunter hinter der Deckenplatte verschwinden.
         foreach (var b in Bauwerk.Bauteile.OrderBy(t => t.IstFundament ? 0 : t.Art == BauteilArt.Decke ? 2 : 1))
         {
+            if (!_sicht.Intersects(Flaeche(b))) continue; // außerhalb des Bildes (D-03); die Sicht hat schon 1 m Rand
             Versetzen(b);
             if (StatikAnsicht)
             {
@@ -110,6 +113,7 @@ public partial class BauAnsicht : Node2D
         ZeichneWeglinie();
         if (Fang is { } fang) ZeichneFang(fang, sicht);
         ZeichneHervorhebung();
+        Zeichenzeit.Merken(System.Diagnostics.Stopwatch.GetElapsedTime(beginn).TotalMilliseconds);
     }
 
     private void ZeichneFang(Fangergebnis fang, Rect2 sicht)
@@ -144,6 +148,12 @@ public partial class BauAnsicht : Node2D
                 break;
         }
     }
+
+    /// <summary>Sichtbarer Ausschnitt des aktuellen Bildes; Räume außerhalb werden nicht gezeichnet (Code-Prüfung 0.9, D-03).</summary>
+    private Rect2 _sicht;
+
+    private bool ImBild(Uprise.Core.Welt.Raum r) =>
+        _sicht.Intersects(RaumFlaeche(r.VonM, r.BisM, r.Stockwerk, Raeume!.Katalog.RaumhoeheM));
 
     private Rect2 SichtbarerBereich()
     {
