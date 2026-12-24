@@ -311,6 +311,8 @@ public partial class Oberflaeche : CanvasLayer
         _uhr.ZeigeGaeste(halbeSterne, belegt, zimmer, gaeste, an, ab);
 
     public void RufZeigen(double ruf, double gaesteFaktor, double bereitschaftFaktor) => _uhr.RufZeigen(ruf, gaesteFaktor, bereitschaftFaktor);
+
+    public void ProfilZeigen(string? text, string tipp, Color farbe) => _uhr.ProfilZeigen(text, tipp, farbe);
     internal string GaesteText => _uhr.GaesteText;
     internal string GeldText => _uhr.GeldText;
     /// <summary>Zoomstufe nur kurz am Mauszeiger (Norman 10.12.2026, T-70).</summary>

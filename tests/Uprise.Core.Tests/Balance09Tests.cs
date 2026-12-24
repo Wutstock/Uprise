@@ -173,7 +173,7 @@ public class Balance09Tests
     }
 
     [Fact]
-    public void Prueffall105_Drei_Spieljahre_Turm_im_dritten_Jahr()
+    public void Prueffall105_Drei_Spieljahre_Turm_im_dritten_Jahr() // mit Spezialisierung zugleich Prüffall 132
     {
         for (int sz = 1; sz <= 6; sz++)
         {
@@ -193,6 +193,8 @@ public class Balance09Tests
             _aus.WriteLine("   Weitergezogen: " + string.Join("; ", w.Gaeste.Weitergezogen.Select(e => $"{e.Key} {e.Value}")) + $" | Park {w.Aussenanlagen.Stellplaetze}, Halt {w.Aussenanlagen.HaltestelleStufe}");
             foreach (var b in Bericht) _aus.WriteLine("   " + b);
             _aus.WriteLine("   Aufzüge: " + string.Join(" ", w.Raumplan.Wege.Aufzuege.Select(a => $"{a.VonStockwerk}-{a.BisStockwerk}")));
+            // Paket Spezialisierung (Prüffall 132): welches Profil hat der Testspieler am Ende?
+            _aus.WriteLine($"   Profil: {w.Profil.Profil?.Name ?? "keins"} {w.Profil.StufenName}, Rucksack {w.Profil.Anteil("rucksack"):P0}, Ø Zimmer {w.Profil.ZimmerSchnitt:0.0}");
             Bericht.Clear();
             if (sz == 1)
                 foreach (var g in w.Kasse.Buchungen.Where(b => b.Tag > 28).GroupBy(b => b.Gruppe))

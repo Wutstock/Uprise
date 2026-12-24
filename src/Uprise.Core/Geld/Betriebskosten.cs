@@ -48,6 +48,9 @@ public sealed class Betriebskosten
     /// <summary>Anteil, um den die externe Wartung billiger wird (Hausmeister: 30 %, Zahlenpaket 10).</summary>
     public Func<double> Wartungsrabatt { get; set; } = () => 0;
 
+    /// <summary>Spezialisierung (Norman R35): Faktor auf Wartung und Verbrauch je Raumart (Herberge: einfache Zimmer billiger).</summary>
+    public Func<string, double> Unterhaltsfaktor { get; set; } = _ => 1;
+
     /// <summary>Kosten eines Tages ohne Gaeste, wie sie gebucht wuerden (fuer Anzeige und Tests).</summary>
     public double Tageskosten() => Posten().Sum(p => p.Betrag);
 
@@ -82,7 +85,7 @@ public sealed class Betriebskosten
         foreach (var r in belegt)
         {
             if (Reinigungsfirma(r.Id)) yield return (Buchungsgruppe.Dienstleister, T("Reinigungsfirma"), Saetze.ReinigungJeBelegterNacht * f, r.Id);
-            yield return (Buchungsgruppe.Betrieb, T("Verbrauch"), Saetze.VerbrauchJeBelegterNacht.GetValueOrDefault(r.ArtId) * f, r.Id);
+            yield return (Buchungsgruppe.Betrieb, T("Verbrauch"), Saetze.VerbrauchJeBelegterNacht.GetValueOrDefault(r.ArtId) * f * Unterhaltsfaktor(r.ArtId), r.Id);
             if (Versorgung is null) yield return (Buchungsgruppe.Betrieb, T("Strom und Wasser"), Saetze.StromWasserJeBelegterNacht * f, r.Id);
         }
         if (Versorgung is not null)
@@ -100,7 +103,7 @@ public sealed class Betriebskosten
         for (int i = 1; i < Bautrupps(); i++) yield return (Buchungsgruppe.Dienstleister, T("Zweiter Bautrupp"), Saetze.ZweiterBautruppJeTag * f, null);
         foreach (var r in _plan.Raeume.Where(r => !r.ImBau))
         {
-            yield return (Buchungsgruppe.Dienstleister, T("Wartung"), Saetze.WartungJeRaumUndTag * f * (1 - rabatt), r.Id);
+            yield return (Buchungsgruppe.Dienstleister, T("Wartung"), Saetze.WartungJeRaumUndTag * f * (1 - rabatt) * Unterhaltsfaktor(r.ArtId), r.Id);
             if (Versorgung is null) yield return (Buchungsgruppe.Betrieb, T("Strom und Wasser"), Saetze.StromWasserJeRaumUndTag * f, r.Id);
             if (Saetze.Gemeinschaftsraeume.Contains(r.ArtId) && Reinigungsfirma(r.Id))
                 yield return (Buchungsgruppe.Dienstleister, T("Reinigungsfirma"), Saetze.ReinigungJeGemeinschaftsraumUndTag * f, r.Id);

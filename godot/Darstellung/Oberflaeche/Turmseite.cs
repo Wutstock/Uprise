@@ -33,6 +33,7 @@ public partial class Turmseite : ScrollContainer
         var s = new System.Text.StringBuilder();
         var summe = welt.Bauwerk.Summe();
         var raeume = welt.Raumplan.Raeume.ToList();
+        Firmendaten(s, welt);
         s.AppendLine(T("[b]Der Turm[/b]"));
         s.AppendLine(T("Bauteile: {0} · Gewicht: {1} · Tragwerk gekostet: {2}", welt.Bauwerk.Anzahl, Mass.Gewicht(summe.GewichtKg), Mass.Euro(summe.PreisEuro)));
         s.AppendLine(T("Räume: {0} · Stockwerke: {1} · Leitungen: {2}", raeume.Count, raeume.Count == 0 ? 0 : raeume.Max(r => r.Stockwerk) + 1, welt.Leitungen.Alle.Count));
@@ -53,6 +54,37 @@ public partial class Turmseite : ScrollContainer
                 : T("[color=#ffffff66]○ {0}[/color]", x.Text));
         return s.ToString();
     }
+
+    /// <summary>Farbe des Abzeichens je Stufe (Bronze, Silber, Gold).</summary>
+    public static Color Stufenfarbe(int stufe) => stufe switch { 3 => new Color("ffd34d"), 2 => new Color("d8dde3"), _ => new Color("d08a4a") };
+
+    /// <summary>Paket Spezialisierung (Norman R35): Profil, Balken je Gästeklasse, nächste Stufe, Schonfrist.</summary>
+    private static void Firmendaten(System.Text.StringBuilder s, Spielwelt welt)
+    {
+        if (welt.Art != Spielart.Motel) return;
+        var p = welt.Profil;
+        s.AppendLine(T("[b]Firmendaten[/b]"));
+        if (p.Profil is { } profil)
+        {
+            s.AppendLine(T("Profil: [color=#{0}]◆ {1} ({2})[/color]", Stufenfarbe(p.Stufe).ToHtml(false), profil.Name, p.StufenName));
+            s.AppendLine(T("Bringt: {0}", string.Join(" · ", Wirkungen(welt))));
+        }
+        else s.AppendLine(T("Profil: noch keins. Wer sich auf eine Gästegruppe ausrichtet (ab 70 % der Nächte), bekommt Boni."));
+        s.AppendLine(T("Gästenächte der letzten {0} Tage (Ø {1} belegte Zimmer):", p.Regeln.Tage, p.ZimmerSchnitt.ToString("0.#", Mass.Deutsch)));
+        foreach (var art in p.Regeln.Profile)
+        {
+            double anteil = p.Anteil(art.Klasse);
+            int voll = (int)Math.Round(anteil * 20);
+            s.AppendLine($"[code]{new string('█', voll)}{new string('░', 20 - voll)}[/code] {Mass.Prozent(anteil)} {welt.Gaeste.Regeln.Klasse(art.Klasse).Mehrzahl} [color=#ffffff99]→ {art.Name}[/color]");
+        }
+        if (p.BisZurNaechstenStufe() is { } bis) s.AppendLine(bis);
+        if (p.Schonfrist is int rest) s.AppendLine(T("[color=#ffb347]⚠ Schonfrist: noch {0} Tage, dann ist das Profil weg.[/color]", rest));
+        s.AppendLine();
+    }
+
+    /// <summary>Was das Profil bringt, mit Namen aus Forschung und Gästeklassen.</summary>
+    public static IEnumerable<string> Wirkungen(Spielwelt welt) => welt.Profil.Wirkungen(
+        t => welt.Forschung.Regeln.Themen.FirstOrDefault(x => x.Id == t)?.Name ?? t, k => welt.Gaeste.Regeln.Klasse(k).Mehrzahl);
 
     private static void Zeile(System.Text.StringBuilder s, Meilensteine m, string wert, string name, Func<double, string> format)
     {

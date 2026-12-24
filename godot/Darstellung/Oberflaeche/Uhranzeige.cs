@@ -13,6 +13,7 @@ public partial class Uhranzeige : PanelContainer
     private readonly Label _uhr = new() { CustomMinimumSize = new Vector2(120, 0) };
     private readonly Button _geld;
     private readonly Button _bilanz;
+    private readonly Label _profil = new() { Visible = false, MouseFilter = MouseFilterEnum.Pass };
     private readonly Label _gaeste = new() { TooltipText = T("Bewertung der Gäste der letzten 3 Tage") , MouseFilter = MouseFilterEnum.Pass };
     /// <summary>Gäste im Haus mit Pfeil (T-72) und Belegung, Klick schaltet Zahl/Prozent um (T-73).</summary>
     private readonly Button _belegung = new() { Flat = true, FocusMode = FocusModeEnum.None };
@@ -80,6 +81,7 @@ public partial class Uhranzeige : PanelContainer
         _bilanz.Flat = true;
         zeile.AddChild(_bilanz);
         zeile.AddChild(_gaeste);
+        zeile.AddChild(_profil);
         _belegung.Pressed += () =>
         {
             _prozent = !_prozent;
@@ -159,6 +161,7 @@ public partial class Uhranzeige : PanelContainer
         _geld.Visible = motel;
         _bilanz.Visible = motel;
         _gaeste.Visible = motel;
+        if (!motel) _profil.Visible = false;
         _belegung.Visible = motel;
         _strom.Visible = _wasser.Visible = motel;
         _motel = motel;
@@ -238,6 +241,17 @@ public partial class Uhranzeige : PanelContainer
         if (bereitschaftFaktor > 1.0001) text += T(" und {0} Zahlungsbereitschaft", Mass.ProzentVorzeichen(bereitschaftFaktor - 1));
         _gaeste.TooltipText = text;
     }
+
+    /// <summary>Paket Spezialisierung: kleines Abzeichen neben den Sternen (L15), leer ohne Profil.</summary>
+    public void ProfilZeigen(string? text, string tipp, Color farbe)
+    {
+        _profil.Text = text ?? "";
+        _profil.Visible = _gaeste.Visible && text is not null;
+        _profil.TooltipText = tipp;
+        _profil.AddThemeColorOverride("font_color", farbe);
+    }
+
+    internal string ProfilText => _profil.Visible ? _profil.Text : "";
 
     internal string GaesteText => _gaeste.Text + " · " + _belegung.Text;
 

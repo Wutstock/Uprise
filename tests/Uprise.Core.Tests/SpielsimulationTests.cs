@@ -57,9 +57,16 @@ public class SpielsimulationTests
         }
         int naechster = 0;
         var tage = new List<Messtag>();
+        var teamVorher = w.Personal.Team.Select(m => m.Rolle).ToList();
         for (int tag = 1; tag <= tageAnzahl; tag++) // 28 Tage = 1 Spieljahr (Bauplan 0.9 Teil G: auch 2 Jahre)
         {
+            // Hat eine Kraft gekündigt (Überlastung), stellt der Spieler morgens einen Bewerber derselben Rolle ein (Paket Spezialisierung:
+            // mit mehr Gästen kam das auf Karte 3 vor, und ohne Rezeption kam danach niemand mehr ins Haus).
+            foreach (var rolle in teamVorher.Distinct().ToList())
+                for (int fehlt = teamVorher.Count(r => r == rolle) - w.Personal.Anzahl(rolle); fehlt > 0; fehlt--)
+                    if (w.Personal.Bewerber.FirstOrDefault(x => x.Rolle == rolle) is { } ersatz) w.Personal.Einstellen(ersatz.Id, out _);
             vorTag?.Invoke(tag, w);
+            teamVorher = w.Personal.Team.Select(m => m.Rolle).ToList();
             while (naechster < bauliste.Count)
             {
                 var (art, von, bis, stock) = bauliste[naechster];

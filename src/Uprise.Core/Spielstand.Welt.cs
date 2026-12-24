@@ -13,6 +13,33 @@ namespace Uprise.Core;
 /// <summary>Spielstand: Funde und Boden (aus Spielstand.cs ausgelagert, Code-Prüfung 0.9 D-04).</summary>
 public static partial class Spielstand
 {
+    /// <summary>Spezialisierung (Norman R35): Profil, Stufe, Tage unter der Haltegrenze und die Nächte der letzten Tage. Fehlt in älteren Ständen.</summary>
+    private sealed class ProfilDto
+    {
+        public string? Profil { get; set; }
+        public int Stufe { get; set; }
+        public int TageUnter { get; set; }
+        public List<ProfiltagDto> Tage { get; set; } = new();
+
+        public static ProfilDto? Von(Spezialisierung.Profilwaechter p) => p.Tage.Count == 0 && p.Profil is null ? null : new()
+        {
+            Profil = p.Profil?.Id,
+            Stufe = p.Stufe,
+            TageUnter = p.TageUnter,
+            Tage = p.Tage.Select(t => new ProfiltagDto { Tag = t.Tag, Naechte = new Dictionary<string, int>(t.Naechte) }).ToList(),
+        };
+
+        public static void Laden(ProfilDto? dto, Spezialisierung.Profilwaechter p) => p.Laden(dto is null ? null
+            : new Spezialisierung.Profilstand(dto.Profil, dto.Stufe, dto.TageUnter,
+                dto.Tage.Select(t => new Spezialisierung.Profiltag(t.Tag, t.Naechte ?? new())).ToList()));
+    }
+
+    private sealed class ProfiltagDto
+    {
+        public int Tag { get; set; }
+        public Dictionary<string, int>? Naechte { get; set; }
+    }
+
     /// <summary>Funde beim Graben (Paket Welt und Untergrund, Teil D): gegrabene Stellen „x:geschoss“, offene und ausgestellte Funde.</summary>
     private sealed class FundeDto
     {

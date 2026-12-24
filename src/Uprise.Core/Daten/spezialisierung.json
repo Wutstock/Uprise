@@ -1,0 +1,18 @@
+{
+  "quelle": "Norman 24.12.2026: R34-1 „Ja, so“ (70/80/90 %, 3 Tage Schonfrist), R34-2 „Ja, kleiner Nachteil“ (−5 %), R35 Bauplan freigegeben. Startwerte Leyla, Konzept docs/Leyla_Inhalt/Konzept_Spezialisierung.md 1.0.",
+  "tage": 7,
+  "haltenAb": 0.6,
+  "schonfristTage": 3,
+  "nachteil": 0.05,
+  "stufen": [
+    { "name": "Bronze", "anteil": 0.7, "zimmer": 6 },
+    { "name": "Silber", "anteil": 0.8, "zimmer": 12 },
+    { "name": "Gold", "anteil": 0.9, "zimmer": 20 }
+  ],
+  "profile": [
+    { "id": "herberge", "name": "Herberge", "klasse": "rucksack", "thema": "betrieb", "unterhaltRaumart": "zimmer_einfach",
+      "busse": [0.15, 0.25, 0.35], "unterhalt": [0.10, 0.15, 0.20], "bereitschaft": [0, 0, 0], "ruf": [0, 0, 0], "forschung": [0.10, 0.15, 0.20] },
+    { "id": "gasthaus", "name": "Gasthaus", "klasse": "standard", "thema": "komfort", "unterhaltRaumart": "",
+      "busse": [0, 0, 0], "unterhalt": [0, 0, 0], "bereitschaft": [0.05, 0.08, 0.12], "ruf": [0.1, 0.2, 0.3], "forschung": [0.10, 0.15, 0.20] }
+  ]
+}
