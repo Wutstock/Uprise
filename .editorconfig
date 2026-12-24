@@ -1,0 +1,36 @@
+# Einheitliche Schreibweise im Repo (Code-Prüfung 0.9, D-05; Norman 24.12.2026 „passt alles so“).
+# Zeilenenden regelt .gitattributes. Regeln werden schrittweise eingeschaltet: Bei uns bricht jede Warnung den Bau,
+# deshalb stehen Stilregeln hier nur als Hinweis (suggestion), nicht als Warnung.
+root = true
+
+[*]
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = true
+
+[*.{json,yml,yaml}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.cs]
+# Namen und Klammern wie im bestehenden Code
+csharp_new_line_before_open_brace = all
+csharp_prefer_braces = when_multiline:suggestion
+csharp_style_namespace_declarations = file_scoped:suggestion
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_expression_bodied_methods = when_on_single_line:suggestion
+csharp_style_expression_bodied_properties = true:suggestion
+dotnet_sort_system_directives_first = false
+dotnet_style_qualification_for_field = false:suggestion
+# Private Felder mit Unterstrich: _name
+dotnet_naming_rule.private_felder.symbols = private_felder
+dotnet_naming_rule.private_felder.style = unterstrich
+dotnet_naming_rule.private_felder.severity = suggestion
+dotnet_naming_symbols.private_felder.applicable_kinds = field
+dotnet_naming_symbols.private_felder.applicable_accessibilities = private
+dotnet_naming_symbols.private_felder.required_modifiers =
+dotnet_naming_style.unterstrich.required_prefix = _
+dotnet_naming_style.unterstrich.capitalization = camel_case
