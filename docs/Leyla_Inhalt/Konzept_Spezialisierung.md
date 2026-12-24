@@ -1,6 +1,6 @@
 # Konzept „Spezialisierung“ (OFFEN OF-090)
 
-Fassung 0.1 · 22.12.2026 · geschrieben von **Leyla** (Inhalt), gegengeprüft von **Felix** (Technik: alle nötigen Zahlen gibt es im Spiel schon)
+Fassung 1.0 · 24.12.2026 (Norman R34 ✅) · Fassung 0.1 vom 22.12.2026 geschrieben von **Leyla** (Inhalt), gegengeprüft von **Felix** (Technik: alle nötigen Zahlen gibt es im Spiel schon)
 Auftrag: Norman 22.12.2026 („Wetter, dann Konzept“). Quelle: Normans Test 0.8 (T-172).
 
 ## 1. Worum geht es?
@@ -54,9 +54,9 @@ Dazu passend: **Forschung im passenden Thema** läuft +10/15/20 % schneller (Her
 - Boni wirken über vorhandene Stellen: Anreise (Busse), Betriebskosten (Unterhalt), Zahlungsbereitschaft, Ruf, Forschungstempo.
 - Aufwand: etwa so groß wie die Skylobby (ein Teil Kern, ein Teil Anzeige, ein Balance-Lauf).
 
-## 7. Fragen an Norman (Runde R34)
+## 7. Entscheidungen (Runde R34)
 
-- **R34-1 Messen und Stufen:** 70/80/90 % der Gästenächte der letzten 7 Tage, 3 Tage Schonfrist. **Vorschlag: so.**
-- **R34-2 Nachteil:** Die andere Gästegruppe kommt 5 % seltener. **Vorschlag: ja, kleiner Nachteil**, damit es eine echte Entscheidung ist.
+- **R34-1 Messen und Stufen:** 70/80/90 % der Gästenächte der letzten 7 Tage, 3 Tage Schonfrist. **Norman 24.12.2026: „Ja, so“ ✅**
+- **R34-2 Nachteil:** Die andere Gästegruppe kommt 5 % seltener. **Norman 24.12.2026: „Ja, kleiner Nachteil“ ✅**
 
-Nach Normans Antwort: Fassung 1.0, dann Bauplan durch Felix.
+Nächster Schritt: Bauplan durch Felix (docs/Felix_Technik/Bauplan_Spezialisierung.md).
