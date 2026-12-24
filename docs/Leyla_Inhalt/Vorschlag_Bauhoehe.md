@@ -1,4 +1,4 @@
-# Vorschlag Bauhöhe (OF-070) – Fassung 0.1
+# Vorschlag Bauhöhe (OF-070) – Fassung 1.0
 
 Stand 24.12.2026 · geschrieben von Leyla (Inhalt) · technisch gegengeprüft von Felix · Auftrag Norman 24.12.2026 („passt alles so, bitte umsetzen“: nur prüfen und vorschlagen, noch nicht umbauen)
 
@@ -23,4 +23,4 @@ Alternative: sofort anheben. Das geht schnell, bringt aber im jetzigen Spiel kei
 
 ## 5. Frage an Norman (Runde R36)
 
-- **R36:** Bauraum auf 150 m anheben, zusammen mit dem nächsten Stahl-Hochbau-Paket? **Vorschlag: ja.**
+- **R36:** Bauraum auf 150 m anheben, zusammen mit dem nächsten Stahl-Hochbau-Paket? **Vorschlag: ja.** → **Norman 24.12.2026: „Ja, mit dem Stahl-Paket“ ✅**
