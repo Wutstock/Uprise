@@ -64,7 +64,7 @@ Gebaut von Felix (Technik) und Emre (Anzeige), Zahlen Leyla; gegengeprüft von L
 
 Prüffälle 128–131 in `tests/Uprise.Core.Tests/SpezialisierungTests.cs`, 132 in `Balance09Tests` (Ausgabe „Profil:“).
 
-**Kleine Festlegungen beim Bauen (🟡 bis Norman sie bestätigt):**
+**Kleine Festlegungen beim Bauen (Norman 24.12.2026: „passt alles so“ ✅):**
 
 - S-4: Die Zahlungsbereitschaft des Gasthauses gilt für alle Gäste, nicht nur Standardgäste.
 - S-5: „Unterhalt einfacher Zimmer“ = Wartung und Verbrauch je Nacht der einfachen Zimmer.

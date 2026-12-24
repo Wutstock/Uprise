@@ -2,17 +2,18 @@
 
 > Was gerade gilt, in fünf Zeilen (Norman 10.12.2026, Runde 13-2). Pflegt das Team nach jedem fertigen Schritt.
 
-- **Stufe jetzt:** 0.5 „Versorgung“ gebaut, Normans zweiter Test umgesetzt (`Tests_Norman/Testrueckmeldung_Stufe_0_5.md`). Nächste Stufe: **0.6 „Betrieb und Komfort“**, freigegeben 11.12.2026 → `Felix_Technik/Bauplan_Stufe_0_6.md` (11.12.2026).
-- **Was gebaut wird:** `Felix_Technik/Bauplan_Stufe_0_5.md` (fertig), danach `Felix_Technik/Bauplan_Stufe_0_6.md` (freigegeben 11.12.2026). **Spielregeln:** Designreferenz im Drive (`Tower_Architect\Designreferenz\Designreferenz.md`), nicht hier.
+- **Stand jetzt (24.12.2026):** Stufe 0.9 „Vom Motel zum kleinen Tower“ fertig, dazu die Pakete Welt und Untergrund, Skylobby, Wetter und Spezialisierung (alle gebaut, Exe auf Normans PC). Normans Testrückmeldungen: `Tests_Norman/Testrueckmeldung_Stufe_0_9.md`.
+- **Was gebaut wird:** der jeweils neueste Bauplan in `Felix_Technik/` (zuletzt `Bauplan_Spezialisierung.md` 1.0, davor `Bauplan_Wetter.md`, `Bauplan_Skylobby.md`, `Bauplan_Welt_und_Untergrund.md`, `Bauplan_Stufe_0_9.md`). Konzepte dazu in `Leyla_Inhalt/`. **Spielregeln:** Designreferenz im Drive (`Tower_Architect\Designreferenz\Designreferenz.md`), nicht hier.
+- **Exe für Norman:** nach jedem Stand neu bauen und nach `F:\GitHub\Uprise\build\windows\` legen (`Felix_Technik/Exe_bauen.md`).
 - **Fotos für Norman:** nur die Foto-Checkliste im Drive (`Designreferenz\Foto-Checkliste.md`, Teil 1).
-- **Regeln für alle:** `Code-Richtlinie.md`, `Sparsam_arbeiten.md`, `../CLAUDE.md`.
+- **Regeln für alle:** `Code-Richtlinie.md`, `Sparsam_arbeiten.md`, `../CLAUDE.md`, Schreibweise `../.editorconfig`.
 - **Prüfen:** `pruefen.cmd` muss mit „PRUEFUNG OK“ enden.
 
 ## Ordner
 | Ordner | Rolle | Inhalt |
 |---|---|---|
 | `Felix_Technik/` | Felix | Baupläne je Stufe, Prüfprotokolle mit Fotos, Code-Prüfungen |
-| `Leyla_Inhalt/` | Leyla | Balance-Notizen und Messungen |
+| `Leyla_Inhalt/` | Leyla | Konzepte, Balance-Notizen und Messungen |
 | `Emre_Form/` | Emre | Grafik- und UI-Notizen zum Code (noch leer; UI-Konzept liegt im Drive) |
 | `Tests_Norman/` | alle | Normans Testrückmeldungen je Stufe (Arbeitszettel des Teams) |
 | `Archiv/` | niemand im Alltag | Erledigtes, nur zum Nachschlagen |
@@ -25,4 +26,5 @@
 - **Volldurchsicht:** alle 10 Arbeitstage oder am Ende jeder Stufe. Ergebnis unten eintragen.
 
 ## Letzte Volldurchsicht
-- noch keine (erste fällig zum Ende von Stufe 0.5)
+- 22.12.2026, Ende Stufe 0.9: Code-Prüfung mit Abgleich gängiger Standards → `Felix_Technik/Code-Pruefung_Stufe_0_9.md` (D-01 bis D-06 bis 24.12.2026 erledigt).
+- Ältere: keine eigene Volldurchsicht (die erste fiel zwischen Stufe 0.5 und 0.9 aus).
