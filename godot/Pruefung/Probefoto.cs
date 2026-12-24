@@ -103,6 +103,15 @@ public static class Probefoto
             if (szene.Welt.Raumplan.Einrichten("skylobby", 16, 24, 4, out var nein, imBau: true) is { } s) szene.Welt.Raumplan.Fertigstellen(s.Id);
             else GD.Print($"Probefoto skylobby: {nein}");
         }
+        // --profil=herberge:2[:1]: Profil mit Stufe (und Tagen unter der Grenze) und passenden 7 Tagen Nächten (Paket Spezialisierung).
+        if (args.FirstOrDefault(a => a.StartsWith("--profil="))?["--profil=".Length..].Split(':') is { Length: >= 2 } prof && int.TryParse(prof[1], out int profStufe))
+        {
+            var art = szene.Welt.Profil.Regeln.Finde(prof[0]);
+            int zimmer = new[] { 7, 13, 21 }[System.Math.Clamp(profStufe, 1, 3) - 1], andere = profStufe >= 3 ? 1 : 2;
+            var tage = Enumerable.Range(1, 7).Select(t => new Uprise.Core.Spezialisierung.Profiltag(t, new System.Collections.Generic.Dictionary<string, int>
+                { [art?.Klasse ?? "rucksack"] = zimmer - andere, [art?.Klasse == "standard" ? "rucksack" : "standard"] = andere })).ToList();
+            szene.Welt.Profil.Laden(new Uprise.Core.Spezialisierung.Profilstand(art?.Id, profStufe, prof.Length > 2 && int.TryParse(prof[2], out int unter) ? unter : 0, tage));
+        }
         // --ausstellen=n: die ersten n Funde aus dem Inventar in freie Plätze legen (Norman 22.12.2026).
         if (args.FirstOrDefault(a => a.StartsWith("--ausstellen=")) is { } ausArg && int.TryParse(ausArg["--ausstellen=".Length..], out int ausZahl))
             foreach (var r in szene.Welt.Raumplan.Raeume.ToList())

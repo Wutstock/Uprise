@@ -64,6 +64,7 @@ public partial class Hauptszene
             LeitungenPruefen();
         };
         _welt.Leitungen.Geaendert += () => _ansicht.QueueRedraw();
+        _welt.Profil.Geaendert += () => _gaeste.Auffrischen(); // Paket Spezialisierung: Abzeichen und Firmendaten
         _welt.Funde.Geaendert += () => { _ui.FundZeigen(_welt.Funde); _ansicht.QueueRedraw(); RauminfoAuffrischen(); _ui.Verwaltung.Auffrischen(); };
         _ansicht.WetterJetzt = () => _welt.WetterJetzt;
         _ansicht.Schneedecke = () => _welt.Art == Spielart.Motel ? (_welt.Schnee.HoeheCm, _welt.Schnee.Dachmeter()) : (0, System.Array.Empty<(int, Uprise.Core.Bauteil)>());

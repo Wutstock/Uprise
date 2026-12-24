@@ -23,6 +23,7 @@ public sealed partial class Spielwelt
         Verschmutzen(heute, belegtGestern, meldungen);
         Betriebskosten.Nacht(heute.Tag - 1, belegtGestern.Select(Raumplan.Finde).OfType<Raum>());
         Bewertung.Tagesabschluss(heute.Tag - 1);
+        Profil.Tagesabschluss(heute.Tag - 1, Gaeste.Gaeste.GroupBy(g => g.KlasseId).ToDictionary(g => g.Key, g => g.Count()), meldungen);
         Gaeste.NeuerTag(heute, meldungen);
         var feuer = Heizung.NeuerTag(Gestern.Jahreszeit, heute.Jahreszeit, belegtGestern, Gaeste.BelegteZimmer,
             Personal.Anzahl("hausmeister"), Zufall.Fuer(Bauwerk.Boden.Startzahl, heute.Tag, -2), meldungen);

@@ -46,6 +46,17 @@ internal sealed class Gaesteanzeige
         _ui.ZeigeVersorgung(_welt.Versorgung.Bilanz(Uprise.Core.Versorgung.Medium.Strom), _welt.Versorgung.Bilanz(Uprise.Core.Versorgung.Medium.Wasser));
     }
 
+    /// <summary>Paket Spezialisierung: Abzeichen „◆ Herberge“ in der Stufenfarbe, Tooltip mit Boni und Schonfrist.</summary>
+    private void ProfilZeigen()
+    {
+        var p = _welt.Profil;
+        if (p.Profil is not { } profil) { _ui.ProfilZeigen(null, "", Godot.Colors.White); return; }
+        string tipp = T("Profil „{0}“ ({1})", profil.Name, p.StufenName) + "\n" + string.Join("\n", Turmseite.Wirkungen(_welt));
+        if (p.Schonfrist is int rest) tipp += "\n" + T("⚠ Schonfrist: noch {0} Tage, dann ist das Profil weg.", rest);
+        tipp += "\n" + T("Mehr unter Verwaltung → Turm → Firmendaten.");
+        _ui.ProfilZeigen((p.Schonfrist is null ? "◆ " : "⚠ ") + profil.Name, tipp, Turmseite.Stufenfarbe(p.Stufe));
+    }
+
     public void Auffrischen()
     {
         if (_welt.Art == Spielart.Motel)
@@ -55,6 +66,7 @@ internal sealed class Gaesteanzeige
                 _welt.Gaeste.Gaeste.Count, an, ab);
             var ruf = _welt.Gaeste.Regeln.Ruf;
             _ui.RufZeigen(_welt.Ruf, ruf.Gaeste(_welt.Ruf), ruf.Bereitschaft(_welt.Ruf));
+            ProfilZeigen();
             VersorgungZeigen();
         }
         _ui.Verwaltung.Auffrischen();

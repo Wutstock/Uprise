@@ -35,6 +35,9 @@ public sealed class Forschungsabteilung
     /// <summary>Warteschlange; der erste Eintrag wird gerade erforscht.</summary>
     public IReadOnlyList<string> Schlange => _schlange;
 
+    /// <summary>Spezialisierung (Norman R35): Tempofaktor je Forschungsthema (1 = normal).</summary>
+    public Func<string, double> Themenfaktor { get; set; } = _ => 1;
+
     public IReadOnlyDictionary<string, double> Punkte => _punkte;
 
     public IReadOnlyDictionary<string, double> Boost => _boost;
@@ -156,6 +159,7 @@ public sealed class Forschungsabteilung
     /// (Normans Test 0.9, T-197: der Balken soll mitlaufen, nicht erst um Mitternacht springen).</summary>
     public void Forschen(double punkte, List<Meldung> meldungen)
     {
+        // Spezialisierung (Norman R35): im passenden Thema zählt jeder Punkt mehr.
         if (AllesFrei || _schlange.Count == 0) return;
         int vorher = Prozent(), fertigVorher = _fertig.Count;
         double rest = punkte;
@@ -163,9 +167,10 @@ public sealed class Forschungsabteilung
         {
             var p = Regeln.Finde(_schlange[0])!;
             double fehlt = p.Fp - PunkteVon(p.Id);
-            double dazu = Math.Min(rest, Math.Max(0, fehlt));
+            double faktor = Math.Max(Genauigkeit, Themenfaktor(p.Thema));
+            double dazu = Math.Min(rest * faktor, Math.Max(0, fehlt));
             _punkte[p.Id] = PunkteVon(p.Id) + dazu;
-            rest -= dazu;
+            rest -= dazu / faktor;
             if (PunkteVon(p.Id) + Genauigkeit < p.Fp) break;
             _schlange.RemoveAt(0);
             _fertig.Add(p.Id);

@@ -1,6 +1,6 @@
-# Bauplan Paket „Spezialisierung“ – Fassung 0.1 (Entwurf)
+# Bauplan Paket „Spezialisierung“ – Fassung 1.0
 
-Stand 24.12.2026 · geschrieben von Felix (Technik), Zahlen von Leyla (Inhalt), Anzeige von Emre (Form) · gegengeprüft von Leyla gegen das Konzept 1.0 · **wartet auf Normans Freigabe (Runde R35)**
+Stand 24.12.2026 · geschrieben von Felix (Technik), Zahlen von Leyla (Inhalt), Anzeige von Emre (Form) · gegengeprüft von Leyla gegen das Konzept 1.0 · **Norman 24.12.2026, R35: „Freigeben wie vorgeschlagen“ ✅** · gebaut 24.12.2026 (Abschnitt 8)
 
 Grundlage: docs/Leyla_Inhalt/Konzept_Spezialisierung.md Fassung 1.0 (Norman R34-1 „Ja, so“, R34-2 „Ja, kleiner Nachteil“, 24.12.2026), OFFEN OF-090, Normans Test 0.8 (T-172).
 
@@ -47,4 +47,30 @@ Geschäftshotel, Wohnturm, Bürohaus (kommen mit den neuen Gästeklassen bzw. Wo
 
 ## 7. Frage an Norman (Runde R35)
 
-- **R35:** Bauplan so freigeben, mit den Annahmen S-1 bis S-3? **Vorschlag: ja.**
+- **R35:** Bauplan so freigeben, mit den Annahmen S-1 bis S-3? **Vorschlag: ja.** → **Norman 24.12.2026: „Freigeben wie vorgeschlagen“ ✅**
+
+## 8. Umsetzungsstand (24.12.2026)
+
+Gebaut von Felix (Technik) und Emre (Anzeige), Zahlen Leyla; gegengeprüft von Leyla (Regeln gegen Konzept 1.0) und Emre (Probefotos).
+
+| Teil | Stand | Wo |
+|---|---|---|
+| A Messen | ✅ | `src/Uprise.Core/Spezialisierung/Profilwaechter.cs`, Werte `Daten/spezialisierung.json`; Spielwelt zählt um Mitternacht die Gäste je Klasse |
+| B Profil und Stufe | ✅ | Meldungen bei Erreichen, Aufstieg, Absinken, Gefahr, Rettung und Verlust; Speichern im Spielstand (`profil`) |
+| C Boni | ✅ | Anreise (Gäste je Bus), Betriebskosten (Wartung + Verbrauch), Zahlungsbereitschaft, Ruf (Bewertung.Zusatz), Forschung (Themenfaktor) |
+| D Nachteil | ✅ | Zufallsgäste und Busgäste der anderen Klasse kommen 5 % seltener |
+| E Anzeige | ✅ | Verwaltung → Turm → „Firmendaten“ (Balken, Profil, Boni, nächste Stufe, Schonfrist); Abzeichen „◆ Herberge“ neben den Sternen (⚠ in der Schonfrist), Farbe Bronze/Silber/Gold; Probefoto `--profil=herberge:2[:1]` |
+| F Balance | ✅ 🟡 | Prüffall 105 (= 132) grün, siehe unten |
+
+Prüffälle 128–131 in `tests/Uprise.Core.Tests/SpezialisierungTests.cs`, 132 in `Balance09Tests` (Ausgabe „Profil:“).
+
+**Kleine Festlegungen beim Bauen (🟡 bis Norman sie bestätigt):**
+
+- S-4: Die Zahlungsbereitschaft des Gasthauses gilt für alle Gäste, nicht nur Standardgäste.
+- S-5: „Unterhalt einfacher Zimmer“ = Wartung und Verbrauch je Nacht der einfachen Zimmer.
+- S-6: Zwischen 60 und 70 % bleibt das Profil auf Bronze. Eine höhere Stufe sinkt sofort, wenn ihre Werte fehlen (Schonfrist nur unter 60 %).
+- S-7: Wer das Profil verliert, kann am selben Tag das andere bekommen, wenn dessen Werte stimmen.
+
+**Balance (Prüffall 105, 6 Karten, 3 Spieljahre):** Belegung im 3. Jahr Ø 11,0–12,3 Zimmer (Ziel ≥ 8,0), keine Pleite, kein Einsturz. Der Testspieler richtet sich nicht aus und baut gemischt; trotzdem stehen 2 von 6 Karten am Ende bei „Gasthaus Bronze“, weil Autogäste immer Standardgäste sind (Anteil Standard 60–75 %). 🟡 Beobachten: Das Gasthaus kommt leicht „von allein“, die Herberge nur mit Absicht (viele Busse, einfache Zimmer).
+
+Nebenbefund: Auf Karte 3 kündigte mit mehr Gästen das ganze Personal wegen Überlastung, danach kam niemand mehr ins Haus. Der Testspieler stellt jetzt wie ein echter Spieler morgens Ersatz für gekündigte Kräfte ein (SpielsimulationTests).

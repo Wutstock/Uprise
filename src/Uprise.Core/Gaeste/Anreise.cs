@@ -26,23 +26,31 @@ public sealed class Anreise
     /// <param name="ruf">Ruf des Hauses (Stufe 0.6, Teil J); null = wirkt nicht.</param>
     /// <param name="hoechstesStockwerk">Oberstes fertiges Stockwerk: ab dem 2. kommen mehr Zufallsgäste (Stufe 0.9b).</param>
     public List<Ankunft> Plan(int startzahl, int tag, Jahreszeit jahreszeit, double bewertung, int haltestelleStufe, int freieStellplaetze,
-        double? ruf = null, int hoechstesStockwerk = 0, double wetter = 1)
+        double? ruf = null, int hoechstesStockwerk = 0, double wetter = 1, double busFaktor = 1, Func<string, double>? klassenfaktor = null)
     {
         var a = _regeln.Anreise;
         var z = Zufall.Fuer(startzahl, tag);
         double f = Faktor(bewertung, jahreszeit) * (ruf is double r ? _regeln.Ruf.Gaeste(r) : 1) * wetter; // wetter: Paket Wetter, Teil E
         var plan = new List<Ankunft>();
         string Klasse(double rucksackAnteil) => z.NextDouble() < rucksackAnteil ? "rucksack" : "standard";
+        // Spezialisierung (R34-2): die andere Gästeklasse kommt etwas seltener. Zufall nur, wenn ein Nachteil wirkt.
+        bool Kommt(string klasse) => klassenfaktor is null || klassenfaktor(klasse) >= 1 || z.NextDouble() < klassenfaktor(klasse);
 
         for (int i = Zufall.Poisson(z, (a.ZufallsgaesteJeTag + a.Turmgaeste(hoechstesStockwerk)) * f); i > 0; i--)
-            plan.Add(new Ankunft(z.Next(0, 24 * 60), Klasse(a.ZufallsRucksackAnteil), Anreiseart.Zufall));
+        {
+            var ankunft = new Ankunft(z.Next(0, 24 * 60), Klasse(a.ZufallsRucksackAnteil), Anreiseart.Zufall);
+            if (Kommt(ankunft.KlasseId)) plan.Add(ankunft);
+        }
         if (haltestelleStufe > 0)
         {
             var busse = haltestelleStufe >= 2 ? a.BusseStufe2 : a.Busse;
-            double jeBus = a.JeBus * f * (haltestelleStufe >= 2 ? 1 + a.Stufe2Mehr : 1);
+            double jeBus = a.JeBus * f * (haltestelleStufe >= 2 ? 1 + a.Stufe2Mehr : 1) * busFaktor; // Herberge: mehr Gäste je Bus (S-3)
             foreach (int stunde in busse)
                 for (int i = Zufall.Poisson(z, jeBus); i > 0; i--)
-                    plan.Add(new Ankunft(stunde * 60 + i, Klasse(a.BusRucksackAnteil), Anreiseart.Bus));
+                {
+                    var ankunft = new Ankunft(stunde * 60 + i, Klasse(a.BusRucksackAnteil), Anreiseart.Bus);
+                    if (Kommt(ankunft.KlasseId)) plan.Add(ankunft);
+                }
         }
         for (int i = Math.Min(freieStellplaetze, Zufall.Poisson(z, a.JeStellplatzUndTag * freieStellplaetze * f)); i > 0; i--)
             plan.Add(new Ankunft(z.Next(9 * 60, 21 * 60), "standard", Anreiseart.Auto));

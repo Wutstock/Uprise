@@ -199,10 +199,19 @@ public sealed partial class Gaestesystem : ISpielsystem
 
     private List<Ankunft> PlanFuer(Kalender k) => _anreise.Plan(_startzahl(), k.Tag, k.Jahreszeit, _bewertung.Bewertung,
         _aussen.HaltestelleStufe, Math.Max(0, Stellplaetze - Stellplaetzebelegt), RufWirkt ? _bewertung.RufWirksam : null,
-        HoechstesStockwerk, Wetterfaktor(k.Tag));
+        HoechstesStockwerk, Wetterfaktor(k.Tag), Busfaktor(), Klassenfaktor);
 
     /// <summary>Anreise-Faktor des Wetters für einen Tag (Paket Wetter, Teil E); setzt die Spielwelt, 1 = ohne Wetter.</summary>
     public Func<int, double> Wetterfaktor { get; set; } = _ => 1;
+
+    /// <summary>Spezialisierung (Norman R35): Faktor auf die Gäste je Bus (Herberge).</summary>
+    public Func<double> Busfaktor { get; set; } = () => 1;
+
+    /// <summary>Spezialisierung (R34-2): die andere Gästeklasse kommt etwas seltener.</summary>
+    public Func<string, double> Klassenfaktor { get; set; } = _ => 1;
+
+    /// <summary>Spezialisierung (Norman R35): Faktor auf die Zahlungsbereitschaft (Gasthaus).</summary>
+    public Func<double> Bereitschaftsbonus { get; set; } = () => 1;
 
     /// <summary>Oberstes Stockwerk mit einem fertigen, stehenden Raum (Stufe 0.9b: „der Turm wird gesehen“).</summary>
     public int HoechstesStockwerk =>
@@ -284,7 +293,7 @@ public sealed partial class Gaestesystem : ISpielsystem
         Zimmerangebot? wahl = null, wunsch = null;
         if (grund is null)
         {
-            var angebote = _markt.Angebote(klasse, BelegteZimmer, Zahlungsfaktor * Forschungsfaktor("zimmerpreis") * (RufWirkt ? _regeln.Ruf.Bereitschaft(_bewertung.RufWirksam) : 1));
+            var angebote = _markt.Angebote(klasse, BelegteZimmer, Zahlungsfaktor * Bereitschaftsbonus() * Forschungsfaktor("zimmerpreis") * (RufWirkt ? _regeln.Ruf.Bereitschaft(_bewertung.RufWirksam) : 1));
             if (angebote.Count == 0) grund = T("kein Zimmer frei");
             else
             {

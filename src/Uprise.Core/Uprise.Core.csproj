@@ -15,6 +15,7 @@
     <EmbeddedResource Include="Daten\funde.json" LogicalName="Daten/funde.json" />
     <EmbeddedResource Include="Daten\toene.json" LogicalName="Daten/toene.json" />
     <EmbeddedResource Include="Daten\skylobby.json" LogicalName="Daten/skylobby.json" />
+    <EmbeddedResource Include="Daten\spezialisierung.json" LogicalName="Daten/spezialisierung.json" />
     <EmbeddedResource Include="Daten\raumarten.json" LogicalName="Daten/raumarten.json" />
     <EmbeddedResource Include="Daten\schwierigkeit.json" LogicalName="Daten/schwierigkeit.json" />
     <EmbeddedResource Include="Daten\kosten.json" LogicalName="Daten/kosten.json" />

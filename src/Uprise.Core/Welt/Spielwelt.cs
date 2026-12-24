@@ -148,7 +148,14 @@ public sealed partial class Spielwelt
         // Skylobby (Norman R32): Ruf als Wahrzeichen, Freizeit in Reichweite; Funde dort zählen mehr.
         Skylobby = new Skylobby(Skylobbyregeln.Standard(), Raumplan);
         Funde.Skylobby = Skylobby.Regeln;
-        Bewertung.Zusatz = () => Art == Spielart.Motel ? Funde.RufZusatz + Skylobby.Ruf : 0;
+        // Spezialisierung (Norman R34/R35): Profil Herberge/Gasthaus aus den Gästenächten, Boni und kleiner Nachteil.
+        Profil = new Spezialisierung.Profilwaechter(Spezialisierung.Spezialisierungsregeln.Standard());
+        Gaeste.Busfaktor = () => Art == Spielart.Motel ? Profil.BusFaktor : 1;
+        Gaeste.Klassenfaktor = k => Art == Spielart.Motel ? Profil.Klassenfaktor(k) : 1;
+        Gaeste.Bereitschaftsbonus = () => Art == Spielart.Motel ? Profil.Bereitschaft : 1;
+        Betriebskosten.Unterhaltsfaktor = a => Art == Spielart.Motel ? Profil.Unterhaltsfaktor(a) : 1;
+        Forschung.Themenfaktor = t => Art == Spielart.Motel ? Profil.Forschungsfaktor(t) : 1;
+        Bewertung.Zusatz = () => Art == Spielart.Motel ? Funde.RufZusatz + Skylobby.Ruf + Profil.Ruf : 0;
         Gaeste.Freizeitbonus = r => Art == Spielart.Motel ? Math.Max(Funde.Freizeit(r), Skylobby.Freizeit(r)) : 0;
         // Teil E: Tiefgarage (1 Stellplatz je 2 m) und Parkservice (Komfort +5 für alle Gäste).
         Gaeste.TiefgaragePlaetze = () => Raumplan.Raeume.Where(r => r.ArtId == Tiefgarage && r.Benutzbar)
@@ -338,6 +345,9 @@ public sealed partial class Spielwelt
 
     /// <summary>Die Skylobby hoch im Turm (Norman R32, 22.12.2026).</summary>
     public Skylobby Skylobby { get; private set; } = null!;
+
+    /// <summary>Spezialisierung: Profil des Hauses (Herberge, Gasthaus) mit Stufe (Norman R34/R35, 24.12.2026).</summary>
+    public Spezialisierung.Profilwaechter Profil { get; private set; } = null!;
 
     /// <summary>Holzoefen: Waerme im Herbst und Winter, Nachlegen durch den Hausmeister, kleines Ofenfeuer (Stufe 0.5 Teil D).</summary>
     public Heizung Heizung { get; }
