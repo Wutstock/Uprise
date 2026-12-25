@@ -90,7 +90,9 @@ public partial class BauAnsicht : Node2D
         ZeichneTestlasten();
         ZeichneSchneeAufDaechern();
         ZeichneRauchUndStaub();
+        ZeichneReklame();
         ZeichneNacht(sicht);
+        ZeichneReklameLicht(); // Leuchtschilder über dem Nachtschleier
         ZeichneFunken(); // leuchten auch nachts
         ZeichneWetter(sicht);
         if (AuswahlId is { } id && Bauwerk.Finde(id) is { } auswahl)

@@ -42,6 +42,9 @@ public partial class Werkzeugleiste : PanelContainer
         (Werkzeug.Wasserrohr, T("Wasserrohr"), T("Rohr ziehen: waagrecht in einer Decke oder Zwischendecke, senkrecht in einer Wand. Rastet auf 1 m ein.\nEine Decke fasst 4 Leitungen, eine normale Wand nur 1 dünne.")),
         (Werkzeug.Installationswand, T("Installationswand"), T("Dicke Wand (0,5 m), anfangs leer, mit Platz für 6 Leitungen. Zwei nebeneinander = 1 m = 12 Leitungen. Wird gezogen wie eine Wand und trägt mit.\nKostet das 1,6-Fache und wiegt das 1,5-Fache einer Wand.")),
         (Werkzeug.Zwischendecke, T("Zwischendecke"), T("In einen fertigen Raum klicken: hängt 0,25 m unter der Decke und fasst 6 Leitungen.\nKostet 25 € je Meter Raumbreite.")),
+        (Werkzeug.Holzschild, T("Holzschild"), T("An die Außenwand eines Raums im Erdgeschoss klicken: Schild mit dem Hausnamen für 150 €.\n+0,3 Zufallsgäste am Tag, braucht keinen Strom.")),
+        (Werkzeug.Leuchtkasten, T("Leuchtkasten"), T("An eine Außenwand klicken: beleuchtetes Schild für 600 €, +0,6 Zufallsgäste am Tag, braucht 0,3 kW.\nBraucht die Forschung „Werbung 1“. Ohne Strom wirkt es nur halb.")),
+        (Werkzeug.Neonschrift, T("Neon-Dachschrift"), T("Auf das Dach eines Hauses mit mindestens 2 Stockwerken klicken: Neonschrift für 2.000 €, +1,0 Zufallsgäste am Tag und Ruf +0,1, braucht 1 kW.\nBraucht die Forschung „Werbung 2“. Farbe unten wählen.\nAlle Schilder zusammen bringen höchstens +1,5 Gäste am Tag.")),
         (Werkzeug.Holzofen, T("Holzofen"), T("In einen Raum klicken: Holzofen für 40 € (neue Räume haben ihn schon). Im Herbst und Winter brauchen Zimmer, Rezeption, Bad, Imbiss und Büro Wärme.\nDer Hausmeister legt Holz nach (12 Öfen am Tag).")),
     };
 
@@ -52,6 +55,7 @@ public partial class Werkzeugleiste : PanelContainer
         (Baugruppe.Wege, T("Wege"), T("Treppen, Aufzüge und Flure")),
         (Baugruppe.Versorgung, T("Versorgung"), T("Stromkabel, Wasserrohre, Installationswand, Zwischendecke und Holzofen")),
         (Baugruppe.Werkzeuge, T("Werkzeuge"), T("Auswählen, Probebohrung, Bodengutachten, Abriss, Aufwerten")),
+        (Baugruppe.Aussen, T("Außen"), T("Schilder mit dem Hausnamen: Holzschild, Leuchtkasten und Neon-Dachschrift locken Gäste an")),
     };
 
     /// <summary>Zu welcher Gruppe ein Werkzeug gehoert.</summary>
@@ -61,6 +65,7 @@ public partial class Werkzeugleiste : PanelContainer
         Werkzeug.Treppe or Werkzeug.Flur or Werkzeug.Aufzug => Baugruppe.Wege,
         Werkzeug.Stromkabel or Werkzeug.Wasserrohr or Werkzeug.Installationswand or Werkzeug.Zwischendecke or Werkzeug.Holzofen => Baugruppe.Versorgung,
         Werkzeug.Stuetze or Werkzeug.Traeger or Werkzeug.Decke or Werkzeug.Wand or Werkzeug.Fundament => Baugruppe.Tragwerk,
+        Werkzeug.Holzschild or Werkzeug.Leuchtkasten or Werkzeug.Neonschrift => Baugruppe.Aussen,
         _ => Baugruppe.Werkzeuge,
     };
 
@@ -136,7 +141,7 @@ public partial class Werkzeugleiste : PanelContainer
         spalte.AddChild(_kopf);
         spalte.AddChild(_zeile);
         var gruppen = new ButtonGroup { AllowUnpress = true };
-        int bild = 3; // Icons 3–7 in grafik/leiste.png
+        int bild = 3; // Icons 3–8 in grafik/leiste.png
         foreach (var (g, name, tipp) in Gruppen)
         {
             // Norman 22.12.2026: Die Gruppen stehen als Icons in der Seitenleiste rechts (Gruppenspalte), ihre Einträge hier unten.
@@ -163,6 +168,7 @@ public partial class Werkzeugleiste : PanelContainer
         MaterialReihe(katalog);
         LastReihe();
         TiefeReihe();
+        FarbReihe();
         _hilfe = Hilfe();
         spalte.AddChild(_hilfe);
         LeisteSetzen(true);
@@ -338,7 +344,7 @@ public partial class Werkzeugleiste : PanelContainer
         _ => true,
     };
 
-    private bool GruppeErlaubt(Baugruppe g) => g is not (Baugruppe.Raeume or Baugruppe.Wege) || _motel;
+    private bool GruppeErlaubt(Baugruppe g) => g is not (Baugruppe.Raeume or Baugruppe.Wege or Baugruppe.Aussen) || _motel;
 
     private void Sichtbarkeit()
     {
@@ -357,11 +363,12 @@ public partial class Werkzeugleiste : PanelContainer
         }
         if (_hilfe is not null) _hilfe.Visible = !_nurEbenen;
         foreach (var (wz, k) in _werkzeugKnoepfe) k.Visible = GruppeVon(wz) == _gruppe && Erlaubt(wz);
-        foreach (var c in _materialTeile) c.Visible = _gruppe is not (Baugruppe.Werkzeuge or Baugruppe.Versorgung) || _aktiv is Werkzeug.Installationswand or Werkzeug.Aufwerten;
+        foreach (var c in _materialTeile) c.Visible = _gruppe is not (Baugruppe.Werkzeuge or Baugruppe.Versorgung or Baugruppe.Aussen) || _aktiv is Werkzeug.Installationswand or Werkzeug.Aufwerten;
         var medium = _aktiv switch { Werkzeug.Stromkabel => Medium.Strom, Werkzeug.Wasserrohr => (Medium?)Medium.Wasser, _ => null };
         foreach (var c in _leitungTitel) c.Visible = _gruppe == Baugruppe.Versorgung && medium is not null;
         foreach (var (m, k) in _leitungKnoepfe) k.Visible = _gruppe == Baugruppe.Versorgung && m.Medium == medium;
         foreach (var c in _tiefeTeile) c.Visible = _gruppe == Baugruppe.Tragwerk;
+        foreach (var c in _farbTeile) c.Visible = _gruppe == Baugruppe.Aussen && _aktiv == Werkzeug.Neonschrift;
         foreach (var c in _lastTeile) c.Visible = _gruppe == Baugruppe.Werkzeuge && !_motel;
         _ebenen.Visible = _motel;
         KlappeZeigen();
@@ -511,6 +518,25 @@ public partial class Werkzeugleiste : PanelContainer
             _materialKnoepfe[id] = k;
             _materialTeile.Add(k);
             _zeile.AddChild(k);
+        }
+    }
+
+    /// <summary>Neonfarbe für die Dachschrift (Paket Fassade, R38-2: Schrift = Hausname, nur die Farbe ist wählbar).</summary>
+    public event Action<string>? FarbeGewaehlt;
+    private readonly List<Control> _farbTeile = new();
+
+    private void FarbReihe()
+    {
+        _farbTeile.AddRange(Abschnitt(T("Farbe:")));
+        var gruppe = new ButtonGroup();
+        foreach (var (id, name, farbe) in new[] { ("rot", T("Rot"), "ff4a5a"), ("blau", T("Blau"), "4ab4ff"), ("gruen", T("Grün"), "5aff8a"), ("pink", T("Pink"), "ff5ab4") })
+        {
+            string f = id;
+            var k = Gruppenknopf(name, T("Neonfarbe {0}", name), gruppe, () => FarbeGewaehlt?.Invoke(f));
+            k.AddThemeColorOverride("font_color", new Color(farbe));
+            k.ButtonPressed = id == "rot";
+            _zeile.AddChild(k);
+            _farbTeile.Add(k);
         }
     }
 

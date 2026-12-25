@@ -42,6 +42,7 @@ internal sealed class Kontextaktionen
         var raum = Plan.RaumAm(x, y);
         var (titel, eintraege) =
             AmHausanschluss(x, y) ? Hausanschluss(p)
+            : _k.Welt.Reklame.Am(x, y) is { } schild ? Schild(schild)
             : raum is { ImBau: true } baustelle ? Baustelle(baustelle)
             : _k.Ansicht.VersorgungAnsicht && _k.Welt.Leitungen.Am(x, y, 0.3) is { } leitung ? Leitung(leitung, p)
             : _k.TeilImBild(p) is { } teil ? Teil(teil)
@@ -192,6 +193,35 @@ internal sealed class Kontextaktionen
     {
         var ort = _k.Welt.Versorgung.Haus.Ort;
         return Math.Abs(ort.XMeter - x) <= 0.5 && Math.Abs(ort.YMeter - y) <= 0.5;
+    }
+
+    /// <summary>Schild am Haus (Paket Fassade, R38): Wirkung, Zustand, Reparieren, Neonfarbe, Abnehmen.</summary>
+    private (string, List<Kontexteintrag>) Schild(Schild s)
+    {
+        var r = _k.Welt.Reklame;
+        var art = r.Regeln.Art(s.ArtId)!;
+        string strom = art.Kw <= 0 ? T("braucht keinen Strom") : r.Leuchtet(s) ? T("leuchtet ({0:0.0} kW)", art.Kw) : T("ohne Strom: wirkt nur halb");
+        var liste = new List<Kontexteintrag>
+        {
+            new(T("+{0:0.0} Gäste/Tag · Zustand {1} · {2}", r.GaesteVon(s), Mass.Prozent(s.Zustand), strom),
+                Tipp: T("Alle Schilder zusammen: +{0:0.0} von höchstens {1:0.0} Gästen am Tag.", r.Gaeste, r.Regeln.HoechstensGaeste)),
+        };
+        if (art.Ruf > 0) liste.Add(new Kontexteintrag(T("Ruf +{0:0.0}", art.Ruf * r.Anteil(s))));
+        if (s.Zustand < 0.995)
+            liste.Add(new Kontexteintrag(T("Reparieren ({0})", Mass.Euro(r.ReparaturEuro(s))), () =>
+            {
+                if (!r.Reparieren(s.Id, out var grund)) _k.Ui.Meldung(grund ?? T("Geht nicht."), fehler: true);
+                _k.Aktualisieren();
+            }, Tipp: T("Der Hausmeister bessert Schilder auch von selbst aus (5 % am Tag).")));
+        if (art.AufsDach)
+            foreach (var (id, name) in new[] { ("rot", T("Rot")), ("blau", T("Blau")), ("gruen", T("Grün")), ("pink", T("Pink")) })
+                if (id != s.Farbe) liste.Add(new Kontexteintrag(T("Farbe: {0}", name), () => { r.FarbeSetzen(s.Id, id); _k.Aktualisieren(); }));
+        liste.Add(new Kontexteintrag(T("Abnehmen (+{0})", Mass.Euro(art.Preis * r.Regeln.AbrissErstattung)), () =>
+        {
+            r.Abreissen(s.Id);
+            _k.Aktualisieren();
+        }, Gefahr: true));
+        return (art.Name, liste);
     }
 
     private (string, List<Kontexteintrag>) Hausanschluss(Mauspunkt p)

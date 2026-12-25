@@ -23,6 +23,9 @@ public enum Werkzeug
     Aufzug,
     Aufwerten,
     Gutachten,
+    Holzschild,
+    Leuchtkasten,
+    Neonschrift,
 }
 
 /// <summary>Gruppen des Baumenues (UI-Konzept 2 B und 3): oben die Gruppe, darunter ihre Eintraege.</summary>
@@ -33,4 +36,6 @@ public enum Baugruppe
     Wege,
     Versorgung,
     Werkzeuge,
+    /// <summary>Schilder am Haus (Paket Fassade, Norman R38).</summary>
+    Aussen,
 }

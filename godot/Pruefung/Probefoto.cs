@@ -83,6 +83,12 @@ public static class Probefoto
         string? stunden = args.FirstOrDefault(a => a.StartsWith("--stunden="))?["--stunden=".Length..];
         if (double.TryParse(stunden, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double h))
             szene.ZeitVorspulen(h);
+        // --schilder[=FARBE[,ZUSTAND]]: Paket Fassade (R38), Holzschild, Leuchtkasten und Neon-Dachschrift
+        if (args.FirstOrDefault(a => a.StartsWith("--schilder")) is { } schilder)
+        {
+            var teile = schilder.Contains('=') ? schilder[(schilder.IndexOf('=') + 1)..].Split(',') : Array.Empty<string>();
+            szene.SchilderProbe(teile.Length > 0 ? teile[0] : "rot", teile.Length > 1 ? double.Parse(teile[1], System.Globalization.CultureInfo.InvariantCulture) : 1);
+        }
         if (args.Contains("--fensterzu")) szene.FensterZu();
         // --staub=X0,X1,TONNEN: Staubwolke wie beim Einsturz (Paket Klangwelt 25.12.2026)
         if (args.FirstOrDefault(a => a.StartsWith("--staub="))?["--staub=".Length..].Split(',').Select(s => double.Parse(s, System.Globalization.CultureInfo.InvariantCulture)).ToArray() is [var sx0, var sx1, var st])

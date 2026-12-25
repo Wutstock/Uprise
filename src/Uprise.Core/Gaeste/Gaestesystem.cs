@@ -199,10 +199,13 @@ public sealed partial class Gaestesystem : ISpielsystem
 
     private List<Ankunft> PlanFuer(Kalender k) => _anreise.Plan(_startzahl(), k.Tag, k.Jahreszeit, _bewertung.Bewertung,
         _aussen.HaltestelleStufe, Math.Max(0, Stellplaetze - Stellplaetzebelegt), RufWirkt ? _bewertung.RufWirksam : null,
-        HoechstesStockwerk, Wetterfaktor(k.Tag), Busfaktor(), Klassenfaktor);
+        HoechstesStockwerk, Wetterfaktor(k.Tag), Busfaktor(), Klassenfaktor, Reklamegaeste());
 
     /// <summary>Anreise-Faktor des Wetters für einen Tag (Paket Wetter, Teil E); setzt die Spielwelt, 1 = ohne Wetter.</summary>
     public Func<int, double> Wetterfaktor { get; set; } = _ => 1;
+
+    /// <summary>Paket Fassade (Norman R38): zusätzliche Zufallsgäste je Tag durch Schilder am Haus.</summary>
+    public Func<double> Reklamegaeste { get; set; } = () => 0;
 
     /// <summary>Spezialisierung (Norman R35): Faktor auf die Gäste je Bus (Herberge).</summary>
     public Func<double> Busfaktor { get; set; } = () => 1;

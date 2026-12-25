@@ -1,4 +1,4 @@
-# Kurzkonzept „Fassade: Reklame und Neonschilder“ – Fassung 0.1
+# Kurzkonzept „Fassade: Reklame und Neonschilder“ – Fassung 1.0
 
 Stand 25.12.2026 · Auftrag Norman 25.12.2026 21:53 („Fassade“) · Entwurf Leyla (Inhalt), geprüft Emre (Form) · Grundlage DR 3.11 und 8.5 („Reklame- und Neonschilder werden am Gebäude gebaut, sind sichtbar und über Marketing-Forschung freischaltbar; bringen mehr Gäste und Ruf.“)
 
@@ -35,6 +35,17 @@ Radio- und Fernsehwerbung (DR 8.5), Fassadenverkleidung, Begrünung, PV an der F
 ## 7. Prüffälle (Vorschlag)
 141 Schild nur mit Forschung baubar. 142 Wirkung und Obergrenze. 143 Ohne Strom halbe Wirkung. 144 Verschleiß führt zu Flackern, Reparatur stellt es wieder her. 145 Spielstand speichert Schilder.
 
-## 8. Fragen an Norman (Runde R38)
-- **R38-1 Umfang und Wirkung:** drei Schildarten wie in Abschnitt 3? Vorschlag: ja.
-- **R38-2 Schrift:** automatisch der Hausname oder frei eintippbar? Vorschlag: automatisch der Hausname, nur die Farbe ist wählbar.
+## 8. Entscheidungen (Runde R38)
+- **R38-1 Norman 25.12.2026: „Ja, so“ ✅** – drei Schildarten wie in Abschnitt 3.
+- **R38-2 Norman 25.12.2026: „Automatisch der Hausname“ ✅** – nur die Neonfarbe ist wählbar.
+
+## 9. Umsetzungsstand (25.12.2026)
+Gebaut von Felix (Kern, Bedienung) und Emre (Bilder), geprüft von Leyla.
+- Kern `src/Uprise.Core/Welt/Reklame.cs`, Werte `Daten/reklame.json`, Forschung `werbung1`/`werbung2` (Thema Betrieb). Wirkung über `Gaestesystem.Reklamegaeste` (Anreise), Ruf über `Bewertung.Zusatz`, Strom über den Raum (`Versorgung.Zusatzstrom`). Spielstand `schilder`.
+- Godot: Baumenü-Gruppe „Außen“ (neues Icon), `Schildwerkzeug` mit grün/roter Vorschau, Farbreihe für Neon, Rechtsklick auf ein Schild (Wirkung, Zustand, Reparieren, Farbe, Abnehmen), Abriss nimmt Schilder ab. Zeichnen `BauAnsicht.Reklame.cs`: Hausname, bei Platzmangel zweizeilig; nachts Schein, alte Neonschrift flackert.
+- Prüffälle 141–145 (`ReklameTests`). Probefoto `--schilder[=FARBE[,ZUSTAND]]`.
+
+**Annahmen des Teams (🟡, bitte bestätigen):**
+- F-1: „Ab 2 Stockwerken“ heißt: Die Dachschrift sitzt auf einem Raum im 1. Obergeschoss oder höher, über dem nichts mehr steht.
+- F-2: Wandschilder hängen als Ausleger an den Außenwänden links und rechts (wie ein Gasthausschild) und dürfen nicht über das Grundstück ragen. Beim Startmotel geht deshalb nur die rechte Seite.
+- F-3: Abnehmen bringt ein Viertel des Preises zurück. Reparieren kostet wie bei Räumen 0,5 % des Preises je Prozent.

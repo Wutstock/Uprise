@@ -1,6 +1,6 @@
 """Icons der Seitenleiste rechts (Emre, Norman 22.12.2026, Vorbild: Symbolleiste am rechten Rand wie in Strategiespielen):
 acht Bilder 20 x 20 in einer Reihe. Reihenfolge wie in godot/Darstellung/Oberflaeche/Seitenleiste.cs:
-oben die Rubriken der Übersicht (Bau, Forschung, Personal), darunter das Baumenü (Räume, Tragwerk, Wege, Versorgung, Werkzeuge).
+oben die Rubriken der Übersicht (Bau, Forschung, Personal), darunter das Baumenü (Räume, Tragwerk, Wege, Versorgung, Werkzeuge, Außen).
 Aufruf: python3 leiste.py"""
 import os
 
@@ -65,7 +65,14 @@ def werkzeuge(cv, x):                # Hammer
     cv.rect(x + 11, 2, 7, 4, P['iron'][3]); cv.rect(x + 13, 6, 3, 3, P['iron'][2]); cv.hline(x + 11, 2, 7, P['iron'][4])
 
 
-ICONS = [bau, forschung, personal, raeume, tragwerk, wege, versorgung, werkzeuge]
+def aussen(cv, x):                   # Schild am Haus (Paket Fassade, Norman R38)
+    cv.rect(x + 2, 8, 9, 10, P['brick'][2]); cv.outline(x + 2, 8, 9, 10, P['brick'][0])
+    cv.hline(x + 10, 9, 3, P['iron'][2])
+    cv.rect(x + 11, 3, 8, 6, hexc('ff5ab4')); cv.outline(x + 11, 3, 8, 6, hexc('ffd0ec'))
+    cv.rect(x + 4, 12, 2, 3, hexc('f0d070')); cv.rect(x + 7, 12, 2, 3, hexc('f0d070'))
+
+
+ICONS = [bau, forschung, personal, raeume, tragwerk, wege, versorgung, werkzeuge, aussen]
 
 
 def main():

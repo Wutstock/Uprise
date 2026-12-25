@@ -16,7 +16,9 @@ public sealed partial class Spielwelt
     {
         if (Art != Spielart.Motel) return;
         Instandhaltung.Altern(1);
+        Reklame.Altern(1);
         Hausmeistern();
+        Reklame.Hausmeistern(Personal.Anzahl("hausmeister"));
         if (Personal.Anzahl("hausmeister") > 0) Versorgung.Hausmeistern();
         meldungen.AddRange(Versorgung.MeldungenAbholen());
         var belegtGestern = Gaeste.BelegteZimmer;

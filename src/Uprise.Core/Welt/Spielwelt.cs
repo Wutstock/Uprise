@@ -131,7 +131,13 @@ public sealed partial class Spielwelt
         Zeit.Anmelden(Meilensteine);
         Zeit.Anmelden(new Forschungstakt(Forschung, () => Art == Spielart.Motel ? Forschungsrate : 0));
         // Teil G: Keller im Grundwasser brauchen Pumpenstrom, sonst laufen sie voll.
-        Versorgung.Zusatzstrom = r => !r.ImBau && Raumplan.ImGrundwasser(r) ? Raumplan.Katalog.Keller.PumpeKw : 0;
+        // Paket Fassade (R38): Leuchtschilder brauchen Strom über den Raum, an dem sie hängen.
+        Reklame = new Reklame(Reklameregeln.Standard(), Raumplan, Kasse) { Erforscht = id => Forschung.Erforscht(id) };
+        Versorgung.Zusatzstrom = r => (!r.ImBau && Raumplan.ImGrundwasser(r) ? Raumplan.Katalog.Keller.PumpeKw : 0) + (r.ImBau ? 0 : Reklame.Strom(r));
+        Reklame.HatStrom = r => Versorgung.HatStrom(r);
+        Reklame.GrundstueckBreiteM = () => Bauwerk.Grundstueck.BreiteMeter;
+        Reklame.Geaendert += Versorgung.Auffrischen;
+        Gaeste.Reklamegaeste = () => Art == Spielart.Motel ? Reklame.Gaeste : 0;
         Zeit.Anmelden(new Versorgung.Grundwasser(Raumplan, Versorgung));
         // Teil D: Funde beim Graben, ausstellen (Ruf, Freizeit) oder verkaufen.
         Funde = new Fundbuero(Fundregeln.Standard(), Raumplan, bauwerk, Kasse) { Aktiv = () => Art == Spielart.Motel };
@@ -155,7 +161,7 @@ public sealed partial class Spielwelt
         Gaeste.Bereitschaftsbonus = () => Art == Spielart.Motel ? Profil.Bereitschaft : 1;
         Betriebskosten.Unterhaltsfaktor = a => Art == Spielart.Motel ? Profil.Unterhaltsfaktor(a) : 1;
         Forschung.Themenfaktor = t => Art == Spielart.Motel ? Profil.Forschungsfaktor(t) : 1;
-        Bewertung.Zusatz = () => Art == Spielart.Motel ? Funde.RufZusatz + Skylobby.Ruf + Profil.Ruf : 0;
+        Bewertung.Zusatz = () => Art == Spielart.Motel ? Funde.RufZusatz + Skylobby.Ruf + Profil.Ruf + Reklame.Ruf : 0;
         Gaeste.Freizeitbonus = r => Art == Spielart.Motel ? Math.Max(Funde.Freizeit(r), Skylobby.Freizeit(r)) : 0;
         // Teil E: Tiefgarage (1 Stellplatz je 2 m) und Parkservice (Komfort +5 für alle Gäste).
         Gaeste.TiefgaragePlaetze = () => Raumplan.Raeume.Where(r => r.ArtId == Tiefgarage && r.Benutzbar)
@@ -345,6 +351,9 @@ public sealed partial class Spielwelt
 
     /// <summary>Die Skylobby hoch im Turm (Norman R32, 22.12.2026).</summary>
     public Skylobby Skylobby { get; private set; } = null!;
+
+    /// <summary>Reklame- und Neonschilder am Haus (Paket Fassade, Norman R38).</summary>
+    public Reklame Reklame { get; private set; } = null!;
 
     /// <summary>Räume, deren Holzofen gerade brennt (Heizzeit, Ofen gebaut, nicht ausgegangen): für Rauch und Knistern
     /// (Paket „Lebendige Baustelle und Klangwelt“, Norman 25.12.2026).</summary>

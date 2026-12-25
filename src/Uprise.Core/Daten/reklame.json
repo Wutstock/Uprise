@@ -1,0 +1,18 @@
+{
+  "quelle": "Norman 25.12.2026, R38-1 „Ja, so“ und R38-2 „Automatisch der Hausname“; Konzept docs/Leyla_Inhalt/Konzept_Fassade.md (Leyla, geprüft Emre)",
+  "arten": [
+    { "id": "holzschild", "name": "Holzschild", "forschung": null, "preis": 150, "kw": 0, "gaeste": 0.3, "ruf": 0, "breiteM": 3, "ort": "wand", "nurErdgeschoss": true, "abStockwerk": 0 },
+    { "id": "leuchtkasten", "name": "Leuchtkasten", "forschung": "werbung1", "preis": 600, "kw": 0.3, "gaeste": 0.6, "ruf": 0, "breiteM": 3, "ort": "wand", "nurErdgeschoss": false, "abStockwerk": 0 },
+    { "id": "neon", "name": "Neon-Dachschrift", "forschung": "werbung2", "preis": 2000, "kw": 1.0, "gaeste": 1.0, "ruf": 0.1, "breiteM": 4, "ort": "dach", "nurErdgeschoss": false, "abStockwerk": 1 }
+  ],
+  "hoechstensSchilder": 3,
+  "hoechstensDach": 1,
+  "hoechstensGaeste": 1.5,
+  "ohneStromAnteil": 0.5,
+  "alterungJeJahr": 0.6,
+  "flackernUnter": 0.5,
+  "hausmeisterJeTag": 0.05,
+  "reparaturAnteil": 0.005,
+  "abrissErstattung": 0.25,
+  "farben": [ "rot", "blau", "gruen", "pink" ]
+}
