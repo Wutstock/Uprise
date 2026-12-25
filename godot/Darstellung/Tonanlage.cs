@@ -12,7 +12,7 @@ namespace Uprise.Darstellung;
 public partial class Tonanlage : Node
 {
     private const string Pfad = "user://einstellungen.cfg";
-    public const string Gesamt = "Master", Effekte = "Effekte", Umgebung = "Umgebung";
+    public const string Gesamt = "Master", Effekte = "Effekte", Umgebung = "Umgebung", Musik = "Musik";
     private const int Vorrat = 6;
     private const float Glaetten = 1.5f; // Umgebung gleitet in etwa 1 Sekunde auf den neuen Pegel
 
@@ -35,7 +35,7 @@ public partial class Tonanlage : Node
 
     public override void _Ready()
     {
-        foreach (string kanal in new[] { Effekte, Umgebung })
+        foreach (string kanal in new[] { Effekte, Umgebung, Musik })
             if (AudioServer.GetBusIndex(kanal) < 0)
             {
                 AudioServer.AddBus();
@@ -63,6 +63,13 @@ public partial class Tonanlage : Node
             _schleifen[name] = p;
             _ziel[name] = 0;
         }
+        if (_regeln.Musik is { } m)
+        {
+            _musikwahl = new Uprise.Core.Ton.Musikwahl(m);
+            _musik = new AudioStreamPlayer { Bus = Musik, VolumeDb = (float)m.LautDb };
+            _musik.Finished += () => { _laeuft = null; _seitEnde = 0; };
+            AddChild(_musik);
+        }
         var datei = new ConfigFile();
         datei.Load(Pfad);
         foreach (var (kanal, standard) in Kanaele())
@@ -72,10 +79,11 @@ public partial class Tonanlage : Node
         Anmelden(GetTree().Root);
     }
 
-    /// <summary>Die drei Regler mit ihren Startwerten.</summary>
+    /// <summary>Die vier Regler mit ihren Startwerten (Musik seit R37, 25.12.2026).</summary>
     public IEnumerable<(string Kanal, int Standard)> Kanaele() => new[]
     {
         (Gesamt, _regeln.Lautstaerke.Gesamt), (Effekte, _regeln.Lautstaerke.Effekte), (Umgebung, _regeln.Lautstaerke.Umgebung),
+        (Musik, _regeln.Lautstaerke.Musik),
     };
 
     /// <summary>Aktueller Regler eines Kanals in Prozent.</summary>
@@ -122,8 +130,46 @@ public partial class Tonanlage : Node
 
     internal float Pegel(string name) => _ziel.GetValueOrDefault(name);
 
+    // Musik (R37): Stück nach Spielstunde, nach jedem Durchlauf eine Pause, beim Wechsel ausblenden.
+    private Uprise.Core.Ton.Musikwahl? _musikwahl;
+    private AudioStreamPlayer? _musik;
+    private string? _laeuft;
+    private double _seitEnde = 1e9, _ausblenden;
+
+    /// <summary>Spielstunde für die Musikwahl (Tonsteuerung setzt sie); null = keine Musik (z. B. Sandkasten).</summary>
+    public double? MusikStunde { get; set; }
+
+    /// <summary>Welches Stück gerade läuft (für die Eingabeprobe).</summary>
+    internal string? LaufendesStueck => _laeuft;
+
+    private void MusikWeiter(double delta)
+    {
+        if (_musikwahl is null || _musik is null) return;
+        var m = _musikwahl.Regeln;
+        if (_laeuft is not null && (MusikStunde is not double h0 || _musikwahl.Wechsel(_laeuft, h0)))
+        {
+            _ausblenden += delta;
+            _musik.VolumeDb = (float)(m.LautDb + Mathf.LinearToDb((float)Math.Max(0.001, 1 - _ausblenden / m.UeberblendenSek)));
+            if (_ausblenden < m.UeberblendenSek) return;
+            _musik.Stop();
+            _laeuft = null;
+            _seitEnde = m.PauseSek; // anderes Stück gleich danach, ohne lange Pause
+        }
+        if (_laeuft is not null || MusikStunde is not double h) return;
+        _seitEnde += delta;
+        if (!_musikwahl.NeuerDurchlauf(_seitEnde)) return;
+        string stueck = _musikwahl.Stueck(h);
+        if (!ResourceLoader.Exists($"res://musik/{stueck}.ogg")) return;
+        _musik.Stream = GD.Load<AudioStream>($"res://musik/{stueck}.ogg");
+        _musik.VolumeDb = (float)m.LautDb;
+        _ausblenden = 0;
+        _laeuft = stueck;
+        _musik.Play();
+    }
+
     public override void _Process(double delta)
     {
+        MusikWeiter(delta);
         foreach (var (name, p) in _schleifen)
         {
             float ziel = _ziel[name];

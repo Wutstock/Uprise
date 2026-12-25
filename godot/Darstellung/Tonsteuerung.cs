@@ -53,6 +53,8 @@ internal sealed class Tonsteuerung
         if (_bisNaechstes > 0) return;
         _bisNaechstes = Takt;
         if (_zeitLaeuft() && Ueberlastet()) _ton.Spielen("knarzen"); // man hört die Gefahr, bevor man sie sieht
+        // Musik (R37): im Motel nach der Spielstunde, im Sandkasten immer das Tagstück.
+        _ton.MusikStunde = _welt.Art == Spielart.Motel ? _welt.Kalender.Stunde : 12;
         if (_welt.Art != Spielart.Motel)
         {
             foreach (var s in _klang.Schleifen) _ton.Umgebungspegel(s, 0);

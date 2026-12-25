@@ -161,7 +161,22 @@ def schreiben(pfad, s, pegel=0.7):
         w.writeframes((stereo * 32767).astype(np.int16).tobytes())
 
 
+def spiel():
+    """Fürs Spiel (R37, Norman 25.12.2026): godot/musik/tag.ogg und nacht.ogg (braucht ffmpeg mit libvorbis)."""
+    ziel = os.path.join(os.path.dirname(__file__), "..", "..", "godot", "musik")
+    os.makedirs(ziel, exist_ok=True)
+    for name, f in [("tag", tagstueck), ("nacht", nachtstueck)]:
+        wav = os.path.join(ziel, name + ".wav")
+        schreiben(wav, f())
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-c:a", "libvorbis", "-q:a", "5", wav[:-4] + ".ogg"], check=True)
+        os.remove(wav)
+    print("Spielmusik geschrieben nach", os.path.abspath(ziel))
+
+
 def main():
+    if "--spiel" in sys.argv:
+        spiel()
+        return
     ziel = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "..", "build", "musik")
     os.makedirs(ziel, exist_ok=True)
     for name, f in [("Probe_Tag", tagstueck), ("Probe_Nacht", nachtstueck)]:

@@ -82,18 +82,19 @@ public partial class Optionsfenster : Menue
         tasten.AddChild(TastenStandard);
 
         var ton = Seite(T("Ton"));
-        // Norman 22.12.2026: Ton-Grundpaket mit drei Reglern; Musik kommt später.
+        // Norman 22.12.2026: Ton-Grundpaket mit drei Reglern; Musik seit R37 (25.12.2026).
         foreach (var (kanal, name, tipp) in new[]
         {
             (Tonanlage.Gesamt, T("Gesamt"), T("Alles zusammen (0 % = stumm)")),
             (Tonanlage.Effekte, T("Effekte"), T("Klicks, Bauen, Geld, Meldungen, Einsturz, Funde")),
             (Tonanlage.Umgebung, T("Umgebung"), T("Leiser Wind (stärker im Winter und oben am Turm) und Stimmen der Gäste")),
+            (Tonanlage.Musik, T("Musik"), T("Ruhiges Klavierstück am Tag, Nachtstück ab 21 Uhr; zwischen den Durchläufen eine kurze Pause")),
         })
         {
             string k = kanal;
             Ton[k] = Regler(ton, name, tipp, Uprise.Core.Ton.Tonregeln.Regler, p => TonGeaendert?.Invoke(k, p), sofort: true);
         }
-        Hinweis(ton, T("Die Töne sind schlicht und selbst erzeugt; Musik kommt mit einer späteren Stufe."));
+        Hinweis(ton, T("Töne und Musik sind selbst erzeugt."));
 
         Hinzufuegen(_reiter);
         Zurueck = Eintrag(T("Zurück"), T("Optionen schließen (Esc)"), () => Visible = false);

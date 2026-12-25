@@ -400,9 +400,10 @@ public static class Eingabeprobe
         await Klick(s, s.Ui.Seitenleiste.RubrikMitte(0));
         await Bild(s, 40);
         Pruefe("Ton: Knopf klickt, Wind läuft leise", s.Tonanlage.Gespielt.Contains("klick") && s.Tonanlage.Pegel("wind") > 0);
+        Pruefe("Musik: Stück passend zur Stunde läuft (R37)", s.Tonanlage.LaufendesStueck == new Uprise.Core.Ton.Musikwahl(Uprise.Core.Ton.Tonregeln.Standard().Musik!).Stueck(s.Welt.Kalender.Stunde));
         int gesamtVorher = s.Tonanlage.Prozent(Tonanlage.Gesamt);
         s.Ui.Optionen.Ton[Tonanlage.Gesamt].Value = 0;
-        Pruefe("Ton: Regler „Gesamt“ auf 0 % schaltet stumm", AudioServer.IsBusMute(AudioServer.GetBusIndex(Tonanlage.Gesamt)) && s.Ui.Optionen.Ton.Count == 3);
+        Pruefe("Ton: Regler „Gesamt“ auf 0 % schaltet stumm", AudioServer.IsBusMute(AudioServer.GetBusIndex(Tonanlage.Gesamt)) && s.Ui.Optionen.Ton.Count == 4); // Gesamt, Effekte, Umgebung, Musik (R37)
         s.Ui.Optionen.Ton[Tonanlage.Gesamt].Value = gesamtVorher;
         // Norman 22.12.2026: F-Tasten für die Menüs; Baumenü klappt rechts neben den Icons auf; Leiste wahlweise unten.
         await Taste(s, Key.F2);

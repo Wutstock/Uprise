@@ -30,5 +30,5 @@ Probefoto-Hilfen: `--fensterzu` (Verwaltungsfenster zu), `--staub=X0,X1,TONNEN`.
 ## Hinweise
 
 - Sicherungen gibt es seit R17-2 nicht mehr; Funken hängen deshalb an der Überlast, nicht an Sicherungen.
-- Musik: zwei Probestücke (`werkzeuge/ton/musik.py`) warten auf Normans Urteil (R37). Ins Spiel kommen sie erst nach seinem Ja.
+- Musik: **R37 Norman 25.12.2026 „Gut, so ins Spiel“ ✅.** Tagstück 6–21 Uhr, Nachtstück 21–6 Uhr (im Sandkasten immer Tag), nach jedem Durchlauf 20 s Pause, beim Wechsel 4 s ausblenden. Eigener Regler „Musik“ (Start 60 %). Kern `Ton/Musikwahl.cs`, Werte `toene.json` → `musik`. Dateien `godot/musik/tag.ogg`, `nacht.ogg` aus `python3 werkzeuge/ton/musik.py --spiel`. Prüffall 140 + Bedienprobe „Musik läuft“. Gebaut Felix (Technik) und Emre (Klang), geprüft Leyla.
 - Später, nicht in diesem Paket: Fassade, mehr Figuren, Zimmereinrichtung.
