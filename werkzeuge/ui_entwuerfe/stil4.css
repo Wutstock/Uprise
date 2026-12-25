@@ -1,0 +1,34 @@
+/* 4 Baustelle: Anthrazit, Signalgelb, Warnstreifen */
+body { --schrift: "Barlow", sans-serif; --titelschrift: "Oswald", sans-serif; --text: #eef0f2; --gelb: #ffc81e;
+  --minus: #ff7a63; --plus: #9be26f; --gut: #8fd65f; --mittel: #ffc81e; --schlecht: #ff5a3c; --linie: #4a4f56; }
+.fenster, .oben, .unten, .seitenleiste, .toast, .hauptmenue, .tooltip { background: #24272b; }
+.fenster, .seitenleiste, .hauptmenue, .tooltip, .toast { border: 2px solid #3b4047; border-radius: 3px; box-shadow: 0 10px 28px rgba(0,0,0,.5); }
+.fenster { border-top: 0; }
+.titel { position: relative; padding-top: 22px; background: #2d3136; }
+.titel::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 10px; background: repeating-linear-gradient(-45deg, var(--gelb) 0 12px, #1a1a1a 12px 24px); }
+.titel h2, .hausname, .inhalt h3, .reihe > label, .logo .l1 { text-transform: uppercase; letter-spacing: .03em; font-weight: 700; }
+.oben { border-bottom: 3px solid var(--gelb); } .unten { border-top: 3px solid var(--gelb); }
+.hausname { color: var(--gelb); }
+.chip { background: #2f3338; border-radius: 3px; } .chip .ic { color: var(--gelb); } .chip.wasser .ic { color: #5fc0ff; }
+.btn, .ikon { background: #3a3f46; border-radius: 3px; border-bottom: 3px solid #1d2024; font-weight: 600; text-transform: uppercase; font-size: 14px; letter-spacing: .03em; }
+.btn.hover, .ikon:hover { background: #4a5059; }
+.btn.aktiv, .ikon.aktiv { background: #4a5059; box-shadow: inset 0 0 0 2px var(--gelb); color: var(--gelb); }
+.btn.primaer { background: var(--gelb); color: #1a1a1a; border-bottom-color: #b88c00; }
+.btn[disabled] { opacity: .4; }
+.btn.gefahr { background: #d9432a; border-bottom-color: #8d2413; }
+.reiter { gap: 2px; background: #2d3136; padding-top: 2px; }
+.reiter button { text-transform: uppercase; font-family: "Oswald"; font-size: 14px; letter-spacing: .04em; color: #aab0b8; border-bottom: 3px solid transparent; }
+.reiter .aktiv { color: #fff; border-bottom-color: var(--gelb); background: #24272b; }
+.unterreiter button { color: #aab0b8; border-radius: 12px; } .unterreiter .aktiv { background: #3a3f46; color: #fff; }
+.ergebnis { background: #1c1f22; border-left: 5px solid var(--gelb); }
+.balken { background: #3a3f46; height: 10px; border-radius: 2px; }
+.infokarte { border-radius: 3px 3px 3px 3px; }
+.infokarte .bild { border-radius: 2px; border: 2px solid #3b4047; }
+.toast { border-left: 6px solid var(--gelb); } .toast .ic { color: var(--gelb); }
+.toast.info { border-left-color: #5fc0ff; } .toast.info .ic { color: #5fc0ff; } .toast.gefahr { border-left-color: #ff5a3c; } .toast.gefahr .ic { color: #ff5a3c; }
+.spur { background: #3a3f46; border-radius: 4px; } .spur b { background: var(--gelb); border-radius: 4px; } .spur i { background: #eef0f2; border: 3px solid var(--gelb); border-radius: 50%; }
+.schalter { background: var(--gelb); border-radius: 12px; } .schalter i { background: #1a1a1a; border-radius: 50%; }
+.haken { background: var(--gelb); border-radius: 3px; --haken: #1a1a1a; }
+.hauptmenue { border-top: 0; padding-top: 44px; } .hauptmenue::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 14px; background: repeating-linear-gradient(-45deg, var(--gelb) 0 14px, #1a1a1a 14px 28px); }
+.logo .l1 { color: var(--gelb); font-size: 74px; } .logo .l2 { font-family: "Oswald"; }
+.trenn { background: var(--gelb); opacity: .5; }

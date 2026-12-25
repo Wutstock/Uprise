@@ -1,0 +1,37 @@
+/* 5 Glas modern: hell, ruhig, abgerundet, halbtransparent */
+body { --schrift: "Nunito", sans-serif; --titelschrift: "Nunito", sans-serif; --text: #1e2a38; --akzent: #2f6df6;
+  --minus: #e0483a; --plus: #11936b; --gut: #1fb37f; --mittel: #f2a516; --schlecht: #ef5a4a; --linie: rgba(30,42,56,.12); --stern: #f5b400; }
+.fenster, .seitenleiste, .toast, .hauptmenue, .tooltip, .chip, .oben .btn, .unten .knoepfe { background: rgba(255,255,255,.78); backdrop-filter: blur(14px); box-shadow: 0 10px 30px rgba(20,40,70,.18), 0 1px 0 rgba(255,255,255,.8) inset; }
+.fenster, .hauptmenue { border-radius: 20px; } .seitenleiste { border-radius: 18px; } .toast { border-radius: 999px; } .tooltip { border-radius: 10px; }
+.oben, .unten { background: none; }
+.oben { top: 8px; gap: 8px; }
+.hausname { background: rgba(255,255,255,.78); backdrop-filter: blur(14px); padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 18px; box-shadow: 0 6px 20px rgba(20,40,70,.15); }
+.chip { border-radius: 999px; padding: 6px 12px; } .chip b { font-weight: 700; }
+.chip.geld .ic { color: #11936b; } .chip.strom .ic { color: #f2a516; } .chip.wasser .ic { color: #2f9bf6; } .chip .ic { color: #5b6b7e; }
+.tempo { background: rgba(255,255,255,.78); padding: 4px; border-radius: 999px; box-shadow: 0 6px 20px rgba(20,40,70,.15); }
+.tempo .btn { box-shadow: none; background: none; }
+.unten { bottom: 8px; } .unten .knoepfe { padding: 4px; border-radius: 999px; } .unten .knoepfe .btn { background: none; }
+.hilfe { color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); opacity: 1; }
+.titel h2 { font-weight: 800; }
+.zu { border-radius: 50%; background: rgba(30,42,56,.07); }
+.btn, .ikon { border-radius: 999px; font-weight: 700; background: rgba(30,42,56,.06); }
+.ikon { border-radius: 14px; }
+.btn.hover, .ikon:hover { background: rgba(30,42,56,.12); }
+.btn.aktiv, .ikon.aktiv { background: #1e2a38 !important; color: #fff; }
+.ikon.aktiv { background: rgba(47,109,246,.16) !important; box-shadow: inset 0 0 0 2px var(--akzent); }
+.btn.primaer { background: var(--akzent); color: #fff; box-shadow: 0 6px 16px rgba(47,109,246,.35); }
+.btn[disabled] { opacity: .4; }
+.btn.gefahr { background: rgba(239,90,74,.12); color: #d33b2c; }
+.reiter { background: rgba(30,42,56,.06); margin: 0 16px; padding: 4px; border-radius: 12px; gap: 2px; width: max-content; }
+.reiter button { border-radius: 9px; font-weight: 700; color: #5b6b7e; padding: 6px 11px; font-size: 14px; }
+.reiter .aktiv { background: #fff; color: #1e2a38; box-shadow: 0 2px 8px rgba(20,40,70,.12); }
+.unterreiter button { border-radius: 999px; color: #5b6b7e; font-weight: 700; } .unterreiter .aktiv { background: rgba(47,109,246,.12); color: var(--akzent); }
+.ergebnis { background: rgba(17,147,107,.09); border-radius: 12px; }
+.balken { background: rgba(30,42,56,.08); height: 8px; border-radius: 99px; } .balken b { border-radius: 99px; }
+.infokarte .bild { border-radius: 14px; }
+.toast.warnung .ic { color: #f2a516; } .toast.info .ic { color: var(--akzent); } .toast.gefahr .ic { color: #ef5a4a; }
+.spur { background: rgba(30,42,56,.1); border-radius: 99px; } .spur b { background: var(--akzent); border-radius: 99px; } .spur i { background: #fff; border-radius: 50%; box-shadow: 0 2px 8px rgba(20,40,70,.3); }
+.schalter { background: var(--akzent); border-radius: 99px; } .schalter i { background: #fff; border-radius: 50%; }
+.haken { background: var(--akzent); border-radius: 7px; --haken: #fff; }
+.logo .l1 { font-weight: 800; letter-spacing: -.01em; color: #1e2a38; } .logo .l2 { color: var(--akzent); font-weight: 800; font-size: 14px; }
+.trenn { background: var(--linie); }

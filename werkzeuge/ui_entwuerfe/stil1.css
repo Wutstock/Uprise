@@ -1,0 +1,38 @@
+/* 1 Blaupause: Bauplan-Look, Raster, weiße Linien, Bleistiftgelb */
+body { --schrift: "IBM Plex Mono", monospace; --titelschrift: "Barlow Condensed", sans-serif; --text: #e6f1ff;
+  --minus: #ff9c8f; --plus: #8ff0b8; --gut: #7fe3a8; --mittel: #ffd36b; --schlecht: #ff8a7a; --linie: rgba(206,229,255,.35); font-size: 14px; }
+.raster, .fenster, .oben, .unten, .seitenleiste, .toast, .hauptmenue, .tooltip {
+  background-color: #0e3866;
+  background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+  background-size: 16px 16px; }
+.fenster, .seitenleiste, .toast, .hauptmenue, .tooltip { border: 1.5px solid #cfe5ff; box-shadow: 0 0 0 4px rgba(14,56,102,.55), 6px 8px 0 rgba(0,0,0,.25); }
+.fenster::before, .fenster::after { content: ""; position: absolute; width: 14px; height: 14px; border: 2px solid #ffd36b; }
+.fenster::before { left: -6px; top: -6px; border-right: 0; border-bottom: 0; }
+.fenster::after { right: -6px; bottom: -6px; border-left: 0; border-top: 0; }
+.oben { border-bottom: 1.5px solid #cfe5ff; } .unten { border-top: 1.5px solid #cfe5ff; }
+.hausname, .titel h2, .inhalt h3, .reihe > label, .logo .l1 { text-transform: uppercase; letter-spacing: .08em; }
+.titel { border-bottom: 1px dashed var(--linie); }
+.titel h2 { font-weight: 700; }
+.verwaltung .untertitel::before { content: "BLATT 03 · "; color: #ffd36b; }
+.chip { border-left: 1px solid var(--linie); }
+.chip.strom .ic { color: #ffd36b; } .chip.wasser .ic { color: #7cc4ff; } .chip.geld .ic { color: #ffd36b; }
+.btn, .reiter button, .unterreiter button, .ikon { border: 1.5px solid #cfe5ff; color: #e6f1ff; background: rgba(255,255,255,.03); text-transform: uppercase; letter-spacing: .04em; font-size: 13px; }
+.btn.hover, .ikon:hover { background: rgba(207,229,255,.18); }
+.btn.aktiv, .reiter .aktiv, .unterreiter .aktiv, .ikon.aktiv { background: #e6f1ff; color: #0e3866; font-weight: 600; }
+.ikon.aktiv { background: rgba(255,211,107,.25); border-color: #ffd36b; }
+.btn.primaer { background: #ffd36b; color: #0b2a4d; border-color: #ffd36b; font-weight: 600; }
+.btn[disabled] { opacity: .35; border-style: dashed; }
+.btn.gefahr { border-color: #ff8a7a; color: #ff9c8f; }
+.reiter { border-bottom: 1.5px solid #cfe5ff; margin-top: 10px; } .reiter button { border-bottom: 0; }
+.zu { border: 1.5px solid #cfe5ff; }
+.ergebnis { border: 1.5px solid var(--linie); background: rgba(255,255,255,.04); }
+.balken { background: rgba(255,255,255,.1); border: 1px solid var(--linie); height: 12px; }
+.balken b { background-image: repeating-linear-gradient(45deg, rgba(0,0,0,.18) 0 3px, transparent 3px 7px) !important; }
+.toast.warnung { border-color: #ffd36b; } .toast.warnung .ic { color: #ffd36b; } .toast.info .ic { color: #7cc4ff; } .toast.gefahr { border-color: #ff8a7a; } .toast.gefahr .ic { color: #ff8a7a; }
+.spur { background: rgba(255,255,255,.15); border: 1px solid var(--linie); } .spur b { background: #ffd36b; } .spur i { background: #0e3866; border: 2px solid #ffd36b; transform: translate(-50%,-50%) rotate(45deg); width: 16px; height: 16px; }
+.schalter { border: 1.5px solid #cfe5ff; } .schalter i { background: #ffd36b; }
+.haken { border: 1.5px solid #cfe5ff; --haken: #ffd36b; }
+.logo .l1 { font-size: 76px; color: #fff; } .logo .l2 { color: #ffd36b; font-family: "IBM Plex Mono"; font-size: 14px; }
+.logo::after { content: "M 1:100 · GRUNDRISS · ENTWURF"; font-size: 11px; opacity: .55; margin-top: 10px; letter-spacing: .15em; }
+
+.oben { font-size: 13px; gap: 6px; } .hausname { font-size: 19px; } .reiter button { font-size: 12px; padding: 7px 9px; } .reiter { gap: 3px; }

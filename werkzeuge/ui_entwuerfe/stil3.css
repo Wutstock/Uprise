@@ -1,0 +1,38 @@
+/* 3 Pixel-Holz: wie die Spielwelt, Holzrahmen, Pergament */
+body { --schrift: "Jersey 15", sans-serif; --titelschrift: "Silkscreen", sans-serif; --text: #3a2513;
+  --minus: #b23a26; --plus: #3f7d23; --gut: #5f9e3c; --mittel: #d99a2b; --schlecht: #c0442e; --linie: #b99a6a; --stern: #f3b52c; font-size: 19px; }
+.oben, .unten { background: repeating-linear-gradient(180deg, #8a5a32 0 6px, #7b4f2b 6px 8px, #93633a 8px 14px, #6e4626 14px 16px); color: #fbeed3; text-shadow: 0 2px 0 #3e2412; }
+.oben { border-bottom: 4px solid #3e2412; } .unten { border-top: 4px solid #3e2412; }
+.chip { background: rgba(0,0,0,.22); box-shadow: inset 0 0 0 2px rgba(0,0,0,.3); }
+.chip.strom .ic { color: #ffd54a; } .chip.wasser .ic { color: #8fd3ff; } .chip.geld .ic { color: #ffd54a; } .chip small.minus { color: #ffb19f; }
+.fenster, .hauptmenue, .tooltip, .toast, .seitenleiste { background: #f1e1b8; border: 4px solid #3e2412;
+  box-shadow: inset 0 0 0 4px #9c6a3c, inset 0 0 0 6px #6e4626, inset 0 0 0 8px #d9c08d, 6px 6px 0 rgba(0,0,0,.35); }
+.fenster { padding: 8px; }
+.titel { background: repeating-linear-gradient(180deg, #8a5a32 0 6px, #7b4f2b 6px 8px, #93633a 8px 14px, #6e4626 14px 16px); color: #fbeed3; text-shadow: 0 2px 0 #3e2412; box-shadow: 0 0 0 3px #3e2412; margin: 2px 2px 8px; }
+.titel h2 { font-weight: 600; } .untertitel { opacity: .9; }
+.zu { background: #c0442e; color: #fff; box-shadow: inset -2px -2px 0 #7b2416, inset 2px 2px 0 #e67a5f, 0 0 0 2px #3e2412; }
+.btn, .ikon { background: #e3c992; color: #3a2513; box-shadow: inset -3px -3px 0 #a9834f, inset 3px 3px 0 #fff3d2, 0 0 0 2px #3e2412; }
+.btn.hover, .ikon:hover { background: #f2dca8; }
+.btn.aktiv, .ikon.aktiv { background: #cfae70; box-shadow: inset 3px 3px 0 #a9834f, inset -2px -2px 0 #f1dcaa, 0 0 0 2px #3e2412; transform: translateY(2px); }
+.btn.primaer { background: #67a83f; color: #fff; text-shadow: 0 2px 0 #2c5615; box-shadow: inset -3px -3px 0 #3c7520, inset 3px 3px 0 #9ad46b, 0 0 0 2px #3e2412; }
+.btn[disabled] { background: #cdbb96; color: #8f7c5e; box-shadow: 0 0 0 2px #8f7c5e; }
+.btn.gefahr { background: #c0442e; color: #fff; text-shadow: 0 2px 0 #6e1f12; box-shadow: inset -3px -3px 0 #852a1b, inset 3px 3px 0 #e67a5f, 0 0 0 2px #3e2412; }
+.oben .btn { padding: 4px 9px; }
+.reiter { gap: 6px; padding-left: 10px; } .reiter button { background: #d9bf88; box-shadow: 0 0 0 2px #3e2412; padding: 6px 10px; }
+.reiter .aktiv { background: #f1e1b8; transform: translateY(-3px); box-shadow: 0 0 0 2px #3e2412, 0 3px 0 #f1e1b8; }
+.unterreiter { padding-left: 10px; } .unterreiter button { text-decoration: none; opacity: .7; } .unterreiter .aktiv { opacity: 1; text-decoration: underline 2px; text-underline-offset: 4px; }
+.ergebnis { background: #e6d09c; box-shadow: 0 0 0 2px #a9834f; }
+.guv th { border-bottom: 2px dashed #a9834f; } .summe td { border-top: 2px dashed #a9834f; }
+.balken { background: #cdb88a; height: 12px; box-shadow: 0 0 0 2px #3e2412; } .balken b { box-shadow: inset 0 -3px 0 rgba(0,0,0,.2), inset 0 3px 0 rgba(255,255,255,.3); }
+.infokarte .bild { box-shadow: 0 0 0 3px #3e2412; margin: 0 8px 4px; }
+.trenn { background: #a9834f; }
+.toast.warnung .ic { color: #d99a2b; } .toast.info .ic { color: #3a7fc0; } .toast.gefahr .ic { color: #c0442e; } .toast.gefahr { background: #f6cfc0; }
+.spur { background: #cdb88a; height: 10px; box-shadow: 0 0 0 2px #3e2412; } .spur b { background: #67a83f; } .spur i { background: #e3c992; box-shadow: inset -2px -2px 0 #a9834f, 0 0 0 2px #3e2412; width: 14px; height: 22px; }
+.schalter { background: #67a83f; box-shadow: 0 0 0 2px #3e2412; } .schalter i { background: #fff3d2; box-shadow: 0 0 0 2px #3e2412; }
+.haken { background: #fff3d2; box-shadow: 0 0 0 2px #3e2412; --haken: #3f7d23; }
+.logo .l1 { color: #fbeed3; text-shadow: 4px 4px 0 #3e2412, -2px -2px 0 #9c6a3c; background: #8a5a32; padding: 6px 16px; box-shadow: 0 0 0 4px #3e2412; font-size: 58px; }
+.logo .l2 { color: #3a2513; margin-top: 14px; }
+.stilname { font-family: "Silkscreen"; font-size: 18px; } .titel h2 { font-size: 21px; } .hausname { font-size: 17px; } .oben { gap: 6px; } .reiter button { padding: 5px 8px; }
+.chip small, .untertitel, .hilfe, .unterreiter button, .inhalt h3 small, .wert em, .version, .btn.klein, .toast.klein, .tooltip { font-size: 17px !important; }
+.infokarte .titel h2 { font-size: 17px; } .inhalt h3 { font-size: 15px; }
+.reihe > label { font-size: 13px; }
