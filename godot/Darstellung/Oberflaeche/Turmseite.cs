@@ -79,7 +79,24 @@ public partial class Turmseite : ScrollContainer
         }
         if (p.BisZurNaechstenStufe() is { } bis) s.AppendLine(bis);
         if (p.Schonfrist is int rest) s.AppendLine(T("[color=#ffb347]⚠ Schonfrist: noch {0} Tage, dann ist das Profil weg.[/color]", rest));
+        Gaesteklassen(s, welt);
         s.AppendLine();
+    }
+
+    /// <summary>Neue Gästeklassen (R39-1): was jeder Klasse noch fehlt, mit Haken; Internet (R39-2).</summary>
+    private static void Gaesteklassen(System.Text.StringBuilder s, Spielwelt welt)
+    {
+        s.AppendLine(T("Neue Gäste:"));
+        double ruf = welt.Bewertung.RufWirksam;
+        foreach (var k in welt.Klassen.Anspruchsvolle)
+        {
+            var bed = welt.Klassen.Bedingungen(k, ruf);
+            bool frei = bed.All(b => b.Erfuellt);
+            string teile = string.Join(" · ", bed.Select(b => b.Erfuellt ? $"[color=#c8f0c0]✓[/color] {b.Text}" : $"[color=#ffffff99]✗ {b.Text}[/color]"));
+            s.AppendLine(frei ? T("[color=#c8f0c0]✓ {0} kommen[/color]", k.Mehrzahl) : T("{0}: {1}", k.Mehrzahl, teile));
+        }
+        s.AppendLine(welt.InternetDa ? T("Internet: [color=#c8f0c0]✓ WLAN im ganzen Haus[/color]")
+            : T("Internet: [color=#ff8a7a]✗ keins[/color] [color=#ffffff99](Forschung „Internet 1“, Router im Technikraum)[/color]"));
     }
 
     /// <summary>Was das Profil bringt, mit Namen aus Forschung und Gästeklassen.</summary>

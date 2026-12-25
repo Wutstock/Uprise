@@ -174,6 +174,13 @@ public static class Probefoto
             w.Muell.Setzen(24, 2, w.Kalender.Tag + 1);
             szene.AnsichtSetzen(Ansicht.Normal);
         }
+        // Neue Gästeklassen (R39-1): --ruf=3.2 setzt den Ruf, --umbau=zimmer_standard macht ein Zimmer zu dieser Art.
+        if (double.TryParse(args.FirstOrDefault(a => a.StartsWith("--ruf="))?["--ruf=".Length..], System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out double ruf))
+            szene.Welt.Bewertung.Setzen(ruf, ruf, System.Array.Empty<Uprise.Core.Gaeste.Stimme>());
+        foreach (var u in args.Where(a => a.StartsWith("--umbau=")))
+            if (szene.Welt.Raumplan.Raeume.Where(r => szene.Welt.Raumplan.Katalog[r.ArtId].IstZimmer && r.ArtId != u["--umbau=".Length..]).OrderBy(r => r.Kaputt).FirstOrDefault() is { } zr)
+                szene.Welt.Raumplan.Aendern(zr with { ArtId = u["--umbau=".Length..], Kaputt = false });
         string? verwaltung = args.FirstOrDefault(a => a.StartsWith("--verwaltung="))?["--verwaltung=".Length..];
         if (int.TryParse(verwaltung, out int reiter)) szene.Ui.Verwaltung.Oeffnen(szene.Welt, reiter);
         if (args.Contains("--konten")) szene.Ui.Verwaltung.KontenZeigen(); // R28-2

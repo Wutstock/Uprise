@@ -27,7 +27,8 @@ public sealed class Anreise
     /// <param name="reklame">Zusätzliche Zufallsgäste durch Schilder am Haus (Paket Fassade, R38).</param>
     /// <param name="hoechstesStockwerk">Oberstes fertiges Stockwerk: ab dem 2. kommen mehr Zufallsgäste (Stufe 0.9b).</param>
     public List<Ankunft> Plan(int startzahl, int tag, Jahreszeit jahreszeit, double bewertung, int haltestelleStufe, int freieStellplaetze,
-        double? ruf = null, int hoechstesStockwerk = 0, double wetter = 1, double busFaktor = 1, Func<string, double>? klassenfaktor = null, double reklame = 0)
+        double? ruf = null, int hoechstesStockwerk = 0, double wetter = 1, double busFaktor = 1, Func<string, double>? klassenfaktor = null, double reklame = 0,
+        IReadOnlyList<Gaesteklasse>? anspruchsvolle = null)
     {
         var a = _regeln.Anreise;
         var z = Zufall.Fuer(startzahl, tag);
@@ -55,6 +56,15 @@ public sealed class Anreise
         }
         for (int i = Math.Min(freieStellplaetze, Zufall.Poisson(z, a.JeStellplatzUndTag * freieStellplaetze * f)); i > 0; i--)
             plan.Add(new Ankunft(z.Next(9 * 60, 21 * 60), "standard", Anreiseart.Auto));
+        // Neue Gästeklassen (R39-1): freigeschaltete Klassen kommen zusätzlich, mit Taxi oder Limousine (Annahme G-1).
+        // Ohne freie Klasse wird kein Zufall gezogen, der Plan bleibt genau wie vorher.
+        foreach (var k in anspruchsvolle ?? Array.Empty<Gaesteklasse>())
+            if (k.Anreise is { } an)
+                for (int i = Zufall.Poisson(z, an.JeTag * f); i > 0; i--)
+                {
+                    var ankunft = new Ankunft(z.Next(an.VonStunde * 60, an.BisStunde * 60), k.Id, Anreiseart.Zufall);
+                    if (Kommt(ankunft.KlasseId)) plan.Add(ankunft);
+                }
         return plan.OrderBy(x => x.Minute).ToList();
     }
 }

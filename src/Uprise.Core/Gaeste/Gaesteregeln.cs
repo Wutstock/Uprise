@@ -7,11 +7,34 @@ public sealed record Zimmertyp(string Art, double Grundpreis, double Komfort);
 public sealed record Gewichte(double Komfort, double Ruhe, double Anbindung, double Internet, double Soziales, double Freizeit,
     double Gesundheit, double PreisLeistung);
 
-/// <summary>Eine Gaesteklasse (Zahlenpaket 8.1): Zahlungsbereitschaft je Zimmerart, Aufenthalt, Gewichte.</summary>
+/// <summary>Was eine anspruchsvolle Klasse freischaltet (R39-1, Norman 25.12.2026): Ruf und passendes Angebot.</summary>
+/// <param name="Zimmer">Mindestens ein fertiges Zimmer einer dieser Arten …</param>
+/// <param name="ZimmerAbStockwerk">… auf diesem Stockwerk oder höher (VIP: ab dem 4. Stock).</param>
+/// <param name="Raeume">Diese Räume müssen fertig stehen (z. B. Restaurant, Skylobby).</param>
+public sealed record Freischaltung(double Ruf, IReadOnlyList<string> Zimmer, int ZimmerAbStockwerk, IReadOnlyList<string> Raeume);
+
+/// <summary>Anreise einer anspruchsvollen Klasse: Gäste je Tag (vor Bewertung, Jahreszeit, Ruf, Wetter) und Ankunftszeit.</summary>
+public sealed record Klassenanreise(double JeTag, int VonStunde, int BisStunde);
+
+/// <summary>VIP und Presse (Konzept Gästeklassen 3): Ruf-Änderung bei zufriedener bzw. unzufriedener Abreise.</summary>
+public sealed record Presse(double GutAb, double RufPlus, double SchlechtUnter, double RufMinus)
+{
+    public double Wirkung(double zufriedenheit) => zufriedenheit >= GutAb ? RufPlus : zufriedenheit < SchlechtUnter ? -RufMinus : 0;
+}
+
+/// <summary>Eine Gaesteklasse (Zahlenpaket 8.1): Zahlungsbereitschaft je Zimmerart, Aufenthalt, Gewichte.
+/// Anspruchsvolle Klassen (Geschäftsreise, Premium, VIP) haben dazu Freischaltung und eigene Anreise.</summary>
 public sealed record Gaesteklasse(string Id, string Name, string Mehrzahl, IReadOnlyDictionary<string, double> Faktoren,
-    int NaechteMin, int NaechteMax, Gewichte Gewichte)
+    int NaechteMin, int NaechteMax, Gewichte Gewichte, Freischaltung? Freischaltung = null, Klassenanreise? Anreise = null,
+    int ZimmerAbStockwerk = 0, Presse? Presse = null)
 {
     public double Faktor(string art) => Faktoren.GetValueOrDefault(art);
+
+    /// <summary>Nimmt dieser Gast das Zimmer überhaupt (Faktor > 0, hoch genug)? Bauplan Gästeklassen, Teil D.</summary>
+    public bool Nimmt(string art, int stockwerk) => Faktor(art) > 0 && stockwerk >= ZimmerAbStockwerk;
+
+    /// <summary>Kommt nur nach Freischaltung (R39-1).</summary>
+    public bool Anspruchsvoll => Freischaltung is not null;
 }
 
 /// <summary>Alle Gaeste-Zahlen aus <c>Daten/gaeste.json</c> (Bauplan 0.4, Abschnitt 11).</summary>
@@ -88,7 +111,11 @@ public sealed class Gaesteregeln
             ZimmerJeBadHoechstens = d.ZimmerJeBadHoechstens,
             Klassen = d.Klassen.Select(k => new Gaesteklasse(k.Id, k.Name, k.Mehrzahl, k.Faktoren, k.NaechteMin, k.NaechteMax,
                 new Gewichte(k.Gewichte.Komfort, k.Gewichte.Ruhe, k.Gewichte.Anbindung, k.Gewichte.Internet, k.Gewichte.Soziales,
-                    k.Gewichte.Freizeit, k.Gewichte.Gesundheit, k.Gewichte.PreisLeistung))).ToList(),
+                    k.Gewichte.Freizeit, k.Gewichte.Gesundheit, k.Gewichte.PreisLeistung),
+                k.Freischaltung is { } f ? new Freischaltung(f.Ruf, f.Zimmer, f.ZimmerAbStockwerk, f.Raeume) : null,
+                k.Anreise is { } a ? new Klassenanreise(a.JeTag, a.VonStunde, a.BisStunde) : null,
+                k.Freischaltung?.ZimmerAbStockwerk ?? 0,
+                k.Presse is { } p ? new Presse(p.GutAb, p.RufPlus, p.SchlechtUnter, p.RufMinus) : null)).ToList(),
             Anreise = d.Anreise,
             Rezeption = d.Rezeption,
             AbreiseStunde = d.AbreiseStunde,
@@ -325,6 +352,32 @@ public sealed class Gaesteregeln
         public int NaechteMin { get; set; } = 1;
         public int NaechteMax { get; set; } = 3;
         public GewichteDto Gewichte { get; set; } = new();
+        public FreischaltungDto? Freischaltung { get; set; }
+        public KlassenanreiseDto? Anreise { get; set; }
+        public PresseDto? Presse { get; set; }
+    }
+
+    private sealed class FreischaltungDto
+    {
+        public double Ruf { get; set; }
+        public List<string> Zimmer { get; set; } = new();
+        public int ZimmerAbStockwerk { get; set; }
+        public List<string> Raeume { get; set; } = new();
+    }
+
+    private sealed class KlassenanreiseDto
+    {
+        public double JeTag { get; set; }
+        public int VonStunde { get; set; } = 9;
+        public int BisStunde { get; set; } = 21;
+    }
+
+    private sealed class PresseDto
+    {
+        public double GutAb { get; set; } = 65;
+        public double RufPlus { get; set; } = 0.05;
+        public double SchlechtUnter { get; set; } = 50;
+        public double RufMinus { get; set; } = 0.1;
     }
 
     private sealed class GewichteDto

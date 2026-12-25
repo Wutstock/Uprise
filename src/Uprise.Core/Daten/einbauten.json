@@ -7,7 +7,10 @@
     { "id": "generator", "name": "Generator", "plaetze": 2, "euro": 400, "medium": "strom", "leistung": 10, "kostenJeTag": 3,
       "stufen": [ { "name": "Effizienz-Generator", "euro": 300, "kostenJeTag": 2 } ] },
     { "id": "wassertank", "name": "Wassertank", "plaetze": 1, "euro": 150, "medium": "wasser", "leistung": 30, "kostenJeTag": 0.5 },
-    { "id": "pumpe", "name": "Pumpe", "plaetze": 1, "euro": 150, "medium": "wasser", "leistung": 20, "kostenJeTag": 0.5, "braucht": "wassertank" }
+    { "id": "pumpe", "name": "Pumpe", "plaetze": 1, "euro": 150, "medium": "wasser", "leistung": 20, "kostenJeTag": 0.5, "braucht": "wassertank" },
+    { "id": "router", "name": "Router", "plaetze": 1, "euro": 250, "medium": "strom", "leistung": 0, "kostenJeTag": 1, "forschung": "internet1",
+      "verbrauchKw": 0.2, "bringt": "+ Internet (WLAN) im ganzen Haus",
+      "_r39": "Norman 25.12.2026, R39-2 „Ja, Router, sonst Internet 0“: ein Router mit Strom versorgt das ganze Haus." }
   ],
   "zimmerteile": [
     { "id": "bett", "name": "Bett", "stufen": [ { "name": "Gutes Bett", "forschung": "wohnkomfort1" }, { "name": "Boxspringbett", "forschung": "wohnkomfort2" } ] },

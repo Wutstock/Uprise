@@ -27,6 +27,8 @@ public static partial class Spielstand
         public List<int>? Essen { get; set; }
         public List<GastDto>? Gaeste { get; set; }
         public List<AnkunftDto>? Plan { get; set; }
+        /// <summary>Neue Gästeklassen (R39-1): schon gemeldete Freischaltungen; fehlt in älteren Ständen.</summary>
+        public List<string>? KlassenFrei { get; set; }
         public List<StimmeDto>? Stimmen { get; set; }
         public Dictionary<string, int>? Weitergezogen { get; set; }
         public List<BelegungDto>? Belegung { get; set; }
@@ -53,6 +55,7 @@ public static partial class Spielstand
                 Bezahlt = g.Bezahlt,
             }).ToList(),
             Plan = w.Gaeste.Ankuenfte.Select(a => new AnkunftDto { Minute = a.Minute, Klasse = a.KlasseId, Art = a.Art }).ToList(),
+            KlassenFrei = w.KlassenGemeldet.OrderBy(k => k).ToList(),
             Stimmen = w.Bewertung.Stimmen.Select(s => new StimmeDto { Tag = s.Tag, Wert = s.Zufriedenheit }).ToList(),
             Weitergezogen = w.Gaeste.Weitergezogen.ToDictionary(x => x.Key, x => x.Value),
             Belegung = w.Gaeste.Belegung.Select(b => new BelegungDto { Tag = b.Tag, Belegt = b.Belegt, Zimmer = b.Zimmer }).ToList(),

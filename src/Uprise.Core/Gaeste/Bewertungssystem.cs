@@ -74,6 +74,13 @@ public sealed class Bewertungssystem
         Geaendert?.Invoke();
     }
 
+    /// <summary>Ruf um einen Betrag ändern, z. B. durch die Presse nach einem VIP-Besuch (Bauplan Gästeklassen, Teil E).</summary>
+    public void RufAendern(double um)
+    {
+        Ruf = Math.Clamp(Ruf + um, 0, 5);
+        Geaendert?.Invoke();
+    }
+
     /// <summary>Ruf direkt setzen (Pruefhilfen, Tests).</summary>
     public void RufSetzen(double ruf)
     {

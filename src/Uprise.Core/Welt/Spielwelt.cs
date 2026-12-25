@@ -133,11 +133,16 @@ public sealed partial class Spielwelt
         // Teil G: Keller im Grundwasser brauchen Pumpenstrom, sonst laufen sie voll.
         // Paket Fassade (R38): Leuchtschilder brauchen Strom über den Raum, an dem sie hängen.
         Reklame = new Reklame(Reklameregeln.Standard(), Raumplan, Kasse) { Erforscht = id => Forschung.Erforscht(id) };
-        Versorgung.Zusatzstrom = r => (!r.ImBau && Raumplan.ImGrundwasser(r) ? Raumplan.Katalog.Keller.PumpeKw : 0) + (r.ImBau ? 0 : Reklame.Strom(r));
+        Versorgung.Zusatzstrom = r => (!r.ImBau && Raumplan.ImGrundwasser(r) ? Raumplan.Katalog.Keller.PumpeKw : 0) + (r.ImBau ? 0 : Reklame.Strom(r))
+            + (r.ImBau ? 0 : Einbauten.Von(r.Id).Sum(e => Einbauten.Regeln[e.ArtId].VerbrauchKw)); // Router (R39-2)
         Reklame.HatStrom = r => Versorgung.HatStrom(r);
         Reklame.GrundstueckBreiteM = () => Bauwerk.Grundstueck.BreiteMeter;
         Reklame.Geaendert += Versorgung.Auffrischen;
         Gaeste.Reklamegaeste = () => Art == Spielart.Motel ? Reklame.Gaeste : 0;
+        // Neue Gästeklassen (R39-1) und Internet (R39-2), Bauplan Gästeklassen.
+        Klassen = new Klassenfreischaltung(Gaeste.Regeln, Raumplan);
+        Gaeste.FreieKlassen = () => Art == Spielart.Motel ? Klassen.FreieKlassen(Bewertung.RufWirksam) : Array.Empty<Gaesteklasse>();
+        Gaeste.Internet = r => Art != Spielart.Motel ? null : InternetDa ? 100 : 0;
         Zeit.Anmelden(new Versorgung.Grundwasser(Raumplan, Versorgung));
         // Teil D: Funde beim Graben, ausstellen (Ruf, Freizeit) oder verkaufen.
         Funde = new Fundbuero(Fundregeln.Standard(), Raumplan, bauwerk, Kasse) { Aktiv = () => Art == Spielart.Motel };
@@ -354,6 +359,24 @@ public sealed partial class Spielwelt
 
     /// <summary>Reklame- und Neonschilder am Haus (Paket Fassade, Norman R38).</summary>
     public Reklame Reklame { get; private set; } = null!;
+
+    /// <summary>Freischaltung der neuen Gästeklassen (R39-1).</summary>
+    public Klassenfreischaltung Klassen { get; private set; } = null!;
+
+    /// <summary>Klassen, deren Freischaltung schon gemeldet wurde (Spielstand „klassenFrei“).</summary>
+    public HashSet<string> KlassenGemeldet { get; } = new();
+
+    /// <summary>Internet im Haus (R39-2): ein Router in einem benutzbaren Technikraum mit Strom.</summary>
+    public bool InternetDa => Raumplan.Raeume.Any(r => r.ArtId == Einbauplan.Technikraum && r.Benutzbar
+        && Einbauten.Von(r.Id).Any(e => e.ArtId == "router") && Versorgung.HatStrom(r));
+
+    /// <summary>Meldung beim ersten Freischalten einer Gästeklasse (Bauplan Gästeklassen, Teil G).</summary>
+    public void KlassenMelden(List<Meldung> meldungen)
+    {
+        if (Art != Spielart.Motel) return;
+        foreach (var k in Klassen.FreieKlassen(Bewertung.RufWirksam).Where(k => KlassenGemeldet.Add(k.Id)))
+            meldungen.Add(new Meldung(Meldungsart.Hinweis, Texte.Sprache.T("Erste {0} fragen an! Ruf und Angebot passen jetzt.", k.Mehrzahl)));
+    }
 
     /// <summary>Räume, deren Holzofen gerade brennt (Heizzeit, Ofen gebaut, nicht ausgegangen): für Rauch und Knistern
     /// (Paket „Lebendige Baustelle und Klangwelt“, Norman 25.12.2026).</summary>

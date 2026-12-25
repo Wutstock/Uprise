@@ -26,6 +26,32 @@
       "faktoren": { "zimmer_einfach": 0.9, "zimmer_standard": 1.15, "zimmer_komfort": 1.05 },
       "naechteMin": 2, "naechteMax": 4,
       "gewichte": { "komfort": 25, "ruhe": 20, "anbindung": 15, "internet": 10, "soziales": 10, "freizeit": 10, "gesundheit": 5, "preisLeistung": 5 }
+    },
+    {
+      "_r39": "Norman 25.12.2026, R39-1 „Ja, Ruf und Angebot“: Werte Zahlenpaket v0.3 8.1/9.2/9.3; Freischaltung Konzept Gästeklassen 3.",
+      "id": "geschaeft", "name": "Geschäftsreisender", "mehrzahl": "Geschäftsreisende",
+      "faktoren": { "zimmer_einfach": 0.7, "zimmer_standard": 1.1, "zimmer_komfort": 1.3 },
+      "naechteMin": 1, "naechteMax": 2,
+      "gewichte": { "komfort": 15, "ruhe": 25, "anbindung": 20, "internet": 25, "soziales": 0, "freizeit": 0, "gesundheit": 5, "preisLeistung": 10 },
+      "freischaltung": { "ruf": 3.0, "zimmer": [ "zimmer_standard", "zimmer_komfort" ], "zimmerAbStockwerk": 0, "raeume": [] },
+      "anreise": { "jeTag": 0.8, "vonStunde": 16, "bisStunde": 21 }
+    },
+    {
+      "id": "premium", "name": "Premiumgast", "mehrzahl": "Premiumgäste",
+      "faktoren": { "zimmer_standard": 0.9, "zimmer_komfort": 1.4 },
+      "naechteMin": 2, "naechteMax": 5,
+      "gewichte": { "komfort": 30, "ruhe": 20, "anbindung": 10, "internet": 5, "soziales": 10, "freizeit": 15, "gesundheit": 5, "preisLeistung": 5 },
+      "freischaltung": { "ruf": 3.8, "zimmer": [ "zimmer_komfort" ], "zimmerAbStockwerk": 0, "raeume": [ "restaurant" ] },
+      "anreise": { "jeTag": 0.5, "vonStunde": 12, "bisStunde": 20 }
+    },
+    {
+      "id": "vip", "name": "VIP", "mehrzahl": "VIPs",
+      "faktoren": { "zimmer_komfort": 1.8 },
+      "naechteMin": 1, "naechteMax": 3,
+      "gewichte": { "komfort": 30, "ruhe": 20, "anbindung": 5, "internet": 5, "soziales": 10, "freizeit": 25, "gesundheit": 5, "preisLeistung": 0 },
+      "freischaltung": { "ruf": 4.5, "zimmer": [ "zimmer_komfort" ], "zimmerAbStockwerk": 4, "raeume": [ "skylobby" ] },
+      "anreise": { "jeTag": 0.2, "vonStunde": 14, "bisStunde": 20 },
+      "presse": { "gutAb": 65, "rufPlus": 0.05, "schlechtUnter": 50, "rufMinus": 0.1 }
     }
   ],
   "anreise": {
@@ -63,7 +89,7 @@
     "gemeinschaftsbad": { "plaetzeJeMeter": 0.6667, "bedienMinuten": 15, "zeiten": [ [ 6, 9 ] ] },
     "rezeption": { "plaetzeJeMeter": 0, "bedienMinuten": 5, "zeiten": [] }
   },
-  "warten": { "okMinuten": 15, "aufgebenMinuten": 45, "abzugBis": 10, "aufgegebenAbzug": 10, "minutenJeWegmeter": 0.5, "geduld": { "rucksack": 1.5, "standard": 1 } },
+  "warten": { "okMinuten": 15, "aufgebenMinuten": 45, "abzugBis": 10, "aufgegebenAbzug": 10, "minutenJeWegmeter": 0.5, "geduld": { "rucksack": 1.5, "standard": 1, "geschaeft": 0.7, "premium": 0.8, "vip": 0.6 } },
   "_leben": "Bauplan 0.7 Teil E (Norman R16-2 Türhänger + Fensterlicht): Fenster belegter Zimmer leuchten 19–6 Uhr, ab 23 Uhr schläft die Hälfte (Zufall je Zimmer, Licht gedimmt). Seufzer-Blase ab den OK-Minuten des Wartens. Höchstens 6 Wartende sichtbar, dann „+N“. Ansicht Nähe (Teil F): grün ab 66 %, gelb ab 33 %, rot darunter, grau außer Reichweite.",
   "_tagUndNacht": "OF-079 (Norman R4-2, umgesetzt 22.12.2026): Sonne je Jahreszeit (Stunden), 1 Std. Dämmerung, nachts dunkelt das Bild um 55 % ab. Gäste schlafen zwischen 22 und 1 Uhr ein (Zufall je Zimmer und Nacht), nur 15 % lassen das Licht gedimmt an; 2 Std. vor Sonnenaufgang wachen sie nach und nach auf. Rezeption leuchtet, solange es dunkel ist.",
   "leben": { "aufgang": { "fruehling": 6.5, "sommer": 5, "herbst": 7, "winter": 8 }, "untergang": { "fruehling": 19.5, "sommer": 21.5, "herbst": 18.5, "winter": 16.5 },

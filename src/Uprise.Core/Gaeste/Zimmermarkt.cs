@@ -104,7 +104,7 @@ public sealed class Zimmermarkt
     public IReadOnlyList<Zimmerangebot> Angebote(Gaesteklasse klasse, IReadOnlySet<int> belegt, double zahlungsfaktor)
     {
         var mitBad = MitBad();
-        return Zimmer.Where(r => !belegt.Contains(r.Id))
+        return Zimmer.Where(r => !belegt.Contains(r.Id) && klasse.Nimmt(r.ArtId, r.Stockwerk))
             .Select(r => (Raum: r, Mangel: !mitBad.Contains(r.Id) || !Versorgt(r)))
             .Select(x => new Zimmerangebot(x.Raum, Preis(x.Raum, x.Mangel), Bereitschaft(x.Raum, klasse, zahlungsfaktor), x.Mangel))
             .ToList();
