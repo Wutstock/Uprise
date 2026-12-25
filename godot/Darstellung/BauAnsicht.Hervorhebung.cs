@@ -44,7 +44,8 @@ public partial class BauAnsicht
             _letzterFaktor = Kamera.Faktor;
             QueueRedraw();
         }
-        if (WarntGerade || GeldFehltBlinkt || (tempo > 0 && Niederschlag)) QueueRedraw();
+        EffekteWeiter(delta);
+        if (WarntGerade || GeldFehltBlinkt || (tempo > 0 && Niederschlag) || EffekteLeben || (tempo > 0 && BaustelleLebt)) QueueRedraw();
         // Figuren laufen als Daumenkino (DR 1.5): bei laufender Zeit je neuem Laufbild neu zeichnen.
         // Gaeste wechseln alle paar Sekunden ihren Platz im Zimmer (T-80).
         long takt = tempo > 0 ? (long)(_spielfeldMs / Uprise.Core.Gaeste.Figurenweg.MsJeBild) : Spielfeldtakt;

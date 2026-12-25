@@ -11,7 +11,12 @@
     "warnung":  { "lautDb": -6,  "abstandSek": 3.0 },
     "einsturz": { "lautDb": -2,  "abstandSek": 2.0 },
     "fund":     { "lautDb": -6,  "abstandSek": 1.0 },
-    "donner":   { "lautDb": -4,  "abstandSek": 25.0 }
+    "donner":   { "lautDb": -4,  "abstandSek": 25.0 },
+    "knarzen":  { "lautDb": -6,  "abstandSek": 3.5 },
+    "pling":    { "lautDb": -16, "abstandSek": 5.0 },
+    "saegen":   { "lautDb": -14, "abstandSek": 2.5 },
+    "schweissen": { "lautDb": -14, "abstandSek": 2.5 },
+    "bus":      { "lautDb": -10, "abstandSek": 6.0 }
   },
   "umgebung": {
     "wind": { "jahreszeit": { "fruehling": 0.35, "sommer": 0.2, "herbst": 0.6, "winter": 0.8 }, "jeStockwerk": 0.05, "hoechstens": 1.0 },

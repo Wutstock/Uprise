@@ -51,7 +51,8 @@ public partial class Tonanlage : Node
             AddChild(p);
             _abspieler.Add(p);
         }
-        foreach (string name in new[] { "wind", "stimmen", "regen" })
+        // Paket „Lebendige Baustelle und Klangwelt“ (Norman 25.12.2026): Küche, Ofen, Technik, Vögel, Grillen dazu.
+        foreach (string name in new[] { "wind", "stimmen", "regen" }.Concat(new Uprise.Core.Ton.Klangwelt(Uprise.Core.Ton.Klangweltregeln.Standard()).Schleifen))
         {
             if (Laden(name) is not AudioStreamWav s) continue;
             s.LoopMode = AudioStreamWav.LoopModeEnum.Forward;

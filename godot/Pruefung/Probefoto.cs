@@ -83,6 +83,10 @@ public static class Probefoto
         string? stunden = args.FirstOrDefault(a => a.StartsWith("--stunden="))?["--stunden=".Length..];
         if (double.TryParse(stunden, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double h))
             szene.ZeitVorspulen(h);
+        if (args.Contains("--fensterzu")) szene.FensterZu();
+        // --staub=X0,X1,TONNEN: Staubwolke wie beim Einsturz (Paket Klangwelt 25.12.2026)
+        if (args.FirstOrDefault(a => a.StartsWith("--staub="))?["--staub=".Length..].Split(',').Select(s => double.Parse(s, System.Globalization.CultureInfo.InvariantCulture)).ToArray() is [var sx0, var sx1, var st])
+            szene.StaubProbe(sx0, sx1, st);
         if (args.Contains("--statik")) szene.StatikZeigen(true);
         if (args.Contains("--normal")) szene.StatikZeigen(false);
         if (args.Contains("--verformung")) szene.VerformungZeigen(true);

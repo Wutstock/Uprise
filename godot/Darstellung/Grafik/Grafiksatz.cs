@@ -101,6 +101,18 @@ public sealed class Grafiksatz
         return null;
     }
 
+    /// <summary>Bauarbeiter-Bogen (werkzeuge/grafik/arbeiter.py, Paket „Lebendige Baustelle und Klangwelt“): 4 Leute je Zeile,
+    /// Spalte 0 Stehbild, 1–6 Laufbilder mit Brett, 7–10 Hämmern. Null, wenn die Datei fehlt.</summary>
+    public Bildausschnitt? Arbeiter(int nummer, int spalte)
+    {
+        if (!ResourceLoader.Exists(Pfad + "arbeiter.png")) return null;
+        var bild = Bild("arbeiter.png");
+        int zeilen = Math.Max(1, bild.GetHeight() / ArbeiterH);
+        return new Bildausschnitt(bild, new Rect2(Math.Clamp(spalte, 0, 10) * ArbeiterB, Math.Abs(nummer) % zeilen * ArbeiterH, ArbeiterB, ArbeiterH));
+    }
+
+    public const int ArbeiterB = 30, ArbeiterH = 60, ArbeiterFussX = 14, ArbeiterLaufbilder = 6;
+
     /// <summary>Größe eines Fundbilds in funde.png (Paket Welt und Untergrund, Teil H; werkzeuge/grafik/funde.py).</summary>
     public const int FundGroesse = 24;
 
