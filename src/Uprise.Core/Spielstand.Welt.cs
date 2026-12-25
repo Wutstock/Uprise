@@ -13,6 +13,26 @@ namespace Uprise.Core;
 /// <summary>Spielstand: Funde und Boden (aus Spielstand.cs ausgelagert, Code-Prüfung 0.9 D-04).</summary>
 public static partial class Spielstand
 {
+    /// <summary>Paket Fassade (Norman R38): Schilder am Haus. Fehlt in älteren Ständen und ohne Schilder.</summary>
+    private sealed class SchildDto
+    {
+        public int Id { get; set; }
+        public string? Art { get; set; }
+        public int Raum { get; set; }
+        public string? Seite { get; set; }
+        public string? Farbe { get; set; }
+        public double Zustand { get; set; } = 1;
+
+        public static List<SchildDto>? Von(Reklame r) => r.Schilder.Count == 0 ? null : r.Schilder.Select(s => new SchildDto
+        {
+            Id = s.Id, Art = s.ArtId, Raum = s.RaumId, Seite = s.Seite.ToString(), Farbe = s.Farbe, Zustand = Math.Round(s.Zustand, 4),
+        }).ToList();
+
+        public static void Laden(List<SchildDto>? liste, Reklame r) => r.Setzen((liste ?? new()).Where(d => d.Art is not null)
+            .Select(d => new Schild(d.Id, d.Art!, d.Raum, Enum.TryParse<Schildseite>(d.Seite, out var s) ? s : Schildseite.Links,
+                d.Farbe ?? r.Regeln.Farben[0], d.Zustand)));
+    }
+
     /// <summary>Spezialisierung (Norman R35): Profil, Stufe, Tage unter der Haltegrenze und die Nächte der letzten Tage. Fehlt in älteren Ständen.</summary>
     private sealed class ProfilDto
     {

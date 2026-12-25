@@ -48,6 +48,7 @@ public static partial class Spielstand
             dto.Betrieb = BetriebDto.Von(welt);
             dto.Funde = FundeDto.Von(welt.Funde);
             dto.Profil = ProfilDto.Von(welt.Profil);
+            dto.Schilder = SchildDto.Von(welt.Reklame);
             dto.SchneeCm = welt.Schnee.HoeheCm > 0.05 ? Math.Round(welt.Schnee.HoeheCm, 2) : null; // Paket Wetter; das Wetter selbst folgt aus der Startzahl
         }
         return JsonSerializer.Serialize(dto, Optionen);
@@ -116,6 +117,7 @@ public static partial class Spielstand
         BetriebDto.Laden(dto.Betrieb, welt);
         FundeDto.Laden(dto.Funde, welt.Funde);
         ProfilDto.Laden(dto.Profil, welt.Profil); // ältere Stände: noch kein Profil
+        SchildDto.Laden(dto.Schilder, welt.Reklame); // ältere Stände: noch keine Schilder
         welt.Schnee.Setzen(dto.SchneeCm ?? 0); // ältere Stände: kein Schnee
     }
 
@@ -321,6 +323,9 @@ public static partial class Spielstand
         public FundeDto? Funde { get; set; }
 
         public ProfilDto? Profil { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<SchildDto>? Schilder { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public double? SchneeCm { get; set; }

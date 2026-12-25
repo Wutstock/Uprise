@@ -24,9 +24,10 @@ public sealed class Anreise
 
     /// <summary>Plan fuer einen Tag, nach Uhrzeit sortiert. <paramref name="freieStellplaetze"/> zaehlt zu Tagesbeginn.</summary>
     /// <param name="ruf">Ruf des Hauses (Stufe 0.6, Teil J); null = wirkt nicht.</param>
+    /// <param name="reklame">Zusätzliche Zufallsgäste durch Schilder am Haus (Paket Fassade, R38).</param>
     /// <param name="hoechstesStockwerk">Oberstes fertiges Stockwerk: ab dem 2. kommen mehr Zufallsgäste (Stufe 0.9b).</param>
     public List<Ankunft> Plan(int startzahl, int tag, Jahreszeit jahreszeit, double bewertung, int haltestelleStufe, int freieStellplaetze,
-        double? ruf = null, int hoechstesStockwerk = 0, double wetter = 1, double busFaktor = 1, Func<string, double>? klassenfaktor = null)
+        double? ruf = null, int hoechstesStockwerk = 0, double wetter = 1, double busFaktor = 1, Func<string, double>? klassenfaktor = null, double reklame = 0)
     {
         var a = _regeln.Anreise;
         var z = Zufall.Fuer(startzahl, tag);
@@ -36,7 +37,7 @@ public sealed class Anreise
         // Spezialisierung (R34-2): die andere Gästeklasse kommt etwas seltener. Zufall nur, wenn ein Nachteil wirkt.
         bool Kommt(string klasse) => klassenfaktor is null || klassenfaktor(klasse) >= 1 || z.NextDouble() < klassenfaktor(klasse);
 
-        for (int i = Zufall.Poisson(z, (a.ZufallsgaesteJeTag + a.Turmgaeste(hoechstesStockwerk)) * f); i > 0; i--)
+        for (int i = Zufall.Poisson(z, (a.ZufallsgaesteJeTag + a.Turmgaeste(hoechstesStockwerk) + reklame) * f); i > 0; i--)
         {
             var ankunft = new Ankunft(z.Next(0, 24 * 60), Klasse(a.ZufallsRucksackAnteil), Anreiseart.Zufall);
             if (Kommt(ankunft.KlasseId)) plan.Add(ankunft);

@@ -25,6 +25,21 @@ public partial class Hauptszene
     /// <summary>Nur für Probefotos: Verwaltungsfenster zu (z. B. nach einem Wochenbericht).</summary>
     internal void FensterZu() => _ui.Verwaltung.Schliessen();
 
+    /// <summary>Nur für Probefotos (Paket Fassade): Holzschild rechts unten, ein Zimmer oben rechts mit Leuchtkasten und Neon-Dachschrift.</summary>
+    internal void SchilderProbe(string farbe, double zustand)
+    {
+        _welt.Forschung.AllesFrei = true;
+        _welt.Kasse.Buchen(Uprise.Core.Geld.Buchungsgruppe.Bau, "Probe", 10000, null);
+        var unten = _welt.Raumplan.Raeume.Where(r => r.Stockwerk == 0).MaxBy(r => r.BisM)!;
+        var oben = _welt.Raumplan.Einrichten("zimmer_einfach", unten.BisM - 5, unten.BisM, 1, out var grund, imBau: true);
+        if (oben is null) { GD.Print($"SchilderProbe: {grund}"); return; }
+        _welt.Raumplan.Fertigstellen(oben.Id);
+        foreach (var (art, raum, seite) in new[] { ("holzschild", unten.Id, Schildseite.Rechts), ("leuchtkasten", oben.Id, Schildseite.Rechts), ("neon", oben.Id, Schildseite.Dach) })
+            if (_welt.Reklame.Bauen(art, raum, seite, farbe, out var nein) is null) GD.Print($"SchilderProbe {art}: {nein}");
+        if (zustand < 1) _welt.Reklame.Setzen(_welt.Reklame.Schilder.Select(s => s with { Zustand = zustand }).ToList());
+        _welt.Versorgung.Auffrischen();
+    }
+
     /// <summary>Nur für Probefotos: Staubwolke wie bei einem Einsturz.</summary>
     internal void StaubProbe(double vonM, double bisM, double tonnen) { _ansicht.StaubAusloesen(vonM, bisM, 0.2, tonnen); _ansicht.QueueRedraw(); }
 

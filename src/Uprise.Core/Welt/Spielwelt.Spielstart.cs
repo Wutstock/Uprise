@@ -115,6 +115,7 @@ public sealed partial class Spielwelt
         Gaeste.Markt.PreiseSetzen(Array.Empty<KeyValuePair<string, double>>());
         Bewertung.Leeren();
         Profil.Laden(null);
+        Reklame.Setzen(Array.Empty<Schild>());
         Aussenanlagen.Setzen(0, 0, false);
         Bauwerk.Spielminuten = Bauwerk.Regeln.StartStunde * 60;
     }

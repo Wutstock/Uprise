@@ -31,6 +31,9 @@ public partial class Hauptszene
             new Leitungswerkzeug(_kontext, Werkzeug.Wasserrohr, Medium.Wasser),
             new Zwischendeckenwerkzeug(_kontext),
             new Ofenwerkzeug(_kontext),
+            new Schildwerkzeug(_kontext, Werkzeug.Holzschild, "holzschild"),
+            new Schildwerkzeug(_kontext, Werkzeug.Leuchtkasten, "leuchtkasten"),
+            new Schildwerkzeug(_kontext, Werkzeug.Neonschrift, "neon"),
             new Testlastwerkzeug(_kontext),
             new Bohrwerkzeug(_kontext),
             new Gutachtenwerkzeug(_kontext),
@@ -58,6 +61,8 @@ public partial class Hauptszene
         _ui.WerkzeugGewaehlt += WaehleWerkzeug;
         _ui.Leiste.RaumartGewaehlt += WaehleRaumart;
         _ui.MaterialGewaehlt += id => { _kontext.Material = id; _ui.WaehleMaterial(id); };
+        _ui.Leiste.FarbeGewaehlt += f => _kontext.Schildfarbe = f;
+        _welt.Reklame.Geaendert += () => _ansicht.QueueRedraw();
         _ui.Leiste.LeitungsmaterialGewaehlt += id =>
         {
             _kontext.Leitungsmaterial[_welt.Leitungen.Regeln[id].Medium] = id;

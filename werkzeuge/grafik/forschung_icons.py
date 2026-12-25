@@ -214,6 +214,21 @@ def stahlbeton(cv, x):               # Betonblock mit Bewehrung
     cv.p(x + 6, 6, P['concrete'][3]); cv.p(x + 13, 14, P['concrete'][3])
 
 
+def werbung1(cv, x):                 # Leuchtkasten mit Schrift
+    cv.rect(x + 2, 6, 16, 8, hexc('fff4c8')); cv.outline(x + 2, 6, 16, 8, hexc('6a5a40'))
+    for i in range(4):
+        cv.rect(x + 4 + i * 3, 9, 2, 3, hexc('3a3020'))
+    cv.vline(x + 5, 14, 4, P['iron'][2]); cv.vline(x + 14, 14, 4, P['iron'][2])
+
+
+def werbung2(cv, x):                 # Neonbuchstaben mit Schein
+    rosa = hexc('ff5ab4'); schein = hexc('6a2a50')
+    cv.rect(x + 1, 4, 18, 12, schein)
+    for a, b, w, h in [(3, 6, 2, 8), (5, 6, 3, 2), (5, 9, 3, 2), (10, 6, 2, 8), (12, 6, 2, 2), (14, 6, 2, 8)]:
+        cv.rect(x + a, b, w, h, rosa)
+    cv.p(x + 4, 7, hexc('ffd0ec')); cv.p(x + 11, 7, hexc('ffd0ec'))
+
+
 THEMEN = {'bau': statik, 'versorgung': elektrik1, 'komfort': wohnkomfort1, 'betrieb': laecheln, 'wissen': notizbuch,
           'untergrund': bagger1}
 

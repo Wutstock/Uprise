@@ -34,6 +34,9 @@ internal sealed class Werkzeugkontext
     /// <summary>Gewaehltes Material (Id aus dem Katalog).</summary>
     public string Material { get; set; } = "holz";
 
+    /// <summary>Gewählte Neonfarbe (Paket Fassade, R38).</summary>
+    public string Schildfarbe { get; set; } = "rot";
+
     /// <summary>Gewaehltes Leitungsmaterial je Medium (Stufe 0.5).</summary>
     public Dictionary<Uprise.Core.Versorgung.Medium, string> Leitungsmaterial { get; } = new()
     {
