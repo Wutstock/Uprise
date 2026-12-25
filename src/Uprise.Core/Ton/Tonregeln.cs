@@ -16,13 +16,13 @@ public sealed record Sturmregel(double WindDazu, double DonnerJeMinute);
 
 public sealed record Umgebungsregeln(Windregel Wind, Stimmenregel Stimmen, Dictionary<string, double>? Regen = null, Sturmregel? Sturm = null);
 
-public sealed record Startlautstaerke(int Gesamt, int Effekte, int Umgebung);
+public sealed record Startlautstaerke(int Gesamt, int Effekte, int Umgebung, int Musik = 60);
 
 /// <summary>
 /// Ton-Grundpaket (Norman 22.12.2026): Effekte (Klick, Bauen, Fertig, Geld, Meldung, Fehler, Warnung, Einsturz, Fund) und
 /// leise Umgebung (Wind, Stimmen). Werte in <c>Daten/toene.json</c>; die Töne selbst erzeugt <c>werkzeuge/ton/toene.py</c>.
 /// </summary>
-public sealed record Tonregeln(Startlautstaerke Lautstaerke, Dictionary<string, Effektregel> Effekte, Umgebungsregeln Umgebung)
+public sealed record Tonregeln(Startlautstaerke Lautstaerke, Dictionary<string, Effektregel> Effekte, Umgebungsregeln Umgebung, Musikregeln? Musik = null)
 {
     public static Tonregeln Standard() => Datenquelle.Json<Tonregeln>(Datenquelle.Text("toene.json"));
 

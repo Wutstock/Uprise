@@ -1,6 +1,7 @@
 {
   "quelle": "Norman 22.12.2026: Ton-Grundpaket. Startwerte vom Team (Leyla), selbst erzeugt mit werkzeuge/ton/toene.py",
-  "lautstaerke": { "gesamt": 80, "effekte": 80, "umgebung": 50 },
+  "lautstaerke": { "gesamt": 80, "effekte": 80, "umgebung": 50, "musik": 60 },
+  "musik": { "tag": "tag", "nacht": "nacht", "tagVon": 6, "nachtVon": 21, "pauseSek": 20, "ueberblendenSek": 4, "lautDb": -6 },
   "effekte": {
     "klick":    { "lautDb": -14, "abstandSek": 0.05 },
     "bauen":    { "lautDb": -10, "abstandSek": 2.5 },

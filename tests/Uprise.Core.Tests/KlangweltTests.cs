@@ -62,3 +62,30 @@ public class KlangweltTests
             Assert.True(File.Exists(Path.Combine(ordner, s + ".wav")), s);
     }
 }
+
+/// <summary>R37 (Norman 25.12.2026 „Gut, so ins Spiel“): Prüffall 140 Musik.</summary>
+public class MusikTests
+{
+    [Fact]
+    public void Prueffall140_Musik_tags_Tagstueck_nachts_Nachtstueck_mit_Pause()
+    {
+        var regeln = Tonregeln.Standard();
+        Assert.NotNull(regeln.Musik);
+        var m = new Musikwahl(regeln.Musik!);
+        Assert.Equal("tag", m.Stueck(12));
+        Assert.Equal("tag", m.Stueck(6));
+        Assert.Equal("nacht", m.Stueck(21));
+        Assert.Equal("nacht", m.Stueck(3));
+        Assert.True(m.Wechsel("tag", 22));
+        Assert.False(m.Wechsel("tag", 10));
+        Assert.False(m.Wechsel(null, 22));
+        Assert.False(m.NeuerDurchlauf(regeln.Musik!.PauseSek - 1));
+        Assert.True(m.NeuerDurchlauf(regeln.Musik.PauseSek));
+        Assert.InRange(regeln.Lautstaerke.Musik, 1, 100);
+        // beide Stücke liegen als Datei im Spiel
+        string? d = AppContext.BaseDirectory;
+        while (d is not null && !File.Exists(Path.Combine(d, "pruefen.cmd"))) d = Path.GetDirectoryName(d);
+        Assert.NotNull(d);
+        foreach (var s in new[] { m.Regeln.Tag, m.Regeln.Nacht }) Assert.True(File.Exists(Path.Combine(d!, "godot", "musik", s + ".ogg")), s);
+    }
+}
