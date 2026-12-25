@@ -1,0 +1,32 @@
+/* 2 Grand Hotel: Art déco, Schwarz und Gold, Messing */
+body { --schrift: "Josefin Sans", sans-serif; --titelschrift: "Cinzel", serif; --text: #f0e5cc; --gold: #d2ad62;
+  --minus: #e58f7c; --plus: #a9d18e; --gut: #a9c97f; --mittel: #d9b35e; --schlecht: #c8604f; --linie: rgba(210,173,98,.4); --stern: #e7c375; }
+.fenster, .oben, .unten, .seitenleiste, .toast, .hauptmenue, .tooltip { background: linear-gradient(180deg, #1c1813, #110e0b); }
+.fenster, .seitenleiste, .hauptmenue, .tooltip, .toast { border: 1px solid var(--gold); outline: 1px solid rgba(210,173,98,.45); outline-offset: 4px; box-shadow: 0 14px 40px rgba(0,0,0,.55); }
+.fenster::before { content: ""; position: absolute; left: 50%; top: -12px; width: 22px; height: 22px; transform: translateX(-50%) rotate(45deg); background: #110e0b; border: 1px solid var(--gold); }
+.oben { border-bottom: 1px solid var(--gold); box-shadow: 0 3px 0 -1px rgba(210,173,98,.35); }
+.unten { border-top: 1px solid var(--gold); box-shadow: 0 -3px 0 -1px rgba(210,173,98,.35); }
+.hausname, .titel h2, .inhalt h3, .logo .l1, .reihe > label { color: var(--gold); letter-spacing: .08em; }
+.titel { justify-content: center; flex-direction: column; align-items: center; gap: 2px; padding-top: 18px; position: relative; }
+.titel .zu { position: absolute; right: 12px; top: 14px; color: var(--gold); }
+.titel h2 { font-size: 26px; } .untertitel { letter-spacing: .25em; text-transform: uppercase; font-size: 11px; }
+.titel::after { content: ""; width: 180px; height: 9px; margin-top: 8px; background: linear-gradient(90deg, transparent, var(--gold) 30%, var(--gold) 70%, transparent) center / 100% 1px no-repeat, radial-gradient(circle, var(--gold) 3px, transparent 3.5px) center / 9px 9px no-repeat; }
+.chip { border-right: 1px solid rgba(210,173,98,.25); } .chip .ic { color: var(--gold); }
+.btn, .ikon { border: 1px solid var(--gold); color: #f0e5cc; background: linear-gradient(#231e17, #15110d); letter-spacing: .06em; }
+.btn.hover, .ikon:hover { background: linear-gradient(#3a3022, #221b13); }
+.btn.aktiv, .ikon.aktiv { background: linear-gradient(#e9c97f, #b98f45); color: #17120c; font-weight: 600; }
+.btn.primaer { background: linear-gradient(#e9c97f, #b98f45); color: #17120c; font-weight: 600; box-shadow: inset 0 0 0 2px #17120c, inset 0 0 0 3px rgba(233,201,127,.9); }
+.btn[disabled] { opacity: .35; }
+.btn.gefahr { background: linear-gradient(#6d2323, #4a1616); border-color: #c8604f; }
+.reiter { justify-content: center; gap: 0; margin-top: 4px; border-bottom: 1px solid var(--linie); }
+.reiter button { color: #b9ab8c; padding: 8px 9px; border-bottom: 2px solid transparent; text-transform: uppercase; font-size: 12px; letter-spacing: .05em; }
+.reiter .aktiv { color: var(--gold); border-bottom-color: var(--gold); }
+.unterreiter { justify-content: center; } .unterreiter button { color: #b9ab8c; font-style: italic; } .unterreiter .aktiv { color: #f0e5cc; text-decoration: underline var(--gold) 1px; text-underline-offset: 5px; }
+.ergebnis { border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); }
+.balken { background: #2c251c; height: 6px; } .infokarte .bild { border: 1px solid var(--gold); }
+.toast.warnung .ic { color: var(--gold); } .toast.info .ic { color: #a8c7d8; } .toast.gefahr { border-color: #c8604f; } .toast.gefahr .ic { color: #e0705e; }
+.spur { background: #2c251c; height: 4px; } .spur b { background: var(--gold); } .spur i { background: #17120c; border: 2px solid var(--gold); transform: translate(-50%,-50%) rotate(45deg); width: 14px; height: 14px; }
+.schalter { border: 1px solid var(--gold); border-radius: 12px; } .schalter i { background: var(--gold); border-radius: 50%; }
+.haken { border: 1px solid var(--gold); --haken: var(--gold); }
+.logo .l1 { font-size: 70px; } .logo .l2 { color: #f0e5cc; font-size: 14px; letter-spacing: .4em; }
+.logo::before { content: "✦  ✦  ✦"; color: var(--gold); letter-spacing: .5em; margin-bottom: 10px; font-size: 12px; }
