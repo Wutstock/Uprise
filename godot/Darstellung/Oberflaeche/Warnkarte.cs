@@ -25,7 +25,7 @@ public partial class Warnkarte : PanelContainer
         Visible = false;
         var zeile = Zeile(10);
         AddChild(zeile);
-        _text.AddThemeColorOverride("font_color", Warngelb);
+        _text.AddThemeColorOverride("font_color", Warnung);
         zeile.AddChild(_text);
         zeile.AddChild(Knopf(T("Zur Stelle"), T("Ansicht zur Stelle bewegen (Leertaste)"), () =>
         {
@@ -39,7 +39,7 @@ public partial class Warnkarte : PanelContainer
     public void Zeigen(Meldung m, bool gebremst)
     {
         _text.Text = m.Text + (gebremst ? T("  (Zeit auf 1× gebremst)") : "");
-        _text.AddThemeColorOverride("font_color", m.Art == Meldungsart.Einsturz ? Fehlerrot : Warngelb);
+        _text.AddThemeColorOverride("font_color", m.Art == Meldungsart.Einsturz ? Gefahr : Warnung);
         _ort = m.XM is { } x && m.YM is { } y ? (x, y) : null;
         Visible = true;
         _rest = AnzeigeSekunden;

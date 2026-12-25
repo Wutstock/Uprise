@@ -46,7 +46,7 @@ public partial class Personalakte : Control
         var kopf = Zeile(8);
         var titel = new Label { Text = T("Personalakte"), SizeFlagsHorizontal = SizeFlags.ExpandFill };
         SchriftSetzen(titel, 15);
-        titel.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.6f));
+        titel.AddThemeColorOverride("font_color", Textblass);
         kopf.AddChild(titel);
         kopf.AddChild(Knopf("✕", T("Schließen (Esc)"), () => Visible = false));
         spalte.AddChild(kopf);
@@ -78,7 +78,7 @@ public partial class Personalakte : Control
         PersonId = id;
         _bild.Texture = Portraitmaler.Bild(m, p.Team.Contains(m) && w.Stimmung(m) == Stimmung.Ueberlastet);
         _name.Text = m.Name;
-        _text.Text = AktenText(w, m, imTeam: p.Team.Contains(m));
+        _text.Text = Stilthema.Farben(AktenText(w, m, imTeam: p.Team.Contains(m)));
         Visible = true;
         return true;
     }

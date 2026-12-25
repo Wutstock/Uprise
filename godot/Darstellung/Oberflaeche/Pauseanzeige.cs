@@ -12,7 +12,7 @@ public partial class Pauseanzeige : PanelContainer
 {
     public Pauseanzeige()
     {
-        Gestalten(this);
+        Gestalten(this, Rahmenart.Planke);
         SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
         GrowHorizontal = GrowDirection.Both;
         OffsetTop = 104; // unter Kopf- und Statusleiste

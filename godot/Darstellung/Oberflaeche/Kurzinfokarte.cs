@@ -18,12 +18,7 @@ public partial class Kurzinfokarte : Control
     {
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsPreset(LayoutPreset.FullRect);
-        _karte.AddThemeStyleboxOverride("panel", new StyleBoxFlat
-        {
-            BgColor = new Color(0.08f, 0.09f, 0.11f, 0.94f), BorderColor = RingFarbe,
-            BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1,
-            ContentMarginLeft = 10, ContentMarginRight = 10, ContentMarginTop = 6, ContentMarginBottom = 6,
-        });
+        UiBaukasten.Gestalten(_karte);
         _karte.AddChild(_text);
         AddChild(_karte);
     }

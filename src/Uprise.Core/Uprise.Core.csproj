@@ -19,6 +19,7 @@
     <EmbeddedResource Include="Daten\klangwelt.json" LogicalName="Daten/klangwelt.json" />
     <EmbeddedResource Include="Daten\effekte.json" LogicalName="Daten/effekte.json" />
     <EmbeddedResource Include="Daten\reklame.json" LogicalName="Daten/reklame.json" />
+    <EmbeddedResource Include="Daten\oberflaeche.json" LogicalName="Daten/oberflaeche.json" />
     <EmbeddedResource Include="Daten\raumarten.json" LogicalName="Daten/raumarten.json" />
     <EmbeddedResource Include="Daten\schwierigkeit.json" LogicalName="Daten/schwierigkeit.json" />
     <EmbeddedResource Include="Daten\kosten.json" LogicalName="Daten/kosten.json" />

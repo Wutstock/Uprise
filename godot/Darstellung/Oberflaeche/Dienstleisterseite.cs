@@ -83,7 +83,7 @@ public partial class Dienstleisterseite : VBoxContainer
                 w.Reinigung.HeuteGeputzt.Count)).Append(Zeilenende);
         else if (!w.Forschung.Erforscht("hauswirtschaft1"))
             t.Append(T("[color=#9aa]Eigenes Reinigungspersonal gibt es nach der Forschung „Hauswirtschaft 1“.[/color]")).Append(Zeilenende);
-        _text.Text = t.ToString();
+        _text.Text = Stilthema.Farben(t.ToString());
     }
 
     private static string Rhythmus(int tage) => tage == 1 ? T("täglich") : T("alle {0} Tage", tage);

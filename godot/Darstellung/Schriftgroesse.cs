@@ -47,7 +47,9 @@ internal sealed class Schriftgroesse
         ThemeDB.FallbackFontSize = UiBaukasten.Schrift(GrundPunkt);
         // T-55: Die Ersatzgroesse wirkt nur beim Start. Texte ohne eigene Groesse (Legende, Baufirma, Listen) folgen dem
         // Regler ueber ein eigenes Thema an der Oberflaeche.
-        Thema.DefaultFontSize = UiBaukasten.Schrift(GrundPunkt);
+        Thema.DefaultFont = Stilthema.Textschrift;
+        Thema.DefaultFontSize = Stilthema.Stil.Groesse(UiBaukasten.Schrift(GrundPunkt));
+        Stilthema.SchriftAnwenden(UiBaukasten.Schrift(GrundPunkt));
         foreach (var kind in _ui.GetChildren())
             if (kind is Control c && c.Theme is null) c.Theme = Thema;
         UiBaukasten.SchriftenAuffrischen(_ui);

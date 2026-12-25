@@ -25,7 +25,7 @@ public partial class Turmseite : ScrollContainer
 
     internal string Text => _text.GetParsedText();
 
-    public void Fuellen(Spielwelt welt) => _text.Text = TurmText(welt);
+    public void Fuellen(Spielwelt welt) => _text.Text = Stilthema.Farben(TurmText(welt));
 
     /// <summary>Der ganze Text des Reiters (für Test und Anzeige).</summary>
     public static string TurmText(Spielwelt welt)

@@ -47,7 +47,7 @@ public partial class Speicherfenster : Menue
         _rueckfrage.AddThemeConstantOverride("separation", 8);
         _frage.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _frage.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _frage.AddThemeColorOverride("font_color", new Color(1f, 0.8f, 0.4f));
+        _frage.AddThemeColorOverride("font_color", UiBaukasten.Warnung);
         _rueckfrage.AddChild(_frage);
         UeberschreibenKnopf = UiBaukasten.Knopf(T("Überschreiben"), T("Der alte Stand mit diesem Namen geht verloren"), Ueberschreiben);
         _rueckfrage.AddChild(UeberschreibenKnopf);

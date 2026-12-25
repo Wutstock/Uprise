@@ -20,7 +20,11 @@ public partial class Legende : PanelContainer
         var spalte = new VBoxContainer();
         AddChild(spalte);
         spalte.AddChild(_farben);
-        _farben.AddChild(new Label { Text = T("Statik: Wie viel Kraft braucht jedes Teil?") });
+        // Kompakt (OF-093): Die Pixelschrift ist größer gesetzt; die Legende soll trotzdem wenig vom Bau verdecken.
+        _farben.AddThemeConstantOverride("separation", 0);
+        var kopf = new Label { Text = T("Statik: Wie viel Kraft braucht jedes Teil?") };
+        SchriftSetzen(kopf, 14);
+        _farben.AddChild(kopf);
         foreach (var (farbe, text) in new[]
         {
             (BauAnsicht.Gruen, T("unter 70 % – entspannt")),
@@ -31,11 +35,13 @@ public partial class Legende : PanelContainer
         {
             var zeile = new HBoxContainer();
             zeile.AddChild(new ColorRect { Color = farbe, CustomMinimumSize = new Vector2(22, 14) });
-            zeile.AddChild(new Label { Text = text });
+            var l = new Label { Text = text };
+            SchriftSetzen(l, 13);
+            zeile.AddChild(l);
             _farben.AddChild(zeile);
         }
-        SchriftSetzen(_text, 13);
-        _text.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.8f));
+        SchriftSetzen(_text, 12);
+        _text.AddThemeColorOverride("font_color", Stilthema.Text);
         spalte.AddChild(_text);
     }
 

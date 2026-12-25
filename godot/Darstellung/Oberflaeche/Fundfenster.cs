@@ -87,7 +87,7 @@ public partial class Fundfenster : AcceptDialog
             foreach (var a in buero.Auswirkungen(_fund, wahl))
             {
                 var l = new Label { Text = (a.Gut ? "▲ " : "▼ ") + a.Text, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(200, 0) };
-                l.AddThemeColorOverride("font_color", a.Gut ? UiBaukasten.Okgruen : UiBaukasten.Fehlerrot);
+                l.AddThemeColorOverride("font_color", a.Gut ? UiBaukasten.Gut : UiBaukasten.Gefahr);
                 UiBaukasten.SchriftSetzen(l, 13);
                 wirkung.AddChild(l);
             }

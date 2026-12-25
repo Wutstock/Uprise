@@ -123,7 +123,7 @@ public partial class Werkzeugleiste : PanelContainer
 
     public Werkzeugleiste()
     {
-        Gestalten(this);
+        Gestalten(this, Rahmenart.Planke);
         SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
         GrowVertical = GrowDirection.Begin;
     }
@@ -512,9 +512,7 @@ public partial class Werkzeugleiste : PanelContainer
         {
             string id = m.Id;
             var k = Gruppenknopf(m.Name, "", gruppe, () => MaterialGewaehlt?.Invoke(id));
-            k.AddThemeColorOverride("font_color", new Color(m.Farbe).Lightened(0.55f));
-            k.AddThemeColorOverride("font_pressed_color", Colors.White);
-            k.AddThemeColorOverride("font_disabled_color", new Color(1, 1, 1, 0.25f));
+            k.AddThemeColorOverride("font_color", new Color(m.Farbe).Darkened(0.45f));
             _materialKnoepfe[id] = k;
             _materialTeile.Add(k);
             _zeile.AddChild(k);
@@ -580,7 +578,7 @@ public partial class Werkzeugleiste : PanelContainer
         };
         hilfe.ClipText = true; // lange Tastenhilfe schneidet ab, statt die Leiste breiter als den Bildschirm zu machen
         hilfe.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        hilfe.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.6f));
+        hilfe.AddThemeColorOverride("font_color", Stilthema.PlankeTextBlass); // steht auf der Holzplanke
         SchriftSetzen(hilfe, 13);
         return hilfe;
     }

@@ -30,7 +30,7 @@ public partial class Warnanzeige : PanelContainer
         AddChild(spalte);
         var kopf = new Label { Text = T("Dringend · Klick = hinspringen · Rechtsklick = einen Tag ausblenden") };
         SchriftSetzen(kopf, 13);
-        kopf.AddThemeColorOverride("font_color", Warngelb);
+        kopf.AddThemeColorOverride("font_color", Warnung);
         spalte.AddChild(kopf);
         spalte.AddChild(_liste);
     }

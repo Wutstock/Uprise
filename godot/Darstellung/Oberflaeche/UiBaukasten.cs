@@ -11,9 +11,15 @@ internal static class UiBaukasten
     public static readonly Color Warngelb = new("ffd27a");
     public static readonly Color Okgruen = new("c8f0c0");
 
-    /// <summary>Sanfte Umrandung klickbarer Zeilen beim Überfahren (Norman 10.12.2026, T-86).</summary>
-    public static readonly Color ZeileHover = new(1, 1, 1, 0.06f);
-    public static readonly Color ZeileRand = new(0.75f, 0.85f, 1, 0.55f);
+    /// <summary>Farben für Text auf der hellen Seite (Pixel-Holz, OF-093). Die hellen Farben oben gelten auf Holz und über der Welt.</summary>
+    public static Color Gefahr => Stilthema.Gefahr;
+    public static Color Warnung => Stilthema.Warnung;
+    public static Color Gut => Stilthema.Gut;
+    public static Color Textblass => Stilthema.TextBlass;
+
+    /// <summary>Sanfte Umrandung klickbarer Zeilen beim Überfahren (Norman 10.12.2026, T-86), passend zur hellen Seite.</summary>
+    public static readonly Color ZeileHover = new(0.42f, 0.27f, 0.12f, 0.12f);
+    public static readonly Color ZeileRand = new(0.42f, 0.27f, 0.12f, 0.6f);
 
     /// <summary>
     /// Klickbare Listenzeile (T-86): ohne Kasten, beim Überfahren eine sanfte Umrandung. Gilt für alle Listen
@@ -47,30 +53,34 @@ internal static class UiBaukasten
     public static void SchriftSetzen(Control c, int grundPunkt)
     {
         c.SetMeta(SchriftMeta, grundPunkt);
-        c.AddThemeFontSizeOverride("font_size", Schrift(grundPunkt));
+        Schriftgroesse(c, grundPunkt);
+    }
+
+    /// <summary>Größe nach Regler und Stil; ab der Titel-Schwelle mit der Titelschrift (Annahme O-1).</summary>
+    private static void Schriftgroesse(Control c, int grundPunkt)
+    {
+        var stil = Stilthema.Stil;
+        bool titel = stil.IstTitel(grundPunkt);
+        if (titel) c.AddThemeFontOverride("font", Stilthema.Titelschrift);
+        int groesse = titel ? stil.TitelGroesse(Schrift(grundPunkt)) : stil.Groesse(Schrift(grundPunkt));
+        c.AddThemeFontSizeOverride("font_size", groesse);
+        c.AddThemeFontSizeOverride("normal_font_size", groesse);
+        c.AddThemeFontSizeOverride("bold_font_size", groesse);
     }
 
     /// <summary>Nach dem Verstellen des Reglers: alle Elemente mit eigener Schriftgröße neu setzen.</summary>
     public static void SchriftenAuffrischen(Node wurzel)
     {
-        if (wurzel is Control c && c.HasMeta(SchriftMeta)) c.AddThemeFontSizeOverride("font_size", Schrift(c.GetMeta(SchriftMeta).AsInt32()));
+        if (wurzel is Control c && c.HasMeta(SchriftMeta)) Schriftgroesse(c, c.GetMeta(SchriftMeta).AsInt32());
         foreach (var kind in wurzel.GetChildren()) SchriftenAuffrischen(kind);
     }
 
-    /// <summary>Dunkles Panel mit Holzrand.</summary>
-    public static void Gestalten(PanelContainer panel)
+    /// <summary>Rahmen im Oberflächenstil (Pixel-Holz, OF-093): Fenster als helle Seite, Leisten als Holzplanke.</summary>
+    public static void Gestalten(PanelContainer panel, Rahmenart art = Rahmenart.Seite)
     {
-        var stil = new StyleBoxFlat
-        {
-            BgColor = PanelFarbe,
-            BorderColor = PanelRand,
-            ContentMarginLeft = 10,
-            ContentMarginRight = 10,
-            ContentMarginTop = 6,
-            ContentMarginBottom = 6,
-        };
-        stil.SetBorderWidthAll(2);
-        panel.AddThemeStyleboxOverride("panel", stil);
+        panel.AddThemeStyleboxOverride("panel", Stilthema.Rahmen(art));
+        panel.Theme = art == Rahmenart.Seite ? Stilthema.Seite : Stilthema.Planke;
+        panel.TextureFilter = CanvasItem.TextureFilterEnum.Nearest;
     }
 
     /// <summary>Oben rechts verankert, waechst nach links.</summary>
