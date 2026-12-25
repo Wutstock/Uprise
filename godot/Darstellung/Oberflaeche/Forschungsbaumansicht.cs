@@ -15,8 +15,8 @@ public partial class Forschungsbaumansicht : Control
 {
     // T-164 (Normans Test 0.8): gestreckt, damit die rechtwinkligen Linien Platz haben; links die Themennamen (T-163).
     private const float Breite = 150, Hoehe = 40, AbstandX = 70, AbstandY = 14, Rand = 130;
-    private static readonly Color Laeuft = new("f4d03f");
-    private static readonly Color Gesperrt = new("7f7f7f");
+    private static readonly Color Laeuft = Stilthema.Warnung;
+    private static readonly Color Gesperrt = new("8f7c5e");
     private static readonly Color Linie = new(1, 1, 1, 0.35f);
     private readonly Dictionary<string, Button> _felder = new();
     private IReadOnlyList<Baumfeld> _baum = Array.Empty<Baumfeld>();
@@ -40,7 +40,7 @@ public partial class Forschungsbaumansicht : Control
             var titel = new Label { Text = band.Name, Position = new Vector2(6, band.ErsteZeile * (Hoehe + AbstandY) + 4), Size = new Vector2(Rand - 12, Hoehe) };
             titel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             SchriftSetzen(titel, 13);
-            titel.AddThemeColorOverride("font_color", new Color("d8c9a8"));
+            titel.AddThemeColorOverride("font_color", Textblass);
             AddChild(titel);
         }
         foreach (var feld in _baum)
@@ -57,8 +57,7 @@ public partial class Forschungsbaumansicht : Control
             k.ClipText = true;
             k.Icon = Forschungsbilder.Bild(p.Id); // T-206
             k.TextureFilter = TextureFilterEnum.Nearest;
-            var farbe = fertig ? Okgruen : drin ? Laeuft : grund is not null ? Gesperrt : Colors.White;
-            if (p.IstMini) farbe = farbe.Lightened(0.25f);
+            var farbe = fertig ? Gut : drin ? Laeuft : grund is not null ? Gesperrt : Stilthema.Text;
             k.AddThemeColorOverride("font_color", farbe);
             k.AddThemeColorOverride("font_disabled_color", farbe);
             _felder[p.Id] = k;
@@ -81,8 +80,8 @@ public partial class Forschungsbaumansicht : Control
         {
             var b = _baender[i];
             float y = b.ErsteZeile * (Hoehe + AbstandY) - AbstandY / 2, h = b.Zeilen * (Hoehe + AbstandY);
-            if (i % 2 == 0) DrawRect(new Rect2(0, y, Size.X, h), new Color(1, 1, 1, 0.04f));
-            if (i > 0) DrawLine(new Vector2(0, y), new Vector2(Size.X, y), new Color(1, 1, 1, 0.15f), 1);
+            if (i % 2 == 0) DrawRect(new Rect2(0, y, Size.X, h), new Color(0.42f, 0.27f, 0.12f, 0.06f));
+            if (i > 0) DrawLine(new Vector2(0, y), new Vector2(Size.X, y), new Color(0.42f, 0.27f, 0.12f, 0.3f), 1);
         }
         // T-164: Linien rechtwinklig – waagrecht aus der Voraussetzung, im Spalt vor dem Ziel senkrecht, dann waagrecht hinein.
         var nachId = _baum.ToDictionary(b => b.Projekt.Id);

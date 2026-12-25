@@ -37,7 +37,7 @@ public partial class Seitenleiste : PanelContainer
     public Seitenleiste(Seitenuebersicht seite, Control baugruppen)
     {
         _seite = seite;
-        Gestalten(this);
+        Gestalten(this, Rahmenart.Planke);
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
         GrowHorizontal = GrowDirection.Begin;
         OffsetTop = Oben;

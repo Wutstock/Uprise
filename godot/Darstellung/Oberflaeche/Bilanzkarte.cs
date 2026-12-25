@@ -18,7 +18,9 @@ public sealed record Bilanz(string? Kopf, IReadOnlyList<string> Plus, IReadOnlyL
 /// </summary>
 public partial class Bilanzkarte : VBoxContainer
 {
-    private static readonly Color Gut = new("7bd88f"), Schlecht = new("ff6b6b"), Grau = new("b0a89a");
+    private static Color Gut => Stilthema.Gut;
+    private static Color Schlecht => Stilthema.Gefahr;
+    private static Color Grau => Stilthema.TextBlass;
     private readonly float _breite;
 
     public Bilanzkarte(string name, float breite)

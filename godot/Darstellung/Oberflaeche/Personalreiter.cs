@@ -77,7 +77,7 @@ public partial class Personalreiter : VBoxContainer
 
         public override void _Draw()
         {
-            var farbe = IsHovered() ? new Color("f0d060") : new Color(1, 1, 1, 0.55f);
+            var farbe = IsHovered() ? Stilthema.Warnung : UiBaukasten.Textblass;
             var r = new Rect2(Vector2.One * 2, Size - Vector2.One * 4);
             Strich(r.Position, r.Position + new Vector2(r.Size.X, 0), farbe);
             Strich(r.Position + new Vector2(0, r.Size.Y), r.End, farbe);

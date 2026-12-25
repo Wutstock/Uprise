@@ -26,7 +26,7 @@ public partial class Kontextmenue : PanelContainer
         Visible = false;
         var spalte = new VBoxContainer();
         AddChild(spalte);
-        _titel.AddThemeColorOverride("font_color", Warngelb);
+        _titel.AddThemeColorOverride("font_color", Warnung);
         spalte.AddChild(_titel);
         spalte.AddChild(_liste);
         Gestalten(_kartenrahmen);
@@ -69,7 +69,7 @@ public partial class Kontextmenue : PanelContainer
             knopf.Alignment = HorizontalAlignment.Left;
             knopf.Flat = e.Aktion is null;
             knopf.Disabled = e.Aktion is null;
-            if (e.Gefahr) knopf.AddThemeColorOverride("font_color", Fehlerrot);
+            if (e.Gefahr) knopf.AddThemeColorOverride("font_color", Gefahr);
             if (e.Karte is { } karte)
             {
                 knopf.MouseEntered += () => KarteZeigen(knopf, karte);

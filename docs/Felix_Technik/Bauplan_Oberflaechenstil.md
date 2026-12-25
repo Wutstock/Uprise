@@ -21,3 +21,10 @@ Alle Fenster, Leisten und Knöpfe sehen aus wie im Entwurf „Pixel-Holz“. Die
 - O-1: Titel in Pixel-Großschrift ab 20 Punkt, darunter die gut lesbare Pixelschrift.
 - O-2: Die Weltbeschriftung (Raumnamen, Statikzahlen) bleibt in der heutigen Schrift, weil sie klein und dicht ist.
 - O-3: Die DLC-Stile sind bis zum DLC nicht wählbar und auch nicht sichtbar.
+
+## 8. Umsetzungsstand (25.12.2026)
+- A–E gebaut. Kern: `src/Uprise.Core/Oberflaeche/Oberflaechenstil.cs` und `Daten/oberflaeche.json` (Titelfaktor 0,9), Prüffälle 152–154 in `OberflaechenstilTests.cs`. Grafik: `werkzeuge/grafik/rahmen.py` erzeugt `godot/grafik/oberflaeche_pixelholz.png`. Godot: `Stilthema.cs`; `UiBaukasten.Gestalten(panel, Rahmenart)`. Planke sind Kopfleiste, Uhr, Pause, Seitenleiste und Bauleiste, alles andere ist Seite. Schriften liegen in `godot/schrift/` (OFL-Lizenzen dabei).
+- BBCode-Farben in Verwaltung, Konten, Dienstleister, Turm und Personalakte setzt `Stilthema.Farben()` um. Die Texte selbst bleiben gleich.
+- Statik-Legende kompakter, weil sie mit der größeren Schrift den Bau verdeckte. In der Eingabeprobe schließt Esc jetzt das Infofenster der Stütze, bevor der Träger angeklickt wird.
+- R40 (Norman 25.12.): Der anteilige Wechsel zu Stahl und Glas kommt später als Extra.
+- Noch nicht umgestellt: die Minikarte und die Kurzinfo-Ringfarbe behalten ihr altes Aussehen. Das ist klein, später.

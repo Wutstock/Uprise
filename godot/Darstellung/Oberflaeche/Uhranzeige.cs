@@ -47,7 +47,7 @@ public partial class Uhranzeige : PanelContainer
 
     public Uhranzeige()
     {
-        Gestalten(this);
+        Gestalten(this, Rahmenart.Planke);
         ObenRechts(this, 50);
         var zeile = Zeile(6);
         AddChild(zeile);

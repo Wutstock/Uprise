@@ -26,7 +26,7 @@ public partial class Kopfleiste : PanelContainer
 
     public Kopfleiste()
     {
-        Gestalten(this);
+        Gestalten(this, Rahmenart.Planke);
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
         var zeile = Zeile(24);
         AddChild(zeile);

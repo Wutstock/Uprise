@@ -23,7 +23,7 @@ public partial class Tippkarte : PanelContainer
         Visible = false;
         var spalte = new VBoxContainer();
         AddChild(spalte);
-        _sprecher.AddThemeColorOverride("font_color", Warngelb);
+        _sprecher.AddThemeColorOverride("font_color", Warnung);
         spalte.AddChild(_sprecher);
         spalte.AddChild(_text);
         var zeile = Zeile(8);

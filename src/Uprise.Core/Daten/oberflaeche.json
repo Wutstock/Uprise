@@ -1,0 +1,27 @@
+{
+  "_quelle": "Norman 25.12.2026: Oberflächenstil „Pixel-Holz“ als Standard, andere Stile später als DLC (DR 1, OF-093). Bauplan docs/Felix_Technik/Bauplan_Oberflaechenstil.md.",
+  "standard": "pixelholz",
+  "stile": [
+    {
+      "id": "pixelholz",
+      "name": "Pixel-Holz",
+      "frei": true,
+      "grafik": "oberflaeche_pixelholz.png",
+      "schriftText": "jersey15.ttf",
+      "schriftTitel": "silkscreen.ttf",
+      "schriftFaktor": 1.25,
+      "titelFaktor": 0.9,
+      "titelAbPunkt": 20,
+      "farben": {
+        "seite": "f1e1b8", "text": "3a2513", "textBlass": "6e5236",
+        "planke": "7b4f2b", "plankeText": "fbeed3", "plankeTextBlass": "e4cfa8",
+        "gut": "2f6d17", "warnung": "8a5200", "gefahr": "a2311d", "akzent": "67a83f",
+        "gutHell": "c8f0c0", "warnungHell": "ffd27a", "gefahrHell": "ff8a7a"
+      }
+    },
+    { "id": "blaupause", "name": "Blaupause", "frei": false, "dlc": "DLC-01" },
+    { "id": "grandhotel", "name": "Grand Hotel", "frei": false, "dlc": "DLC-01" },
+    { "id": "baustelle", "name": "Baustelle", "frei": false, "dlc": "DLC-01" },
+    { "id": "glas", "name": "Glas modern", "frei": false, "dlc": "DLC-01" }
+  ]
+}

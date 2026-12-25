@@ -261,7 +261,7 @@ public partial class Optionsfenster : Menue
     private static void Hinweis(VBoxContainer seite, string text)
     {
         var l = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        l.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.6f));
+        l.AddThemeColorOverride("font_color", UiBaukasten.Textblass);
         seite.AddChild(l);
     }
 }

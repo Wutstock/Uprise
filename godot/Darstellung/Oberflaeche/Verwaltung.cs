@@ -142,9 +142,9 @@ public partial class Verwaltung : Control
     public void Auffrischen()
     {
         if (!Visible || _welt is null) return;
-        _uebersicht.Text = UebersichtText(_welt);
+        _uebersicht.Text = Stilthema.Farben(UebersichtText(_welt));
         ProblemeFuellen(_welt);
-        _finanzen.Text = FinanzenText(_welt);
+        _finanzen.Text = Stilthema.Farben(FinanzenText(_welt));
         Konten.Fuellen(_welt);
         _aufnehmen.Disabled = _welt.Kredit.Frei < KreditSchritt;
         _tilgen.Disabled = _welt.Kredit.Schuld <= 0;
@@ -264,7 +264,7 @@ public partial class Verwaltung : Control
             return;
         }
         var b = _welt.Berichte.Archiv[_berichtWahl.GetSelectedId()];
-        _bericht.Text = BerichtText(b, _welt.Berichte.Vorher(b));
+        _bericht.Text = Stilthema.Farben(BerichtText(b, _welt.Berichte.Vorher(b)));
     }
 
     public static string Titel(Bericht b) => b.Jahreszeit is { } j
@@ -314,7 +314,7 @@ public partial class Verwaltung : Control
         _sprungKnoepfe.Clear();
         var liste = Uprise.Core.Hilfe.Problemliste.Dringendste(w);
         var kopf = new Label { Text = liste.Count == 0 ? T("Keine dringenden Probleme. Weiter so!") : T("Dringendste Probleme:") };
-        kopf.AddThemeColorOverride("font_color", liste.Count == 0 ? Okgruen : Warngelb);
+        kopf.AddThemeColorOverride("font_color", liste.Count == 0 ? Gut : Warnung);
         _probleme.AddChild(kopf);
         foreach (var p in liste)
         {

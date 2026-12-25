@@ -42,7 +42,7 @@ public partial class Kontenseite : ScrollContainer
         t.Append(Tabelle(T("[b]Erträge[/b]"), blatt.Ertraege, T("[b]Aufwand[/b]"), blatt.Aufwand, "c8f0c0", "ff8a7a"));
         double ergebnis = blatt.Ertraege.Sum(x => x.Euro) - blatt.Aufwand.Sum(x => x.Euro);
         t.AppendLine(T("[b]Ergebnis: {0}[/b]", Mass.EuroVorzeichen(ergebnis)));
-        _text.Text = t.ToString();
+        _text.Text = Stilthema.Farben(t.ToString());
     }
 
     /// <summary>Zwei Spalten, jedes Konto fett mit Summe, die Unterkonten eingerückt darunter.</summary>

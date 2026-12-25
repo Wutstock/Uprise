@@ -33,7 +33,7 @@ public abstract partial class Menue : Control
         _titel.Text = titel;
         SchriftSetzen(_titel, 30);
         _spalte.AddChild(_titel);
-        _untertitel.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.65f));
+        _untertitel.AddThemeColorOverride("font_color", Textblass);
         _spalte.AddChild(_untertitel);
     }
 

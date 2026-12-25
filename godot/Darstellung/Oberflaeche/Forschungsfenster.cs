@@ -150,7 +150,7 @@ public partial class Forschungsfenster : Control
             MouseFilter = MouseFilterEnum.Pass,
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
         };
-        if (f.Erforscht(p.Id)) text.AddThemeColorOverride("font_color", Okgruen);
+        if (f.Erforscht(p.Id)) text.AddThemeColorOverride("font_color", Gut);
         // T-206: Icon vor dem Text.
         zeile.AddChild(new TextureRect
         {

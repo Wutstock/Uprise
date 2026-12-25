@@ -58,7 +58,7 @@ public partial class Raumfenster : PanelContainer
         if (baubar && versorgung is not null) _tragwerk.Text += "\n" + versorgung; // Stufe 0.5: „Noch ohne Anschluss“
         // Geht hier gar nichts, steht der Grund rot oben und es gibt keine Stuetzen zum Verschieben (T-03).
         if (baubar) _tragwerk.RemoveThemeColorOverride("font_color");
-        else _tragwerk.AddThemeColorOverride("font_color", Fehlerrot);
+        else _tragwerk.AddThemeColorOverride("font_color", Gefahr);
         StuetzenZeigen(erstes.Stuetzenplan, baubar ? stuetzenGeaendert : null);
         foreach (var k in _liste.GetChildren()) k.QueueFree();
         _knoepfe.Clear();
@@ -80,7 +80,7 @@ public partial class Raumfenster : PanelContainer
             var k = Knopf(text, tipp, () => Waehlen(a));
             k.Disabled = !a.Moeglich;
             k.Alignment = HorizontalAlignment.Left;
-            if (a.Knapp) k.AddThemeColorOverride("font_color", new Color("ffc04a"));
+            if (a.Knapp) k.AddThemeColorOverride("font_color", Warnung);
             _knoepfe[schluessel] = k;
             _liste.AddChild(k);
             // Gesperrt: der Grund steht klein direkt darunter, nicht nur im Tipp (Norman 09.12.2026, T-38; Leitplanke L13).
@@ -88,7 +88,7 @@ public partial class Raumfenster : PanelContainer
             {
                 var zeile = new Label { Text = "   " + grund, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(360, 0) };
                 SchriftSetzen(zeile, 12);
-                zeile.AddThemeColorOverride("font_color", new Color("b0a89a"));
+                zeile.AddThemeColorOverride("font_color", Textblass);
                 _gruende[schluessel] = zeile;
                 _liste.AddChild(zeile);
             }

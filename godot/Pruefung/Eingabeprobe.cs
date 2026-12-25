@@ -68,6 +68,9 @@ public static class Eingabeprobe
         s.Ui.RueckfrageBeantworten(false);
         await Bild(s, 2);
         Pruefe("Abbrechen: Stütze bleibt stehen", s.Bauwerk.Finde(1) is not null && !s.Ui.RueckfrageOffen);
+        // Das Infofenster der Stütze schließen: mit der Pixelschrift (OF-093) ist es breiter und läge über dem Träger.
+        await Taste(s, Key.Escape);
+        if (s.Ui.Pausemenue.Visible) await Taste(s, Key.Escape);
         await Rechtsklick(s, s.ZuBildschirm(6.5, 3.05));
         if (!s.Ui.Kontextmenue.Visible) await Rechtsklick(s, s.ZuBildschirm(6.5, 3.05));
         await Klick(s, s.Ui.Kontextmenue.EintragMitte("Info"));
