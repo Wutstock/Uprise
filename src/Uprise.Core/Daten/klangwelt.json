@@ -1,0 +1,14 @@
+{
+  "quelle": "Norman 25.12.2026: Paket „Lebendige Baustelle und Klangwelt“ („Ja bitte so umsetzen“). Startwerte Leyla, Töne aus werkzeuge/ton/toene.py.",
+  "raeume": {
+    "kueche":  { "arten": ["imbiss", "restaurant"], "jeRaum": 0.2, "hoechstens": 0.5, "von": 7, "bis": 22 },
+    "ofen":    { "arten": [], "jeRaum": 0.12, "hoechstens": 0.45, "von": 0, "bis": 24 },
+    "technik": { "arten": ["technikraum"], "jeRaum": 0.15, "hoechstens": 0.4, "von": 0, "bis": 24 }
+  },
+  "draussen": {
+    "voegel":  { "jahreszeit": { "fruehling": 0.55, "sommer": 0.45, "herbst": 0.25, "winter": 0.05 }, "von": 5, "bis": 20, "beiSchlechtwetter": 0.15 },
+    "grillen": { "jahreszeit": { "fruehling": 0.1, "sommer": 0.5, "herbst": 0.15, "winter": 0 }, "von": 21, "bis": 4, "beiSchlechtwetter": 0 }
+  },
+  "baustelle": { "saegen": ["holz"], "schweissen": ["stahl"], "jederWievielte": 2 },
+  "aufzug": { "plingJeMinuteJeGast": 0.05, "hoechstensJeMinute": 3 }
+}

@@ -22,6 +22,12 @@ public partial class Hauptszene
         else if (_ansichten.Aktuell == Ansicht.Statik) _ansichten.Setzen(Ansicht.Normal);
     }
 
+    /// <summary>Nur für Probefotos: Verwaltungsfenster zu (z. B. nach einem Wochenbericht).</summary>
+    internal void FensterZu() => _ui.Verwaltung.Schliessen();
+
+    /// <summary>Nur für Probefotos: Staubwolke wie bei einem Einsturz.</summary>
+    internal void StaubProbe(double vonM, double bisM, double tonnen) { _ansicht.StaubAusloesen(vonM, bisM, 0.2, tonnen); _ansicht.QueueRedraw(); }
+
     internal void AnsichtSetzen(Ansicht a) => _ansichten.Setzen(a);
 
     internal Ansichtswahl Ansichten => _ansichten;

@@ -89,7 +89,7 @@ public partial class BauAnsicht
             if (r.Kaputt) farbe = farbe.Lerp(RaumKaputt, 0.6f);
             if (r.ImBau)
             {
-                if (!ZeichneBaustelleGrafik(flaeche)) ZeichneBaustelle(flaeche);
+                if (!ZeichneBaustelleGrafik(flaeche, Geruestanteil(r.Id))) ZeichneBaustelle(flaeche);
                 Text(flaeche.GetCenter(), Passend(T("Baustelle: {0}", art.Name), flaeche.Size.X * Kamera!.Faktor - 6, 12), 12, Geruest);
                 continue;
             }

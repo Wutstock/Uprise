@@ -346,6 +346,11 @@ public sealed partial class Spielwelt
     /// <summary>Die Skylobby hoch im Turm (Norman R32, 22.12.2026).</summary>
     public Skylobby Skylobby { get; private set; } = null!;
 
+    /// <summary>Räume, deren Holzofen gerade brennt (Heizzeit, Ofen gebaut, nicht ausgegangen): für Rauch und Knistern
+    /// (Paket „Lebendige Baustelle und Klangwelt“, Norman 25.12.2026).</summary>
+    public IEnumerable<Raum> BrennendeOefen => Art != Spielart.Motel || !Heizung.IstHeizzeit(Kalender.Jahreszeit) ? Enumerable.Empty<Raum>()
+        : Raumplan.Raeume.Where(r => r.Benutzbar && r.Ofen && Heizung.BrauchtWaerme(r.ArtId) && !Heizung.Kalt.Contains(r.Id));
+
     /// <summary>Spezialisierung: Profil des Hauses (Herberge, Gasthaus) mit Stufe (Norman R34/R35, 24.12.2026).</summary>
     public Spezialisierung.Profilwaechter Profil { get; private set; } = null!;
 

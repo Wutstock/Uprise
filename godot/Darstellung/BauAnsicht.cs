@@ -77,6 +77,7 @@ public partial class BauAnsicht : Node2D
             }
             Zuruecksetzen();
         }
+        ZeichneBauarbeiter(); // Paket „Lebendige Baustelle“ (Norman 25.12.2026)
         if (VersorgungAnsicht) ZeichneVersorgungsAnsicht(sicht);
         else if (!StatikAnsicht)
         {
@@ -88,7 +89,9 @@ public partial class BauAnsicht : Node2D
         if (StatikAnsicht) ZeichneBodenkraefte();
         ZeichneTestlasten();
         ZeichneSchneeAufDaechern();
+        ZeichneRauchUndStaub();
         ZeichneNacht(sicht);
+        ZeichneFunken(); // leuchten auch nachts
         ZeichneWetter(sicht);
         if (AuswahlId is { } id && Bauwerk.Finde(id) is { } auswahl)
             DrawRect(Flaeche(auswahl).Grow(2 / Kamera.Faktor), AuswahlFarbe, false, 2 / Kamera.Faktor);

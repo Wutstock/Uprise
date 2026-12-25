@@ -69,12 +69,14 @@ public partial class BauAnsicht
         return true;
     }
 
-    /// <summary>Rohbau mit Baugeruest statt Bauzaun-Streifen.</summary>
-    private bool ZeichneBaustelleGrafik(Rect2 f)
+    /// <summary>Rohbau mit Baugeruest statt Bauzaun-Streifen. Das Gerüst wächst von unten mit dem Fortschritt (Paket
+    /// „Lebendige Baustelle“, Norman 25.12.2026); <paramref name="anteil"/> 0–1 der Raumhöhe.</summary>
+    private bool ZeichneBaustelleGrafik(Rect2 f, float anteil = 1f)
     {
         if (Grafik is null) return false;
         DrawRect(f, Rohbau);
-        DrawTextureRect(Grafik.Geruest, f, true);
+        float h = f.Size.Y * Mathf.Clamp(anteil, 0, 1);
+        DrawTextureRect(Grafik.Geruest, new Rect2(f.Position.X, f.End.Y - h, f.Size.X, h), true);
         return true;
     }
 

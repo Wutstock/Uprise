@@ -167,6 +167,123 @@ def donner():
     return krach * 0.7 + grollen
 
 
+# ---- Paket „Lebendige Baustelle und Klangwelt“ (Norman 25.12.2026) ----
+
+def knarzen():
+    """Holz knarzt unter Last: tiefer, ruckelnder Reibeton mit schwankender Höhe (Statik-Warnung)."""
+    sek = 0.9
+    x = t(sek)
+    f = 95 + 40 * np.sin(2 * np.pi * 1.3 * x) + 15 * np.sin(2 * np.pi * 7 * x)
+    phase = 2 * np.pi * np.cumsum(f) / RATE
+    ruck = (np.sin(2 * np.pi * 23 * x) > 0.2).astype(float) * 0.7 + 0.3  # Haftgleiten: stotternd
+    s = (np.sign(np.sin(phase)) * 0.4 + np.sin(phase) + 0.5 * np.sin(2.7 * phase)) * ruck
+    s = bandpass(s + 0.3 * rauschen(sek), 2, 25)
+    return s * np.sin(np.pi * x / sek) ** 0.7
+
+
+def pling():
+    """Aufzug ist da: zweitöniges, weiches Glöckchen."""
+    def glocke(f, sek):
+        x = t(sek)
+        return (np.sin(2 * np.pi * f * x) + 0.4 * np.sin(2 * np.pi * 2.76 * f * x) + 0.2 * np.sin(2 * np.pi * 5.4 * f * x)) * huelle(len(x), 0.002, 0.35)
+    return folge(glocke(1319, 0.4), glocke(1047, 0.9), pause=0.0)
+
+
+def saegen():
+    """Handsäge: vier Züge, Rauschen mit Zahnrattern, hin etwas heller als zurück."""
+    teile = []
+    for i in range(4):
+        sek = 0.32
+        x = t(sek)
+        zaehne = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * (180 if i % 2 == 0 else 150) * x))
+        zug = bandpass(rauschen(sek), 2, 12) * zaehne * np.sin(np.pi * x / sek)
+        teile.append(zug * (1.0 if i % 2 == 0 else 0.7))
+    return folge(*teile, pause=0.04)
+
+
+def schweissen():
+    """Schweißen (Stahlbau): knisterndes, zischendes Brutzeln mit Funken-Knacksern."""
+    sek = 1.6
+    s = bandpass(rauschen(sek), 1, 6) * 0.6
+    for _ in range(int(sek * 120)):
+        start = rng.integers(0, len(s) - RATE // 100)
+        k = rauschen(0.006) * huelle(int(RATE * 0.006), 0.0002, 0.0015) * rng.uniform(0.3, 1.2)
+        s[start:start + len(k)] += k
+    x = t(sek)
+    return s * (0.7 + 0.3 * np.sin(2 * np.pi * 3 * x)) * np.minimum(1, x / 0.05) * np.minimum(1, (sek - x) / 0.15)
+
+
+def bus():
+    """Bus kommt an: Motor fällt ab, Druckluftbremse zischt, Tür faltet auf."""
+    sek = 3.2
+    x = t(sek)
+    f = 55 - 20 * np.clip(x / 1.6, 0, 1)
+    phase = 2 * np.pi * np.cumsum(f) / RATE
+    motor = (np.sin(phase) + 0.5 * np.sin(2 * phase) + 0.3 * np.sign(np.sin(3 * phase))) * np.clip(1.4 - x / 2.2, 0, 1)
+    motor = tiefpass(motor + 0.3 * rauschen(sek), 8)
+    zisch = bandpass(rauschen(sek), 1, 4) * np.roll(huelle(len(x), 0.01, 0.35), int(RATE * 1.7)) * 0.8
+    tuer = ton(220, 0.3, 0.08, oberton=0.8)
+    s = motor * 0.9 + zisch
+    s[int(RATE * 2.4):int(RATE * 2.4) + len(tuer)] += tuer * 0.5
+    return s
+
+
+def kueche(sek=8.0):
+    """Küche (Imbiss, Restaurant): Geschirr klappert, Pfanne brutzelt leise."""
+    s = bandpass(rauschen(sek), 1, 5) * 0.12  # Brutzeln
+    for _ in range(int(sek * 3)):
+        start = rng.integers(0, len(s) - RATE // 4)
+        f = rng.uniform(1800, 3800)
+        klirr = ton(f, 0.18, ab=0.04, oberton=0.6) + 0.5 * ton(f * 1.48, 0.18, ab=0.03, oberton=0.2)
+        s[start:start + len(klirr)] += klirr * rng.uniform(0.15, 0.5)
+    return schleife(s, 0.5)
+
+
+def ofen(sek=8.0):
+    """Holzofen: leises Feuerrauschen und Knistern."""
+    s = tiefpass(rauschen(sek), 30) * 0.8
+    for _ in range(int(sek * 14)):
+        start = rng.integers(0, len(s) - RATE // 50)
+        knack = rauschen(0.01) * huelle(int(RATE * 0.01), 0.0003, 0.002) * rng.uniform(0.2, 1)
+        s[start:start + len(knack)] += knack
+    return schleife(s, 0.5)
+
+
+def technik(sek=8.0):
+    """Technikraum: Brummen (50 Hz und Obertöne) mit leisem Lüfterrauschen."""
+    x = t(sek)
+    brumm = sum(a * np.sin(2 * np.pi * f * x) for f, a in ((100, 1), (150, 0.4), (200, 0.5), (300, 0.2)))
+    return schleife(brumm * 0.6 + bandpass(rauschen(sek), 3, 40) * 0.5, 0.5)
+
+
+def voegel(sek=10.0):
+    """Vögel am Tag: verschiedene kurze Zwitscher-Rufe mit Pausen."""
+    s = np.zeros(int(RATE * sek))
+    for _ in range(int(sek * 1.4)):
+        start = rng.integers(0, len(s) - RATE)
+        basis = rng.uniform(2600, 4800)
+        ruf = []
+        for _ in range(rng.integers(2, 6)):
+            d = rng.uniform(0.04, 0.11)
+            x = t(d)
+            f = basis * (1 + rng.uniform(-0.15, 0.25) * x / d)
+            ruf.append(np.sin(2 * np.pi * np.cumsum(f) / RATE) * np.sin(np.pi * x / d))
+        r = folge(*ruf, pause=rng.uniform(0.02, 0.06)) * rng.uniform(0.2, 0.8)
+        s[start:start + len(r)] += r[: len(s) - start]
+    return schleife(s, 0.5)
+
+
+def grillen(sek=8.0):
+    """Grillen in Sommernächten: gleichmäßiges, pulsierendes Zirpen, zwei Tiere leicht versetzt."""
+    x = t(sek)
+    s = np.zeros(len(x))
+    for f, takt, versatz in ((4300, 2.1, 0.0), (4700, 1.7, 0.3)):
+        puls = (np.sin(2 * np.pi * 30 * x) > 0).astype(float)          # schnelle Flügelschläge
+        gruppe = (np.sin(2 * np.pi * takt * (x + versatz)) > 0.3).astype(float)  # Zirp-Gruppen
+        s += np.sin(2 * np.pi * f * x) * puls * gruppe
+    return schleife(tiefpass(s, 2), 0.5)
+
+
 def main():
     os.makedirs(ZIEL, exist_ok=True)
     for name, f in [("klick", klick), ("bauen", bauen), ("fertig", fertig), ("geld", geld), ("meldung", meldung),
@@ -176,6 +293,11 @@ def main():
     schreiben("stimmen", stimmen(), 0.5)
     schreiben("regen", regen(), 0.5)  # Paket Wetter: erst nach den alten Tönen, damit diese gleich bleiben
     schreiben("donner", donner())
+    # Paket „Lebendige Baustelle und Klangwelt“ (Norman 25.12.2026): erst nach den alten Tönen, damit diese gleich bleiben
+    for name, f in [("knarzen", knarzen), ("pling", pling), ("saegen", saegen), ("schweissen", schweissen), ("bus", bus)]:
+        schreiben(name, f())
+    for name, f in [("kueche", kueche), ("ofen", ofen), ("technik", technik), ("voegel", voegel), ("grillen", grillen)]:
+        schreiben(name, f(), 0.5)
     print("Töne geschrieben nach", os.path.abspath(ZIEL))
 
 

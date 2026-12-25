@@ -77,8 +77,9 @@ def _bein(cv, hx, oben, unten, versatz, farbe, breite=3):
         cv.hline(x, oben + r, breite, farbe)
 
 
-def zeichne(m, bild=None):
-    """Eine Figur aus ihren Merkmalen. bild=None: Stehbild (wie frueher), sonst Laufbild 0..LAUFBILDER-1."""
+def zeichne(m, bild=None, hammer=None):
+    """Eine Figur aus ihren Merkmalen. bild=None: Stehbild (wie frueher), sonst Laufbild 0..LAUFBILDER-1.
+    hammer=0..3: Bauarbeiter beim Haemmern (Arm oben, halb, unten, halb; Paket Lebendige Baustelle, 25.12.2026)."""
     cv = Leinwand(ZELLE_B, ZELLE_H)
     klasse = m['klasse']
     x, fy = 8, ZELLE_H
@@ -124,6 +125,9 @@ def zeichne(m, bild=None):
     elif dienst == 'latz':  # graues Hemd, Latz mit Traegern
         cv.rect(x + 1, top + 12, 10, 6, hexc('8a8e92')); cv.vline(x + 3, top + 12, 6, hemd); cv.vline(x + 8, top + 12, 6, hemd)
         cv.p(x + 3, top + 18, hexc('e0b040')); cv.p(x + 8, top + 18, hexc('e0b040'))
+    elif dienst == 'weste':  # Bauarbeiter: orange Warnweste mit zwei Reflexstreifen ueber dem Hemd
+        cv.rect(x + 1, top + 14, 10, 13, hexc('f07a1a')); cv.vline(x + 10, top + 14, 13, hexc('c05a10'))
+        cv.hline(x + 1, top + 19, 10, hexc('e8e8d8')); cv.hline(x + 1, top + 24, 10, hexc('e8e8d8'))
     elif dienst == 'putz':  # Kasack mit weissem V-Ausschnitt und Brusttasche
         cv.p(x + 5, top + 12, P['white'][2]); cv.p(x + 6, top + 13, P['white'][2]); cv.p(x + 7, top + 12, P['white'][2])
         cv.rect(x + 7, top + 16, 2, 2, dunkler(hemd, .8))
@@ -133,7 +137,18 @@ def zeichne(m, bild=None):
         cv.vline(x + 6, top + 13, 8, m['krawatte'])
     # Arme: der ferne haengt hinten, der nahe schwingt beim Laufen
     cv.rect(x - 1 - arm // 2, top + 13, 2, 13, dunkler(hemd)); cv.rect(x - 1 - arm // 2, top + 26, 2, 3, haut)
-    cv.rect(x + 11, top + 13, 2, 9, hemd); cv.rect(x + 11 + arm, top + 22, 2, 3, haut)
+    if hammer is None:
+        cv.rect(x + 11, top + 13, 2, 9, hemd); cv.rect(x + 11 + arm, top + 22, 2, 3, haut)
+    else:  # naher Arm schwingt den Hammer: Hand oben, halb, unten (Schlag), halb
+        hx, hy = [(13, 5), (16, 11), (17, 19), (16, 11)][hammer]
+        for i in range(6):
+            cv.rect(x + 11 + round((hx - 11) * i / 5), top + 14 + round((hy - 14) * i / 5), 2, 2, hemd)
+        cv.rect(x + hx, top + hy, 2, 2, haut)
+        stiel = [(0, -4), (3, -2), (4, 1), (3, -2)][hammer]
+        for i in range(1, 5):
+            cv.p(x + hx + round(stiel[0] * i / 4), top + hy + round(stiel[1] * i / 4), hexc('a07a4a'))
+        kx, ky = x + hx + stiel[0], top + hy + stiel[1]
+        cv.rect(kx - 1, ky - 1, 3, 2, P['iron'][1]); cv.hline(kx - 1, ky - 1, 3, P['iron'][2])
     # Kopf
     cv.rect(x + 5, top + 10, 2, 2, dunkler(haut, .85))
     cv.rect(x + 2, top + 2, 8, 7, haut); cv.hline(x + 3, top + 1, 6, haut); cv.hline(x + 3, top + 9, 6, haut)
@@ -149,6 +164,11 @@ def zeichne(m, bild=None):
         cv.vline(x + 2, top + 3, 3, haar)
     if dienst == 'koch':
         cv.rect(x + 2, top - 3, 8, 4, P['white'][3]); cv.hline(x + 2, top + 1, 8, P['white'][2])
+    if dienst == 'weste':  # gelber Schutzhelm mit Schirm
+        cv.rect(x + 2, top - 2, 8, 4, hexc('f0c020')); cv.hline(x + 3, top - 3, 6, hexc('f0c020'))
+        cv.hline(x + 2, top + 1, 10, hexc('c89a10')); cv.p(x + 4, top - 2, hexc('fff080'))
+        if m.get('traegt') and bild is not None:  # Brett ueber der Schulter beim Laufen
+            cv.rect(x - 7, top + 11, 24, 2, P['wood_light'][2]); cv.hline(x - 7, top + 12, 24, hexc('8a5a30'))
     cv.p(x + 1, top + 5, dunkler(haut, .85))
     cv.p(x + 7, top + 5, P['iron'][0]); cv.p(x + 8, top + 8, dunkler(haut, .8))
     if m['brille']:

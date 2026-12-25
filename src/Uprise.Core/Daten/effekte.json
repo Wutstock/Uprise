@@ -1,0 +1,7 @@
+{
+  "quelle": "Norman 25.12.2026: Paket „Lebendige Baustelle und Klangwelt“ („Ja bitte so umsetzen“). Startwerte Emre/Leyla.",
+  "baustelle": { "arbeiterJeTrupp": 2, "geruestStart": 0.3, "abstandM": 0.8, "laufweiteM": 1.6, "haemmernMs": 420, "laufMs": 130 },
+  "rauch": { "puffs": 6, "dauerSek": 4.0, "steigtM": 3.5, "driftM": 1.2, "radiusM": 0.18, "wachstumM": 0.45, "deckkraft": 0.6 },
+  "funken": { "abstandSek": 1.2, "dauerSek": 0.5, "anzahl": 7, "tempoM": 2.5, "schwereM": 6.0 },
+  "staub": { "jeTonne": 6, "hoechstens": 160, "dauerSek": 3.5, "tempoM": 1.6, "steigtM": 1.2, "radiusM": 0.25, "wachstumM": 0.9, "deckkraft": 0.6 }
+}

@@ -65,6 +65,13 @@ public partial class Hauptszene
         };
         _welt.Leitungen.Geaendert += () => _ansicht.QueueRedraw();
         _welt.Profil.Geaendert += () => _gaeste.Auffrischen(); // Paket Spezialisierung: Abzeichen und Firmendaten
+        // Paket „Lebendige Baustelle und Klangwelt“: Staubwolke über neuen Trümmern.
+        var bekannteTruemmer = _bauwerk.Grundstueck.Truemmer.Select(t => t.Id).ToHashSet();
+        _bauwerk.Eingestuerzt += () =>
+        {
+            foreach (var t in _bauwerk.Grundstueck.Truemmer.Where(t => bekannteTruemmer.Add(t.Id)))
+                _ansicht.StaubAusloesen(t.XVonM, t.XBisM, 0.2, t.Tonnen);
+        };
         _welt.Funde.Geaendert += () => { _ui.FundZeigen(_welt.Funde); _ansicht.QueueRedraw(); RauminfoAuffrischen(); _ui.Verwaltung.Auffrischen(); };
         _ansicht.WetterJetzt = () => _welt.WetterJetzt;
         _ansicht.Schneedecke = () => _welt.Art == Spielart.Motel ? (_welt.Schnee.HoeheCm, _welt.Schnee.Dachmeter()) : (0, System.Array.Empty<(int, Uprise.Core.Bauteil)>());
