@@ -85,6 +85,8 @@ public static partial class Spielstand
         var g = dto.Gaeste;
         welt.Aussenanlagen.Setzen(g?.Haltestelle ?? 0, g?.Stellplaetze ?? 0, g?.Stufe2Erlaubt ?? false);
         welt.Bewertung.Setzen(g?.Bewertung ?? 2.0, g?.Ruf ?? 2.0, (g?.Stimmen ?? new()).Select(s => new Stimme(s.Tag, s.Wert)));
+        welt.KlassenGemeldet.Clear();
+        welt.KlassenGemeldet.UnionWith(g?.KlassenFrei ?? new());
         if (g is not null)
         {
             var klassen = welt.Gaeste.Regeln.Klassen.Select(k => k.Id).ToHashSet();

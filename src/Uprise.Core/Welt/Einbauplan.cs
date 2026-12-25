@@ -76,12 +76,17 @@ public sealed class Einbauplan
     public bool Einbauen(Raum r, string artId, Kasse kasse, out string? grund)
     {
         grund = r.ArtId != Technikraum ? T("Nur im Technikraum.") : null;
+        grund ??= ForschungFehlt(artId);
         grund ??= PasstIn(r.BreiteM, Von(r.Id).Where(e => !Regeln[e.ArtId].IstZimmerteil).Select(e => e.ArtId).Append(artId), r.Stockwerk);
         if (grund is not null) return false;
         if (!kasse.Bezahlen(Buchungsgruppe.Bau, T("Einbau {0}", Regeln[artId].Name), Regeln[artId].Euro, out grund, r.Id)) return false;
         Setzen(r.Id, Von(r.Id).Append(new Einbau(artId)));
         return true;
     }
+
+    /// <summary>Grund, falls das Gerät erst nach einer Forschung geht (Router, R39-2); sonst null.</summary>
+    public string? ForschungFehlt(string artId) =>
+        Regeln[artId].Forschung is { } f && !Erforscht(f) ? T("Erst erforschen: {0}.", ForschungName(f)) : null;
 
     /// <summary>Stufe eines Einbaus oder Zimmerteils im Raum (Zimmerteile ohne Eintrag = 1, fehlende Technik = 0).</summary>
     public int Stufe(int raumId, string artId) =>

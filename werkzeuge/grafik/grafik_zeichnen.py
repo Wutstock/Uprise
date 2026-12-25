@@ -68,7 +68,9 @@ def kachel(name, bild):
 
 def figurenbogen_schreiben(klassen):
     """Gaeste und Personal mit Steh- und Laufbildern (Emre 11.12.2026, Animations-Grundsatz DR 1.5)."""
-    alle = klassen + list(figuren.DIENST)
+    # Neue Gaesteklassen (R39-1) hinter dem Personal: Zeilen-Startzahlen der alten Figuren bleiben gleich.
+    alt = [k for k in klassen if k not in figuren.NEUE_KLASSEN]
+    alle = alt + list(figuren.DIENST) + [k for k in klassen if k in figuren.NEUE_KLASSEN]
     bogen = figuren.figurenbogen(alle, FIGUREN_JE_KLASSE, 2026)
     bogen.save(os.path.join(ZIEL, 'figuren.png'))
     return {'datei': 'figuren.png', 'zelleB': figuren.ZELLE_B, 'zelleH': figuren.ZELLE_H, 'fussX': figuren.FUSS_X,

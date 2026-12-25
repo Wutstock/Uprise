@@ -33,6 +33,9 @@ public sealed partial class Gaestesystem
     /// <summary>Freizeit-Zuschlag, z. B. eine Vitrine mit Fund in der Nähe (Paket Welt und Untergrund, W2).</summary>
     public Func<Raum, double> Freizeitbonus { get; set; } = _ => 0;
 
+    /// <summary>Internet im Zimmer (R39-2): 100 mit Router, 0 ohne; null = neutral (Sandkasten).</summary>
+    public Func<Raum, double?> Internet { get; set; } = _ => null;
+
     /// <summary>Ruhe im Zimmer aus dem Lärm (Stufe 0.6, Teil G); null = noch neutral.</summary>
     public Func<Raum, double?> Ruhe { get; set; } = _ => null;
 
@@ -53,6 +56,7 @@ public sealed partial class Gaestesystem
         if (abzug != 0) e = e with { Komfort = Math.Clamp(e.Komfort - abzug, 0, 100) };
         if (Freizeitbonus(raum) is > 0 and var freizeit) e = e with { Freizeit = Math.Min(100, e.Freizeit + freizeit) };
         if (Ruhe(raum) is double ruhe) e = e with { Ruhe = ruhe, RuheBerechnet = true };
+        if (Internet(raum) is double netz) e = e with { Internet = netz };
         if (Gesundheit(raum) is double gesund) e = e with { Gesundheit = gesund, GesundheitBerechnet = true };
         return e;
     }

@@ -44,6 +44,7 @@
     { "id": "parkservice", "thema": "untergrund", "name": "Parkservice", "fp": 10, "euro": 200, "voraussetzungen": ["bagger1"], "bringt": "Eine Parkservice-Kraft einstellen: Mit Tiefgarage fühlen sich alle Gäste wohler (Komfort +5)." },
     { "id": "stahlbeton", "thema": "bau", "name": "Stahlbeton", "fp": 160, "euro": 3000, "material": "stahlbeton", "voraussetzungen": ["mauerwerk", "stahl"], "boostAus": "mauerwerk", "bringt": "Material Stahlbeton." },
     { "id": "werbung1", "thema": "betrieb", "name": "Werbung 1", "fp": 10, "euro": 150, "bringt": "Leuchtkasten mit dem Hausnamen bauen: +0,6 Zufallsgäste je Tag, braucht 0,3 kW (Paket Fassade, Norman R38)." },
-    { "id": "werbung2", "thema": "betrieb", "name": "Werbung 2", "fp": 25, "euro": 400, "voraussetzungen": ["werbung1"], "bringt": "Neon-Dachschrift bauen: +1,0 Zufallsgäste je Tag und Ruf +0,1, braucht 1 kW, ab 2 Stockwerken (Paket Fassade)." }
+    { "id": "werbung2", "thema": "betrieb", "name": "Werbung 2", "fp": 25, "euro": 400, "voraussetzungen": ["werbung1"], "bringt": "Neon-Dachschrift bauen: +1,0 Zufallsgäste je Tag und Ruf +0,1, braucht 1 kW, ab 2 Stockwerken (Paket Fassade)." },
+    { "id": "internet1", "thema": "versorgung", "name": "Internet 1", "fp": 12, "euro": 200, "voraussetzungen": ["elektrik1"], "bringt": "Router für den Technikraum: Internet im ganzen Haus. Geschäftsreisende achten sehr darauf (R39-2)." }
   ]
 }

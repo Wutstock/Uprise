@@ -142,7 +142,7 @@ public sealed class Profilwaechter
     public double BusFaktor => 1 + Wert(p => p.Busse);
 
     /// <summary>Kleiner Nachteil (R34-2): Gäste der anderen Klassen kommen etwas seltener.</summary>
-    public double Klassenfaktor(string klasse) => Profil is { } p && klasse != p.Klasse ? 1 - Regeln.Nachteil : 1;
+    public double Klassenfaktor(string klasse) => Profil is { } p && klasse != p.Klasse && Regeln.ZurKlasse(klasse) is not null ? 1 - Regeln.Nachteil : 1; // G-3: nur Rucksack/Standard
 
     /// <summary>Faktor auf Wartung und Verbrauch eines Raums dieser Art.</summary>
     public double Unterhaltsfaktor(string raumart) => Profil is { } p && raumart == p.UnterhaltRaumart ? 1 - Wert(q => q.Unterhalt) : 1;

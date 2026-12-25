@@ -229,6 +229,18 @@ def werbung2(cv, x):                 # Neonbuchstaben mit Schein
     cv.p(x + 4, 7, hexc('ffd0ec')); cv.p(x + 11, 7, hexc('ffd0ec'))
 
 
+def internet1(cv, x):                # Router mit Antennen und WLAN-Boegen (R39-2)
+    blau = hexc('5ab4ff'); hell = hexc('d0ecff'); gehaeuse = hexc('3a3a42')
+    for r, y in [(7, 2), (5, 4), (3, 6)]:  # Boegen von aussen nach innen
+        cv.hline(x + 10 - r, y, 2 * r, blau)
+        cv.p(x + 9 - r, y + 1, blau); cv.p(x + 10 + r, y + 1, blau)
+    cv.rect(x + 9, 8, 2, 2, hell)
+    cv.vline(x + 5, 10, 4, gehaeuse); cv.vline(x + 14, 10, 4, gehaeuse)
+    cv.rect(x + 3, 13, 14, 5, gehaeuse); cv.hline(x + 3, 13, 14, hexc('6a6a74'))
+    for i in range(3):
+        cv.p(x + 6 + 3 * i, 15, hexc('6ad86a'))
+
+
 THEMEN = {'bau': statik, 'versorgung': elektrik1, 'komfort': wohnkomfort1, 'betrieb': laecheln, 'wissen': notizbuch,
           'untergrund': bagger1}
 

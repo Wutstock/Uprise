@@ -116,6 +116,7 @@ public sealed partial class Spielwelt
         Bewertung.Leeren();
         Profil.Laden(null);
         Reklame.Setzen(Array.Empty<Schild>());
+        KlassenGemeldet.Clear(); // Neue Gästeklassen (R39-1)
         Aussenanlagen.Setzen(0, 0, false);
         Bauwerk.Spielminuten = Bauwerk.Regeln.StartStunde * 60;
     }

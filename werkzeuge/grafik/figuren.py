@@ -47,6 +47,8 @@ def merkmale(rng, klasse):
         m['frisur'] = rng.choice(['kurz', 'lang', 'kurz', 'glatze'])
         m['brille'] = rng.random() < 0.25
         return m
+    if klasse in NEUE_KLASSEN:  # Neue Gaesteklassen (R39-1, Leyla 25.12.2026): eigene Zufallsfolge, alte Figuren bleiben gleich
+        return _neue_klasse(rng, m, klasse)
     if klasse == 'rucksack':
         m['hemd'] = rng.choice([hexc('c84a3a'), hexc('d8b040'), hexc('5a8a4a'), hexc('3a9a8a'), hexc('d87a3a')])
         m['hose'] = rng.choice([hexc('4a5a3a'), hexc('3a4a6a'), hexc('6a5a3a')])
@@ -66,6 +68,38 @@ def merkmale(rng, klasse):
         m['isomatte'] = rng.choice([hexc('5a9a6a'), hexc('c8a040')]) if rng.random() < 0.6 else None
     else:
         m['koffer'] = rng.choice([hexc('8a3a2a'), hexc('3a5a7a'), hexc('2a2a2a'), hexc('6a5a3a')])
+    return m
+
+
+NEUE_KLASSEN = ('geschaeft', 'premium', 'vip')
+
+
+def _neue_klasse(rng, m, klasse):
+    """Geschaeftsreisende: dunkler Anzug, Krawatte, Aktentasche. Premium: helle, edle Kleidung, Lederkoffer.
+    VIP: schwarzer Anzug, goldene Krawatte, Sonnenbrille, schwarzer Koffer mit Goldkante."""
+    m['kurz'] = False
+    m['frisur'] = rng.choice(['kurz', 'lang', 'kurz', 'glatze'])
+    m['schuh'] = P['iron'][0]
+    if klasse == 'geschaeft':
+        m['hemd'] = rng.choice([hexc('2a3448'), hexc('3a3a42'), hexc('2c3a56')])
+        m['hose'] = dunkler(m['hemd'], .85)
+        m['krawatte'] = rng.choice([hexc('b43c34'), hexc('3e5c94'), hexc('5a7a3a')])
+        m['brille'] = rng.random() < 0.35
+        m['tasche'] = rng.choice([hexc('4a2e1c'), hexc('1e1e22')])
+    elif klasse == 'premium':
+        m['hemd'] = rng.choice([hexc('e8dcc0'), hexc('7a2436'), hexc('c8b48a'), hexc('3a5a6a')])
+        m['hose'] = rng.choice([hexc('d8ccb0'), hexc('2a2a34'), hexc('5a4a3a')])
+        m['krawatte'] = None
+        m['brille'] = rng.random() < 0.3
+        m['koffer'] = rng.choice([hexc('a8703a'), hexc('c8a070'), hexc('6a3a24')])
+    else:
+        m['hemd'] = hexc('18181c')
+        m['hose'] = hexc('141416')
+        m['krawatte'] = hexc('d8b040')
+        m['brille'] = False
+        m['sonnenbrille'] = True
+        m['koffer'] = hexc('1a1a1e')
+        m['goldkante'] = True
     return m
 
 
@@ -171,7 +205,9 @@ def zeichne(m, bild=None, hammer=None):
             cv.rect(x - 7, top + 11, 24, 2, P['wood_light'][2]); cv.hline(x - 7, top + 12, 24, hexc('8a5a30'))
     cv.p(x + 1, top + 5, dunkler(haut, .85))
     cv.p(x + 7, top + 5, P['iron'][0]); cv.p(x + 8, top + 8, dunkler(haut, .8))
-    if m['brille']:
+    if m.get('sonnenbrille'):
+        cv.rect(x + 5, top + 5, 5, 2, hexc('101012'))
+    elif m['brille']:
         cv.hline(x + 6, top + 5, 4, P['iron'][1])
     # Gepaeck
     if klasse == 'rucksack':
@@ -180,10 +216,15 @@ def zeichne(m, bild=None, hammer=None):
         cv.rect(x - 3, top + 22, 4, 4, dunkler(rc, .85))
         if m['isomatte'] is not None:
             cv.rect(x - 5, top + 9, 8, 3, m['isomatte'])
+    elif 'tasche' in m:  # Aktentasche, kleiner als ein Koffer
+        tc = m['tasche']
+        tx = x + 11 + arm
+        cv.rect(tx, top + 27, 9, 7, tc); cv.outline(tx, top + 27, 9, 7, dunkler(tc, .6))
+        cv.hline(tx + 3, top + 26, 3, P['iron'][2]); cv.p(tx + 4, top + 29, P['iron'][2])
     elif 'koffer' in m:
         kc = m['koffer']
         kx = x + 11 + arm
-        cv.rect(kx, top + 25, 10, 14, kc); cv.outline(kx, top + 25, 10, 14, dunkler(kc, .6))
+        cv.rect(kx, top + 25, 10, 14, kc); cv.outline(kx, top + 25, 10, 14, hexc('d8b040') if m.get('goldkante') else dunkler(kc, .6))
         cv.hline(kx + 3, top + 24, 4, P['iron'][2]); cv.hline(kx + 1, top + 31, 8, dunkler(kc, .8))
     if dienst == 'putz':  # Putzwagen vor der Figur: Griff, grauer Wagen, blauer Eimer, Wischmopp, zwei Raeder
         wx = x + 13

@@ -199,7 +199,10 @@ public sealed partial class Gaestesystem : ISpielsystem
 
     private List<Ankunft> PlanFuer(Kalender k) => _anreise.Plan(_startzahl(), k.Tag, k.Jahreszeit, _bewertung.Bewertung,
         _aussen.HaltestelleStufe, Math.Max(0, Stellplaetze - Stellplaetzebelegt), RufWirkt ? _bewertung.RufWirksam : null,
-        HoechstesStockwerk, Wetterfaktor(k.Tag), Busfaktor(), Klassenfaktor, Reklamegaeste());
+        HoechstesStockwerk, Wetterfaktor(k.Tag), Busfaktor(), Klassenfaktor, Reklamegaeste(), FreieKlassen());
+
+    /// <summary>Neue Gästeklassen (R39-1): heute freigeschaltete anspruchsvolle Klassen; setzt die Spielwelt.</summary>
+    public Func<IReadOnlyList<Gaesteklasse>> FreieKlassen { get; set; } = () => Array.Empty<Gaesteklasse>();
 
     /// <summary>Anreise-Faktor des Wetters für einen Tag (Paket Wetter, Teil E); setzt die Spielwelt, 1 = ohne Wetter.</summary>
     public Func<int, double> Wetterfaktor { get; set; } = _ => 1;
@@ -297,7 +300,7 @@ public sealed partial class Gaestesystem : ISpielsystem
         if (grund is null)
         {
             var angebote = _markt.Angebote(klasse, BelegteZimmer, Zahlungsfaktor * Bereitschaftsbonus() * Forschungsfaktor("zimmerpreis") * (RufWirkt ? _regeln.Ruf.Bereitschaft(_bewertung.RufWirksam) : 1));
-            if (angebote.Count == 0) grund = T("kein Zimmer frei");
+            if (angebote.Count == 0) grund = klasse.Anspruchsvoll ? T("kein passendes Zimmer frei") : T("kein Zimmer frei");
             else
             {
                 wahl = Zimmermarkt.Waehlen(angebote, Zufall.Fuer(_startzahl(), k.Tag, NaechsteId * 7919 + (int)a.Minute));
@@ -334,7 +337,10 @@ public sealed partial class Gaestesystem : ISpielsystem
         var klasse = _regeln.Klasse(g.KlasseId);
         // R28-1: Bezahlt wird laufend (Zwischenabrechnung); bei der Abreise nur noch der Rest.
         _kasse.Buchen(Buchungsgruppe.Zimmer, ZimmerText(klasse), g.Gesamtpreis - g.Bezahlt, raum.Id);
-        _bewertung.Eintragen(tag, Zufriedenheit(g, raum));
+        double zufrieden = Zufriedenheit(g, raum);
+        _bewertung.Eintragen(tag, zufrieden);
+        // VIP und Presse (Bauplan Gästeklassen, Teil E): ein zufriedener VIP hebt den Ruf, ein unzufriedener senkt ihn.
+        if (klasse.Presse is { } presse && presse.Wirkung(zufrieden) is var wirkung and not 0) _bewertung.RufAendern(wirkung);
     }
 
     /// <summary>
