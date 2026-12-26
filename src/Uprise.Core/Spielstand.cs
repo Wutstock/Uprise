@@ -137,7 +137,7 @@ public static partial class Spielstand
             Spielart = art == Spielart.Motel ? art : null,
             NaechsteRaumId = raeume is { Anzahl: > 0 } ? raeume.NaechsteId : null,
             Raeume = raeume is { Anzahl: > 0 }
-                ? raeume.Raeume.Select(r => new RaumDto { Id = r.Id, Art = r.ArtId, Von = r.VonM, Bis = r.BisM, Stockwerk = r.Stockwerk, Zustand = r.Zustand, Kaputt = r.Kaputt, ImBau = r.ImBau, Zwischendecke = r.Zwischendecke, Ofen = r.Ofen, Gesperrt = r.Gesperrt, Ueberflutet = r.Ueberflutet }).ToList()
+                ? raeume.Raeume.Select(r => new RaumDto { Id = r.Id, Art = r.ArtId, Von = r.VonM, Bis = r.BisM, Stockwerk = r.Stockwerk, Zustand = r.Zustand, Kaputt = r.Kaputt, ImBau = r.ImBau, Zwischendecke = r.Zwischendecke, Ofen = r.Ofen, Gesperrt = r.Gesperrt, Ueberflutet = r.Ueberflutet, Heizkoerper = r.Heizkoerper }).ToList()
                 : null,
             Baufirma = firma is { Auftraege.Count: > 0 } ? BaufirmaDto.Von(firma) : null,
             Spielminuten = bauwerk.Spielminuten,
@@ -273,7 +273,7 @@ public static partial class Spielstand
             raeume.Leeren(dto.NaechsteRaumId ?? 1);
             foreach (var r in dto.Raeume ?? new())
                 if (AlteArt(r.Art).Art is var artId && raeume.Katalog.Gibt(artId))
-                    raeume.Einsetzen(new Raum(r.Id, artId, r.Von, r.Bis, r.Stockwerk, Math.Clamp(r.Zustand, 0, 1), r.Kaputt, r.ImBau, r.Zwischendecke, r.Ofen, r.Gesperrt, r.Ueberflutet));
+                    raeume.Einsetzen(new Raum(r.Id, artId, r.Von, r.Bis, r.Stockwerk, Math.Clamp(r.Zustand, 0, 1), r.Kaputt, r.ImBau, r.Zwischendecke, r.Ofen, r.Gesperrt, r.Ueberflutet, r.Heizkoerper));
         }
         if (firma is not null)
         {

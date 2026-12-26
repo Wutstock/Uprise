@@ -10,12 +10,14 @@
     { "id": "pumpe", "name": "Pumpe", "plaetze": 1, "euro": 150, "medium": "wasser", "leistung": 20, "kostenJeTag": 0.5, "braucht": "wassertank" },
     { "id": "router", "name": "Router", "plaetze": 1, "euro": 250, "medium": "strom", "leistung": 0, "kostenJeTag": 1, "forschung": "internet1",
       "verbrauchKw": 0.2, "bringt": "+ Internet (WLAN) im ganzen Haus",
-      "_r39": "Norman 25.12.2026, R39-2 „Ja, Router, sonst Internet 0“: ein Router mit Strom versorgt das ganze Haus." }
+      "_r39": "Norman 25.12.2026, R39-2 „Ja, Router, sonst Internet 0“: ein Router mit Strom versorgt das ganze Haus." },
+    { "id": "oelkessel", "name": "Ölkessel", "plaetze": 2, "euro": 450, "medium": "waerme", "leistung": 24, "kostenJeTag": 1, "forschung": "heizung_oel" },
+    { "id": "gaskessel", "name": "Gaskessel mit Anschluss", "plaetze": 1, "euro": 1000, "medium": "waerme", "leistung": 40, "kostenJeTag": 2, "forschung": "heizung_gas" }
   ],
   "zimmerteile": [
     { "id": "bett", "name": "Bett", "stufen": [ { "name": "Gutes Bett", "forschung": "wohnkomfort1" }, { "name": "Boxspringbett", "forschung": "wohnkomfort2" } ] },
     { "id": "bad", "name": "Bad/Toilette", "stufen": [ { "name": "Eigene Toilette", "forschung": "sanitaer2" }, { "name": "Kleines Bad", "forschung": "wohnkomfort2" } ] },
-    { "id": "heizung", "name": "Heizung", "stufen": [ { "name": "Besserer Ofen", "forschung": "sanitaer2" }, { "name": "Heizkörper", "forschung": "wohnkomfort2" } ] },
+    { "id": "heizung", "name": "Heizung", "stufen": [ { "name": "Bessere Heizung", "forschung": "sanitaer2" }, { "name": "Heizung mit Thermostat", "forschung": "wohnkomfort2" } ] },
     { "id": "boden", "name": "Boden", "stufen": [ { "name": "Teppich", "forschung": "wohnkomfort1" }, { "name": "Parkett", "forschung": "wohnkomfort2" } ] },
     { "id": "wand", "name": "Wand", "stufen": [ { "name": "Neue Tapete", "forschung": "wohnkomfort1" }, { "name": "Stofftapete", "forschung": "wohnkomfort2" } ] }
   ],

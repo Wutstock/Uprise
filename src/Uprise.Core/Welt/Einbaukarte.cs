@@ -17,8 +17,8 @@ public sealed record Einbaukarte(string Titel, IReadOnlyList<string> Plus, IRead
     {
         if (art.IstZimmerteil) return Zimmerteil(art, stufe);
         var neu = art.Stufe(stufe);
-        string einheit = art.Medium == Medium.Strom ? "kW" : "l/min";
-        string was = art.Medium == Medium.Strom ? T("Strom") : T("Wasser");
+        string einheit = (art.Medium ?? Medium.Strom).Einheit();
+        string was = (art.Medium ?? Medium.Strom).Name();
         var plus = new List<string>();
         var minus = new List<string>();
         double euro = neu?.Euro ?? art.Euro;

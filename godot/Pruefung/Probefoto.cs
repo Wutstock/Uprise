@@ -1,5 +1,6 @@
 using Godot;
 using Uprise.Core;
+using Uprise.Core.Welt;
 
 namespace Uprise.Darstellung;
 
@@ -181,6 +182,8 @@ public static class Probefoto
         foreach (var u in args.Where(a => a.StartsWith("--umbau=")))
             if (szene.Welt.Raumplan.Raeume.Where(r => szene.Welt.Raumplan.Katalog[r.ArtId].IstZimmer && r.ArtId != u["--umbau=".Length..]).OrderBy(r => r.Kaputt).FirstOrDefault() is { } zr)
                 szene.Welt.Raumplan.Aendern(zr with { ArtId = u["--umbau=".Length..], Kaputt = false });
+        // Paket Heizarten (26.12.2026): --heizung=oel|gas|strom stellt alle Räume mit Wärme-Pflicht um, samt Kessel und Rohren.
+        if (args.FirstOrDefault(a => a.StartsWith("--heizung="))?["--heizung=".Length..] is { } heizung) Heizen(szene.Welt, heizung);
         if (args.Contains("--erfolge")) // R41-1: drei wartende Belohnungen, Liste unter ★ offen
         {
             foreach (var stein in new[] { "zimmer_5", "stockwerke_2", "sterne_3" })
@@ -308,5 +311,26 @@ public static class Probefoto
             }
         bild.SavePng(pfad);
         GD.Print("Portraitbogen gespeichert: " + pfad);
+    }
+
+    /// <summary>Alle Räume mit Wärme-Pflicht auf Heizkörper, dazu Kessel im Technikraum, Öltank und Heizungsrohre in jeder Decke.</summary>
+    private static void Heizen(Spielwelt w, string art)
+    {
+        w.Forschung.AllesFrei = true;
+        var koerper = art == "strom" ? Heizkoerper.Strom : Heizkoerper.Rohr;
+        var raeume = w.Raumplan.Raeume.Where(r => w.Heizung.BrauchtWaerme(r.ArtId)).ToList();
+        foreach (var r in raeume) w.Raumplan.Aendern(r with { Ofen = false, Heizkoerper = koerper });
+        if (koerper == Heizkoerper.Strom || w.Raumplan.Raeume.FirstOrDefault(r => r.ArtId == Einbauplan.Technikraum) is not { } technik) return;
+        w.Einbauten.Setzen(technik.Id, new[] { new Einbau(art == "gas" ? "gaskessel" : "oelkessel") });
+        int ende = w.Raumplan.Raeume.Max(r => r.BisM);
+        if (art != "gas" && w.Raumplan.Einrichten("oeltank", ende, ende + 2, 0, out _, imBau: true) is { } tank) w.Raumplan.Fertigstellen(tank.Id);
+        void Rohr(int x0, int y0, int x1, int y1) => w.Leitungen.Hinzufuegen(Uprise.Core.Versorgung.Leitung.Gerade(w.Leitungen.NaechsteId,
+            Uprise.Core.Versorgung.Medium.Waerme, "heizrohr_kupfer", new Punkt(x0 * Punkt.ViertelJeMeter, y0 * Punkt.ViertelJeMeter), new Punkt(x1 * Punkt.ViertelJeMeter, y1 * Punkt.ViertelJeMeter)));
+        int hoehe = w.Raumplan.Katalog.RaumhoeheM, oben = raeume.Max(r => r.Stockwerk), steig = technik.VonM + 2;
+        for (int k = 0; k <= oben; k++)
+        {
+            Rohr(technik.VonM, (k + 1) * hoehe, raeume.Where(r => r.Stockwerk == k).Select(r => r.BisM).DefaultIfEmpty(ende).Max(), (k + 1) * hoehe);
+            Rohr(steig, k * hoehe, steig, (k + 1) * hoehe);
+        }
     }
 }

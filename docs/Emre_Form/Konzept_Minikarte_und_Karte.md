@@ -37,3 +37,5 @@ Was eine entdeckte Stadt genau bringt und wie schnell entdeckt wird, ist noch of
 
 ## 5 Frage an Norman
 **R42-2:** Welche Karte meinst du? Vorschlag: beide, zuerst die Turmübersicht, danach die Karte der Umgebung in eigenen Schritten.
+
+✅ Norman 26.12.2026: „Beide, erst die kleine“.

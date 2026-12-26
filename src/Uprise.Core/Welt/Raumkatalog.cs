@@ -103,7 +103,7 @@ public sealed class Raumkatalog
         var d = JsonSerializer.Deserialize<DateiDto>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
             ?? throw new FormatException(T("Raumdatei ist leer."));
         return new Raumkatalog((d.Raumarten ?? new()).Select(a => new Raumart(a.Id, a.Name, a.Gruppe, a.MinBreiteM, a.AusbauEuro,
-            a.FensterEuro, a.AusbauStunden, a.NutzlastKgM2, a.BraucheFenster, a.Farbe, a.Keller, a.OhneZugang, a.Forschung) { NurKeller = a.NurKeller, AbStockwerk = a.AbStockwerk ?? int.MinValue, Einmalig = a.Einmalig, BrauchtAufzug = a.BrauchtAufzug, EuroJeMeterMehr = a.EuroJeMeterMehr }), d.RaumhoeheM, d.AbrissErstattung,
+            a.FensterEuro, a.AusbauStunden, a.NutzlastKgM2, a.BraucheFenster, a.Farbe, a.Keller, a.OhneZugang, a.Forschung) { NurKeller = a.NurKeller, AbStockwerk = a.AbStockwerk ?? int.MinValue, Einmalig = a.Einmalig, Gefahr = a.Gefahr, BrauchtAufzug = a.BrauchtAufzug, EuroJeMeterMehr = a.EuroJeMeterMehr }), d.RaumhoeheM, d.AbrissErstattung,
             d.AlterungJeJahr, d.ReparaturAnteil, d.TreppeWegmeter,
             d.Keller is { } k ? new Kellerregeln(k.AushubJeMeter, k.BauzeitFaktor, k.Boden)
             {
@@ -182,6 +182,7 @@ public sealed class Raumkatalog
         public bool NurKeller { get; set; }
         public int? AbStockwerk { get; set; }
         public bool Einmalig { get; set; }
+        public bool Gefahr { get; set; }
         public bool BrauchtAufzug { get; set; }
         public double EuroJeMeterMehr { get; set; }
         public string? Forschung { get; set; }

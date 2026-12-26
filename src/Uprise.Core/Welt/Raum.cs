@@ -1,5 +1,8 @@
 namespace Uprise.Core.Welt;
 
+/// <summary>Womit ein Zimmer ohne Holzofen heizt (Paket Heizarten): am Rohr der Zentralheizung oder elektrisch.</summary>
+public enum Heizkoerper { Keiner, Rohr, Strom }
+
 /// <summary>
 /// Ein Raum im Gebaeude (Bauplan 0.4, Abschnitt 7): von <see cref="VonM"/> bis <see cref="BisM"/> (Meter, Raumraster 1 m)
 /// auf einem Stockwerk (0 = Erdgeschoss). Zustand 0 bis 1 (Abschnitt 9); <see cref="Kaputt"/> = nicht benutzbar bis zur Reparatur.
@@ -12,8 +15,16 @@ public sealed record Raum(int Id, string ArtId, int VonM, int BisM, int Stockwer
     bool Zwischendecke = false,
     bool Ofen = false,
     bool Gesperrt = false,
-    bool Ueberflutet = false)
+    bool Ueberflutet = false,
+    Heizkoerper Heizkoerper = Heizkoerper.Keiner)
 {
+    /// <summary>Stößt der Raum an den anderen: Wand an Wand oder direkt darüber oder darunter?</summary>
+    public bool Beruehrt(Raum r) => r.Id != Id && Beruehrt(r.VonM, r.BisM, r.Stockwerk);
+
+    /// <summary>Stößt der Raum an diesen Platz?</summary>
+    public bool Beruehrt(int vonM, int bisM, int stockwerk) => Stockwerk == stockwerk && (BisM == vonM || VonM == bisM)
+        || Math.Abs(Stockwerk - stockwerk) == 1 && VonM < bisM && vonM < BisM;
+
     public int BreiteM => BisM - VonM;
 
     /// <summary>Fertig, nicht kaputt, nicht gesperrt und nicht vollgelaufen (Grundwasser ohne Pumpenstrom, Teil G).</summary>

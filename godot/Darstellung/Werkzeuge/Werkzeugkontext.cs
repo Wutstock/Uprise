@@ -42,6 +42,7 @@ internal sealed class Werkzeugkontext
     {
         [Uprise.Core.Versorgung.Medium.Strom] = "kupfer_duenn",
         [Uprise.Core.Versorgung.Medium.Wasser] = "verzinkt",
+        [Uprise.Core.Versorgung.Medium.Waerme] = "heizrohr_eisen",
     };
 
     /// <summary>Gewaehlte Fundamenttiefe in Metern (1 bis 3).</summary>

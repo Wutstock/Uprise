@@ -786,6 +786,101 @@ def generator(cv, x, fy, rng, an=True, effizient=False):
     cv.p(x + 30, fy - 8, hexc('5ad05a') if an else hexc('3a3a3a'), leuchtet=an)
 
 
+def heizkoerper(cv, x, fy, kaputt=False):
+    """Rippenheizkoerper 26 px an der Wand mit Ventil und zwei Rohren in den Boden (Paket Heizarten)."""
+    w = P['white']
+    for rx in (x + 2, x + 23):
+        cv.vline(rx, fy - 5, 5, P['metal'][1])
+    cv.rect(x, fy - 25, 26, 20, w[0])
+    for i in range(5):
+        cv.rect(x + 1 + i * 5, fy - 24, 4, 18, w[2]); cv.vline(x + 1 + i * 5, fy - 24, 18, w[3])
+        cv.hline(x + 1 + i * 5, fy - 24, 4, w[3])
+    cv.hline(x, fy - 21, 26, w[1]); cv.hline(x, fy - 9, 26, w[1])
+    cv.rect(x + 26, fy - 24, 3, 4, hexc('b43c34') if not kaputt else P['iron'][3])
+    if kaputt:  # Rost und Tropfen
+        for dx, dy in ((4, 12), (9, 15), (17, 11), (20, 17)):
+            cv.p(x + dx, fy - dy, hexc('8a4a24'))
+        cv.p(x + 12, fy - 3, hexc('5a92c0')); cv.hline(x + 9, fy - 1, 7, hexc('5a92c0'))
+
+
+def oeltank(cv, x, fy, breite, stufe='neu'):
+    """Liegender Stahltank mit Fuellrohr, Fuellstand und Auffangwanne."""
+    t = [hexc(c) for c in ('2e2a24', '4c4438', '6b5f4c', '8d7f66', 'aa9c82')]
+    hoehe, oben = 38, fy - 48
+    for j in range(hoehe):  # runde Enden, Licht von oben
+        rund = min(j, hoehe - 1 - j)
+        ein = max(0, 5 - rund) if rund < 5 else 0
+        cv.hline(x + ein, oben + j, breite - 2 * ein, t[4 if 3 < j < 7 else 3 if j < 14 else 2 if j < 28 else 1])
+        cv.p(x + ein, oben + j, t[0]); cv.p(x + breite - 1 - ein, oben + j, t[0])
+    cv.hline(x + 5, oben, breite - 10, t[0]); cv.hline(x + 5, oben + hoehe - 1, breite - 10, t[0])
+    for bx in range(x + 14, x + breite - 6, 18):  # Schweissnaehte
+        cv.vline(bx, oben + 1, hoehe - 2, t[1])
+    cv.rect(x + 8, oben - 7, 5, 7, P['iron'][2]); cv.rect(x + 7, oben - 9, 7, 3, hexc('b43c34'))  # Fuellstutzen
+    cv.rect(x + breite - 12, oben + 8, 4, 20, P['iron'][0]); cv.rect(x + breite - 11, oben + 14, 2, 13, hexc('e0a030'))
+    for fx in (x + 7, x + breite - 13):  # Fuesse
+        cv.rect(fx, fy - 10, 6, 6, P['iron'][2])
+    cv.rect(x, fy - 5, breite, 5, P['concrete'][2]); cv.hline(x, fy - 5, breite, P['concrete'][3]); cv.outline(x, fy - 5, breite, 5, P['concrete'][0])
+    if stufe in ('verwittert', 'kaputt'):
+        for dx, dy, n in ((10, 20, 4), (24, 26, 6), (32, 15, 3)):
+            if dx + n < breite - 13:
+                cv.hline(x + dx, oben + dy, n, hexc('8a4a24')); cv.hline(x + dx + 1, oben + dy + 1, n - 1, hexc('6a3418'))
+    if stufe == 'kaputt':
+        cv.vline(x + 26, oben + 28, 15, hexc('1a1410')); cv.hline(x + 18, fy - 6, 18, hexc('1a1410'))
+
+
+def gefahrschild(cv, x, y):
+    """Warndreieck 15 px mit Flamme: hier lagert Heizoel."""
+    gelb, rand = hexc('f0c040'), hexc('2a2418')
+    for j in range(13):
+        b = 1 + j
+        cv.hline(x + 7 - b // 2, y + j, b + (1 - b % 2), rand if j in (0, 12) else gelb)
+        cv.p(x + 7 - b // 2, y + j, rand); cv.p(x + 7 + b // 2, y + j, rand)
+    cv.rect(x + 6, y + 6, 3, 4, rand); cv.p(x + 7, y + 5, rand); cv.p(x + 7, y + 4, rand)
+
+
+def router(cv, x, fy):
+    """Netzwerkschrank 20 px mit Router, Antennen und Lämpchen (Internet 1)."""
+    s = P['steel']
+    cv.rect(x, fy - 34, 20, 34, s[1]); cv.outline(x, fy - 34, 20, 34, s[0]); cv.hline(x + 1, fy - 33, 18, s[3])
+    for i in range(3):
+        y = fy - 28 + i * 9
+        cv.rect(x + 3, y, 14, 5, P['iron'][1])
+        for k, farbe in enumerate(('5ad05a', '5ad05a', 'f0c040')):
+            cv.p(x + 5 + k * 3, y + 2, hexc(farbe), leuchtet=True)
+    cv.vline(x + 4, fy - 44, 10, P['iron'][3]); cv.vline(x + 15, fy - 44, 10, P['iron'][3])
+    cv.vline(x + 10, 0, fy - 34, hexc('4a7ab0'))
+
+
+def oelkessel(cv, x, fy):
+    """Oelkessel 52 px: roter Kessel mit Brenner, Sichtfenster, Thermometer und Abgasrohr."""
+    r = [hexc(c) for c in ('4a1812', '7a2a20', 'a03c2c', 'c65a44')]
+    cv.rect(x + 8, 0, 6, fy - 42, P['iron'][2]); cv.vline(x + 9, 0, fy - 42, P['iron'][4])
+    cv.rect(x, fy - 42, 32, 39, r[2]); cv.outline(x, fy - 42, 32, 39, r[0]); cv.hline(x + 1, fy - 41, 30, r[3]); cv.vline(x + 1, fy - 40, 36, r[3])
+    cv.rect(x + 2, fy - 3, 28, 3, P['iron'][1])
+    cv.rect(x + 7, fy - 27, 16, 13, P['iron'][1]); cv.outline(x + 7, fy - 27, 16, 13, P['iron'][3])
+    for i, h in enumerate((3, 6, 8, 5, 7, 4)):  # Flamme im Sichtfenster
+        cv.rect(x + 9 + i * 2, fy - 16 - h, 2, h, P['fire'][3 if i % 2 else 2], leuchtet=True)
+    cv.rect(x + 20, fy - 38, 7, 7, P['white'][3]); cv.outline(x + 20, fy - 38, 7, 7, P['iron'][2]); cv.vline(x + 23, fy - 36, 3, hexc('c03020'))
+    cv.rect(x + 32, fy - 20, 12, 10, P['steel'][2]); cv.outline(x + 32, fy - 20, 12, 10, P['steel'][0]); cv.p(x + 41, fy - 17, hexc('5ad05a'), leuchtet=True)
+    cv.hline(x + 44, fy - 14, 8, hexc('c08848')); cv.vline(x + 51, fy - 14, 14, hexc('c08848'))
+    cv.rect(x + 32, fy - 37, 14, 3, hexc('c4603c')); cv.rect(x + 32, fy - 31, 14, 3, hexc('4a7ab0'))  # Vorlauf rot, Ruecklauf blau
+
+
+def gaskessel(cv, x, fy):
+    """Gaskessel 22 px: weisses Wandgeraet mit blauer Flamme, gelbes Gasrohr mit Hahn."""
+    w = P['white']
+    cv.rect(x + 8, 0, 5, fy - 50, P['metal'][1]); cv.vline(x + 8, 0, fy - 50, P['metal'][2])
+    cv.rect(x, fy - 50, 22, 34, w[2]); cv.outline(x, fy - 50, 22, 34, w[0]); cv.hline(x + 1, fy - 49, 20, w[3]); cv.vline(x + 1, fy - 48, 30, w[3])
+    cv.rect(x + 6, fy - 42, 10, 7, P['iron'][0])
+    for i in range(4):
+        cv.rect(x + 7 + i * 2, fy - 38 - (i % 2), 1, 2 + (i % 2), hexc('6ab8ff'), leuchtet=True)
+    cv.rect(x + 4, fy - 29, 8, 5, hexc('203a28')); cv.hline(x + 5, fy - 27, 5, hexc('6ae08a'))
+    cv.p(x + 16, fy - 27, hexc('5ad05a'), leuchtet=True)
+    g = hexc('e8c030')
+    cv.rect(x + 4, fy - 16, 2, 16, g); cv.rect(x + 2, fy - 10, 6, 2, hexc('b43c34'))
+    cv.rect(x + 11, fy - 16, 2, 16, hexc('c4603c')); cv.rect(x + 16, fy - 16, 2, 16, hexc('4a7ab0'))
+
+
 def kanister(cv, x, fy):
     cv.rect(x, fy - 12, 9, 12, hexc('b43c34')); cv.outline(x, fy - 12, 9, 12, hexc('6e1a12'))
     cv.rect(x + 6, fy - 14, 2, 2, hexc('6e1a12'))

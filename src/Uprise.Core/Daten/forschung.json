@@ -45,6 +45,9 @@
     { "id": "stahlbeton", "thema": "bau", "name": "Stahlbeton", "fp": 160, "euro": 3000, "material": "stahlbeton", "voraussetzungen": ["mauerwerk", "stahl"], "boostAus": "mauerwerk", "bringt": "Material Stahlbeton." },
     { "id": "werbung1", "thema": "betrieb", "name": "Werbung 1", "fp": 10, "euro": 150, "bringt": "Leuchtkasten mit dem Hausnamen bauen: +0,6 Zufallsgäste je Tag, braucht 0,3 kW (Paket Fassade, Norman R38)." },
     { "id": "werbung2", "thema": "betrieb", "name": "Werbung 2", "fp": 25, "euro": 400, "voraussetzungen": ["werbung1"], "bringt": "Neon-Dachschrift bauen: +1,0 Zufallsgäste je Tag und Ruf +0,1, braucht 1 kW, ab 2 Stockwerken (Paket Fassade)." },
-    { "id": "internet1", "thema": "versorgung", "name": "Internet 1", "fp": 12, "euro": 200, "voraussetzungen": ["elektrik1"], "bringt": "Router für den Technikraum: Internet im ganzen Haus. Geschäftsreisende achten sehr darauf (R39-2)." }
+    { "id": "internet1", "thema": "versorgung", "name": "Internet 1", "fp": 12, "euro": 200, "voraussetzungen": ["elektrik1"], "bringt": "Router für den Technikraum: Internet im ganzen Haus. Geschäftsreisende achten sehr darauf (R39-2)." },
+    { "id": "heizung_oel", "thema": "versorgung", "name": "Zentralheizung Öl", "fp": 20, "euro": 300, "voraussetzungen": ["sanitaer1"], "bringt": "Ölkessel, Öltank, Heizungsrohre und Heizkörper: Niemand muss mehr Holz nachlegen." },
+    { "id": "heizung_gas", "thema": "versorgung", "name": "Gasheizung", "fp": 30, "euro": 500, "voraussetzungen": ["heizung_oel"], "bringt": "Gaskessel: günstig im Betrieb und ohne Tank. Gut in Schuss halten, sonst droht eine Explosion. Dazu dicke Heizungsrohre aus Kupfer." },
+    { "id": "heizung_strom", "thema": "versorgung", "name": "Elektroheizung", "fp": 35, "euro": 600, "voraussetzungen": ["heizung_gas", "elektrik1"], "bringt": "Elektroheizkörper: ohne Rohre und ohne Kessel, aber teuer im Betrieb und braucht viel Strom." }
   ]
 }

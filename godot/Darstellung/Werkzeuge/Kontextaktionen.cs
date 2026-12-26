@@ -101,6 +101,8 @@ internal sealed class Kontextaktionen
             liste.Add(new Kontexteintrag(T("Preis…"), () => _k.Ui.Verwaltung.Oeffnen(_k.Welt, Verwaltung.PreiseReiter),
                 Tipp: T("Preise stellst du in der Verwaltung ein (nach „Buchhaltung 1“).")));
         if (_k.Welt.Heizung.BrauchtWaerme(raum.ArtId))
+        {
+            liste.AddRange(Heizkoerpereintraege(raum));
             liste.Add(raum.Ofen
                 ? new Kontexteintrag(T("Holzofen ausbauen…"), () => _k.Ui.Rueckfrage(
                     T("Holzofen ausbauen? Es gibt nichts zurück. Im Herbst und Winter ist der Raum dann kalt."), () =>
@@ -113,6 +115,7 @@ internal sealed class Kontextaktionen
                     if (!_k.Baufirma.Ofen(raum.Id, _k.Welt.Heizung.Regeln, out var grund)) _k.Ui.Meldung(grund ?? T("Geht nicht."), fehler: true);
                     _k.Aktualisieren();
                 }, Tipp: T("Im Herbst und Winter braucht der Raum Wärme. Der Hausmeister legt nach.")));
+        }
         // Technikraum: Einbauen/Aufrüsten direkt; Zimmer: ein Eintrag „Aufrüsten…“ öffnet die Teile (Menü bleibt kurz).
         if (raum.ArtId == Einbauplan.Technikraum) liste.AddRange(Einbauen(raum));
         else if (art.IstZimmer && !raum.ImBau)
@@ -121,6 +124,26 @@ internal sealed class Kontextaktionen
         liste.Add(new Kontexteintrag(T("Gleichen Raum daneben bauen"), () => Daneben(raum)));
         liste.Add(new Kontexteintrag(T("Abreißen…"), () => _abriss.RaumAbreissen(raum.Id), Gefahr: true));
         return (T("{0} ({1} m)", art.Name, raum.BreiteM), liste);
+    }
+
+    /// <summary>Paket Heizarten (Norman 26.12.2026): Zimmer für Zimmer auf Heizkörper umstellen; ohne Forschung grau mit Grund.</summary>
+    private IEnumerable<Kontexteintrag> Heizkoerpereintraege(Raum raum)
+    {
+        var regeln = _k.Welt.Heizung.Regeln;
+        foreach (var art in new[] { Heizkoerper.Rohr, Heizkoerper.Strom })
+        {
+            if (raum.Heizkoerper == art) continue;
+            var koerper = regeln.Koerper(art);
+            if (art == Heizkoerper.Strom && !Plan.Erforscht(koerper.Forschung)) continue; // Menü kurz halten: erst zeigen, wenn erforscht
+            string? gesperrt = Plan.Erforscht(koerper.Forschung) ? null : T("Braucht zuerst die Forschung „{0}“.", Plan.ForschungName(koerper.Forschung));
+            yield return new Kontexteintrag(T("{0} einbauen ({1})", T(koerper.Name), Mass.Euro(koerper.Euro)), gesperrt is not null ? null : () =>
+            {
+                if (!_k.Baufirma.HeizkoerperEinbauen(raum.Id, art, regeln, out var grund)) _k.Ui.Meldung(grund ?? T("Geht nicht."), fehler: true);
+                _k.Aktualisieren();
+            }, Tipp: gesperrt ?? (art == Heizkoerper.Rohr
+                ? T("Braucht ein Heizungsrohr zum Kessel ({0} kW). Ersetzt den Holzofen, sobald er fertig ist; kein Holz und kein Nachlegen mehr.", koerper.Kw)
+                : T("Braucht {0} kW Strom, aber kein Rohr und keinen Kessel. Kostet {1} je Heiztag und Zimmer.", koerper.Kw, Mass.Euro(koerper.EuroJeHeiztag))));
+        }
     }
 
     /// <summary>Text des Knopfs im Infofenster (T-170); null = hier gibt es nichts einzubauen.</summary>
@@ -142,7 +165,7 @@ internal sealed class Kontextaktionen
         var w = _k.Welt;
         var regeln = w.Einbauten.Regeln;
         // T-166: Was es bringt (+) und kostet (−) zeigt die Gerätekarte neben dem Menü; geht es nicht, sagt der Tipp warum.
-        double zimmerBedarf(Uprise.Core.Versorgung.Medium m) => w.Versorgung.Regeln.Bedarf("zimmer_standard", m);
+        double zimmerBedarf(Uprise.Core.Versorgung.Medium m) => m == Uprise.Core.Versorgung.Medium.Waerme ? w.Heizung.Regeln.Rohr.Kw : w.Versorgung.Regeln.Bedarf("zimmer_standard", m);
         Bilanz Karte(Einbauart art, int stufe)
         {
             var m = art.Medium ?? Uprise.Core.Versorgung.Medium.Strom;
@@ -232,7 +255,7 @@ internal sealed class Kontextaktionen
         {
             if (haus.NaechsteStufe(m) is not { } stufe) continue;
             string name = m == Medium.Strom ? T("Strom") : T("Wasser");
-            string menge = m == Medium.Strom ? T("{0:0} kW", stufe.Kapazitaet) : T("{0:0} l/min", stufe.Kapazitaet);
+            string menge = m.Menge(stufe.Kapazitaet);
             liste.Add(new Kontexteintrag(T("{0} vergrößern auf {1} ({2})", name, menge, Mass.Euro(stufe.Preis)), () =>
             {
                 if (!haus.Vergroessern(m, _k.Welt.Kasse, _k.Welt.Leitungen.Erforscht, out var grund))

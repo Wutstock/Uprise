@@ -255,6 +255,9 @@ public sealed class Fundbuero : ISpielsystem
     /// <summary>Skylobby (Norman R32): Plätze für Funde, dort zählen sie mit <see cref="Skylobbyregeln.FundFaktor"/> mehr.</summary>
     public Skylobbyregeln? Skylobby { get; set; }
 
+    /// <summary>Hat die Skylobby gerade offen (Aufzug und Strom)? Sonst zählen die Funde dort nicht (S2, Norman 26.12.2026).</summary>
+    public Func<bool> SkylobbyOffen { get; set; } = () => true;
+
     private bool Gueltig(Ausstellplatz p) =>
         _plan.Raeume.FirstOrDefault(r => r.Id == p.RaumId) is { } r && p.Platz < PlaetzeIn(r) && _sammlung.Any(f => f.Nr == p.FundNr);
 
@@ -315,7 +318,7 @@ public sealed class Fundbuero : ISpielsystem
                 w.Where(x => x.Raum.ArtId == art).Select(x => Art(x.Fund).RufFaktor).OrderByDescending(f => f).Take(hoechstens).Sum() * je;
             double ruf = Summe(Regeln.Vitrine.Raumart, Regeln.Vitrine.Hoechstens, Regeln.Vitrine.RufJeVitrine);
             if (Regeln.Ausstellung is { } a) ruf += Summe(a.Raumart, a.Hoechstens, a.RufJeFund);
-            if (Skylobby is { } s && Regeln.Ausstellung is { } aus) ruf += Summe(s.Raumart, s.FundPlaetze, aus.RufJeFund * s.FundFaktor);
+            if (Skylobby is { } s && Regeln.Ausstellung is { } aus && SkylobbyOffen()) ruf += Summe(s.Raumart, s.FundPlaetze, aus.RufJeFund * s.FundFaktor);
             return ruf - malus;
         }
     }

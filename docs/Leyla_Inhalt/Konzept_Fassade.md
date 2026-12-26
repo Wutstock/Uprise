@@ -46,6 +46,6 @@ Gebaut von Felix (Kern, Bedienung) und Emre (Bilder), geprüft von Leyla.
 - Prüffälle 141–145 (`ReklameTests`). Probefoto `--schilder[=FARBE[,ZUSTAND]]`.
 
 **Annahmen des Teams (🟡, bitte bestätigen):**
-- F-1: „Ab 2 Stockwerken“ heißt: Die Dachschrift sitzt auf einem Raum im 1. Obergeschoss oder höher, über dem nichts mehr steht.
-- F-2: Wandschilder hängen als Ausleger an den Außenwänden links und rechts (wie ein Gasthausschild) und dürfen nicht über das Grundstück ragen. Beim Startmotel geht deshalb nur die rechte Seite.
-- F-3: Abnehmen bringt ein Viertel des Preises zurück. Reparieren kostet wie bei Räumen 0,5 % des Preises je Prozent.
+- F-1 ✅ (Norman 26.12.2026): „Ab 2 Stockwerken“ heißt: Die Dachschrift sitzt auf einem Raum im 1. Obergeschoss oder höher, über dem nichts mehr steht.
+- F-2 ✅ (Norman 26.12.2026): Wandschilder hängen als Ausleger an den Außenwänden links und rechts (wie ein Gasthausschild) und dürfen nicht über das Grundstück ragen. Beim Startmotel geht deshalb nur die rechte Seite.
+- F-3 ✅ (Norman 26.12.2026): Abnehmen bringt ein Viertel des Preises zurück. Reparieren kostet wie bei Räumen 0,5 % des Preises je Prozent.

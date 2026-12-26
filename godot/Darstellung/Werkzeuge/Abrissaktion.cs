@@ -50,8 +50,9 @@ internal sealed class Abrissaktion
         }
         string text = mit.Count == 0 ? "" : T("Wenn {0} Nr. {1} weg ist, stürzt mit ein:\n{2}.\n\n", Bauteil.ArtName(teil.Art), id, Bauwerk.Aufzaehlen(mit));
         if (leitungen.Count > 0)
-            text += T("In diesem Bauteil liegen {0} Stromkabel und {1} Wasserrohre. Sie werden mit abgerissen.\n\n",
-                leitungen.Count(l => l.Medium == Uprise.Core.Versorgung.Medium.Strom), leitungen.Count(l => l.Medium == Uprise.Core.Versorgung.Medium.Wasser));
+            text += T("In diesem Bauteil liegen {0} Stromkabel, {1} Wasserrohre und {2} Heizungsrohre. Sie werden mit abgerissen.\n\n",
+                leitungen.Count(l => l.Medium == Uprise.Core.Versorgung.Medium.Strom), leitungen.Count(l => l.Medium == Uprise.Core.Versorgung.Medium.Wasser),
+                leitungen.Count(l => l.Medium == Uprise.Core.Versorgung.Medium.Waerme));
         _k.Ui.Rueckfrage(text + T("Mit Strg+Z lässt sich das zurücknehmen."), () => OhneFrage(id));
     }
 

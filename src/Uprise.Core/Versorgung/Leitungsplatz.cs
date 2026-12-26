@@ -200,6 +200,8 @@ public sealed class Leitungsplatz
             if (aufLinie.Any(l => l.Medium == neu.Medium && Ueberdeckt(l, s.Von)))
                 return neu.Medium == Medium.Strom
                     ? T("Hier liegt schon ein Stromkabel. Je Decke oder Wand nur eins: dickeres Kabel nehmen oder einen zweiten Weg bauen.")
+                    : neu.Medium == Medium.Waerme
+                    ? T("Hier liegt schon ein Heizungsrohr. Je Decke oder Wand nur eins: dickeres Rohr nehmen oder einen zweiten Weg bauen.")
                     : T("Hier liegt schon ein Wasserrohr. Je Decke oder Wand nur eins: dickeres Rohr nehmen oder einen zweiten Weg bauen.");
             int belegt = aufLinie.Count(l => Ueberdeckt(l, s.Von));
             if (belegt >= Platz(art))

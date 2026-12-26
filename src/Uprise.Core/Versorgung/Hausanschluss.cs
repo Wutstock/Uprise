@@ -23,7 +23,8 @@ public sealed class Hausanschluss
 
     public int Stufe(Medium m) => m == Medium.Strom ? StufeStrom : StufeWasser;
 
-    public double Kapazitaet(Medium m) => _regeln.Stufen(m)[Stufe(m)].Kapazitaet * Faktor(m);
+    /// <summary>Was der Anschluss liefert; Wärme kommt nie aus der Straße, sondern vom Kessel im Haus.</summary>
+    public double Kapazitaet(Medium m) => m == Medium.Waerme ? 0 : _regeln.Stufen(m)[Stufe(m)].Kapazitaet * Faktor(m);
 
     /// <summary>Mehr Leistung durch Mini-Techs (R17-1: Mehrfachstecker, Spararmatur); setzt die Spielwelt.</summary>
     public Func<Medium, double> Faktor { get; set; } = _ => 1;

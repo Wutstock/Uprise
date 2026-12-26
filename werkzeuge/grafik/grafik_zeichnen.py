@@ -75,6 +75,11 @@ def raumbogen(art, min_breite):
     return eintrag
 
 
+def raumbilder(art):
+    """Bilder je Raumart: Gaestezimmer auch mit Heizkoerper statt Holzofen (Paket Heizarten, 26.12.2026)."""
+    return [art, art + '_heizkoerper'] if art + '_heizkoerper' in raeume.EINRICHTUNG else [art]
+
+
 def nur_zimmer():
     """Nur die Gaestezimmer neu (4 Einrichtungen, Bettlage); alle anderen Bilder bleiben gleich (26.12.2026)."""
     pfad = os.path.join(ZIEL, 'grafik.json')
@@ -82,7 +87,8 @@ def nur_zimmer():
         verzeichnis = json.load(f)
     for ra in lade('raumarten.json')['raumarten']:
         if ra['id'].startswith('zimmer_'):
-            verzeichnis['raeume'][ra['id']] = raumbogen(ra['id'], ra['minBreiteM'])
+            for art in raumbilder(ra['id']):
+                verzeichnis['raeume'][art] = raumbogen(art, ra['minBreiteM'])
     with open(pfad, 'w', encoding='utf-8') as f:
         json.dump(verzeichnis, f, ensure_ascii=False, indent=1)
 
@@ -135,7 +141,8 @@ def main():
     }
     for ra in raumarten:
         print('Raum', ra['id'])
-        verzeichnis['raeume'][ra['id']] = raumbogen(ra['id'], ra['minBreiteM'])
+        for art in raumbilder(ra['id']):
+            verzeichnis['raeume'][art] = raumbogen(art, ra['minBreiteM'])
 
     verzeichnis['gaeste'] = figurenbogen_schreiben(klassen)
 
@@ -182,7 +189,7 @@ def nur_einbauten():
     for ra in lade('raumarten.json')['raumarten']:
         if ra['id'] not in verzeichnis['raeume'] or ra['id'] == 'technikraum':
             verzeichnis['raeume'][ra['id']] = raumbogen(ra['id'], ra['minBreiteM'])
-    for alt in [k for k in verzeichnis['raeume'] if k not in {ra['id'] for ra in lade('raumarten.json')['raumarten']}]:
+    for alt in [k for k in verzeichnis['raeume'] if k.removesuffix('_heizkoerper') not in {ra['id'] for ra in lade('raumarten.json')['raumarten']}]:
         del verzeichnis['raeume'][alt]
     verzeichnis['einbauten'] = einbauten_schreiben()
     with open(pfad, 'w', encoding='utf-8') as f:
@@ -195,8 +202,9 @@ def nur_neue_raeume():
     with open(pfad, encoding='utf-8') as f:
         verzeichnis = json.load(f)
     for ra in lade('raumarten.json')['raumarten']:
-        if ra['id'] not in verzeichnis['raeume']:
-            verzeichnis['raeume'][ra['id']] = raumbogen(ra['id'], ra['minBreiteM'])
+        for art in raumbilder(ra['id']):
+            if art not in verzeichnis['raeume']:
+                verzeichnis['raeume'][art] = raumbogen(art, ra['minBreiteM'])
     with open(pfad, 'w', encoding='utf-8') as f:
         json.dump(verzeichnis, f, ensure_ascii=False, indent=1)
 

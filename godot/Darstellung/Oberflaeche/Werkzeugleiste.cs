@@ -40,6 +40,7 @@ public partial class Werkzeugleiste : PanelContainer
         (Werkzeug.Flur, T("Flur"), T("Rahmen ziehen und einen Flur bauen: günstiger Durchgang, schon ab 1 m breit. Füllt Lücken zwischen Räumen und Treppe.")),
         (Werkzeug.Stromkabel, T("Stromkabel"), T("Kabel ziehen: waagrecht in einer Decke oder Zwischendecke, senkrecht in einer Wand. Rastet auf 1 m ein.\nEine Decke fasst 4 Leitungen, eine normale Wand nur 1 dünne.")),
         (Werkzeug.Wasserrohr, T("Wasserrohr"), T("Rohr ziehen: waagrecht in einer Decke oder Zwischendecke, senkrecht in einer Wand. Rastet auf 1 m ein.\nEine Decke fasst 4 Leitungen, eine normale Wand nur 1 dünne.")),
+        (Werkzeug.Heizungsrohr, T("Heizungsrohr"), T("Rohr vom Heizkessel zu den Räumen ziehen; darin läuft heißes Wasser. Rastet auf 1 m ein und braucht Platz wie ein Wasserrohr.\nBraucht die Forschung „Zentralheizung Öl“, einen Kessel im Technikraum und Heizkörper in den Räumen (Rechtsklick auf den Raum).")),
         (Werkzeug.Installationswand, T("Installationswand"), T("Dicke Wand (0,5 m), anfangs leer, mit Platz für 6 Leitungen. Zwei nebeneinander = 1 m = 12 Leitungen. Wird gezogen wie eine Wand und trägt mit.\nKostet das 1,6-Fache und wiegt das 1,5-Fache einer Wand.")),
         (Werkzeug.Zwischendecke, T("Zwischendecke"), T("In einen fertigen Raum klicken: hängt 0,25 m unter der Decke und fasst 6 Leitungen.\nKostet 25 € je Meter Raumbreite.")),
         (Werkzeug.Holzschild, T("Holzschild"), T("An die Außenwand eines Raums im Erdgeschoss klicken: Schild mit dem Hausnamen für 150 €.\n+0,3 Zufallsgäste am Tag, braucht keinen Strom.")),
@@ -53,7 +54,7 @@ public partial class Werkzeugleiste : PanelContainer
         (Baugruppe.Raeume, T("Räume"), T("Zimmer, Rezeption, Bad und mehr: erst die Raumart wählen, dann den Rahmen ziehen")),
         (Baugruppe.Tragwerk, T("Tragwerk"), T("Stützen, Träger, Decken, Wände und Fundamente einzeln bauen")),
         (Baugruppe.Wege, T("Wege"), T("Treppen, Aufzüge und Flure")),
-        (Baugruppe.Versorgung, T("Versorgung"), T("Stromkabel, Wasserrohre, Installationswand, Zwischendecke und Holzofen")),
+        (Baugruppe.Versorgung, T("Versorgung"), T("Stromkabel, Wasser- und Heizungsrohre, Installationswand, Zwischendecke und Holzofen")),
         (Baugruppe.Werkzeuge, T("Werkzeuge"), T("Auswählen, Probebohrung, Bodengutachten, Abriss, Aufwerten")),
         (Baugruppe.Aussen, T("Außen"), T("Schilder mit dem Hausnamen: Holzschild, Leuchtkasten und Neon-Dachschrift locken Gäste an")),
     };
@@ -63,7 +64,7 @@ public partial class Werkzeugleiste : PanelContainer
     {
         Werkzeug.Raum => Baugruppe.Raeume,
         Werkzeug.Treppe or Werkzeug.Flur or Werkzeug.Aufzug => Baugruppe.Wege,
-        Werkzeug.Stromkabel or Werkzeug.Wasserrohr or Werkzeug.Installationswand or Werkzeug.Zwischendecke or Werkzeug.Holzofen => Baugruppe.Versorgung,
+        Werkzeug.Stromkabel or Werkzeug.Wasserrohr or Werkzeug.Heizungsrohr or Werkzeug.Installationswand or Werkzeug.Zwischendecke or Werkzeug.Holzofen => Baugruppe.Versorgung,
         Werkzeug.Stuetze or Werkzeug.Traeger or Werkzeug.Decke or Werkzeug.Wand or Werkzeug.Fundament => Baugruppe.Tragwerk,
         Werkzeug.Holzschild or Werkzeug.Leuchtkasten or Werkzeug.Neonschrift => Baugruppe.Aussen,
         _ => Baugruppe.Werkzeuge,
@@ -364,7 +365,7 @@ public partial class Werkzeugleiste : PanelContainer
         if (_hilfe is not null) _hilfe.Visible = !_nurEbenen;
         foreach (var (wz, k) in _werkzeugKnoepfe) k.Visible = GruppeVon(wz) == _gruppe && Erlaubt(wz);
         foreach (var c in _materialTeile) c.Visible = _gruppe is not (Baugruppe.Werkzeuge or Baugruppe.Versorgung or Baugruppe.Aussen) || _aktiv is Werkzeug.Installationswand or Werkzeug.Aufwerten;
-        var medium = _aktiv switch { Werkzeug.Stromkabel => Medium.Strom, Werkzeug.Wasserrohr => (Medium?)Medium.Wasser, _ => null };
+        var medium = _aktiv switch { Werkzeug.Stromkabel => Medium.Strom, Werkzeug.Wasserrohr => (Medium?)Medium.Wasser, Werkzeug.Heizungsrohr => Medium.Waerme, _ => null };
         foreach (var c in _leitungTitel) c.Visible = _gruppe == Baugruppe.Versorgung && medium is not null;
         foreach (var (m, k) in _leitungKnoepfe) k.Visible = _gruppe == Baugruppe.Versorgung && m.Medium == medium;
         foreach (var c in _tiefeTeile) c.Visible = _gruppe == Baugruppe.Tragwerk;
@@ -454,7 +455,7 @@ public partial class Werkzeugleiste : PanelContainer
         foreach (var m in regeln.Materialien.Where(m => m.Kaufbar))
         {
             string id = m.Id;
-            string einheit = m.Medium == Medium.Strom ? T("{0} kW", m.Kapazitaet) : T("{0} l/min", m.Kapazitaet);
+            string einheit = m.Medium.Menge(m.Kapazitaet);
             var k = Gruppenknopf($"{m.Name} · {Mass.Euro(m.PreisJeMeter)}/m", T("Kapazität {0}", einheit), gruppe, () => LeitungsmaterialGewaehlt?.Invoke(id));
             _leitungKnoepfe.Add((m, k));
             _zeile.AddChild(k);
@@ -470,7 +471,7 @@ public partial class Werkzeugleiste : PanelContainer
         {
             string? grund = gesperrt(m);
             k.Disabled = grund is not null;
-            k.TooltipText = grund ?? T("Kapazität {0}", m.Medium == Medium.Strom ? T("{0} kW", m.Kapazitaet) : T("{0} l/min", m.Kapazitaet));
+            k.TooltipText = grund ?? T("Kapazität {0}", m.Medium.Menge(m.Kapazitaet));
             k.SetPressedNoSignal(wahl.Contains(m.Id));
         }
     }

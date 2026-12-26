@@ -65,7 +65,7 @@ public partial class BauAnsicht
     private static int Spur(IEnumerable<Leitung> alle, Leitung l)
     {
         int gleicheVorher = alle.Count(x => x.Id < l.Id && x.Medium == l.Medium && x.IstSenkrecht == l.IstSenkrecht && Gemeinsam(x, l));
-        return gleicheVorher * 2 + (l.Medium == Medium.Wasser ? 1 : 0);
+        return gleicheVorher * 2 + (l.Medium == Medium.Strom ? 0 : 1);
     }
 
     private void ZeichneVersorgungsAnsicht(Rect2 sicht)
@@ -139,12 +139,12 @@ public partial class BauAnsicht
             // T-133/T-141 (Norman): Füllstand als Schauglas im Raum, auch bei weitem Zoom gut zu sehen.
             var ecke = Mass.ZuPixel(r.VonM + 0.55, r.BodenM(hoehe) + 1.25);
             int n = 0;
-            foreach (var m in new[] { Medium.Strom, Medium.Wasser })
+            foreach (var m in new[] { Medium.Strom, Medium.Wasser, Medium.Waerme })
             {
                 bool erzeugt = Versorgung.Erzeugt(r, m); // Technikraum mit Einbau (0.8)
                 if (Versorgung.Bedarf(r, m) <= 0 && !erzeugt || Versorgung.Anschlusspunkt(r, m) is not { } a) continue;
                 // Strom und Wasser hängen oft am selben Meter: Wasser leicht versetzt, damit beide Stiche zu sehen sind.
-                var oben = Mass.ZuPixel(a) + new Vector2(m == Medium.Wasser ? punkt * 2 : 0, 0);
+                var oben = Mass.ZuPixel(a) + new Vector2(m switch { Medium.Wasser => punkt * 2, Medium.Waerme => -punkt * 2, _ => 0 }, 0);
                 var unten = new Vector2(oben.X, Mass.ZuPixel(0, deckeM).Y);
                 DrawLine(oben, unten, Farbe(m), dicke);
                 DrawCircle(unten, punkt * 0.6f, Farbe(m));
@@ -157,7 +157,7 @@ public partial class BauAnsicht
                         anteil >= (m == Medium.Wasser ? Versorgung.Regeln.WasserMindestens : 1) ? new Color("ffd890") : new Color("ff9080"));
                 n++;
             }
-            if (Beheizt?.Invoke(r) == true) Schauglas(ecke, n++, WaermeFarbe, 1);
+            if (r.Heizkoerper != Uprise.Core.Welt.Heizkoerper.Rohr && Beheizt?.Invoke(r) == true) Schauglas(ecke, n++, WaermeFarbe, 1);
             // Müll grün (DR 4.6): der Punkt füllt sich mit der Sammelstelle; voll steht die Zahl daneben, rot wenn es überläuft.
             if (Muellstand?.Invoke(r) is double muell)
             {
@@ -240,7 +240,11 @@ public partial class BauAnsicht
                     fehlt.Add(m == Medium.Strom ? T("Strom") : T("Wasser"));
                     if (!warum.Contains(grund)) warum.Add(grund);
                 }
-            if (Kalt?.Invoke(r) == true) fehlt.Add(T("Wärme"));
+            if (Kalt?.Invoke(r) == true)
+            {
+                fehlt.Add(T("Wärme"));
+                if (r.Heizkoerper == Uprise.Core.Welt.Heizkoerper.Rohr && Versorgung.FehltWeil(r, Medium.Waerme) is { } kalt && !warum.Contains(kalt)) warum.Add(kalt);
+            }
             if (fehlt.Count == 0) continue;
             var zeilen = new List<string> { T("fehlt: {0}", string.Join(", ", fehlt)) };
             if (warum.Count > 0) zeilen.Add(string.Join(", ", warum));
@@ -259,7 +263,7 @@ public partial class BauAnsicht
         }
     }
 
-    public static Color Farbe(Medium m) => m == Medium.Strom ? StromFarbe : WasserFarbe;
+    public static Color Farbe(Medium m) => m switch { Medium.Strom => StromFarbe, Medium.Wasser => WasserFarbe, _ => WaermeFarbe };
 
     private void ZeichneZwischendecken()
     {
