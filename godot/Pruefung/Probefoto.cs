@@ -204,8 +204,10 @@ public static class Probefoto
         if (args.FirstOrDefault(a => a.StartsWith("--umgebung="))?["--umgebung=".Length..].Split(',') is { } umgebung)
         {
             szene.Welt.Umgebung.NeuerTag(szene.Welt.Kalender.Tag, umgebung.Length > 1 ? int.Parse(umgebung[1]) : 0, new());
+            if (args.Contains("--anbinden")) szene.Welt.Ortsanbindung.Setzen(szene.Welt.Umgebung.Bekannte.Take(2).Select(o => o.Id));
             szene.Ui.KarteZeigen(szene.Welt, true);
             szene.Ui.Karte.StufeSetzen(umgebung[0] == "region" ? Kartenansicht.Kartenstufe.Region : Kartenansicht.Kartenstufe.Nachbarschaft);
+            if (args.Contains("--anbinden") && szene.Welt.Umgebung.Bekannte.LastOrDefault(o => o.Art == Uprise.Core.Umgebung.Ortsart.Stadt) is { } stadt) szene.Ui.Karte.OrtWaehlen(stadt);
         }
         if (args.Contains("--schweben")) // T-74: Anzeigen über Räumen
             foreach (var r in szene.Welt.Raumplan.Raeume.Take(3))

@@ -2,6 +2,9 @@ using Uprise.Core.Welt;
 
 namespace Uprise.Core.Gaeste;
 
+/// <summary>Gäste einer Klasse, die aus angebundenen Orten der Umgebung kommen (R43-2): Mittelwert je Tag und Zeitraum.</summary>
+public sealed record Ortsgaeste(string KlasseId, double JeTag, int VonStunde, int BisStunde);
+
 /// <summary>
 /// Wer an einem Tag kommt (Bauplan 0.4, Abschnitt 11.1; Zahlenpaket 8.2): Zufallsgaeste, Busse zu festen Zeiten, Autos je freiem
 /// Stellplatz. Alles × Bewertung (1★ ×0,6 … 5★ ×1,5) × Jahreszeit. Wiederholbar aus Startzahl und Tag.
@@ -28,7 +31,7 @@ public sealed class Anreise
     /// <param name="hoechstesStockwerk">Oberstes fertiges Stockwerk: ab dem 2. kommen mehr Zufallsgäste (Stufe 0.9b).</param>
     public List<Ankunft> Plan(int startzahl, int tag, Jahreszeit jahreszeit, double bewertung, int haltestelleStufe, int freieStellplaetze,
         double? ruf = null, int hoechstesStockwerk = 0, double wetter = 1, double busFaktor = 1, Func<string, double>? klassenfaktor = null, double reklame = 0,
-        IReadOnlyList<Gaesteklasse>? anspruchsvolle = null)
+        IReadOnlyList<Gaesteklasse>? anspruchsvolle = null, IReadOnlyList<Ortsgaeste>? orte = null)
     {
         var a = _regeln.Anreise;
         var z = Zufall.Fuer(startzahl, tag);
@@ -65,6 +68,13 @@ public sealed class Anreise
                     var ankunft = new Ankunft(z.Next(an.VonStunde * 60, an.BisStunde * 60), k.Id, Anreiseart.Zufall);
                     if (Kommt(ankunft.KlasseId)) plan.Add(ankunft);
                 }
+        // Umgebungskarte (R43-2): Gäste aus angebundenen Orten. Wie oben ändert sich ohne Anbindung nichts am Zufall.
+        foreach (var o in orte ?? Array.Empty<Ortsgaeste>())
+            for (int i = Zufall.Poisson(z, o.JeTag * f); i > 0; i--)
+            {
+                var ankunft = new Ankunft(z.Next(o.VonStunde * 60, o.BisStunde * 60), o.KlasseId, Anreiseart.Zufall);
+                if (Kommt(ankunft.KlasseId)) plan.Add(ankunft);
+            }
         return plan.OrderBy(x => x.Minute).ToList();
     }
 }
