@@ -60,6 +60,53 @@ public class Komfort06Tests
         Assert.Equal(100 - (60 - 4 * 5), karte.Am(plan.Finde(1)!, 12).Ruhe, 6);
     }
 
+    /// <summary>E-01: Die Karte merkt sich die Dämpfung je Nachbar. Das Ergebnis muss dem einfachen Nachrechnen gleichen
+    /// (jede Stunde, jeder Raum in Hörweite), auch nach einem Umbau und mit wechselnden Rucksackgästen.</summary>
+    [Fact]
+    public void Laerm_des_Tages_gleicht_dem_einfachen_Nachrechnen()
+    {
+        var bw = NeuesBauwerk();
+        var plan = new Raumplan(bw, Raumkatalog.Standard());
+        int h = plan.Katalog.RaumhoeheM, id = 1;
+        string[] arten = { "zimmer_einfach", "imbiss", "zimmer_einfach", "gemeinschaftsbad", "zimmer_einfach", "technikraum" };
+        for (int k = 0; k < 3; k++)
+            for (int i = 0; i < arten.Length; i++) plan.Einsetzen(new Raum(id++, arten[(i + k) % arten.Length], i * 3, i * 3 + 3, k));
+        plan.Einsetzen(new Raum(id, "imbiss", 20, 23, 1, ImBau: true));
+        bw.Setze(BauteilArt.Wand, "holz", M(3, 0), M(3, h));
+        var rucksack = new HashSet<int> { 1, 9 };
+        var karte = new Laermkarte(Laermregeln.Standard(), bw, plan, () => rucksack);
+
+        void Vergleichen()
+        {
+            foreach (var z in plan.Raeume) Assert.Equal(EinfachGerechnet(karte, plan, rucksack, z), karte.Tag(z).Wert, 6);
+        }
+        Vergleichen();
+        Assert.True(plan.Raeume.Select(z => karte.Tag(z).Wert).Distinct().Count() > 2); // der Vergleich deckt verschiedene Fälle ab
+        bw.Setze(BauteilArt.Wand, "mauerwerk", M(6, 0), M(6, h));
+        Vergleichen();
+        rucksack.Add(5);
+        Vergleichen();
+    }
+
+    private static double EinfachGerechnet(Laermkarte karte, Raumplan plan, IReadOnlySet<int> rucksack, Raum z)
+    {
+        var regeln = karte.Regeln;
+        double tag = 0;
+        for (double stunde = 0.5; stunde < 24; stunde++)
+        {
+            double laut = z.Stockwerk == 0 && regeln.Strasse.LautUm(stunde) ? regeln.Strasse.Laut : 0;
+            foreach (var r in plan.Raeume.Where(r => r.Id != z.Id && Math.Abs(r.Stockwerk - z.Stockwerk) <= 1))
+            {
+                double quelle = r.ImBau ? regeln.Baustelle : 0;
+                if (r.Benutzbar && regeln.Quellen.TryGetValue(r.ArtId, out var q) && q.LautUm(stunde)) quelle = q.Laut;
+                if (r.Benutzbar && rucksack.Contains(r.Id) && regeln.RucksackGast.LautUm(stunde)) quelle = Math.Max(quelle, regeln.RucksackGast.Laut);
+                laut = Math.Max(laut, quelle - karte.Daempfung(r, z));
+            }
+            tag = Math.Max(tag, Math.Round(laut * (regeln.Nacht(stunde) ? regeln.NachtFaktor : 1), 2));
+        }
+        return tag;
+    }
+
     [Fact]
     public void Im_Motel_ist_Ruhe_berechnet_und_im_Reiter_sichtbar()
     {

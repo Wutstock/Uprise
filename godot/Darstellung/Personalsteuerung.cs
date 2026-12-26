@@ -12,12 +12,13 @@ internal sealed class Personalsteuerung
     private readonly Spielwelt _welt;
     private readonly Oberflaeche _ui;
 
-    public Personalsteuerung(Spielwelt welt, Oberflaeche ui, Action materialienPruefen)
+    public Personalsteuerung(Spielwelt welt, Oberflaeche ui, Bildbuendel buendel, Action materialienPruefen)
     {
         _welt = welt;
         _ui = ui;
-        welt.Personal.Geaendert += Auffrischen;
-        welt.Forschung.Geaendert += Auffrischen;
+        var auffrischen = buendel.Einmal(Auffrischen);
+        welt.Personal.Geaendert += auffrischen;
+        welt.Forschung.Geaendert += auffrischen;
         welt.Forschung.Abgeschlossen += _ => materialienPruefen();
         ui.EinstellenGewuenscht += Einstellen;
         ui.AkteGewuenscht += id => ui.Personalakte.Zeigen(welt, id);
