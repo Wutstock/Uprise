@@ -19,16 +19,16 @@ internal sealed class Geldsteuerung
     private bool _geldAnsicht;
 
     /// <param name="laden">Laedt den Speicherplatz (fuer „Weiter mit letztem Spielstand“).</param>
-    public Geldsteuerung(Spielwelt welt, Oberflaeche ui, BauAnsicht ansicht, Spielstandablage datei, Func<bool> laden)
+    public Geldsteuerung(Spielwelt welt, Oberflaeche ui, BauAnsicht ansicht, Bildbuendel buendel, Spielstandablage datei, Func<bool> laden)
     {
         _welt = welt;
         _ui = ui;
         _ansicht = ansicht;
         _datei = datei;
         _laden = laden;
-        welt.Kasse.Geaendert += Auffrischen;
-        welt.Kredit.Geaendert += Auffrischen;
-        welt.Raumplan.Geaendert += GeldAnsichtAuffrischen;
+        welt.Kasse.Geaendert += buendel.Einmal(Auffrischen);
+        welt.Kredit.Geaendert += buendel.Einmal(Auffrischen);
+        welt.Raumplan.Geaendert += buendel.Einmal(GeldAnsichtAuffrischen);
         welt.Berichte.Erstellt += BerichtErstellt;
         welt.Pleite.PleiteGegangen += Pleite;
         ui.GeldGedrueckt += VerwaltungUmschalten;

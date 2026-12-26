@@ -53,6 +53,7 @@ public partial class Hauptszene : Node2D
     private bool _mitteGedrueckt;
     private Vector2 _mausBildschirm;
     private bool _nachAenderung;
+    private readonly Bildbuendel _buendel = new();
     private double _knarzTakt;
 
     public override void _Ready()
@@ -88,7 +89,7 @@ public partial class Hauptszene : Node2D
         _ui.Leiste.RaumartenSetzen(_welt.Raumplan.Katalog);
 
         _meldungen = new Meldungszentrale(_ui, _kamera, () => _zeit.Gebremst);
-        _meldungen.Gemeldet += () => { ZeigeUhr(); Aktualisieren(); };
+        _meldungen.Gemeldet += _buendel.Einmal(Aktualisieren);
         _meldungen.Gesprungen += (x, y) => _ansicht.Hervorheben(Mass.ZuPixel(x, y));
         _kontext = new Werkzeugkontext
         {
@@ -97,8 +98,8 @@ public partial class Hauptszene : Node2D
         };
         _abriss = new Abrissaktion(_kontext);
         _speichern = new Speichersteuerung(_welt, _ui);
-        _geld = new Geldsteuerung(_welt, _ui, _ansicht, _speichern.Ablage, _speichern.NeuestenLaden);
-        _gaeste = new Gaesteanzeige(_welt, _ui, _ansicht);
+        _geld = new Geldsteuerung(_welt, _ui, _ansicht, _buendel, _speichern.Ablage, _speichern.NeuestenLaden);
+        _gaeste = new Gaesteanzeige(_welt, _ui, _ansicht, _buendel);
         _personal = new Personalsteuerung(_welt, _ui, MaterialienPruefen);
         WerkzeugeAnlegen();
         _kontextaktionen = new Kontextaktionen(_kontext, _abriss, (Raumwerkzeug)_werkzeuge[Werkzeug.Raum], AuftragAbbrechen);
@@ -159,7 +160,7 @@ public partial class Hauptszene : Node2D
         _welt.Versorgung.Geaendert += _ansicht.QueueRedraw;
         _kontext.VersorgungZeigen = () => _ansichten.Setzen(Ansicht.Versorgung);
         _ui.VersorgungGedrueckt += () => _ansichten.Setzen(Ansicht.Versorgung);
-        _welt.Kasse.Geaendert += RauminfoAuffrischen;
+        _welt.Kasse.Geaendert += _buendel.Einmal(RauminfoAuffrischen);
         _kurzinfo = new Kurzinfosteuerung(_welt, _kontext, _ui.Kurzinfo, () => _ansichten.Aktuell);
 
         WaehleWerkzeug(Werkzeug.Stuetze);
@@ -198,6 +199,7 @@ public partial class Hauptszene : Node2D
             _geld.Takt(_welt.Kalender.Spielminuten);
             _speichern.Takt();
         }
+        _buendel.Ausfuehren();
         ZeigeUhr();
         _tipps.Weiter(delta, _ui.MenueOffen || _gaeste.KarteOffen);
         _warnungen.Weiter(delta);

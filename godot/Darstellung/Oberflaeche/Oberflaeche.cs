@@ -278,6 +278,7 @@ public partial class Oberflaeche : CanvasLayer
         foreach (var c in new Control[] { _legende, _hinweis }) c.Visible = !an;
         Seite.SetProcess(!an);
         Seite.Auffrischen();
+        Seitenleiste.Auffrischen(); // sofort, nicht erst im nächsten Takt: sonst rutschen die Knöpfe unter der Maus weg
         _werkzeuge.NurEbenen(an);
         TurmSichtbar();
         if (an)

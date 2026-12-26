@@ -160,11 +160,15 @@ public sealed class Bauwerk
 
     private List<Testlast> AlleLasten() => _testlasten.Values.Concat(_nutzlasten).Concat(_wetterlasten).ToList();
 
-    /// <summary>Schnee und Regen auf den Dächern (Paket Wetter, Teil C/D); löst eine neue Statikrechnung aus.</summary>
+    /// <summary>
+    /// Schnee und Regen auf den Dächern (Paket Wetter, Teil C/D). Nur wirklich andere Lasten lösen eine neue Statikrechnung
+    /// aus: Die Schneedecke setzt nach jeder Änderung neu, sonst riefe eine Meldung endlos die nächste hervor.
+    /// </summary>
     public IReadOnlyList<Testlast> Wetterlasten => _wetterlasten;
 
     public void WetterlastenSetzen(IReadOnlyList<Testlast> lasten)
     {
+        if (_wetterlasten.SequenceEqual(lasten)) return;
         _wetterlasten = lasten;
         Geaendert?.Invoke();
     }

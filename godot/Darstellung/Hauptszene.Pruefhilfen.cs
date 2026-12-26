@@ -12,6 +12,12 @@ namespace Uprise.Darstellung;
 /// <summary>Hauptszene: Zugriffe für Probefoto, Eingabeprobe und Pausemenü (ausgelagert, Code-Prüfung 0.9 D-04).</summary>
 public partial class Hauptszene
 {
+    /// <summary>
+    /// Startzahl für „Neues Spiel“. Die Eingabeprobe setzt eine feste: Mit einer gewürfelten regnete es manchmal, dann
+    /// baute die Baufirma langsamer und die Probe schlug grundlos fehl.
+    /// </summary>
+    internal System.Func<int> NeueStartzahl { get; set; } = () => System.Random.Shared.Next(1, 1_000_000);
+
     /// <summary>Nur für Probefotos: feste Wetterlage im Bild (Paket Wetter).</summary>
     internal void WetterErzwingen(Uprise.Core.Wetter.Wetterlage lage) => _ansicht.WetterJetzt = () => lage;
 

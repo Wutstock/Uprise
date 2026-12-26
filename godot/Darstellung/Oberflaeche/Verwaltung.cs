@@ -27,6 +27,7 @@ public partial class Verwaltung : Control
     private readonly Button _tilgen;
     private readonly Button _allesTilgen;
     private Spielwelt? _welt;
+    private List<Bericht>? _gezeigteBerichte;
     private readonly VBoxContainer _probleme = new();
     private readonly List<Button> _sprungKnoepfe = new();
 
@@ -117,6 +118,7 @@ public partial class Verwaltung : Control
         _reiter.AddChild(Turm);
         _reiter.AddChild(Grafiken);
         _reiter.AddChild(Inventar);
+        _reiter.TabChanged += _ => Auffrischen();
     }
 
     public int Reiter => _reiter.CurrentTab;
@@ -138,24 +140,37 @@ public partial class Verwaltung : Control
 
     public void Schliessen() => Visible = false;
 
-    /// <summary>Inhalt neu schreiben (nach Buchungen); nur wenn offen.</summary>
+    /// <summary>
+    /// Den sichtbaren Reiter neu schreiben (nach Buchungen); nur wenn offen. Die anderen Reiter füllen sich beim
+    /// Umschalten, sonst schriebe jede Buchung alle neun neu.
+    /// </summary>
     public void Auffrischen()
     {
         if (!Visible || _welt is null) return;
-        _uebersicht.Text = Stilthema.Farben(UebersichtText(_welt));
-        ProblemeFuellen(_welt);
-        _finanzen.Text = Stilthema.Farben(FinanzenText(_welt));
-        Konten.Fuellen(_welt);
-        _aufnehmen.Disabled = _welt.Kredit.Frei < KreditSchritt;
-        _tilgen.Disabled = _welt.Kredit.Schuld <= 0;
-        _allesTilgen.Disabled = _welt.Kredit.Schuld <= 0;
-        BerichteFuellen(_welt.Berichte);
-        Personal.Fuellen(_welt);
-        Preise.Fuellen(_welt);
-        Dienstleister.Fuellen(_welt);
-        Turm.Fuellen(_welt);
-        Grafiken.Fuellen(_welt);
-        Inventar.Fuellen(_welt);
+        switch (Reiter)
+        {
+            case UebersichtReiter:
+                _uebersicht.Text = Stilthema.Farben(UebersichtText(_welt));
+                ProblemeFuellen(_welt);
+                break;
+            case FinanzenReiter: FinanzenFuellen(_welt); break;
+            case BerichteReiter: BerichteFuellen(_welt.Berichte); break;
+            case PersonalReiter: Personal.Fuellen(_welt); break;
+            case PreiseReiter: Preise.Fuellen(_welt); break;
+            case DienstleisterReiter: Dienstleister.Fuellen(_welt); break;
+            case TurmReiter: Turm.Fuellen(_welt); break;
+            case GrafikReiter: Grafiken.Fuellen(_welt); break;
+            case InventarReiter: Inventar.Fuellen(_welt); break;
+        }
+    }
+
+    private void FinanzenFuellen(Spielwelt w)
+    {
+        _finanzen.Text = Stilthema.Farben(FinanzenText(w));
+        Konten.Fuellen(w);
+        _aufnehmen.Disabled = w.Kredit.Frei < KreditSchritt;
+        _tilgen.Disabled = w.Kredit.Schuld <= 0;
+        _allesTilgen.Disabled = w.Kredit.Schuld <= 0;
     }
 
     internal Vector2 KreditKnopfMitte => _aufnehmen.GetGlobalRect().GetCenter();
@@ -248,8 +263,9 @@ public partial class Verwaltung : Control
 
     private void BerichteFuellen(Berichtswesen berichte)
     {
-        int alt = _berichtWahl.ItemCount;
-        if (alt == berichte.Archiv.Count) return;
+        // Die Berichte selbst vergleichen, nicht nur ihre Zahl: Ein anderer Spielstand kann gleich viele haben.
+        if (_gezeigteBerichte is not null && _gezeigteBerichte.SequenceEqual(berichte.Archiv)) return;
+        _gezeigteBerichte = berichte.Archiv.ToList();
         _berichtWahl.Clear();
         for (int i = berichte.Archiv.Count - 1; i >= 0; i--) _berichtWahl.AddItem(Titel(berichte.Archiv[i]), i);
         if (_berichtWahl.ItemCount > 0) _berichtWahl.Select(0);

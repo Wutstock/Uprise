@@ -67,6 +67,12 @@ public sealed class Reklame
 
     public event Action? Geaendert;
 
+    /// <summary>
+    /// Schilder an Räumen, die es noch gibt. Abgerissene Räume behalten ihr Schild in der Liste, damit „Rückgängig“ es
+    /// zurückbringt; es zählt aber nicht mehr mit.
+    /// </summary>
+    private IEnumerable<Schild> Vorhandene => _schilder.Where(s => _plan.Finde(s.RaumId) is not null);
+
     private int Hoehe => _plan.Katalog.RaumhoeheM;
 
     /// <summary>Warum diese Schildart hier nicht geht, oder null. Prüft Forschung, Ort, Obergrenzen und freien Platz.</summary>
@@ -84,7 +90,7 @@ public sealed class Reklame
             if (raum.BreiteM < art.BreiteM) return T("Das Dach ist zu schmal: mindestens {0} m.", art.BreiteM);
             if (_plan.Raeume.Any(r => r.Stockwerk == raum.Stockwerk + 1 && r.VonM < raum.BisM && r.BisM > raum.VonM))
                 return T("Hier ist kein Dach: darüber steht noch ein Raum.");
-            if (_schilder.Count(s => Regeln.Art(s.ArtId)?.AufsDach == true) >= Regeln.HoechstensDach) return T("Es gibt schon eine Dachschrift.");
+            if (Vorhandene.Count(s => Regeln.Art(s.ArtId)?.AufsDach == true) >= Regeln.HoechstensDach) return T("Es gibt schon eine Dachschrift.");
         }
         else
         {
@@ -92,7 +98,7 @@ public sealed class Reklame
             if (_plan.Raeume.Any(r => r.Id != raum.Id && r.Stockwerk == raum.Stockwerk && (links ? r.BisM == raum.VonM : r.VonM == raum.BisM)))
                 return T("Hier ist keine Außenwand: daneben steht ein Raum.");
             if (links ? raum.VonM - art.BreiteM < 0 : raum.BisM + art.BreiteM > GrundstueckBreiteM()) return T("Zu nah am Rand des Grundstücks.");
-            if (_schilder.Count(s => Regeln.Art(s.ArtId)?.AufsDach == false) >= Regeln.HoechstensSchilder)
+            if (Vorhandene.Count(s => Regeln.Art(s.ArtId)?.AufsDach == false) >= Regeln.HoechstensSchilder)
                 return T("Höchstens {0} Schilder an den Wänden.", Regeln.HoechstensSchilder);
         }
         if (_schilder.Any(s => s.RaumId == raum.Id && s.Seite == seite)) return T("Hier hängt schon ein Schild.");
@@ -180,9 +186,9 @@ public sealed class Reklame
     /// <summary>Hausmeister bessern Schilder aus: je Hausmeister das schlechteste um 5 % am Tag.</summary>
     public void Hausmeistern(int hausmeister)
     {
-        for (int h = 0; h < hausmeister && _schilder.Count > 0; h++)
+        for (int h = 0; h < hausmeister && Vorhandene.Any(); h++)
         {
-            int i = _schilder.IndexOf(_schilder.MinBy(s => s.Zustand)!);
+            int i = _schilder.IndexOf(Vorhandene.MinBy(s => s.Zustand)!);
             if (_schilder[i].Zustand >= 1) return;
             _schilder[i] = _schilder[i] with { Zustand = Math.Min(1, _schilder[i].Zustand + Regeln.HausmeisterJeTag) };
         }
