@@ -59,6 +59,13 @@ public partial class Seitenuebersicht : PanelContainer
     /// <summary>T-147: Forschungs-Warteschlange zum Ziehen unter „Wird geforscht“.</summary>
     public void ForschungEinsetzen(Control liste) => _bereiche[1].Eigene(liste);
 
+    /// <summary>Oberkante und zusätzlicher Abstand nach links (große Turmübersicht).</summary>
+    public void Platz(float oben, float rand)
+    {
+        OffsetTop = OffsetBottom = oben;
+        OffsetLeft = OffsetRight = -(Seitenleiste.Breite + 4) - rand;
+    }
+
     public Seitenuebersicht()
     {
         Gestalten(this);

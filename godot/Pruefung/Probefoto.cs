@@ -183,6 +183,7 @@ public static class Probefoto
             if (szene.Welt.Raumplan.Raeume.Where(r => szene.Welt.Raumplan.Katalog[r.ArtId].IstZimmer && r.ArtId != u["--umbau=".Length..]).OrderBy(r => r.Kaputt).FirstOrDefault() is { } zr)
                 szene.Welt.Raumplan.Aendern(zr with { ArtId = u["--umbau=".Length..], Kaputt = false });
         // Paket Heizarten (26.12.2026): --heizung=oel|gas|strom stellt alle Räume mit Wärme-Pflicht um, samt Kessel und Rohren.
+        if (args.Contains("--turmgross")) szene.Ui.Turm.GroesseSetzen(Uprise.Core.Oberflaeche.Uebersichtsgroesse.Gross);
         if (args.FirstOrDefault(a => a.StartsWith("--heizung="))?["--heizung=".Length..] is { } heizung) Heizen(szene.Welt, heizung);
         if (args.Contains("--erfolge")) // R41-1: drei wartende Belohnungen, Liste unter ★ offen
         {

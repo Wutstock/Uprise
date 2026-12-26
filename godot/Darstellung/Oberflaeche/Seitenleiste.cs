@@ -16,8 +16,8 @@ public partial class Seitenleiste : PanelContainer
     /// <summary>Breite der Leiste in Bildschirmpixeln (die Übersicht klappt links daneben aus).</summary>
     public const float Breite = 56;
 
-    /// <summary>Unter der Turmübersicht am rechten Rand.</summary>
-    public const float Oben = Turmuebersicht.Oben + 84;
+    /// <summary>Oberkante ohne Turmübersicht (Sandkasten, Karte); sonst steht die Leiste unter ihr (<see cref="Oberflaeche"/>).</summary>
+    public const float Oben = Turmuebersicht.Oben;
 
     private const double Takt = 0.5;
     private readonly Seitenuebersicht _seite;

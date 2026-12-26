@@ -28,7 +28,7 @@ public partial class Kopfleiste : PanelContainer
     {
         Gestalten(this, Rahmenart.Planke);
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
-        var zeile = Zeile(24);
+        var zeile = Zeile(10);
         AddChild(zeile);
         zeile.AddChild(_titel);
         // Die Zusammenfassung darf schrumpfen (mit „…“), damit die Knöpfe rechts nie aus dem Bild rutschen (T-69).
@@ -45,7 +45,7 @@ public partial class Kopfleiste : PanelContainer
             T("Ansichten wählen: Normal, Statik und im Motel Geld.\n{0} kurz antippen = zwischen Normal und der letzten Ansicht wechseln, {0} halten = Liste.\n", Tastenbelegung.Name(Tastenbelegung.StatikAnsicht)) +
             T("Statik färbt jedes Teil danach, wie viel Prozent seiner Kraft es braucht:\ngrün unter 70 %, gelb bis 85 %, orange bis 100 %, rot = überlastet."),
             () => AnsichtenGedrueckt?.Invoke());
-        _statikKnopf.CustomMinimumSize = new Vector2(220, 0); // Normans Test 0.9 Teil 2: Leiste springt nicht beim Ansichtswechsel
+        _statikKnopf.CustomMinimumSize = new Vector2(180, 0); // Normans Test 0.9 Teil 2: Leiste springt nicht beim Ansichtswechsel
         zeile.AddChild(_statikKnopf);
         _verformungKnopf = Knopf(T("Verformung (V)"),
             T("Zeichnet den Bau verbogen, so wie er unter der Last nachgibt – stark übertrieben, damit man es sieht."),
@@ -63,6 +63,7 @@ public partial class Kopfleiste : PanelContainer
         if (art == Spielart.Motel) SchriftSetzen(_titel, 20);
         else SchriftSetzen(_titel, 16);
         _beispiele.Visible = art == Spielart.Sandkasten;
+        _verformungKnopf.Visible = art == Spielart.Sandkasten; // im Motel steht er in der Legende der Statik-Ansicht, sonst ragt die Leiste rechts hinaus
         _motel = art == Spielart.Motel;
     }
 

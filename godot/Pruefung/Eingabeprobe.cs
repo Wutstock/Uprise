@@ -660,8 +660,26 @@ public static class Eingabeprobe
         await Klick(s, s.ZuBildschirm(12, 12));
         Pruefe("Klick daneben schließt das Menü und baut nichts", !menue.Visible && s.Welt.Baufirma.Auftraege.Count == 0);
         var kameraVorher = s.Kamera.Position;
-        await Klick(s, s.Ui.Turm.GlobalVon(3, 1));
+        await Klick(s, s.Ui.Turm.Bild.GlobalVon(3, 1));
         Pruefe("Turmübersicht rechts: Klick springt dorthin", s.Ui.Turm.Visible && s.Kamera.Position.X < kameraVorher.X - 100);
+        // Paket Minikarte Teil A (Norman R42-2, 26.12.2026): drei Größen, nichts verdeckt sich, Ziehen nimmt die Kamera mit.
+        var turm = s.Ui.Turm;
+        var klein = turm.GetGlobalRect();
+        Pruefe("Turmübersicht klein: Leiste steht darunter, die Kopfleiste passt ins Bild", s.Ui.Seitenleiste.GetGlobalRect().Position.Y >= klein.End.Y
+            && s.Ui.Seitenleiste.GetGlobalRect().End.Y < s.Ui.Leiste.GetGlobalRect().Position.Y + 1 && s.Ui.KopfBreite <= s.GetViewportRect().Size.X + 1);
+        await Klick(s, turm.ZoomMitte);
+        await Bild(s);
+        Pruefe("+ macht die Turmübersicht groß, links neben der Leiste", turm.Size.X > klein.Size.X * 2 && turm.GetGlobalRect().End.X <= s.Ui.Seitenleiste.GetGlobalRect().Position.X);
+        var vorZug = s.Kamera.Position;
+        await ZiehenPx(s, turm.Bild.GlobalVon(3, 1), turm.Bild.GlobalVon(20, 1));
+        Pruefe("Rahmen ziehen nimmt die Kamera mit", s.Kamera.Position.X > vorZug.X + 100);
+        await Klick(s, turm.KlappenMitte);
+        await Bild(s);
+        Pruefe("▴ klappt die Turmübersicht zu", !turm.Bild.Visible && turm.Size.Y < 60);
+        await Klick(s, turm.KlappenMitte);
+        await Klick(s, turm.ZoomMitte);
+        await Bild(s);
+        Pruefe("▾ klappt sie wieder auf, − macht sie klein", turm.Bild.Visible && Mathf.Abs(turm.Size.X - klein.Size.X) < 2);
 
         // 24d. Verwaltung mit O: Kredit aufnehmen; am Ende des Fruehlings kommt der Bericht; Esc schliesst die Verwaltung.
         await Taste(s, Key.O);
@@ -970,6 +988,14 @@ public static class Eingabeprobe
         await Senden(s, new InputEventMouseMotion { Position = a, GlobalPosition = a });
         await Senden(s, new InputEventMouseButton { Position = a, GlobalPosition = a, ButtonIndex = MouseButton.Left, Pressed = true, ButtonMask = MouseButtonMask.Left });
         await Senden(s, new InputEventMouseMotion { Position = b, GlobalPosition = b, ButtonMask = MouseButtonMask.Left });
+    }
+
+    /// <summary>Ziehen zwischen zwei Bildschirmpunkten (für Fenster statt Spielfeld).</summary>
+    private static async Task ZiehenPx(Hauptszene s, Vector2 von, Vector2 bis)
+    {
+        await Senden(s, new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = von, GlobalPosition = von, ButtonMask = MouseButtonMask.Left });
+        await Senden(s, new InputEventMouseMotion { Position = bis, GlobalPosition = bis, ButtonMask = MouseButtonMask.Left });
+        await Senden(s, new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = bis, GlobalPosition = bis });
     }
 
     private static async Task Ziehen(Hauptszene s, (double X, double Y) von, (double X, double Y) bis)

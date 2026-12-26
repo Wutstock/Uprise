@@ -151,7 +151,7 @@ public partial class Hauptszene
         var bild = GetViewportRect().Size;
         var (x1, y1) = Mass.ZuMeter(inv * Vector2.Zero);
         var (x2, y2) = Mass.ZuMeter(inv * bild);
-        _ui.Turm.Ausschnitt(new Rect2((float)Math.Min(x1, x2), (float)Math.Min(y1, y2), (float)Math.Abs(x2 - x1), (float)Math.Abs(y2 - y1)));
+        _ui.Turm.Bild.Ausschnitt(new Rect2((float)Math.Min(x1, x2), (float)Math.Min(y1, y2), (float)Math.Abs(x2 - x1), (float)Math.Abs(y2 - y1)));
     }
 
     // ---------- Zugriffe fuer Eingabeprobe und Probefoto (godot/Pruefung) ----------

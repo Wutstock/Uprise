@@ -6,12 +6,13 @@ using static Uprise.Darstellung.UiBaukasten;
 namespace Uprise.Darstellung;
 
 /// <summary>
-/// Warnung, Einsturz oder Schraeglage oben rechts unter der Uhr, mit „Zur Stelle“ (Designreferenz 5.5). Bleibt 15 Sekunden.
+/// Warnung, Einsturz oder Schraeglage oben rechts neben der Turmübersicht (26.12.2026: mehrzeilig und schmal, damit sie weder „PAUSE“ noch die Übersicht verdeckt), mit „Zur Stelle“ (Designreferenz 5.5). Bleibt 15 Sekunden.
 /// Nicht unten: dort verdeckte sie die Bodenlinie, auf der man Fundamente zieht.
 /// </summary>
 public partial class Warnkarte : PanelContainer
 {
     private const double AnzeigeSekunden = 15;
+    private const float TextBreite = 270;
     private readonly Label _text = new();
     private (double X, double Y)? _ort;
     private double _rest;
@@ -21,17 +22,30 @@ public partial class Warnkarte : PanelContainer
     public Warnkarte()
     {
         Gestalten(this);
-        ObenRechts(this, 100);
+        ObenRechts(this, Turmuebersicht.Oben);
         Visible = false;
-        var zeile = Zeile(10);
-        AddChild(zeile);
+        var spalte = new VBoxContainer();
+        AddChild(spalte);
         _text.AddThemeColorOverride("font_color", Warnung);
-        zeile.AddChild(_text);
+        _text.CustomMinimumSize = new Vector2(TextBreite, 0);
+        _text.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        SchriftSetzen(_text, 14);
+        spalte.AddChild(_text);
+        var zeile = Zeile(10);
+        zeile.Alignment = BoxContainer.AlignmentMode.End;
+        spalte.AddChild(zeile);
         zeile.AddChild(Knopf(T("Zur Stelle"), T("Ansicht zur Stelle bewegen (Leertaste)"), () =>
         {
             if (_ort is { } o) ZurStelle?.Invoke(o.X, o.Y);
         }));
         zeile.AddChild(Knopf("×", T("Meldung schließen"), () => Visible = false));
+    }
+
+    /// <summary>Oberkante und Abstand vom rechten Rand.</summary>
+    public void Platz(float oben, float rechts)
+    {
+        OffsetTop = OffsetBottom = oben;
+        OffsetLeft = OffsetRight = -rechts;
     }
 
     internal string Text => Visible ? _text.Text : "";

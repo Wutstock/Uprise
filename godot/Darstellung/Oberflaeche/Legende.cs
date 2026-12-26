@@ -10,6 +10,10 @@ public partial class Legende : PanelContainer
 {
     private readonly Label _text = new();
     private readonly VBoxContainer _farben = new();
+    private readonly Button _verformung;
+
+    /// <summary>Knopf „Verformung“ in der Legende (im Motel, 26.12.2026: aus der vollen Kopfleiste hierher).</summary>
+    public event Action<bool>? VerformungUmgeschaltet;
 
     public Legende()
     {
@@ -19,7 +23,10 @@ public partial class Legende : PanelContainer
         Visible = false;
         var spalte = new VBoxContainer();
         AddChild(spalte);
-        spalte.AddChild(_farben);
+        // Der Knopf steht neben den Farben statt darunter: höher würde die Legende das obere Stockwerk verdecken.
+        var oben = Zeile(6);
+        spalte.AddChild(oben);
+        oben.AddChild(_farben);
         // Kompakt (OF-093): Die Pixelschrift ist größer gesetzt; die Legende soll trotzdem wenig vom Bau verdecken.
         _farben.AddThemeConstantOverride("separation", 0);
         var kopf = new Label { Text = T("Statik: Wie viel Kraft braucht jedes Teil?") };
@@ -43,12 +50,21 @@ public partial class Legende : PanelContainer
         SchriftSetzen(_text, 12);
         _text.AddThemeColorOverride("font_color", Stilthema.Text);
         spalte.AddChild(_text);
+        _verformung = Knopf(T("Verformung (V)"),
+            T("Zeichnet den Bau verbogen, so wie er unter der Last nachgibt – stark übertrieben, damit man es sieht."),
+            () => VerformungUmgeschaltet?.Invoke(_verformung!.ButtonPressed));
+        _verformung.ToggleMode = true;
+        _verformung.SizeFlagsVertical = SizeFlags.ShrinkBegin;
+        _verformung.SizeFlagsHorizontal = SizeFlags.ShrinkEnd | SizeFlags.Expand;
+        SchriftSetzen(_verformung, 13);
+        oben.AddChild(_verformung);
     }
 
     /// <summary>Nur sichtbar, wenn Statik oder Verformung an ist.</summary>
     public void Zeigen(bool statik, bool verformung, double ueberhoehung, Statikergebnis ergebnis)
     {
         Visible = statik || verformung;
+        _verformung.SetPressedNoSignal(verformung);
         // T-125 (Norman 11.12.2026): Nur mit Verformung (ohne Statik-Ansicht) keine Farbtabelle der Belastung – die gilt
         // dann nicht und sah aus wie stehengebliebene Statik-Info.
         _farben.Visible = statik;        var zeilen = new List<string>();

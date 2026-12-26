@@ -14,6 +14,8 @@ Norman 26.12.2026: „Die minikarte wird sowieso ein größerer Abschnitt.“ Im
 Frage R42-2 klärt, welche gemeint ist. Vorschlag: beide, erst A, dann B.
 
 ## 2 Teil A: Turmübersicht
+✅ Gebaut am 26.12.2026, siehe `docs/Felix_Technik/Bauplan_Turmuebersicht.md`.
+
 - Rahmen und Farben im Pixel-Holz-Stil.
 - Größe umschaltbar: klein, groß, zugeklappt.
 - Der Keller ist mit drauf. Heute endet das Bild am Boden.

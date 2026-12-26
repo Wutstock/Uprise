@@ -17,7 +17,7 @@ public partial class Infoanzeige : PanelContainer
     private const int Hoechstens = 30;
 
     private readonly VBoxContainer _liste = new();
-    private readonly List<(Button Knopf, double Bleibt)> _eintraege = new();
+    private readonly List<(Button Knopf, double Bleibt, (double X, double Y)? Ort)> _eintraege = new();
     private readonly Button _knopf;
 
     /// <summary>Klick auf eine Meldung mit Ort: dorthin springen (Meter).</summary>
@@ -103,7 +103,7 @@ public partial class Infoanzeige : PanelContainer
         k.AddThemeColorOverride("font_color", farbe);
         _liste.AddChild(k);
         _liste.MoveChild(k, 0);
-        _eintraege.Insert(0, (k, DauerMinuten));
+        _eintraege.Insert(0, (k, DauerMinuten, xM is { } ox && yM is { } oy ? (ox, oy) : null));
         while (_eintraege.Count > Hoechstens)
         {
             _eintraege[^1].Knopf.QueueFree();
@@ -119,7 +119,7 @@ public partial class Infoanzeige : PanelContainer
         bool weg = false;
         for (int i = _eintraege.Count - 1; i >= 0; i--)
         {
-            var (k, rest) = _eintraege[i];
+            var (k, rest, ort) = _eintraege[i];
             rest -= spielminuten;
             if (rest <= 0)
             {
@@ -127,14 +127,14 @@ public partial class Infoanzeige : PanelContainer
                 _eintraege.RemoveAt(i);
                 weg = true;
             }
-            else _eintraege[i] = (k, rest);
+            else _eintraege[i] = (k, rest, ort);
         }
         if (weg) KnopfZeigen(neu: false);
     }
 
     public void AlleLoeschen()
     {
-        foreach (var (k, _) in _eintraege) k.QueueFree();
+        foreach (var (k, _, _) in _eintraege) k.QueueFree();
         _eintraege.Clear();
         Visible = false;
         KnopfZeigen(neu: false);
@@ -163,6 +163,9 @@ public partial class Infoanzeige : PanelContainer
         }
         _gezeigt = n;
     }
+
+    /// <summary>Orte der wartenden Meldungen in Metern (für die Turmübersicht).</summary>
+    public IEnumerable<(double X, double Y)> Orte => _eintraege.Where(e => e.Ort is not null).Select(e => e.Ort!.Value).Distinct();
 
     /// <summary>Für die Eingabeprobe.</summary>
     internal int Anzahl => _eintraege.Count;
