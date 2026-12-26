@@ -74,6 +74,8 @@ public partial class Hauptszene : Node2D
             Sauberkeit = r => _welt.Art == Spielart.Motel && _welt.Sauberkeit.Betroffen(r) ? _welt.Sauberkeit.Wert(r.Id) : null,
             Saecke = () => _welt.Art == Spielart.Motel ? _welt.Muell.Verteilung(_welt.Kalender.Jahreszeit) : new Dictionary<int, (int, int)>(),
             Putzraum = Putzraum,
+            SauberStufe = r => _welt.Art == Spielart.Motel ? _welt.Sauberkeit.Stufe(r.Id) : null,
+            ForschungLaeuft = () => _welt.Forschung.Schlange.Count > 0,
             Muellwagen = () => _welt.Art == Spielart.Motel && _welt.Muell.LetzteAbfuhrTag == _welt.Kalender.Tag
                 && _welt.Bauwerk.Spielminuten % 1440 is >= 6 * 60 and < 8 * 60,
             Geschlossen = r => _welt.Art == Spielart.Motel ? _welt.Gaeste.GeschlossenWeil(r) : null,

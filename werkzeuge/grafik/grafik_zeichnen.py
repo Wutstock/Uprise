@@ -22,6 +22,7 @@ import funde  # noqa: E402
 import forschung_icons  # noqa: E402
 import leiste  # noqa: E402
 from pixel import PPM, RAUM_H  # noqa: E402
+import raeume  # noqa: E402
 from raeume import STUFEN, einbau_bild, raum_zeichnen, wandstueck_zeichnen  # noqa: E402
 
 REPO = os.path.normpath(os.path.join(HIER, '..', '..'))
@@ -36,27 +37,54 @@ STUFEN_AB_ZUSTAND = {'neu': 0.75, 'gebraucht': 0.4, 'verwittert': 0.0}
 
 
 def lade(name):
-    with open(os.path.join(DATEN, name), encoding='utf-8') as f:
+    with open(os.path.join(DATEN, name), encoding='utf-8-sig') as f:
         return json.load(f)
+
+
+def varianten_von(art):
+    """Gaestezimmer haben 4 Einrichtungen (R41-2 „Zufall, ohne Wahl“, 26.12.2026), alle anderen Raeume VARIANTEN."""
+    return 4 if art.startswith('zimmer_') else VARIANTEN
 
 
 def raumbogen(art, min_breite):
     breiten = list(range(min_breite, MAX_BREITE_M + 1))
+    varianten = varianten_von(art)
+    betten = {}
     spalten, x = {}, 0
     for b in breiten:
         spalten[str(b)] = x
         x += b * PPM
     stueck_x = x
-    bogen = Image.new('RGBA', (x + PPM, RAUM_H * VARIANTEN * len(STUFEN)), (0, 0, 0, 0))
-    for v in range(VARIANTEN):
+    bogen = Image.new('RGBA', (x + PPM, RAUM_H * varianten * len(STUFEN)), (0, 0, 0, 0))
+    for v in range(varianten):
         for s, stufe in enumerate(STUFEN):
             y = (v * len(STUFEN) + s) * RAUM_H
             for b in breiten:
+                raeume.LETZTES_BETT = None
                 bogen.alpha_composite(raum_zeichnen(art, b, v, stufe).img, (spalten[str(b)], y))
+                if stufe == STUFEN[0] and raeume.LETZTES_BETT is not None:  # Bett: Schlaf-Zzz, Koffer, zerwuehlte Decke
+                    betten.setdefault(str(v), {})[str(b)] = list(raeume.LETZTES_BETT)
             bogen.alpha_composite(wandstueck_zeichnen(art, v, stufe).img, (stueck_x, y))
     datei = f'raeume/{art}.png'
     bogen.save(os.path.join(ZIEL, datei))
-    return {'datei': datei, 'spaltenX': spalten, 'wandstueckX': stueck_x}
+    eintrag = {'datei': datei, 'spaltenX': spalten, 'wandstueckX': stueck_x}
+    if varianten != VARIANTEN:
+        eintrag['varianten'] = varianten
+    if betten:
+        eintrag['betten'] = betten
+    return eintrag
+
+
+def nur_zimmer():
+    """Nur die Gaestezimmer neu (4 Einrichtungen, Bettlage); alle anderen Bilder bleiben gleich (26.12.2026)."""
+    pfad = os.path.join(ZIEL, 'grafik.json')
+    with open(pfad, encoding='utf-8') as f:
+        verzeichnis = json.load(f)
+    for ra in lade('raumarten.json')['raumarten']:
+        if ra['id'].startswith('zimmer_'):
+            verzeichnis['raeume'][ra['id']] = raumbogen(ra['id'], ra['minBreiteM'])
+    with open(pfad, 'w', encoding='utf-8') as f:
+        json.dump(verzeichnis, f, ensure_ascii=False, indent=1)
 
 
 def kachel(name, bild):
@@ -74,7 +102,8 @@ def figurenbogen_schreiben(klassen):
     bogen = figuren.figurenbogen(alle, FIGUREN_JE_KLASSE, 2026)
     bogen.save(os.path.join(ZIEL, 'figuren.png'))
     return {'datei': 'figuren.png', 'zelleB': figuren.ZELLE_B, 'zelleH': figuren.ZELLE_H, 'fussX': figuren.FUSS_X,
-            'jeKlasse': FIGUREN_JE_KLASSE, 'laufbilder': figuren.LAUFBILDER, 'zeilen': {k: i for i, k in enumerate(alle)}}
+            'jeKlasse': FIGUREN_JE_KLASSE, 'laufbilder': figuren.LAUFBILDER, 'zeilen': {k: i for i, k in enumerate(alle)},
+            'haltungen': {h: 1 + figuren.LAUFBILDER + i for i, h in enumerate(figuren.HALTUNGEN)}}
 
 
 def nur_figuren():
@@ -182,6 +211,8 @@ if __name__ == '__main__':
         nur_einbauten()
     elif '--nur-neue-raeume' in sys.argv:
         nur_neue_raeume()
+    elif '--nur-zimmer' in sys.argv:
+        nur_zimmer()
     elif '--nur-funde' in sys.argv:
         funde.main()
     elif '--nur-icons' in sys.argv:

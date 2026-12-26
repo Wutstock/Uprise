@@ -15,6 +15,7 @@ from pixel import P, PPM, RAUM_H, TAPETEN, DECKEN, Leinwand, licht_anwenden, kon
 
 STUFEN = ['neu', 'gebraucht', 'verwittert', 'kaputt']
 GRUNDHELLIGKEIT = {'neu': 0.46, 'gebraucht': 0.42, 'verwittert': 0.35, 'kaputt': 0.27}
+LETZTES_BETT = None  # (x, Breite, Kopf links) des zuletzt gezeichneten Betts, fuer grafik.json
 RAND = 4  # Stuetzen am Raumrand verdecken etwa 3 px; Moebel bleiben davon weg
 
 
@@ -185,6 +186,8 @@ def zimmer(r, guete):
             r.lichter += m.ofen(r.cv, r.mx(x + (14 if holz_links else 0) + 3, 16), r.fy, rng, 0, brennt=not r.kaputt)
             m.brennholz(r.cv, r.mx(x if holz_links else x + 22, 13), r.fy, rng)
         elif name == 'bett':
+            global LETZTES_BETT
+            LETZTES_BETT = (r.mx(x, bett_l), bett_l, 1 if kopf_links else 0)  # Lage fuer die Darstellung (x, Breite, Kopf links)
             m.bett(r.cv, r.mx(x, bett_l), r.fy, bett_l, kopf_links, decke, rng, guete=guete, kaputt=r.kaputt)
         elif name in ('nacht', 'nacht2'):
             r.lichter += m.nachttisch(r.cv, r.mx(x, 12), r.fy, rng, lampe=rng.random() < 0.75 or guete == 2, lampe_an=not r.kaputt)

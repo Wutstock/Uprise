@@ -20,7 +20,8 @@ public sealed partial class Gaestesystem
     // ---------- Uhr ----------
 
     /// <summary>Ein Gast kam an (Ankunft = true) oder ging, mit Spielminute und Zimmer.</summary>
-    public sealed record Bewegung(double Minute, bool Ankunft, int RaumId);
+    /// <param name="KlasseId">Gästeklasse; bei der Abreise mit <paramref name="GastId"/> und <paramref name="Zufrieden"/> für die Abschiedsgeste.</param>
+    public sealed record Bewegung(double Minute, bool Ankunft, int RaumId, string? KlasseId = null, int GastId = 0, double? Zufrieden = null);
 
     private readonly List<Bewegung> _bewegungen = new();
 
@@ -37,10 +38,10 @@ public sealed partial class Gaestesystem
 
     private int _bewegungenAbgeholt;
 
-    private void Merken(bool ankunft, int raumId)
+    private void Merken(bool ankunft, int raumId, string? klasseId = null, int gastId = 0, double? zufrieden = null)
     {
         double jetzt = Jetzt.Spielminuten;
-        _bewegungen.Add(new Bewegung(jetzt, ankunft, raumId));
+        _bewegungen.Add(new Bewegung(jetzt, ankunft, raumId, klasseId, gastId, zufrieden));
         // Nur die letzten zwei Tage behalten; die Anzeige braucht 24 Stunden.
         int alt = _bewegungen.FindIndex(b => b.Minute >= jetzt - 2 * Kalender.MinutenJeTag);
         if (alt > 0)

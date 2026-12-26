@@ -30,6 +30,9 @@ public partial class Hauptszene
         foreach (var b in _welt.Gaeste.BewegungenAbholen())
         {
             if (_welt.Raumplan.Finde(b.RaumId) is not { } raum) continue;
+            // R41-2: Abschiedsgeste je nach Zufriedenheit (freuen, ärgern).
+            if (!b.Ankunft && b.Zufrieden is double zufrieden && b.KlasseId is { } abreisend)
+                _ansicht.GesteZeigen(raum.Id, abreisend, b.GastId, _welt.Gaeste.Leben.Abschied(zufrieden));
             string zimmer = _welt.Raumplan.Katalog[raum.ArtId].Name;
             var gast = b.Ankunft ? _welt.Gaeste.Gaeste.LastOrDefault(g => g.ZimmerId == raum.Id) : null;
             string text = b.Ankunft

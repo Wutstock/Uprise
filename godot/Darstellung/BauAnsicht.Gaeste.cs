@@ -45,23 +45,27 @@ public partial class BauAnsicht
     /// Figur an ihrem Platz im Raum zeichnen (DR 1.5): wohin sie läuft, rechnet <see cref="Figurenweg"/>; das Bild ist ein
     /// Daumenkino aus dem Figurenbogen. Ohne Grafik: Platzhalterfigur.
     /// </summary>
-    private void FigurImRaum(Rect2 f, double breiteM, string klasse, int nummer, IReadOnlyList<double> plaetze, Color ersatz)
+    private void FigurImRaum(Rect2 f, double breiteM, string klasse, int nummer, IReadOnlyList<double> plaetze, Color ersatz, bool arbeitet = false)
     {
         var s = Figurenweg.Berechnen(_spielfeldMs, nummer, plaetze, breiteM, Grafik?.Laufbilder ?? 0);
         var boden = new Vector2(f.Position.X + f.Size.X * (float)Math.Min(0.9, s.Anteil), f.End.Y);
-        if (!ZeichneGastBild(boden, klasse, nummer, s.NachLinks, null, s.Laeuft ? s.Bild : null)) Figur(boden, ersatz);
+        // R41-2: Hausmeister und Reinigung arbeiten, wenn sie stehen (reparieren, wischen).
+        string? haltung = arbeitet && !s.Laeuft ? Arbeitsbild(nummer) : null;
+        if (!ZeichneGastBild(boden, klasse, nummer, s.NachLinks, null, s.Laeuft ? s.Bild : null, haltung)) Figur(boden, ersatz);
     }
 
     /// <summary>
     /// T-165 (Normans Test 0.8): Personal an Rezeption, Imbiss und im Büro steht hinter dem Tresen und dreht sich nur ab und zu
     /// nach links oder rechts – es läuft nicht durch den Raum, sonst sieht es aus wie ein Gast. Hausmeister und Reinigung laufen weiter.
     /// </summary>
-    private void FigurAmTresen(Rect2 f, string klasse, int nummer, double platz, Color ersatz)
+    private void FigurAmTresen(Rect2 f, string klasse, int nummer, double platz, Color ersatz, bool arbeitet = false)
     {
         const long DrehenMs = 4000;
-        bool nachLinks = ((long)(_spielfeldMs / DrehenMs) + nummer) % 3 == 0; // meist zum Raum hin, ab und zu zur anderen Seite
+        // R41-2: wer arbeitet (tippen, kochen, forschen), schaut zum Tresen und bewegt den Arm; sonst wie bisher.
+        string? haltung = arbeitet ? Arbeitsbild(nummer) : null;
+        bool nachLinks = haltung is null && ((long)(_spielfeldMs / DrehenMs) + nummer) % 3 == 0; // meist zum Raum hin, ab und zu zur anderen Seite
         var boden = new Vector2(f.Position.X + f.Size.X * (float)platz, f.End.Y);
-        if (!ZeichneGastBild(boden, klasse, nummer, nachLinks, null, null)) Figur(boden, ersatz);
+        if (!ZeichneGastBild(boden, klasse, nummer, nachLinks, null, null, haltung)) Figur(boden, ersatz);
     }
 
     /// <summary>
@@ -73,6 +77,7 @@ public partial class BauAnsicht
     {
         if (Gaeste is not { Aktiv: true } || Raeume is null || PersonalZahl is null || Kamera is null) return;
         int h = Raeume.Katalog.RaumhoeheM;
+        var bedient = AufenthalteJetzt().Where(a => a.Tun == Tun.WirdBedient).Select(a => a.RaumId).ToHashSet();
         foreach (var r in Raeume.Raeume.Where(r => r.Benutzbar && Arbeitsplaetze.ContainsKey(r.ArtId) && ImBild(r)))
         {
             var (rolle, farbe, plaetze) = Arbeitsplaetze[r.ArtId];
@@ -81,7 +86,15 @@ public partial class BauAnsicht
                 // Eine Kraft arbeitet nur tagsüber: nachts ist der Tresen leer (T-98).
                 Text(new Vector2(f.GetCenter().X, f.End.Y - 10 / Kamera.Faktor), Gaeste.RezeptionNachtsSchild, 11, new Color("ffd890"));
             else if (PersonalZahl(rolle) > 0)
-                FigurAmTresen(f, rolle == "koch" ? "imbiss" : rolle, r.Id * 31, plaetze[0], farbe);
+            {
+                bool arbeitet = rolle switch
+                {
+                    "rezeption" => true,
+                    "forscher" => ForschungLaeuft?.Invoke() ?? false,
+                    _ => bedient.Contains(r.Id), // Imbiss und Küche kochen, wenn Gäste essen
+                };
+                FigurAmTresen(f, rolle == "koch" ? "imbiss" : rolle, r.Id * 31, plaetze[0], farbe, arbeitet);
+            }
             else
                 Text(new Vector2(f.GetCenter().X, f.End.Y - 10 / Kamera.Faktor), T("unbesetzt"), 11, new Color("ffb0a0"));
         }
@@ -89,11 +102,11 @@ public partial class BauAnsicht
         if (PersonalZahl("hausmeister") > 0
             && Raeume.Raeume.Where(r => r.Benutzbar && r.Zustand < 1).MinBy(r => r.Zustand) is { } baustelle)
             FigurImRaum(RaumFlaeche(baustelle.VonM, baustelle.BisM, baustelle.Stockwerk, h), baustelle.BreiteM,
-                "hausmeister", baustelle.Id * 17, HausmeisterPlaetze, new Color("3a5a8a"));
+                "hausmeister", baustelle.Id * 17, HausmeisterPlaetze, new Color("3a5a8a"), arbeitet: true);
         // Reinigung (Stufe 0.6): mit dem Putzwagen in dem Raum, den sie gerade putzt.
         if (PersonalZahl("reinigung") > 0 && Putzraum?.Invoke() is { } putz)
             FigurImRaum(RaumFlaeche(putz.VonM, putz.BisM, putz.Stockwerk, h), putz.BreiteM, "reinigung", putz.Id * 13, HausmeisterPlaetze,
-                new Color("3f8f8a"));
+                new Color("3f8f8a"), arbeitet: true);
     }
 
     /// <summary>
@@ -106,7 +119,9 @@ public partial class BauAnsicht
         int h = Raeume.Katalog.RaumhoeheM;
         int laufbilder = Grafik?.Laufbilder ?? 0;
         int schritt = laufbilder == 0 ? 0 : (int)(_spielfeldMs / Figurenweg.MsJeBild) % laufbilder;
-        var aufenthalte = Aufenthalte.Berechnen(Gaeste, Raeume);
+        var aufenthalte = AufenthalteJetzt();
+        var jetzt = Gaeste.Uhrzeit;
+        var schlafzimmer = new HashSet<int>();
         foreach (var a in aufenthalte)
         {
             // Teil E: höchstens sechs Wartende im Bild, der Rest steht als „+N“ darüber.
@@ -114,17 +129,26 @@ public partial class BauAnsicht
             var farbe = a.KlasseId == "rucksack" ? Rucksackfarbe : Standardfarbe;
             if (a.Tun == Tun.ImZimmer && Raeume.Finde(a.RaumId) is { } zimmer)
             {
+                // R41-2: Nachts liegt der Gast im Bett; über dem Kopfende steigen Zzz auf (einmal je Zimmer).
+                if (Gaeste.Leben.Schlaeft(zimmer.Id, true, jetzt))
+                {
+                    if (schlafzimmer.Add(zimmer.Id)) ZeichneSchlaf(zimmer, RaumFlaeche(zimmer.VonM, zimmer.BisM, zimmer.Stockwerk, h));
+                    continue;
+                }
                 // T-80 + DR 1.5: mal am Bett, mal am Fenster, mal in der Mitte; dazwischen läuft der Gast hin.
                 FigurImRaum(RaumFlaeche(zimmer.VonM, zimmer.BisM, zimmer.Stockwerk, h), zimmer.BreiteM, a.KlasseId, a.GastId, Plaetze, farbe);
                 continue;
             }
             var boden = Mass.ZuPixel(a.XM, a.HoeheM);
             bool laeuft = a.Tun == Tun.Unterwegs;
-            if (!ZeichneGastBild(boden, a.KlasseId, a.GastId, a.NachLinks, null, laeuft ? (schritt + a.GastId) % Math.Max(1, laufbilder) : null))
+            // R41-2: Beim Essen sitzen die Gäste (Imbiss, Restaurant).
+            string? haltung = a.Tun == Tun.WirdBedient && Raeume.Finde(a.RaumId)?.ArtId is "imbiss" or "restaurant" ? "sitzen" : null;
+            if (!ZeichneGastBild(boden, a.KlasseId, a.GastId, a.NachLinks, null, laeuft ? (schritt + a.GastId) % Math.Max(1, laufbilder) : null, haltung))
                 Figur(boden, farbe);
             if (Gaeste.Leben.Seufzt(a)) ZeichneSeufzer(boden);
         }
         ZeichneMehrWartende(aufenthalte);
+        ZeichneGesten();
     }
 
     /// <summary>Kleine Figur, Fuesse auf <paramref name="boden"/>: Beine, Koerper, Kopf (1,7 m hoch).</summary>

@@ -5,6 +5,12 @@ namespace Uprise.Core.Gaeste;
 /// <summary>Licht im Fenster eines Zimmers (Bauplan 0.7, Teil E).</summary>
 public enum Fensterlicht { Aus, Hell, Gedimmt }
 
+/// <summary>Abschiedsgeste einer Figur (Paket Figuren und Zimmer).</summary>
+public enum Geste { Keine, Freuen, Aergern }
+
+/// <summary>Spuren im Gästezimmer (Paket Figuren und Zimmer).</summary>
+public enum Zimmerspur { Keine, Gepaeck, Zerwuehlt }
+
 /// <summary>
 /// Kleine Zeichen, dass im Haus gelebt wird (Bauplan 0.7, Abschnitt 8; Norman R16-2 „Türhänger + Fensterlicht“): ob das
 /// Fenster eines belegten Zimmers leuchtet oder gedimmt ist, ob ein Wartender seufzt und wie viele Wartende einer Schlange
@@ -70,6 +76,29 @@ public sealed class Lebenszeichen
         if (seitAbend < schlafen) return Fensterlicht.Hell;
         return nachteule ? Fensterlicht.Gedimmt : Fensterlicht.Aus;
     }
+
+    /// <summary>
+    /// Schläft der Gast in diesem Zimmer gerade (Paket Figuren und Zimmer, R41-2)? Nachts, sobald im belegten Zimmer das
+    /// Licht nicht mehr hell ist; dann liegt er im Bett (Zzz) statt herumzulaufen.
+    /// </summary>
+    public bool Schlaeft(int zimmerId, bool belegt, Kalender jetzt)
+    {
+        if (!belegt) return false;
+        double uhr = Uhr(jetzt);
+        bool nachts = uhr >= Untergang(jetzt.Jahreszeit) - _leben.Daemmerung / 2 || uhr < Aufgang(jetzt.Jahreszeit);
+        return nachts && Licht(zimmerId, true, jetzt) != Fensterlicht.Hell;
+    }
+
+    /// <summary>Abschiedsgeste beim Abreisen (Annahme Z-2): zufrieden = freuen, unzufrieden = ärgern, sonst keine.</summary>
+    public Geste Abschied(double zufriedenheit) =>
+        zufriedenheit >= _leben.FreuenAb ? Geste.Freuen : zufriedenheit < _leben.AergernUnter ? Geste.Aergern : Geste.Keine;
+
+    /// <summary>So lange zeigt eine Figur ihre Abschiedsgeste (Sekunden bei 1×).</summary>
+    public double GesteSekunden => _leben.GesteSekunden;
+
+    /// <summary>Was im Zimmer liegt (R41-2): belegt = Gepäck des Gasts, frei aber noch nicht geputzt = zerwühltes Bett.</summary>
+    public static Zimmerspur Spur(bool belegt, Betrieb.Sauberkeitsstufe sauberkeit) =>
+        belegt ? Zimmerspur.Gepaeck : sauberkeit != Betrieb.Sauberkeitsstufe.Sauber ? Zimmerspur.Zerwuehlt : Zimmerspur.Keine;
 
     /// <summary>Rezeption und ähnliche Räume leuchten, solange es draußen dunkel wird oder ist (OF-079).</summary>
     public bool BetriebLeuchtet(Kalender jetzt) => Dunkelheit(jetzt) > 0.2;
