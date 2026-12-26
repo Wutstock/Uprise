@@ -100,7 +100,7 @@ public partial class Hauptszene : Node2D
         _speichern = new Speichersteuerung(_welt, _ui);
         _geld = new Geldsteuerung(_welt, _ui, _ansicht, _buendel, _speichern.Ablage, _speichern.NeuestenLaden);
         _gaeste = new Gaesteanzeige(_welt, _ui, _ansicht, _buendel);
-        _personal = new Personalsteuerung(_welt, _ui, MaterialienPruefen);
+        _personal = new Personalsteuerung(_welt, _ui, _buendel, MaterialienPruefen);
         WerkzeugeAnlegen();
         _kontextaktionen = new Kontextaktionen(_kontext, _abriss, (Raumwerkzeug)_werkzeuge[Werkzeug.Raum], AuftragAbbrechen);
         LeistenVerbinden();

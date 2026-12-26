@@ -42,9 +42,17 @@ public sealed class Laermkarte
     public Laermregeln Regeln { get; }
 
     /// <summary>Lärm im Raum zu dieser Uhrzeit (Stunde 0–24).</summary>
-    public Laerm Am(Raum zimmer, double stunde) => Am(zimmer, stunde, _rucksackZimmer());
+    public Laerm Am(Raum zimmer, double stunde) => Am(zimmer, stunde, _rucksackZimmer(), Nachbarn(zimmer));
 
-    private Laerm Am(Raum zimmer, double stunde, IReadOnlySet<int> rucksack)
+    /// <summary>Ein Raum in Hörweite. Die Dämpfung hängt nur vom Bau ab, nicht von der Uhrzeit: einmal rechnen, und nur,
+    /// wenn der Raum überhaupt Lärm macht (für den ganzen Tag wird sie sonst 24-mal gesucht, E-01).</summary>
+    private sealed record Nachbar(Raum Raum, Lazy<double> Daempfung);
+
+    private IReadOnlyList<Nachbar> Nachbarn(Raum zimmer) => _plan.Raeume
+        .Where(r => r.Id != zimmer.Id && Math.Abs(r.Stockwerk - zimmer.Stockwerk) <= 1)
+        .Select(r => new Nachbar(r, new Lazy<double>(() => Daempfung(r, zimmer)))).ToList();
+
+    private Laerm Am(Raum zimmer, double stunde, IReadOnlySet<int> rucksack, IReadOnlyList<Nachbar> nachbarn)
     {
         double lautest = 0;
         string? quelle = null;
@@ -54,12 +62,11 @@ public sealed class Laermkarte
         }
 
         if (zimmer.Stockwerk == 0 && Regeln.Strasse.LautUm(stunde)) Pruefe(Regeln.Strasse.Laut, T("Straße"));
-        foreach (var r in _plan.Raeume)
+        foreach (var nachbar in nachbarn)
         {
-            if (r.Id == zimmer.Id || Math.Abs(r.Stockwerk - zimmer.Stockwerk) > 1) continue;
-            foreach (var (laut, name) in Quellen(r, stunde, rucksack))
+            foreach (var (laut, name) in Quellen(nachbar.Raum, stunde, rucksack))
             {
-                double an = laut - Daempfung(r, zimmer);
+                double an = laut - nachbar.Daempfung.Value;
                 if (an > 0) Pruefe(an, name);
             }
         }
@@ -123,7 +130,8 @@ public sealed class Laermkarte
             _stand = stand;
         }
         if (_tag.TryGetValue(zimmer.Id, out var l)) return l;
-        var schlimmst = Enumerable.Range(0, 24).Select(h => Am(zimmer, h + 0.5, rucksack)).MaxBy(x => x.Wert)!;
+        var nachbarn = Nachbarn(zimmer);
+        var schlimmst = Enumerable.Range(0, 24).Select(h => Am(zimmer, h + 0.5, rucksack, nachbarn)).MaxBy(x => x.Wert)!;
         _tag[zimmer.Id] = schlimmst;
         return schlimmst;
     }
