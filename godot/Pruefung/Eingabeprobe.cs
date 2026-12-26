@@ -759,6 +759,21 @@ public static class Eingabeprobe
             && s.Welt.Kasse.Kontostand == vorAnbindung - 300 && !karte.Tafel.LosMoeglich);
         await Klick(s, karte.StufeMitte(Kartenansicht.Kartenstufe.Grundstueck));
         Pruefe("Knopf „Grundstück“ führt zurück zur Draufsicht", !karte.Umgebungsbild.Visible);
+        // Nachbargrundstück (R10, R44): unter 3 Sternen gesperrt, danach wächst das Grundstück nach rechts.
+        double ruf = s.Welt.Bewertung.Bewertung, geldVorher = s.Welt.Kasse.Kontostand;
+        s.Welt.Bewertung.Setzen(2, 2, s.Welt.Bewertung.Stimmen.ToArray());
+        await Klick(s, karte.Mitte(Kartenansicht.Anlage.Nachbar));
+        await Klick(s, karte.BauenKnopfMitte);
+        Pruefe("Nachbargrundstück: unter 3 Sternen steht der Grund da, kaufen geht nicht",
+            karte.PopupOffen && karte.PopupText.Contains("3 Sternen") && s.Welt.Nachbarland.Gekauft == 0);
+        s.Welt.Bewertung.Setzen(3, 3, s.Welt.Bewertung.Stimmen.ToArray());
+        s.Welt.Kasse.Buchen(Uprise.Core.Geld.Buchungsgruppe.Bau, "Probe", 5000, null);
+        await Klick(s, karte.Mitte(Kartenansicht.Anlage.Nachbar));
+        await Klick(s, karte.BauenKnopfMitte);
+        Pruefe("Ab 3 Sternen lässt sich das Nachbargrundstück kaufen", s.Welt.Nachbarland.Gekauft == 1
+            && (s.Welt.Nachbarland.FreiAbTag is not null || s.Bauwerk.Grundstueck.BreiteMeter == 40));
+        s.Welt.Bewertung.Setzen(ruf, ruf, s.Welt.Bewertung.Stimmen.ToArray());
+        s.Welt.Kasse.Buchen(Uprise.Core.Geld.Buchungsgruppe.Bau, "Probe", geldVorher - s.Welt.Kasse.Kontostand, null);
         await Klick(s, s.Ui.Leiste.KarteMitte);
         Pruefe("Knopf „Turm“ führt zurück", !s.Ui.Karte.Visible);
         Pruefe("Nach der Karte steht die Seitenleiste sofort wieder vollständig da", s.Ui.Seitenleiste.RubrikSichtbar(0));

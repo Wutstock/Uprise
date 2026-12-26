@@ -1,6 +1,6 @@
 # Bauplan: Karte der Umgebung (Paket Minikarte, Teil B)
 
-Fassung 1.1 · 26.12.2026 · gebaut von Felix (Kern) und Emre (Bilder, Karte), gegengeprüft von Leyla (Inhalt)
+Fassung 1.2 · 26.12.2026 · gebaut von Felix (Kern) und Emre (Bilder, Karte), gegengeprüft von Leyla (Inhalt)
 Grundlage: `docs/Leyla_Inhalt/Konzept_Umgebungskarte.md`, Norman R43 (26.12.2026)
 
 ## 1. Schritte
@@ -9,7 +9,7 @@ Grundlage: `docs/Leyla_Inhalt/Konzept_Umgebungskarte.md`, Norman R43 (26.12.2026
 |---|---|---|
 | 1 | Landschaft, Nebel, Entdecken, Zoom, Speichern | ✅ gebaut |
 | 2 | Orte einmal gegen Geld anbinden, sie schicken Gäste, Balance-Lauf | ✅ gebaut |
-| 3 | Nachbargrundstücke: Kauf, Abriss, weicher Boden | 🔴 |
+| 3 | Nachbargrundstücke: Kauf, Abriss, weicher Boden | 🟡 gebaut nach Vorschlag, R44 wartet auf Norman |
 
 ## 2. Schritt 1 im Spiel
 
@@ -41,16 +41,26 @@ Grundlage: `docs/Leyla_Inhalt/Konzept_Umgebungskarte.md`, Norman R43 (26.12.2026
 - Bindet der Testspieler früh auf eigene Kosten an, fehlt ihm das Geld für Zimmer, und er steht schlechter da. Das ist gewollt: Erst bauen, dann anbinden.
 - Nicht gemessen: der Flughafen, weil der Testspieler keine Premiumgäste freischaltet.
 
+## 2c. Schritt 3 im Spiel
+
+- Auf der Karte (Stufe „Grundstück“) steht rechts neben deinem Land das nächste Nachbargrundstück mit Schild. Ein Klick zeigt Art und Preis.
+- Kaufen geht ab 3 Sternen. Einmal kommt dazu eine Meldung. Jeder Kauf bringt 10 m, höchstens viermal (30 m werden 70 m).
+- Grundpreise: 3.000 €, 4.500 €, 6.750 €, 10.125 €. Freie Wiese zum vollen Preis. Altes Haus 20 % billiger, dazu 800 € Abriss und 3 Tage warten. Weicher Boden 30 % billiger, oben liegt überall Moor.
+- Unter den ersten drei Grundstücken ist jede Art einmal dabei. Die Reihenfolge ist je Karte verschieden.
+- Der neue Boden ist verdeckt wie der alte und lässt sich anbohren.
+- Passt neben dem Haus kein Parkplatz mehr hin, zeichnet die Karte ihn hinter dem Haus.
+- Nicht gemessen: ob sich die Preise im Balance-Lauf lohnen. Der Testspieler baut nur in die Höhe und kauft kein Land.
+
 ## 3. Bausteine
 
-- Kern `src/Uprise.Core/Umgebung/`: `Landschaftserzeuger` (Gelände, Orte, Straßen aus der Startzahl), `Landschaft` (Ergebnis), `Erkundung` (Nebel, Ausflug, entdeckte Orte), `Ortsanbindung` (Preis, Gäste, Obergrenze), Werte in `Daten/umgebung.json`.
+- Kern `src/Uprise.Core/Umgebung/`: `Landschaftserzeuger` (Gelände, Orte, Straßen aus der Startzahl), `Landschaft` (Ergebnis), `Erkundung` (Nebel, Ausflug, entdeckte Orte), `Ortsanbindung` (Preis, Gäste, Obergrenze), `Nachbarland` (Angebot, Kauf, Abriss), Werte in `Daten/umgebung.json`.
 - Spielstand: Gästenächte, erkundete Ziele, laufender Ausflug, entdeckte und angebundene Orte. Die Landschaft selbst wird nicht gespeichert.
 - Darstellung: `Kartenansicht` (Stufen), `Umgebungsbild` (Kartenblatt), `Umgebungstafel` (Text und Knopf), `Kartenbilder` mit `grafik/karte.png` aus `werkzeuge/grafik/karte.py`.
-- Probefoto: `--umgebung=region|nachbarschaft[,Gästenächte]`, mit `--anbinden` zwei Orte angebunden.
+- Probefoto: `--umgebung=region|nachbarschaft[,Gästenächte]`, mit `--anbinden` zwei Orte angebunden. `--nachbarland=GEKAUFT` (mit `--ruf=3`).
 
 ## 4. Prüffälle (`UmgebungTests.cs`)
 
-179 gleiche Startzahl, gleiche Landschaft · 180 vierzig Karten: alle Orte da, mit Straße ans Haus, ein nahes Dorf · 181 Nebel weicht, jeder Ort meldet sich einmal · 182 Ausflug kostet, dauert und deckt auf · 183 kein Ausflug ins Bekannte, zu weit oder ohne Geld · 184 Spielstand · 185 Anbinden kostet einmal, nur entdeckte Orte · 186 Obergrenze und Sommer · 187 anspruchsvolle Gäste erst mit Ruf und Angebot · 188 Spielstand der Anbindung · 189 Balance-Lauf.
+179 gleiche Startzahl, gleiche Landschaft · 180 vierzig Karten: alle Orte da, mit Straße ans Haus, ein nahes Dorf · 181 Nebel weicht, jeder Ort meldet sich einmal · 182 Ausflug kostet, dauert und deckt auf · 183 kein Ausflug ins Bekannte, zu weit oder ohne Geld · 184 Spielstand · 185 Anbinden kostet einmal, nur entdeckte Orte · 186 Obergrenze und Sommer · 187 anspruchsvolle Gäste erst mit Ruf und Angebot · 188 Spielstand der Anbindung · 189 Balance-Lauf · 190 erst ab 3 Sternen · 191 Preise und Breite · 192 Arten · 193 Abriss · 194 neuer Boden · 195 Spielstand von Land und Abriss.
 
 ## 5. Annahmen des Teams
 

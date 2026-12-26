@@ -130,6 +130,7 @@ public partial class Oberflaeche : CanvasLayer
     public event Action? HaltestelleGewuenscht { add => _karte.HaltestelleGewuenscht += value; remove => _karte.HaltestelleGewuenscht -= value; }
     public event Action<double, double>? AusflugGewuenscht { add => _karte.AusflugGewuenscht += value; remove => _karte.AusflugGewuenscht -= value; }
     public event Action<Uprise.Core.Umgebung.Ort>? AnbindungGewuenscht { add => _karte.AnbindungGewuenscht += value; remove => _karte.AnbindungGewuenscht -= value; }
+    public event Action? NachbarlandGewuenscht { add => _karte.NachbarlandGewuenscht += value; remove => _karte.NachbarlandGewuenscht -= value; }
     public event Action? StellplaetzeGewuenscht { add => _karte.StellplaetzeGewuenscht += value; remove => _karte.StellplaetzeGewuenscht -= value; }
     public event Action? KarteGedrueckt { add => _werkzeuge.KarteGedrueckt += value; remove => _werkzeuge.KarteGedrueckt -= value; }
     public event Action? VerwaltungGedrueckt { add => _werkzeuge.VerwaltungGedrueckt += value; remove => _werkzeuge.VerwaltungGedrueckt -= value; }

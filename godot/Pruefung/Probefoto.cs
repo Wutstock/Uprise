@@ -199,6 +199,18 @@ public static class Probefoto
         foreach (var f in args.Where(a => a.StartsWith("--forschen="))) szene.Welt.Forschung.Einreihen(f["--forschen=".Length..], out _);
         if (args.Contains("--forschung")) szene.Ui.Forschung.Oeffnen(szene.Welt);
         if (args.Contains("--baum") != szene.Ui.Forschung.BaumSichtbar) szene.Ui.Forschung.BaumUmschalten();
+        // Nachbargrundstücke (R44): --nachbarland=GEKAUFT öffnet die Karte mit dem nächsten Angebot.
+        if (int.TryParse(args.FirstOrDefault(a => a.StartsWith("--nachbarland="))?["--nachbarland=".Length..], out int gekauft))
+        {
+            for (int i = 0; i < gekauft; i++)
+            {
+                szene.Welt.Kasse.Buchen(Uprise.Core.Geld.Buchungsgruppe.Bau, "Probe", 20000, null);
+                szene.Welt.Nachbarland.Kaufen(szene.Welt.Kalender.Tag, out _);
+                szene.Welt.Nachbarland.NeuerTag(szene.Welt.Kalender.Tag + 10, new());
+            }
+            szene.Ui.KarteZeigen(szene.Welt, true);
+            szene.Ui.Karte.Waehlen(Kartenansicht.Anlage.Nachbar);
+        }
         if (args.Contains("--karte")) szene.Ui.KarteZeigen(szene.Welt, true);
         // Karte der Umgebung (R43): --umgebung=region|nachbarschaft[,Gästenächte]
         if (args.FirstOrDefault(a => a.StartsWith("--umgebung="))?["--umgebung=".Length..].Split(',') is { } umgebung)

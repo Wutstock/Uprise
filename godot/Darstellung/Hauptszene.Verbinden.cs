@@ -51,6 +51,7 @@ public partial class Hauptszene
         _ui.TurmSprung += (x, y) => _kamera.Zentriere(Mass.ZuPixel(x, y));
         _ui.Infos.ZurStelle += (x, y) => { _kamera.Zentriere(Mass.ZuPixel(x, y)); _ansicht.Hervorheben(Mass.ZuPixel(x, y)); };
         _bauwerk.Geaendert += _buendel.Einmal(Aktualisieren);
+        _welt.Nachbarland.Geaendert += () => _kamera.GelaendeBreiteMeter = _bauwerk.Grundstueck.BreiteMeter; // nur eine Zahl, kein Bild
         _welt.Raumplan.Geaendert += _buendel.Einmal(Aktualisieren);
         _welt.Baufirma.Geaendert += () => { _ui.ZeigeBaustellen(_welt.Baufirma, _welt.Art); _ansicht.QueueRedraw(); };
         _ui.BauAbbrechen += AuftragAbbrechen;
