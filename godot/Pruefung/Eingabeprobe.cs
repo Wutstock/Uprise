@@ -728,6 +728,24 @@ public static class Eingabeprobe
         Pruefe("Esc führt von der Karte zurück zum Turm", !s.Ui.Karte.Visible && s.Ui.Leiste.GruppeSichtbar(Baugruppe.Raeume) && !s.Ui.Pausemenue.Visible);
         await Klick(s, s.Ui.Leiste.KarteMitte);
         Pruefe("Knopf „Karte“ unten rechts öffnet die Karte, „Turm“ bleibt dort sichtbar", s.Ui.Karte.Visible && s.Ui.Leiste.KarteMitte.Y > 0);
+        // Karte der Umgebung (Norman R43, 26.12.2026): Mausrad zoomt hinaus, Klick in den Nebel, Ausflug losschicken.
+        var karte = s.Ui.Karte;
+        await Senden(s, new InputEventMouseButton { ButtonIndex = MouseButton.WheelDown, Pressed = true, Position = new Vector2(800, 600), GlobalPosition = new Vector2(800, 600) });
+        await Senden(s, new InputEventMouseButton { ButtonIndex = MouseButton.WheelDown, Pressed = false, Position = new Vector2(800, 600), GlobalPosition = new Vector2(800, 600) });
+        Pruefe("Mausrad auf der Karte zeigt die Nachbarschaft", karte.Stufe == Kartenansicht.Kartenstufe.Nachbarschaft && karte.Umgebungsbild.Visible);
+        await Klick(s, karte.StufeMitte(Kartenansicht.Kartenstufe.Region));
+        await Bild(s);
+        Pruefe("Knopf „Region“ zeigt die ganze Umgebung, das Haus ist eingezeichnet", karte.Stufe == Kartenansicht.Kartenstufe.Region && karte.Tafel.Text.Contains("Dorf") && !karte.Tafel.LosMoeglich);
+        double vorAusflug = s.Welt.Kasse.Kontostand;
+        await Klick(s, karte.Umgebungsbild.GlobalPosition + karte.Umgebungsbild.Punkt(9, 3));
+        await Bild(s);
+        Pruefe("Klick in den Nebel: Ausflug ist möglich", karte.Tafel.LosMoeglich);
+        await Klick(s, karte.Tafel.LosMitte);
+        await Bild(s);
+        Pruefe("„Ausflug losschicken“ kostet 200 € und ist unterwegs", s.Welt.Umgebung.Unterwegs is not null && s.Welt.Kasse.Kontostand == vorAusflug - 200
+            && karte.Tafel.Text.Contains("unterwegs") && !karte.Tafel.LosMoeglich);
+        await Klick(s, karte.StufeMitte(Kartenansicht.Kartenstufe.Grundstueck));
+        Pruefe("Knopf „Grundstück“ führt zurück zur Draufsicht", !karte.Umgebungsbild.Visible);
         await Klick(s, s.Ui.Leiste.KarteMitte);
         Pruefe("Knopf „Turm“ führt zurück", !s.Ui.Karte.Visible);
         Pruefe("Nach der Karte steht die Seitenleiste sofort wieder vollständig da", s.Ui.Seitenleiste.RubrikSichtbar(0));

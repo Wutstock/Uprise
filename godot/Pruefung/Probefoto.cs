@@ -182,8 +182,8 @@ public static class Probefoto
         foreach (var u in args.Where(a => a.StartsWith("--umbau=")))
             if (szene.Welt.Raumplan.Raeume.Where(r => szene.Welt.Raumplan.Katalog[r.ArtId].IstZimmer && r.ArtId != u["--umbau=".Length..]).OrderBy(r => r.Kaputt).FirstOrDefault() is { } zr)
                 szene.Welt.Raumplan.Aendern(zr with { ArtId = u["--umbau=".Length..], Kaputt = false });
-        // Paket Heizarten (26.12.2026): --heizung=oel|gas|strom stellt alle Räume mit Wärme-Pflicht um, samt Kessel und Rohren.
         if (args.Contains("--turmgross")) szene.Ui.Turm.GroesseSetzen(Uprise.Core.Oberflaeche.Uebersichtsgroesse.Gross);
+        // Paket Heizarten (26.12.2026): --heizung=oel|gas|strom stellt alle Räume mit Wärme-Pflicht um, samt Kessel und Rohren.
         if (args.FirstOrDefault(a => a.StartsWith("--heizung="))?["--heizung=".Length..] is { } heizung) Heizen(szene.Welt, heizung);
         if (args.Contains("--erfolge")) // R41-1: drei wartende Belohnungen, Liste unter ★ offen
         {
@@ -200,6 +200,13 @@ public static class Probefoto
         if (args.Contains("--forschung")) szene.Ui.Forschung.Oeffnen(szene.Welt);
         if (args.Contains("--baum") != szene.Ui.Forschung.BaumSichtbar) szene.Ui.Forschung.BaumUmschalten();
         if (args.Contains("--karte")) szene.Ui.KarteZeigen(szene.Welt, true);
+        // Karte der Umgebung (R43): --umgebung=region|nachbarschaft[,Gästenächte]
+        if (args.FirstOrDefault(a => a.StartsWith("--umgebung="))?["--umgebung=".Length..].Split(',') is { } umgebung)
+        {
+            szene.Welt.Umgebung.NeuerTag(szene.Welt.Kalender.Tag, umgebung.Length > 1 ? int.Parse(umgebung[1]) : 0, new());
+            szene.Ui.KarteZeigen(szene.Welt, true);
+            szene.Ui.Karte.StufeSetzen(umgebung[0] == "region" ? Kartenansicht.Kartenstufe.Region : Kartenansicht.Kartenstufe.Nachbarschaft);
+        }
         if (args.Contains("--schweben")) // T-74: Anzeigen über Räumen
             foreach (var r in szene.Welt.Raumplan.Raeume.Take(3))
                 szene.Welt.Kasse.Buchen(Uprise.Core.Geld.Buchungsgruppe.Zimmer, "Probe", r.Id % 2 == 0 ? 85 : -12, r.Id);

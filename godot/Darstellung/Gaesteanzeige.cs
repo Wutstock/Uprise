@@ -24,6 +24,9 @@ internal sealed class Gaesteanzeige
         welt.Raumplan.Geaendert += auffrischen;
         welt.Versorgung.Geaendert += buendel.Einmal(VersorgungZeigen);
         welt.Aussenanlagen.Geaendert += () => { Auffrischen(); ui.Karte.Auffrischen(); };
+        welt.Umgebung.Geaendert += buendel.Einmal(ui.Karte.UmgebungAuffrischen);
+        ui.AusflugGewuenscht += (x, y) => Melden(welt.Umgebung.Losschicken(x, y, welt.Kalender.Tag, out var grund), grund,
+            T("Der Ausflug ist unterwegs. In {0} Tagen weißt du mehr.", welt.Umgebung.Ausflugsregeln.Tage));
         ui.KarteGedrueckt += KarteUmschalten;
         ui.HaltestelleGewuenscht += () => Melden(welt.Aussenanlagen.HaltestelleBauen(out var grund), grund,
             T("Die Bushaltestelle steht. Ab morgen halten hier Busse."));

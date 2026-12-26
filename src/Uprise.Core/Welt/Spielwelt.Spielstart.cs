@@ -116,6 +116,7 @@ public sealed partial class Spielwelt
         Bewertung.Leeren();
         Profil.Laden(null);
         Reklame.Setzen(Array.Empty<Schild>());
+        Umgebung.Laden(null);
         KlassenGemeldet.Clear(); // Neue Gästeklassen (R39-1)
         Belohnungen.Leeren(); // R41-1
         LetzterEinsturzTag = 1;
