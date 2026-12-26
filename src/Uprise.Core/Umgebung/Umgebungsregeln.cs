@@ -37,8 +37,10 @@ public sealed record Anbindungsregeln(double HoechstensGaeste, int VonStunde, in
 /// <summary>Eine Art Nachbargrundstück: Preisfaktor, Abrisskosten und Tage bis zum Bauen.</summary>
 public sealed record Nachbarartregel(double Preisfaktor, double Abriss = 0, int Wartetage = 0);
 
-/// <summary>Nachbargrundstücke (Konzept Umgebungskarte, Abschnitt 7); <paramref name="Steigerung"/> je weiterem Kauf.</summary>
-public sealed record Nachbarregeln(double AbSternen, int Anzahl, int BreiteM, double Preis, double Steigerung, Dictionary<string, Nachbarartregel> Arten)
+/// <summary>Nachbargrundstücke (Konzept Umgebungskarte, Abschnitt 7); <paramref name="Steigerung"/> je weiterem Kauf,
+/// <paramref name="GaesteJeGrundstueck"/> zusätzliche Zufallsgäste am Tag, sobald dort ein Gästezimmer steht.</summary>
+public sealed record Nachbarregeln(double AbSternen, int Anzahl, int BreiteM, double Preis, double Steigerung, Dictionary<string, Nachbarartregel> Arten,
+    double GaesteJeGrundstueck = 0)
 {
     public Nachbarartregel Fuer(Nachbarart art) => Arten[System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(art.ToString())];
 }

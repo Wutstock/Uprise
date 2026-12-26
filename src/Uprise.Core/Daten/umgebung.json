@@ -40,8 +40,8 @@
     }
   },
   "nachbarland": {
-    "_quelle": "Konzept Umgebungskarte Abschnitt 7, R10 (jeder Kauf 50 % teurer). Richtung und Größe: Runde R44.",
-    "abSternen": 3, "anzahl": 4, "breiteM": 10, "preis": 3000, "steigerung": 1.5,
+    "_quelle": "Konzept Umgebungskarte Abschnitt 7, R10 (jeder Kauf 50 % teurer). Richtung und Größe: Runde R44. gaesteJeGrundstueck: Balance über 6 Jahre 26.12.2026.",
+    "abSternen": 3, "anzahl": 4, "breiteM": 10, "preis": 3000, "steigerung": 1.5, "gaesteJeGrundstueck": 2,
     "arten": {
       "wiese": { "preisfaktor": 1 },
       "altesHaus": { "preisfaktor": 0.8, "abriss": 800, "wartetage": 3 },

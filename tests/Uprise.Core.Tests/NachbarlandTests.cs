@@ -61,6 +61,22 @@ public class NachbarlandTests
     }
 
     [Fact]
+    public void Prueffall200_Bebautes_Nachbarland_bringt_Gaeste()
+    {
+        var w = Motel();
+        KaufenUndWarten(w);
+        KaufenUndWarten(w);
+        double je = w.Nachbarland.Regeln.GaesteJeGrundstueck;
+        double Gaeste(params Raum[] zimmer) => w.Nachbarland.Gaeste(zimmer);
+        Raum Zimmer(int von, bool imBau = false) => new(900 + von, "zimmer_einfach", von, von + 3, 0, ImBau: imBau);
+        Assert.True(je > 0);
+        Assert.Equal(0, Gaeste(Zimmer(26))); // eigenes Grundstück
+        Assert.Equal(0, Gaeste(Zimmer(30, imBau: true)));
+        Assert.Equal(je, Gaeste(Zimmer(30), Zimmer(33))); // je Grundstück einmal
+        Assert.Equal(2 * je, Gaeste(Zimmer(30), Zimmer(40)));
+    }
+
+    [Fact]
     public void Prueffall192_Jede_Art_kommt_vor_und_die_Reihenfolge_wechselt()
     {
         var folgen = Enumerable.Range(1, 20).Select(z => Motel(z).Nachbarland)

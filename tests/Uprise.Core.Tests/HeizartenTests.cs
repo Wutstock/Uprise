@@ -205,6 +205,21 @@ public class HeizartenTests
         Assert.Equal(3, w.Heizung.Posten(Jahreszeit.Sommer, new HashSet<int>(), 1).Sum(p => p.Betrag), 6); // feste Kosten auch im Sommer
     }
 
+    [Fact]
+    public void Prueffall201_Heizkoerper_bringt_Komfort_und_Preis_nur_wenn_er_laeuft()
+    {
+        var w = SpielsimulationTests.Motel(3);
+        var zimmer = w.Raumplan.Raeume.First(r => r.ArtId.StartsWith("zimmer"));
+        Assert.Equal((0.0, 0.0), w.Heizung.Zimmerplus(zimmer)); // Holzofen
+        double vorher = w.Gaeste.Markt.Aufpreis(zimmer);
+        var strom = zimmer with { Ofen = false, Heizkoerper = Heizkoerper.Strom };
+        w.Heizung.HeizkoerperWarm = _ => true;
+        Assert.Equal((Regeln.Strom.Komfort, Regeln.Strom.Preis), w.Heizung.Zimmerplus(strom));
+        Assert.Equal(vorher + Regeln.Strom.Preis, w.Gaeste.Markt.Aufpreis(strom), 6);
+        w.Heizung.HeizkoerperWarm = _ => false;
+        Assert.Equal((0.0, 0.0), w.Heizung.Zimmerplus(strom));
+    }
+
     /// <summary>Balance OF-023: laufende Kosten je Spieljahr (28 Tage, davon 14 Heiztage) für n belegte Zimmer, Zusatz-Hausmeister eingerechnet.</summary>
     private static double Jahreskosten(string art, int zimmer)
     {

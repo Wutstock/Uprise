@@ -11,7 +11,7 @@
     { "id": "router", "name": "Router", "plaetze": 1, "euro": 250, "medium": "strom", "leistung": 0, "kostenJeTag": 1, "forschung": "internet1",
       "verbrauchKw": 0.2, "bringt": "+ Internet (WLAN) im ganzen Haus",
       "_r39": "Norman 25.12.2026, R39-2 „Ja, Router, sonst Internet 0“: ein Router mit Strom versorgt das ganze Haus." },
-    { "id": "oelkessel", "name": "Ölkessel", "plaetze": 2, "euro": 450, "medium": "waerme", "leistung": 24, "kostenJeTag": 1, "forschung": "heizung_oel" },
+    { "id": "oelkessel", "name": "Ölkessel", "plaetze": 2, "euro": 300, "medium": "waerme", "leistung": 24, "kostenJeTag": 1, "forschung": "heizung_oel" },
     { "id": "gaskessel", "name": "Gaskessel mit Anschluss", "plaetze": 1, "euro": 1000, "medium": "waerme", "leistung": 40, "kostenJeTag": 2, "forschung": "heizung_gas" }
   ],
   "zimmerteile": [

@@ -47,6 +47,7 @@ Grundlage: `docs/Leyla_Inhalt/Konzept_Umgebungskarte.md`, Norman R43 (26.12.2026
 - Kaufen geht ab 3 Sternen. Einmal kommt dazu eine Meldung. Jeder Kauf bringt 10 m, höchstens viermal (30 m werden 70 m).
 - Größe und Preis: Norman R44-2 (26.12.2026) „Viermal 10 m, ab 3.000 €“ ✅.
 - Grundpreise: 3.000 €, 4.500 €, 6.750 €, 10.125 €. Freie Wiese zum vollen Preis. Altes Haus 20 % billiger, dazu 800 € Abriss und 3 Tage warten. Weicher Boden 30 % billiger, oben liegt überall Moor.
+- Steht auf dem Grundstück ein Gästezimmer, kommen etwa 2 Gäste mehr am Tag (Balance 26.12.2026, Annahme B-2 🟡, `docs/Leyla_Inhalt/Balance_Mehrere_Jahre.md`).
 - Unter den ersten drei Grundstücken ist jede Art einmal dabei. Die Reihenfolge ist je Karte verschieden.
 - Der neue Boden ist verdeckt wie der alte und lässt sich anbohren.
 - Passt neben dem Haus kein Parkplatz mehr hin, zeichnet die Karte ihn hinter dem Haus.
