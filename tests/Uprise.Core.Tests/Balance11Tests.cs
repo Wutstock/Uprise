@@ -72,6 +72,7 @@ public class Balance11Tests
         var (bisher, stark) = (laeufe[0], laeufe[1]);
         Assert.True(stark is { Einstuerze: 0, Pleite: false, Unversorgt: 0 });
         Assert.True(bisher.Zimmer <= 34 && stark.Zimmer >= 42, $"{bisher.Zimmer} und {stark.Zimmer} Zimmer");
-        Assert.True(stark.Ueberschuss > bisher.Ueberschuss + 1500, $"{bisher.Ueberschuss:0} und {stark.Ueberschuss:0} Euro");
+        // 216 (N-3, Norman 26.12.2026): Das hohe Haus lockt genug Gäste, damit sich der Ausbau lohnt (gemessen rund 12.000 € mehr).
+        Assert.True(stark.Ueberschuss > bisher.Ueberschuss + 6000, $"{bisher.Ueberschuss:0} und {stark.Ueberschuss:0} Euro");
     }
 }
