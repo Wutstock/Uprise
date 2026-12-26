@@ -215,7 +215,7 @@ public sealed partial class Spielwelt
             [Welt.Meilensteine.Gaeste] = Gaeste.Gaeste.Count,
             [Welt.Meilensteine.Zimmer] = Gaeste.ZimmerAnzahl,
             [Welt.Meilensteine.Sterne] = Bewertung.HalbeSterne,
-            [Welt.Meilensteine.Stockwerke] = Raumplan.Raeume.Count() == 0 ? 0 : Raumplan.Raeume.Max(r => r.Stockwerk) + 1,
+            [Welt.Meilensteine.Stockwerke] = Raumplan.Raeume.Any(r => !r.ImBau) ? Gaeste.HoechstesStockwerk + 1 : 0, // nur fertige, stehende Räume
             [Welt.Meilensteine.Kasse] = Kasse.Kontostand,
             [Welt.Meilensteine.Forschung] = Forschung.Fertig.Count,
             [Welt.Meilensteine.Sicher] = Kalender.Tag - LetzterEinsturzTag,

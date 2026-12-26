@@ -49,8 +49,8 @@ public partial class Hauptszene
         _kamera.Bewegt += () => { _ui.ZeigeZoom(_kamera.Faktor); _ansicht.QueueRedraw(); AusschnittMelden(); };
         _ui.TurmSprung += (x, y) => _kamera.Zentriere(Mass.ZuPixel(x, y));
         _ui.Infos.ZurStelle += (x, y) => { _kamera.Zentriere(Mass.ZuPixel(x, y)); _ansicht.Hervorheben(Mass.ZuPixel(x, y)); };
-        _bauwerk.Geaendert += Aktualisieren;
-        _welt.Raumplan.Geaendert += Aktualisieren;
+        _bauwerk.Geaendert += _buendel.Einmal(Aktualisieren);
+        _welt.Raumplan.Geaendert += _buendel.Einmal(Aktualisieren);
         _welt.Baufirma.Geaendert += () => { _ui.ZeigeBaustellen(_welt.Baufirma, _welt.Art); _ansicht.QueueRedraw(); };
         _ui.BauAbbrechen += AuftragAbbrechen;
         _ui.BauVerschieben += (id, platz) =>
@@ -69,7 +69,7 @@ public partial class Hauptszene
             LeitungenPruefen();
         };
         _welt.Leitungen.Geaendert += () => _ansicht.QueueRedraw();
-        _welt.Profil.Geaendert += () => _gaeste.Auffrischen(); // Paket Spezialisierung: Abzeichen und Firmendaten
+        _welt.Profil.Geaendert += _buendel.Einmal(_gaeste.Auffrischen); // Paket Spezialisierung: Abzeichen und Firmendaten
         // R41-1: ★ Erfolge oben; Klick holt die Belohnung ab.
         _welt.Belohnungen.Geaendert += () => _ui.Erfolge.Auffrischen(_welt.Belohnungen);
         _ui.Erfolge.Abholen += id => { if (_welt.Belohnungen.Abholen(id, _welt.Kalender.Tag) is { } text) _ui.Meldung(text); Aktualisieren(); };
@@ -131,7 +131,7 @@ public partial class Hauptszene
         neu.Vorschlag = () => _welt.NamensVorschlag(System.Random.Shared.Next());
         haupt.NeuesSpielGedrueckt += () => { haupt.Visible = false; neu.Zeigen(); };
         neu.ZurueckGedrueckt += () => { neu.Visible = false; haupt.Visible = true; };
-        neu.StartenGedrueckt += () => NeuesMotel(System.Random.Shared.Next(1, 1_000_000), neu.Schwierigkeit, neu.Hotelname, neu.FundamentGewaehlt);
+        neu.StartenGedrueckt += () => NeuesMotel(NeueStartzahl(), neu.Schwierigkeit, neu.Hotelname, neu.FundamentGewaehlt);
         haupt.SandkastenGedrueckt += () => { haupt.Visible = false; _welt.Sandkasten(); _speichern.NachNeuemSpiel(geladen: false); };
         haupt.WeiterspielenGedrueckt += () => { if (_speichern.NeuestenLaden()) haupt.Visible = false; };
         haupt.LadenGedrueckt += _speichern.FensterLaden;

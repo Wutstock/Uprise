@@ -243,7 +243,14 @@ public static class Probefoto
 
     private static async Task EingabeprobeUndEnde(Hauptszene szene, string? pfad)
     {
-        await Eingabeprobe.Ausfuehren(szene);
+        try { await Eingabeprobe.Ausfuehren(szene); }
+        catch (System.Exception ex)
+        {
+            // Ohne das bliebe die Probe still stehen: Niemand sieht den Fehler, das Spiel läuft endlos weiter.
+            GD.Print($"PRUEFUNG FEHLER: abgebrochen – {ex}");
+            szene.GetTree().Quit(1);
+            return;
+        }
         if (pfad is not null) await Aufnehmen(szene, pfad);
         else szene.GetTree().Quit();
     }

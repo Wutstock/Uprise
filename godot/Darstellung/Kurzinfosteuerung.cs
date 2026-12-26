@@ -11,6 +11,7 @@ namespace Uprise.Darstellung;
 internal sealed class Kurzinfosteuerung
 {
     private readonly Verweilen _verweilen = new();
+    private readonly Textspeicher _texte = new();
     private readonly Spielwelt _welt;
     private readonly Werkzeugkontext _k;
     private readonly Kurzinfokarte _karte;
@@ -30,6 +31,7 @@ internal sealed class Kurzinfosteuerung
         if (maus is not { } p)
         {
             _verweilen.Weiter(null, sekunden);
+            _texte.Vergessen();
             _karte.Verbergen();
             return;
         }
@@ -42,7 +44,8 @@ internal sealed class Kurzinfosteuerung
         {
             _verweilen.Weiter(amHaus ? "h" : "l" + leitung!.Id, sekunden);
             _karte.Zeigen(p.Bildschirm, _verweilen.Offen ? 1 : _verweilen.Fortschritt,
-                !_verweilen.Offen ? null : amHaus ? _welt.Auskunft.Hausanschluss() : _welt.Auskunft.Leitung(leitung!));
+                !_verweilen.Offen ? null : _texte.Holen(amHaus ? "h" : "l" + leitung!.Id, sekunden,
+                    () => amHaus ? _welt.Auskunft.Hausanschluss() : _welt.Auskunft.Leitung(leitung!)));
             return;
         }
         var teil = _k.TeilImBild(p);
@@ -53,10 +56,12 @@ internal sealed class Kurzinfosteuerung
         _verweilen.Weiter(ziel, sekunden);
         if (!_verweilen.Offen)
         {
+            _texte.Vergessen();
             _karte.Zeigen(p.Bildschirm, _verweilen.Fortschritt, null);
             return;
         }
-        string text = raum is not null ? Kurzinfotexte.Raum(_welt, raum, _ansicht()) : Kurzinfotexte.Bauteil(_welt, teil!);
+        string text = _texte.Holen(ziel + _ansicht(), sekunden,
+            () => raum is not null ? Kurzinfotexte.Raum(_welt, raum, _ansicht()) : Kurzinfotexte.Bauteil(_welt, teil!));
         _karte.Zeigen(p.Bildschirm, 1, text);
     }
 }

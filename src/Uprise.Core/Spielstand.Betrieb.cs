@@ -121,6 +121,9 @@ public static partial class Spielstand
         public int? NaechsteAbfuhr { get; set; }
         public Dictionary<int, int>? Ueberlastet { get; set; }
 
+        /// <summary>Räume, deren Ofen heute kalt bleibt; fehlt in Ständen vor dem 26.12.2026.</summary>
+        public List<int>? KalteOefen { get; set; }
+
         public static BetriebDto Von(Spielwelt w) => new()
         {
             Muell = w.Muell.Saecke,
@@ -129,10 +132,13 @@ public static partial class Spielstand
             Ueberlastet = w.Stimmungsfolgen.Tage.Count == 0 ? null : w.Stimmungsfolgen.Tage.OrderBy(e => e.Key).ToDictionary(e => e.Key, e => e.Value),
             Sauberkeit = w.Sauberkeit.Werte.Count == 0 ? null : w.Sauberkeit.Werte.OrderBy(e => e.Key).ToDictionary(e => e.Key, e => e.Value),
             Reinigungsfirma = w.Sauberkeit.FirmaGebucht ? null : false,
+            KalteOefen = w.Heizung.Kalt.Count == 0 ? null : w.Heizung.Kalt.OrderBy(id => id).ToList(),
         };
 
         public static void Laden(BetriebDto? dto, Spielwelt w)
         {
+            w.Heizung.KaltSetzen(dto?.KalteOefen ?? new()); // auch leer setzen: sonst bleiben die kalten Öfen des vorigen Spiels
+            w.Reinigung.Leeren();
             w.Sauberkeit.Leeren();
             w.Sauberkeit.FirmaGebucht = dto?.Reinigungsfirma ?? true;
             foreach (var (id, wert) in dto?.Sauberkeit ?? new()) w.Sauberkeit.Setzen(id, wert);

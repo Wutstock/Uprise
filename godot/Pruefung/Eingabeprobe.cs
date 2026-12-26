@@ -16,6 +16,7 @@ public static class Eingabeprobe
     public static async Task Ausfuehren(Hauptszene s)
     {
         Pruefe("Spiel startet in Pause", s.Zeit.Pausiert);
+        s.NeueStartzahl = () => 99; // jedes Mal dasselbe Grundstück und Wetter
         Tastenbelegung.Speichert = false; // T-109: Normans eigene Tasten bleiben
         Leistenort.Speichert = false; // Normans Wahl „Bauleiste rechts/unten“ bleibt
         Tonanlage.Speichert = false; // Normans Lautstärke bleibt
@@ -681,6 +682,9 @@ public static class Eingabeprobe
         await Taste(s, Key.Escape);
         Pruefe("Esc schließt die Verwaltung, nicht das Pause-Menü", !s.Ui.Verwaltung.Visible && !s.Ui.Pausemenue.Visible);
         await Klick(s, s.Ui.GeldMitte);
+        s.Ui.Verwaltung.Oeffnen(s.Welt, Verwaltung.BerichteReiter);
+        await Bild(s);
+        Pruefe("Reiter „Berichte“ sagt am Anfang, wann der erste kommt", s.Ui.Verwaltung.Text(Verwaltung.BerichteReiter).Contains("Noch kein Bericht"));
         s.Ui.Verwaltung.Oeffnen(s.Welt, Verwaltung.FinanzenReiter);
         await Bild(s);
         double vorKredit = s.Welt.Kasse.Kontostand;
@@ -708,6 +712,7 @@ public static class Eingabeprobe
         Pruefe("Knopf „Karte“ unten rechts öffnet die Karte, „Turm“ bleibt dort sichtbar", s.Ui.Karte.Visible && s.Ui.Leiste.KarteMitte.Y > 0);
         await Klick(s, s.Ui.Leiste.KarteMitte);
         Pruefe("Knopf „Turm“ führt zurück", !s.Ui.Karte.Visible);
+        Pruefe("Nach der Karte steht die Seitenleiste sofort wieder vollständig da", s.Ui.Seitenleiste.RubrikSichtbar(0));
         await Klick(s, s.Ui.Leiste.GruppeMitte(Baugruppe.Wege));
         Pruefe("Gruppe „Wege“ zeigt Treppe und Flur und wählt die Treppe", s.Ui.Leiste.Gruppe == Baugruppe.Wege
             && s.Ui.Leiste.WerkzeugSichtbar(Werkzeug.Treppe) && s.Ui.Leiste.WerkzeugSichtbar(Werkzeug.Flur)

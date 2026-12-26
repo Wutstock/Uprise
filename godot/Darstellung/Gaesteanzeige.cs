@@ -13,15 +13,16 @@ internal sealed class Gaesteanzeige
     private readonly Oberflaeche _ui;
     private readonly BauAnsicht _ansicht;
 
-    public Gaesteanzeige(Spielwelt welt, Oberflaeche ui, BauAnsicht ansicht)
+    public Gaesteanzeige(Spielwelt welt, Oberflaeche ui, BauAnsicht ansicht, Bildbuendel buendel)
     {
         _welt = welt;
         _ui = ui;
         _ansicht = ansicht;
-        welt.Gaeste.Geaendert += Auffrischen;
-        welt.Bewertung.Geaendert += Auffrischen;
-        welt.Raumplan.Geaendert += Auffrischen;
-        welt.Versorgung.Geaendert += VersorgungZeigen;
+        var auffrischen = buendel.Einmal(Auffrischen);
+        welt.Gaeste.Geaendert += auffrischen;
+        welt.Bewertung.Geaendert += auffrischen;
+        welt.Raumplan.Geaendert += auffrischen;
+        welt.Versorgung.Geaendert += buendel.Einmal(VersorgungZeigen);
         welt.Aussenanlagen.Geaendert += () => { Auffrischen(); ui.Karte.Auffrischen(); };
         ui.KarteGedrueckt += KarteUmschalten;
         ui.HaltestelleGewuenscht += () => Melden(welt.Aussenanlagen.HaltestelleBauen(out var grund), grund,

@@ -83,6 +83,9 @@ public sealed partial class Gaestesystem
             .Select(g => g.GastId).Distinct().ToList();
         int restaurant = fertig.Count(ergebnis.ImRestaurant.Contains), imbiss = fertig.Count - restaurant;
         var schon = EssenGebucht.Tag == tag ? EssenGebucht : (Tag: tag, Imbiss: 0, Restaurant: 0);
+        // Wird ein Imbiss mitten am Tag abgerissen, fallen seine Gäste aus der Rechnung. Schon Bezahltes bleibt bezahlt.
+        imbiss = Math.Max(imbiss, schon.Imbiss);
+        restaurant = Math.Max(restaurant, schon.Restaurant);
         EssenGebucht = (tag, imbiss, restaurant);
         int neuImbiss = imbiss - schon.Imbiss, neuRestaurant = restaurant - schon.Restaurant;
         double faktor = Forschungsfaktor("imbiss");
