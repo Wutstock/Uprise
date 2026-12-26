@@ -66,6 +66,6 @@ Grundlage: `docs/Leyla_Inhalt/Konzept_Umgebungskarte.md`, Norman R43 (26.12.2026
 ## 5. Annahmen des Teams
 
 - K-1 ✅ Norman R44-1 (26.12.2026) „Erst rechts, links später“. Links ist ein eigener späterer Schritt, weil dafür alte Spielstände umgerechnet werden.
-- K-2 🟡 Ältere Spielstände beginnen mit dem Umkreis von 4 km. Frühere Gästenächte zählen nicht nach.
-- K-3 🟡 Es ist immer nur ein Ausflug unterwegs.
-- K-4 🟡 Ist noch kein Premiumgast freigeschaltet, lässt sich der Flughafen trotzdem anbinden. Die Tafel warnt, dass noch niemand kommt.
+- K-2 ✅ (Norman 26.12.2026 „Ja, alle drei so lassen“) Ältere Spielstände beginnen mit dem Umkreis von 4 km. Frühere Gästenächte zählen nicht nach.
+- K-3 ✅ (Norman 26.12.2026 „Ja, alle drei so lassen“) Es ist immer nur ein Ausflug unterwegs.
+- K-4 ✅ (Norman 26.12.2026 „Ja, alle drei so lassen“) Ist noch kein Premiumgast freigeschaltet, lässt sich der Flughafen trotzdem anbinden. Die Tafel warnt, dass noch niemand kommt.

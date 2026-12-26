@@ -34,8 +34,8 @@ Die Fotos haben gezeigt, dass sich oben im Bild mehreres überdeckte.
 
 ## 5. Annahmen des Teams
 
-- U-1 🟡 „Verformung“ steht im Motel in der Statik-Legende statt in der oberen Leiste.
-- U-2 🟡 Die Größe der Übersicht gilt für den PC und nicht für den einzelnen Spielstand.
+- U-1 ✅ (Norman 26.12.2026 „Ja, beide so lassen“) „Verformung“ steht im Motel in der Statik-Legende statt in der oberen Leiste.
+- U-2 ✅ (Norman 26.12.2026 „Ja, beide so lassen“) Die Größe der Übersicht gilt für den PC und nicht für den einzelnen Spielstand.
 
 ## 6. Noch offen
 
