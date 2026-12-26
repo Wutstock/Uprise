@@ -19,8 +19,9 @@ Grundlage: Kurzkonzept Leyla (`docs/Leyla_Inhalt/Konzept_Heizarten.md`), Norman 
 | | Holz | Öl | Gas | Strom |
 |---|---|---|---|---|
 | Forschung | – | 20 FP, 300 € | 30 FP, 500 € | 35 FP, 600 € |
-| Anschaffung | 40 € je Zimmer | Kessel 450 €, Tank 150 € | 1.000 € mit Anschluss | – |
+| Anschaffung | 40 € je Zimmer | Kessel 300 € (bis 26.12.2026: 450 €), Tank 150 € | 1.000 € mit Anschluss | – |
 | Heizkörper je Zimmer | – | 30 € | 30 € | 60 € |
+| Läuft er: Komfort, Zimmerpreis | – | +3, +3 € | +3, +3 € | +3, +3 € |
 | Reicht für | 1 Zimmer | 12 Zimmer | 20 Zimmer | 1 Zimmer |
 | Je belegtem Zimmer und Heiztag | 1,00 € | 0,90 € | 0,60 € | 2,00 € |
 | Fest am Tag | – | 1 € | 2 € | – |
@@ -40,6 +41,7 @@ Laufende Kosten je Spieljahr (28 Tage, davon 14 Heiztage), alle Zimmer belegt. B
 
 - Bis 12 Zimmer lohnt sich der Umstieg nicht über das Geld. Ab 13 Zimmern spart er den zweiten Hausmeister.
 - Leylas erste Werte (Öl 1,20 €, Gas 0,80 €) waren teurer als Holz. Öl kostet jetzt 0,90 €, Gas 0,60 €.
+- **Nachtrag 26.12.2026, mit dem Testspieler gemessen** (`docs/Leyla_Inhalt/Balance_Mehrere_Jahre.md`): Der zweite Hausmeister fällt im Spiel nicht weg, weil er schon wegen der Raumzahl nötig ist. Darum bringt ein laufender Heizkörper jetzt Komfort und einen höheren Zimmerpreis.
 - Grenze der Rechnung: Sie ist eine Kostenrechnung, kein Lauf mit dem Testspieler. Strombedarf, Lage der Zimmer und Zimmerbrände sind nicht eingerechnet.
 
 ## 4. Bausteine

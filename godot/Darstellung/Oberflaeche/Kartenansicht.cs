@@ -434,6 +434,7 @@ public partial class Kartenansicht : Control
             Uprise.Core.Umgebung.Nachbarart.WeicherBoden => T("Weicher Boden, deshalb billiger. Oben liegt überall Moor, dein Bau braucht hier tiefe Fundamente."),
             _ => T("Freie Wiese. Du kannst sofort bauen."),
         } + "\n" + T("Dein Grundstück wächst nach rechts von {0} auf {1} m.", Breite, Breite + n.BreiteM)
+            + "\n" + T("Stehen dort Gästezimmer, fällt dein Haus mehr auf: etwa {0:0.#} Gäste mehr am Tag.", land.Regeln.GaesteJeGrundstueck)
             + (land.GenugSterne ? "" : "\n" + T("Der Nachbar verkauft erst ab {0} Sternen.", land.Regeln.AbSternen));
         _bauen.Text = land.FreiAbTag is { } tag ? T("Fertig an Tag {0}", tag) : T("Kaufen ({0})", Mass.Euro(n.Gesamt));
         _bauen.Disabled = land.FreiAbTag is not null || !land.GenugSterne;

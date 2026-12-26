@@ -79,7 +79,7 @@ public sealed partial class Spielwelt
         Versorgung.Geaendert += Raumplan.WegeNeu;
         Raumplan.Erforscht = id => Art != Spielart.Motel || Forschung.Erforscht(id);
         Raumplan.ForschungName = id => Forschung.Regeln.Finde(id)?.Name ?? id;
-        Gaeste.Markt.Aufpreis = r => Einbauten.Zimmerplus(r.Id).Preis + Gaeste.Regeln.Aussicht.Euro(r); // 0.9 Teil D: Aussicht
+        Gaeste.Markt.Aufpreis = r => Einbauten.Zimmerplus(r.Id).Preis + Heizung!.Zimmerplus(r).Preis + Gaeste.Regeln.Aussicht.Euro(r); // 0.9 Teil D: Aussicht
         Betriebskosten.Versorgung = Versorgung;
         Gaeste.OhneStromFaktor = versorgungsregeln.RezeptionOhneStrom;
         Heizung = new Heizung(Heizregeln.Standard(), Raumplan);
@@ -123,6 +123,7 @@ public sealed partial class Spielwelt
             : Raumklima.Gesundheit(r, SchmutzFuerGast(r), Muell.Stinkt(r, Kalender.Jahreszeit));
         Gaeste.Komfortabzug = r => (Art != Spielart.Motel ? 0 : Waerme.Komfortabzug(r, Kalender.Jahreszeit) - Raumklima.Fensterbonus(r) + SchmutzFuerGast(r))
             - Einbauten.Zimmerplus(r.Id).Komfort // aufgerüstete Zimmerteile (0.8 Teil C)
+            - Heizung.Zimmerplus(r).Komfort // Heizkörper statt Holzofen
             - Gaeste.Regeln.Aussicht.Komfort(r) // Aussicht (0.9 Teil D)
             - (Parkservice ? Gaeste.Regeln.Tiefgarage.ParkserviceKomfort : 0) // Welt und Untergrund Teil E
             - (Art == Spielart.Motel && Skylobby is not null ? Skylobby.Komfort(r) : 0); // Skylobby (Norman R32)
@@ -158,7 +159,8 @@ public sealed partial class Spielwelt
         Reklame.HatStrom = r => Versorgung.HatStrom(r);
         Reklame.GrundstueckBreiteM = () => Bauwerk.Grundstueck.BreiteMeter;
         Reklame.Geaendert += Versorgung.Auffrischen;
-        Gaeste.Reklamegaeste = () => Art == Spielart.Motel ? Reklame.Gaeste : 0;
+        Gaeste.Reklamegaeste = () => Art != Spielart.Motel ? 0 : Reklame.Gaeste
+            + Nachbarland.Gaeste(Raumplan.Raeume.Where(r => Raumplan.Katalog[r.ArtId].IstZimmer)); // breites Haus fällt auf
         // Neue Gästeklassen (R39-1) und Internet (R39-2), Bauplan Gästeklassen.
         Klassen = new Klassenfreischaltung(Gaeste.Regeln, Raumplan);
         Gaeste.Ortsgaeste = z => Art != Spielart.Motel ? Array.Empty<Ortsgaeste>()

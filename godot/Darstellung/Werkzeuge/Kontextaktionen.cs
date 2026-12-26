@@ -141,10 +141,14 @@ internal sealed class Kontextaktionen
                 if (!_k.Baufirma.HeizkoerperEinbauen(raum.Id, art, regeln, out var grund)) _k.Ui.Meldung(grund ?? T("Geht nicht."), fehler: true);
                 _k.Aktualisieren();
             }, Tipp: gesperrt ?? (art == Heizkoerper.Rohr
-                ? T("Braucht ein Heizungsrohr zum Kessel ({0} kW). Ersetzt den Holzofen, sobald er fertig ist; kein Holz und kein Nachlegen mehr.", koerper.Kw)
-                : T("Braucht {0} kW Strom, aber kein Rohr und keinen Kessel. Kostet {1} je Heiztag und Zimmer.", koerper.Kw, Mass.Euro(koerper.EuroJeHeiztag))));
+                ? T("Braucht ein Heizungsrohr zum Kessel ({0} kW). Ersetzt den Holzofen, sobald er fertig ist; kein Holz und kein Nachlegen mehr.", koerper.Kw) + Zimmerplus(koerper)
+                : T("Braucht {0} kW Strom, aber kein Rohr und keinen Kessel. Kostet {1} je Heiztag und Zimmer.", koerper.Kw, Mass.Euro(koerper.EuroJeHeiztag)) + Zimmerplus(koerper)));
         }
     }
+
+    /// <summary>Was der Heizkörper dem Zimmer bringt, als zweite Zeile im Tipp (Balance 26.12.2026).</summary>
+    private static string Zimmerplus(Uprise.Core.Versorgung.Heizkoerperart k) =>
+        "\n" + T("Läuft er, hat das Zimmer Komfort +{0:0} und kostet {1} mehr je Nacht.", k.Komfort, Mass.Euro(k.Preis));
 
     /// <summary>Text des Knopfs im Infofenster (T-170); null = hier gibt es nichts einzubauen.</summary>
     public static string? EinbauKnopf(Spielwelt w, Raum raum) =>

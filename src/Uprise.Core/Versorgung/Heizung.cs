@@ -6,8 +6,10 @@ using static Uprise.Core.Texte.Sprache;
 
 namespace Uprise.Core.Versorgung;
 
-/// <summary>Ein Heizkörper (Paket Heizarten): Preis, Wärmebedarf am Rohr oder Strombedarf, Verbrauch je Heiztag (nur elektrisch).</summary>
-public sealed record Heizkoerperart(string Name, double Euro, string Forschung, double Kw, double EuroJeHeiztag = 0);
+/// <summary>Ein Heizkörper (Paket Heizarten): Preis, Wärmebedarf am Rohr oder Strombedarf, Verbrauch je Heiztag (nur elektrisch),
+/// Komfort und Aufschlag auf den Zimmerpreis gegenüber dem Holzofen.</summary>
+public sealed record Heizkoerperart(string Name, double Euro, string Forschung, double Kw, double EuroJeHeiztag = 0,
+    double Komfort = 0, double Preis = 0);
 
 /// <summary>Ein Kessel im Technikraum: Einbau-ID, Brennstoff je Zimmer und Heiztag, Raumart, ohne die er nicht läuft (Öltank).</summary>
 public sealed record Kesselart(string Id, double EuroJeHeiztag, string? BrauchtRaum = null);
@@ -135,6 +137,10 @@ public sealed class Heizung
 
     /// <summary>Kommt beim Heizkörper Wärme (Rohr) oder Strom an? Setzt die Spielwelt.</summary>
     public Func<Raum, bool> HeizkoerperWarm { get; set; } = _ => false;
+
+    /// <summary>Kein Ruß, kein Nachlegen im Zimmer: Ein Heizkörper, der läuft, bringt Komfort und einen höheren Zimmerpreis, das ganze Jahr.</summary>
+    public (double Komfort, double Preis) Zimmerplus(Raum r) => r.Heizkoerper != Heizkoerper.Keiner && HeizkoerperWarm(r)
+        ? (Regeln.Koerper(r.Heizkoerper).Komfort, Regeln.Koerper(r.Heizkoerper).Preis) : (0, 0);
 
     /// <summary>Brennstoff je Zimmer und Heiztag der laufenden Kessel (nach Leistung gemischt); setzt die Spielwelt.</summary>
     public Func<double> BrennstoffJeZimmer { get; set; } = () => 0;

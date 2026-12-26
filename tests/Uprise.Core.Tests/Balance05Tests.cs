@@ -136,7 +136,7 @@ public class Balance05Tests
 
         private void Oefen()
         {
-            foreach (var r in _w.Raumplan.Raeume.Where(r => !r.Ofen && _w.Heizung.BrauchtWaerme(r.ArtId)).ToList())
+            foreach (var r in _w.Raumplan.Raeume.Where(r => !r.Ofen && r.Heizkoerper == Heizkoerper.Keiner && _w.Heizung.BrauchtWaerme(r.ArtId)).ToList())
                 if (Leisten(_w.Heizung.Regeln.EinbauEuro)) _w.Baufirma.Ofen(r.Id, _w.Heizung.Regeln, out _);
         }
     }

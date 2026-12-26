@@ -31,7 +31,7 @@ public class Balance09Tests
     }
 
     /// <summary>Spieler 0.9: wie 0.8, forscht nach Mauerwerk Elektrik 1 und Aufzug 1; der Aufzug wartet auf seine Forschung.</summary>
-    private sealed class Spieler09
+    internal sealed class Spieler09
     {
         private readonly Spielwelt _w;
         private readonly Balance08Tests.Spieler08 _s;
@@ -69,6 +69,9 @@ public class Balance09Tests
         /// anderen Wände). Der Spieler setzt je Stockwerk eine bei 15 m und legt von dort Strom und Wasser in jede Stockwerksdecke.</summary>
         internal const int SteigM = 15;
 
+        /// <summary>Ab diesem Stockwerk versorgt ein eigener Strang den Strom (Langzeitspieler): die Steigleitung dorthin bleibt weg.</summary>
+        public int? OhneSteigleitungStrom;
+
         public double LeitungsEuro;
         private int _iwVersuche;
 
@@ -97,7 +100,8 @@ public class Balance09Tests
                     // Steigleitung in der Installationswand ein Stockwerk hoch, dann in der Decke nach rechts und links.
                     var fuss = new Punkt(SteigM * vier, unten);
                     var kopf = new Punkt(SteigM * vier, y);
-                    var stuecke = new List<(Punkt A, Punkt B)> { (fuss, kopf) };
+                    var stuecke = new List<(Punkt A, Punkt B)>();
+                    if (m != Medium.Strom || k != OhneSteigleitungStrom) stuecke.Add((fuss, kopf));
                     foreach (int ziel in new[] { raeume.Max(r => r.BisM), raeume.Min(r => r.VonM) })
                         if (ziel != SteigM) stuecke.Add((kopf, new Punkt(ziel * vier, y)));
                     foreach (var (pa, pb) in stuecke)

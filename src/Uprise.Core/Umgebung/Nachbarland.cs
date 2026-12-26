@@ -106,6 +106,16 @@ public sealed class Nachbarland
     private void Freigeben() => _grundstueck.Erweitern(_boden.Nachbar(_grundstueck.BreiteMeter, _regeln.BreiteM,
         _grundstueck.Boden.Startzahl, Gekauft, Art(Gekauft) == Nachbarart.WeicherBoden));
 
+    /// <summary>
+    /// Ein breites Haus fällt an der Straße auf, wie ein hoher Turm (R27): zusätzliche Zufallsgäste am Tag je Nachbargrundstück,
+    /// auf dem ein benutzbares Gästezimmer steht. Ohne das lohnte sich Land im Langzeitlauf nicht (Balance 26.12.2026).
+    /// </summary>
+    public double Gaeste(IEnumerable<Raum> gaestezimmer)
+    {
+        int rechts = _grundstueck.BreiteMeter, eigen = rechts - (FreiAbTag is null ? Gekauft : Gekauft - 1) * _regeln.BreiteM;
+        return _regeln.GaesteJeGrundstueck * gaestezimmer.Where(r => r.Benutzbar && r.VonM >= eigen).Select(r => (r.VonM - eigen) / _regeln.BreiteM).Distinct().Count();
+    }
+
     public Nachbarstand Stand => new(Gekauft, FreiAbTag, _gemeldet);
 
     /// <summary>Spielstand übernehmen; null = neues Spiel oder ein Stand von vor den Nachbargrundstücken.</summary>

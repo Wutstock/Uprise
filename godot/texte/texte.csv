@@ -818,6 +818,7 @@ Los geht's;
 Lärm;
 Lärmquelle;
 Lässt sich nicht ausstellen;
+Läuft er, hat das Zimmer Komfort +{0:0} und kostet {1} mehr je Nacht.;
 Löhne;
 "Material wählen, dann ein fertiges Bauteil anklicken: Es wird in diesem Material neu gebaut.
 Kosten: neues Teil minus die Hälfte des alten. Die Statik rechnet vorher nach – bricht danach etwas, geht es nicht.";
@@ -1054,6 +1055,7 @@ grün unter 70 %, gelb bis 85 %, orange bis 100 %, rot = überlastet.";
 Statik-Ansicht;
 Statik: Wie viel Kraft braucht jedes Teil?;
 Statik: nicht berechenbar;
+Stehen dort Gästezimmer, fällt dein Haus mehr auf: etwa {0:0.#} Gäste mehr am Tag.;
 "Steht ohne Fundament auf dem Boden.
 ";
 Steht schon in der Warteschlange.;

@@ -11,10 +11,10 @@
   "nachlegenMinuten": 10,
   "hausmeisterMinutenJeTag": 120,
   "feuer": { "chance": 0.003, "chanceAlt": 0.01, "altUnter": 0.4, "nebenHolzlager": 0.002, "zustandMinus": 0.2 },
-  "_heizarten": "Paket Heizarten (Norman 26.12.2026, OF-023): Startwerte Leyla. kw = Wärme am Rohr bzw. Strom, euroJeHeiztag je belegtem Zimmer.",
+  "_heizarten": "Paket Heizarten (Norman 26.12.2026, OF-023): Startwerte Leyla. komfort/preis: wie eine Aufrüststufe, Balance über 6 Jahre 26.12.2026. kw = Wärme am Rohr bzw. Strom, euroJeHeiztag je belegtem Zimmer.",
   "heizkoerper": {
-    "rohr": { "name": "Heizkörper", "euro": 30, "forschung": "heizung_oel", "kw": 2 },
-    "strom": { "name": "Elektroheizkörper", "euro": 60, "forschung": "heizung_strom", "kw": 1, "euroJeHeiztag": 2.0 }
+    "rohr": { "name": "Heizkörper", "euro": 30, "forschung": "heizung_oel", "kw": 2, "komfort": 3, "preis": 3 },
+    "strom": { "name": "Elektroheizkörper", "euro": 60, "forschung": "heizung_strom", "kw": 1, "euroJeHeiztag": 2.0, "komfort": 3, "preis": 3 }
   },
   "kessel": [
     { "id": "oelkessel", "euroJeHeiztag": 0.9, "brauchtRaum": "oeltank" },
