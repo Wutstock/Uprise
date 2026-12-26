@@ -14,6 +14,6 @@
     { "id": "versorgung", "text": "Der neue Raum braucht Strom und Wasser, sonst will da keiner wohnen. Halte T gedrückt und wähle Versorgung: Da siehst du, wo Leitungen fehlen." },
     { "id": "winter", "text": "Bald wird's kalt! Im Herbst und Winter braucht jedes Zimmer einen Holzofen, und ich lege nach – aber mehr als 12 Öfen am Tag schaff ich allein nicht." },
     { "id": "preise", "text": "Buchhaltung ist durch! Jetzt kannst du die Zimmerpreise selbst setzen: Verwaltung, Reiter Preise. Zu teuer vertreibt aber die Gäste." },
-    { "id": "mehrgaeste", "text": "Viele Zimmer stehen leer. Mehr Gäste kommen mit einem Parkplatz oder einer größeren Bushaltestelle (Taste M, Karte). Und je höher unser Haus, desto mehr Leute sehen es von weitem." }
+    { "id": "mehrgaeste", "text": "Viele Zimmer stehen leer. Mehr Gäste kommen mit einem Parkplatz oder einer größeren Bushaltestelle (Taste M, Karte). Und je höher unser Haus, desto mehr Leute sehen es von weitem, ab dem 5. Stock sogar viel mehr." }
   ]
 }

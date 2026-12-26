@@ -152,11 +152,21 @@ public sealed class Gaesteregeln
         /// <see cref="TurmAbStockwerk"/> mehr Zufallsgäste am Tag, höchstens <see cref="TurmHoechstens"/>.</summary>
         public int TurmAbStockwerk { get; set; } = 2;
         public double TurmJeStockwerk { get; set; } = 0.5;
-        public double TurmHoechstens { get; set; } = 3;
+        public double TurmHoechstens { get; set; } = 15;
+
+        /// <summary>N-3 (Norman 26.12.2026): Ein echtes Hochhaus lockt mehr Gäste – ab diesem Stockwerk zählt jedes
+        /// <see cref="TurmHochJeStockwerk"/> statt <see cref="TurmJeStockwerk"/>.</summary>
+        public int TurmHochAbStockwerk { get; set; } = 5;
+        public double TurmHochJeStockwerk { get; set; } = 2.5;
 
         /// <summary>Zusätzliche Zufallsgäste am Tag für ein Haus bis zu diesem Stockwerk (0 = Erdgeschoss).</summary>
-        public double Turmgaeste(int hoechstesStockwerk) =>
-            Math.Min(TurmHoechstens, Math.Max(0, hoechstesStockwerk - TurmAbStockwerk + 1) * TurmJeStockwerk);
+        public double Turmgaeste(int hoechstesStockwerk)
+        {
+            int hoch = Math.Max(0, hoechstesStockwerk - TurmHochAbStockwerk + 1);
+            int niedrig = Math.Max(0, hoechstesStockwerk - TurmAbStockwerk + 1 - hoch);
+            return Math.Min(TurmHoechstens, niedrig * TurmJeStockwerk + hoch * TurmHochJeStockwerk);
+        }
+
         public List<double> Bewertung { get; set; } = new() { 0.6, 0.8, 1.0, 1.25, 1.5 };
         public List<double> Jahreszeit { get; set; } = new() { 1.0, 1.3, 0.9, 0.6 };
     }

@@ -11,14 +11,26 @@ public class Stufe09bTests
     private static string Stock09() => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Spielstaende", "stock_09.json"));
 
     [Fact]
-    public void Turm_bringt_ab_dem_2_Stock_mehr_Zufallsgaeste_hoechstens_3()
+    public void Turm_bringt_ab_dem_2_Stock_mehr_Zufallsgaeste()
     {
         var a = Gaesteregeln.Standard().Anreise;
         Assert.Equal(0, a.Turmgaeste(0));
         Assert.Equal(0, a.Turmgaeste(1));
         Assert.Equal(0.5, a.Turmgaeste(2));
         Assert.Equal(1.5, a.Turmgaeste(4));
-        Assert.Equal(3, a.Turmgaeste(20));
+    }
+
+    /// <summary>N-3 (Norman 26.12.2026): Bis zum 4. Stock bleibt alles wie bisher, ab dem 5. zählt jedes Stockwerk fünfmal so viel.</summary>
+    [Fact]
+    public void Prueffall215_Hochhaus_ab_dem_5_Stock_lockt_deutlich_mehr_Gaeste()
+    {
+        var a = Gaesteregeln.Standard().Anreise;
+        Assert.Equal(1.5, a.Turmgaeste(4));
+        Assert.Equal(4, a.Turmgaeste(5));
+        Assert.Equal(6.5, a.Turmgaeste(6));
+        Assert.Equal(14, a.Turmgaeste(9));
+        Assert.Equal(15, a.Turmgaeste(10));
+        Assert.Equal(15, a.Turmgaeste(40));
     }
 
     [Fact]
@@ -28,7 +40,7 @@ public class Stufe09bTests
         double Schnitt(int stockwerk) => Enumerable.Range(1, 400)
             .Average(t => anreise.Plan(7, t, Jahreszeit.Fruehling, 3, 0, 0, null, stockwerk).Count);
         double flach = Schnitt(1), hoch = Schnitt(6);
-        Assert.InRange(hoch - flach, 2.0, 3.0); // +2,5 Zufallsgäste am Tag (Bewertung 3 = Faktor 1)
+        Assert.InRange(hoch - flach, 6.0, 7.0); // N-3: im 6. Stock +6,5 Zufallsgäste am Tag (Bewertung 3 = Faktor 1)
     }
 
     [Fact]
