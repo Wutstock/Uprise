@@ -43,6 +43,6 @@ Die Regelfehler haben Prüffälle in `CodePruefungTests.cs`; mit dem alten Stand
 | # | Status | Befund | Vorschlag |
 |---|---|---|---|
 | E-01 | 🔴 | Um Mitternacht ruckelt es bei großen Türmen noch einmal kurz | Erst genau messen, was so lange dauert, dann dort Ergebnisse merken |
-| E-02 | 🔴 | Die Belohnung „mehr Gäste“ verliert einen Tag: Am Abholtag sind die Gäste schon geplant | Ab dem nächsten Tag zählen (Spielregel, Norman entscheidet) |
+| E-02 | ✅ | Die Belohnung „mehr Gäste“ verliert einen Tag: Am Abholtag sind die Gäste schon geplant | Zählt ab dem nächsten Tag (Norman 26.12.2026) |
 | E-03 | 🔴 | Ein von Hand verfälschter Spielstand (doppelte Raumnummer) bricht mitten im Laden ab | Räume vor dem Laden prüfen, wie heute schon die Bauteile |
 | E-04 | 🔴 | Baut man neben ein Wandschild oder über eine Dachschrift, bleibt das Schild; es prüft den Platz nur beim Aufhängen (im Code gelesen, nicht im Spiel gesehen) | Schild beim Bauen abnehmen und Abrisswert gutschreiben |

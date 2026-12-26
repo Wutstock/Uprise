@@ -17,6 +17,9 @@ public sealed record Boost(string Art, double Prozent, int BisTag);
 /// </summary>
 public sealed class Belohnungen
 {
+    /// <summary>Art des Boosts, der mehr Gäste anreisen lässt.</summary>
+    private const string GaesteBoost = "gaeste";
+
     private readonly Action<string, double> _geld;
     private readonly Action<double> _fp;
     private readonly List<WartendeBelohnung> _wartend = new();
@@ -45,7 +48,13 @@ public sealed class Belohnungen
     }
 
     /// <summary>Abholen (Klick im ★-Abzeichen); gibt den Text für die kurze Rückmeldung zurück, null wenn es nichts gab.</summary>
-    public string? Abholen(string meilensteinId, int heute)
+    /// <remarks>
+    /// Die Gäste von heute sind um Mitternacht schon geplant. „Mehr Gäste“ zählt darum ab morgen, sonst ginge ein Tag
+    /// verloren (Norman 26.12.2026). Forschung wirkt sofort.
+    /// </remarks>
+    public string? Abholen(string meilensteinId, int heute) => Einloesen(meilensteinId, heute, ersterGaestetag: heute + 1);
+
+    private string? Einloesen(string meilensteinId, int heute, int ersterGaestetag)
     {
         var w = _wartend.FirstOrDefault(x => x.MeilensteinId == meilensteinId);
         if (w is null) return null;
@@ -56,7 +65,8 @@ public sealed class Belohnungen
         if (b.Boost is { } art && b.Tage > 0)
         {
             var alt = _boosts.FirstOrDefault(x => x.Art == art);
-            int bis = Math.Max(alt?.BisTag ?? 0, heute - 1) + b.Tage;
+            int erster = art == GaesteBoost ? ersterGaestetag : heute;
+            int bis = Math.Max(alt?.BisTag ?? 0, erster - 1) + b.Tage;
             if (alt is not null) _boosts.Remove(alt);
             _boosts.Add(new Boost(art, Math.Max(alt?.Prozent ?? 0, b.Prozent), bis));
         }
@@ -74,7 +84,8 @@ public sealed class Belohnungen
     public void NeuerTag(int heute, List<Meldung> meldungen)
     {
         foreach (var w in _wartend.Where(w => heute - w.Tag >= Meilensteine.AbholenNachTagen).ToList())
-            if (Abholen(w.MeilensteinId, heute) is { } text) meldungen.Add(new Meldung(Meldungsart.Hinweis, text));
+            if (Einloesen(w.MeilensteinId, heute, ersterGaestetag: heute) is { } text) // heute wird gleich danach geplant
+                meldungen.Add(new Meldung(Meldungsart.Hinweis, text));
         if (_boosts.RemoveAll(b => b.BisTag < heute) > 0) Geaendert?.Invoke();
     }
 

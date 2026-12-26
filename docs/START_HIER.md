@@ -26,6 +26,6 @@
 - **Volldurchsicht:** alle 10 Arbeitstage oder am Ende jeder Stufe. Ergebnis unten eintragen.
 
 ## Letzte Volldurchsicht
-- 26.12.2026: Durchsicht auf Fehler und Tempo, sieben Fehler und vier Bremsen behoben → `Felix_Technik/Code-Pruefung_2026-12-26.md` (offen: E-01 bis E-04).
+- 26.12.2026: Durchsicht auf Fehler und Tempo, sieben Fehler und vier Bremsen behoben → `Felix_Technik/Code-Pruefung_2026-12-26.md` (offen: E-01, E-03, E-04).
 - 22.12.2026, Ende Stufe 0.9: Code-Prüfung mit Abgleich gängiger Standards → `Felix_Technik/Code-Pruefung_Stufe_0_9.md` (D-01 bis D-06 bis 24.12.2026 erledigt).
 - Ältere: keine eigene Volldurchsicht (die erste fiel zwischen Stufe 0.5 und 0.9 aus).
