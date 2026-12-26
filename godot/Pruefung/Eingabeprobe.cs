@@ -404,7 +404,11 @@ public static class Eingabeprobe
         await Klick(s, s.Ui.Seitenleiste.RubrikMitte(0));
         await Bild(s, 40);
         Pruefe("Ton: Knopf klickt, Wind läuft leise", s.Tonanlage.Gespielt.Contains("klick") && s.Tonanlage.Pegel("wind") > 0);
-        Pruefe("Musik: Stück passend zur Stunde läuft (R37)", s.Tonanlage.LaufendesStueck == new Uprise.Core.Ton.Musikwahl(Uprise.Core.Ton.Tonregeln.Standard().Musik!).Stueck(s.Welt.Kalender.Stunde));
+        // Musikwechsel und Überblenden laufen nach echter Zeit, nicht nach Bildern: darauf warten statt eine feste Bildzahl.
+        string stueck = new Uprise.Core.Ton.Musikwahl(Uprise.Core.Ton.Tonregeln.Standard().Musik!).Stueck(s.Welt.Kalender.Stunde);
+        var musikUhr = System.Diagnostics.Stopwatch.StartNew();
+        while (s.Tonanlage.LaufendesStueck != stueck && musikUhr.Elapsed.TotalSeconds < 30) await Bild(s);
+        Pruefe("Musik: Stück passend zur Stunde läuft (R37)", s.Tonanlage.LaufendesStueck == stueck);
         int gesamtVorher = s.Tonanlage.Prozent(Tonanlage.Gesamt);
         s.Ui.Optionen.Ton[Tonanlage.Gesamt].Value = 0;
         Pruefe("Ton: Regler „Gesamt“ auf 0 % schaltet stumm", AudioServer.IsBusMute(AudioServer.GetBusIndex(Tonanlage.Gesamt)) && s.Ui.Optionen.Ton.Count == 4); // Gesamt, Effekte, Umgebung, Musik (R37)
