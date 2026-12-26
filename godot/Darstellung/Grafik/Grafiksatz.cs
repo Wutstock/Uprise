@@ -58,6 +58,10 @@ public sealed class Grafiksatz
         return teile;
     }
 
+    /// <summary>Bild der Raumart, mit Heizkörper statt Holzofen, wenn es das gibt (Paket Heizarten, 26.12.2026).</summary>
+    public string Raumbild(string artId, bool heizkoerper) =>
+        heizkoerper && _v.Raeume.ContainsKey(artId + "_heizkoerper") ? artId + "_heizkoerper" : artId;
+
     public int Varianten => _v.Varianten;
 
     /// <summary>Einrichtungen einer Raumart (Gästezimmer seit R41-2: 4, sonst <see cref="Varianten"/>).</summary>

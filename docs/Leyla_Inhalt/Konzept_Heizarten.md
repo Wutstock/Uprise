@@ -33,7 +33,7 @@ Alle Zahlen sind Vorschläge. Sie werden vor der Übergabe mit dem Testspieler n
 | Heizkörper je Zimmer | – | 30 € | 30 € | 60 € |
 | Plätze im Technikraum | – | 2 | 1 | – |
 | Reicht für | 1 Zimmer | 12 Zimmer | 20 Zimmer | 1 Zimmer |
-| Verbrauch je Zimmer und Heiztag | 1,00 € | 1,20 € | 0,80 € | 2,00 € und 1 kW |
+| Verbrauch je Zimmer und Heiztag | 1,00 € | 0,90 € (zuerst 1,20 €) | 0,60 € (zuerst 0,80 €) | 2,00 € und 1 kW |
 | Fester Betrag am Tag | – | 1 € | 2 € | – |
 | Hausmeister je Zimmer und Heiztag | 10 Minuten | keine | keine | keine |
 
@@ -57,3 +57,5 @@ Forschungsweg · Öltank neben Gästezimmer wird abgelehnt · Zimmer mit Heizkö
 
 ## 7 Frage an Norman
 **R42-1:** Was passiert, wenn ein vernachlässigter Gaskessel hochgeht? Vorschlag: Schaden im Technikraum und in den Räumen daneben, aber kein Einsturz.
+
+✅ Norman 26.12.2026: „Schaden, aber kein Einsturz“. Gebaut und nachgerechnet: `docs/Felix_Technik/Bauplan_Heizarten.md`.

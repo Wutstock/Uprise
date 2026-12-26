@@ -115,7 +115,7 @@ internal sealed class Leitungswerkzeug : IWerkzeug
     private string Hinweis(IReadOnlyList<Leitung> stuecke)
     {
         var m = Plan.Regeln[stuecke[0].MaterialId];
-        string kap = m.Medium == Medium.Strom ? T("{0} kW", m.Kapazitaet) : T("{0} l/min", m.Kapazitaet);
+        string kap = m.Medium.Menge(m.Kapazitaet);
         string knicke = stuecke.Count switch { 1 => "", 2 => " · " + T("1 Knick"), _ => " · " + T("{0} Knicke", stuecke.Count - 1) };
         return $"{Mass.Meter(stuecke.Sum(l => l.LaengeMeter))} · {Mass.Euro(stuecke.Sum(Plan.Preis))} · {kap}{knicke}";
     }

@@ -40,7 +40,7 @@ public sealed class Technikleitungen
         if (!Aktiv) return 0;
         int neu = 0;
         foreach (var r in _plan.Raeume.Where(r => r.ArtId == Einbauplan.Technikraum && r.Benutzbar).ToList())
-            foreach (var m in new[] { Medium.Strom, Medium.Wasser })
+            foreach (var m in new[] { Medium.Strom, Medium.Wasser, Medium.Waerme })
                 if (_erzeugung(r, m) > 0 && _gelegt.Add((r.Id, m)))
                     neu += Ring(r, m);
         return neu;

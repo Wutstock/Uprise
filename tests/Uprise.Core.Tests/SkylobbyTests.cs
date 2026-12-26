@@ -10,6 +10,7 @@ public class SkylobbyTests
         var w = new Spielwelt(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
         w.NeuesMotel(3);
         w.Forschung.AllesFrei = true;
+        w.Skylobby.HatStrom = _ => true; // Strom prüft Prüffall 174
         return w;
     }
 
@@ -62,6 +63,26 @@ public class SkylobbyTests
         Assert.Equal(5, w.Skylobby.Komfort(unten));
         Assert.Equal(0, w.Skylobby.Komfort(weit)); // 3 Etagen weg
         Assert.Equal(0, w.Skylobby.Komfort(lobby)); // eigene Etage zählt nicht
+    }
+
+    [Fact]
+    public void Prueffall174_Ohne_Strom_ist_die_Skylobby_zu()
+    {
+        var w = Motel();
+        for (int k = 0; k <= 4; k++) Fertig(w, "aufzug", 15, 16, k);
+        var lobby = Fertig(w, "skylobby", 16, 24, 4);
+        var unten = Fertig(w, "zimmer_einfach", 20, 23, 3);
+        double mitStrom = w.Bewertung.Zusatz();
+        w.Skylobby.HatStrom = _ => false;
+        Assert.Null(w.Skylobby.Wirksam);
+        Assert.Contains("Kein Strom", w.Skylobby.Grund(lobby));
+        Assert.Equal(mitStrom - w.Skylobby.Regeln.Ruf, w.Bewertung.Zusatz(), 6);
+        Assert.Equal(0, w.Skylobby.Komfort(unten));
+        // Im echten Spiel fragt die Skylobby das Stromnetz: ohne Kabel bleibt sie zu.
+        var neu = new Spielwelt(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
+        neu.NeuesMotel(3);
+        neu.Forschung.AllesFrei = true;
+        Assert.False(neu.Skylobby.HatStrom(Fertig(neu, "skylobby", 16, 24, 4)));
     }
 
     [Fact]

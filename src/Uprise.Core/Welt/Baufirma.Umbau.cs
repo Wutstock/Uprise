@@ -39,25 +39,50 @@ public sealed partial class Baufirma
     /// <summary>Einen Holzofen in einen Raum einbauen (Bauplan 0.5, Abschnitt 7): 80 €, 1 Stunde. Im Sandkasten sofort.</summary>
     public bool Ofen(int raumId, Heizregeln regeln, out string? grund)
     {
+        if (_plan.Finde(raumId) is { Ofen: true })
+        {
+            grund = T("Der Raum hat schon einen Ofen.");
+            return false;
+        }
+        return HeizungEinbauen(raumId, Welt.Heizkoerper.Keiner, T("Holzofen"), regeln.EinbauEuro, regeln, out grund);
+    }
+
+    /// <summary>
+    /// Einen Heizkörper einbauen (Paket Heizarten, Norman 26.12.2026): am Rohr oder elektrisch. Der Holzofen heizt weiter, bis
+    /// der Heizkörper fertig ist; dann kommt er weg. Im Sandkasten sofort.
+    /// </summary>
+    public bool HeizkoerperEinbauen(int raumId, Heizkoerper art, Heizregeln regeln, out string? grund)
+    {
+        grund = null;
+        if (art == Welt.Heizkoerper.Keiner) return false;
+        if (_plan.Finde(raumId)?.Heizkoerper == art) grund = T("Der Raum hat diesen Heizkörper schon.");
+        else if (!_plan.Erforscht(regeln.Koerper(art).Forschung))
+            grund = T("Braucht zuerst die Forschung „{0}“.", _plan.ForschungName(regeln.Koerper(art).Forschung));
+        return grund is null && HeizungEinbauen(raumId, art, T(regeln.Koerper(art).Name), regeln.Koerper(art).Euro, regeln, out grund);
+    }
+
+    private bool HeizungEinbauen(int raumId, Heizkoerper art, string name, double euro, Heizregeln regeln, out string? grund)
+    {
         grund = null;
         var r = _plan.Finde(raumId);
         if (r is null) return false;
-        if (!regeln.WaermePflicht.Contains(r.ArtId))
-            grund = T("Dieser Raum braucht keinen Ofen.");
-        else if (r.Ofen || _auftraege.Any(a => a.Schritte.Skip(a.Index).Any(s => s.OfenRaumId == raumId)))
-            grund = T("Der Raum hat schon einen Ofen.");
+        if (!regeln.WaermePflicht.Contains(r.ArtId)) grund = T("Dieser Raum braucht keine Heizung.");
+        else if (_auftraege.Any(a => a.Schritte.Skip(a.Index).Any(s => s.OfenRaumId == raumId))) grund = T("Hier wird schon eine Heizung eingebaut.");
         if (grund is not null) return false;
-        if (!_kasse.Bezahlen(Buchungsgruppe.Bau, T("Bauauftrag {0}", T("Holzofen")), regeln.EinbauEuro, out grund, r.Id)) return false;
+        if (!_kasse.Bezahlen(Buchungsgruppe.Bau, T("Bauauftrag {0}", name), euro, out grund, r.Id)) return false;
         if (Sofort)
         {
-            _plan.Aendern(r with { Ofen = true });
+            _plan.Aendern(MitHeizung(r, art));
             Geaendert?.Invoke();
             return true;
         }
-        Einreihen(new Bauauftrag(NaechsteAuftragId++, T("Holzofen bei {0}–{1} m", r.VonM, r.BisM),
-            new[] { new Bauschritt(null, regeln.EinbauStunden * Raumbau.Hoehenfaktor(r.Stockwerk), regeln.EinbauEuro, OfenRaumId: raumId) }));
+        Einreihen(new Bauauftrag(NaechsteAuftragId++, T("{0} bei {1}–{2} m", name, r.VonM, r.BisM),
+            new[] { new Bauschritt(null, regeln.EinbauStunden * Raumbau.Hoehenfaktor(r.Stockwerk), euro, OfenRaumId: raumId, Heizkoerper: art) }));
         return true;
     }
+
+    /// <summary>Je Raum nur eine Heizung: ein Heizkörper ersetzt den Ofen und umgekehrt.</summary>
+    private static Raum MitHeizung(Raum r, Heizkoerper art) => r with { Ofen = art == Welt.Heizkoerper.Keiner, Heizkoerper = art };
 
     /// <summary>
     /// Was es kostet, ein stehendes Teil in einem anderen Material neu zu bauen (Upgrade-Werkzeug, Normans Test 0.9, T-195),

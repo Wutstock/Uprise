@@ -38,8 +38,29 @@ public sealed class Lastergebnis
     public Punkt? Anschluss(int raumId) => Knoten.TryGetValue(raumId, out var k) ? k.Punkt : null;
 
     /// <summary>Die Leitungen auf dem Weg des Raums zum Hausanschluss (leer, wenn nicht angeschlossen).</summary>
-    public IReadOnlyList<int> Weg(int raumId) => Knoten.TryGetValue(raumId, out var k)
+    public IReadOnlyList<int> Weg(int raumId) => _teile.Count > 0
+        ? _teile.FirstOrDefault(t => t.Angeschlossen(raumId))?.Weg(raumId) ?? Array.Empty<int>() : Knoten.TryGetValue(raumId, out var k)
         ? Baum.Weg(k).Select(s => s.LeitungId).Distinct().ToList() : Array.Empty<int>();
+
+    private IReadOnlyList<Lastergebnis> _teile = Array.Empty<Lastergebnis>();
+
+    /// <summary>Mehrere getrennte Netze (Zentralheizung: je Kessel eins) zu einem Ergebnis für Ansicht und Auskunft.</summary>
+    internal static Lastergebnis Zusammen(IReadOnlyList<Lastergebnis> netze, IEnumerable<int> leitungen, IEnumerable<int> raeume)
+    {
+        var ids = leitungen.ToList();
+        return new Lastergebnis
+        {
+            _teile = netze,
+            Last = ids.ToDictionary(id => id, id => netze.Select(n => n.Last.GetValueOrDefault(id)).DefaultIfEmpty(0).Max()),
+            Auslastung = ids.ToDictionary(id => id, id => netze.Select(n => n.Auslastung.GetValueOrDefault(id)).DefaultIfEmpty(0).Max()),
+            HausanschlussLast = netze.Sum(n => n.HausanschlussLast),
+            HausanschlussAuslastung = netze.Select(n => n.HausanschlussAuslastung).DefaultIfEmpty(0).Max(),
+            Anteil = raeume.Distinct().ToDictionary(id => id, id => netze.Select(n => n.Anteil.GetValueOrDefault(id)).DefaultIfEmpty(0).Max()),
+            Knoten = netze.SelectMany(n => n.Knoten).GroupBy(k => k.Key).ToDictionary(g => g.Key, g => g.First().Value),
+            Ueberlastet = netze.SelectMany(n => n.Ueberlastet).ToHashSet(),
+            AmNetz = netze.SelectMany(n => n.AmNetz).ToHashSet(),
+        };
+    }
 }
 
 /// <summary>
@@ -114,7 +135,7 @@ public static class Lastrechnung
                 continue;
             }
             double a = knotenAnteil[vor.Von];
-            if (medium == Medium.Strom) { if (sicherungenRaus.Contains(vor.LeitungId)) a = 0; }
+            if (medium != Medium.Wasser) { if (sicherungenRaus.Contains(vor.LeitungId)) a = 0; }
             else
             {
                 double l = knotenLast.GetValueOrDefault(knoten);
@@ -123,7 +144,7 @@ public static class Lastrechnung
             knotenAnteil[knoten] = a;
         }
         var anteil = verbraucher.ToDictionary(v => v.Id, v => knotenVon.TryGetValue(v.Id, out var k) ? knotenAnteil[k] : 0);
-        if (medium == Medium.Strom && ueber.Count > 0) NahZuerst(verbraucher, knotenVon, baum, hausKapazitaet, kap, anteil);
+        if (medium != Medium.Wasser && ueber.Count > 0) NahZuerst(verbraucher, knotenVon, baum, hausKapazitaet, kap, anteil);
 
         return new Lastergebnis
         {

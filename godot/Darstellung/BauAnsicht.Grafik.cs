@@ -58,7 +58,7 @@ public partial class BauAnsicht
     private bool ZeichneRaumBild(Raum r, Rect2 f)
     {
         if (Grafik is null) return false;
-        var teile = Grafik.Raum(r.ArtId, r.BisM - r.VonM, r.Id % Grafik.VariantenVon(r.ArtId), Grafik.Stufe(r.Zustand, r.Kaputt));
+        var teile = Grafik.Raum(Grafik.Raumbild(r.ArtId, r.Heizkoerper != Heizkoerper.Keiner), r.BisM - r.VonM, r.Id % Grafik.VariantenVon(r.ArtId), Grafik.Stufe(r.Zustand, r.Kaputt));
         if (teile is null) return false;
         float x = f.Position.X;
         foreach (var t in teile)

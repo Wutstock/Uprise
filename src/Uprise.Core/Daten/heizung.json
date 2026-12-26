@@ -10,5 +10,16 @@
   "holzlager": "abstellraum",
   "nachlegenMinuten": 10,
   "hausmeisterMinutenJeTag": 120,
-  "feuer": { "chance": 0.003, "chanceAlt": 0.01, "altUnter": 0.4, "nebenHolzlager": 0.002, "zustandMinus": 0.2 }
+  "feuer": { "chance": 0.003, "chanceAlt": 0.01, "altUnter": 0.4, "nebenHolzlager": 0.002, "zustandMinus": 0.2 },
+  "_heizarten": "Paket Heizarten (Norman 26.12.2026, OF-023): Startwerte Leyla. kw = Wärme am Rohr bzw. Strom, euroJeHeiztag je belegtem Zimmer.",
+  "heizkoerper": {
+    "rohr": { "name": "Heizkörper", "euro": 30, "forschung": "heizung_oel", "kw": 2 },
+    "strom": { "name": "Elektroheizkörper", "euro": 60, "forschung": "heizung_strom", "kw": 1, "euroJeHeiztag": 2.0 }
+  },
+  "kessel": [
+    { "id": "oelkessel", "euroJeHeiztag": 0.9, "brauchtRaum": "oeltank" },
+    { "id": "gaskessel", "euroJeHeiztag": 0.6 }
+  ],
+  "_gas": "Norman R42-1 (26.12.2026) „Schaden, aber kein Einsturz“: Explosion nur bei vernachlässigtem Technikraum, kein Schaden am Tragwerk.",
+  "gas": { "kessel": "gaskessel", "gefahrUnter": 0.4, "chanceJeTag": 0.05, "nachbarZustandMinus": 0.3 }
 }

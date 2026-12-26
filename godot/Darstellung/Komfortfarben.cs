@@ -92,7 +92,8 @@ internal static class Komfortfarben
     {
         if (w.Art != Spielart.Motel || !Zimmer(w, r) || w.Waerme.Stand(r, w.Kalender.Jahreszeit) is not { } st) return "";
         var gruende = new List<string>();
-        if (st.Stufe == Waermestufe.Kalt && !r.Ofen) gruende.Add(T("kein Ofen"));
+        if (st.Stufe == Waermestufe.Kalt && r.Heizkoerper != Heizkoerper.Keiner) gruende.Add(T("Heizkörper kalt"));
+        else if (st.Stufe == Waermestufe.Kalt && !r.Ofen) gruende.Add(T("kein Ofen"));
         else if (st.Stufe == Waermestufe.Kalt) gruende.Add(T("Ofen aus"));
         if (st.Aussenwaende > 0) gruende.Add(st.Aussenwaende == 1 ? T("1 Außenwand") : T("{0} Außenwände", st.Aussenwaende));
         if (st.Fenster) gruende.Add(T("Fenster"));

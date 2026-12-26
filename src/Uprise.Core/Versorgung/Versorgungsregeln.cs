@@ -28,7 +28,7 @@ public sealed class Versorgungsregeln
 
     /// <summary>Bedarf einer Raumart (0 = braucht dieses Medium nicht).</summary>
     public double Bedarf(string artId, Medium m) =>
-        Verbrauch.TryGetValue(artId, out var v) ? (m == Medium.Strom ? v.Strom : v.Wasser) : 0;
+        Verbrauch.TryGetValue(artId, out var v) ? m switch { Medium.Strom => v.Strom, Medium.Wasser => v.Wasser, _ => 0 } : 0;
 
     public static Versorgungsregeln Standard() => AusJson(Datenquelle.Text("versorgung.json"));
 

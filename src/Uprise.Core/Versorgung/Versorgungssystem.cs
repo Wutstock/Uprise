@@ -16,7 +16,7 @@ public sealed class Versorgungssystem
     private readonly Leitungsplan _leitungen;
     private readonly HashSet<int> _sicherungRaus = new();
     private readonly List<Meldung> _offeneMeldungen = new();
-    private Lastergebnis? _strom, _wasser;
+    private Lastergebnis? _strom, _wasser, _waerme;
 
     public Versorgungssystem(Versorgungsregeln regeln, Leitungsplan leitungen, Raumplan plan, Hausanschluss haus)
     {
@@ -40,15 +40,40 @@ public sealed class Versorgungssystem
 
     private void Veraltet()
     {
-        _strom = _wasser = null;
+        _strom = _wasser = _waerme = null;
         Geaendert?.Invoke();
     }
 
     public Lastergebnis Ergebnis(Medium m)
     {
         if (m == Medium.Strom) return _strom ??= StromRechnen();
+        if (m == Medium.Waerme) return _waerme ??= WaermeRechnen();
         return _wasser ??= WasserRechnen();
     }
+
+    /// <summary>Zentralheizung (Paket Heizarten): eigenes Netz ab jedem laufenden Kessel; meldet, wenn es neu nicht reicht.</summary>
+    private Lastergebnis WaermeRechnen()
+    {
+        var (e, leistung) = Waermenetz.Rechne(
+            Erzeugerraeume(Medium.Waerme).Select(r => (r, Erzeugung(r, Medium.Waerme))).ToList(),
+            _plan.Raeume.Where(r => r.Benutzbar && Bedarf(r, Medium.Waerme) > 0).Select(r => (r, Bedarf(r, Medium.Waerme))).ToList(),
+            _leitungen.Fertige(Medium.Waerme).ToList(), _leitungen.Regeln.Kapazitaet, _plan.Katalog.RaumhoeheM);
+        _zusatzWaerme = leistung;
+        foreach (int id in e.Ueberlastet.Where(id => !_zuKnappWaerme.Contains(id)))
+        {
+            var l = _leitungen.Finde(id);
+            _offeneMeldungen.Add(new Meldung(Meldungsart.Warnung, id == Lastergebnis.HausanschlussId
+                ? T("Der Heizkessel ist zu klein: Die hintersten Zimmer bleiben kalt. Abhilfe: einen zweiten Kessel einbauen.")
+                : T("Heizungsrohr zu dünn: Die hintersten Zimmer dahinter bleiben kalt. Abhilfe: dickeres Rohr verlegen."),
+                l?.Start.XMeter ?? Haus.Ort.XMeter, l?.Start.YMeter ?? Haus.Ort.YMeter));
+        }
+        _zuKnappWaerme = e.Ueberlastet.ToHashSet();
+        return e;
+    }
+
+    private double _zusatzWaerme;
+
+    private HashSet<int> _zuKnappWaerme = new();
 
     /// <summary>
     /// Erst mit dem Hausanschluss allein rechnen; hängen Technikräume am Netz (Bauplan 0.7b Teil A), zählt ihre Leistung
@@ -76,7 +101,11 @@ public sealed class Versorgungssystem
     public Func<Raum, double> Zusatzstrom { get; set; } = _ => 0;
 
     /// <summary>Bedarf eines Raums: nach Raumart, beim Strom dazu der Zusatz (Pumpe).</summary>
-    public double Bedarf(Raum r, Medium m) => Regeln.Bedarf(r.ArtId, m) + (m == Medium.Strom ? Zusatzstrom(r) : 0);
+    public double Bedarf(Raum r, Medium m) => m == Medium.Waerme ? Waermebedarf(r)
+        : Regeln.Bedarf(r.ArtId, m) + (m == Medium.Strom ? Zusatzstrom(r) : 0);
+
+    /// <summary>Wärme, die ein Heizkörper am Rohr braucht (Paket Heizarten); setzt die Spielwelt.</summary>
+    public Func<Raum, double> Waermebedarf { get; set; } = _ => 0;
 
     /// <summary>Einbauten haben sich geändert: neu rechnen.</summary>
     public void Auffrischen() => Veraltet();
@@ -90,7 +119,7 @@ public sealed class Versorgungssystem
     public double Zusatzleistung(Medium m)
     {
         Ergebnis(m);
-        return m == Medium.Strom ? _zusatzStrom : _zusatzWasser;
+        return m switch { Medium.Strom => _zusatzStrom, Medium.Wasser => _zusatzWasser, _ => _zusatzWaerme };
     }
 
     /// <summary>Was das Netz insgesamt liefern kann: Hausanschluss plus angeschlossene Technikräume.</summary>
@@ -144,6 +173,7 @@ public sealed class Versorgungssystem
     public IReadOnlyList<Meldung> MeldungenAbholen()
     {
         _ = Ergebnis(Medium.Strom);
+        _ = Ergebnis(Medium.Waerme);
         var liste = _offeneMeldungen.ToList();
         _offeneMeldungen.Clear();
         return liste;
@@ -227,6 +257,9 @@ public sealed class Versorgungssystem
 
     public bool HatStrom(Raum r) => Anteil(r, Medium.Strom) >= 1 - 1e-9;
 
+    /// <summary>Kommt am Heizkörper genug Wärme vom Kessel an?</summary>
+    public bool HatWaerme(Raum r) => Anteil(r, Medium.Waerme) >= 1 - 1e-9;
+
     /// <summary>Wasser gilt ab 50 % als da (darunter nicht erfuellt, Bauplan 5.5).</summary>
     public bool HatWasser(Raum r) => Anteil(r, Medium.Wasser) >= Regeln.WasserMindestens - 1e-9;
 
@@ -249,7 +282,7 @@ public sealed class Versorgungssystem
     /// <summary>Kurzer Grund, warum Strom/Wasser fehlt (für das rote Schild im Raum); null = kommt an.</summary>
     public string? FehltWeil(Raum r, Medium m)
     {
-        if (Bedarf(r, m) <= 0 || (m == Medium.Strom ? HatStrom(r) : HatWasser(r))) return null;
+        if (Bedarf(r, m) <= 0 || m switch { Medium.Strom => HatStrom(r), Medium.Wasser => HatWasser(r), _ => HatWaerme(r) }) return null;
         if (LeitungOhneNetz(r, m)) return T("Leitung ohne Netz");
         if (!Angeschlossen(r, m)) return T("keine Leitung");
         return T("zu wenig");

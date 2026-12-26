@@ -241,6 +241,29 @@ def internet1(cv, x):                # Router mit Antennen und WLAN-Boegen (R39-
         cv.p(x + 6 + 3 * i, 15, hexc('6ad86a'))
 
 
+def heizung_oel(cv, x):              # Oeltropfen mit Flamme
+    kreis(cv, x + 7, 12, 5, hexc('3a3026'))
+    for i in range(6):
+        cv.hline(x + 7 - i // 2, 3 + i, 1 + i // 2 * 2, hexc('3a3026'))
+    cv.vline(x + 5, 10, 4, hexc('8a7a60'))
+    kreis(cv, x + 15, 14, 3, hexc('f07a22')); cv.rect(x + 14, 8, 2, 4, hexc('f07a22')); cv.rect(x + 14, 13, 2, 3, hexc('ffe08a'))
+
+
+def heizung_gas(cv, x):              # blaue Gasflamme auf dem Brenner
+    b = hexc('4a9af0'); h = hexc('a8dcff')
+    for i, y in enumerate((9, 6, 2, 5, 8)):
+        cv.rect(x + 3 + i * 3, y, 2, 15 - y, b); cv.rect(x + 3 + i * 3, 11, 2, 4, h)
+    cv.rect(x + 2, 15, 16, 3, P['iron'][3]); cv.hline(x + 2, 15, 16, P['iron'][4])
+
+
+def heizung_strom(cv, x):            # Heizkoerper mit Blitz
+    for i in range(4):
+        cv.rect(x + 2 + i * 4, 4, 3, 13, WEISS); cv.vline(x + 4 + i * 4, 4, 13, hexc('a0a0a0'))
+    cv.hline(x + 2, 6, 15, hexc('a0a0a0')); cv.hline(x + 2, 14, 15, hexc('a0a0a0'))
+    for dy, dx, n in ((0, 11, 4), (1, 10, 4), (2, 9, 4), (3, 8, 7), (4, 10, 4), (5, 9, 4), (6, 9, 3), (7, 8, 2)):
+        cv.hline(x + dx, 6 + dy, n, GELB)
+
+
 THEMEN = {'bau': statik, 'versorgung': elektrik1, 'komfort': wohnkomfort1, 'betrieb': laecheln, 'wissen': notizbuch,
           'untergrund': bagger1}
 

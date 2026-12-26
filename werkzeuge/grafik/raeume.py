@@ -31,7 +31,7 @@ def wand_waehlen(art, variante):
     muster = rng.choice(['streifen', 'punkte', 'rauten', 'blumen', 'glatt'])
     if art.startswith('technik') or art == 'aufzug':
         return {'art': 'beton'}
-    if art == 'tiefgarage':
+    if art in ('tiefgarage', 'oeltank'):
         return {'art': 'beton'}
     if art == 'ausstellungsraum':
         return {'art': 'tapete+holz', 'tapete': TAPETEN['beige' if variante % 2 == 0 else 'taube'], 'muster': 'glatt', 'hoehe': 20}
@@ -156,7 +156,8 @@ def mit_optionen(r, pflicht, optionen):
 
 # ---------- Raumarten ----------
 
-def zimmer(r, guete):
+def zimmer(r, guete, heizkoerper=False):
+    """heizkoerper=True: dasselbe Zimmer (gleiche Zufallszahlen), aber mit Heizkoerper statt Holzofen (Paket Heizarten)."""
     rng = r.rng
     bett_l = {0: 54, 1: 62, 2: 66}[guete]
     pflicht = [('ofen', 34), ('bett', bett_l)]
@@ -183,8 +184,13 @@ def zimmer(r, guete):
         x = r.pos[name]
         if name == 'ofen':
             holz_links = rng.random() < .5
-            r.lichter += m.ofen(r.cv, r.mx(x + (14 if holz_links else 0) + 3, 16), r.fy, rng, 0, brennt=not r.kaputt)
-            m.brennholz(r.cv, r.mx(x if holz_links else x + 22, 13), r.fy, rng)
+            cv = Leinwand(r.w, RAUM_H) if heizkoerper else r.cv  # Ofen ins Leere zeichnen: alles andere bleibt gleich
+            licht = m.ofen(cv, r.mx(x + (14 if holz_links else 0) + 3, 16), r.fy, rng, 0, brennt=not r.kaputt)
+            m.brennholz(cv, r.mx(x if holz_links else x + 22, 13), r.fy, rng)
+            if heizkoerper:
+                m.heizkoerper(r.cv, r.mx(x + 4, 26), r.fy, kaputt=r.kaputt)
+            else:
+                r.lichter += licht
         elif name == 'bett':
             global LETZTES_BETT
             LETZTES_BETT = (r.mx(x, bett_l), bett_l, 1 if kopf_links else 0)  # Lage fuer die Darstellung (x, Breite, Kopf links)
@@ -333,6 +339,17 @@ def abstellraum(r):
         elif name == 'leiter':
             m.leiter(r.cv, r.mx(x + 1, 16), r.fy)
     r.lichter += m.deckenlampe(r.cv, r.w // 2, 0, rng, an=not r.kaputt)
+
+
+def oeltank(r):
+    """Oeltank fuer die Zentralheizung (Paket Heizarten, Norman 26.12.2026): liegende Stahltanks in einer Auffangwanne."""
+    cv, fy = r.cv, r.fy
+    anzahl = max(1, (r.x1 - r.x0) // 52)
+    breite = min(76, (r.x1 - r.x0 - 4) // anzahl - 4)
+    for i in range(anzahl):
+        m.oeltank(cv, r.x0 + 3 + i * (breite + 4), fy, breite, r.stufe)
+    m.gefahrschild(cv, r.w // 2 - 7, 5)
+    r.lichter += m.deckenlampe(cv, r.w // 2 + (18 if r.w > 80 else 14), 0, r.rng, an=not r.kaputt)
 
 
 def ausstellungsraum(r):
@@ -602,6 +619,10 @@ EINRICHTUNG = {
     'ausstellungsraum': ausstellungsraum,
     'skylobby': skylobby,
     'tiefgarage': tiefgarage,
+    'oeltank': oeltank,
+    'zimmer_einfach_heizkoerper': lambda r: zimmer(r, 0, True),
+    'zimmer_standard_heizkoerper': lambda r: zimmer(r, 1, True),
+    'zimmer_komfort_heizkoerper': lambda r: zimmer(r, 2, True),
 }
 
 
@@ -623,16 +644,24 @@ def einbau_bild(art, stufe, plaetze):
         m.wassertank(cv, 3, fy, rng, pumpe_dabei=False)
     elif art == 'pumpe':
         m.pumpe(cv, 8, fy, stark=stufe >= 2)
+    elif art == 'router':
+        m.router(cv, 6, fy)
+    elif art == 'oelkessel':
+        m.oelkessel(cv, 6, fy)
+    elif art == 'gaskessel':
+        m.gaskessel(cv, 5, fy)
     return cv
 
 
 def raum_zeichnen(art, breite_m, variante, stufe):
+    einrichtung = EINRICHTUNG[art]
+    art = art.removesuffix('_heizkoerper')  # gleiche Startzahlen, gleiche Tapete
     r = Raum(art, breite_m, variante, stufe)
     wand = wand_waehlen(art, variante)
     wand_zeichnen(r.cv, wand, 0, r.w, random.Random(startzahl('wandbild', art, variante)))
     abnutzung_wand(r.cv, wand, r.x0, r.x1, stufe, r.rng_zustand)
     vorher = r.cv.schnappschuss()
-    EINRICHTUNG[art](r)
+    einrichtung(r)
     rz = r.rng_zustand
     if stufe in ('verwittert', 'kaputt'):
         m.kakerlake(r.cv, r.x0 + rz.randint(10, max(11, r.x1 - r.x0 - 10)), rz.randint(30, 50))
@@ -645,6 +674,7 @@ def raum_zeichnen(art, breite_m, variante, stufe):
 
 def wandstueck_zeichnen(art, variante, stufe):
     """1 m Wand ohne Moebel: verlaengert Raeume, die breiter sind als die vorgezeichneten Bilder."""
+    art = art.removesuffix('_heizkoerper')
     cv = Leinwand(PPM, RAUM_H, bg=(0, 0, 0))
     wand = wand_waehlen(art, variante)
     wand_zeichnen(cv, wand, 0, PPM, random.Random(startzahl('wandbild', art, variante)))

@@ -95,11 +95,22 @@ public sealed class Raumplan
                 ? T("Hier steht schon: {0}. Der Raum müsste dafür verkleinert oder abgerissen werden.", Beschreiben(im[0]))
                 : T("Hier stehen schon: {0}. Diese Räume müssten dafür verkleinert oder abgerissen werden.",
                     string.Join(", ", im.Select(Beschreiben))));
+        if (GefahrNebenan(art, vonM, bisM, stockwerk) is { } gefahr) return Pruefergebnis.Nein(gefahr);
         if (deckePruefen && stockwerk > 0 && !DeckeTraegt(vonM, bisM, stockwerk * Katalog.RaumhoeheM))
             return Pruefergebnis.Nein(T("Darunter fehlt eine Decke, auf der der Raum stehen kann."));
         if (art.BrauchtFenster && !Fensterplatz(vonM, bisM, stockwerk, ohne: null))
             return Pruefergebnis.Nein(T("{0} braucht ein Fenster: an die linke oder rechte Gebäudekante bauen.", art.Name));
         return Pruefergebnis.Ja;
+    }
+
+    /// <summary>Öltank und Gästezimmer dürfen sich nicht berühren (Designreferenz 3.4, echte Gefahr = verboten). Null = erlaubt.</summary>
+    private string? GefahrNebenan(Raumart art, int vonM, int bisM, int stockwerk)
+    {
+        if (!art.Gefahr && !art.IstZimmer) return null;
+        var nachbar = _raeume.Values.FirstOrDefault(r => r.Beruehrt(vonM, bisM, stockwerk)
+            && (art.Gefahr ? Katalog[r.ArtId].IstZimmer : Katalog[r.ArtId].Gefahr));
+        return nachbar is null ? null
+            : T("Brandgefahr: {0} darf nicht direkt neben, über oder unter {1} liegen.", art.Name, Beschreiben(nachbar));
     }
 
     /// <summary>
