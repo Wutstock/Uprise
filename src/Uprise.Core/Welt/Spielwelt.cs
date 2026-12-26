@@ -83,6 +83,15 @@ public sealed partial class Spielwelt
         Betriebskosten.Versorgung = Versorgung;
         Gaeste.OhneStromFaktor = versorgungsregeln.RezeptionOhneStrom;
         Heizung = new Heizung(Heizregeln.Standard(), Raumplan);
+        // Paket Heizarten (Norman 26.12.2026): Kessel im Technikraum, Heizkörper am Rohr oder elektrisch.
+        Einbauten.Laeuft = id => Heizung.Regeln.Kessel.FirstOrDefault(k => k.Id == id)?.BrauchtRaum is not { } raum
+            || Raumplan.Raeume.Any(r => r.ArtId == raum && r.Benutzbar);
+        Versorgung.Waermebedarf = Heizung.WaermebedarfKw;
+        Heizung.HeizkoerperWarm = r => r.Heizkoerper == Heizkoerper.Strom ? Versorgung.HatStrom(r) : Versorgung.HatWaerme(r);
+        Heizung.Kesselkosten = () => Versorgung.Erzeugerraeume(Uprise.Core.Versorgung.Medium.Waerme)
+            .Select(r => (r, Einbauten.Kosten(r, Uprise.Core.Versorgung.Medium.Waerme)));
+        Heizung.BrennstoffJeZimmer = () => BrennstoffMischpreis();
+        Gasunfall = new Gasunfall(Heizung.Regeln.Gas, Raumplan, r => Einbauten.Stufe(r.Id, Heizung.Regeln.Gas.Kessel) > 0);
         Gaeste.Versorgt = r => Art != Spielart.Motel || Versorgung.Erfuellt(r) && Heizung.Warm(r, Kalender.Jahreszeit);
         Raumplan.OfenpreisFuer = art => Heizung.BrauchtWaerme(art) ? Heizung.Regeln.EinbauEuro : 0;
         Auskunft = new Versorgungsauskunft(Versorgung, Heizung, Leitungen, Raumplan);
@@ -94,8 +103,9 @@ public sealed partial class Spielwelt
             () => Gaeste.Gaeste.Where(g => g.KlasseId == "rucksack").Select(g => g.ZimmerId).ToHashSet());
         Gaeste.Ruhe = r => Art != Spielart.Motel ? null : Laerm.Tag(r).Ruhe;
         Waerme = new Komfort.Waermekarte(Komfort.Waermeregeln.Standard(), bauwerk, Raumplan, r => Heizung.BrauchtWaerme(r.ArtId),
-            r => r.Benutzbar && Heizung.Brennend(Kalender.Jahreszeit, Gaeste.BelegteZimmer).Any(b => b.Id == r.Id) && !Heizung.Kalt.Contains(r.Id),
-            r => r.Benutzbar && r.Ofen && !Heizung.Kalt.Contains(r.Id));
+            r => r.Benutzbar && (Heizung.Brennend(Kalender.Jahreszeit, Gaeste.BelegteZimmer).Any(b => b.Id == r.Id) && !Heizung.Kalt.Contains(r.Id)
+                || Heizung.MitHeizkoerper(Kalender.Jahreszeit, Gaeste.BelegteZimmer).Any(b => b.Id == r.Id)),
+            r => r.Benutzbar && (r.Heizkoerper != Heizkoerper.Keiner ? Heizung.HeizkoerperWarm(r) : r.Ofen && !Heizung.Kalt.Contains(r.Id)));
         Raumklima = new Komfort.Raumklima(Komfort.Raumklimaregeln.Standard(), Raumplan);
         Heizung.Holzfaktor = r => Art != Spielart.Motel ? 1 : Waerme.Holzfaktor(r);
         Stimmungsfolgen = new Stimmungsfolgen(Personal.Regeln.Folgen);
@@ -138,7 +148,8 @@ public sealed partial class Spielwelt
         // Paket Fassade (R38): Leuchtschilder brauchen Strom über den Raum, an dem sie hängen.
         Reklame = new Reklame(Reklameregeln.Standard(), Raumplan, Kasse) { Erforscht = id => Forschung.Erforscht(id) };
         Versorgung.Zusatzstrom = r => (!r.ImBau && Raumplan.ImGrundwasser(r) ? Raumplan.Katalog.Keller.PumpeKw : 0) + (r.ImBau ? 0 : Reklame.Strom(r))
-            + (r.ImBau ? 0 : Einbauten.Von(r.Id).Sum(e => Einbauten.Regeln[e.ArtId].VerbrauchKw)); // Router (R39-2)
+            + (r.ImBau ? 0 : Einbauten.Von(r.Id).Sum(e => Einbauten.Regeln[e.ArtId].VerbrauchKw)) // Router (R39-2)
+            + (Art == Spielart.Motel ? Heizung.StrombedarfKw(r, Kalender.Jahreszeit) : 0); // Elektroheizkörper
         Reklame.HatStrom = r => Versorgung.HatStrom(r);
         Reklame.GrundstueckBreiteM = () => Bauwerk.Grundstueck.BreiteMeter;
         Reklame.Geaendert += Versorgung.Auffrischen;
@@ -406,6 +417,19 @@ public sealed partial class Spielwelt
 
     /// <summary>Holzoefen: Waerme im Herbst und Winter, Nachlegen durch den Hausmeister, kleines Ofenfeuer (Stufe 0.5 Teil D).</summary>
     public Heizung Heizung { get; }
+
+    /// <summary>Gasexplosion im vernachlässigten Technikraum (Paket Heizarten, R42-1).</summary>
+    public Gasunfall Gasunfall { get; }
+
+    /// <summary>Brennstoff je Zimmer und Heiztag: Mittel der laufenden Kessel nach Leistung (Öl und Gas im selben Haus).</summary>
+    private double BrennstoffMischpreis()
+    {
+        var kessel = Versorgung.Erzeugerraeume(Uprise.Core.Versorgung.Medium.Waerme).SelectMany(r => Einbauten.Von(r.Id))
+            .Where(e => Einbauten.Laeuft(e.ArtId))
+            .Join(Heizung.Regeln.Kessel, e => e.ArtId, k => k.Id, (e, k) => (Einbauten.Regeln[e.ArtId].Leistung, k.EuroJeHeiztag)).ToList();
+        double kw = kessel.Sum(k => k.Leistung);
+        return kw <= 0 ? 0 : kessel.Sum(k => k.Leistung * k.EuroJeHeiztag) / kw;
+    }
 
     /// <summary>Sauberkeit je Raum und Reinigungsfirma (Stufe 0.6, Teil A).</summary>
     public Betrieb.Sauberkeit Sauberkeit { get; }

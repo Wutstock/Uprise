@@ -6,6 +6,15 @@ using static Uprise.Core.Texte.Sprache;
 
 namespace Uprise.Core.Versorgung;
 
+/// <summary>Ein Heizkörper (Paket Heizarten): Preis, Wärmebedarf am Rohr oder Strombedarf, Verbrauch je Heiztag (nur elektrisch).</summary>
+public sealed record Heizkoerperart(string Name, double Euro, string Forschung, double Kw, double EuroJeHeiztag = 0);
+
+/// <summary>Ein Kessel im Technikraum: Einbau-ID, Brennstoff je Zimmer und Heiztag, Raumart, ohne die er nicht läuft (Öltank).</summary>
+public sealed record Kesselart(string Id, double EuroJeHeiztag, string? BrauchtRaum = null);
+
+/// <summary>Gasexplosion (R42-1): ab welchem Zustand Gefahr besteht, Chance am Heiztag, Schaden der Räume daneben.</summary>
+public sealed record Gasregeln(string Kessel, double GefahrUnter, double ChanceJeTag, double NachbarZustandMinus);
+
 /// <summary>Werte aus <c>Daten/heizung.json</c> (Bauplan 0.5, Abschnitt 7).</summary>
 public sealed class Heizregeln
 {
@@ -24,6 +33,18 @@ public sealed class Heizregeln
     public double NebenHolzlager { get; init; } = 0.002;
     public double FeuerZustandMinus { get; init; } = 0.2;
 
+    /// <summary>Heizkörper am Rohr der Zentralheizung.</summary>
+    public Heizkoerperart Rohr { get; init; } = new("Heizkörper", 30, "", 2);
+
+    /// <summary>Elektroheizkörper: braucht kein Rohr, aber Strom.</summary>
+    public Heizkoerperart Strom { get; init; } = new("Elektroheizkörper", 60, "", 1, 2);
+
+    public IReadOnlyList<Kesselart> Kessel { get; init; } = Array.Empty<Kesselart>();
+
+    public Gasregeln Gas { get; init; } = new("", 0, 0, 0);
+
+    public Heizkoerperart Koerper(Heizkoerper art) => art == Heizkoerper.Strom ? Strom : Rohr;
+
     public static Heizregeln Standard() => AusJson(Datenquelle.Text("heizung.json"));
 
     public static Heizregeln AusJson(string json)
@@ -36,6 +57,7 @@ public sealed class Heizregeln
             NachlegenMinuten = d.NachlegenMinuten, HausmeisterMinutenJeTag = d.HausmeisterMinutenJeTag,
             FeuerChance = d.Feuer.Chance, FeuerChanceAlt = d.Feuer.ChanceAlt, AltUnter = d.Feuer.AltUnter,
             NebenHolzlager = d.Feuer.NebenHolzlager, FeuerZustandMinus = d.Feuer.ZustandMinus,
+            Rohr = d.Heizkoerper.Rohr, Strom = d.Heizkoerper.Strom, Kessel = d.Kessel, Gas = d.Gas,
         };
     }
 
@@ -51,6 +73,15 @@ public sealed class Heizregeln
         public double NachlegenMinuten { get; set; } = 15;
         public double HausmeisterMinutenJeTag { get; set; } = 120;
         public FeuerDto Feuer { get; set; } = new();
+        public KoerperDto Heizkoerper { get; set; } = new();
+        public List<Kesselart> Kessel { get; set; } = new();
+        public Gasregeln Gas { get; set; } = new("", 0, 0, 0);
+    }
+
+    private sealed class KoerperDto
+    {
+        public Heizkoerperart Rohr { get; set; } = new("Heizkörper", 30, "", 2);
+        public Heizkoerperart Strom { get; set; } = new("Elektroheizkörper", 60, "", 1, 2);
     }
 
     private sealed class FeuerDto
@@ -99,7 +130,27 @@ public sealed class Heizung
 
     /// <summary>Ist der Raum warm genug (oder braucht er gerade keine Waerme)?</summary>
     public bool Warm(Raum r, Jahreszeit jetzt) =>
-        !BrauchtWaerme(r.ArtId) || !IstHeizzeit(jetzt) || r.Ofen && !_kalt.Contains(r.Id);
+        !BrauchtWaerme(r.ArtId) || !IstHeizzeit(jetzt)
+        || (r.Heizkoerper != Heizkoerper.Keiner ? HeizkoerperWarm(r) : r.Ofen && !_kalt.Contains(r.Id));
+
+    /// <summary>Kommt beim Heizkörper Wärme (Rohr) oder Strom an? Setzt die Spielwelt.</summary>
+    public Func<Raum, bool> HeizkoerperWarm { get; set; } = _ => false;
+
+    /// <summary>Brennstoff je Zimmer und Heiztag der laufenden Kessel (nach Leistung gemischt); setzt die Spielwelt.</summary>
+    public Func<double> BrennstoffJeZimmer { get; set; } = () => 0;
+
+    /// <summary>Feste Kosten der laufenden Kessel am Tag (Wartung, Gasanschluss); setzt die Spielwelt.</summary>
+    public Func<IEnumerable<(Raum Raum, double Euro)>> Kesselkosten { get; set; } = () => Array.Empty<(Raum, double)>();
+
+    /// <summary>Wärmebedarf am Rohr in kW (0 ohne Heizkörper am Rohr).</summary>
+    public double WaermebedarfKw(Raum r) => !r.ImBau && r.Heizkoerper == Heizkoerper.Rohr ? Regeln.Rohr.Kw : 0;
+
+    /// <summary>Strom für den Elektroheizkörper in kW, nur wenn geheizt wird.</summary>
+    public double StrombedarfKw(Raum r, Jahreszeit jetzt) => !r.ImBau && r.Heizkoerper == Heizkoerper.Strom && IstHeizzeit(jetzt) ? Regeln.Strom.Kw : 0;
+
+    /// <summary>Belegte Zimmer, die heute ein Heizkörper warm hält.</summary>
+    public IReadOnlyList<Raum> MitHeizkoerper(Jahreszeit j, IReadOnlySet<int> belegt) => !IstHeizzeit(j) ? Array.Empty<Raum>()
+        : _plan.Raeume.Where(r => r.Heizkoerper != Heizkoerper.Keiner && r.Benutzbar && belegt.Contains(r.Id) && HeizkoerperWarm(r)).ToList();
 
     /// <summary>Oefen, die an einem Tag brennen: Zimmer nur belegt, die anderen Pflicht-Raeume immer.</summary>
     public IReadOnlyList<Raum> Brennend(Jahreszeit j, IReadOnlySet<int> belegt) => !IstHeizzeit(j)
@@ -124,6 +175,11 @@ public sealed class Heizung
     {
         foreach (var r in Brennend(gestern, belegt).Where(r => !_kalt.Contains(r.Id)))
             yield return (Buchungsgruppe.Betrieb, T("Heizung"), HolzpreisJeOfen * Holzfaktor(r) * faktor, r.Id);
+        foreach (var r in MitHeizkoerper(gestern, belegt))
+            yield return (Buchungsgruppe.Betrieb, T("Heizung"),
+                (r.Heizkoerper == Heizkoerper.Strom ? Regeln.Strom.EuroJeHeiztag : BrennstoffJeZimmer()) * Holzfaktor(r) * faktor, r.Id);
+        foreach (var (raum, euro) in Kesselkosten())
+            yield return (Buchungsgruppe.Betrieb, T("Heizkessel"), euro * faktor, raum.Id);
     }
 
     /// <summary>
@@ -176,7 +232,7 @@ public sealed class Heizung
     /// <summary>Altes Motel oder alter Spielstand: jeder Raum, der Waerme braucht, bekommt seinen Ofen.</summary>
     public void OefenEinbauen()
     {
-        foreach (var r in _plan.Raeume.Where(r => !r.Ofen && BrauchtWaerme(r.ArtId)).ToList()) _plan.Aendern(r with { Ofen = true });
+        foreach (var r in _plan.Raeume.Where(r => !r.Ofen && r.Heizkoerper == Heizkoerper.Keiner && BrauchtWaerme(r.ArtId)).ToList()) _plan.Aendern(r with { Ofen = true });
     }
 
     public void KaltSetzen(IEnumerable<int> kalt)

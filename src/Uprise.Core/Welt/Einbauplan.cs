@@ -123,7 +123,10 @@ public sealed class Einbauplan
 
     /// <summary>Leistung, die ein benutzbarer Technikraum in dieses Netz einspeist.</summary>
     public double Leistung(Raum r, Medium m) => !r.Benutzbar ? 0
-        : Von(r.Id).Select(e => Regeln[e.ArtId]).Where(a => a.Medium == m && !a.IstZimmerteil).Sum(a => a.Leistung);
+        : Von(r.Id).Select(e => Regeln[e.ArtId]).Where(a => a.Medium == m && !a.IstZimmerteil && Laeuft(a.Id)).Sum(a => a.Leistung);
+
+    /// <summary>Hat der Einbau alles, was er zum Laufen braucht (Ölkessel: Öltank)? Setzt die Spielwelt.</summary>
+    public Func<string, bool> Laeuft { get; set; } = _ => true;
 
     /// <summary>Betriebskosten des Raums am Tag für dieses Medium (Diesel, Pumpe).</summary>
     public double Kosten(Raum r, Medium m) => !r.Benutzbar ? 0

@@ -139,7 +139,7 @@ public sealed partial class Baufirma
                 meldungen.Add(new Meldung(Meldungsart.Warnung, T("Baustelle „{0}“ abgebrochen: Den Raum gibt es nicht mehr.", a.Titel)));
                 return false;
             }
-            _plan.Aendern(raum with { Ofen = true });
+            _plan.Aendern(MitHeizung(raum, schritt.Heizkoerper));
         }
         else if (a.RaumId is { } raumId) _plan.Fertigstellen(raumId);
         a.Index++;

@@ -38,6 +38,7 @@ public static partial class Spielstand
                     Leitung = s.LeitungId,
                     Zwischendecke = s.ZwischendeckeRaumId,
                     Ofen = s.OfenRaumId,
+                    Heizkoerper = s.Heizkoerper,
                     Aufwerten = s.AufwertenTeilId,
                     AufwertenMaterial = s.AufwertenMaterial,
                 }).ToList(),
@@ -57,7 +58,7 @@ public static partial class Spielstand
         public double Stunden { get; set; }
         public List<SchrittDto> Schritte { get; set; } = new();
 
-        public Bauauftrag Auftrag() => new(Id, Titel, Schritte.Select(s => new Bauschritt(s.Teil?.Teil(), s.Stunden, s.Preis, s.Leitung, s.Zwischendecke, s.Ofen, s.Aufwerten, s.AufwertenMaterial)).ToList(), RaumId);
+        public Bauauftrag Auftrag() => new(Id, Titel, Schritte.Select(s => new Bauschritt(s.Teil?.Teil(), s.Stunden, s.Preis, s.Leitung, s.Zwischendecke, s.Ofen, s.Aufwerten, s.AufwertenMaterial, s.Heizkoerper)).ToList(), RaumId);
     }
 
     private sealed class SchrittDto
@@ -76,6 +77,9 @@ public static partial class Spielstand
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? Ofen { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Heizkoerper Heizkoerper { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? Aufwerten { get; set; }
@@ -180,6 +184,10 @@ public static partial class Spielstand
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public bool Ueberflutet { get; set; }
+
+        /// <summary>Heizkörper statt Ofen (Paket Heizarten); fehlt bei alten Ständen = keiner.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Heizkoerper Heizkoerper { get; set; }
 
         /// <summary>Einbauten und aufgerüstete Zimmerteile (Stufe 0.8), z. B. „generator:2“.</summary>
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

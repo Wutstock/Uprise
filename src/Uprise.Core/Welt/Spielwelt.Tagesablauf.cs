@@ -32,6 +32,9 @@ public sealed partial class Spielwelt
         var feuer = Heizung.NeuerTag(Gestern.Jahreszeit, heute.Jahreszeit, belegtGestern, Gaeste.BelegteZimmer,
             Personal.Anzahl("hausmeister"), Zufall.Fuer(Bauwerk.Boden.Startzahl, heute.Tag, -2), meldungen);
         foreach (var r in feuer) Gaeste.FeuerImZimmer(r.Id, heute.Tag);
+        foreach (var r in Gasunfall.NeuerTag(Heizung.IstHeizzeit(heute.Jahreszeit), Zufall.Fuer(Bauwerk.Boden.Startzahl, heute.Tag, -5), meldungen))
+            Gaeste.FeuerImZimmer(r.Id, heute.Tag);
+        if (Raumplan.Raeume.Any(r => r.Heizkoerper == Heizkoerper.Strom)) Versorgung.Auffrischen(); // Strombedarf wechselt mit der Heizzeit
         Forschung.Tagesabschluss(0, Bauwerk.Bauteile.GroupBy(b => b.MaterialId)
             .ToDictionary(g => g.Key, g => g.Sum(b => b.LaengeMeter)), meldungen, Forschungsrate);
         StimmungFolgen(meldungen);

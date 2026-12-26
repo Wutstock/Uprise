@@ -33,6 +33,7 @@ public sealed record Einbauart(string Id, string Name, bool IstZimmerteil, int P
         }
         string bringt = Bringt is { } b ? Texte.Sprache.T(b) + (VerbrauchKw > 0 ? Texte.Sprache.T("\n− braucht {0:0.#} kW Strom", VerbrauchKw) : "")
             : Medium == Versorgung.Medium.Strom ? Texte.Sprache.T("+ {0:0} kW Strom fürs Haus", Leistung)
+            : Medium == Versorgung.Medium.Waerme ? Texte.Sprache.T("+ {0:0} kW Wärme für die Heizkörper", Leistung)
             : Texte.Sprache.T("+ {0:0} l/min Wasser fürs Haus", Leistung);
         return bringt + Texte.Sprache.T("\n− {0:0.#} € am Tag Betrieb · {1} Platz", KostenIn(stufe), Plaetze);
     }
@@ -76,7 +77,7 @@ public sealed class Einbauregeln
     {
         var d = Datenquelle.Json<DateiDto>(json);
         var technik = d.Technik.Select(t => new Einbauart(t.Id, t.Name, false, t.Plaetze, t.Euro,
-            t.Medium == "wasser" ? Versorgung.Medium.Wasser : Versorgung.Medium.Strom, t.Leistung, t.KostenJeTag, t.Braucht,
+            t.Medium switch { "wasser" => Versorgung.Medium.Wasser, "waerme" => Versorgung.Medium.Waerme, _ => Versorgung.Medium.Strom }, t.Leistung, t.KostenJeTag, t.Braucht,
             t.Stufen.Select(s => new Einbaustufe(s.Name, s.Euro, s.Forschung, s.KostenJeTag, 0, 0)).ToList(), t.Forschung, t.VerbrauchKw, t.Bringt));
         var teile = d.Zimmerteile.Select(t => new Einbauart(t.Id, t.Name, true, 0, 0, null, 0, 0, null,
             t.Stufen.Select((s, i) =>

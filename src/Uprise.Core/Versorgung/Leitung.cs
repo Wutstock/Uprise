@@ -5,6 +5,8 @@ public enum Medium
 {
     Strom,
     Wasser,
+    /// <summary>Heizwasser der Zentralheizung (Paket Heizarten): das Netz beginnt am Kessel.</summary>
+    Waerme,
 }
 
 /// <summary>
