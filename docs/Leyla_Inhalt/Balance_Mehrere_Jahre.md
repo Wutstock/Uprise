@@ -44,7 +44,7 @@ Testspieler auf 6 Karten, je 6 bis 7 Spieljahre, mit Wetter und Belohnungen. Bis
 
 - B-1 ✅ (Norman 26.12.2026 „Ja, beide so lassen“) Heizkörper zählen wie eine Aufrüststufe: Komfort +3, Preis +3 €.
 - B-2 ✅ (Norman 26.12.2026 „Ja, beide so lassen“) Ein bebautes Nachbargrundstück bringt etwa 2 Gäste mehr am Tag.
-- B-3 🔴 Stärkeres Stromnetz als nächstes Ziel für das späte Spiel (dickeres Kabel, größerer Hausanschluss)?
+- B-3 ✅ (Norman 26.12.2026 „Ja, Konzept ausarbeiten“) Stärkeres Stromnetz: `Konzept_Stromnetz.md`.
 - Mehr als ein Grundstück ist nicht belastbar gemessen: Schon beim ersten reicht der Strom nur für etwa 5 neue Zimmer.
 - Der Testspieler verstärkt früh: Ohne Stützen und Fundamente unter dem 1. Stock stürzte sein Haus auf allen 6 Karten um Tag 100 ein.
 
