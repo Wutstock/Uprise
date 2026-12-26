@@ -41,21 +41,26 @@ public static partial class Spielstand
         /// <summary>Laufender Ausflug: x, y (Kilometer) und Tag der Rückkehr.</summary>
         public double[]? Ausflug { get; set; }
         public List<int> Entdeckt { get; set; } = new();
+        public List<int> Angebunden { get; set; } = new();
 
-        public static UmgebungDto Von(Umgebung.Erkundung e)
+        public static UmgebungDto Von(Spielwelt w)
         {
-            var s = e.Stand;
+            var s = w.Umgebung.Stand;
             return new()
             {
-                Gaestenaechte = s.Gaestenaechte, Entdeckt = s.Entdeckt.ToList(),
+                Gaestenaechte = s.Gaestenaechte, Entdeckt = s.Entdeckt.ToList(), Angebunden = w.Ortsanbindung.Nummern.ToList(),
                 Ziele = s.Ziele.Select(z => new[] { z.XKm, z.YKm }).ToList(),
                 Ausflug = s.Ausflug is { } a ? new[] { a.XKm, a.YKm, a.RueckkehrTag } : null,
             };
         }
 
-        public static void Laden(UmgebungDto? dto, Umgebung.Erkundung e) => e.Laden(dto is null ? null : new Umgebung.Erkundungsstand(
-            dto.Gaestenaechte, dto.Ziele.Where(z => z.Length == 2).Select(z => (z[0], z[1])).ToList(),
-            dto.Ausflug is { Length: 3 } a ? new Umgebung.Ausflug(a[0], a[1], (int)a[2]) : null, dto.Entdeckt));
+        public static void Laden(UmgebungDto? dto, Spielwelt w)
+        {
+            w.Umgebung.Laden(dto is null ? null : new Umgebung.Erkundungsstand(
+                dto.Gaestenaechte, dto.Ziele.Where(z => z.Length == 2).Select(z => (z[0], z[1])).ToList(),
+                dto.Ausflug is { Length: 3 } a ? new Umgebung.Ausflug(a[0], a[1], (int)a[2]) : null, dto.Entdeckt));
+            w.Ortsanbindung.Setzen(dto?.Angebunden ?? new());
+        }
     }
 
     /// <summary>Spezialisierung (Norman R35): Profil, Stufe, Tage unter der Haltegrenze und die Nächte der letzten Tage. Fehlt in älteren Ständen.</summary>

@@ -23,9 +23,20 @@ public sealed record Entdeckregeln(double StartKm, double GaestenaechteJeKm, dou
 /// <param name="ReichweiteKm">So weit darf das Ziel hinter dem bekannten Umkreis liegen.</param>
 public sealed record Ausflugsregeln(double Preis, int Tage, double ReichweiteKm);
 
+/// <summary>Was die Anbindung einer Ortsart kostet und wer dann zusätzlich kommt.</summary>
+/// <param name="JeTag">Gästeklasse → zusätzliche Gäste je Tag.</param>
+/// <param name="Jahreszeit">Faktor je Jahreszeit, zusätzlich zum allgemeinen (Ausflugsziele leben vom Sommer).</param>
+public sealed record Anbindungsart(double Preis, Dictionary<string, double> JeTag, List<double> Jahreszeit);
+
+/// <summary>Regeln der Anbindung (R43-2); alle Orte zusammen bringen höchstens <paramref name="HoechstensGaeste"/> Gäste je Tag.</summary>
+public sealed record Anbindungsregeln(double HoechstensGaeste, int VonStunde, int BisStunde, Dictionary<string, Anbindungsart> Arten)
+{
+    public Anbindungsart Fuer(Ortsart art) => Arten[art.ToString().ToLowerInvariant()];
+}
+
 /// <summary>Werte der Umgebungskarte aus <c>Daten/umgebung.json</c> (Norman R43, 26.12.2026).</summary>
 public sealed record Umgebungsregeln(double SeiteKm, int FelderJeSeite, double FreiUmsHausKm, double AbstandOrteKm, Gelaendeanteile Anteile,
-    Wegkosten Wegkosten, List<Ortsplatz> Orte, Dictionary<string, List<string>> Namen, Entdeckregeln Entdecken, Ausflugsregeln Ausflug)
+    Wegkosten Wegkosten, List<Ortsplatz> Orte, Dictionary<string, List<string>> Namen, Entdeckregeln Entdecken, Ausflugsregeln Ausflug, Anbindungsregeln Anbindung)
 {
     public static Umgebungsregeln Standard() => Datenquelle.Json<Umgebungsregeln>(Datenquelle.Text("umgebung.json"));
 

@@ -117,6 +117,7 @@ public sealed partial class Spielwelt
         Profil.Laden(null);
         Reklame.Setzen(Array.Empty<Schild>());
         Umgebung.Laden(null);
+        Ortsanbindung.Setzen(Array.Empty<int>());
         KlassenGemeldet.Clear(); // Neue Gästeklassen (R39-1)
         Belohnungen.Leeren(); // R41-1
         LetzterEinsturzTag = 1;
