@@ -177,5 +177,8 @@ public class LeitungsbauTests
         var l = Lege(w, "kupfer_duenn", (1, 3), (11, 3), out _)!;
         Assert.Equal(l.Id, w.Leitungen.Am(6, 3.1, 0.2)!.Id);
         Assert.Null(w.Leitungen.Am(6, 3.5, 0.2));
+        Assert.NotNull(Lege(w, "verzinkt", (1, 3), (11, 3), out _));
+        // Je Art eine: In derselben Decke liegen Kabel und Rohr, das Kontextmenü fragt nach (Paket Stromnetz).
+        Assert.Equal(new[] { Medium.Strom, Medium.Wasser }, w.Leitungen.AlleAm(6, 3.1, 0.2).Select(x => x.Medium));
     }
 }

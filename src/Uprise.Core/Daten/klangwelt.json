@@ -3,7 +3,7 @@
   "raeume": {
     "kueche":  { "arten": ["imbiss", "restaurant"], "jeRaum": 0.2, "hoechstens": 0.5, "von": 7, "bis": 22 },
     "ofen":    { "arten": [], "jeRaum": 0.12, "hoechstens": 0.45, "von": 0, "bis": 24 },
-    "technik": { "arten": ["technikraum"], "jeRaum": 0.15, "hoechstens": 0.4, "von": 0, "bis": 24 }
+    "technik": { "arten": ["technikraum", "trafostation"], "jeRaum": 0.15, "hoechstens": 0.4, "von": 0, "bis": 24 }
   },
   "draussen": {
     "voegel":  { "jahreszeit": { "fruehling": 0.55, "sommer": 0.45, "herbst": 0.25, "winter": 0.05 }, "von": 5, "bis": 20, "beiSchlechtwetter": 0.15 },

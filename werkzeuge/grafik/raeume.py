@@ -31,7 +31,7 @@ def wand_waehlen(art, variante):
     muster = rng.choice(['streifen', 'punkte', 'rauten', 'blumen', 'glatt'])
     if art.startswith('technik') or art == 'aufzug':
         return {'art': 'beton'}
-    if art in ('tiefgarage', 'oeltank'):
+    if art in ('tiefgarage', 'oeltank', 'trafostation'):
         return {'art': 'beton'}
     if art == 'ausstellungsraum':
         return {'art': 'tapete+holz', 'tapete': TAPETEN['beige' if variante % 2 == 0 else 'taube'], 'muster': 'glatt', 'hoehe': 20}
@@ -352,6 +352,19 @@ def oeltank(r):
     r.lichter += m.deckenlampe(cv, r.w // 2 + (18 if r.w > 80 else 14), 0, r.rng, an=not r.kaputt)
 
 
+def trafostation(r):
+    """Trafostation (Paket Stromnetz, Norman 26.12.2026): Transformator mit Kuehlrippen, dazu Schaltschraenke bis zur Wand."""
+    cv, fy = r.cv, r.fy
+    m.trafo(cv, r.x0 + 4, fy, 66, r.stufe)
+    x = r.x0 + 78
+    while x + 20 <= r.x1 - 2:
+        m.schaltschrank(cv, x, fy, 20, r.stufe, an=not r.kaputt)
+        x += 22
+    lampe = max(r.x0 + 66, r.w // 2)  # rechts neben den Kabeln zur Decke
+    m.blitzschild(cv, lampe + 12, 6)
+    r.lichter += m.deckenlampe(cv, lampe, 0, r.rng, an=not r.kaputt)
+
+
 def ausstellungsraum(r):
     """Ausstellungsraum (Norman R31, 22.12.2026): vier leere Glaskaesten auf Sockeln, je Meter einer; das Spiel setzt die
     Funde hinein. Dazu eine Bank fuer die Besucher, wenn der Raum breiter ist."""
@@ -620,6 +633,7 @@ EINRICHTUNG = {
     'skylobby': skylobby,
     'tiefgarage': tiefgarage,
     'oeltank': oeltank,
+    'trafostation': trafostation,
     'zimmer_einfach_heizkoerper': lambda r: zimmer(r, 0, True),
     'zimmer_standard_heizkoerper': lambda r: zimmer(r, 1, True),
     'zimmer_komfort_heizkoerper': lambda r: zimmer(r, 2, True),

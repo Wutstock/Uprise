@@ -67,8 +67,9 @@ public sealed partial class Spielwelt
         Baufirma.Ruht = a => Funde!.BaustelleRuht && Baufirma.ImKeller(a);
         // Bauplan 0.8 (Norman R19/R20): Einbauten im Technikraum, aufgerüstete Zimmerteile.
         Einbauten = new Einbauplan(Einbauregeln.Standard(), Raumplan) { Erforscht = id => Art != Spielart.Motel || Forschung.Erforscht(id), ForschungName = id => Forschung.Regeln.Finde(id)?.Name ?? id };
-        Versorgung.Erzeugung = Einbauten.Leistung;
-        Versorgung.Erzeugerkosten = Einbauten.Kosten;
+        Versorgung.Erzeugung = (r, m) => Einbauten.Leistung(r, m) + (r.Benutzbar ? versorgungsregeln.Einspeisung(r.ArtId, m) : 0);
+        Versorgung.Erzeugerkosten = (r, m) => Einbauten.Kosten(r, m) + versorgungsregeln.Einspeisekosten(r.ArtId, m);
+        Versorgung.ForschungName = Versorgung.Haus.ForschungName = id => Forschung.Regeln.Finde(id)?.Name ?? id;
         Einbauten.Geaendert += Versorgung.Auffrischen;
         Technik = new Technikleitungen(Raumplan, Leitungen, Einbauten.Leistung);
         Einbauten.Geaendert += () => Technik.Legen();

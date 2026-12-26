@@ -82,6 +82,8 @@ public sealed class Raumplan
             return Pruefergebnis.Nein(T("{0} braucht zuerst die Forschung „{1}“.", art.Name, ForschungName(f)));
         if (stockwerk >= 0 && art.NurKeller)
             return Pruefergebnis.Nein(T("{0} geht nur unter der Erde (Keller).", art.Name));
+        if (stockwerk > art.BisStockwerk)
+            return Pruefergebnis.Nein(T("{0} geht nur im Keller oder im Erdgeschoss.", art.Name));
         if (stockwerk < art.AbStockwerk)
             return Pruefergebnis.Nein(T("{0} geht erst ab dem {1}. Stockwerk.", art.Name, art.AbStockwerk));
         if (art.Einmalig && _raeume.Values.Any(r => r.ArtId == artId))

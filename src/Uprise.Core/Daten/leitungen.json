@@ -3,9 +3,11 @@
   "materialien": [
     { "id": "kupfer_duenn", "name": "Kupferkabel dünn", "medium": "Strom", "preisJeMeter": 3, "kapazitaet": 12, "verlust": 0, "dick": false, "kaufbar": true },
     { "id": "kupfer_dick", "name": "Kupferkabel dick", "medium": "Strom", "preisJeMeter": 7, "kapazitaet": 25, "verlust": 0, "dick": true, "kaufbar": true, "forschung": "elektrik1" },
+    { "id": "starkstrom", "name": "Starkstromkabel", "medium": "Strom", "preisJeMeter": 14, "kapazitaet": 60, "verlust": 0, "dick": true, "kaufbar": true, "forschung": "elektrik2" },
     { "id": "blei", "name": "Bleirohr", "medium": "Wasser", "preisJeMeter": 0, "kapazitaet": 25, "verlust": 0.03, "dick": false, "kaufbar": false },
     { "id": "verzinkt", "name": "Verzinktes Eisenrohr", "medium": "Wasser", "preisJeMeter": 6, "kapazitaet": 60, "verlust": 0.01, "dick": false, "kaufbar": true },
     { "id": "verzinkt_dick", "name": "Verzinktes Rohr dick", "medium": "Wasser", "preisJeMeter": 9, "kapazitaet": 150, "verlust": 0.01, "dick": true, "kaufbar": true, "forschung": "sanitaer1" },
+    { "id": "hauptrohr", "name": "Hauptrohr", "medium": "Wasser", "preisJeMeter": 14, "kapazitaet": 400, "verlust": 0.01, "dick": true, "kaufbar": true, "forschung": "sanitaer3" },
     { "id": "heizrohr_eisen", "name": "Heizungsrohr Eisen", "medium": "Waerme", "preisJeMeter": 5, "kapazitaet": 24, "verlust": 0, "dick": false, "kaufbar": true, "forschung": "heizung_oel" },
     { "id": "heizrohr_kupfer", "name": "Heizungsrohr Kupfer", "medium": "Waerme", "preisJeMeter": 9, "kapazitaet": 60, "verlust": 0, "dick": true, "kaufbar": true, "forschung": "heizung_gas" }
   ],

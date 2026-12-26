@@ -264,6 +264,34 @@ def heizung_strom(cv, x):            # Heizkoerper mit Blitz
         cv.hline(x + dx, 6 + dy, n, GELB)
 
 
+def blitz(cv, x, y):
+    for dy, dx, n in ((0, 3, 3), (1, 2, 3), (2, 1, 3), (3, 0, 6), (4, 2, 3), (5, 1, 3), (6, 1, 2), (7, 0, 2)):
+        cv.hline(x + dx, y + dy, n, GELB)
+
+
+def elektrik2(cv, x):                # dickes Starkstromkabel mit drei Adern und Blitz
+    cv.rect(x + 1, 12, 10, 6, hexc('303840')); cv.hline(x + 1, 13, 10, hexc('5a6670'))
+    for y, c in ((12, ROT), (14, hexc('c87840')), (16, BLAU)):
+        cv.rect(x + 11, y, 6, 2, c); cv.hline(x + 16, y, 3, hexc('f0c080'))
+    blitz(cv, x + 7, 2)
+
+
+def elektrik3(cv, x):                # Trafostation: Kessel mit Rippen, Isolatoren, Blitz
+    cv.rect(x + 2, 9, 16, 9, P['metal'][1]); cv.outline(x + 2, 9, 16, 9, DUNKEL)
+    for dx in (4, 7, 10, 13):
+        cv.rect(x + dx, 11, 2, 5, hexc('d8e0e4'))
+    for dx in (4, 9, 14):
+        cv.rect(x + dx, 5, 2, 4, hexc('b06a3c')); cv.p(x + dx, 4, WEISS); cv.p(x + dx + 1, 4, WEISS)
+    blitz(cv, x + 7, 9)
+
+
+def sanitaer3(cv, x):                # dickes Hauptrohr mit Flanschen und Tropfen
+    cv.rect(x + 1, 5, 18, 8, P['metal'][2]); cv.hline(x + 1, 6, 18, hexc('d8e0e4')); cv.hline(x + 1, 11, 18, P['metal'][1])
+    for dx in (5, 12):
+        cv.rect(x + dx, 3, 3, 12, P['metal'][1]); cv.p(x + dx + 1, 4, WEISS); cv.p(x + dx + 1, 13, WEISS)
+    cv.rect(x + 9, 16, 2, 3, BLAU); cv.p(x + 9, 15, BLAU)
+
+
 THEMEN = {'bau': statik, 'versorgung': elektrik1, 'komfort': wohnkomfort1, 'betrieb': laecheln, 'wissen': notizbuch,
           'untergrund': bagger1}
 

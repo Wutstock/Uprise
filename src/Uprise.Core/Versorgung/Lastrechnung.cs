@@ -4,6 +4,21 @@ namespace Uprise.Core.Versorgung;
 public sealed record Verbraucher(int Id, IReadOnlyList<Anschluss> Anschlusspunkte, double Bedarf);
 
 /// <summary>
+/// Ein Startpunkt des Netzes: der Hausanschluss oder ein Raum, der selbst einspeist wie die Trafostation (Paket Stromnetz).
+/// Laeuft an keinem seiner Anschluesse eine Leitung, zaehlt er nicht.
+/// </summary>
+public sealed record Startpunkt(IReadOnlyList<Anschluss> Anschlusspunkte)
+{
+    public static Startpunkt Haus(Punkt ort) => new(new[] { new Anschluss(ort, 0) });
+
+    /// <summary>Die Leitungen, die hier beginnen oder vorbeilaufen.</summary>
+    internal IEnumerable<Leitung> Leitungen(Leitungsnetz netz) => Anschlusspunkte.SelectMany(a => a.LeitungId == 0
+        ? netz.Leitungen.Where(l => l.Enthaelt(a.Punkt)) : netz.Finde(a.LeitungId) is { } l ? new[] { l } : Array.Empty<Leitung>());
+
+    internal IEnumerable<Knoten> Knoten(Leitungsnetz netz) => Leitungen(netz).Any() ? Anschlusspunkte.Select(netz.KnotenVon) : Array.Empty<Knoten>();
+}
+
+/// <summary>
 /// Last je Leitung und Versorgung je Raum fuer ein Medium (Bauplan 0.5, Abschnitte 5.4 und 5.5).
 /// Last eines Stuecks = Summe aller Raeume dahinter; Auslastung = Last / Kapazitaet; der Hausanschluss zaehlt mit.
 /// </summary>
@@ -44,7 +59,7 @@ public sealed class Lastergebnis
 
     private IReadOnlyList<Lastergebnis> _teile = Array.Empty<Lastergebnis>();
 
-    /// <summary>Mehrere getrennte Netze (Zentralheizung: je Kessel eins) zu einem Ergebnis für Ansicht und Auskunft.</summary>
+    /// <summary>Mehrere getrennte Netze (Zentralheizung: je Kessel eins, Strom: Trafostation ohne Kabel zum Haus) zu einem Ergebnis für Ansicht und Auskunft.</summary>
     internal static Lastergebnis Zusammen(IReadOnlyList<Lastergebnis> netze, IEnumerable<int> leitungen, IEnumerable<int> raeume)
     {
         var ids = leitungen.ToList();
@@ -71,17 +86,26 @@ public sealed class Lastergebnis
 public static class Lastrechnung
 {
     public static Lastergebnis Rechne(Medium medium, IEnumerable<Leitung> leitungen, Punkt hausanschluss, double hausKapazitaet,
-        Func<Leitung, double> kapazitaet, IReadOnlyList<Verbraucher> verbraucher, IReadOnlySet<int>? sicherungenRaus = null)
+        Func<Leitung, double> kapazitaet, IReadOnlyList<Verbraucher> verbraucher, IReadOnlySet<int>? sicherungenRaus = null) =>
+        Rechne(medium, leitungen, hausanschluss, new[] { Startpunkt.Haus(hausanschluss) }, hausKapazitaet, kapazitaet, verbraucher, sicherungenRaus);
+
+    /// <summary>
+    /// Dasselbe mit mehreren Startpunkten eines zusammenhaengenden Netzes: Jeder Raum haengt am naechsten Startpunkt, die
+    /// Kabel tragen nur die Last bis dorthin. <paramref name="netzKapazitaet"/> ist, was alle Startpunkte zusammen liefern.
+    /// </summary>
+    public static Lastergebnis Rechne(Medium medium, IEnumerable<Leitung> leitungen, Punkt hausanschluss, IReadOnlyList<Startpunkt> startpunkte,
+        double netzKapazitaet, Func<Leitung, double> kapazitaet, IReadOnlyList<Verbraucher> verbraucher, IReadOnlySet<int>? sicherungenRaus = null)
     {
+        double hausKapazitaet = netzKapazitaet;
         sicherungenRaus ??= new HashSet<int>();
         var netz = new Leitungsnetz(leitungen, hausanschluss, verbraucher.SelectMany(v => v.Anschlusspunkte));
-        var baum = netz.Wege();
-        bool hausAmNetz = netz.Leitungen.Any(l => l.Enthaelt(hausanschluss));
+        var amStart = startpunkte.SelectMany(s => s.Leitungen(netz)).Select(l => l.Id).ToHashSet();
+        var baum = netz.Wege(startpunkte.SelectMany(s => s.Knoten(netz)));
         var kap = netz.Leitungen.ToDictionary(l => l.Id, kapazitaet);
 
         // Je Raum der naechste erreichbare Anschluss; bei Gleichstand das kuerzere Kabel (so teilt sich das Startmotel auf).
         var knotenVon = new Dictionary<int, Knoten>();
-        if (hausAmNetz)
+        if (amStart.Count > 0)
             foreach (var v in verbraucher)
             {
                 Knoten? best = null;
@@ -107,7 +131,7 @@ public static class Lastrechnung
         foreach (var v in verbraucher)
             if (knotenVon.TryGetValue(v.Id, out var k)) knotenLast[k] = knotenLast.GetValueOrDefault(k) + v.Bedarf;
         var last = netz.Leitungen.ToDictionary(l => l.Id, _ => 0.0);
-        for (int i = reihenfolge.Count - 1; i > 0; i--)
+        for (int i = reihenfolge.Count - 1; i >= 0; i--)
         {
             var knoten = reihenfolge[i];
             if (baum.Vorgaenger(knoten) is not { } vor) continue;
@@ -156,10 +180,7 @@ public static class Lastrechnung
             Baum = baum,
             Knoten = knotenVon,
             Ueberlastet = ueber,
-            AmNetz = hausAmNetz
-                ? reihenfolge.Select(k => baum.Vorgaenger(k)?.LeitungId ?? 0).Where(id => id != 0)
-                    .Concat(netz.Leitungen.Where(l => l.Enthaelt(hausanschluss)).Select(l => l.Id)).ToHashSet()
-                : new HashSet<int>(),
+            AmNetz = reihenfolge.Select(k => baum.Vorgaenger(k)?.LeitungId ?? 0).Where(id => id != 0).Concat(amStart).ToHashSet(),
         };
     }
 

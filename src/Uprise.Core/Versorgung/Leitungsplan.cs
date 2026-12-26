@@ -38,11 +38,13 @@ public sealed class Leitungsplan
     public Leitung? Finde(int id) => _leitungen.FirstOrDefault(l => l.Id == id);
 
     /// <summary>Die Leitung, die dem Punkt (Meter) am naechsten liegt, hoechstens <paramref name="abstand"/> entfernt.</summary>
-    public Leitung? Am(double xM, double yM, double abstand)
+    public Leitung? Am(double xM, double yM, double abstand) => Naechste(_leitungen, xM, yM, abstand);
+
+    private static Leitung? Naechste(IEnumerable<Leitung> leitungen, double xM, double yM, double abstand)
     {
         Leitung? beste = null;
         double best = abstand;
-        foreach (var l in _leitungen)
+        foreach (var l in leitungen)
         {
             double ax = l.Start.XMeter, ay = l.Start.YMeter, ex = l.Ende.XMeter, ey = l.Ende.YMeter;
             double px = Math.Clamp(xM, ax, ex), py = Math.Clamp(yM, ay, ey);
@@ -55,6 +57,10 @@ public sealed class Leitungsplan
         }
         return beste;
     }
+
+    /// <summary>Die nächste Leitung je Art an diesem Punkt: Strom, Wasser und Heizung liegen oft in derselben Decke.</summary>
+    public IReadOnlyList<Leitung> AlleAm(double xM, double yM, double abstand) => _leitungen.GroupBy(l => l.Medium).OrderBy(g => g.Key)
+        .Select(g => Naechste(g, xM, yM, abstand)).OfType<Leitung>().ToList();
 
     /// <summary>Preis einer Leitung: Meter × Satz (PruefFall 48).</summary>
     public double Preis(Leitung l) => l.LaengeMeter * Regeln[l.MaterialId].PreisJeMeter;
@@ -102,6 +108,32 @@ public sealed class Leitungsplan
         var stuecke = new Leitungsweg(Platz).Finden(m.Medium, materialId, a, b, _leitungen);
         grund = stuecke is null ? geradeGrund ?? T("Kein Weg durch Decken, Wände oder Installationswände bis hierher.") : null;
         return stuecke;
+    }
+
+    /// <summary>
+    /// Kann diese fertige Leitung aus einem stärkeren Material neu gelegt werden (Paket Stromnetz)? Sie behält ihren Weg.
+    /// null = ja, sonst der Grund.
+    /// </summary>
+    public string? AufwertenGrund(Leitung alt, string materialId)
+    {
+        if (!alt.Fertig) return T("Die Leitung ist noch Baustelle.");
+        if (MaterialPruefen(materialId, out var grund) is not { } m) return grund;
+        if (m.Medium != alt.Medium || m.Kapazitaet <= Regeln[alt.MaterialId].Kapazitaet) return T("{0} ist hier nicht stärker.", m.Name);
+        return Platz.Grund(alt with { MaterialId = materialId }, _leitungen);
+    }
+
+    /// <summary>Stärkere Materialien für diese Leitung, schwächstes zuerst; auch noch nicht erforschte.</summary>
+    public IEnumerable<Leitungsmaterial> Staerkere(Leitung l) => Regeln.Materialien
+        .Where(m => m.Kaufbar && m.Medium == l.Medium && m.Kapazitaet > Regeln[l.MaterialId].Kapazitaet).OrderBy(m => m.Kapazitaet);
+
+    /// <summary>Die Baufirma hat die Leitung neu gelegt: neues Material, wieder heil. false = gibt es nicht mehr.</summary>
+    public bool MaterialTauschen(int id, string materialId)
+    {
+        int i = _leitungen.FindIndex(l => l.Id == id);
+        if (i < 0) return false;
+        _leitungen[i] = _leitungen[i] with { MaterialId = materialId, Zustand = 1 };
+        Geaendert?.Invoke();
+        return true;
     }
 
     private Leitungsmaterial? MaterialPruefen(string materialId, out string? grund)

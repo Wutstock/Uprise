@@ -12,7 +12,8 @@ internal enum Heizweg { Holz, Oel, Gas, Strom }
 /// <param name="Orte">Entdeckte Orte anbinden, sobald Geld übrig ist.</param>
 /// <param name="AbTag">Ab diesem Tag gilt der Plan; vorher spielen alle Pläne gleich (so vergleicht man nur die eine Entscheidung).</param>
 /// <param name="BisStock">So hoch baut der Spieler auf dem eigenen Grundstück.</param>
-internal sealed record Spielplan(Heizweg Heizung = Heizweg.Holz, int Land = 0, bool Orte = false, int AbTag = 1, int BisStock = 7);
+/// <param name="Starkstrom">Paket Stromnetz: Elektrik 2, Sanitär 3 und Stahl erforschen, Leitungen aufwerten, das Haus auf Stahl umbauen.</param>
+internal sealed record Spielplan(Heizweg Heizung = Heizweg.Holz, int Land = 0, bool Orte = false, int AbTag = 1, int BisStock = 7, bool Starkstrom = false);
 
 /// <summary>
 /// Der ordentliche Spieler über viele Spieljahre (Norman 26.12.2026 „Balance messen und nachstellen“). Baut auf Spieler09 auf und
@@ -34,6 +35,7 @@ internal sealed class Langzeitspieler
         _w = w;
         _s = new Balance09Tests.Spieler09(w);
         _plan = plan;
+        if (plan.Starkstrom) _s.Steigwaende = 14;
     }
 
     /// <summary>Was wann passiert ist, für den Bericht.</summary>
@@ -58,6 +60,7 @@ internal sealed class Langzeitspieler
         Personal();
         Strom();
         Wasser();
+        if (_plan.Starkstrom) Aufwerten();
         Leitungen();
         Forschen();
         if (Aktiv && _plan.Orte) Anbinden();
@@ -103,10 +106,13 @@ internal sealed class Langzeitspieler
         {
             if (Steht(b) || _gehtNicht.Contains(b.ToString())) continue;
             if (b.Stock >= 2 && (!StuetzenUnterObergeschoss() || !Tragfaehig())) return;
-            if (b.Stock >= 3 && !_gehtNicht.Contains("Strang2")) return;
+            if (b.Stock >= 3 && !_plan.Starkstrom && !_gehtNicht.Contains("Strang2")) return;
+            // Hoch hinaus Raum für Raum: Die Statik sieht erst, was steht.
+            if (_plan.Starkstrom && b.Stock >= 4 && !Stahlskelett()) return;
+            if (_plan.Starkstrom && b.Stock >= 3 && _w.Raumplan.Raeume.Count(r => r.ImBau) >= 2) return;
             if (!BauenErlaubt(b.Art) || !WasserReicht(b.Art, b.Stock)) return;
             if (!StrangReicht(b.Art, b.Stock, b.Von)) { if (_gehtNicht.Add($"voll{b.Stock >= 2}")) Notiz($"Kabel voll: {b}"); continue; }
-            var a = _w.Raumbau.Anbieten(b.Art, b.Von, b.Bis, b.Stock);
+            var a = _w.Raumbau.Anbieten(b.Art, b.Von, b.Bis, b.Stock, Stahl ? "stahl" : "holz");
             if (a.Moeglich && Ueberlastet(a)) return; // erst verstärken (Statik)
             if (!a.Moeglich)
             {
@@ -148,13 +154,40 @@ internal sealed class Langzeitspieler
         {
             if (auftraege >= 6 || Geld < 200) return;
             if (_w.Bauwerk.Finde(t.Id) is not { } b) continue;
-            if (b.Art == BauteilArt.Decke ? Mittelstuetze(b) : b.Art == BauteilArt.Stuetze && b.MaterialId == "holz" && _w.Aufwerten(b.Id, "mauerwerk", out _))
+            if (b.Art == BauteilArt.Decke ? Mittelstuetze(b) || Stahl && b.MaterialId != "stahl" && _w.Aufwerten(b.Id, "stahl", out _) : (b.Art == BauteilArt.Stuetze || _plan.Starkstrom && b.Art == BauteilArt.Installationswand)
+                    && Staerker(b) is { } material && (_w.Aufwerten(b.Id, material, out _) || material == "stahl" && b.MaterialId == "holz" && _w.Aufwerten(b.Id, "mauerwerk", out _)))
                 auftraege++;
         }
     }
 
+    /// <summary>Holz wird Mauerwerk; mit Starkstrom-Plan wird es ab der Forschung gleich Stahl.</summary>
+    private string? Staerker(Bauteil b) => b.MaterialId == "stahl" ? null
+        : Stahl ? "stahl" : b.MaterialId == "holz" ? "mauerwerk" : null;
+
+    /// <summary>Bevor es über den 3. Stock hinausgeht, tauscht der Spieler alles tragende Holz gegen Stahl, höchstens 8 Teile auf einmal.</summary>
+    private bool Stahlskelett()
+    {
+        if (!Stahl) return false;
+        int offen = _w.Baufirma.Auftraege.Count(a => a.Schritte.Skip(a.Index).Any(s => s.AufwertenTeilId is not null));
+        var schwach = _w.Bauwerk.Bauteile.Where(b => b.Art is BauteilArt.Stuetze or BauteilArt.Decke or BauteilArt.Installationswand
+            && b.MaterialId is "holz" or "mauerwerk" && !_gehtNicht.Contains($"Stahl{b.Id}")).OrderBy(b => b.Start.Y).ToList();
+        foreach (var b in schwach)
+        {
+            if (offen >= 8 || Geld < Polster + 200) break;
+            var a = _w.Aufwertung(b.Id, "stahl");
+            if (a.Erlaubt && _w.Baufirma.Aufwerten(a, out _)) { offen++; StahlEuro += a.PreisEuro; }
+            else if (a.Grund?.Contains("Auftrag") != true && _gehtNicht.Add($"Stahl{b.Id}")) Notiz($"Stahl {b.Art}: {a.Grund}");
+        }
+        return schwach.Count == 0;
+    }
+
+    /// <summary>Bezahlt für den Umbau von Holz auf Stahl.</summary>
+    public double StahlEuro { get; private set; }
+
+    private bool Stahl => _plan.Starkstrom && _w.Forschung.Erforscht("stahl");
+
     private bool Verstaerkt() => _w.Baufirma.Auftraege.Any(a => a.Schritte.Skip(a.Index).Any(s => s.AufwertenTeilId is not null))
-        || _w.Baufirma.GeplanteTeile.Any(b => b.Art == BauteilArt.Stuetze && b.MaterialId == "mauerwerk");
+        || _w.Baufirma.GeplanteTeile.Any(b => b.Art == BauteilArt.Stuetze && b.MaterialId is "mauerwerk" or "stahl");
 
     /// <summary>Hält das Haus noch ein Stockwerk mehr aus?</summary>
     private bool Tragfaehig() => !Verstaerkt() && _w.Bauwerk.Statik.Teile.Values.All(t => t.Auslastung <= Reserve + 0.1);
@@ -179,7 +212,7 @@ internal sealed class Langzeitspieler
     private bool Unterstuetzen(int x, int unten, int oben)
     {
         if (unten == 0 && (x < 30 * Q || !Fundament(x, Q))) Fundament(x, Q / 2); // auf dem Nachbarland (oft weicher Boden) breiter
-        var s = _w.Baufirma.Teil(BauteilArt.Stuetze, "mauerwerk", new Punkt(x, unten), new Punkt(x, oben), out var grund);
+        var s = _w.Baufirma.Teil(BauteilArt.Stuetze, Stahl ? "stahl" : "mauerwerk", new Punkt(x, unten), new Punkt(x, oben), out var grund);
         if (_gehtNicht.Add($"Mitte{x}/{unten}")) Notiz($"Stütze bei {x / (double)Q:0.0} m unter {oben / Q} m: {grund ?? "ok"}");
         return s is not null;
     }
@@ -222,7 +255,7 @@ internal sealed class Langzeitspieler
     /// nur 25 kW, darum legt der Spieler einen zweiten Strang für den 2. Stock und höher und einen dritten für den Anbau.</summary>
     private void Strom()
     {
-        if (!_w.Forschung.Erforscht("elektrik1") || _w.Versorgung.Haus.NaechsteStufe(Medium.Strom) is not null) return;
+        if (!_w.Forschung.Erforscht("elektrik1") || _w.Versorgung.Haus.StufeStrom < 1 || _plan.Starkstrom) return;
         ZweiterStrang();
         double bedarf = _w.Raumplan.Raeume.Where(r => !r.Kaputt).Sum(r => _w.Versorgung.Bedarf(r, Medium.Strom));
         if (bedarf + 4 <= _w.Versorgung.Gesamtleistung(Medium.Strom) || _w.Raumplan.Raeume.Any(r => r.ArtId == "technikraum" && r.ImBau)) return;
@@ -250,8 +283,34 @@ internal sealed class Langzeitspieler
     /// <summary>Installationswand 0,5 m links vor dem Haus: Neben den Stützen der Außenkante ist kein Platz (Durchbruch, T-156).</summary>
     private const int AussenX = Q / 2;
 
+    /// <summary>Leitungen, die zu mehr als 60 % ausgelastet sind, tauscht der Spieler gegen die stärksten erforschten.</summary>
+    private void Aufwerten()
+    {
+        foreach (var (m, material) in new[] { (Medium.Strom, "starkstrom"), (Medium.Wasser, "hauptrohr") })
+        {
+            if (_w.Leitungen.Regeln[material].Forschung is { } f && !_w.Forschung.Erforscht(f)) continue;
+            var e = _w.Versorgung.Ergebnis(m);
+            var voll = _w.Leitungen.Fertige(m).Where(l => l.MaterialId != material && e.Auslastung.GetValueOrDefault(l.Id) > 0.6).Select(l => l.Id).ToList();
+            foreach (int id in voll)
+            {
+                var a = _w.Baufirma.LeitungenAufwertung(new[] { id }, material);
+                if (Geld - a.PreisEuro < Polster || !_w.Baufirma.LeitungenAufwerten(a, out _)) continue;
+                AufwertenEuro += a.PreisEuro;
+                Notiz($"{material} für {a.PreisEuro:0} €");
+            }
+        }
+    }
+
+    /// <summary>Bezahlt für stärkere Leitungen.</summary>
+    public double AufwertenEuro { get; private set; }
+
     /// <summary>Was ein dickes Kabel trägt. Am Hausanschluss gehen genau zwei Kabel ab: nach rechts in die Decke, nach links in die Außenwand.</summary>
-    private double KabelKw => _w.Leitungen.Regeln["kupfer_dick"].Kapazitaet;
+    private double KabelKw => _w.Leitungen.Fertige(Medium.Strom).Where(l => l.Start == Haus || l.Ende == Haus)
+        .Select(l => _w.Leitungen.Regeln.Kapazitaet(l)).Where(kw => kw > 12).DefaultIfEmpty(25).Min();
+
+    /// <summary>Was die Steigleitung für Wasser trägt.</summary>
+    private double RohrLiter => !_gehtNicht.Contains("WasserDick") ? 60
+        : _w.Leitungen.Fertige(Medium.Wasser).Where(l => l.IstSenkrecht && l.Start.Y == H * Q).Select(_w.Leitungen.Regeln.Kapazitaet).DefaultIfEmpty(150).Max();
 
     private double Oben(Medium m) => _w.Raumplan.Raeume.Where(r => !r.Kaputt && r.Stockwerk >= 1).Sum(r => _w.Versorgung.Bedarf(r, m));
 
@@ -271,21 +330,21 @@ internal sealed class Langzeitspieler
     }
 
     private bool WasserReicht(string art, int stock) => stock < 1
-        || Oben(Medium.Wasser) + _w.Versorgung.Regeln.Bedarf(art, Medium.Wasser) <= (_gehtNicht.Contains("WasserDick") ? 150 : 60) * 1.8;
+        || Oben(Medium.Wasser) + _w.Versorgung.Regeln.Bedarf(art, Medium.Wasser) <= RohrLiter * 1.8;
 
     /// <summary>Trägt der Strang am Hausanschluss noch einen Raum mehr? Gerechnet mit der Last, die das Spiel an den beiden Abgängen anzeigt,
     /// plus allem, was gerade gebaut wird. Räume holen sich den Strom auf dem kürzesten Weg: bis zum 2. Stock und im Anbau rechts herum.</summary>
     private bool StrangReicht(string art, int stock, int vonM = 0, double dazu = 0)
     {
         bool Oben(int s, int von) => s >= 2 && von < 30;
-        bool Links(int s, int von) => s >= 3 && von < 30;
+        bool Links(int s, int von) => s >= 3 && von < 30 && !_plan.Starkstrom; // ein starkes Kabel statt zwei dicker
         bool links = Links(stock, vonM);
         double imBau = _w.Raumplan.Raeume.Where(r => r.ImBau && r.Stockwerk >= 0 && Links(r.Stockwerk, r.VonM) == links).Sum(r => _w.Versorgung.Bedarf(r, Medium.Strom));
         double last = Abgang(links) + imBau + _w.Versorgung.Regeln.Bedarf(art, Medium.Strom) + dazu;
         double jeStrang = _w.Raumplan.Raeume.Where(r => !r.Kaputt && r.Stockwerk >= 0 && Oben(r.Stockwerk, r.VonM) == Oben(stock, vonM)).Sum(r => _w.Versorgung.Bedarf(r, Medium.Strom))
             + _w.Versorgung.Regeln.Bedarf(art, Medium.Strom) + dazu;
         if (_gehtNicht.Contains("Strang2") && jeStrang > KabelKw) return false;
-        return last <= KabelKw + (_gehtNicht.Contains("Strang2") ? 0 : 6); // kurz überziehen, bis der zweite Strang liegen kann
+        return last <= KabelKw + (_gehtNicht.Contains("Strang2") || _plan.Starkstrom ? 0 : 6); // kurz überziehen, bis der zweite Strang liegen kann
     }
 
     private double Abgang(bool links)
@@ -375,6 +434,7 @@ internal sealed class Langzeitspieler
     {
         if (!_w.Forschung.Erforscht("aufzug1") || _w.Forschung.Schlange.Count > 0 || Geld < 1000) return;
         var liste = new List<string> { "sanitaer1", "wohnkomfort1", "internet1", "haltestelle2" };
+        if (_plan.Starkstrom) liste.AddRange(new[] { "statik", "stahl", "elektrik2", "sanitaer2", "sanitaer3" });
         if (Aktiv && _plan.Heizung != Heizweg.Holz) liste.Add("heizung_oel");
         if (Aktiv && _plan.Heizung is Heizweg.Gas or Heizweg.Strom) liste.Add("heizung_gas");
         if (Aktiv && _plan.Heizung == Heizweg.Strom) liste.Add("heizung_strom");

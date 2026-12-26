@@ -75,10 +75,13 @@ public class Balance09Tests
         public double LeitungsEuro;
         private int _iwVersuche;
 
+        /// <summary>So viele Steigwände setzt der Spieler höchstens (mehr für den Turm mit Starkstrom).</summary>
+        public int Steigwaende = 3;
+
         public void LeitungenOben()
         {
             int vier = Punkt.ViertelJeMeter, h = Raster.StockwerkMeter;
-            for (int k = 1; k <= 6; k++)
+            for (int k = 1; k <= Math.Max(6, Steigwaende); k++)
             {
                 var raeume = _w.Raumplan.Raeume.Where(r => r.Stockwerk == k && !r.ImBau && !r.Kaputt).ToList();
                 if (raeume.Count == 0) continue;
@@ -87,7 +90,7 @@ public class Balance09Tests
                 bool iw = _w.Bauwerk.Bauteile.Concat(_w.Baufirma.GeplanteTeile).Any(b => b.Art == BauteilArt.Installationswand && b.Start.X == SteigM * vier && b.Start.Y == unten);
                 if (!iw)
                 {
-                    if (_w.Kasse.Kontostand < 600 || _iwVersuche >= 3) return;
+                    if (_w.Kasse.Kontostand < 600 || _iwVersuche >= Steigwaende) return;
                     _iwVersuche++;
                     _w.Baufirma.Teil(BauteilArt.Installationswand, "holz", new Punkt(SteigM * vier, unten), new Punkt(SteigM * vier, y), out _);
                     return; // Leitungen am nächsten Tag, wenn die Wand steht
