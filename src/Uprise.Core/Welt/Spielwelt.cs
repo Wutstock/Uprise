@@ -153,6 +153,8 @@ public sealed partial class Spielwelt
         var umgebung = Uprise.Core.Umgebung.Umgebungsregeln.Standard();
         Umgebung = new Uprise.Core.Umgebung.Erkundung(umgebung, Kasse, () => Bauwerk.Boden.Startzahl);
         Ortsanbindung = new Uprise.Core.Umgebung.Ortsanbindung(umgebung.Anbindung, Kasse, Umgebung);
+        Nachbarland = new Uprise.Core.Umgebung.Nachbarland(umgebung.Nachbarland, new Boden.Bodenerzeuger(Boden.Bodenregeln.Standard()), Kasse,
+            bauwerk.Grundstueck, () => Bewertung.HalbeSterne);
         Reklame.HatStrom = r => Versorgung.HatStrom(r);
         Reklame.GrundstueckBreiteM = () => Bauwerk.Grundstueck.BreiteMeter;
         Reklame.Geaendert += Versorgung.Auffrischen;
@@ -386,6 +388,9 @@ public sealed partial class Spielwelt
 
     /// <summary>Karte der Umgebung mit Nebel und Orten (Norman R43, 26.12.2026).</summary>
     public Uprise.Core.Umgebung.Erkundung Umgebung { get; private set; } = null!;
+
+    /// <summary>Nachbargrundstücke zum Kaufen (R10, Runde R44).</summary>
+    public Uprise.Core.Umgebung.Nachbarland Nachbarland { get; private set; } = null!;
 
     /// <summary>Angebundene Orte der Umgebung (Norman R43-2).</summary>
     public Uprise.Core.Umgebung.Ortsanbindung Ortsanbindung { get; private set; } = null!;

@@ -39,5 +39,14 @@
       "flughafen": { "preis": 5000, "jeTag": { "premium": 0.6 }, "jahreszeit": [ 1, 1, 1, 1 ] }
     }
   },
+  "nachbarland": {
+    "_quelle": "Konzept Umgebungskarte Abschnitt 7, R10 (jeder Kauf 50 % teurer). Richtung und Größe: Runde R44.",
+    "abSternen": 3, "anzahl": 4, "breiteM": 10, "preis": 3000, "steigerung": 1.5,
+    "arten": {
+      "wiese": { "preisfaktor": 1 },
+      "altesHaus": { "preisfaktor": 0.8, "abriss": 800, "wartetage": 3 },
+      "weicherBoden": { "preisfaktor": 0.7 }
+    }
+  },
   "ausflug": { "preis": 200, "tage": 3, "reichweiteKm": 10 }
 }

@@ -62,6 +62,14 @@ public sealed class Bodenerzeuger
         return new Bodenkarte(Zusammenfassen(spalten), startzahl, grundwasserTiefeM: grundwasser);
     }
 
+    /// <summary>Boden eines Nachbargrundstücks ab <paramref name="vonM"/>; <paramref name="weich"/> = überall Moor in voller Dicke oben.</summary>
+    public IReadOnlyList<Bodenabschnitt> Nachbar(int vonM, int breiteM, int startzahl, int nummer, bool weich)
+    {
+        int felsKarte = new Random(startzahl).Next(_r.FelstiefeMinM, _r.FelstiefeMaxM + 1); // wie auf dem eigenen Grundstück
+        var schichten = Schichtfolge(felsKarte, new Random(unchecked(startzahl * 31 + nummer)));
+        return new[] { new Bodenabschnitt(vonM, vonM + breiteM, weich ? MitMoor(schichten, _r.Moorlinsen.DickeMaxM) : schichten) };
+    }
+
     private IEnumerable<(int Von, int Bis)> Abschnitte(int breiteM, Random zufall)
     {
         int x = 0;
