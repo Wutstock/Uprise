@@ -24,8 +24,20 @@
   },
   "entdecken": {
     "startKm": 4,
-    "gaestenaechteJeKm": 15,
+    "gaestenaechteJeKm": 25,
     "sichtKm": 3
+  },
+  "anbindung": {
+    "_quelle": "R43-2 (Norman 26.12.2026): jeder Ort wird einmal gegen Geld angebunden. jeTag = zusätzliche Gäste je Klasse, jahreszeit = Frühling bis Winter.",
+    "hoechstensGaeste": 3,
+    "vonStunde": 10,
+    "bisStunde": 20,
+    "arten": {
+      "dorf": { "preis": 300, "jeTag": { "rucksack": 0.15, "standard": 0.15 }, "jahreszeit": [ 1, 1, 1, 1 ] },
+      "ausflug": { "preis": 600, "jeTag": { "standard": 0.5 }, "jahreszeit": [ 1, 1.4, 1, 0.6 ] },
+      "stadt": { "preis": 2000, "jeTag": { "standard": 0.5, "geschaeft": 0.3 }, "jahreszeit": [ 1, 1, 1, 1 ] },
+      "flughafen": { "preis": 5000, "jeTag": { "premium": 0.6 }, "jahreszeit": [ 1, 1, 1, 1 ] }
+    }
   },
   "ausflug": { "preis": 200, "tage": 3, "reichweiteKm": 10 }
 }

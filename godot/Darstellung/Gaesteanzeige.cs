@@ -25,6 +25,9 @@ internal sealed class Gaesteanzeige
         welt.Versorgung.Geaendert += buendel.Einmal(VersorgungZeigen);
         welt.Aussenanlagen.Geaendert += () => { Auffrischen(); ui.Karte.Auffrischen(); };
         welt.Umgebung.Geaendert += buendel.Einmal(ui.Karte.UmgebungAuffrischen);
+        welt.Ortsanbindung.Geaendert += buendel.Einmal(ui.Karte.UmgebungAuffrischen);
+        ui.AnbindungGewuenscht += o => Melden(welt.Ortsanbindung.Anbinden(o, out var grund), grund,
+            T("{0} ist angebunden. Ab morgen kommen von dort Gäste.", o.Name));
         ui.AusflugGewuenscht += (x, y) => Melden(welt.Umgebung.Losschicken(x, y, welt.Kalender.Tag, out var grund), grund,
             T("Der Ausflug ist unterwegs. In {0} Tagen weißt du mehr.", welt.Umgebung.Ausflugsregeln.Tage));
         ui.KarteGedrueckt += KarteUmschalten;

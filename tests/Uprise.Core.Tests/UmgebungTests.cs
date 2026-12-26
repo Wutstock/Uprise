@@ -134,4 +134,66 @@ public class UmgebungTests
         Assert.Equal(w.Umgebung.Stand.Entdeckt, neu.Umgebung.Stand.Entdeckt);
         Assert.Equal(w.Umgebung.Landschaft.Orte, neu.Umgebung.Landschaft.Orte);
     }
+
+    // ---------- Schritt 2: Orte anbinden (R43-2), Prüffälle 185–188 ----------
+
+    private static Ort Finde(Spielwelt w, Ortsart art)
+    {
+        w.Umgebung.NeuerTag(2, 1000, new List<Meldung>()); // alles aufdecken
+        return w.Umgebung.Landschaft.Orte.First(o => o.Art == art);
+    }
+
+    [Fact]
+    public void Prueffall185_Anbinden_kostet_einmal_und_nur_entdeckte_Orte()
+    {
+        var w = Motel();
+        var fern = w.Umgebung.Landschaft.Orte.First(o => !w.Umgebung.IstEntdeckt(o));
+        Assert.False(w.Ortsanbindung.Anbinden(fern, out var grund));
+        Assert.NotNull(grund);
+        var dorf = w.Umgebung.Bekannte.First();
+        double kasse = w.Kasse.Kontostand;
+        Assert.Empty(w.Ortsanbindung.Gaeste(Jahreszeit.Fruehling));
+        Assert.True(w.Ortsanbindung.Anbinden(dorf, out grund), grund);
+        Assert.Equal(kasse - 300, w.Kasse.Kontostand, 6);
+        Assert.False(w.Ortsanbindung.Anbinden(dorf, out _));
+        Assert.Equal(0.3, w.Ortsanbindung.Gaeste(Jahreszeit.Fruehling).Sum(g => g.JeTag), 6);
+    }
+
+    [Fact]
+    public void Prueffall186_Alle_Orte_zusammen_hoechstens_drei_Gaeste_Ausflugsziele_im_Sommer_mehr()
+    {
+        var w = Motel();
+        var ziel = Finde(w, Ortsart.Ausflug);
+        Assert.True(w.Ortsanbindung.Anbinden(ziel, out _));
+        Assert.True(w.Ortsanbindung.Gaeste(Jahreszeit.Sommer).Sum(g => g.JeTag) > w.Ortsanbindung.Gaeste(Jahreszeit.Winter).Sum(g => g.JeTag));
+        foreach (var o in w.Umgebung.Bekannte.ToList()) w.Ortsanbindung.Anbinden(o, out _);
+        Assert.Equal(w.Umgebung.Landschaft.Orte.Count, w.Ortsanbindung.Nummern.Count);
+        Assert.Equal(Regeln.Anbindung.HoechstensGaeste, w.Ortsanbindung.Gaeste(Jahreszeit.Sommer).Sum(g => g.JeTag), 6);
+    }
+
+    [Fact]
+    public void Prueffall187_Anspruchsvolle_Gaeste_erst_mit_Ruf_und_Angebot_der_Rest_wirklich_mehr()
+    {
+        var w = Motel();
+        Assert.True(w.Ortsanbindung.Anbinden(Finde(w, Ortsart.Stadt), out _));
+        var aus = w.Gaeste.Ortsgaeste(Jahreszeit.Fruehling);
+        Assert.Contains(aus, g => g.KlasseId == "standard");
+        Assert.DoesNotContain(aus, g => g.KlasseId == "geschaeft"); // das kleine Motel erfüllt R39-1 noch nicht
+        var anreise = new Uprise.Core.Gaeste.Anreise(w.Gaeste.Regeln);
+        double Schnitt(IReadOnlyList<Uprise.Core.Gaeste.Ortsgaeste>? orte) => Enumerable.Range(1, 2000)
+            .Average(t => (double)anreise.Plan(3, t, Jahreszeit.Fruehling, 3, 0, 0, orte: orte).Count);
+        Assert.InRange(Schnitt(aus) - Schnitt(null), 0.42, 0.58);
+    }
+
+    [Fact]
+    public void Prueffall188_Spielstand_behaelt_die_Anbindung()
+    {
+        var w = Motel(11);
+        Assert.True(w.Ortsanbindung.Anbinden(Finde(w, Ortsart.Stadt), out _));
+        var neu = Motel(3);
+        Spielstand.Laden(neu, Spielstand.Speichern(w));
+        Assert.Equal(w.Ortsanbindung.Nummern, neu.Ortsanbindung.Nummern);
+        neu.NeuesMotel(4);
+        Assert.Empty(neu.Ortsanbindung.Nummern);
+    }
 }

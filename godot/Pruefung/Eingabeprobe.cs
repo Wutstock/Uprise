@@ -744,6 +744,15 @@ public static class Eingabeprobe
         await Bild(s);
         Pruefe("„Ausflug losschicken“ kostet 200 € und ist unterwegs", s.Welt.Umgebung.Unterwegs is not null && s.Welt.Kasse.Kontostand == vorAusflug - 200
             && karte.Tafel.Text.Contains("unterwegs") && !karte.Tafel.LosMoeglich);
+        // Ort anbinden (R43-2): das nahe Dorf ist von Anfang an bekannt.
+        var dorf = s.Welt.Umgebung.Bekannte.First();
+        await Klick(s, karte.Umgebungsbild.GlobalPosition + karte.Umgebungsbild.Punkt(dorf.XKm, dorf.YKm));
+        Pruefe("Klick auf ein Dorf zeigt Gäste und Preis", karte.Tafel.Text.Contains(dorf.Name) && karte.Tafel.Text.Contains("am Tag") && karte.Tafel.LosMoeglich);
+        double vorAnbindung = s.Welt.Kasse.Kontostand;
+        await Klick(s, karte.Tafel.LosMitte);
+        await Bild(s);
+        Pruefe("„Anbinden“ kostet einmal 300 €, danach ist der Knopf aus", s.Welt.Ortsanbindung.IstAngebunden(dorf)
+            && s.Welt.Kasse.Kontostand == vorAnbindung - 300 && !karte.Tafel.LosMoeglich);
         await Klick(s, karte.StufeMitte(Kartenansicht.Kartenstufe.Grundstueck));
         Pruefe("Knopf „Grundstück“ führt zurück zur Draufsicht", !karte.Umgebungsbild.Visible);
         await Klick(s, s.Ui.Leiste.KarteMitte);

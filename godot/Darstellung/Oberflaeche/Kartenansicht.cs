@@ -56,6 +56,11 @@ public partial class Kartenansicht : Control
     /// <summary>Jemanden an diese Stelle schicken (Kilometer vom Haus).</summary>
     public event Action<double, double>? AusflugGewuenscht;
 
+    /// <summary>Diesen Ort anbinden (R43-2).</summary>
+    public event Action<Uprise.Core.Umgebung.Ort>? AnbindungGewuenscht;
+
+    private Uprise.Core.Umgebung.Ort? _ort;
+
     public event Action? HaltestelleGewuenscht;
     public event Action? StellplaetzeGewuenscht;
 
@@ -93,11 +98,22 @@ public partial class Kartenansicht : Control
         AddChild(_stufenleiste);
         _umgebung.Gewaehlt += (x, y) =>
         {
+            _ort = null;
             _umgebung.ZielSetzen((x, y));
             TafelAuffrischen();
         };
+        _umgebung.OrtGewaehlt += OrtWaehlen;
+        _tafel.AnbindungGewuenscht += o => AnbindungGewuenscht?.Invoke(o);
         _tafel.AusflugGewuenscht += (x, y) => AusflugGewuenscht?.Invoke(x, y);
         Resized += Anordnen;
+    }
+
+    /// <summary>Einen entdeckten Ort auf der Tafel zeigen.</summary>
+    internal void OrtWaehlen(Uprise.Core.Umgebung.Ort o)
+    {
+        _ort = o;
+        _umgebung.ZielSetzen(null);
+        TafelAuffrischen();
     }
 
     /// <summary>Grundstück, Nachbarschaft oder Region zeigen.</summary>
@@ -111,7 +127,7 @@ public partial class Kartenansicht : Control
         {
             Waehlen(null);
             Anordnen();
-            _umgebung.Zeigen(_welt.Umgebung, stufe == Kartenstufe.Region ? 1 : 2);
+            _umgebung.Zeigen(_welt.Umgebung, _welt.Ortsanbindung, stufe == Kartenstufe.Region ? 1 : 2);
             TafelAuffrischen();
         }
         QueueRedraw();
@@ -133,7 +149,7 @@ public partial class Kartenansicht : Control
 
     private void TafelAuffrischen()
     {
-        if (_welt is not null) _tafel.Zeigen(_welt.Umgebung, _welt.Kalender.Tag, _umgebung.Ziel);
+        if (_welt is not null) _tafel.Zeigen(_welt, _umgebung.Ziel, _ort);
     }
 
     /// <summary>Nebel, Ausflug oder Orte haben sich geändert.</summary>
@@ -154,6 +170,7 @@ public partial class Kartenansicht : Control
         _welt = welt;
         Visible = true;
         Waehlen(null);
+        _ort = null;
         _umgebung.ZielSetzen(null);
         Anordnen();
         StufeSetzen(Kartenstufe.Grundstueck);

@@ -199,7 +199,10 @@ public sealed partial class Gaestesystem : ISpielsystem
 
     private List<Ankunft> PlanFuer(Kalender k) => _anreise.Plan(_startzahl(), k.Tag, k.Jahreszeit, _bewertung.Bewertung,
         _aussen.HaltestelleStufe, Math.Max(0, Stellplaetze - Stellplaetzebelegt), RufWirkt ? _bewertung.RufWirksam : null,
-        HoechstesStockwerk, Wetterfaktor(k.Tag), Busfaktor(), Klassenfaktor, Reklamegaeste(), FreieKlassen());
+        HoechstesStockwerk, Wetterfaktor(k.Tag), Busfaktor(), Klassenfaktor, Reklamegaeste(), FreieKlassen(), Ortsgaeste(k.Jahreszeit));
+
+    /// <summary>Umgebungskarte (Norman R43-2): Gäste aus angebundenen Orten; setzt die Spielwelt.</summary>
+    public Func<Jahreszeit, IReadOnlyList<Ortsgaeste>> Ortsgaeste { get; set; } = _ => Array.Empty<Ortsgaeste>();
 
     /// <summary>Neue Gästeklassen (R39-1): heute freigeschaltete anspruchsvolle Klassen; setzt die Spielwelt.</summary>
     public Func<IReadOnlyList<Gaesteklasse>> FreieKlassen { get; set; } = () => Array.Empty<Gaesteklasse>();

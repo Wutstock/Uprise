@@ -13,11 +13,16 @@ public partial class Umgebungsbild : Control
 {
     private static readonly Color Tinte = new("2a1a10");
     private static readonly Color Band = new("f0e4c4", 0.92f);
+    private static readonly Color BandAngebunden = new("cfe3a8", 0.95f);
     private Erkundung? _erkundung;
+    private Ortsanbindung? _anbindung;
     private ImageTexture? _blatt;
     private float _zoom = 1;
 
     public event Action<double, double>? Gewaehlt;
+
+    /// <summary>Klick auf einen entdeckten Ort.</summary>
+    public event Action<Ort>? OrtGewaehlt;
 
     /// <summary>Angeklickte Stelle in Kilometern, mit Fähnchen gezeigt.</summary>
     public (double XKm, double YKm)? Ziel { get; private set; }
@@ -30,9 +35,10 @@ public partial class Umgebungsbild : Control
     }
 
     /// <param name="zoom">1 = ganze Region, 2 = Nachbarschaft (halber Ausschnitt um das Haus).</param>
-    public void Zeigen(Erkundung erkundung, float zoom)
+    public void Zeigen(Erkundung erkundung, Ortsanbindung anbindung, float zoom)
     {
         _erkundung = erkundung;
+        _anbindung = anbindung;
         _zoom = zoom;
         BlattErneuern();
     }
@@ -67,7 +73,7 @@ public partial class Umgebungsbild : Control
         if (_erkundung is not { } e || _blatt is null) return;
         DrawTextureRect(_blatt, new Rect2(Size / 2 * (1 - _zoom), Size * _zoom), false);
         Eintrag("haus", T("Dein Haus"), Punkt(0, 0), namenOben: true); // Orte schreiben unten, so bleibt das nahe Dorf lesbar
-        foreach (var o in e.Bekannte) Eintrag(o.Bild, o.Name, Punkt(o.XKm, o.YKm));
+        foreach (var o in e.Bekannte) Eintrag(o.Bild, _anbindung!.IstAngebunden(o) ? "✓ " + o.Name : o.Name, Punkt(o.XKm, o.YKm), angebunden: _anbindung.IstAngebunden(o));
         if (e.Unterwegs is { } a) Fahne(Punkt(a.XKm, a.YKm), unterwegs: true);
         if (Ziel is { } z) Fahne(Punkt(z.XKm, z.YKm), unterwegs: false);
         // Kilometerleiste unten rechts (links stehen kurze Meldungen)
@@ -78,7 +84,7 @@ public partial class Umgebungsbild : Control
         DrawString(Stilthema.Textschrift, links - new Vector2(0, 6), T("5 km"), HorizontalAlignment.Left, -1, Schrift(14), Tinte);
     }
 
-    private void Eintrag(string bild, string name, Vector2 ort, bool namenOben = false)
+    private void Eintrag(string bild, string name, Vector2 ort, bool namenOben = false, bool angebunden = false)
     {
         float g = Kartenbilder.Zeichen * 1.5f;
         Kartenbilder.ZeichenMalen(this, bild, new Rect2((ort - new Vector2(g, g) / 2).Round(), new Vector2(g, g)));
@@ -86,7 +92,7 @@ public partial class Umgebungsbild : Control
         var masse = Stilthema.Textschrift.GetStringSize(name, HorizontalAlignment.Left, -1, schrift);
         var feld = new Rect2(ort + new Vector2(-masse.X / 2 - 5, namenOben ? -g / 2 - masse.Y - 1 : g / 2 + 1), new Vector2(masse.X + 10, masse.Y));
         feld.Position = new Vector2(Math.Clamp(feld.Position.X, 2, Math.Max(2, Size.X - feld.Size.X - 2)), Math.Min(feld.Position.Y, Size.Y - feld.Size.Y - 2));
-        DrawRect(feld, Band);
+        DrawRect(feld, angebunden ? BandAngebunden : Band);
         DrawString(Stilthema.Textschrift, feld.Position + new Vector2(5, Stilthema.Textschrift.GetAscent(schrift)), name, HorizontalAlignment.Left, -1, schrift, Tinte);
     }
 
@@ -100,8 +106,11 @@ public partial class Umgebungsbild : Control
     public override void _GuiInput(InputEvent ereignis)
     {
         if (ereignis is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } klick) return;
+        var ort = _erkundung?.Bekannte.Where(o => Punkt(o.XKm, o.YKm).DistanceTo(klick.Position) <= Kartenbilder.Zeichen * 1.5f)
+            .MinBy(o => Punkt(o.XKm, o.YKm).DistanceTo(klick.Position));
         var (x, y) = Km(klick.Position);
-        Gewaehlt?.Invoke(x, y);
+        if (ort is not null) OrtGewaehlt?.Invoke(ort);
+        else Gewaehlt?.Invoke(x, y);
         AcceptEvent();
     }
 }

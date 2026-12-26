@@ -150,13 +150,17 @@ public sealed partial class Spielwelt
         Versorgung.Zusatzstrom = r => (!r.ImBau && Raumplan.ImGrundwasser(r) ? Raumplan.Katalog.Keller.PumpeKw : 0) + (r.ImBau ? 0 : Reklame.Strom(r))
             + (r.ImBau ? 0 : Einbauten.Von(r.Id).Sum(e => Einbauten.Regeln[e.ArtId].VerbrauchKw)) // Router (R39-2)
             + (Art == Spielart.Motel ? Heizung.StrombedarfKw(r, Kalender.Jahreszeit) : 0); // Elektroheizkörper
-        Umgebung = new Uprise.Core.Umgebung.Erkundung(Uprise.Core.Umgebung.Umgebungsregeln.Standard(), Kasse, () => Bauwerk.Boden.Startzahl);
+        var umgebung = Uprise.Core.Umgebung.Umgebungsregeln.Standard();
+        Umgebung = new Uprise.Core.Umgebung.Erkundung(umgebung, Kasse, () => Bauwerk.Boden.Startzahl);
+        Ortsanbindung = new Uprise.Core.Umgebung.Ortsanbindung(umgebung.Anbindung, Kasse, Umgebung);
         Reklame.HatStrom = r => Versorgung.HatStrom(r);
         Reklame.GrundstueckBreiteM = () => Bauwerk.Grundstueck.BreiteMeter;
         Reklame.Geaendert += Versorgung.Auffrischen;
         Gaeste.Reklamegaeste = () => Art == Spielart.Motel ? Reklame.Gaeste : 0;
         // Neue Gästeklassen (R39-1) und Internet (R39-2), Bauplan Gästeklassen.
         Klassen = new Klassenfreischaltung(Gaeste.Regeln, Raumplan);
+        Gaeste.Ortsgaeste = z => Art != Spielart.Motel ? Array.Empty<Ortsgaeste>()
+            : Ortsanbindung.Gaeste(z).Where(o => KlasseKommt(o.KlasseId)).ToList();
         Gaeste.FreieKlassen = () => Art == Spielart.Motel ? Klassen.FreieKlassen(Bewertung.RufWirksam) : Array.Empty<Gaesteklasse>();
         Gaeste.Internet = r => Art != Spielart.Motel ? null : InternetDa ? 100 : 0;
         Zeit.Anmelden(new Versorgung.Grundwasser(Raumplan, Versorgung));
@@ -382,6 +386,12 @@ public sealed partial class Spielwelt
 
     /// <summary>Karte der Umgebung mit Nebel und Orten (Norman R43, 26.12.2026).</summary>
     public Uprise.Core.Umgebung.Erkundung Umgebung { get; private set; } = null!;
+
+    /// <summary>Angebundene Orte der Umgebung (Norman R43-2).</summary>
+    public Uprise.Core.Umgebung.Ortsanbindung Ortsanbindung { get; private set; } = null!;
+
+    /// <summary>Kommt diese Gästeklasse schon ins Haus (R39-1: Ruf und Angebot)? Rucksacktouristen und Standardgäste immer.</summary>
+    public bool KlasseKommt(string klasseId) => Gaeste.Regeln.Klassen.First(k => k.Id == klasseId) is var klasse && Klassen.Frei(klasse, Bewertung.RufWirksam);
 
     /// <summary>Reklame- und Neonschilder am Haus (Paket Fassade, Norman R38).</summary>
     public Reklame Reklame { get; private set; } = null!;

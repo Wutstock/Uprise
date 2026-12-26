@@ -146,16 +146,16 @@ public class Balance09Tests
 
     private static bool Erlaubt(Spielwelt w, string art) => new Spieler09(w).BauenErlaubt(art);
 
-    internal sealed record Lauf(Spielwelt W, List<Messtag> Tage, int Einstuerze, double Tiefster, int AufzugTag);
+    internal sealed record Lauf(Spielwelt W, List<Messtag> Tage, int Einstuerze, double Tiefster, int AufzugTag, double OrtePreis = 0);
 
     private static readonly List<string> Bericht = new();
 
-    private static Lauf Spielen(int startzahl)
+    private static Lauf Spielen(int startzahl, bool orte = false)
     {
         var w = SpielsimulationTests.Motel(startzahl, wetter: true);
         var s = new Spieler09(w);
         int einstuerze = 0, aufzugTag = 0;
-        double tief = double.MaxValue;
+        double tief = double.MaxValue, ortePreis = 0;
         w.Bauwerk.Eingestuerzt += () =>
         {
             einstuerze++;
@@ -168,8 +168,59 @@ public class Balance09Tests
         {
             tief = Math.Min(tief, welt.Kasse.Kontostand);
             if (aufzugTag == 0 && welt.Raumplan.Wege.Aufzuege.Count > 0) aufzugTag = tag;
-        }, dritteKraft: false, vorTag: (tag, _) => s.Tag(tag), bauenErlaubt: s.BauenErlaubt, bauliste: Bauliste09(), tageAnzahl: Tage);
-        return new Lauf(w, tage, einstuerze, tief, aufzugTag);
+        }, dritteKraft: false, vorTag: (tag, _) =>
+        {
+            s.Tag(tag);
+            if (orte) ortePreis += OrteAnbinden(w, tag);
+        }, bauenErlaubt: s.BauenErlaubt, bauliste: Bauliste09(), tageAnzahl: Tage);
+        return new Lauf(w, tage, einstuerze, tief, aufzugTag, ortePreis);
+    }
+
+    /// <summary>
+    /// Reiner Ertrag der Orte: Am ersten Tag des 3. Jahres sind Dorf, Ausflugsziel und Stadt angebunden, ohne dass der Spieler dafür
+    /// auf Bauten verzichtet (der Preis wird ihm erstattet). So misst der Vergleich nur die zusätzlichen Gäste.
+    /// </summary>
+    private static double OrteAnbinden(Spielwelt w, int tag)
+    {
+        double preis = 0;
+        if (tag != 56) return preis;
+        foreach (var o in w.Umgebung.Bekannte.Where(o => o.Art != Uprise.Core.Umgebung.Ortsart.Flughafen).DistinctBy(o => o.Art).ToList())
+        {
+            double p = w.Ortsanbindung.Angebot(o).Preis;
+            w.Kasse.Buchen(Buchungsgruppe.Finanzierung, "Erstattung", p, null);
+            if (w.Ortsanbindung.Anbinden(o, out _)) preis += p;
+        }
+        return preis;
+    }
+
+    /// <summary>Karte der Umgebung, Schritt 2 (Norman R43-2): Orte helfen spürbar, ersetzen aber den Ausbau nicht.</summary>
+    [Fact]
+    public void Prueffall189_Orte_anbinden_lohnt_sich_mit_Mass()
+    {
+        double ohneSumme = 0, mitSumme = 0, preis = 0, zimmergeld = 0, eingecheckt = 0;
+        foreach (int sz in new[] { 1, 4 })
+        {
+            Lauf ohne = Spielen(sz), mit = Spielen(sz, orte: true);
+            double Ankuenfte(Lauf l) => l.Tage.Skip(56).Sum(t => t.Ankuenfte);
+            ohneSumme += Ankuenfte(ohne);
+            mitSumme += Ankuenfte(mit);
+            preis += mit.OrtePreis;
+            foreach (var (name, l) in new[] { ("ohne", ohne), ("mit", mit) })
+            {
+                eingecheckt += Ankuenfte(l) - l.Tage.Skip(56).Sum(t => t.Weitergezogen);
+                zimmergeld += l.W.Kasse.Buchungen.Where(x => x.Gruppe == Buchungsgruppe.Zimmer && x.Tag > 56).Sum(x => x.Betrag);
+                _aus.WriteLine($"Start {sz} {name}: Ankünfte J3 {Ankuenfte(l)}, belegt {l.Tage.Skip(56).Average(t => (double)t.Belegt):0.0}, Kasse {l.W.Kasse.Kontostand:0} €, "
+                    + $"Umkreis {l.W.Umgebung.UmkreisKm:0.0} km, entdeckt {l.W.Umgebung.Bekannte.Count()}, Orte für {l.OrtePreis:0} €, weitergezogen: "
+                    + string.Join("; ", l.Tage.Skip(56).SelectMany(d => d.Gruende).GroupBy(g => g.Key).OrderByDescending(g => g.Sum(x => x.Value)).Take(4).Select(g => $"{g.Key} {g.Sum(x => x.Value)}")));
+            }
+            Assert.False(mit.W.Pleite.Pleite);
+            Assert.Equal(0, mit.Einstuerze);
+        }
+        // Der Turm des Testspielers ist im 3. Jahr oft voll. Deshalb zählt, was die neuen Gäste bringen, wenn ein Zimmer frei ist.
+        double jeGast = zimmergeld / eingecheckt, tage = preis / ((mitSumme - ohneSumme) / 28 * jeGast);
+        _aus.WriteLine($"Start gesamt: Ankünfte × {mitSumme / ohneSumme:0.00}, {jeGast:0} € je Gast, mit freien Zimmern bezahlt nach {tage:0} Tagen");
+        Assert.InRange(mitSumme / ohneSumme, 1.05, 1.35);
+        Assert.InRange(tage, 14, 84); // mindestens zwei Wochen, höchstens drei Spieljahre
     }
 
     [Fact]
