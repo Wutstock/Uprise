@@ -59,6 +59,8 @@ public static partial class Spielstand
         public Dictionary<string, double>? Boost { get; set; }
         public List<string>? Schlange { get; set; }
         public double LetzteRate { get; set; }
+        /// <summary>R41-1: noch nicht verbrauchte Belohnungs-FP.</summary>
+        public double Gutschrift { get; set; }
 
         public static ForschungDto Von(Spielwelt w) => new()
         {
@@ -67,6 +69,7 @@ public static partial class Spielstand
             Boost = w.Forschung.Boost.OrderBy(x => x.Key, StringComparer.Ordinal).ToDictionary(x => x.Key, x => x.Value),
             Schlange = w.Forschung.Schlange.ToList(),
             LetzteRate = w.Forschung.LetzteRate,
+            Gutschrift = w.Forschung.Gutschrift,
         };
     }
 
@@ -75,13 +78,37 @@ public static partial class Spielstand
     {
         public List<RekordDto>? Rekorde { get; set; }
         public Dictionary<string, int>? Erreicht { get; set; }
+        /// <summary>R41-1: wartende Belohnungen [Meilenstein, Tag], laufende Boosts, letzter Einsturz; fehlen in älteren Ständen.</summary>
+        public Dictionary<string, int>? Wartend { get; set; }
+        public List<BoostDto>? Boosts { get; set; }
+        public int? LetzterEinsturzTag { get; set; }
 
         public static MeilensteineDto Von(Spielwelt w) => new()
         {
             Rekorde = w.Meilensteine.Rekorde.OrderBy(r => r.Key, StringComparer.Ordinal)
                 .Select(r => new RekordDto { Wert = r.Key, Hoechst = r.Value.Hoechst, Tag = r.Value.Tag }).ToList(),
             Erreicht = w.Meilensteine.Erreicht.OrderBy(e => e.Key, StringComparer.Ordinal).ToDictionary(e => e.Key, e => e.Value),
+            Wartend = w.Belohnungen.Wartend.ToDictionary(x => x.MeilensteinId, x => x.Tag),
+            Boosts = w.Belohnungen.Boosts.Select(b => new BoostDto { Art = b.Art, Prozent = b.Prozent, BisTag = b.BisTag }).ToList(),
+            LetzterEinsturzTag = w.LetzterEinsturzTag,
         };
+
+        public static void Laden(MeilensteineDto? m, Spielwelt w)
+        {
+            w.LetzterEinsturzTag = m?.LetzterEinsturzTag ?? 0;
+            var katalog = w.Meilensteine.Katalog.ToDictionary(k => k.Id);
+            w.Belohnungen.Setzen(
+                (m?.Wartend ?? new()).Where(x => katalog.TryGetValue(x.Key, out var k) && k.Belohnung is not null)
+                    .Select(x => new WartendeBelohnung(x.Key, katalog[x.Key].Text, katalog[x.Key].Belohnung!, x.Value)),
+                (m?.Boosts ?? new()).Select(b => new Boost(b.Art ?? "", b.Prozent, b.BisTag)));
+        }
+    }
+
+    private sealed class BoostDto
+    {
+        public string? Art { get; set; }
+        public double Prozent { get; set; }
+        public int BisTag { get; set; }
     }
 
     /// <summary>Betrieb (Stufe 0.6): Sauberkeit je Raum, Reinigungsfirma. Ältere Stände: alles sauber, Firma gebucht.</summary>

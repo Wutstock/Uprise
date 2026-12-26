@@ -70,6 +70,10 @@ public partial class Hauptszene
         };
         _welt.Leitungen.Geaendert += () => _ansicht.QueueRedraw();
         _welt.Profil.Geaendert += () => _gaeste.Auffrischen(); // Paket Spezialisierung: Abzeichen und Firmendaten
+        // R41-1: ★ Erfolge oben; Klick holt die Belohnung ab.
+        _welt.Belohnungen.Geaendert += () => _ui.Erfolge.Auffrischen(_welt.Belohnungen);
+        _ui.Erfolge.Abholen += id => { if (_welt.Belohnungen.Abholen(id, _welt.Kalender.Tag) is { } text) _ui.Meldung(text); Aktualisieren(); };
+        _ui.Erfolge.AlleAbholen += () => { _welt.Belohnungen.AlleAbholen(_welt.Kalender.Tag); _ui.Meldung(T("Alle Belohnungen abgeholt.")); Aktualisieren(); };
         // Paket „Lebendige Baustelle und Klangwelt“: Staubwolke über neuen Trümmern.
         var bekannteTruemmer = _bauwerk.Grundstueck.Truemmer.Select(t => t.Id).ToHashSet();
         _bauwerk.Eingestuerzt += () =>

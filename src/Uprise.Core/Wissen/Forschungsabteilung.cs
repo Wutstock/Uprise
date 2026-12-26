@@ -162,7 +162,8 @@ public sealed class Forschungsabteilung
         // Spezialisierung (Norman R35): im passenden Thema zählt jeder Punkt mehr.
         if (AllesFrei || _schlange.Count == 0) return;
         int vorher = Prozent(), fertigVorher = _fertig.Count;
-        double rest = punkte;
+        double gutschrift = Gutschrift, rest = punkte + gutschrift;
+        Gutschrift = 0;
         while (_schlange.Count > 0)
         {
             var p = Regeln.Finde(_schlange[0])!;
@@ -177,6 +178,7 @@ public sealed class Forschungsabteilung
             meldungen.Add(new Meldung(Meldungsart.Hinweis, T("Forschung fertig: {0}. {1}", p.Name, p.Bringt)));
             Abgeschlossen?.Invoke(p.Id);
         }
+        Gutschrift = Math.Min(Math.Max(0, rest), gutschrift); // Belohnungs-FP gehen nicht verloren, wenn die Schlange leer wird
         // Laufend aufgerufen: nur melden, wenn sich die Anzeige (ganzes Prozent) ändert oder etwas fertig ist.
         if (Prozent() != vorher || _fertig.Count != fertigVorher) Geaendert?.Invoke();
     }
@@ -195,8 +197,12 @@ public sealed class Forschungsabteilung
         return Math.Ceiling((vorher + p.Fp - PunkteVon(id)) / rate);
     }
 
+    /// <summary>Gutgeschriebene Forschungspunkte aus Belohnungen (R41-1), die in die nächste Forschung fließen.</summary>
+    public double Gutschrift { get; set; }
+
     public void Leeren()
     {
+        Gutschrift = 0;
         _fertig.Clear();
         _punkte.Clear();
         _boost.Clear();

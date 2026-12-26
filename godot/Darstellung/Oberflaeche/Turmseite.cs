@@ -48,10 +48,21 @@ public partial class Turmseite : ScrollContainer
         Zeile(s, m, Meilensteine.Kasse, T("Kasse"), Mass.Euro);
         s.AppendLine();
         s.AppendLine(T("[b]Meilensteine[/b] ({0} von {1})", m.Erreicht.Count, m.Katalog.Count));
+        // R41-1: Stufe (Bronze/Silber/Gold) und Belohnung; was erreicht ist, zuerst.
         foreach (var x in m.Katalog.OrderBy(x => m.Erreicht.ContainsKey(x.Id) ? 0 : 1))
+        {
+            string stufe = x.Stufe switch
+            {
+                "gold" => $"[color=#{Stufenfarbe(3).ToHtml(false)}]◆[/color] ",
+                "silber" => $"[color=#{Stufenfarbe(2).ToHtml(false)}]◆[/color] ",
+                "bronze" => $"[color=#{Stufenfarbe(1).ToHtml(false)}]◆[/color] ",
+                _ => "",
+            };
+            string lohn = x.Belohnung is { } b ? T(" [color=#ffffff99]· {0}[/color]", b.Beschreiben(Mass.Euro)) : "";
             s.AppendLine(m.Erreicht.TryGetValue(x.Id, out int tag)
-                ? T("✅ {0} [color=#ffffff99](Tag {1})[/color]", x.Text, tag)
-                : T("[color=#ffffff66]○ {0}[/color]", x.Text));
+                ? T("✅ {0}{1} [color=#ffffff99](Tag {2})[/color]{3}", stufe, x.Text, tag, lohn)
+                : T("[color=#ffffff66]○ {0}{1}[/color]{2}", stufe, x.Text, lohn));
+        }
         return s.ToString();
     }
 

@@ -22,7 +22,7 @@ internal sealed class Warnsteuerung
         _ui.WarnungenGedrueckt += () =>
         {
             _ui.Warnungen.Umschalten();
-            if (_ui.Warnungen.Visible) _ui.Infos.Visible = false; // nur eine Liste unter den Knöpfen
+            if (_ui.Warnungen.Visible) { _ui.Infos.Visible = false; _ui.Erfolge.Visible = false; } // nur eine Liste unter den Knöpfen
             Auffrischen();
         };
         _ui.Warnungen.Gewaehlt += p =>

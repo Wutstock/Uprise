@@ -8,11 +8,13 @@ namespace Uprise.Core.Tests;
 public class SpielsimulationTests
 {
     /// <summary>Motel für die Jahrestests. Ohne Wetter, außer der Test prüft es (Prüffall 105, Paket Wetter Teil H).</summary>
-    internal static Spielwelt Motel(int startzahl, bool wetter = false)
+    /// <param name="belohnungen">Meilenstein-Prämien (R41-1); die alten Jahrestests laufen ohne, wie ohne Wetter (Prüffall 160 mit).</param>
+    internal static Spielwelt Motel(int startzahl, bool wetter = false, bool belohnungen = false)
     {
         var w = new Spielwelt(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
         w.NeuesMotel(startzahl);
         w.WetterAn = wetter;
+        w.BelohnungenAn = belohnungen;
         w.Zeit.SetzeTempo(1);
         return w;
     }
@@ -71,6 +73,8 @@ public class SpielsimulationTests
             {
                 var (art, von, bis, stock) = bauliste[naechster];
                 var angebot = w.Raumbau.Anbieten(art, von, bis, stock);
+                // Mit Meilenstein-Prämien (R41-1) ist Geld manchmal früher da als die Forschung: dann wartet der Testspieler.
+                if (!angebot.Moeglich && angebot.Grund?.Contains("Forschung") == true) break;
                 Assert.True(angebot.Moeglich, angebot.Grund);
                 if (w.Kasse.Kontostand - angebot.GesamtEuro < 300 || bauenErlaubt?.Invoke(art) == false) break;
                 Assert.NotNull(w.Raumbau.Bauen(angebot, out _));

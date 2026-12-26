@@ -181,6 +181,12 @@ public static class Probefoto
         foreach (var u in args.Where(a => a.StartsWith("--umbau=")))
             if (szene.Welt.Raumplan.Raeume.Where(r => szene.Welt.Raumplan.Katalog[r.ArtId].IstZimmer && r.ArtId != u["--umbau=".Length..]).OrderBy(r => r.Kaputt).FirstOrDefault() is { } zr)
                 szene.Welt.Raumplan.Aendern(zr with { ArtId = u["--umbau=".Length..], Kaputt = false });
+        if (args.Contains("--erfolge")) // R41-1: drei wartende Belohnungen, Liste unter ★ offen
+        {
+            foreach (var stein in new[] { "zimmer_5", "stockwerke_2", "sterne_3" })
+                szene.Welt.Belohnungen.Bereitlegen(szene.Welt.Meilensteine.Katalog.First(m => m.Id == stein), szene.Welt.Kalender.Tag);
+            szene.Ui.Erfolge.Umschalten();
+        }
         string? verwaltung = args.FirstOrDefault(a => a.StartsWith("--verwaltung="))?["--verwaltung=".Length..];
         if (int.TryParse(verwaltung, out int reiter)) szene.Ui.Verwaltung.Oeffnen(szene.Welt, reiter);
         if (args.Contains("--konten")) szene.Ui.Verwaltung.KontenZeigen(); // R28-2

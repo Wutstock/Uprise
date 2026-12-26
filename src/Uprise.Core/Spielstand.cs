@@ -110,12 +110,14 @@ public static partial class Spielstand
         }
         var f = dto.Forschung;
         welt.Forschung.Setzen(f?.Fertig ?? new(), f?.Punkte ?? new(), f?.Boost ?? new(), f?.Schlange ?? new(), f?.LetzteRate ?? 0);
+        welt.Forschung.Gutschrift = f?.Gutschrift ?? 0;
         if (welt.Forschung.Erforscht("haltestelle2")) welt.Aussenanlagen.Stufe2Erlaubt = true;
         // Bestwerte und Meilensteine (T-71); ältere Stände haben keine und fangen bei null an.
         var m = dto.Meilensteine;
         welt.Meilensteine.Uebernehmen(
             (m?.Rekorde ?? new()).Select(r => KeyValuePair.Create(r.Wert ?? "", new Rekord(r.Hoechst, r.Tag))),
             m?.Erreicht ?? new());
+        MeilensteineDto.Laden(m, welt); // R41-1: Belohnungen und Boosts
         BetriebDto.Laden(dto.Betrieb, welt);
         FundeDto.Laden(dto.Funde, welt.Funde);
         ProfilDto.Laden(dto.Profil, welt.Profil); // ältere Stände: noch kein Profil
