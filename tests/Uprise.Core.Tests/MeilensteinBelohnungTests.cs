@@ -88,18 +88,27 @@ public class MeilensteinBelohnungTests
         var w = Motel();
         w.WetterAn = false;
         w.Belohnungen.Bereitlegen(M(w, "sterne_3"), 1); // 3 Tage +10 % Gäste
-        w.Belohnungen.Abholen("sterne_3", 2);
-        Assert.Equal(1.10, w.Belohnungen.Faktor("gaeste", 2), 6);
-        Assert.Equal(1.10, w.Belohnungen.Faktor("gaeste", 4), 6);
-        Assert.Equal(1.0, w.Belohnungen.Faktor("gaeste", 5), 6);
+        w.Belohnungen.Abholen("sterne_3", 2); // Gäste von Tag 2 sind schon geplant: zählt an Tag 3, 4 und 5
+        Assert.Equal(1.10, w.Belohnungen.Faktor("gaeste", 3), 6);
+        Assert.Equal(1.10, w.Belohnungen.Faktor("gaeste", 5), 6);
+        Assert.Equal(1.0, w.Belohnungen.Faktor("gaeste", 6), 6);
         Assert.Equal(1.0, w.Belohnungen.Faktor("forschung", 2), 6);
         w.Belohnungen.Bereitlegen(M(w, "gast_geschaeft"), 3); // noch 3 Tage dazu
         w.Belohnungen.Abholen("gast_geschaeft", 3);
         Assert.Single(w.Belohnungen.Boosts);
-        Assert.Equal(7, w.Belohnungen.Boosts[0].BisTag);
+        Assert.Equal(8, w.Belohnungen.Boosts[0].BisTag);
         Assert.Equal(1.10, w.Gaeste.Wetterfaktor(6), 6); // wirkt auf die Anreise
-        w.Belohnungen.NeuerTag(8, new List<Meldung>());
+        w.Belohnungen.NeuerTag(9, new List<Meldung>());
         Assert.Empty(w.Belohnungen.Boosts);
+        // Automatisch um Mitternacht abgeholt: Der neue Tag wird erst danach geplant und zählt mit (Tag 13, 14, 15).
+        w.Belohnungen.Bereitlegen(M(w, "sterne_3"), 10);
+        w.Belohnungen.NeuerTag(13, new List<Meldung>());
+        Assert.Equal(15, w.Belohnungen.Boosts[0].BisTag);
+        // Forschung wirkt sofort: der Abholtag zählt mit.
+        var forschung = M(w, "sicher_14");
+        w.Belohnungen.Bereitlegen(forschung, 13);
+        w.Belohnungen.Abholen("sicher_14", 13);
+        Assert.Equal(12 + forschung.Belohnung!.Tage, w.Belohnungen.Boosts.Single(b => b.Art == "forschung").BisTag);
     }
 
     [Fact]

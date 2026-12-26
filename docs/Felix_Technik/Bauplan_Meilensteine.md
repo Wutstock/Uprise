@@ -13,6 +13,7 @@ Fassung 1.0 · 26.12.2026 · Felix (Technik), geprüft von Leyla (Inhalt) · nac
 ## Annahmen (Team)
 - M-1 ✅ (Norman 26.12.2026): Neuigkeiten verschwinden wie bisher nach 2 Spielstunden (nicht 2 Tagen, wie im Kurzkonzept stand): so war es seit T-94, und die Liste bleibt kurz.
 - M-2 ✅ (Norman 26.12.2026): Boosts derselben Art verlängern sich, statt sich zu stapeln.
+- M-2b ✅ (Norman 26.12.2026): „Mehr Gäste“ zählt ab dem Tag nach dem Abholen, weil die Gäste von heute schon geplant sind.
 - M-3 ✅ (Norman 26.12.2026): Im Sandkasten gibt es keine Belohnungen.
 - M-4 ✅ (Norman 26.12.2026): Die Problem-Liste bleibt in der Mitte (statt ganz links), damit das gewohnte Warnsymbol an seinem Platz bleibt.
 
