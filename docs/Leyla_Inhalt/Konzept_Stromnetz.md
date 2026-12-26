@@ -1,6 +1,6 @@
 # Kurzkonzept: Stärkeres Stromnetz
 
-Fassung 0.1 · 26.12.2026 · Leyla (Inhalt), Technik-Teil Felix. Emre prüft mit dem Bauplan. Gebaut wird erst nach Normans Ja.
+Fassung 1.0 · 26.12.2026 · Leyla (Inhalt), Technik-Teil Felix. Gebaut am 26.12.2026, Umsetzung und gemessene Werte: `docs/Felix_Technik/Bauplan_Stromnetz.md`.
 
 ## 1 Worum es geht
 
@@ -38,8 +38,8 @@ Felix hat probeweise mit sehr viel Strom und Wasser gemessen (6 Karten, 7 Jahre)
 
 ## 5 Vorschlag
 
-- N-1 🔴 Beide Stufen in einem Paket bauen.
-- N-2 🔴 Wasser gleich mitziehen: Forschung „Sanitär 3“, Hauptrohr und Wasseranschluss mit 400 l/min, 9 € auf 14 € je Meter, Anschluss 1.500 €.
+- N-1 ✅ (Norman 26.12.2026 „Ja, beide Stufen“) Beide Stufen in einem Paket bauen.
+- N-2 ✅ (Norman 26.12.2026 „Ja, Wasser gleich mit“) Wasser gleich mitziehen: Forschung „Sanitär 3“, Hauptrohr und Wasseranschluss mit 400 l/min, 9 € auf 14 € je Meter, Anschluss 1.500 €.
 
 ## 6 Prüffälle für den Bauplan
 

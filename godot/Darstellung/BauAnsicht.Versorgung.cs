@@ -323,6 +323,10 @@ public partial class BauAnsicht
         ? a.Start.X == b.Start.X && a.Start.Y < b.Ende.Y && b.Start.Y < a.Ende.Y
         : a.Start.Y == b.Start.Y && a.Start.X < b.Ende.X && b.Start.X < a.Ende.X;
 
+    /// <summary>Stärkere Leitungen sind dicker gezeichnet (Paket Stromnetz): je schwächerem Material derselben Art 35 % mehr.</summary>
+    private float Dicke(Leitung l) => Leitungen is not { } plan ? 1
+        : 1 + 0.35f * plan.Regeln.Materialien.Count(m => m.Kaufbar && m.Medium == l.Medium && m.Kapazitaet < plan.Regeln.Kapazitaet(l));
+
     private void ZeichneLeitung(Leitung l, int platz, float deckkraft, Color? farbe, bool duenn = false, Color? rand = null,
         IReadOnlyList<Leitung>? alle = null)
     {
@@ -336,7 +340,7 @@ public partial class BauAnsicht
         }
         float m = Mass.PixelJeMeter;
         var f = (farbe ?? Farbe(l.Medium)) with { A = deckkraft };
-        float breite = duenn ? Math.Max(1f, 0.03f * m) : Math.Max(2f, 0.05f * m);
+        float breite = duenn ? Math.Max(1f, 0.03f * m) : Math.Max(2f, 0.05f * m) * Dicke(l);
         float randBreite = (rand is null ? 2 : 4) / (Kamera?.Faktor ?? 1);
         DrawLine(a, e, (rand ?? f.Darkened(0.5f)) with { A = deckkraft }, breite + randBreite);
         DrawLine(a, e, f, breite);

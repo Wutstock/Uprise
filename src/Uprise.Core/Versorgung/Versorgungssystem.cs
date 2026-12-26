@@ -77,14 +77,22 @@ public sealed class Versorgungssystem
 
     /// <summary>
     /// Erst mit dem Hausanschluss allein rechnen; hängen Technikräume am Netz (Bauplan 0.7b Teil A), zählt ihre Leistung
-    /// dazu und es wird noch einmal gerechnet (ein Netz, Einspeisung am Hausanschluss).
+    /// dazu und es wird noch einmal gerechnet (ein Netz, Einspeisung am Hausanschluss). Strom: <see cref="Stromnetz"/>.
     /// </summary>
     private Lastergebnis Rechnen(Medium m, IReadOnlySet<int> raus)
     {
         var verbraucher = Verbraucher(m);
+        if (m == Medium.Strom)
+        {
+            var erzeuger = Erzeugerraeume(m).ToList();
+            var (strom, kw) = new Stromnetz(Haus.Ort, _leitungen.Fertige(m).ToList(), _leitungen.Regeln.Kapazitaet, verbraucher).Rechne(Haus.Kapazitaet(m),
+                erzeuger.ToDictionary(r => r.Id, r => Erzeugung(r, m)), erzeuger.Where(r => Regeln.IstTrafostation(r.ArtId)).Select(r => r.Id).ToHashSet(), raus);
+            _zusatzStrom = kw;
+            return strom;
+        }
         var e = Lastrechnung.Rechne(m, _leitungen.Fertige(m), Haus.Ort, Haus.Kapazitaet(m), _leitungen.Regeln.Kapazitaet, verbraucher, raus);
         double dazu = Erzeugerraeume(m).Where(r => e.Angeschlossen(r.Id)).Sum(r => Erzeugung(r, m));
-        if (m == Medium.Strom) _zusatzStrom = dazu; else _zusatzWasser = dazu;
+        _zusatzWasser = dazu;
         return dazu <= 0 ? e
             : Lastrechnung.Rechne(m, _leitungen.Fertige(m), Haus.Ort, Haus.Kapazitaet(m) + dazu, _leitungen.Regeln.Kapazitaet, verbraucher, raus);
     }
@@ -139,12 +147,39 @@ public sealed class Versorgungssystem
             var l = _leitungen.Finde(id);
             _offeneMeldungen.Add(new Meldung(Meldungsart.Warnung,
                 id == Lastergebnis.HausanschlussId
-                    ? T("Strom reicht nicht: Die Räume am Ende der Leitung bleiben dunkel. Abhilfe: Elektrik 1 erforschen und den Hausanschluss ausbauen.")
-                    : T("Stromkabel zu dünn: Die hintersten Räume dahinter bleiben dunkel. Abhilfe: dickeres Kabel verlegen."),
+                    ? T("Strom reicht nicht: Die Räume am Ende der Leitung bleiben dunkel. Abhilfe: {0}", Abhilfe(Medium.Strom))
+                    : T("Stromkabel zu dünn: Die hintersten Räume dahinter bleiben dunkel. Abhilfe: in der Versorgungsansicht Rechtsklick auf das Kabel, dann aufwerten."),
                 l?.Start.XMeter ?? Haus.Ort.XMeter, l?.Start.YMeter ?? Haus.Ort.YMeter));
         }
         _zuKnapp = e.Ueberlastet.ToHashSet();
         return e;
+    }
+
+    /// <summary>Name einer Forschung für Tipps; setzt die Spielwelt.</summary>
+    public Func<string, string> ForschungName { get; set; } = id => id;
+
+    /// <summary>Was als Nächstes hilft, wenn der Hausanschluss nicht reicht (Paket Stromnetz): nächste Stufe, sonst eigene Technik.</summary>
+    public string Abhilfe(Medium m)
+    {
+        if (Haus.NaechsteStufe(m) is { } stufe)
+            return stufe.Forschung is { } f && !_leitungen.Erforscht(f)
+                ? T("„{0}“ erforschen und den Hausanschluss vergrößern.", ForschungName(f))
+                : T("Rechtsklick auf den Hausanschluss und vergrößern ({0:0} €, dann {1}).", stufe.Preis, m.Menge(stufe.Kapazitaet));
+        if (m == Medium.Wasser) return T("Wassertank oder Pumpe in einen Technikraum einbauen.");
+        return Regeln.Trafo is { } t && _plan.Katalog[t.RaumId].Forschung is { } forschung && !_leitungen.Erforscht(forschung)
+            ? T("„{0}“ erforschen und eine Trafostation bauen.", ForschungName(forschung))
+            : T("eine Trafostation bauen oder einen Generator in den Technikraum einbauen.");
+    }
+
+    /// <summary>
+    /// Diese Leitung und alle weiteren auf dem Weg zum Hausanschluss (oder zur Trafostation), für „ganzen Weg aufwerten“.
+    /// Hängt kein Raum dahinter, nur sie selbst.
+    /// </summary>
+    public IReadOnlyList<int> WegZumAnschluss(Leitung l)
+    {
+        var e = Ergebnis(l.Medium);
+        return _plan.Raeume.Select(r => e.Weg(r.Id)).Where(w => w.Contains(l.Id)).Select(w => w.SkipWhile(id => id != l.Id).ToList())
+            .MinBy(w => w.Count) ?? new List<int> { l.Id };
     }
 
     /// <summary>Wasser: wie Strom eine Warnung, wenn ein Rohr oder der Anschluss neu zu knapp wird (Normans Test 0.7b, T-155).</summary>
@@ -156,8 +191,8 @@ public sealed class Versorgungssystem
             var l = _leitungen.Finde(id);
             _offeneMeldungen.Add(new Meldung(Meldungsart.Warnung,
                 id == Lastergebnis.HausanschlussId
-                    ? T("Wasser reicht nicht: Hinten tröpfelt es nur. Abhilfe: Technikraum Wassertank bauen oder Sanitär 1 erforschen und den Anschluss ausbauen.")
-                    : T("Wasserrohr zu dünn ({0}): Dahinter tröpfelt es nur. Abhilfe: das Rohr löschen und ein dickeres verlegen.", l is null ? "" : _leitungen.Regeln[l.MaterialId].Name),
+                    ? T("Wasser reicht nicht: Hinten tröpfelt es nur. Abhilfe: {0}", Abhilfe(Medium.Wasser))
+                    : T("Wasserrohr zu dünn ({0}): Dahinter tröpfelt es nur. Abhilfe: in der Versorgungsansicht Rechtsklick auf das Rohr, dann aufwerten.", l is null ? "" : _leitungen.Regeln[l.MaterialId].Name),
                 l?.Start.XMeter ?? Haus.Ort.XMeter, l?.Start.YMeter ?? Haus.Ort.YMeter));
         }
         _zuKnappWasser = e.Ueberlastet.ToHashSet();
@@ -307,10 +342,13 @@ public sealed class Versorgungssystem
         }
         foreach (var m in new[] { Medium.Strom, Medium.Wasser })
             foreach (var r in Erzeugerraeume(m).Where(r => Angeschlossen(r, m)))
-                yield return (Buchungsgruppe.Betrieb, m == Medium.Strom ? T("Diesel (Generator)") : T("Pumpe (Wassertank)"), Erzeugerkosten(r, m) * faktor, r.Id);
+                yield return (Buchungsgruppe.Betrieb, Erzeugerposten(r, m), Erzeugerkosten(r, m) * faktor, r.Id);
         double unterhalt = _leitungen.Alle.Where(l => l.Fertig).Sum(_leitungen.Preis) * Regeln.UnterhaltLeitungenJeTag;
         if (unterhalt > 0) yield return (Buchungsgruppe.Betrieb, T("Unterhalt Leitungen"), unterhalt * faktor, null);
     }
+
+    private string Erzeugerposten(Raum r, Medium m) => Regeln.IstTrafostation(r.ArtId) ? T("Trafostation")
+        : m == Medium.Strom ? T("Diesel (Generator)") : T("Pumpe (Wassertank)");
 
     /// <summary>Verbrauch je belegter Nacht: Strom und Wasser je Zimmer, Wasser mit Verlust der Rohre auf dem Weg.</summary>
     public IEnumerable<(Buchungsgruppe Gruppe, string Text, double Betrag, int? RaumId)> Nachtposten(IEnumerable<Raum> belegt, double faktor)

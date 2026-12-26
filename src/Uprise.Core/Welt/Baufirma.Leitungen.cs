@@ -66,6 +66,44 @@ public sealed partial class Baufirma
     }
 
     /// <summary>
+    /// Was es kostet, Leitungen gegen stärkere zu tauschen (Paket Stromnetz): neuer Preis minus Erstattung für die alten
+    /// (30 %, wie beim Entfernen). Schon stärkere bleiben, wie sie sind; geht es bei einer nicht, sagt der Grund warum.
+    /// </summary>
+    public Leitungsaufwertung LeitungenAufwertung(IEnumerable<int> ids, string materialId)
+    {
+        var alle = ids.Distinct().Select(_leitungen.Finde).OfType<Leitung>().ToList();
+        if (alle.Count == 0) return new Leitungsaufwertung(alle, materialId, 0, T("Hier liegt keine Leitung."));
+        double kapazitaet = _leitungen.Regeln[materialId].Kapazitaet;
+        var alte = alle.Count == 1 ? alle : alle.Where(l => _leitungen.Regeln[l.MaterialId].Kapazitaet < kapazitaet).ToList();
+        if (alte.Count == 0) return new Leitungsaufwertung(alte, materialId, 0, T("Der ganze Weg ist schon so stark."));
+        string? grund = alte.Any(l => _auftraege.Any(a => a.Schritte.Skip(a.Index).Any(s => s.AufwertenLeitungId == l.Id)))
+            ? T("Dafür gibt es schon einen Auftrag.")
+            : alte.Select(l => _leitungen.AufwertenGrund(l, materialId)).FirstOrDefault(g => g is not null);
+        return new Leitungsaufwertung(alte, materialId, alte.Sum(l => AufwertenPreis(l, materialId)), grund);
+    }
+
+    /// <summary>Leitungen aufwerten: bezahlen und einreihen, im Sandkasten sofort. Bis ein Stück fertig ist, versorgt das alte weiter.</summary>
+    public bool LeitungenAufwerten(Leitungsaufwertung angebot, out string? grund)
+    {
+        grund = angebot.Grund;
+        if (grund is not null) return false;
+        string titel = T("Aufwerten: {0} ({1} m)", _leitungen.Regeln[angebot.MaterialId].Name, angebot.Leitungen.Sum(l => l.LaengeMeter));
+        if (!_kasse.Bezahlen(Buchungsgruppe.Bau, T("Bauauftrag {0}", titel), angebot.PreisEuro, out grund)) return false;
+        if (Sofort)
+        {
+            foreach (var l in angebot.Leitungen) _leitungen.MaterialTauschen(l.Id, angebot.MaterialId);
+            Geaendert?.Invoke();
+            return true;
+        }
+        Einreihen(new Bauauftrag(NaechsteAuftragId++, titel, angebot.Leitungen.Select(l => new Bauschritt(null, Stunden(l),
+            AufwertenPreis(l, angebot.MaterialId), AufwertenMaterial: angebot.MaterialId, AufwertenLeitungId: l.Id)).ToArray()));
+        return true;
+    }
+
+    private double AufwertenPreis(Leitung alt, string materialId) =>
+        Math.Max(0, _leitungen.Preis(alt with { MaterialId = materialId }) - _leitungen.Preis(alt) * _leitungen.Regeln.AbrissErstattung);
+
+    /// <summary>
     /// Teilt einen Leitungsweg in Stücke von 1 m, in Bau-Reihenfolge: vom Ende her, das schon an einer fertigen Leitung
     /// derselben Art hängt (sonst vom Anfang des Wegs). So kommt Strom oder Wasser Stück für Stück weiter (T-185).
     /// </summary>

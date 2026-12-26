@@ -29,6 +29,9 @@ public sealed class Hausanschluss
     /// <summary>Mehr Leistung durch Mini-Techs (R17-1: Mehrfachstecker, Spararmatur); setzt die Spielwelt.</summary>
     public Func<Medium, double> Faktor { get; set; } = _ => 1;
 
+    /// <summary>Name einer Forschung für den Grund; setzt die Spielwelt.</summary>
+    public Func<string, string> ForschungName { get; set; } = id => id;
+
     /// <summary>Nach einer neuen Mini-Tech neu rechnen lassen.</summary>
     public void Auffrischen() => Geaendert?.Invoke();
 
@@ -60,7 +63,7 @@ public sealed class Hausanschluss
         }
         if (neu.Forschung is { } f && !erforscht(f))
         {
-            grund = T("Braucht zuerst die Forschung „{0}“.", f);
+            grund = T("Braucht zuerst die Forschung „{0}“.", ForschungName(f));
             return false;
         }
         if (!kasse.Bezahlen(Buchungsgruppe.Bau, m == Medium.Strom ? T("Stromanschluss vergrößert") : T("Wasseranschluss vergrößert"), neu.Preis, out grund))

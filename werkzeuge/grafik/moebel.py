@@ -828,6 +828,62 @@ def oeltank(cv, x, fy, breite, stufe='neu'):
         cv.vline(x + 26, oben + 28, 15, hexc('1a1410')); cv.hline(x + 18, fy - 6, 18, hexc('1a1410'))
 
 
+def trafo(cv, x, fy, breite, stufe='neu'):
+    """Transformator: grauer Kessel mit Kuehlrippen auf Schienen, oben drei Isolatoren mit Kabeln zur Decke."""
+    t = [hexc(c) for c in ('26302f', '3c4c4c', '56696a', '74898a', '96aaaa')]
+    hoehe, oben = 40, fy - 46
+    cv.rect(x + 4, oben, breite - 8, hoehe, t[2]); cv.hline(x + 4, oben, breite - 8, t[4]); cv.hline(x + 4, oben + 1, breite - 8, t[3])
+    for rx in range(x + 7, x + breite - 9, 5):  # Kuehlrippen
+        cv.rect(rx, oben + 7, 3, hoehe - 12, t[3]); cv.vline(rx + 2, oben + 7, hoehe - 12, t[1]); cv.p(rx, oben + 7, t[4])
+    cv.outline(x + 4, oben, breite - 8, hoehe, t[0])
+    keramik = [hexc(c) for c in ('6a3a22', '9a5a34', 'c88654')]
+    for i in range(3):  # Isolatoren, Kabel nach oben
+        ix = x + breite // 4 + i * breite // 4
+        for j in range(4):
+            cv.hline(ix - (3 if j % 2 == 0 else 2), oben - 2 - j * 2, 7 if j % 2 == 0 else 5, keramik[1])
+            cv.hline(ix - 2, oben - 3 - j * 2, 4, keramik[2 if j % 2 else 0])
+        if stufe != 'kaputt' or i != 1:
+            cv.vline(ix, 0, oben - 9, hexc('e0b040')); cv.vline(ix + 1, 0, oben - 9, hexc('8a6420'))
+    cv.rect(x + 8, fy - 6, 8, 4, t[0]); cv.rect(x + breite - 16, fy - 6, 8, 4, t[0])  # Rollen auf Schienen
+    cv.hline(x, fy - 2, breite, P['iron'][2]); cv.hline(x, fy - 1, breite, P['iron'][0])
+    if stufe in ('verwittert', 'kaputt'):
+        for dx, dy, n in ((9, 30, 5), (28, 34, 7), (44, 12, 4)):
+            cv.hline(x + dx, oben + dy, n, hexc('8a4a24')); cv.hline(x + dx + 1, oben + dy + 1, n - 1, hexc('6a3418'))
+    if stufe == 'kaputt':  # Oel laeuft aus, Russ
+        cv.vline(x + 30, oben + 33, 11, hexc('1a1410')); cv.hline(x + 22, fy - 3, 20, hexc('1a1410'))
+        cv.rect(x + breite // 2 - 4, oben + 1, 9, 5, hexc('1e1c1a'))
+
+
+def schaltschrank(cv, x, fy, breite, stufe='neu', an=True):
+    """Hoher Schaltschrank mit Messuhr, Leuchten und Lueftungsschlitzen."""
+    t = [hexc(c) for c in ('2c3236', '5c676e', '7d8a92', '9eabb2')]
+    oben = fy - 50
+    cv.rect(x, oben, breite, 48, t[2]); cv.vline(x + 1, oben + 1, 46, t[3]); cv.vline(x + breite - 2, oben + 1, 46, t[1])
+    cv.rect(x + 5, oben + 5, 10, 8, hexc('f0ead8')); cv.outline(x + 5, oben + 5, 10, 8, t[0])
+    for i in range(3):
+        cv.p(x + 8 + i, oben + 10 - i, hexc('c03028'))
+    for i, farbe in enumerate(('58c060', '58c060', 'e0b040')):
+        cv.rect(x + 5 + i * 4, oben + 17, 2, 2, hexc(farbe) if an else t[0])
+    cv.rect(x + breite - 6, oben + 24, 2, 6, t[0])
+    for y in range(oben + 34, oben + 44, 3):
+        cv.hline(x + 4, y, breite - 8, t[0])
+    cv.outline(x, oben, breite, 48, t[0]); cv.rect(x + 1, fy - 2, breite - 2, 2, P['iron'][0])
+    if stufe in ('verwittert', 'kaputt'):
+        cv.hline(x + 3, oben + 30, 5, hexc('8a4a24')); cv.hline(x + 11, oben + 45, 6, hexc('8a4a24'))
+
+
+def blitzschild(cv, x, y):
+    """Warndreieck 15 px mit Blitz: Hochspannung."""
+    gelb, rand = hexc('f0c040'), hexc('2a2418')
+    for j in range(13):
+        b = 1 + j
+        cv.hline(x + 7 - b // 2, y + j, b, gelb)
+        cv.p(x + 7 - b // 2, y + j, rand); cv.p(x + 7 - b // 2 + b - 1, y + j, rand)
+    cv.hline(x + 1, y + 12, 13, rand)
+    for dx, dy in ((8, 4), (7, 5), (7, 6), (6, 7), (7, 7), (8, 7), (7, 8), (7, 9), (6, 10)):
+        cv.p(x + dx, y + dy, rand)
+
+
 def gefahrschild(cv, x, y):
     """Warndreieck 15 px mit Flamme: hier lagert Heizoel."""
     gelb, rand = hexc('f0c040'), hexc('2a2418')

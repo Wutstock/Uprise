@@ -36,6 +36,7 @@
     { "id": "restaurant", "name": "Restaurant", "gruppe": "betrieb", "minBreiteM": 6, "ausbauEuro": 1500, "ausbauStunden": 16, "nutzlastKgM2": 300, "forschung": "gastronomie1", "farbe": "#B5655A" },
     { "id": "planungsbuero", "name": "Planungsbüro", "gruppe": "betrieb", "minBreiteM": 4, "ausbauEuro": 500, "ausbauStunden": 8, "nutzlastKgM2": 250, "farbe": "#A89BC9" },
     { "id": "oeltank", "name": "Öltank", "gruppe": "technik", "minBreiteM": 2, "ausbauEuro": 150, "ausbauStunden": 4, "nutzlastKgM2": 1000, "keller": true, "ohneZugang": true, "gefahr": true, "forschung": "heizung_oel", "farbe": "#6B5B4A" },
+    { "id": "trafostation", "name": "Trafostation", "gruppe": "technik", "minBreiteM": 4, "ausbauEuro": 8000, "ausbauStunden": 48, "nutzlastKgM2": 1000, "keller": true, "bisStockwerk": 0, "ohneZugang": true, "forschung": "elektrik3", "farbe": "#5F7A86" },
     { "id": "technikraum", "name": "Technikraum", "gruppe": "technik", "minBreiteM": 2, "ausbauEuro": 150, "ausbauStunden": 4, "nutzlastKgM2": 500, "keller": true, "ohneZugang": true, "farbe": "#7F8C8D" }
   ]
 }

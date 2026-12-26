@@ -6,7 +6,7 @@ using Xunit.Abstractions;
 namespace Uprise.Core.Tests;
 
 /// <summary>
-/// Balance über sechs Spieljahre (Norman 26.12.2026 „Balance messen und nachstellen“), Prüffälle 196–199. Bericht:
+/// Balance über sechs Spieljahre (Norman 26.12.2026 „Balance messen und nachstellen“), Prüffälle 196–199, dazu 214 (Paket Stromnetz). Bericht:
 /// docs/Leyla_Inhalt/Balance_Mehrere_Jahre.md. Verglichen werden je zwei Pläne, die bis zur Entscheidung gleich spielen.
 /// </summary>
 public class Balance11Tests
@@ -19,20 +19,22 @@ public class Balance11Tests
 
     /// <summary>Was ein Lauf über alle Jahre ergibt; <paramref name="Ueberschuss"/> ist der Betrieb im letzten Jahr, ohne Bau und Forschung,
     /// <paramref name="Umbau"/> der Preis für Land und Heizung.</summary>
-    private sealed record Lauf(double Ueberschuss, double Kasse, int Einstuerze, bool Pleite, int Heizkoerper, int Kalte, int Land, double Umbau);
+    private sealed record Lauf(double Ueberschuss, double Kasse, int Einstuerze, bool Pleite, int Heizkoerper, int Kalte, int Land, double Umbau,
+        int Zimmer, int Unversorgt);
 
-    private static Lauf Spielen(int karte, Spielplan plan)
+    private static Lauf Spielen(int karte, Spielplan plan, int jahre = Jahre)
     {
         var w = SpielsimulationTests.Motel(karte, wetter: true, belohnungen: true);
         var s = new Langzeitspieler(w, plan);
         int einstuerze = 0;
         w.Bauwerk.Eingestuerzt += () => einstuerze++;
-        SpielsimulationTests.ErstesJahrSpielen(w, (_, _) => { }, dritteKraft: false, vorTag: (t, _) => s.Tag(t), bauenErlaubt: s.BauenErlaubt, tageAnzahl: Jahre * 28);
-        double betrieb = w.Kasse.Buchungen.Where(b => b.Tag > (Jahre - 1) * 28
+        SpielsimulationTests.ErstesJahrSpielen(w, (_, _) => { }, dritteKraft: false, vorTag: (t, _) => s.Tag(t), bauenErlaubt: s.BauenErlaubt, tageAnzahl: jahre * 28);
+        double betrieb = w.Kasse.Buchungen.Where(b => b.Tag > (jahre - 1) * 28
             && b.Gruppe is not (Buchungsgruppe.Bau or Buchungsgruppe.Forschung or Buchungsgruppe.Finanzierung)).Sum(b => b.Betrag);
         var mitHeizkoerper = w.Raumplan.Raeume.Where(r => r.Heizkoerper != Heizkoerper.Keiner).ToList();
         return new Lauf(betrieb, w.Kasse.Kontostand, einstuerze, w.Pleite.Pleite, mitHeizkoerper.Count,
-            mitHeizkoerper.Count(r => !w.Heizung.HeizkoerperWarm(r)), w.Nachbarland.Gekauft, s.LandEuro + s.HeizungEuro);
+            mitHeizkoerper.Count(r => !w.Heizung.HeizkoerperWarm(r)), w.Nachbarland.Gekauft, s.LandEuro + s.HeizungEuro,
+            w.Raumplan.Raeume.Count(r => r.ArtId.StartsWith("zimmer") && !r.ImBau), w.Raumplan.Raeume.Count(r => r.Benutzbar && !w.Gaeste.Versorgt(r)));
     }
 
     [Fact]
@@ -59,5 +61,17 @@ public class Balance11Tests
         // 199: Ein bebautes Nachbargrundstück bringt mehr, als Personal und Unterhalt dort kosten.
         Assert.All(ergebnis.Where(e => e.Name == "niedrig mit Land"), e => Assert.Equal(1, e.Lauf.Land));
         Assert.True(Ueberschuss("niedrig mit Land") > Ueberschuss("niedrig") + 500);
+    }
+
+    /// <summary>Mit Starkstrom, Hauptrohr und Stahl wächst der Turm über die bisherige Grenze von etwa 32 Zimmern hinaus und verdient dort mehr.</summary>
+    [Fact]
+    public void Prueffall214_Starkstrom_traegt_ein_groesseres_Haus()
+    {
+        var laeufe = new[] { new Spielplan(), new Spielplan(Starkstrom: true, BisStock: 14) }.AsParallel().AsOrdered().Select(p => Spielen(3, p, jahre: 8)).ToList();
+        foreach (var l in laeufe) _aus.WriteLine(l.ToString());
+        var (bisher, stark) = (laeufe[0], laeufe[1]);
+        Assert.True(stark is { Einstuerze: 0, Pleite: false, Unversorgt: 0 });
+        Assert.True(bisher.Zimmer <= 34 && stark.Zimmer >= 42, $"{bisher.Zimmer} und {stark.Zimmer} Zimmer");
+        Assert.True(stark.Ueberschuss > bisher.Ueberschuss + 1500, $"{bisher.Ueberschuss:0} und {stark.Ueberschuss:0} Euro");
     }
 }

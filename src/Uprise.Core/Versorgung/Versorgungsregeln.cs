@@ -3,9 +3,21 @@ namespace Uprise.Core.Versorgung;
 /// <summary>Eine Ausbaustufe des Hausanschlusses (Bauplan 0.5, 5.1): Kapazitaet, Preis, noetige Forschung.</summary>
 public sealed record Anschlussstufe(double Kapazitaet, double Preis, string? Forschung);
 
+/// <summary>Die Trafostation (Paket Stromnetz): ein Raum dieser Art speist ein und kostet am Tag.</summary>
+public sealed record Trafowerte(string RaumId, double Kw, double EuroJeTag);
+
 /// <summary>Werte aus <c>Daten/versorgung.json</c>: Verbrauch je Raumart, Hausanschluss, Kosten, Pflicht-Folgen.</summary>
 public sealed class Versorgungsregeln
 {
+    public Trafowerte? Trafo { get; init; }
+
+    public bool IstTrafostation(string artId) => Trafo?.RaumId == artId;
+
+    /// <summary>Was diese Raumart selbst ins Netz speist (Trafostation).</summary>
+    public double Einspeisung(string artId, Medium m) => m == Medium.Strom && IstTrafostation(artId) ? Trafo!.Kw : 0;
+
+    /// <summary>Was diese Einspeisung am Tag kostet.</summary>
+    public double Einspeisekosten(string artId, Medium m) => m == Medium.Strom && IstTrafostation(artId) ? Trafo!.EuroJeTag : 0;
 
     public IReadOnlyDictionary<string, (double Strom, double Wasser)> Verbrauch { get; init; } =
         new Dictionary<string, (double, double)>();
@@ -37,6 +49,7 @@ public sealed class Versorgungsregeln
         var d = Datenquelle.Json<DateiDto>(json);
         return new Versorgungsregeln
         {
+            Trafo = d.Trafostation is { } t ? new Trafowerte(t.Raum, t.Kw, t.EuroJeTag) : null,
             Verbrauch = d.Verbrauch.ToDictionary(x => x.Key, x => (x.Value.Strom, x.Value.Wasser)),
             StufenStrom = d.Hausanschluss.Strom.Select(s => new Anschlussstufe(s.Kapazitaet, s.Preis, s.Forschung)).ToList(),
             StufenWasser = d.Hausanschluss.Wasser.Select(s => new Anschlussstufe(s.Kapazitaet, s.Preis, s.Forschung)).ToList(),
@@ -58,6 +71,7 @@ public sealed class Versorgungsregeln
     {
         public Dictionary<string, VerbrauchDto> Verbrauch { get; set; } = new();
         public HausDto Hausanschluss { get; set; } = new();
+        public TrafoDto? Trafostation { get; set; }
         public KostenDto Kosten { get; set; } = new();
         public PflichtDto Pflicht { get; set; } = new();
     }
@@ -66,6 +80,13 @@ public sealed class Versorgungsregeln
     {
         public double Strom { get; set; }
         public double Wasser { get; set; }
+    }
+
+    private sealed class TrafoDto
+    {
+        public string Raum { get; set; } = "";
+        public double Kw { get; set; }
+        public double EuroJeTag { get; set; }
     }
 
     private sealed class StufeDto

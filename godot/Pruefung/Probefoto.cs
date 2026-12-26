@@ -184,6 +184,7 @@ public static class Probefoto
                 szene.Welt.Raumplan.Aendern(zr with { ArtId = u["--umbau=".Length..], Kaputt = false });
         if (args.Contains("--turmgross")) szene.Ui.Turm.GroesseSetzen(Uprise.Core.Oberflaeche.Uebersichtsgroesse.Gross);
         // Paket Heizarten (26.12.2026): --heizung=oel|gas|strom stellt alle Räume mit Wärme-Pflicht um, samt Kessel und Rohren.
+        if (args.Contains("--stromnetz")) Stromnetz(szene.Welt);
         if (args.FirstOrDefault(a => a.StartsWith("--heizung="))?["--heizung=".Length..] is { } heizung) Heizen(szene.Welt, heizung);
         if (args.Contains("--erfolge")) // R41-1: drei wartende Belohnungen, Liste unter ★ offen
         {
@@ -333,6 +334,24 @@ public static class Probefoto
             }
         bild.SavePng(pfad);
         GD.Print("Portraitbogen gespeichert: " + pfad);
+    }
+
+    /// <summary>Paket Stromnetz: alles erforscht, das Stromkabel im Erdgeschoss aus Starkstrom, eine Trafostation im Keller.</summary>
+    private static void Stromnetz(Spielwelt w)
+    {
+        const int von = 10, bis = 15;
+        w.Forschung.AllesFrei = true;
+        if (w.Raumplan.Einrichten("trafostation", von, bis, Raumplan.KellerStockwerk, out var nein, imBau: true) is not { } trafo)
+        {
+            GD.Print($"Probefoto stromnetz: {nein}");
+            return;
+        }
+        w.Raumplan.Fertigstellen(trafo.Id);
+        foreach (var l in w.Leitungen.Fertige(Uprise.Core.Versorgung.Medium.Strom).Where(l => !l.IstSenkrecht && l.Start.Y > 0).ToList())
+            w.Leitungen.MaterialTauschen(l.Id, "starkstrom");
+        int links = w.Raumplan.Raeume.Where(r => r.Stockwerk < 0 && r.Id != trafo.Id).Select(r => r.BisM).DefaultIfEmpty(von).Min();
+        w.Leitungen.Hinzufuegen(Uprise.Core.Versorgung.Leitung.Gerade(w.Leitungen.NaechsteId, Uprise.Core.Versorgung.Medium.Strom, "kupfer_dick",
+            new Punkt(links * Punkt.ViertelJeMeter, 0), new Punkt(bis * Punkt.ViertelJeMeter, 0)));
     }
 
     /// <summary>Alle Räume mit Wärme-Pflicht auf Heizkörper, dazu Kessel im Technikraum, Öltank und Heizungsrohre in jeder Decke.</summary>

@@ -44,7 +44,7 @@ internal sealed class Kontextaktionen
             AmHausanschluss(x, y) ? Hausanschluss(p)
             : _k.Welt.Reklame.Am(x, y) is { } schild ? Schild(schild)
             : raum is { ImBau: true } baustelle ? Baustelle(baustelle)
-            : _k.Ansicht.VersorgungAnsicht && _k.Welt.Leitungen.Am(x, y, 0.3) is { } leitung ? Leitung(leitung, p)
+            : _k.Ansicht.VersorgungAnsicht && _k.Welt.Leitungen.AlleAm(x, y, 0.3) is { Count: > 0 } leitungen ? Leitungen(leitungen, p)
             : _k.TeilImBild(p) is { } teil ? Teil(teil)
             : raum is not null ? Raum(raum)
             : Frei(x, y);
@@ -272,6 +272,14 @@ internal sealed class Kontextaktionen
         return (T("Hausanschluss"), liste);
     }
 
+    /// <summary>Liegen Kabel und Rohre in derselben Decke, fragt das Menü zuerst, welche Leitung gemeint ist.</summary>
+    private (string, List<Kontexteintrag>) Leitungen(IReadOnlyList<Leitung> hier, Mauspunkt p) => hier.Count == 1 ? Leitung(hier[0], p)
+        : (T("Welche Leitung?"), hier.Select(l => new Kontexteintrag(T("{0} Nr. {1}…", _k.Welt.Leitungen.Regeln[l.MaterialId].Name, l.Id), () =>
+        {
+            var (titel, eintraege) = Leitung(l, p);
+            _k.Ui.Kontextmenue.Zeigen(_ort, titel, eintraege);
+        })).ToList());
+
     private (string, List<Kontexteintrag>) Leitung(Leitung l, Mauspunkt p)
     {
         string name = _k.Welt.Leitungen.Regeln[l.MaterialId].Name;
@@ -283,10 +291,40 @@ internal sealed class Kontextaktionen
                 else _k.Ui.Meldung(T("Sicherung wieder drin."));
                 _k.Aktualisieren();
             }));
+        if (l.Fertig) liste.AddRange(Leitungsaufwertungen(l));
         liste.Add(new Kontexteintrag(T("Entfernen…"), () => _k.Ui.Rueckfrage(
             T("{0} entfernen? Es gibt 30 % zurück. Räume dahinter verlieren den Anschluss.", name),
             () => _abriss.LeitungAbreissen(l.Id)), Gefahr: true));
         return (T("{0} Nr. {1}", name, l.Id), liste);
+    }
+
+    /// <summary>
+    /// Stärkeres Kabel oder Rohr auf demselben Weg (Paket Stromnetz): nur dieses Stück oder der ganze Weg bis zum Anschluss.
+    /// Was nicht geht, steht grau da und sagt im Tipp warum.
+    /// </summary>
+    private IEnumerable<Kontexteintrag> Leitungsaufwertungen(Leitung l)
+    {
+        var w = _k.Welt;
+        var weg = w.Versorgung.WegZumAnschluss(l);
+        foreach (var m in w.Leitungen.Staerkere(l))
+        {
+            yield return Eintrag(T("Aufwerten: {0}", m.Name), new[] { l.Id }, m);
+            if (weg.Count > 1) yield return Eintrag(T("Ganzen Weg bis zum Anschluss: {0}", m.Name), weg, m);
+        }
+
+        Kontexteintrag Eintrag(string text, IReadOnlyList<int> ids, Leitungsmaterial m)
+        {
+            var angebot = w.Baufirma.LeitungenAufwertung(ids, m.Id);
+            string? tipp = angebot.Grund is null ? T("Trägt bis {0}. Das alte versorgt weiter, bis das neue fertig ist.", l.Medium.Menge(m.Kapazitaet))
+                : m.Forschung is { } f && !w.Leitungen.Erforscht(f) ? T("Braucht die Forschung „{0}“ (Taste R).", w.Forschung.Regeln.Finde(f)?.Name ?? f)
+                : angebot.Grund;
+            return new Kontexteintrag(angebot.Erlaubt ? T("{0} ({1})", text, Mass.Euro(angebot.PreisEuro)) : text, angebot.Erlaubt ? () =>
+            {
+                if (w.Baufirma.LeitungenAufwerten(angebot, out var grund)) _k.Ui.Meldung(T("Auftrag erteilt: {0}.", text));
+                else _k.Ui.Meldung(grund ?? T("Geht nicht."), fehler: true);
+                _k.Aktualisieren();
+            } : null, Tipp: tipp);
+        }
     }
 
     private void InfoZeigen(string text, Mauspunkt p)

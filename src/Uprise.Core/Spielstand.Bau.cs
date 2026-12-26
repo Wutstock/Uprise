@@ -41,6 +41,7 @@ public static partial class Spielstand
                     Heizkoerper = s.Heizkoerper,
                     Aufwerten = s.AufwertenTeilId,
                     AufwertenMaterial = s.AufwertenMaterial,
+                    AufwertenLeitung = s.AufwertenLeitungId,
                 }).ToList(),
             }).ToList(),
         };
@@ -58,7 +59,7 @@ public static partial class Spielstand
         public double Stunden { get; set; }
         public List<SchrittDto> Schritte { get; set; } = new();
 
-        public Bauauftrag Auftrag() => new(Id, Titel, Schritte.Select(s => new Bauschritt(s.Teil?.Teil(), s.Stunden, s.Preis, s.Leitung, s.Zwischendecke, s.Ofen, s.Aufwerten, s.AufwertenMaterial, s.Heizkoerper)).ToList(), RaumId);
+        public Bauauftrag Auftrag() => new(Id, Titel, Schritte.Select(s => new Bauschritt(s.Teil?.Teil(), s.Stunden, s.Preis, s.Leitung, s.Zwischendecke, s.Ofen, s.Aufwerten, s.AufwertenMaterial, s.Heizkoerper, s.AufwertenLeitung)).ToList(), RaumId);
     }
 
     private sealed class SchrittDto
@@ -71,6 +72,9 @@ public static partial class Spielstand
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? Leitung { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public int? AufwertenLeitung { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? Zwischendecke { get; set; }

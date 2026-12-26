@@ -15,11 +15,12 @@
     "abstellraum": { "strom": 0.2 }
   },
   "hausanschluss": {
-    "strom": [ { "kapazitaet": 12 }, { "kapazitaet": 25, "preis": 400, "forschung": "elektrik1" } ],
-    "wasser": [ { "kapazitaet": 60 }, { "kapazitaet": 150, "preis": 300, "forschung": "sanitaer1" } ],
+    "strom": [ { "kapazitaet": 12 }, { "kapazitaet": 25, "preis": 400, "forschung": "elektrik1" }, { "kapazitaet": 60, "preis": 3000, "forschung": "elektrik2" } ],
+    "wasser": [ { "kapazitaet": 60 }, { "kapazitaet": 150, "preis": 300, "forschung": "sanitaer1" }, { "kapazitaet": 400, "preis": 1500, "forschung": "sanitaer3" } ],
     "grundgebuehrStrom": 1.5,
     "grundgebuehrWasser": 1.0
   },
+  "trafostation": { "raum": "trafostation", "kw": 100, "euroJeTag": 10 },
   "kosten": {
     "bereitschaftJeRaum": 0.3,
     "stromJeNacht": 0.5,

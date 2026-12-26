@@ -10,7 +10,7 @@ public readonly record struct Anschluss(Punkt Punkt, int LeitungId);
 /// <summary>
 /// Die fertigen Leitungen eines Mediums als Netz (Bauplan 0.5, Abschnitt 5.4). Zwei Leitungen sind nur verbunden, wo eine
 /// an der anderen endet: quer (Abzweig) oder in Verlaengerung. Kreuzen sie sich nur, oder liegen zwei Kabel nebeneinander in
-/// derselben Decke, sind sie getrennt. Wege vom Hausanschluss ueber den kuerzesten Weg (A7: Ringe erlaubt, ohne Vorteil).
+/// derselben Decke, sind sie getrennt. Wege von den Startpunkten ueber den kuerzesten Weg (A7: Ringe erlaubt, ohne Vorteil).
 /// </summary>
 public sealed class Leitungsnetz
 {
@@ -93,14 +93,17 @@ public sealed class Leitungsnetz
         liste.Add((nach, id, laenge));
     }
 
-    /// <summary>Kuerzeste Wege vom Hausanschluss: je erreichbarem Knoten Entfernung und Vorgaenger (mit Leitung).</summary>
-    public Wegbaum Wege()
+    /// <summary>
+    /// Kuerzeste Wege von den Startpunkten (Hausanschluss, Trafostation): je erreichbarem Knoten Entfernung zum naechsten
+    /// Startpunkt und Vorgaenger (mit Leitung).
+    /// </summary>
+    public Wegbaum Wege(IEnumerable<Knoten> startpunkte)
     {
-        var quelle = new Knoten(_hausanschluss);
-        var abstand = new Dictionary<Knoten, int> { [quelle] = 0 };
+        var abstand = new Dictionary<Knoten, int>();
         var vorher = new Dictionary<Knoten, (Knoten Von, int LeitungId)>();
         var offen = new PriorityQueue<Knoten, int>();
-        offen.Enqueue(quelle, 0);
+        foreach (var start in startpunkte)
+            if (abstand.TryAdd(start, 0)) offen.Enqueue(start, 0);
         while (offen.TryDequeue(out var p, out int d))
         {
             if (d > abstand[p]) continue;

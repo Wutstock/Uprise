@@ -36,12 +36,12 @@ public sealed partial class Baufirma
     private bool Haengt(Bauauftrag oben, Bauauftrag unten)
     {
         static bool NurTeile(Bauauftrag a) => a.RaumId is null && a.Schritte.All(s => s.Teil is not null);
-        static bool NurLeitungen(Bauauftrag a) => a.RaumId is null && a.Schritte.All(s => s.LeitungId is not null);
+        static bool NurLeitungen(Bauauftrag a) => a.RaumId is null && a.Schritte.All(s => (s.LeitungId ?? s.AufwertenLeitungId) is not null);
         if (NurTeile(oben) && NurTeile(unten)) return oben.OffeneTeile.Any(a => unten.OffeneTeile.Any(b => SitztAuf(a, b)));
         if (NurTeile(oben) && NurLeitungen(unten)) return false;
         if (NurLeitungen(oben) && NurLeitungen(unten)) return false;
         if (NurLeitungen(oben) && NurTeile(unten))
-            return oben.Schritte.Select(s => _leitungen.Finde(s.LeitungId!.Value)).OfType<Leitung>()
+            return oben.Schritte.Select(s => _leitungen.Finde((s.LeitungId ?? s.AufwertenLeitungId)!.Value)).OfType<Leitung>()
                 .Any(l => unten.OffeneTeile.Any(t => LiegtIn(l, t)));
         return true;
     }
@@ -74,7 +74,7 @@ public sealed partial class Baufirma
         if (a.RaumId is { } id && _plan.Finde(id) is { } r) xs.AddRange(new double[] { r.VonM, r.BisM });
         foreach (var s in a.Schritte)
         {
-            if (s.LeitungId is { } lid && _leitungen.Finde(lid) is { } l) xs.AddRange(new[] { l.Start.XMeter, l.Ende.XMeter });
+            if ((s.LeitungId ?? s.AufwertenLeitungId) is { } lid && _leitungen.Finde(lid) is { } l) xs.AddRange(new[] { l.Start.XMeter, l.Ende.XMeter });
             if (s.AufwertenTeilId is { } tid && _bw.Finde(tid) is { } at) xs.AddRange(new[] { at.Start.XMeter, at.Ende.XMeter });
             if ((s.ZwischendeckeRaumId ?? s.OfenRaumId) is { } zid && _plan.Finde(zid) is { } z) xs.AddRange(new double[] { z.VonM, z.BisM });
         }

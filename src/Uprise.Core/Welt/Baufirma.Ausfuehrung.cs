@@ -132,6 +132,15 @@ public sealed partial class Baufirma
                 return false;
             }
         }
+        else if (schritt.AufwertenLeitungId is { } alid)
+        {
+            // Wie beim Verlegen (T-185): Fehlt nur ein Stück, geht es mit dem Rest weiter.
+            if (!_leitungen.MaterialTauschen(alid, schritt.AufwertenMaterial ?? "") && a.Schritte.Count <= 1)
+            {
+                meldungen.Add(new Meldung(Meldungsart.Warnung, T("Baustelle „{0}“ abgebrochen: Die Leitung gibt es nicht mehr.", a.Titel)));
+                return false;
+            }
+        }
         else if (schritt.OfenRaumId is { } oid)
         {
             if (_plan.Finde(oid) is not { } raum)

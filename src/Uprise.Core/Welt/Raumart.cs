@@ -22,6 +22,9 @@ public sealed record Raumart(
     /// <summary>Erst ab diesem Stockwerk (Skylobby: 4, Norman R32).</summary>
     public int AbStockwerk { get; init; } = int.MinValue;
 
+    /// <summary>Höchstens bis zu diesem Stockwerk (Trafostation: Erdgeschoss, Paket Stromnetz).</summary>
+    public int BisStockwerk { get; init; } = int.MaxValue;
+
     /// <summary>Gefährliches Lager (Öltank): nicht neben, über oder unter Gästezimmern (Designreferenz 3.4).</summary>
     public bool Gefahr { get; init; }
 

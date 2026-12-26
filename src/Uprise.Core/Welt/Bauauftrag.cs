@@ -9,10 +9,13 @@ namespace Uprise.Core.Welt;
 /// <param name="OfenRaumId">Stufe 0.5: dieser Schritt baut einen Holzofen in den Raum.</param>
 /// <param name="Heizkoerper">Paket Heizarten: statt des Holzofens kommt dieser Heizkörper in den Raum <paramref name="OfenRaumId"/>.</param>
 /// <param name="AufwertenTeilId">Normans Test 0.9 (T-195): dieser Schritt baut das stehende Teil in <paramref name="AufwertenMaterial"/> neu.</param>
+/// <param name="AufwertenLeitungId">Paket Stromnetz: dieser Schritt legt die Leitung in <paramref name="AufwertenMaterial"/> neu.</param>
 public sealed record Bauschritt(Bauteil? Teil, double Stunden, double PreisEuro, int? LeitungId = null, int? ZwischendeckeRaumId = null,
-    int? OfenRaumId = null, int? AufwertenTeilId = null, string? AufwertenMaterial = null, Heizkoerper Heizkoerper = Heizkoerper.Keiner)
+    int? OfenRaumId = null, int? AufwertenTeilId = null, string? AufwertenMaterial = null, Heizkoerper Heizkoerper = Heizkoerper.Keiner,
+    int? AufwertenLeitungId = null)
 {
-    public bool IstAusbau => Teil is null && LeitungId is null && ZwischendeckeRaumId is null && OfenRaumId is null && AufwertenTeilId is null;
+    public bool IstAusbau => Teil is null && LeitungId is null && ZwischendeckeRaumId is null && OfenRaumId is null && AufwertenTeilId is null
+        && AufwertenLeitungId is null;
 }
 
 /// <summary>
