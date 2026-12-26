@@ -42,6 +42,7 @@ public static partial class Spielstand
         public double[]? Ausflug { get; set; }
         public List<int> Entdeckt { get; set; } = new();
         public List<int> Angebunden { get; set; } = new();
+        public Umgebung.Nachbarstand? Nachbarland { get; set; }
 
         public static UmgebungDto Von(Spielwelt w)
         {
@@ -49,6 +50,7 @@ public static partial class Spielstand
             return new()
             {
                 Gaestenaechte = s.Gaestenaechte, Entdeckt = s.Entdeckt.ToList(), Angebunden = w.Ortsanbindung.Nummern.ToList(),
+                Nachbarland = w.Nachbarland.Stand,
                 Ziele = s.Ziele.Select(z => new[] { z.XKm, z.YKm }).ToList(),
                 Ausflug = s.Ausflug is { } a ? new[] { a.XKm, a.YKm, a.RueckkehrTag } : null,
             };
@@ -60,6 +62,7 @@ public static partial class Spielstand
                 dto.Gaestenaechte, dto.Ziele.Where(z => z.Length == 2).Select(z => (z[0], z[1])).ToList(),
                 dto.Ausflug is { Length: 3 } a ? new Umgebung.Ausflug(a[0], a[1], (int)a[2]) : null, dto.Entdeckt));
             w.Ortsanbindung.Setzen(dto?.Angebunden ?? new());
+            w.Nachbarland.Laden(dto?.Nachbarland);
         }
     }
 

@@ -8,12 +8,14 @@ public static class Raster
 {
     public const int StockwerkMeter = 3;
     public const int BaugelaendeBreiteMeter = 64;
+    /// <summary>So breit kann ein Grundstück durch Zukauf höchstens werden (30 m und vier Nachbargrundstücke).</summary>
+    public const int HoechstbreiteMeter = 70;
     public const int BaugelaendeHoeheMeter = 60;
 
     /// <summary>Bis zu dieser Entfernung springt eine Decke auf die naechste Stockwerkslinie.</summary>
     public const double DeckenFangMeter = 0.5;
 
-    public static int MaxX => BaugelaendeBreiteMeter * Punkt.ViertelJeMeter;
+    public static int MaxX => HoechstbreiteMeter * Punkt.ViertelJeMeter;
     public static int MaxY => BaugelaendeHoeheMeter * Punkt.ViertelJeMeter;
 
     /// <summary>Rasterweite der Bauteilart in Viertelmetern: Wand 1 m, sonst 0,25 m.</summary>

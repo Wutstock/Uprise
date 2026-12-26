@@ -40,6 +40,13 @@ public sealed class Grundstueck
         Geaendert?.Invoke();
     }
 
+    /// <summary>Zugekauftes Land rechts anfügen; Einsinken, Trümmer und Bohrungen bleiben.</summary>
+    public void Erweitern(IEnumerable<Bodenabschnitt> neue)
+    {
+        Boden = Boden.Erweitert(neue);
+        Geaendert?.Invoke();
+    }
+
     /// <summary>Probebohrung an diesem Meter (Bauplan 0.3, 4.6); false, wenn dort schon gebohrt wurde.</summary>
     public bool Bohren(int meter, int tiefeM = 10)
     {

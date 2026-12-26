@@ -34,9 +34,19 @@ public sealed record Anbindungsregeln(double HoechstensGaeste, int VonStunde, in
     public Anbindungsart Fuer(Ortsart art) => Arten[art.ToString().ToLowerInvariant()];
 }
 
+/// <summary>Eine Art Nachbargrundstück: Preisfaktor, Abrisskosten und Tage bis zum Bauen.</summary>
+public sealed record Nachbarartregel(double Preisfaktor, double Abriss = 0, int Wartetage = 0);
+
+/// <summary>Nachbargrundstücke (Konzept Umgebungskarte, Abschnitt 7); <paramref name="Steigerung"/> je weiterem Kauf.</summary>
+public sealed record Nachbarregeln(double AbSternen, int Anzahl, int BreiteM, double Preis, double Steigerung, Dictionary<string, Nachbarartregel> Arten)
+{
+    public Nachbarartregel Fuer(Nachbarart art) => Arten[System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(art.ToString())];
+}
+
 /// <summary>Werte der Umgebungskarte aus <c>Daten/umgebung.json</c> (Norman R43, 26.12.2026).</summary>
 public sealed record Umgebungsregeln(double SeiteKm, int FelderJeSeite, double FreiUmsHausKm, double AbstandOrteKm, Gelaendeanteile Anteile,
-    Wegkosten Wegkosten, List<Ortsplatz> Orte, Dictionary<string, List<string>> Namen, Entdeckregeln Entdecken, Ausflugsregeln Ausflug, Anbindungsregeln Anbindung)
+    Wegkosten Wegkosten, List<Ortsplatz> Orte, Dictionary<string, List<string>> Namen, Entdeckregeln Entdecken, Ausflugsregeln Ausflug, Anbindungsregeln Anbindung,
+    Nachbarregeln Nachbarland)
 {
     public static Umgebungsregeln Standard() => Datenquelle.Json<Umgebungsregeln>(Datenquelle.Text("umgebung.json"));
 

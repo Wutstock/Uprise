@@ -140,6 +140,10 @@ public sealed class Bodenkarte
         }
     }
 
+    /// <summary>Dieselbe Karte mit weiteren Abschnitten am rechten Rand (Nachbargrundstück).</summary>
+    public Bodenkarte Erweitert(IEnumerable<Bodenabschnitt> neue) =>
+        new(_abschnitte.Concat(neue), Startzahl, _gebohrt, _aufgedeckt, AllesAufgedeckt, GrundwasserTiefeM);
+
     /// <summary>Der ganze Boden aus einer Bodenart (fuer Beispielbauten und Tests).</summary>
     public static Bodenkarte Einheitlich(string artId, int breiteMeter = Raster.BaugelaendeBreiteMeter) =>
         new(new[] { new Bodenabschnitt(0, breiteMeter, new[] { new Schicht(artId, Schicht.Endlos) }) }, 0);

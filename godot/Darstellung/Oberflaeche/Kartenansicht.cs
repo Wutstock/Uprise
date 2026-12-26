@@ -7,9 +7,10 @@ namespace Uprise.Darstellung;
 
 /// <summary>
 /// Ebene 2 im Kleinen (Bauplan 0.4, Abschnitt 13; UI-Konzept 10), Taste M: Draufsicht auf das eigene Grundstueck mit Motel,
-/// Strasse, Bushaltestelle und Parkplatz. Klick auf Haltestelle oder Parkplatz oeffnet ein kleines Popup mit Preis, Wirkung
+/// Strasse, Bushaltestelle und Parkplatz. Klick auf Haltestelle, Parkplatz oder Nachbarland oeffnet ein kleines Popup mit Preis, Wirkung
 /// und Bau-Knopf. Statusleiste und Meldungen bleiben sichtbar. Herausgezoomt zeigt sie die
-/// Umgebung (<see cref="Umgebungsbild"/>, Norman R43). Nachbargrundstuecke und Strassenausbau kommen spaeter.
+/// Umgebung (<see cref="Umgebungsbild"/>, Norman R43). Rechts neben dem Grundstueck steht das naechste
+/// Nachbargrundstueck zum Kauf. Strassenausbau kommt spaeter.
 /// Zeichnet und meldet nur; bauen tut der Kern.
 /// </summary>
 public partial class Kartenansicht : Control
@@ -27,6 +28,8 @@ public partial class Kartenansicht : Control
     private static readonly Color Grasdunkel = new("4e6830");
     private static readonly Color Asphalt = new("4a4d52");
     private static readonly Color Gehweg = new("9a968c");
+    private static readonly Color Moor = new("3c4a34");
+    private static readonly Color Ruine = new("7a6e62");
     private static readonly Color Dach = new("8a5a3a");
     private static readonly Color Markierung = new("e8e4d0");
     private static readonly Color Hervorhebung = new(1, 0.85f, 0.3f, 0.9f);
@@ -38,7 +41,7 @@ public partial class Kartenansicht : Control
     private Anlage? _gewaehlt;
     private Anlage? _unterMaus;
 
-    public enum Anlage { Haltestelle, Parkplatz }
+    public enum Anlage { Haltestelle, Parkplatz, Nachbar }
 
     /// <summary>Wie weit herausgezoomt ist (Norman R43): vom eigenen Grundstück bis zur ganzen Region.</summary>
     public enum Kartenstufe { Grundstueck, Nachbarschaft, Region }
@@ -63,6 +66,7 @@ public partial class Kartenansicht : Control
 
     public event Action? HaltestelleGewuenscht;
     public event Action? StellplaetzeGewuenscht;
+    public event Action? NachbarlandGewuenscht;
 
     public Kartenansicht()
     {
@@ -78,6 +82,7 @@ public partial class Kartenansicht : Control
         _bauen = Knopf("", "", () =>
         {
             if (_gewaehlt == Anlage.Haltestelle) HaltestelleGewuenscht?.Invoke();
+            else if (_gewaehlt == Anlage.Nachbar) NachbarlandGewuenscht?.Invoke();
             else StellplaetzeGewuenscht?.Invoke();
         });
         knoepfe.AddChild(_bauen);
@@ -200,14 +205,19 @@ public partial class Kartenansicht : Control
 
     private float Breite => _welt?.Bauwerk.Grundstueck.BreiteMeter ?? 30;
 
+    /// <summary>Rechter Rand des Bilds: mit dem Nachbargrundstück, das zum Verkauf steht oder abgerissen wird.</summary>
+    private float Rechts => Breite + (Nachbar?.BreiteM ?? 0);
+
+    private Uprise.Core.Umgebung.Nachbarangebot? Nachbar => _welt?.Nachbarland.ImAbriss ?? _welt?.Nachbarland.Angebot;
+
     /// <summary>Pixel je Meter: Grundstueck plus Strasse passen mit Rand zwischen Statusleiste und unteren Rand.</summary>
-    private float Massstab => Math.Min((Size.X - 160) / (Breite + 8), (Size.Y - 260) / (TiefeM + 9));
+    private float Massstab => Math.Min((Size.X - 160) / (Rechts + 8), (Size.Y - 260) / (TiefeM + 9));
 
     /// <summary>Meter (x nach rechts, y vom Strassenrand nach hinten) in Bildschirmpunkte.</summary>
     private Vector2 P(float xM, float yM)
     {
         float m = Massstab;
-        var links = new Vector2((Size.X - Breite * m) / 2, Size.Y - 150 - 9 * m);
+        var links = new Vector2((Size.X - Rechts * m) / 2, Size.Y - 150 - 9 * m);
         return links + new Vector2(xM * m, -yM * m);
     }
 
@@ -227,10 +237,16 @@ public partial class Kartenansicht : Control
     private Rect2 Flaeche(Anlage a)
     {
         var (_, bis) = Motel();
+        if (a == Anlage.Nachbar) return R(Breite + 0.3f, 0, (Nachbar?.BreiteM ?? 0) - 0.3f, TiefeM);
         return a == Anlage.Haltestelle
             ? R(1, -3.5f, 5, 2.5f)
-            : R(bis + 1.5f, 1, Math.Max(StellplatzBreiteM * 4, Breite - bis - 2.5f), StellplatzTiefeM * 2 + 1);
+            : R(ParkplatzEcke(bis).X, ParkplatzEcke(bis).Y, ParkplatzBreite(bis), StellplatzTiefeM * 2 + 1);
     }
+
+    /// <summary>Passt neben dem Haus keine Reihe mehr hin, liegt der Parkplatz dahinter, statt über das Nachbargrundstück zu ragen.</summary>
+    private bool ParkplatzDahinter(int bis) => Breite - bis - 2.5f < StellplatzBreiteM * 4;
+    private Vector2 ParkplatzEcke(int bis) => ParkplatzDahinter(bis) ? new(1, GebaeudeTiefeM + 3.8f) : new(bis + 1.5f, 1);
+    private float ParkplatzBreite(int bis) => ParkplatzDahinter(bis) ? Breite - 2 : Breite - bis - 2.5f;
 
     // ---------- Zeichnen ----------
 
@@ -247,13 +263,13 @@ public partial class Kartenansicht : Control
         // Grundstueck, Strasse mit Mittellinie, Gehweg
         DrawRect(R(0, 0, Breite, TiefeM), Gras);
         for (float y = 2; y < TiefeM; y += 4) DrawRect(R(0, y, Breite, 2), Grasdunkel);
-        DrawRect(R(-4, -9, Breite + 8, 6), Asphalt);
-        for (float x = -3; x < Breite + 3; x += 4) DrawRect(R(x, -6.1f, 2, 0.2f), Markierung);
-        DrawRect(R(-4, -3, Breite + 8, 3), Gehweg);
+        DrawRect(R(-4, -9, Rechts + 8, 6), Asphalt);
+        for (float x = -3; x < Rechts + 3; x += 4) DrawRect(R(x, -6.1f, 2, 0.2f), Markierung);
+        DrawRect(R(-4, -3, Rechts + 8, 3), Gehweg);
         DrawRect(R(0, 0, Breite, TiefeM), Colors.White, false, 2);
         DrawString(ThemeDB.FallbackFont, P(0.3f, TiefeM - 0.3f) + new Vector2(0, 16), T("Dein Grundstück ({0} m)", Breite),
             HorizontalAlignment.Left, -1, Schrift(16), Colors.White);
-        DrawString(ThemeDB.FallbackFont, P(Breite - 9, -8.5f), T("Landstraße"), HorizontalAlignment.Left, -1, Schrift(15), Markierung);
+        DrawString(ThemeDB.FallbackFont, P(Rechts - 9, -8.5f), T("Landstraße"), HorizontalAlignment.Left, -1, Schrift(15), Markierung);
 
         // Motel als Dach von oben, Zufahrt
         var (von, bis) = Motel();
@@ -266,9 +282,10 @@ public partial class Kartenansicht : Control
 
         ZeichneHaltestelle();
         ZeichneParkplatz(bis);
+        if (Nachbar is { } n) ZeichneNachbar(n);
         if (_unterMaus is { } u && u != _gewaehlt) DrawRect(Flaeche(u).Grow(3), Hervorhebung, false, 2);
         if (_gewaehlt is { } g) DrawRect(Flaeche(g).Grow(3), Hervorhebung, false, 3);
-        DrawString(ThemeDB.FallbackFont, new Vector2(P(-4, 0).X, P(0, -9).Y + 26), T("Klick auf Haltestelle oder Parkplatz zum Bauen · M oder Esc = zurück zum Turm"),
+        DrawString(ThemeDB.FallbackFont, new Vector2(P(-4, 0).X, P(0, -9).Y + 26), T("Klick auf Haltestelle, Parkplatz oder Nachbarland zum Bauen und Kaufen · M oder Esc = zurück zum Turm"),
             HorizontalAlignment.Left, -1, Schrift(15), Colors.White);
     }
 
@@ -301,16 +318,40 @@ public partial class Kartenansicht : Control
             return;
         }
         DrawRect(f, Asphalt);
+        var ecke = ParkplatzEcke(bis);
         int jeReihe = Math.Max(1, (int)(f.Size.X / (StellplatzBreiteM * Massstab)));
         for (int i = 0; i < plaetze; i++)
         {
             int reihe = i / jeReihe, spalte = i % jeReihe;
-            var platz = R(bis + 1.5f + spalte * StellplatzBreiteM, 1 + reihe * (StellplatzTiefeM + 1), StellplatzBreiteM, StellplatzTiefeM);
+            var platz = R(ecke.X + spalte * StellplatzBreiteM, ecke.Y + reihe * (StellplatzTiefeM + 1), StellplatzBreiteM, StellplatzTiefeM);
             DrawRect(platz, Markierung, false, 1);
             if (i < belegt) DrawRect(platz.Grow(-platz.Size.X * 0.18f), new Color("b04a3a"));
         }
-        DrawString(ThemeDB.FallbackFont, f.Position + new Vector2(4, -6), T("Parkplatz: {0} Stellplätze, {1} belegt", plaetze, belegt),
+        var schrift = ParkplatzDahinter(bis) ? new Vector2(f.Position.X + 4, f.End.Y + 13) : f.Position + new Vector2(4, -6); // hinten steht oben schon die Grundstücksbreite
+        DrawString(ThemeDB.FallbackFont, schrift, T("Parkplatz: {0} Stellplätze, {1} belegt", plaetze, belegt),
             HorizontalAlignment.Left, -1, Schrift(14), Colors.White);
+    }
+
+    /// <summary>Nachbargrundstück: blasser als das eigene, mit Schild; altes Haus und Moor sind am Bild erkennbar.</summary>
+    private void ZeichneNachbar(Uprise.Core.Umgebung.Nachbarangebot n)
+    {
+        var f = Flaeche(Anlage.Nachbar);
+        DrawRect(f, Grasdunkel.Darkened(0.2f));
+        if (n.Art == Uprise.Core.Umgebung.Nachbarart.WeicherBoden)
+            foreach (var (x, y, b, t) in new[] { (1.5f, 4f, 4f, 2f), (5f, 9f, 3.5f, 2.5f), (2f, 14f, 5f, 2f) })
+                DrawRect(R(Breite + x, y, b, t), Moor);
+        if (n.Art == Uprise.Core.Umgebung.Nachbarart.AltesHaus)
+        {
+            var haus = R(Breite + 2, 4, n.BreiteM - 4, GebaeudeTiefeM);
+            DrawRect(haus, Ruine);
+            DrawLine(haus.Position, haus.End, Ruine.Darkened(0.4f), 3);
+            DrawRect(haus, Ruine.Darkened(0.5f), false, 2);
+        }
+        DrawRect(f, Markierung, false, 2);
+        string text = _welt!.Nachbarland.ImAbriss is not null ? T("Abriss läuft") : _welt.Nachbarland.GenugSterne ? T("Zu verkaufen") : T("Ab {0} Sternen", _welt.Nachbarland.Regeln.AbSternen);
+        var schild = new Rect2(new Vector2(f.Position.X + 6, f.End.Y - 38), new Vector2(f.Size.X - 12, 28));
+        DrawRect(schild, Dach);
+        DrawString(ThemeDB.FallbackFont, schild.Position + new Vector2(0, 20), text, HorizontalAlignment.Center, schild.Size.X, Schrift(14), Colors.White);
     }
 
     // ---------- Eingabe ----------
@@ -344,10 +385,12 @@ public partial class Kartenansicht : Control
     private Anlage? Treffer(Vector2 punkt) =>
         Flaeche(Anlage.Haltestelle).Grow(6).HasPoint(punkt) ? Anlage.Haltestelle
         : Flaeche(Anlage.Parkplatz).Grow(6).HasPoint(punkt) ? Anlage.Parkplatz
+        : Nachbar is not null && Flaeche(Anlage.Nachbar).HasPoint(punkt) ? Anlage.Nachbar
         : null;
 
-    private void Waehlen(Anlage? a)
+    internal void Waehlen(Anlage? a)
     {
+        if (a == Anlage.Nachbar && Nachbar is null) a = null; // alles gekauft
         _gewaehlt = a;
         _popup.Visible = a is not null && _welt is not null;
         QueueRedraw();
@@ -366,6 +409,7 @@ public partial class Kartenansicht : Control
                 ? (aussen.HaltestelleStufe == 0 ? T("Bauen ({0})", Mass.Euro(p)) : T("Ausbauen ({0})", Mass.Euro(p))) : T("Fertig ausgebaut");
             _bauen.Disabled = aussen.HaltestellePreis is null || aussen.HaltestelleStufe == 1 && !aussen.Stufe2Erlaubt;
         }
+        else if (a == Anlage.Nachbar) NachbarText(Nachbar!);
         else
         {
             _popupText.Text = T("Parkplatz\n{0} von {1} Stellplätzen, {2} gerade belegt. Jeder freie Stellplatz bringt etwa 0,3 Standardgäste am Tag; sie zahlen mehr als Rucksacktouristen und bleiben länger.",
@@ -376,6 +420,22 @@ public partial class Kartenansicht : Control
         }
         var f = Flaeche(a!.Value);
         _popup.ResetSize();
-        _popup.Position = new Vector2(Math.Clamp(f.GetCenter().X - 170, 10, Size.X - 360), Math.Max(110, f.Position.Y - 230));
+        _popup.Position = a == Anlage.Nachbar // links daneben, damit das Grundstück sichtbar bleibt
+            ? new Vector2(Math.Max(10, f.Position.X - 370), Math.Max(RandOben, f.Position.Y + 20))
+            : new Vector2(Math.Clamp(f.GetCenter().X - 170, 10, Size.X - 360), Math.Max(110, f.Position.Y - 230));
+    }
+
+    private void NachbarText(Uprise.Core.Umgebung.Nachbarangebot n)
+    {
+        var land = _welt!.Nachbarland;
+        _popupText.Text = T("Nachbargrundstück {0} von {1}", n.Nummer, land.Regeln.Anzahl) + "\n" + n.Art switch
+        {
+            Uprise.Core.Umgebung.Nachbarart.AltesHaus => T("Hier steht ein altes Haus. Es wird für {0} abgerissen, das dauert {1} Tage. Danach kannst du bauen.", Mass.Euro(n.Abriss), n.Wartetage),
+            Uprise.Core.Umgebung.Nachbarart.WeicherBoden => T("Weicher Boden, deshalb billiger. Oben liegt überall Moor, dein Bau braucht hier tiefe Fundamente."),
+            _ => T("Freie Wiese. Du kannst sofort bauen."),
+        } + "\n" + T("Dein Grundstück wächst nach rechts von {0} auf {1} m.", Breite, Breite + n.BreiteM)
+            + (land.GenugSterne ? "" : "\n" + T("Der Nachbar verkauft erst ab {0} Sternen.", land.Regeln.AbSternen));
+        _bauen.Text = land.FreiAbTag is { } tag ? T("Fertig an Tag {0}", tag) : T("Kaufen ({0})", Mass.Euro(n.Gesamt));
+        _bauen.Disabled = land.FreiAbTag is not null || !land.GenugSterne;
     }
 }
