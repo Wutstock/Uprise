@@ -8,7 +8,7 @@ namespace Uprise.Core.Tests;
 /// <summary>Bauplan 0.4, Abschnitt 11 und Pruefungen 36, 37, 39 bis 42: Anreise, Rezeption, Bad, Bezahlen, Bewertung, Ruf.</summary>
 public class GaesteTests
 {
-    private static Spielwelt Motel(int startzahl = 3)
+    internal static Spielwelt Motel(int startzahl = 3)
     {
         var welt = new Spielwelt(new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard()), Startwerte.Standard(), Raumkatalog.Standard());
         welt.NeuesMotel(startzahl);
@@ -25,10 +25,10 @@ public class GaesteTests
     }
 
     /// <summary>Bis kurz nach Mitternacht (Tagesabschluss gebucht).</summary>
-    private static void BisMitternacht(Spielwelt welt) =>
+    internal static void BisMitternacht(Spielwelt welt) =>
         welt.Zeit.Voranschreiten((Kalender.MinutenJeTag - welt.Bauwerk.Spielminuten % Kalender.MinutenJeTag) / 60 + 0.01);
 
-    private static Ankunft Um(double stunde, string klasse = "rucksack") => new(stunde * 60, klasse, Anreiseart.Zufall);
+    internal static Ankunft Um(double stunde, string klasse = "rucksack") => new(stunde * 60, klasse, Anreiseart.Zufall);
 
     [Fact]
     public void Pruefung_39_Bus_bei_3_Sternen_im_Fruehling_bringt_etwa_3_Interessenten()

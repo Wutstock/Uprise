@@ -57,6 +57,7 @@ public partial class BauAnsicht : Node2D
         ZeichneEinbauten();
         ZeichneBetrieb();
         ZeichneBelegt();
+        ZeichneZimmerspuren(); // R41-2: Gepäck, zerwühlte Betten
         ZeichnePersonal();
         ZeichneGaeste();
         // Fundamente zuerst (im Boden), Decken zuletzt, damit Stuetzen darunter hinter der Deckenplatte verschwinden.

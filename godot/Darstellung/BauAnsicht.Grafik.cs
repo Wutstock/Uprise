@@ -58,7 +58,7 @@ public partial class BauAnsicht
     private bool ZeichneRaumBild(Raum r, Rect2 f)
     {
         if (Grafik is null) return false;
-        var teile = Grafik.Raum(r.ArtId, r.BisM - r.VonM, r.Id % Grafik.Varianten, Grafik.Stufe(r.Zustand, r.Kaputt));
+        var teile = Grafik.Raum(r.ArtId, r.BisM - r.VonM, r.Id % Grafik.VariantenVon(r.ArtId), Grafik.Stufe(r.Zustand, r.Kaputt));
         if (teile is null) return false;
         float x = f.Position.X;
         foreach (var t in teile)
@@ -83,9 +83,10 @@ public partial class BauAnsicht
     private static readonly Color Rohbau = new("2b2420");
 
     /// <summary>Gastfigur, Fuesse mittig auf <paramref name="boden"/>; gespiegelt schaut sie nach links.</summary>
-    private bool ZeichneGastBild(Vector2 boden, string klasseId, int nummer, bool gespiegelt, Color? toenung = null, int? laufbild = null)
+    private bool ZeichneGastBild(Vector2 boden, string klasseId, int nummer, bool gespiegelt, Color? toenung = null, int? laufbild = null,
+        string? haltung = null)
     {
-        if (Grafik?.Gast(klasseId, nummer, laufbild) is not { } g) return false;
+        if (Grafik?.Gast(klasseId, nummer, laufbild, haltung) is not { } g) return false;
         var z = g.Bereich.Size;
         var ziel = new Rect2(boden.X - Grafik.GastFussX, boden.Y - z.Y, z.X, z.Y);
         if (gespiegelt) DrawSetTransformMatrix(new Transform2D(0, new Vector2(-1, 1), 0, new Vector2(2 * boden.X, 0)));

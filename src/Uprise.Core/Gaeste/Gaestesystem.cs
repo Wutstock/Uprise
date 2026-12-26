@@ -331,13 +331,17 @@ public sealed partial class Gaestesystem : ISpielsystem
     private void Abreisen(Gast g, int tag)
     {
         _gaeste.Remove(g);
-        Merken(false, g.ZimmerId);
         var raum = _plan.Finde(g.ZimmerId);
-        if (raum is null) return;
+        if (raum is null)
+        {
+            Merken(false, g.ZimmerId);
+            return;
+        }
         var klasse = _regeln.Klasse(g.KlasseId);
         // R28-1: Bezahlt wird laufend (Zwischenabrechnung); bei der Abreise nur noch der Rest.
         _kasse.Buchen(Buchungsgruppe.Zimmer, ZimmerText(klasse), g.Gesamtpreis - g.Bezahlt, raum.Id);
         double zufrieden = Zufriedenheit(g, raum);
+        Merken(false, g.ZimmerId, g.KlasseId, g.Id, zufrieden); // mit Zufriedenheit für die Abschiedsgeste (R41-2)
         _bewertung.Eintragen(tag, zufrieden);
         // VIP und Presse (Bauplan Gästeklassen, Teil E): ein zufriedener VIP hebt den Ruf, ein unzufriedener senkt ihn.
         if (klasse.Presse is { } presse && presse.Wirkung(zufrieden) is var wirkung and not 0) _bewertung.RufAendern(wirkung);

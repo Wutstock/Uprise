@@ -52,13 +52,25 @@ public sealed class Grafiksatz
         if (!r.SpaltenX.TryGetValue(bildBreite.ToString(), out int x)) return null;
         var bild = Bild(r.Datei);
         float h = _v.RaumHoehePx, m = _v.PixelJeMeter;
-        float y = (variante % _v.Varianten * _v.Stufen.Count + stufe) * h;
+        float y = (variante % (r.Varianten ?? _v.Varianten) * _v.Stufen.Count + stufe) * h;
         var teile = new List<Bildausschnitt> { new(bild, new Rect2(x, y, bildBreite * m, h)) };
         for (int i = bildBreite; i < breiteM; i++) teile.Add(new(bild, new Rect2(r.WandstueckX, y, m, h)));
         return teile;
     }
 
     public int Varianten => _v.Varianten;
+
+    /// <summary>Einrichtungen einer Raumart (Gästezimmer seit R41-2: 4, sonst <see cref="Varianten"/>).</summary>
+    public int VariantenVon(string artId) => _v.Raeume.TryGetValue(artId, out var r) ? r.Varianten ?? _v.Varianten : _v.Varianten;
+
+    /// <summary>Lage des Betts im Zimmerbild (Pixel ab linker Raumkante, Breite, Kopf links?); null ohne Bett.</summary>
+    public (int X, int Breite, bool KopfLinks)? Bett(string artId, int breiteM, int variante)
+    {
+        if (!_v.Raeume.TryGetValue(artId, out var r) || r.Betten is null) return null;
+        if (!r.Betten.TryGetValue((variante % (r.Varianten ?? _v.Varianten)).ToString(), out var jeBreite) || jeBreite.Count == 0) return null;
+        int b = Math.Min(breiteM, jeBreite.Keys.Select(int.Parse).Max());
+        return jeBreite.TryGetValue(b.ToString(), out var w) && w.Length >= 3 ? (w[0], w[1], w[2] == 1) : null;
+    }
 
     /// <summary>Abstand von der linken Zellkante bis zur Mitte zwischen den Fuessen einer Gastfigur (Pixel).</summary>
     public float GastFussX => _v.Gaeste?.FussX ?? 0;
@@ -71,12 +83,14 @@ public sealed class Grafiksatz
     /// Bogen seit 11.12.2026 (Emre): je Person eine Zeile, Spalte 0 = Stehbild, danach die Laufbilder.
     /// </summary>
     /// <param name="laufbild">null = Stehbild, sonst Laufbild 0..Laufbilder-1.</param>
-    public Bildausschnitt? Gast(string klasseId, int nummer, int? laufbild = null)
+    /// <param name="haltung">Paket Figuren und Zimmer (R41-2): „sitzen“, „arbeit0“, „arbeit1“, „freuen“, „aergern“; null = stehen/laufen.</param>
+    public Bildausschnitt? Gast(string klasseId, int nummer, int? laufbild = null, string? haltung = null)
     {
         var g = _v.Gaeste;
         if (g is null || !g.Zeilen.TryGetValue(klasseId, out int klasse)) return null;
         int zeile = klasse * g.JeKlasse + Math.Abs(nummer) % g.JeKlasse;
-        int spalte = laufbild is { } b && g.Laufbilder > 0 ? 1 + Math.Abs(b) % g.Laufbilder : 0;
+        int spalte = haltung is not null && g.Haltungen?.TryGetValue(haltung, out int h) == true ? h
+            : laufbild is { } b && g.Laufbilder > 0 ? 1 + Math.Abs(b) % g.Laufbilder : 0;
         return new Bildausschnitt(Bild(g.Datei), new Rect2(spalte * g.ZelleB, zeile * g.ZelleH, g.ZelleB, g.ZelleH));
     }
 
@@ -138,7 +152,9 @@ public sealed class Grafiksatz
         string Geruest, string Erde, string Gras, string Landschaft, Dictionary<string, string>? Versorgung = null,
         Dictionary<string, string>? Einbauten = null);
 
-    private sealed record Raumbogen(string Datei, Dictionary<string, int> SpaltenX, int WandstueckX);
+    private sealed record Raumbogen(string Datei, Dictionary<string, int> SpaltenX, int WandstueckX, int? Varianten = null,
+        Dictionary<string, Dictionary<string, int[]>>? Betten = null);
 
-    private sealed record Figurenbogen(string Datei, int ZelleB, int ZelleH, int FussX, int JeKlasse, Dictionary<string, int> Zeilen, int Laufbilder = 0);
+    private sealed record Figurenbogen(string Datei, int ZelleB, int ZelleH, int FussX, int JeKlasse, Dictionary<string, int> Zeilen, int Laufbilder = 0,
+        Dictionary<string, int>? Haltungen = null);
 }

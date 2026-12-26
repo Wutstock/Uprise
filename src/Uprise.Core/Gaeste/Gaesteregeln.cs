@@ -232,6 +232,11 @@ public sealed class Gaesteregeln
         public double AufwachenVorAufgang { get; set; } = 2;
         public int SchlangeSichtbar { get; set; } = 6;
 
+        /// <summary>Paket Figuren und Zimmer (R41-2): Abschiedsgeste ab/unter dieser Zufriedenheit, so lange sichtbar (Annahme Z-2).</summary>
+        public double FreuenAb { get; set; } = 65;
+        public double AergernUnter { get; set; } = 40;
+        public double GesteSekunden { get; set; } = 4;
+
         /// <summary>Ansicht „Nähe“ (Teil F): ab diesem Anteil grün bzw. gelb, darunter rot.</summary>
         public double NaeheNah { get; set; } = 0.66;
         public double NaeheMittel { get; set; } = 0.33;

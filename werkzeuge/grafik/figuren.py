@@ -32,6 +32,8 @@ DIENST = {
 SCHRITTE = [(3, -3, 0, None), (1, -1, 1, None), (0, 0, 0, 'fern'), (-3, 3, 0, None), (-1, 1, 1, None), (0, 0, 0, 'nah')]
 # Armschwung: Versatz der Hand am nahen Arm (gegengleich zum nahen Bein)
 ARME = [-2, -1, 0, 2, 1, 0]
+# Haltungen nach den Laufbildern (Paket Figuren und Zimmer, R41-2, Emre 26.12.2026): Spalte = 1 + LAUFBILDER + Index.
+HALTUNGEN = ['sitzen', 'arbeit0', 'arbeit1', 'freuen', 'aergern']
 
 
 def merkmale(rng, klasse):
@@ -111,9 +113,12 @@ def _bein(cv, hx, oben, unten, versatz, farbe, breite=3):
         cv.hline(x, oben + r, breite, farbe)
 
 
-def zeichne(m, bild=None, hammer=None):
+def zeichne(m, bild=None, hammer=None, haltung=None, kontur=True):
     """Eine Figur aus ihren Merkmalen. bild=None: Stehbild (wie frueher), sonst Laufbild 0..LAUFBILDER-1.
-    hammer=0..3: Bauarbeiter beim Haemmern (Arm oben, halb, unten, halb; Paket Lebendige Baustelle, 25.12.2026)."""
+    hammer=0..3: Bauarbeiter beim Haemmern (Arm oben, halb, unten, halb; Paket Lebendige Baustelle, 25.12.2026).
+    haltung: eine aus HALTUNGEN (Sitzen am Tisch, Arbeiten mit zwei Bildern, Freuen, Aergern; 26.12.2026)."""
+    if haltung is not None:
+        return _haltung(m, haltung)
     cv = Leinwand(ZELLE_B, ZELLE_H)
     klasse = m['klasse']
     x, fy = 8, ZELLE_H
@@ -233,6 +238,69 @@ def zeichne(m, bild=None, hammer=None):
         cv.rect(wx + 1, fy - 18, 5, 5, hexc('3a6ac0')); cv.hline(wx + 1, fy - 18, 5, hexc('7aa0e0'))
         cv.vline(wx + 6, top + 14, fy - 18 - (top + 14), hexc('a07a4a')); cv.rect(wx + 5, top + 12, 3, 2, P['white'][2])
         cv.rect(wx + 1, fy - 3, 2, 2, P['iron'][0]); cv.rect(wx + 5, fy - 3, 2, 2, P['iron'][0])
+    if kontur:
+        figur_kontur(cv)
+    return cv
+
+
+def _haltung(m, haltung):
+    """Haltungen aus dem Stehbild: Beine, Arme und Gepaeck werden passend uebermalt bzw. weggelassen."""
+    ohne_gepaeck = dict(m)
+    for k in ('rucksack', 'koffer', 'tasche', 'isomatte'):
+        ohne_gepaeck.pop(k, None)
+    ohne_gepaeck['isomatte'] = None
+    if 'rucksack' in m:
+        ohne_gepaeck['klasse'] = 'standard' if m['klasse'] == 'rucksack' else m['klasse']
+    basis = ohne_gepaeck if haltung in ('sitzen', 'arbeit0', 'arbeit1', 'freuen') else m
+    if m.get('dienst') == 'putz' and haltung in ('arbeit0', 'arbeit1'):
+        basis = m  # Reinigung behaelt den Putzwagen
+    steh = zeichne(basis, kontur=False)
+    x, fy = 8, ZELLE_H
+    haut, hemd, hose, schuh = m['haut'], m['hemd'], m['hose'], m['schuh']
+    top = fy - 52
+    cv = Leinwand(ZELLE_B, ZELLE_H)
+    if haltung == 'sitzen':
+        # Oberkoerper 10 px tiefer, Oberschenkel waagrecht nach vorn, Unterschenkel senkrecht
+        oben = steh.img.crop((0, 0, ZELLE_B, fy - 24))
+        cv.img.paste(oben, (0, 10), oben)
+        cv.rect(x + 2, fy - 14, 11, 4, hose); cv.hline(x + 2, fy - 11, 11, dunkler(hose))
+        cv.rect(x + 10, fy - 11, 3, 9, dunkler(hose)); cv.rect(x + 10, fy - 2, 5, 2, schuh)
+        cv.rect(x + 11, top + 23, 3, 2, haut)  # Hand auf dem Knie
+    else:
+        cv.img.paste(steh.img, (0, 0), steh.img)
+    if haltung in ('arbeit0', 'arbeit1'):
+        a = 1 if haltung == 'arbeit1' else 0
+        cv.rect(x + 11, top + 12, 4, 15, (0, 0, 0, 0))  # naher Arm weg
+        cv.rect(x + 11, top + 13, 2, 5, hemd)
+        cv.rect(x + 11, top + 17 - a, 5, 2, hemd)            # Unterarm nach vorn, wippt
+        cv.rect(x + 16, top + 16 - a, 2, 2, haut)
+        werkzeug = {'koch': hexc('3a3a3a'), 'kittel': hexc('3a5a9a'), 'latz': P['iron'][2]}.get(m.get('dienst'))
+        if werkzeug is not None:
+            if m.get('dienst') == 'koch':  # Pfanne
+                cv.rect(x + 17, top + 15 - a, 5, 2, werkzeug); cv.hline(x + 18, top + 14 - a, 3, hexc('e0a040'))
+            elif m.get('dienst') == 'latz':  # Schraubenschluessel
+                cv.rect(x + 17, top + 13 - a, 2, 4, werkzeug); cv.p(x + 18, top + 12 - a, werkzeug)
+            else:  # Stift
+                cv.vline(x + 17, top + 13 - a, 3, werkzeug)
+    elif haltung == 'freuen':
+        # beide Arme hoch, Herz ueber dem Kopf; das ganze Bild hopst 2 px
+        cv.rect(x + 11, top + 12, 4, 15, (0, 0, 0, 0))
+        cv.rect(x - 2, top + 12, 3, 18, (0, 0, 0, 0))
+        cv.rect(x + 11, top + 4, 2, 10, hemd); cv.rect(x + 11, top + 2, 2, 2, haut)
+        cv.rect(x - 1, top + 4, 2, 10, dunkler(hemd)); cv.rect(x - 1, top + 2, 2, 2, haut)
+        rot = hexc('e04050')
+        for dx, dy in [(0, 0), (2, 0), (-1, 1), (0, 1), (1, 1), (2, 1), (3, 1), (0, 2), (1, 2), (2, 2), (1, 3)]:
+            cv.p(x + 15 + dx, top - 1 + dy, rot)
+        gehopst = Leinwand(ZELLE_B, ZELLE_H)
+        gehopst.img.paste(cv.img.crop((0, 2, ZELLE_B, ZELLE_H)), (0, 0))
+        cv = gehopst
+    elif haltung == 'aergern':
+        # graue Grummelwolke mit Zeichen, rote Wangen
+        grau = hexc('6a6a72')
+        cv.rect(x + 1, top - 6, 10, 4, grau); cv.hline(x + 2, top - 7, 8, grau); cv.hline(x + 2, top - 2, 8, grau)
+        for dx in (3, 6, 9):
+            cv.p(x + dx, top - 4, hexc('ffd24a'))
+        cv.p(x + 8, top + 6, hexc('d05040'))
     figur_kontur(cv)
     return cv
 
@@ -246,7 +314,7 @@ def figurenbogen(klassen, je_klasse, startzahl):
     """Alle Figuren in einem Bild: je Klasse je_klasse Zeilen (eine je Person), Spalte 0 = Stehbild,
     Spalten 1..LAUFBILDER = Laufbilder. Gleiche Startzahl je Klasse wie frueher: gleiche Personen."""
     from PIL import Image
-    bogen = Image.new('RGBA', (ZELLE_B * (1 + LAUFBILDER), ZELLE_H * je_klasse * len(klassen)), (0, 0, 0, 0))
+    bogen = Image.new('RGBA', (ZELLE_B * (1 + LAUFBILDER + len(HALTUNGEN)), ZELLE_H * je_klasse * len(klassen)), (0, 0, 0, 0))
     for z, k in enumerate(klassen):
         rng = random.Random(startzahl + z)
         for s in range(je_klasse):
@@ -255,4 +323,6 @@ def figurenbogen(klassen, je_klasse, startzahl):
             bogen.alpha_composite(zeichne(m).img, (0, y))
             for b in range(LAUFBILDER):
                 bogen.alpha_composite(zeichne(m, b).img, ((1 + b) * ZELLE_B, y))
+            for i, haltung in enumerate(HALTUNGEN):
+                bogen.alpha_composite(zeichne(m, haltung=haltung).img, ((1 + LAUFBILDER + i) * ZELLE_B, y))
     return bogen
