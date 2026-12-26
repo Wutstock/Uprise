@@ -51,10 +51,10 @@ Ein entdeckter Ort schickt erst Gäste, wenn man ihn anbindet, zum Beispiel mit 
 
 ## 7. Nachbargrundstücke
 
-- Je Kauf 10 m mehr Baubreite, höchstens viermal. Aus 30 m werden so bis zu 70 m.
+- Norman R44-2 (26.12.2026) ✅: Je Kauf 10 m mehr Baubreite, höchstens viermal. Aus 30 m werden so bis zu 70 m.
 - Preise: 3.000 €, 4.500 €, 6.750 €, 10.125 €.
 - Wiese: sofort bebaubar. Altes Haus: 20 % billiger, dafür 800 € Abriss und 3 Tage Wartezeit. Weicher Boden: 30 % billiger, braucht aber tiefere Fundamente.
-- Annahme K-1 🟡: Zuerst wächst das Grundstück nur nach rechts. Links müsste jedes Maß im Spielstand verschoben werden. Das wäre ein eigener Schritt.
+- Norman R44-1 (26.12.2026) ✅ „Erst rechts, links später“: Zuerst wächst das Grundstück nur nach rechts. Links müsste jedes Maß im Spielstand verschoben werden. Das wäre ein eigener Schritt.
 
 ## 8. Aussehen (Emre)
 

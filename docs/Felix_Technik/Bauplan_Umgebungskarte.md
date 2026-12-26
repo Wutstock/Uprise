@@ -9,7 +9,7 @@ Grundlage: `docs/Leyla_Inhalt/Konzept_Umgebungskarte.md`, Norman R43 (26.12.2026
 |---|---|---|
 | 1 | Landschaft, Nebel, Entdecken, Zoom, Speichern | ✅ gebaut |
 | 2 | Orte einmal gegen Geld anbinden, sie schicken Gäste, Balance-Lauf | ✅ gebaut |
-| 3 | Nachbargrundstücke: Kauf, Abriss, weicher Boden | 🟡 gebaut nach Vorschlag, R44 wartet auf Norman |
+| 3 | Nachbargrundstücke: Kauf, Abriss, weicher Boden | ✅ gebaut, R44 von Norman bestätigt (26.12.2026) |
 
 ## 2. Schritt 1 im Spiel
 
@@ -45,6 +45,7 @@ Grundlage: `docs/Leyla_Inhalt/Konzept_Umgebungskarte.md`, Norman R43 (26.12.2026
 
 - Auf der Karte (Stufe „Grundstück“) steht rechts neben deinem Land das nächste Nachbargrundstück mit Schild. Ein Klick zeigt Art und Preis.
 - Kaufen geht ab 3 Sternen. Einmal kommt dazu eine Meldung. Jeder Kauf bringt 10 m, höchstens viermal (30 m werden 70 m).
+- Größe und Preis: Norman R44-2 (26.12.2026) „Viermal 10 m, ab 3.000 €“ ✅.
 - Grundpreise: 3.000 €, 4.500 €, 6.750 €, 10.125 €. Freie Wiese zum vollen Preis. Altes Haus 20 % billiger, dazu 800 € Abriss und 3 Tage warten. Weicher Boden 30 % billiger, oben liegt überall Moor.
 - Unter den ersten drei Grundstücken ist jede Art einmal dabei. Die Reihenfolge ist je Karte verschieden.
 - Der neue Boden ist verdeckt wie der alte und lässt sich anbohren.
@@ -64,7 +65,7 @@ Grundlage: `docs/Leyla_Inhalt/Konzept_Umgebungskarte.md`, Norman R43 (26.12.2026
 
 ## 5. Annahmen des Teams
 
-- K-1 🟡 Das Grundstück wächst in Schritt 3 zuerst nur nach rechts.
+- K-1 ✅ Norman R44-1 (26.12.2026) „Erst rechts, links später“. Links ist ein eigener späterer Schritt, weil dafür alte Spielstände umgerechnet werden.
 - K-2 🟡 Ältere Spielstände beginnen mit dem Umkreis von 4 km. Frühere Gästenächte zählen nicht nach.
 - K-3 🟡 Es ist immer nur ein Ausflug unterwegs.
 - K-4 🟡 Ist noch kein Premiumgast freigeschaltet, lässt sich der Flughafen trotzdem anbinden. Die Tafel warnt, dass noch niemand kommt.
