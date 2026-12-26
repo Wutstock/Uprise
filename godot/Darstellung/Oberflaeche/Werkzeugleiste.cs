@@ -211,6 +211,10 @@ public partial class Werkzeugleiste : PanelContainer
         Sichtbarkeit();
     }
 
+    /// <summary>Höchste Oberkante der Klappe und zusätzlicher Abstand nach links, wenn die große Turmübersicht dort steht.</summary>
+    public float KlappeOben { get; set; } = Seitenleiste.Oben;
+    public float KlappeRand { get; set; }
+
     /// <summary>Klappe neben dem Icon der offenen Gruppe halten (jedes Bild, die Icons stehen erst nach dem Layout fest).</summary>
     public override void _Process(double delta)
     {
@@ -224,10 +228,10 @@ public partial class Werkzeugleiste : PanelContainer
         // Oben bündig mit der Icon-Spalte: so bleibt die Klappe beim Gruppenwechsel stehen.
         var knopf = Gruppenspalte.GetGlobalRect();
         float unten = GetGlobalRect().Position.Y - 4;
-        float oben = Mathf.Max(Seitenleiste.Oben, Mathf.Min(knopf.Position.Y - 6, unten - Klappe.Size.Y));
+        float oben = Mathf.Max(KlappeOben, Mathf.Min(knopf.Position.Y - 6, unten - Klappe.Size.Y));
         Klappe.OffsetTop = Klappe.OffsetBottom = oben;
         // Rechts bündig an die Seitenleiste (deren Rahmen breiter sein kann als die Icons).
-        Klappe.OffsetLeft = Klappe.OffsetRight = Mathf.Min(-(Seitenleiste.Breite + 4), knopf.Position.X - 14 - GetViewportRect().End.X);
+        Klappe.OffsetLeft = Klappe.OffsetRight = Mathf.Min(-(Seitenleiste.Breite + 4), knopf.Position.X - 14 - GetViewportRect().End.X) - KlappeRand;
     }
 
     /// <summary>Klappe sichtbar, wenn die Leiste rechts steht und eine Gruppe offen ist (sofort, nicht erst im nächsten Bild).</summary>

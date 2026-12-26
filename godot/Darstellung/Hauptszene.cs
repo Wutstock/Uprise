@@ -110,6 +110,7 @@ public partial class Hauptszene : Node2D
         _tipps = new Tippsteuerung(_welt, _ui);
         _schweben = new Schwebeanzeigen(_welt, _ui, ZuBildschirm);
         _leistenort = new Leistenort(_ui);
+        _ = new Turmgroesse(_ui.Turm);
         // Norman 22.12.2026: Ton-Grundpaket.
         AddChild(Tonanlage);
         foreach (var (kanal, _) in Tonanlage.Kanaele()) _ui.Optionen.TonAnzeigen(kanal, Tonanlage.Prozent(kanal));
@@ -157,6 +158,9 @@ public partial class Hauptszene : Node2D
                 : null;
             _ansicht.QueueRedraw();
         });
+        // Paket Minikarte Teil A (Norman R42-2): Die Turmübersicht färbt wie die gewählte Ansicht und zeigt Neuigkeiten.
+        _ui.Turm.Bild.Farben = () => Turmfarben.Fuer(_ansichten.Aktuell, _welt, _ansicht.Statik, _ansicht.Einfaerbung);
+        _ui.Turm.Bild.Neuigkeiten = () => _ui.Infos.Orte;
         _welt.Versorgung.Geaendert += _ansicht.QueueRedraw;
         _kontext.VersorgungZeigen = () => _ansichten.Setzen(Ansicht.Versorgung);
         _ui.VersorgungGedrueckt += () => _ansichten.Setzen(Ansicht.Versorgung);

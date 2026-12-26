@@ -57,6 +57,7 @@ internal sealed class Warnsteuerung
         if (_welt.Art != Spielart.Motel) return;
         var aktuell = _welt.Warnungen.Aktuell(Problemliste.Alle(_welt), _welt.Bauwerk.Spielminuten);
         _ui.ZeigeWarnzahl(aktuell.Count);
+        _ui.Turm.Bild.WarnungenSetzen(aktuell); // dieselben Warnungen an ihrer Stelle im kleinen Bild
         if (_ui.Warnungen.Visible) _ui.Warnungen.Zeigen(aktuell);
         if (aktuell.Count == 0) _ui.Warnungen.Visible = false; // ohne Knopf keine leere Liste (T-83)
     }

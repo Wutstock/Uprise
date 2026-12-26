@@ -73,7 +73,7 @@ internal sealed class Ansichtswahl
         _zustand(a == Ansicht.Zustand);
         _versorgung(a == Ansicht.Versorgung);
         _komfort(a);
-        _ui.SetzeAnsicht(Name(a));
+        _ui.SetzeAnsicht(Name(a), a == Ansicht.Normal);
     }
 
     /// <summary>

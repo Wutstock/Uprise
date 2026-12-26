@@ -95,10 +95,10 @@ public partial class Uhranzeige : PanelContainer
         zeile.AddChild(_wasser);
         zeile.AddChild(_uhr);
         // Normans Test 0.9 Teil 2: Feste Mindestbreiten, damit die Leiste nicht springt, wenn sich eine Zahl oder die Uhrzeit ändert.
-        _geld.CustomMinimumSize = new Vector2(90, 0);
-        _bilanz.CustomMinimumSize = new Vector2(115, 0);
-        _belegung.CustomMinimumSize = new Vector2(190, 0);
-        _strom.CustomMinimumSize = _wasser.CustomMinimumSize = new Vector2(100, 0);
+        _geld.CustomMinimumSize = new Vector2(66, 0);
+        _bilanz.CustomMinimumSize = new Vector2(105, 0);
+        _belegung.CustomMinimumSize = new Vector2(150, 0);
+        _strom.CustomMinimumSize = _wasser.CustomMinimumSize = new Vector2(86, 0);
         _uhr.CustomMinimumSize = new Vector2(240, 0);
         _uhr.HorizontalAlignment = HorizontalAlignment.Center;
         var gruppe = new ButtonGroup();

@@ -70,7 +70,7 @@ public partial class Oberflaeche : CanvasLayer
     public event Action<double>? LastGewaehlt { add => _werkzeuge.LastGewaehlt += value; remove => _werkzeuge.LastGewaehlt -= value; }
     public event Action<int>? TiefeGewaehlt { add => _werkzeuge.TiefeGewaehlt += value; remove => _werkzeuge.TiefeGewaehlt -= value; }
     public event Action? AnsichtenGedrueckt { add => _kopf.AnsichtenGedrueckt += value; remove => _kopf.AnsichtenGedrueckt -= value; }
-    public event Action<bool>? VerformungUmgeschaltet { add => _kopf.VerformungUmgeschaltet += value; remove => _kopf.VerformungUmgeschaltet -= value; }
+    public event Action<bool>? VerformungUmgeschaltet { add { _kopf.VerformungUmgeschaltet += value; _legende.VerformungUmgeschaltet += value; } remove { _kopf.VerformungUmgeschaltet -= value; _legende.VerformungUmgeschaltet -= value; } }
     public event Action<int>? BeispielGewaehlt { add => _kopf.BeispielGewaehlt += value; remove => _kopf.BeispielGewaehlt -= value; }
     public event Action<int>? TempoGewaehlt { add => _uhr.TempoGewaehlt += value; remove => _uhr.TempoGewaehlt -= value; }
     public event Action<bool>? BodenUmgeschaltet { add => _uhr.BodenUmgeschaltet += value; remove => _uhr.BodenUmgeschaltet -= value; }
@@ -125,6 +125,7 @@ public partial class Oberflaeche : CanvasLayer
     internal Vector2 WarnKnopfMitte => _uhr.WarnKnopfMitte;
     internal string WarnKnopfText => _uhr.WarnKnopfText;
     internal string KopfTitel => _kopf.Titel;
+    internal float KopfBreite => _kopf.GetCombinedMinimumSize().X;
     public event Action<double>? KreditGewuenscht { add => _verwaltung.KreditGewuenscht += value; remove => _verwaltung.KreditGewuenscht -= value; }
     public event Action? HaltestelleGewuenscht { add => _karte.HaltestelleGewuenscht += value; remove => _karte.HaltestelleGewuenscht -= value; }
     public event Action? StellplaetzeGewuenscht { add => _karte.StellplaetzeGewuenscht += value; remove => _karte.StellplaetzeGewuenscht -= value; }
@@ -194,6 +195,8 @@ public partial class Oberflaeche : CanvasLayer
         Seitenleiste = new Seitenleiste(Seite, _werkzeuge.Gruppenspalte);
         AddChild(Seitenleiste);
         AddChild(_werkzeuge.Klappe);
+        Turm.PlatzGeaendert += RechtsOrdnen;
+        RechtsOrdnen();
         // Klappe und Übersicht stehen am selben Platz links neben der Leiste: immer nur eins offen.
         _werkzeuge.GruppeGeoeffnet += () => { if (_werkzeuge.Rechts && Seite.Ausgeklappt) Seite.Ausklappen(false); };
         Seite.RubrikGeoeffnet += () => { if (_werkzeuge.Rechts) _werkzeuge.BaumenueZu(); };
@@ -353,6 +356,24 @@ public partial class Oberflaeche : CanvasLayer
 
     private void TurmSichtbar() => Turm.Visible = _turmGewuenscht && !_karte.Visible;
 
+    /// <summary>
+    /// Rechts oben die Turmübersicht, darunter die Seitenleiste. Ist die Übersicht groß, steht sie links neben der Leiste; Baumenü
+    /// und Übersicht klappen dann links davon auf, damit sich nichts verdeckt (Paket Minikarte Teil A, 26.12.2026).
+    /// </summary>
+    private void RechtsOrdnen()
+    {
+        bool gross = Turm.Visible && Turm.Groesse == Uprise.Core.Oberflaeche.Uebersichtsgroesse.Gross;
+        float oben = Turm.Visible && !gross ? Turmuebersicht.Oben + Turm.Size.Y + Turmuebersicht.Abstand : Seitenleiste.Oben;
+        float rand = gross ? Turm.Size.X + Turmuebersicht.Abstand : 0;
+        Seitenleiste.OffsetTop = Seitenleiste.OffsetBottom = oben;
+        Seite.Platz(oben, rand);
+        _werkzeuge.KlappeOben = oben;
+        _werkzeuge.KlappeRand = rand;
+        // Warnung links neben der Übersicht; ist sie groß, darunter (links steht die Baumenü-Klappe).
+        if (gross) _warnung.Platz(Turm.GetRect().End.Y + Turmuebersicht.Abstand, Seitenleiste.Breite + 2 * Turmuebersicht.Abstand);
+        else _warnung.Platz(Turmuebersicht.Oben, (Turm.Visible ? Turm.Size.X : Seitenleiste.Breite) + 2 * Turmuebersicht.Abstand);
+    }
+
     /// <summary>Kopie des Infofensters bleibt, wo es steht (UI-Konzept 5); das Infofenster selbst rueckt daneben.</summary>
     private void Anheften()
     {
@@ -395,7 +416,13 @@ public partial class Oberflaeche : CanvasLayer
 
     // ---------- Knoepfe ohne Signal setzen (Tasten und Kern sind die Quelle) ----------
 
-    public void SetzeAnsicht(string name) => _kopf.SetzeAnsicht(name);
+    /// <param name="normal">Normale Ansicht: Turmübersicht in gewöhnlichen Farben, Kopf „Turm“.</param>
+    public void SetzeAnsicht(string name, bool normal)
+    {
+        _kopf.SetzeAnsicht(name);
+        Turm.AnsichtSetzen(normal ? null : name);
+        Turm.Bild.Auffrischen();
+    }
     internal Vector2 AnsichtKnopfUnten => _kopf.AnsichtKnopfUnten;
     public void SetzeVerformung(bool an) => _kopf.SetzeVerformung(an);
     public void SetzeBoden(bool an) => _uhr.SetzeBoden(an);
