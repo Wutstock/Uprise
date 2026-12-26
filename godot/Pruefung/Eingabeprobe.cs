@@ -363,19 +363,19 @@ public static class Eingabeprobe
         await Bild(s);
         s.Warnungen.Auffrischen();
         int warnVorher = s.Welt.Warnungen.Aktuell(Uprise.Core.Hilfe.Problemliste.Alle(s.Welt), s.Bauwerk.Spielminuten).Count;
-        Pruefe("Warnsymbol oben zeigt die Zahl der dringenden Probleme (T-45)", warnVorher > 0 && s.Ui.WarnKnopfText == $"⚠ {warnVorher}");
+        Pruefe("Warnsymbol oben zeigt die Zahl der dringenden Probleme (T-45)", warnVorher > 0 && s.Ui.WarnKnopfText == $"{warnVorher}");
         await Klick(s, s.Ui.WarnKnopfMitte);
         Pruefe("Klick öffnet die Liste mit den Problemen", s.Ui.Warnungen.Visible && s.Ui.Warnungen.Texte.Count == warnVorher);
         await Rechtsklick(s, s.Ui.Warnungen.EintragMitte(0));
         await Bild(s);
         Pruefe("Rechtsklick blendet den Eintrag einen Spieltag aus", s.Ui.Warnungen.Texte.Count == warnVorher - 1
-            && s.Ui.WarnKnopfText == $"⚠ {warnVorher - 1}" && !s.Ui.Kontextmenue.Visible);
+            && s.Ui.WarnKnopfText == $"{warnVorher - 1}" && !s.Ui.Kontextmenue.Visible);
         if (warnVorher > 1)
         {
             await Taste(s, Key.Escape);
             Pruefe("Esc schließt die Liste, nicht das Pause-Menü", !s.Ui.Warnungen.Visible && !s.Ui.Pausemenue.Visible);
         }
-        else Pruefe("Steht nichts mehr an, gehen Liste und ⚠ von selbst zu (T-83)", !s.Ui.Warnungen.Visible && s.Ui.WarnKnopfText == "⚠ 0");
+        else Pruefe("Steht nichts mehr an, gehen Liste und ⚠ von selbst zu (T-83)", !s.Ui.Warnungen.Visible && s.Ui.WarnKnopfText == "0");
         s.Welt.Warnungen.Leeren();
         // T-44: Klapp-Übersicht rechts, zum Start zugeklappt; Klick klappt „Personal“ auf.
         // Norman 22.12.2026: Statt der Lasche (T-66) steht rechts eine Symbolleiste; das Icon „Personal“ klappt genau diese Rubrik aus.
@@ -842,6 +842,20 @@ public static class Eingabeprobe
         await Rechtsklick(s, s.Ui.Infos.KnopfMitte);
         Pruefe("Rechtsklick auf ℹ löscht alle, der Knopf verschwindet (T-94)", s.Ui.Infos.Anzahl == 0 && !s.Ui.Infos.Knopf.Visible
             && !s.Ui.Infos.Visible && !s.Ui.Kontextmenue.Visible);
+        // R41-1 (Norman 25.12.2026): ★ Erfolge links neben dem ⚠; Klick auf eine Zeile holt die Belohnung ab.
+        s.Welt.Belohnungen.Leeren(); // was die Probe bisher erreicht hat, zählt hier nicht
+        var lohnStein = s.Welt.Meilensteine.Katalog.First(x => x.Belohnung?.Geld > 0);
+        s.Welt.Belohnungen.Bereitlegen(lohnStein, s.Welt.Kalender.Tag);
+        await Bild(s);
+        Pruefe("★ Erfolge erscheint links neben dem Warnsymbol, mit Icon", s.Ui.Erfolge.Knopf.Visible && s.Ui.Erfolge.Anzahl == 1
+            && s.Ui.Erfolge.Knopf.Icon is not null && s.Ui.Erfolge.KnopfMitte.X < s.Ui.Infos.KnopfMitte.X);
+        await Klick(s, s.Ui.Erfolge.KnopfMitte);
+        Pruefe("Klick auf ★ öffnet die Liste der Belohnungen", s.Ui.Erfolge.Visible && !s.Ui.Infos.Visible);
+        double kasseVorLohn = s.Welt.Kasse.Kontostand;
+        await Klick(s, s.Ui.Erfolge.ZeileMitte(0));
+        await Bild(s);
+        Pruefe("Klick auf die Zeile holt die Belohnung ab, ★ verschwindet", s.Welt.Belohnungen.Wartend.Count == 0
+            && System.Math.Abs(s.Welt.Kasse.Kontostand - kasseVorLohn - lohnStein.Belohnung!.Geld) < 0.01 && !s.Ui.Erfolge.Knopf.Visible);
         // T-74: Geld für einen Raum steigt als „+85 €“ über ihm auf; in den Optionen abschaltbar.
         int schwebRaum = s.Welt.Raumplan.Raeume.First().Id;
         s.Ui.Optionen.Schwebend.ButtonPressed = true;

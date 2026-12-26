@@ -129,6 +129,10 @@ public sealed partial class Spielwelt
         Zeit.Anmelden(Gaeste);
         Meilensteine = new Meilensteine(Welt.Meilensteine.Standard(), Messwerte, () => Bauwerk.Spielminuten);
         Zeit.Anmelden(Meilensteine);
+        // Belohnungen der Meilensteine (R41-1): Prämie als Finanzierung (zählt nicht als Tagesgewinn), FP als Gutschrift.
+        Belohnungen = new Belohnungen((text, betrag) => Kasse.Buchen(Buchungsgruppe.Finanzierung, text, betrag), fp => Forschung.Gutschrift += fp);
+        Meilensteine.Neu += (m, tag) => { if (Art == Spielart.Motel && BelohnungenAn) Belohnungen.Bereitlegen(m, tag); };
+        Bauwerk.Eingestuerzt += () => LetzterEinsturzTag = Kalender.Tag;
         Zeit.Anmelden(new Forschungstakt(Forschung, () => Art == Spielart.Motel ? Forschungsrate : 0));
         // Teil G: Keller im Grundwasser brauchen Pumpenstrom, sonst laufen sie voll.
         // Paket Fassade (R38): Leuchtschilder brauchen Strom über den Raum, an dem sie hängen.
@@ -150,7 +154,7 @@ public sealed partial class Spielwelt
         Schnee = new Wetter.Schneedecke(Wetter, Uprise.Core.Wetter.Schneeregeln.Standard(), bauwerk, () => WetterWirkt);
         Zeit.Anmelden(Schnee);
         // Paket Wetter, Teil E (Norman R33): Wetter wirkt auf Anreise, Baustellen und Heizung.
-        Gaeste.Wetterfaktor = tag => WetterWirkt ? Wetter.AnreiseFaktor(tag) : 1;
+        Gaeste.Wetterfaktor = tag => (WetterWirkt ? Wetter.AnreiseFaktor(tag) : 1) * Belohnungen.Faktor("gaeste", tag); // + Boost (R41-1)
         Heizung.Kaelte = () => WetterWirkt && Wetter.Tagesmittel(Kalender.Tag) < Wetter.Regeln.HeizenUnter;
         var forschungsTempo = Baufirma.Tempo;
         Baufirma.Tempo = () => forschungsTempo() * (WetterWirkt ? Wetter.Regeln.BauTempo(WetterJetzt) : 1);
@@ -213,7 +217,12 @@ public sealed partial class Spielwelt
             [Welt.Meilensteine.Sterne] = Bewertung.HalbeSterne,
             [Welt.Meilensteine.Stockwerke] = Raumplan.Raeume.Count() == 0 ? 0 : Raumplan.Raeume.Max(r => r.Stockwerk) + 1,
             [Welt.Meilensteine.Kasse] = Kasse.Kontostand,
+            [Welt.Meilensteine.Forschung] = Forschung.Fertig.Count,
+            [Welt.Meilensteine.Sicher] = Kalender.Tag - LetzterEinsturzTag,
+            [Welt.Meilensteine.Skylobby] = Raumplan.Raeume.Count(r => r.ArtId == "skylobby" && r.Benutzbar),
         };
+        foreach (var k in Klassen.Anspruchsvolle) // R41-1: erster Gast einer neuen Klasse
+            werte[Welt.Meilensteine.KlassePrefix + k.Id] = Gaeste.Gaeste.Count(g => g.KlasseId == k.Id);
         // Gewinn eines ganzen Tages gibt es erst ab Tag 2 (gestern war ein voller Tag).
         if (gestern >= 1) werte[Welt.Meilensteine.Tagesgewinn] = Kasse.Summe(gestern, gestern, b => !ohne.Contains(b.Gruppe));
         return werte;
@@ -249,7 +258,7 @@ public sealed partial class Spielwelt
                 double mitStrom = Personal.Bueroforschung(Forscherplaetze - dunkel);
                 buero = mitStrom + (buero - mitStrom) * Versorgung.Regeln.BueroOhneStrom;
             }
-            return (Personal.Grundforschung + buero) * Forschung.Faktor("forschung");
+            return (Personal.Grundforschung + buero) * Forschung.Faktor("forschung") * Belohnungen.Faktor("forschung", Kalender.Tag);
         }
     }
 
@@ -359,6 +368,15 @@ public sealed partial class Spielwelt
 
     /// <summary>Reklame- und Neonschilder am Haus (Paket Fassade, Norman R38).</summary>
     public Reklame Reklame { get; private set; } = null!;
+
+    /// <summary>Belohnungen der Meilensteine (R41-1).</summary>
+    public Belohnungen Belohnungen { get; private set; } = null!;
+
+    /// <summary>Schalter für Meilenstein-Prämien (Tests der alten Jahresbalance laufen ohne, wie ohne Wetter).</summary>
+    public bool BelohnungenAn { get; set; } = true;
+
+    /// <summary>Spieltag des letzten Einsturzes (Meilensteine „ohne Einsturz“); Spielbeginn = 1.</summary>
+    public int LetzterEinsturzTag { get; set; } = 1;
 
     /// <summary>Freischaltung der neuen Gästeklassen (R39-1).</summary>
     public Klassenfreischaltung Klassen { get; private set; } = null!;

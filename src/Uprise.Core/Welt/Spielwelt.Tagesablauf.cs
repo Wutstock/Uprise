@@ -27,6 +27,7 @@ public sealed partial class Spielwelt
         Bewertung.Tagesabschluss(heute.Tag - 1);
         Profil.Tagesabschluss(heute.Tag - 1, Gaeste.Gaeste.GroupBy(g => g.KlasseId).ToDictionary(g => g.Key, g => g.Count()), meldungen);
         KlassenMelden(meldungen); // Neue Gästeklassen (R39-1)
+        Belohnungen.NeuerTag(heute.Tag, meldungen); // R41-1: nach 3 Tagen automatisch abholen, Boosts laufen ab
         Gaeste.NeuerTag(heute, meldungen);
         var feuer = Heizung.NeuerTag(Gestern.Jahreszeit, heute.Jahreszeit, belegtGestern, Gaeste.BelegteZimmer,
             Personal.Anzahl("hausmeister"), Zufall.Fuer(Bauwerk.Boden.Startzahl, heute.Tag, -2), meldungen);

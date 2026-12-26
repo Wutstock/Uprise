@@ -52,7 +52,7 @@ public partial class Uhranzeige : PanelContainer
         var zeile = Zeile(6);
         AddChild(zeile);
         // Warnsymbol mit Zahl der dringenden Probleme (Norman 09.12.2026, T-45); Klick oeffnet die Liste.
-        _warnKnopf = Knopf("⚠ 0", T("Dringende Probleme: Klick öffnet die Liste, Rechtsklick blendet alle einen Spieltag aus. In der Liste springt ein Klick zur Stelle, Rechtsklick blendet einen Eintrag aus."),
+        _warnKnopf = Knopf("0", T("Dringende Probleme: Klick öffnet die Liste, Rechtsklick blendet alle einen Spieltag aus. In der Liste springt ein Klick zur Stelle, Rechtsklick blendet einen Eintrag aus."),
             () => WarnungenGedrueckt?.Invoke());
         // T-67 (Norman 10.12.2026): eigenes rundes Symbol unter der Leiste, das bei Problemen aufpoppt; die Oberfläche
         // hängt es selbst ein (Warnknopf).
@@ -62,6 +62,7 @@ public partial class Uhranzeige : PanelContainer
         rund.SetContentMarginAll(10);
         foreach (var zustand in new[] { "normal", "hover", "pressed", "focus" }) _warnKnopf.AddThemeStyleboxOverride(zustand, rund);
         SchriftSetzen(_warnKnopf, 22);
+        Infoleiste.Schmuecken(_warnKnopf, Infoleiste.Probleme); // eigenes Icon (Norman 25.12.2026)
         _warnKnopf.CustomMinimumSize = new Vector2(56, 56);
         _warnKnopf.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
         _warnKnopf.GrowHorizontal = GrowDirection.Both;
@@ -177,7 +178,7 @@ public partial class Uhranzeige : PanelContainer
     /// <summary>„⚠ 3“ in Gelb, bei 0 grau.</summary>
     public void ZeigeWarnzahl(int anzahl)
     {
-        _warnKnopf.Text = $"⚠ {anzahl}";
+        _warnKnopf.Text = anzahl.ToString();
         _warnKnopf.AddThemeColorOverride("font_color", Warngelb);
         bool neu = anzahl > _warnzahl;
         _warnzahl = anzahl;

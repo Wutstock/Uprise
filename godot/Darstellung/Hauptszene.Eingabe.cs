@@ -200,10 +200,11 @@ public partial class Hauptszene
             _ui.Forschung.Schliessen();
             return;
         }
-        if (_ui.Warnungen.Visible || _ui.Infos.Visible)
+        if (_ui.Warnungen.Visible || _ui.Infos.Visible || _ui.Erfolge.Visible)
         {
             _ui.Warnungen.Visible = false;
             _ui.Infos.Visible = false;
+            _ui.Erfolge.Visible = false;
             return;
         }
         if (_gaeste.KarteOffen)

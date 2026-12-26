@@ -160,7 +160,8 @@ public class Balance08Tests
                 $"Gewinn je Gast {(j.ImbissGaeste == 0 ? 0 : (j.ImbissUmsatz - j.ImbissWare) / j.ImbissGaeste):0.0} €, je Tag {(imbissTage == 0 ? 0 : (j.ImbissUmsatz - j.ImbissWare - j.ImbissLohn) / imbissTage):+0;-0} €, belegt Ø danach {(j.ImbissTag == 0 ? 0 : j.Tage.Where(t => t.Tag > j.ImbissTag).Average(t => (double)t.Belegt)):0.0}, Gäste/Imbisstag {(imbissTage == 0 ? 0 : (double)j.ImbissGaeste / imbissTage):0.0}");
             // Was jetzt schon gelten muss; die Befunde (Imbiss, Setzung) stehen in docs/Leyla_Inhalt/Balance_Stufe_0_8.md.
             Assert.False(j.W.Pleite.Pleite, $"Start {sz}: pleite");
-            Assert.DoesNotContain(j.W.Raumplan.Raeume, r => !r.ImBau && !r.Kaputt && !j.W.Raumplan.Erreichbar(r) && r.ArtId != "treppe");
+            var weg = j.W.Raumplan.Raeume.Where(r => !r.ImBau && !r.Kaputt && !j.W.Raumplan.Erreichbar(r) && r.ArtId != "treppe").ToList();
+            Assert.True(weg.Count == 0, $"Start {sz}: unerreichbar " + string.Join(", ", weg.Select(r => $"{r.ArtId} S{r.Stockwerk} {r.VonM}-{r.BisM}")));
             if (j.ImbissGaeste > 0) Assert.Equal(11, (j.ImbissUmsatz - j.ImbissWare) / j.ImbissGaeste, 3);
         }
     }

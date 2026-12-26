@@ -33,17 +33,18 @@ public partial class Infoanzeige : PanelContainer
         Visible = false;
         var spalte = new VBoxContainer();
         AddChild(spalte);
-        var kopf = new Label { Text = T("Meldungen · Klick = hinspringen · Rechtsklick auf ℹ = alle löschen") };
+        var kopf = new Label { Text = T("Neuigkeiten · Klick = hinspringen · Rechtsklick auf den Brief = alle löschen") };
         SchriftSetzen(kopf, 13);
         kopf.AddThemeColorOverride("font_color", Infoblau);
         spalte.AddChild(kopf);
         spalte.AddChild(_liste);
 
-        _knopf = Knopf("ℹ 0", T("Meldungen: Gäste, Meilensteine. Klick öffnet die Liste, Rechtsklick löscht alle."), Umschalten);
+        _knopf = Knopf("0", T("Meldungen: Gäste, Meilensteine. Klick öffnet die Liste, Rechtsklick löscht alle."), Umschalten);
         Rund(_knopf, new Color(0.10f, 0.25f, 0.45f), Infoblau);
+        Infoleiste.Schmuecken(_knopf, Infoleiste.Neuigkeiten); // eigenes Icon (Norman 25.12.2026)
         _knopf.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
         _knopf.GrowHorizontal = GrowDirection.End;
-        _knopf.OffsetLeft = 36;
+        _knopf.OffsetLeft = Erfolgsanzeige.AbstandMitte; // rechts neben dem ⚠ (mit Icon breiter)
         _knopf.OffsetTop = KnopfOben;
         _knopf.Visible = false;
         _knopf.GuiInput += e =>
@@ -150,7 +151,7 @@ public partial class Infoanzeige : PanelContainer
     private void KnopfZeigen(bool neu)
     {
         int n = _eintraege.Count;
-        _knopf.Text = $"ℹ {n}";
+        _knopf.Text = n.ToString();
         _knopf.Visible = Erlaubt && n > 0;
         if (n == 0) Visible = false;
         if (neu && n > _gezeigt && _knopf.IsInsideTree() && _knopf.Visible)
