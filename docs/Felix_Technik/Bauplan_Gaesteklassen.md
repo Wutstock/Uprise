@@ -13,10 +13,10 @@ Stand 25.12.2026 · Grundlage: Konzept `docs/Leyla_Inhalt/Konzept_Gaesteklassen.
 - **H Prüfen:** Prüffälle 146–151, Jahreslauf, Eingabeprobe, Exe.
 
 ## Annahmen (Team)
-- G-1: Die neuen Klassen kommen mit Taxi oder Limousine und belegen keinen Stellplatz.
-- G-2: Lärm von Rucksacktouristen nebenan stört Premium- und VIP-Gäste schon heute über die Lärmkarte („Ruhe“). Dafür kommt kein eigener Abzug dazu.
-- G-3: Die Spezialisierung (Herberge/Gasthaus) wirkt nur auf Rucksack- und Standardgäste.
-- G-4: ~~Eigene Figuren kommen später~~ → gleich mitgebaut (der Grafik-Test verlangt eine Figur je Klasse): Geschäftsreisende im dunklen Anzug mit Aktentasche, Premium hell und edel mit Lederkoffer, VIP schwarz mit goldener Krawatte und Sonnenbrille.
+- G-1 ✅ (Norman 26.12.2026): Die neuen Klassen kommen mit Taxi oder Limousine und belegen keinen Stellplatz.
+- G-2 ✅ (Norman 26.12.2026): Lärm von Rucksacktouristen nebenan stört Premium- und VIP-Gäste schon heute über die Lärmkarte („Ruhe“). Dafür kommt kein eigener Abzug dazu.
+- G-3 ✅ (Norman 26.12.2026): Die Spezialisierung (Herberge/Gasthaus) wirkt nur auf Rucksack- und Standardgäste.
+- G-4 ✅ (Team, gebaut): ~~Eigene Figuren kommen später~~ → gleich mitgebaut (der Grafik-Test verlangt eine Figur je Klasse): Geschäftsreisende im dunklen Anzug mit Aktentasche, Premium hell und edel mit Lederkoffer, VIP schwarz mit goldener Krawatte und Sonnenbrille.
 
 ## 8 Umsetzungsstand (25.12.2026)
 Gebaut von Felix (Kern, Anzeige) und Emre (Figuren, Icon), geprüft von Leyla gegen Konzept und Zahlenpaket.

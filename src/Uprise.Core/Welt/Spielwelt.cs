@@ -173,7 +173,9 @@ public sealed partial class Spielwelt
         Baufirma.Ruht = a => blindgaenger(a) || WetterWirkt && WetterJetzt == Uprise.Core.Wetter.Wetterlage.Sturm && Baufirma.AmTragwerkDraussen(a);
         // Skylobby (Norman R32): Ruf als Wahrzeichen, Freizeit in Reichweite; Funde dort zählen mehr.
         Skylobby = new Skylobby(Skylobbyregeln.Standard(), Raumplan);
+        Skylobby.HatStrom = r => Art != Spielart.Motel || Versorgung.HatStrom(r);
         Funde.Skylobby = Skylobby.Regeln;
+        Funde.SkylobbyOffen = () => Skylobby.Wirksam is not null;
         // Spezialisierung (Norman R34/R35): Profil Herberge/Gasthaus aus den Gästenächten, Boni und kleiner Nachteil.
         Profil = new Spezialisierung.Profilwaechter(Spezialisierung.Spezialisierungsregeln.Standard());
         Gaeste.Busfaktor = () => Art == Spielart.Motel ? Profil.BusFaktor : 1;

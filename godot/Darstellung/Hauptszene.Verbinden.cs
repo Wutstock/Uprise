@@ -29,6 +29,7 @@ public partial class Hauptszene
             new Bauwerkzeug(_kontext, Werkzeug.Installationswand, BauteilArt.Installationswand),
             new Leitungswerkzeug(_kontext, Werkzeug.Stromkabel, Medium.Strom),
             new Leitungswerkzeug(_kontext, Werkzeug.Wasserrohr, Medium.Wasser),
+            new Leitungswerkzeug(_kontext, Werkzeug.Heizungsrohr, Medium.Waerme),
             new Zwischendeckenwerkzeug(_kontext),
             new Ofenwerkzeug(_kontext),
             new Schildwerkzeug(_kontext, Werkzeug.Holzschild, "holzschild"),

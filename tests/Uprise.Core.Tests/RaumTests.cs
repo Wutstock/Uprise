@@ -23,7 +23,7 @@ public class RaumTests
     public void Raumarten_kommen_aus_der_Datei()
     {
         var k = Raumkatalog.Standard();
-        Assert.Equal(17, k.Alle.Count); // 0.8: ein Technikraum mit Einbauten; 0.9: Aufzug, Restaurant; Welt und Untergrund: Vitrine, Tiefgarage; R31: Ausstellungsraum; R32: Skylobby
+        Assert.Equal(18, k.Alle.Count); // 0.8: ein Technikraum mit Einbauten; 0.9: Aufzug, Restaurant; Welt und Untergrund: Vitrine, Tiefgarage; R31: Ausstellungsraum; R32: Skylobby; Heizarten: Öltank
         Assert.Equal(3, k["zimmer_einfach"].MinBreiteM);
         Assert.Equal(520, k["zimmer_komfort"].AusbauEuro + k["zimmer_komfort"].FensterEuro);
         Assert.True(k["treppe"].IstTreppe);

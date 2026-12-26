@@ -1,3 +1,5 @@
+using static Uprise.Core.Texte.Sprache;
+
 namespace Uprise.Core.Versorgung;
 
 /// <summary>Was eine Leitung transportiert (Bauplan 0.5, Abschnitt 4.1). Abwasser laeuft in 0.5 unsichtbar mit (A2).</summary>
@@ -7,6 +9,22 @@ public enum Medium
     Wasser,
     /// <summary>Heizwasser der Zentralheizung (Paket Heizarten): das Netz beginnt am Kessel.</summary>
     Waerme,
+}
+
+/// <summary>Einheiten und Namen je Medium an einer Stelle: Strom und Wärme in kW, Wasser in l/min.</summary>
+public static class Medien
+{
+    public static string Einheit(this Medium m) => m == Medium.Wasser ? "l/min" : "kW";
+
+    /// <summary>Menge mit Einheit, z. B. „24 kW“.</summary>
+    public static string Menge(this Medium m, double wert) => m == Medium.Wasser ? T("{0:0.#} l/min", wert) : T("{0:0.#} kW", wert);
+
+    public static string Name(this Medium m) => m switch
+    {
+        Medium.Strom => T("Strom"),
+        Medium.Wasser => T("Wasser"),
+        _ => T("Wärme"),
+    };
 }
 
 /// <summary>

@@ -11,10 +11,10 @@ Fassung 1.0 · 26.12.2026 · Felix (Technik), geprüft von Leyla (Inhalt) · nac
 - **F Infoleiste oben:** drei runde Knöpfe mit eigenen Pixel-Icons (`werkzeuge/grafik/infoleiste.py`): ★ Erfolge (Pokal, gold) links, ⚠ Probleme (Warndreieck) in der Mitte, Neuigkeiten (Brief, vorher „ℹ“) rechts. Unter ★ stehen die wartenden Belohnungen; Klick auf eine Zeile holt ab, dazu „Alle abholen“. Verwaltung → Turm zeigt alle Meilensteine mit Stufe und Belohnung.
 
 ## Annahmen (Team)
-- M-1: Neuigkeiten verschwinden wie bisher nach 2 Spielstunden (nicht 2 Tagen, wie im Kurzkonzept stand): so war es seit T-94, und die Liste bleibt kurz.
-- M-2: Boosts derselben Art verlängern sich, statt sich zu stapeln.
-- M-3: Im Sandkasten gibt es keine Belohnungen.
-- M-4: Die Problem-Liste bleibt in der Mitte (statt ganz links), damit das gewohnte Warnsymbol an seinem Platz bleibt.
+- M-1 ✅ (Norman 26.12.2026): Neuigkeiten verschwinden wie bisher nach 2 Spielstunden (nicht 2 Tagen, wie im Kurzkonzept stand): so war es seit T-94, und die Liste bleibt kurz.
+- M-2 ✅ (Norman 26.12.2026): Boosts derselben Art verlängern sich, statt sich zu stapeln.
+- M-3 ✅ (Norman 26.12.2026): Im Sandkasten gibt es keine Belohnungen.
+- M-4 ✅ (Norman 26.12.2026): Die Problem-Liste bleibt in der Mitte (statt ganz links), damit das gewohnte Warnsymbol an seinem Platz bleibt.
 
 ## 8 Umsetzungsstand (26.12.2026)
 - Gebaut wie oben. Prüffälle 155–160 (`MeilensteinBelohnungTests`), 579 Kerntests grün, Eingabeprobe OK (neue Schritte für ★).

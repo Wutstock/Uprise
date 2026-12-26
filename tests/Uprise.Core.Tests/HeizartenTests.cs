@@ -9,6 +9,9 @@ namespace Uprise.Core.Tests;
 public class HeizartenTests
 {
     private static readonly Heizregeln Regeln = Heizregeln.Standard();
+    private readonly Xunit.Abstractions.ITestOutputHelper _aus;
+
+    public HeizartenTests(Xunit.Abstractions.ITestOutputHelper aus) => _aus = aus;
 
     private static Bauwerk Bau() => new(Materialkatalog.Standard(), Regelwerk.Standard());
 
@@ -198,7 +201,35 @@ public class HeizartenTests
         w.Raumplan.Einsetzen(new Raum(w.Raumplan.NaechsteId, "oeltank", 40, 42, 0));
         Assert.Equal(64, w.Einbauten.Leistung(r, Medium.Waerme), 6);
         // Brennstoff nach Leistung gemischt: (24·1,2 + 40·0,8) / 64
-        Assert.Equal((24 * 1.2 + 40 * 0.8) / 64, w.Heizung.BrennstoffJeZimmer(), 6);
+        Assert.Equal((24 * 0.9 + 40 * 0.6) / 64, w.Heizung.BrennstoffJeZimmer(), 6);
         Assert.Equal(3, w.Heizung.Posten(Jahreszeit.Sommer, new HashSet<int>(), 1).Sum(p => p.Betrag), 6); // feste Kosten auch im Sommer
+    }
+
+    /// <summary>Balance OF-023: laufende Kosten je Spieljahr (28 Tage, davon 14 Heiztage) für n belegte Zimmer, Zusatz-Hausmeister eingerechnet.</summary>
+    private static double Jahreskosten(string art, int zimmer)
+    {
+        const int heiztage = 14, jahr = 28;
+        double lohn = Uprise.Core.Belegschaft.Personalregeln.Standard().Rolle("hausmeister")!.Grundlohn;
+        if (art == "holz")
+        {
+            int jeKraft = (int)(Regeln.HausmeisterMinutenJeTag / Regeln.NachlegenMinuten);
+            int zusaetzlich = Math.Max(0, (int)Math.Ceiling(zimmer / (double)jeKraft) - 1); // der erste ist ohnehin da
+            return zimmer * Regeln.HolzJeBrenntag * heiztage + zusaetzlich * lohn * jahr;
+        }
+        if (art == "strom") return zimmer * Regeln.Strom.EuroJeHeiztag * heiztage;
+        var kessel = Einbauregeln.Standard()[art];
+        double anzahl = Math.Ceiling(zimmer * Regeln.Rohr.Kw / kessel.Leistung);
+        return zimmer * Regeln.Kessel.First(k => k.Id == art).EuroJeHeiztag * heiztage + anzahl * kessel.KostenIn(1) * jahr;
+    }
+
+    [Fact]
+    public void Prueffall175_Jede_Heizart_hat_ihren_Platz()
+    {
+        Assert.True(Jahreskosten("holz", 6) < Jahreskosten("oelkessel", 6), "Kleines Motel: Holz ist am günstigsten.");
+        Assert.True(Jahreskosten("oelkessel", 13) < Jahreskosten("holz", 13), "Ab 13 Zimmern spart Öl den zweiten Hausmeister.");
+        Assert.True(Jahreskosten("gaskessel", 13) < Jahreskosten("oelkessel", 13), "Gas ist im Betrieb günstiger als Öl.");
+        Assert.True(Jahreskosten("strom", 13) > Jahreskosten("gaskessel", 13), "Strom: bequem, aber teuer.");
+        foreach (var art in new[] { "holz", "oelkessel", "gaskessel", "strom" })
+            _aus.WriteLine($"{art}: " + string.Join(" · ", new[] { 6, 12, 13, 20, 40 }.Select(n => $"{n} Zi {Jahreskosten(art, n):0} €")));
     }
 }

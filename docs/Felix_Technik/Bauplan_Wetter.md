@@ -86,8 +86,8 @@ Wind als Kraft auf den Turm (DR 5.4), Blitz und Brand, Hochwasser, Abfluss/Regen
 **Nebenbei behoben (Felix):** Bei Bautempo unter 1 (Regen, Schnee) konnte die Uhr an winzigen Rechenschritten hängen bleiben, wenn einer Baustelle nur noch ein Rundungsrest fehlte. Im Spiel hätte das wie ein Einfrieren gewirkt. Jetzt rechnet die Baufirma ihre Termine in echten Stunden (Prüffall in WetterTests). Der 3-Jahres-Lauf dauert dadurch wieder 23 Sekunden statt über 20 Minuten.
 
 **Annahmen 🟡 (warten auf Normans Bestätigung):**
-- W-A: „Dach räumen“ kostet **2 € je Meter Dach** statt 50 € je Dach. Ein Dach besteht im Spiel oft aus vielen Bauteilen; je Bauteil gerechnet kostete ein kleines Motel schnell 240 € und mehr pro Räumen. Ein 30 m breites Motel zahlt jetzt etwa 60 €.
-- W-B: Räumen geht auch bei knapper Kasse (Notdienst, Kasse darf ins Minus), damit ein Dach nie nur aus Geldmangel einstürzt.
+- W-A ✅ (Norman 26.12.2026): „Dach räumen“ kostet **2 € je Meter Dach** statt 50 € je Dach. Ein Dach besteht im Spiel oft aus vielen Bauteilen; je Bauteil gerechnet kostete ein kleines Motel schnell 240 € und mehr pro Räumen. Ein 30 m breites Motel zahlt jetzt etwa 60 €.
+- W-B ✅ (Norman 26.12.2026): Räumen geht auch bei knapper Kasse (Notdienst, Kasse darf ins Minus), damit ein Dach nie nur aus Geldmangel einstürzt.
 - W-C: Der Testspieler räumt ab 30 cm oder wenn bei mindestens 5 cm Schnee ein Bauteil die Statik-Warnung zeigt.
 - W-D: Ø belegte Zimmer im 3. Jahr muss jetzt ≥ 8,0 sein (vorher 8,5); Wetter kostet etwa 5 % Gäste, wie im Bauplan erlaubt.
 - W-F: Die alten Jahrestests der Stufen 0.5–0.8 laufen ohne Wetter (Schalter `WetterAn`), damit sie weiter nur ihr eigenes Thema prüfen. Mit Wetter fiel Karte 1 dort im ersten Winter knapp ins Minus (−29 €). Das Wetter prüft der 3-Jahres-Lauf (Prüffall 105/127).

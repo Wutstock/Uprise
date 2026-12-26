@@ -17,9 +17,9 @@
     "strom": { "name": "Elektroheizkörper", "euro": 60, "forschung": "heizung_strom", "kw": 1, "euroJeHeiztag": 2.0 }
   },
   "kessel": [
-    { "id": "oelkessel", "euroJeHeiztag": 1.2, "brauchtRaum": "oeltank" },
-    { "id": "gaskessel", "euroJeHeiztag": 0.8 }
+    { "id": "oelkessel", "euroJeHeiztag": 0.9, "brauchtRaum": "oeltank" },
+    { "id": "gaskessel", "euroJeHeiztag": 0.6 }
   ],
-  "_gas": "R42-1 (Vorschlag): Explosion nur bei vernachlässigtem Technikraum, kein Schaden am Tragwerk.",
+  "_gas": "Norman R42-1 (26.12.2026) „Schaden, aber kein Einsturz“: Explosion nur bei vernachlässigtem Technikraum, kein Schaden am Tragwerk.",
   "gas": { "kessel": "gaskessel", "gefahrUnter": 0.4, "chanceJeTag": 0.05, "nachbarZustandMinus": 0.3 }
 }

@@ -19,7 +19,7 @@ Stand 22.12.2026 · gebaut von Felix (Technik) und Emre (Bild), gegengeprüft vo
 ## Annahmen (warten auf Normans Bestätigung)
 
 - **S1 ⚪ entfällt (22.12.2026):** Der Aufschlag +150 € je Meter über 8 m ist jetzt wie freigegeben eingebaut (Raumart.EuroJeMeterMehr).
-- **S2 🟡 „Geöffnet“ heißt:** Die Skylobby wirkt, solange ein fertiger Aufzug auf ihrer Etage hält. Ein Stromausfall schaltet sie heute nicht ab.
+- **S2 ✅ „Geöffnet“ heißt (Norman 26.12.2026 „Ja, ohne Strom keine Wirkung“):** Die Skylobby wirkt nur, wenn ein fertiger Aufzug auf ihrer Etage hält und sie Strom hat. Sonst fallen Ruf, Komfort, Freizeit und die Wirkung der Funde dort weg (Prüffall 174).
 
 ## Probefoto
 

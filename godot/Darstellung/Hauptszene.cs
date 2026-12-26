@@ -68,7 +68,7 @@ public partial class Hauptszene : Node2D
         _ansicht = new BauAnsicht { Oefen = () => _welt.BrennendeOefen, Reklame = _welt.Reklame, Hausname = () => _welt.Hotelname, Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Baufirma = _welt.Baufirma, Gaeste = _welt.Gaeste, PersonalZahl = rolle => _welt.Personal.Anzahl(rolle), Leitungen = _welt.Leitungen, Versorgung = _welt.Versorgung, Einbauten = _welt.Einbauten,
             Kalt = r => _welt.Art == Spielart.Motel && !_welt.Heizung.Warm(r, _welt.Kalender.Jahreszeit),
             Beheizt = r => _welt.Art == Spielart.Motel && _welt.Heizung.IstHeizzeit(_welt.Kalender.Jahreszeit)
-                && _welt.Heizung.BrauchtWaerme(r.ArtId) && r.Ofen && !_welt.Heizung.Kalt.Contains(r.Id),
+                && _welt.Heizung.BrauchtWaerme(r.ArtId) && _welt.Heizung.Warm(r, _welt.Kalender.Jahreszeit),
             Muellstand = r => _welt.Art != Spielart.Motel || r.ArtId != _welt.Muell.Regeln.Sammelstelle || _welt.Muell.Platz(_welt.Kalender.Jahreszeit) <= 0 ? null
                 : _welt.Muell.Saecke / _welt.Muell.Platz(_welt.Kalender.Jahreszeit),
             Sauberkeit = r => _welt.Art == Spielart.Motel && _welt.Sauberkeit.Betroffen(r) ? _welt.Sauberkeit.Wert(r.Id) : null,
@@ -327,9 +327,11 @@ public partial class Hauptszene : Node2D
         var regeln = _welt.Leitungen.Regeln;
         string? Gesperrt(Leitungsmaterial m) => m.Forschung is { } f && !_welt.Leitungen.Erforscht(f)
             ? T("Braucht die Forschung „{0}“ (Taste R).", _welt.Forschung.Regeln.Finde(f)?.Name ?? f) : null;
-        foreach (var medium in new[] { Medium.Strom, Medium.Wasser })
+        foreach (var medium in _kontext.Leitungsmaterial.Keys.ToList())
             if (Gesperrt(regeln[_kontext.Leitungsmaterial[medium]]) is not null)
-                _kontext.Leitungsmaterial[medium] = regeln.Materialien.First(m => m.Medium == medium && m.Kaufbar && Gesperrt(m) is null).Id;
+                // Heizungsrohre gibt es vor der Forschung gar nicht: dann bleibt die Wahl stehen (alle Knöpfe grau).
+                _kontext.Leitungsmaterial[medium] = regeln.Materialien.FirstOrDefault(m => m.Medium == medium && m.Kaufbar && Gesperrt(m) is null)?.Id
+                    ?? _kontext.Leitungsmaterial[medium];
         _ui.Leiste.LeitungenZeigen(Gesperrt, _kontext.Leitungsmaterial.Values);
     }
 

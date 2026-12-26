@@ -41,7 +41,7 @@ Grundlage: Kurzkonzept Emre 0.1 (`docs/Emre_Form/Konzept_Figuren_und_Zimmer.md`)
 
 | Nr. | Annahme | Status |
 |---|---|---|
-| Z-1 | Geändert: Statt Türschild „Bitte nicht stören“ zeigt ein „z Z Z“ über dem Bett den Schlaf (die Figur liegt nicht sichtbar im Bett, das Bett ist zu klein dafür). | 🟡 |
-| Z-2 | Freuen und Ärgern nur beim Abreisen, 4 Sekunden. | 🟡 |
-| Z-3 | Neue Bewegungen nur für Gäste und Personal, Bauarbeiter bleiben. | 🟡 |
-| Z-4 | Farben je Zimmer kommen über die 4 Einrichtungen (Tapete, Bettwäsche), keine freie Farbwahl. Freie Stile später als DLC-06. | 🟡 |
+| Z-1 | Geändert: Statt Türschild „Bitte nicht stören“ zeigt ein „z Z Z“ über dem Bett den Schlaf (die Figur liegt nicht sichtbar im Bett, das Bett ist zu klein dafür). | ✅ Norman 26.12.2026 |
+| Z-2 | Freuen und Ärgern nur beim Abreisen, 4 Sekunden. | ✅ Norman 26.12.2026 |
+| Z-3 | Neue Bewegungen nur für Gäste und Personal, Bauarbeiter bleiben. | ✅ Norman 26.12.2026 |
+| Z-4 | Farben je Zimmer kommen über die 4 Einrichtungen (Tapete, Bettwäsche), keine freie Farbwahl. Freie Stile später als DLC-06. | ✅ Norman 26.12.2026 |
