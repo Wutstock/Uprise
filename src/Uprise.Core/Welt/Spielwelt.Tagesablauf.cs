@@ -26,6 +26,7 @@ public sealed partial class Spielwelt
         Betriebskosten.Nacht(heute.Tag - 1, belegtGestern.Select(Raumplan.Finde).OfType<Raum>());
         Bewertung.Tagesabschluss(heute.Tag - 1);
         Profil.Tagesabschluss(heute.Tag - 1, Gaeste.Gaeste.GroupBy(g => g.KlasseId).ToDictionary(g => g.Key, g => g.Count()), meldungen);
+        Umgebung.NeuerTag(heute.Tag, belegtGestern.Count, meldungen);
         KlassenMelden(meldungen); // Neue Gästeklassen (R39-1)
         Belohnungen.NeuerTag(heute.Tag, meldungen); // R41-1: nach 3 Tagen automatisch abholen, Boosts laufen ab
         Gaeste.NeuerTag(heute, meldungen);

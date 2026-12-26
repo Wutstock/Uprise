@@ -8,7 +8,8 @@ namespace Uprise.Darstellung;
 /// <summary>
 /// Ebene 2 im Kleinen (Bauplan 0.4, Abschnitt 13; UI-Konzept 10), Taste M: Draufsicht auf das eigene Grundstueck mit Motel,
 /// Strasse, Bushaltestelle und Parkplatz. Klick auf Haltestelle oder Parkplatz oeffnet ein kleines Popup mit Preis, Wirkung
-/// und Bau-Knopf. Statusleiste und Meldungen bleiben sichtbar. Fog of War, Nachbargrundstuecke, Strassenausbau ⏸.
+/// und Bau-Knopf. Statusleiste und Meldungen bleiben sichtbar. Herausgezoomt zeigt sie die
+/// Umgebung (<see cref="Umgebungsbild"/>, Norman R43). Nachbargrundstuecke und Strassenausbau kommen spaeter.
 /// Zeichnet und meldet nur; bauen tut der Kern.
 /// </summary>
 public partial class Kartenansicht : Control
@@ -21,6 +22,7 @@ public partial class Kartenansicht : Control
 
     private const float StellplatzBreiteM = 2.5f, StellplatzTiefeM = 5;
 
+    private static readonly Color Tischfarbe = new("3a281a");
     private static readonly Color Gras = new("5d7a3a");
     private static readonly Color Grasdunkel = new("4e6830");
     private static readonly Color Asphalt = new("4a4d52");
@@ -37,6 +39,22 @@ public partial class Kartenansicht : Control
     private Anlage? _unterMaus;
 
     public enum Anlage { Haltestelle, Parkplatz }
+
+    /// <summary>Wie weit herausgezoomt ist (Norman R43): vom eigenen Grundstück bis zur ganzen Region.</summary>
+    public enum Kartenstufe { Grundstueck, Nachbarschaft, Region }
+
+    /// <summary>Platz oben für Kopfleiste und „PAUSE“, unten für die Leiste; rechts beginnen Zoomknöpfe und Tafel unter der Warnkarte.</summary>
+    private const float RandOben = 162, RandUnten = 60, KnoepfeOben = 208, TafelOben = 268, Abstand = 16, Rahmen = 8, TippBreite = 460;
+
+    private readonly Umgebungsbild _umgebung = new() { Visible = false };
+    private readonly Umgebungstafel _tafel = new() { Visible = false };
+    private readonly Dictionary<Kartenstufe, Button> _stufen = new();
+    private readonly PanelContainer _stufenleiste = new();
+
+    public Kartenstufe Stufe { get; private set; } = Kartenstufe.Grundstueck;
+
+    /// <summary>Jemanden an diese Stelle schicken (Kilometer vom Haus).</summary>
+    public event Action<double, double>? AusflugGewuenscht;
 
     public event Action? HaltestelleGewuenscht;
     public event Action? StellplaetzeGewuenscht;
@@ -61,13 +79,84 @@ public partial class Kartenansicht : Control
         knoepfe.AddChild(Knopf(T("Schließen"), "", () => Waehlen(null)));
         spalte.AddChild(knoepfe);
         AddChild(_popup);
+        AddChild(_umgebung);
+        AddChild(_tafel);
+        Gestalten(_stufenleiste, Rahmenart.Planke);
+        var knopfreihe = Zeile(6);
+        _stufenleiste.AddChild(knopfreihe);
+        var gruppe = new ButtonGroup();
+        foreach (var (stufe, text) in new[] { (Kartenstufe.Grundstueck, T("Grundstück")), (Kartenstufe.Nachbarschaft, T("Nachbarschaft")), (Kartenstufe.Region, T("Region")) })
+        {
+            _stufen[stufe] = Gruppenknopf(text, T("Auch mit dem Mausrad"), gruppe, () => StufeSetzen(stufe));
+            knopfreihe.AddChild(_stufen[stufe]);
+        }
+        AddChild(_stufenleiste);
+        _umgebung.Gewaehlt += (x, y) =>
+        {
+            _umgebung.ZielSetzen((x, y));
+            TafelAuffrischen();
+        };
+        _tafel.AusflugGewuenscht += (x, y) => AusflugGewuenscht?.Invoke(x, y);
+        Resized += Anordnen;
     }
+
+    /// <summary>Grundstück, Nachbarschaft oder Region zeigen.</summary>
+    public void StufeSetzen(Kartenstufe stufe)
+    {
+        Stufe = stufe;
+        NurDiesen(_stufen, stufe);
+        bool umgebung = stufe != Kartenstufe.Grundstueck;
+        _umgebung.Visible = _tafel.Visible = umgebung;
+        if (umgebung && _welt is not null)
+        {
+            Waehlen(null);
+            Anordnen();
+            _umgebung.Zeigen(_welt.Umgebung, stufe == Kartenstufe.Region ? 1 : 2);
+            TafelAuffrischen();
+        }
+        QueueRedraw();
+    }
+
+    /// <summary>Das Blatt ist quadratisch; wenn der Platz reicht, in ganzen Bildpunkten, damit die Pixel gleich groß bleiben.</summary>
+    private void Anordnen()
+    {
+        float platz = Math.Min(Size.Y - RandOben - RandUnten, Size.X - Umgebungstafel.Breite - 5 * Abstand);
+        float blatt = (_welt?.Umgebung.Landschaft.Felder ?? 80) * Kartenbilder.Feld;
+        float seite = platz >= blatt ? blatt * Mathf.Floor(platz / blatt) : platz;
+        _umgebung.Size = new Vector2(seite, seite);
+        float rechts = Size.X - Umgebungstafel.Breite - Abstand;
+        _stufenleiste.Position = new Vector2(rechts, KnoepfeOben);
+        _tafel.Position = new Vector2(rechts, TafelOben);
+        // Mitte des freien Platzes; links oben steht am Anfang die Tippkarte.
+        _umgebung.Position = new Vector2(Math.Min((TippBreite + rechts - seite) / 2, rechts - seite - 2 * Abstand), RandOben + Rahmen).Round();
+    }
+
+    private void TafelAuffrischen()
+    {
+        if (_welt is not null) _tafel.Zeigen(_welt.Umgebung, _welt.Kalender.Tag, _umgebung.Ziel);
+    }
+
+    /// <summary>Nebel, Ausflug oder Orte haben sich geändert.</summary>
+    public void UmgebungAuffrischen()
+    {
+        if (!Visible || Stufe == Kartenstufe.Grundstueck) return;
+        if (_welt!.Umgebung.Unterwegs is not null) _umgebung.ZielSetzen(null);
+        _umgebung.BlattErneuern();
+        TafelAuffrischen();
+    }
+
+    internal Umgebungsbild Umgebungsbild => _umgebung;
+    internal Umgebungstafel Tafel => _tafel;
+    internal Vector2 StufeMitte(Kartenstufe s) => _stufen[s].GetGlobalRect().GetCenter();
 
     public void Oeffnen(Spielwelt welt)
     {
         _welt = welt;
         Visible = true;
         Waehlen(null);
+        _umgebung.ZielSetzen(null);
+        Anordnen();
+        StufeSetzen(Kartenstufe.Grundstueck);
         QueueRedraw();
     }
 
@@ -131,6 +220,12 @@ public partial class Kartenansicht : Control
     public override void _Draw()
     {
         if (_welt is null) return;
+        if (Stufe != Kartenstufe.Grundstueck)
+        {
+            DrawRect(new Rect2(Vector2.Zero, Size), Tischfarbe);
+            DrawStyleBox(Stilthema.Rahmen(Rahmenart.Planke), _umgebung.GetRect().Grow(Rahmen));
+            return;
+        }
         DrawRect(new Rect2(Vector2.Zero, Size), new Color("2c3a24"));
         // Grundstueck, Strasse mit Mittellinie, Gehweg
         DrawRect(R(0, 0, Breite, TiefeM), Gras);
@@ -205,7 +300,14 @@ public partial class Kartenansicht : Control
 
     public override void _GuiInput(InputEvent ereignis)
     {
-        if (ereignis is InputEventMouseMotion bewegung)
+        if (ereignis is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown } rad)
+        {
+            int weiter = (int)Stufe + (rad.ButtonIndex == MouseButton.WheelDown ? 1 : -1);
+            if (Enum.IsDefined((Kartenstufe)weiter)) StufeSetzen((Kartenstufe)weiter);
+            AcceptEvent();
+        }
+        else if (Stufe != Kartenstufe.Grundstueck) return;
+        else if (ereignis is InputEventMouseMotion bewegung)
         {
             var neu = Treffer(bewegung.Position);
             if (neu != _unterMaus)

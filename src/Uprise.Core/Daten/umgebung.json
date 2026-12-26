@@ -1,0 +1,31 @@
+{
+  "quelle": "Konzept Umgebungskarte 1.0 (Norman R43, 26.12.2026). Startwerte.",
+  "seiteKm": 40,
+  "felderJeSeite": 80,
+  "freiUmsHausKm": 1.5,
+  "abstandOrteKm": 4,
+  "anteile": { "berg": 0.16, "wasser": 0.06, "wald": 0.34 },
+  "wegkosten": { "strasse": 0.35, "wiese": 1, "wald": 1.6, "berg": 6, "wasser": 14 },
+  "orte": [
+    { "art": "dorf", "vonKm": 2.5, "bisKm": 3.8 },
+    { "art": "dorf", "vonKm": 6, "bisKm": 10 },
+    { "art": "ausflug", "vonKm": 5, "bisKm": 9 },
+    { "art": "ausflug", "vonKm": 9, "bisKm": 14 },
+    { "art": "stadt", "vonKm": 10, "bisKm": 14 },
+    { "art": "stadt", "vonKm": 14, "bisKm": 18.5 },
+    { "art": "flughafen", "vonKm": 14, "bisKm": 18.5 }
+  ],
+  "namen": {
+    "dorf": [ "Kleinwiesen", "Oberbach", "Lindenau", "Hasenrode", "Birkenfeld", "Tiefental", "Moosdorf", "Eichgrund", "Rabenstein", "Unterhain" ],
+    "stadt": [ "Neuhafen", "Grafenberg", "Westerburg", "Königsbrück", "Altmarkt", "Hohenfurt", "Falkenstadt", "Rosenau" ],
+    "see": [ "Spiegelsee", "Forellensee", "Schwanensee", "Blauer See" ],
+    "berg": [ "Adlerhorn", "Wetterspitze", "Hoher Kamm", "Gamsfels" ],
+    "ruine": [ "Burg Falkenfels", "Alte Klosterruine", "Burg Wolfseck", "Hünengrab" ]
+  },
+  "entdecken": {
+    "startKm": 4,
+    "gaestenaechteJeKm": 15,
+    "sichtKm": 3
+  },
+  "ausflug": { "preis": 200, "tage": 3, "reichweiteKm": 10 }
+}

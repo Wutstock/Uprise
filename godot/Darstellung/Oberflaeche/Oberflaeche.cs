@@ -128,6 +128,7 @@ public partial class Oberflaeche : CanvasLayer
     internal float KopfBreite => _kopf.GetCombinedMinimumSize().X;
     public event Action<double>? KreditGewuenscht { add => _verwaltung.KreditGewuenscht += value; remove => _verwaltung.KreditGewuenscht -= value; }
     public event Action? HaltestelleGewuenscht { add => _karte.HaltestelleGewuenscht += value; remove => _karte.HaltestelleGewuenscht -= value; }
+    public event Action<double, double>? AusflugGewuenscht { add => _karte.AusflugGewuenscht += value; remove => _karte.AusflugGewuenscht -= value; }
     public event Action? StellplaetzeGewuenscht { add => _karte.StellplaetzeGewuenscht += value; remove => _karte.StellplaetzeGewuenscht -= value; }
     public event Action? KarteGedrueckt { add => _werkzeuge.KarteGedrueckt += value; remove => _werkzeuge.KarteGedrueckt -= value; }
     public event Action? VerwaltungGedrueckt { add => _werkzeuge.VerwaltungGedrueckt += value; remove => _werkzeuge.VerwaltungGedrueckt -= value; }
@@ -281,6 +282,7 @@ public partial class Oberflaeche : CanvasLayer
         foreach (var c in new Control[] { _legende, _hinweis }) c.Visible = !an;
         Seite.SetProcess(!an);
         Seite.Auffrischen();
+        Seitenleiste.Visible = !an;
         Seitenleiste.Auffrischen(); // sofort, nicht erst im nächsten Takt: sonst rutschen die Knöpfe unter der Maus weg
         _werkzeuge.NurEbenen(an);
         TurmSichtbar();

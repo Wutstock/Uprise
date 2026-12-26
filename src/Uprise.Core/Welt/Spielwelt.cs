@@ -150,6 +150,7 @@ public sealed partial class Spielwelt
         Versorgung.Zusatzstrom = r => (!r.ImBau && Raumplan.ImGrundwasser(r) ? Raumplan.Katalog.Keller.PumpeKw : 0) + (r.ImBau ? 0 : Reklame.Strom(r))
             + (r.ImBau ? 0 : Einbauten.Von(r.Id).Sum(e => Einbauten.Regeln[e.ArtId].VerbrauchKw)) // Router (R39-2)
             + (Art == Spielart.Motel ? Heizung.StrombedarfKw(r, Kalender.Jahreszeit) : 0); // Elektroheizkörper
+        Umgebung = new Uprise.Core.Umgebung.Erkundung(Uprise.Core.Umgebung.Umgebungsregeln.Standard(), Kasse, () => Bauwerk.Boden.Startzahl);
         Reklame.HatStrom = r => Versorgung.HatStrom(r);
         Reklame.GrundstueckBreiteM = () => Bauwerk.Grundstueck.BreiteMeter;
         Reklame.Geaendert += Versorgung.Auffrischen;
@@ -378,6 +379,9 @@ public sealed partial class Spielwelt
 
     /// <summary>Die Skylobby hoch im Turm (Norman R32, 22.12.2026).</summary>
     public Skylobby Skylobby { get; private set; } = null!;
+
+    /// <summary>Karte der Umgebung mit Nebel und Orten (Norman R43, 26.12.2026).</summary>
+    public Uprise.Core.Umgebung.Erkundung Umgebung { get; private set; } = null!;
 
     /// <summary>Reklame- und Neonschilder am Haus (Paket Fassade, Norman R38).</summary>
     public Reklame Reklame { get; private set; } = null!;

@@ -56,9 +56,9 @@ Laufende Kosten je Spieljahr (28 Tage, davon 14 Heiztage), alle Zimmer belegt. B
 
 ## 6. Annahmen
 
-- H-1 🟡 Der Gasanschluss kommt aus der Straße, kein eigener Tank.
-- H-2 🟡 Holz bleibt erlaubt, niemand muss umstellen.
-- H-3 🟡 Photovoltaik gehört nicht zu diesem Paket.
-- H-4 🟡 Der Öltank darf auch nicht über oder unter Gästezimmern liegen.
+- H-1 ✅ (Norman 26.12.2026) Der Gasanschluss kommt aus der Straße, kein eigener Tank.
+- H-2 ✅ (Norman 26.12.2026) Holz bleibt erlaubt, niemand muss umstellen.
+- H-3 ✅ (Norman 26.12.2026) Photovoltaik gehört nicht zu diesem Paket.
+- H-4 ✅ (Norman 26.12.2026) Der Öltank darf auch nicht über oder unter Gästezimmern liegen.
 
-(H-1 bis H-4 liegen Norman seit 26.12.2026 als Frage vor.)
+(Norman 26.12.2026: „Ja, alle vier so“.)

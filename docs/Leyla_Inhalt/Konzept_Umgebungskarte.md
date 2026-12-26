@@ -1,6 +1,6 @@
 # Kurzkonzept „Karte der Umgebung“ (Paket Minikarte, Teil B)
 
-Fassung 0.1 · 26.12.2026 · Entwurf Leyla (Inhalt), geprüft Felix (Technik) und Emre (Form)
+Fassung 1.0 · 26.12.2026 · Entwurf Leyla (Inhalt), geprüft Felix (Technik) und Emre (Form)
 Grundlage: Designreferenz 2.3 und 7.3, OF-078, Norman R42-2 „Beide, erst die kleine“ (26.12.2026)
 Alle Zahlen sind Startwerte. Sie werden vor dem Bau mit dem Testspieler gemessen.
 
@@ -24,20 +24,20 @@ Man zoomt vom eigenen Grundstück hinaus in eine Landschaft, die in jedem Spiel 
 - Eine Karte zeigt etwa 40 × 40 km. Das eigene Haus steht in der Mitte an einer Landstraße.
 - Dieselbe Startzahl ergibt dieselbe Landschaft, wie beim Boden.
 - Drei Zoomstufen mit dem Mausrad: Grundstück, Nachbarschaft, Region.
-- Es gibt 6 bis 8 Orte. Ein Dorf liegt immer nah am Haus, damit jedes Spiel fair beginnt.
+- Es gibt 7 Orte. Ein Dorf liegt immer nah am Haus, damit jedes Spiel fair beginnt.
 
-## 5. Entdecken (Frage R43-1)
+## 5. Entdecken (R43-1 ✅)
 
-Vorschlag: Es geht auf zwei Wegen.
+Es geht auf zwei Wegen.
 
 1. **Von allein:** Gäste erzählen weiter, woher sie kommen. Je mehr Gäste übernachtet haben, desto weiter weicht der Nebel zurück.
 2. **Durch einen Ausflug:** Man klickt eine Richtung an und schickt jemanden los. Das kostet 200 € und dauert 3 Tage. Danach ist der Nebel dort weg.
 
-Eine Entdeckung erscheint als Neuigkeit in der Infoleiste, mit Knopf zur Karte.
+Eine Entdeckung erscheint als Neuigkeit in der Infoleiste.
 
-## 6. Was ein Ort bringt (Frage R43-2)
+## 6. Was ein Ort bringt (R43-2 ✅)
 
-Vorschlag: Ein entdeckter Ort schickt erst Gäste, wenn man ihn anbindet, zum Beispiel mit einem Schild an der Straße oder einer Buslinie. Das kostet einmalig Geld.
+Ein entdeckter Ort schickt erst Gäste, wenn man ihn anbindet, zum Beispiel mit einem Schild an der Straße oder einer Buslinie. Das kostet einmalig Geld.
 
 | Ort | Anzahl | Wer kommt | Zusätzliche Gäste je Tag | Anbindung |
 |---|---|---|---|---|
@@ -74,5 +74,5 @@ Straßenausbau, Bahnhof und U-Bahn, Außenanlagen wie der Golfplatz, Lieferkette
 
 ## 11. Fragen an Norman (Runde R43)
 
-- **R43-1** Wie wird die Umgebung entdeckt? Vorschlag: von allein und zusätzlich per Ausflug.
-- **R43-2** Was muss man tun, damit ein Ort Gäste schickt? Vorschlag: den Ort einmal gegen Geld anbinden.
+- **R43-1** Wie wird die Umgebung entdeckt? ✅ Norman 26.12.2026: „Von allein und per Ausflug“.
+- **R43-2** Was muss man tun, damit ein Ort Gäste schickt? ✅ Norman 26.12.2026: „Einmal anbinden, kostet Geld“.
