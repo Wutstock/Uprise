@@ -2,8 +2,8 @@
 
 > Was gerade gilt, in fünf Zeilen (Norman 10.12.2026, Runde 13-2). Pflegt das Team nach jedem fertigen Schritt.
 
-- **Stand jetzt (24.12.2026):** Stufe 0.9 „Vom Motel zum kleinen Tower“ fertig, dazu die Pakete Welt und Untergrund, Skylobby, Wetter und Spezialisierung (alle gebaut, Exe auf Normans PC). Normans Testrückmeldungen: `Tests_Norman/Testrueckmeldung_Stufe_0_9.md`.
-- **Was gebaut wird:** der jeweils neueste Bauplan in `Felix_Technik/` (zuletzt `Bauplan_Spezialisierung.md` 1.0, davor `Bauplan_Wetter.md`, `Bauplan_Skylobby.md`, `Bauplan_Welt_und_Untergrund.md`, `Bauplan_Stufe_0_9.md`). Konzepte dazu in `Leyla_Inhalt/`. **Spielregeln:** Designreferenz im Drive (`Tower_Architect\Designreferenz\Designreferenz.md`), nicht hier.
+- **Stand jetzt (29.12.2026, Spielcode vom 26.12.):** Stufe 0.9 „Vom Motel zum kleinen Tower“ fertig, dazu die Pakete Welt und Untergrund, Skylobby, Wetter, Spezialisierung, Klangwelt, Fassade, Gästeklassen, Oberflächenstil Pixel-Holz, Figuren und Zimmer, Meilensteine, Heizarten, Turmübersicht, Umgebungskarte und Stromnetz (alle gebaut, Exe auf Normans PC). Normans Testrückmeldungen: `Tests_Norman/Testrueckmeldung_Stufe_0_9.md`.
+- **Was gebaut wird:** der jeweils neueste Bauplan in `Felix_Technik/` (zuletzt `Bauplan_Stromnetz.md` 1.0, davor `Bauplan_Umgebungskarte.md`, `Bauplan_Turmuebersicht.md`, `Bauplan_Heizarten.md`). Konzepte dazu in `Leyla_Inhalt/`. **Spielregeln:** Designreferenz im Drive (`Tower_Architect\Designreferenz\Designreferenz.md`), nicht hier.
 - **Exe für Norman:** nach jedem Stand neu bauen und nach `F:\GitHub\Uprise\build\windows\` legen (`Felix_Technik/Exe_bauen.md`).
 - **Fotos für Norman:** nur die Foto-Checkliste im Drive (`Designreferenz\Foto-Checkliste.md`, Teil 1).
 - **Regeln für alle:** `Code-Richtlinie.md`, `Sparsam_arbeiten.md`, `../CLAUDE.md`, Schreibweise `../.editorconfig`.
@@ -14,7 +14,8 @@
 |---|---|---|
 | `Felix_Technik/` | Felix | Baupläne je Stufe, Prüfprotokolle mit Fotos, Code-Prüfungen |
 | `Leyla_Inhalt/` | Leyla | Konzepte, Balance-Notizen und Messungen |
-| `Emre_Form/` | Emre | Grafik- und UI-Notizen zum Code (noch leer; UI-Konzept liegt im Drive) |
+| `Emre_Form/` | Emre | Grafik- und UI-Konzepte, UI-Entwürfe (das UI-Konzept selbst liegt im Drive) |
+| `Lena_SocialMedia/` | Lena | Material für Social Media, z. B. Vorschaubilder für Devlogs in `Thumbnails/` |
 | `Tests_Norman/` | alle | Normans Testrückmeldungen je Stufe (Arbeitszettel des Teams) |
 | `Archiv/` | niemand im Alltag | Erledigtes, nur zum Nachschlagen |
 
