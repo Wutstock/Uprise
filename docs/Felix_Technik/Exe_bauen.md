@@ -17,9 +17,13 @@ die Exe und legt sie nach `F:\GitHub\Uprise\build\windows\Uprise.exe`. Auf dem D
 1. `werkzeuge/exe/exe_bauen.sh <Godot-Programm>` (Linux-Godot 4.7.2 .NET mit Windows-Exportvorlage).
 2. Die Übertragung auf Normans PC schafft höchstens 25 MB je Datei. Darum: `split -b 24000000 -d -a 2 build/windows/Uprise.exe Uprise.exe.teil`
    und die Teile `Uprise.exe.teil00 …` nach `F:\GitHub\Uprise\build\windows` legen, dazu `icon.ico` und `werkzeuge/exe/starten.cmd`.
+   Außerdem die Prüfsumme mitgeben: `sha256sum build/windows/Uprise.exe | cut -d' ' -f1 > Uprise.exe.sha256`. Reihenfolge: Prüfsumme zuerst, dann die Teile.
 3. Die Desktop-Verknüpfung „Uprise“ (Logo) startet `starten.cmd` unsichtbar (minimiert): Liegen neue Teile da, setzt sie
    sie einmal zur `Uprise.exe` zusammen, löscht die Teile und startet das Spiel. Danach startet nur noch die Exe.
    Später bei Steam fällt das weg, dort lädt Steam die ganze Exe.
+   Scheitert etwas (Platz, unvollständige Teile, Spiel noch offen), zeigt `starten.cmd` ein Fenster mit dem Grund.
+   Die Verknüpfung immer auf Normans PC von Windows selbst erzeugen lassen und einmal testweise starten; eine im Container
+   gebaute `.lnk` war am 29.12.2026 defekt, das Spiel startete nicht.
 4. Kurz prüfen: Startet das Hauptmenü? (Gegenprobe im Container mit einem Linux-Export.)
 
 ## Für Steam später
