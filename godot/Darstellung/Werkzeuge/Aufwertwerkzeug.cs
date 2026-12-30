@@ -6,6 +6,7 @@ namespace Uprise.Darstellung.Werkzeuge;
 /// <summary>
 /// Upgrade-Werkzeug (Normans Test 0.9, T-195): ein stehendes Bauteil anklicken, es wird im gewählten Material neu gebaut.
 /// Am Mauszeiger stehen vorher Preis und Auslastung; was die Statik danach nicht hält, lehnt der Kern mit Grund ab.
+/// Norman 30.12.2026 (T-221): In der Versorgungsansicht wirkt es auf Kabel und Rohre; ein Klick zeigt die stärkeren Sorten.
 /// </summary>
 internal sealed class Aufwertwerkzeug : IWerkzeug
 {
@@ -20,6 +21,11 @@ internal sealed class Aufwertwerkzeug : IWerkzeug
 
     public void Gedrueckt(Mauspunkt p)
     {
+        if (_k.Ansicht.VersorgungAnsicht)
+        {
+            if (_k.LeitungAufwerten?.Invoke(p) != true) _k.Ui.Meldung(T("Hier liegt keine Leitung."), fehler: true);
+            return;
+        }
         if (Getroffen(p) is not { } id) return;
         if (_k.Welt.Aufwerten(id, _k.Material, out var grund))
         {
@@ -32,6 +38,11 @@ internal sealed class Aufwertwerkzeug : IWerkzeug
     public void Bewegt(Mauspunkt p)
     {
         _k.OhneFang();
+        if (_k.Ansicht.VersorgungAnsicht)
+        {
+            _k.Ui.CursorHinweis(Leitungshinweis(p), p.Bildschirm, true);
+            return;
+        }
         if (Getroffen(p) is { } id)
         {
             var a = Angebot(id);
@@ -40,8 +51,17 @@ internal sealed class Aufwertwerkzeug : IWerkzeug
                 : a.Grund!;
             _k.Ui.CursorHinweis(text, p.Bildschirm, a.Erlaubt);
         }
-        else _k.Ui.CursorHinweis(T("Bauteil anklicken: wird aus {0} neu gebaut", _k.Katalog[_k.Material].Name), p.Bildschirm, true);
+        else _k.Ui.CursorHinweis(T("Bauteil anklicken: wird aus {0} neu gebaut\nKabel und Rohre: „Aufwerten“ in der Gruppe Versorgung wählen",
+            _k.Katalog[_k.Material].Name), p.Bildschirm, true);
         _k.Ansicht.QueueRedraw();
+    }
+
+    private string Leitungshinweis(Mauspunkt p)
+    {
+        var (x, y) = p.Meter;
+        var hier = _k.Welt.Leitungen.AlleAm(x, y, Kontextaktionen.Leitungsabstand).Where(l => l.Fertig).ToList();
+        return hier.Count == 0 ? T("Kabel oder Rohr anklicken: zeigt stärkere Sorten")
+            : string.Join("\n", hier.Select(l => _k.Welt.Auskunft.Kurz(l.Id, l.Medium))) + "\n" + T("Klick: stärkere Sorten zeigen");
     }
 
     private Aufwertungsangebot Angebot(int id)

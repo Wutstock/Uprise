@@ -224,7 +224,7 @@ public partial class Seitenuebersicht : PanelContainer
             SchriftSetzen(l, 13);
             spalte.AddChild(l);
             if (anteil is { } a)
-                spalte.AddChild(new ProgressBar { MinValue = 0, MaxValue = 1, Step = 0.01, Value = a, ShowPercentage = false, CustomMinimumSize = new Vector2(180, 6) });
+                spalte.AddChild(new Fortschrittsbalken(new Vector2(180, 10), mitZahl: false) { Anteil = a });
             return spalte;
         }
     }

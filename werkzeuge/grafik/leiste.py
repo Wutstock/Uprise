@@ -1,8 +1,9 @@
 """Icons der Seitenleiste rechts (Emre, Norman 22.12.2026, Vorbild: Symbolleiste am rechten Rand wie in Strategiespielen):
-acht Bilder 20 x 20 in einer Reihe. Reihenfolge wie in godot/Darstellung/Oberflaeche/Seitenleiste.cs:
+dreizehn Bilder 20 x 20 in einer Reihe. Reihenfolge wie in godot/Darstellung/Oberflaeche/Seitenleiste.cs:
 oben die Rubriken der Übersicht (Bau, Forschung, Personal), darunter das Baumenü (Räume, Tragwerk, Wege, Versorgung, Werkzeuge, Deko).
 Norman 30.12.2026: dunkle Kontur um jedes Icon (Kontrast auf hellen Knöpfen), Werkzeuge = Hammer und Schraubenschlüssel,
 Deko = Blume und Leuchtschild.
+Danach die Ebenen (Norman 30.12.2026, T-216): Karte, Verwaltung, Forschung und Turm (Rückweg von der Karte).
 Aufruf: python3 leiste.py"""
 import os
 
@@ -82,7 +83,39 @@ def deko(cv, x):                     # Blume im Topf und Leuchtschild (Paket Fas
     cv.hline(x + 11, 6, 6, WEISS); cv.hline(x + 11, 8, 4, WEISS)
 
 
-ICONS = [bau, forschung, personal, raeume, tragwerk, wege, versorgung, werkzeuge, deko]
+def karte(cv, x):                    # gefaltete Landkarte mit Weg und Ziel
+    hell = hexc('e8dcb0'); dunkel = hexc('cdbb84'); gruen = hexc('6aa84a'); rot = hexc('d83a2a')
+    for i, f in enumerate([hell, dunkel, hell]):
+        cv.rect(x + 2 + i * 5, 4 + i % 2, 5, 13, f)
+    cv.rect(x + 2, 12, 4, 4, gruen); cv.rect(x + 13, 5, 4, 3, hexc('5aa0e0'))
+    for a, b in [(4, 10), (6, 9), (8, 10), (10, 9), (12, 10)]:
+        cv.p(x + a, b, KONTUR); cv.p(x + a + 1, b, KONTUR)
+    for i in range(3):
+        cv.p(x + 13 + i, 11 + i, rot); cv.p(x + 15 - i, 11 + i, rot)
+
+
+def verwaltung(cv, x):               # Aktenkoffer mit Münze
+    l = P['wood'][2]; d = P['wood_dark'][1]
+    cv.outline(x + 7, 3, 6, 4, d); cv.rect(x + 2, 6, 16, 11, l); cv.hline(x + 2, 6, 16, P['wood'][4])
+    cv.hline(x + 2, 11, 16, d); cv.rect(x + 9, 10, 2, 3, WEISS)
+    cv.rect(x + 12, 11, 6, 6, GELB); cv.rect(x + 14, 12, 2, 4, hexc('a07818'))
+
+
+def wissen(cv, x):                   # Glühbirne: Forschungsbaum
+    cv.rect(x + 6, 2, 8, 9, GELB); cv.rect(x + 5, 4, 10, 5, GELB); cv.rect(x + 7, 11, 6, 2, GELB)
+    cv.rect(x + 7, 4, 2, 3, WEISS); cv.vline(x + 9, 7, 5, hexc('a05a10')); cv.vline(x + 11, 7, 5, hexc('a05a10'))
+    cv.rect(x + 7, 13, 6, 2, P['metal'][2]); cv.rect(x + 7, 15, 6, 1, P['metal'][0]); cv.rect(x + 8, 16, 4, 2, P['metal'][1])
+
+
+def turm(cv, x):                     # Haus mit Stockwerken
+    w = P['brick'][2]; fenster = hexc('ffe07a')
+    cv.rect(x + 5, 3, 10, 15, w); cv.rect(x + 4, 2, 12, 2, P['wood_dark'][1])
+    for y in (5, 9, 13):
+        cv.rect(x + 7, y, 2, 2, fenster); cv.rect(x + 11, y, 2, 2, fenster)
+    cv.rect(x + 9, 15, 2, 3, KONTUR)
+
+
+ICONS = [bau, forschung, personal, raeume, tragwerk, wege, versorgung, werkzeuge, deko, karte, verwaltung, wissen, turm]
 
 
 def kontur(bild):

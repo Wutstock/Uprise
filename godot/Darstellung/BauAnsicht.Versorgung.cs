@@ -54,6 +54,9 @@ public partial class BauAnsicht
     private static readonly Color LastRot = new(0.95f, 0.28f, 0.22f);
     private static readonly Color SicherungRaus = new(0.55f, 0.55f, 0.58f);
 
+    /// <summary>Farbe einer Leitung ohne Verbindung zum Netz (für die Legende).</summary>
+    public static Color OhneNetz => SicherungRaus;
+
     /// <summary>Farbe nach Auslastung (0 = leer, 1 = voll).</summary>
     public static Color Lastfarbe(double auslastung) =>
         auslastung > 1 + 1e-9 ? LastRot : auslastung > 0.7 ? LastGelb : LastGruen;
@@ -96,6 +99,7 @@ public partial class BauAnsicht
             }
             ZeichneLeitung(l, platz, l.Fertig ? 1f : 0.45f, farbe, rand: rand, alle: liste);
         }
+        foreach (var l in liste.Where(l => l.Fertig)) ZeichneSorte(l, liste);
         foreach (var l in tot) ZeichneOffeneEnden(l, liste);
         foreach (var v in LeitungVorschau ?? Array.Empty<Leitung>())
             ZeichneLeitung(v, Spur(liste.Append(v), v), 0.8f,
@@ -104,6 +108,36 @@ public partial class BauAnsicht
         ZeichneStichleitungen();
         ZeichneHausanschluss();
         ZeichneVersorgungsZeichen();
+    }
+
+    /// <summary>
+    /// Norman 30.12.2026 (T-220): Sorte und Auslastung an der Leitung. Ringe je Meter = Stärke der Sorte (Bleirohr keiner,
+    /// verzinkt einer …); passt der Name auf das Stück, steht er mit den Prozent dabei (Strom über, Wasser unter der Leitung).
+    /// </summary>
+    private void ZeichneSorte(Leitung l, IReadOnlyList<Leitung> alle)
+    {
+        var material = Leitungen!.Regeln[l.MaterialId];
+        int platz = Spur(alle, l), stufe = Leitungen.Regeln.Stufe(material);
+        var versatz = Versatz(l, platz);
+        float m = Mass.PixelJeMeter, halb = Leitungsbreite(l) / 2 + 0.5f, ring = 0.05f * m;
+        var hell = Farbe(l.Medium).Lightened(0.75f);
+        for (double i = 0.5; i < l.LaengeMeter; i++)
+            for (int n = 0; n < stufe; n++)
+            {
+                float weg = (float)i * m + (n - (stufe - 1) / 2f) * 2.2f * ring;
+                var p = Mass.ZuPixel(l.Start) + versatz + (l.IstSenkrecht ? new Vector2(0, -weg) : new Vector2(weg, 0));
+                DrawRect(l.IstSenkrecht ? new Rect2(p.X - halb, p.Y - ring / 2, 2 * halb, ring) : new Rect2(p.X - ring / 2, p.Y - halb, ring, 2 * halb), hell);
+            }
+        if (l.IstSenkrecht || platz > 1) return;
+        double last = Versorgung?.Ergebnis(l.Medium).Auslastung.GetValueOrDefault(l.Id) ?? 0;
+        string text = T("{0} · {1:0} % voll", material.Name, Math.Ceiling(last * 100 - 1e-6));
+        const int groesse = 12;
+        int schrift = UiBaukasten.Schrift(groesse);
+        float faktor = Kamera!.Faktor;
+        if (ThemeDB.FallbackFont.GetStringSize(text, HorizontalAlignment.Left, -1, schrift).X + 12 > l.LaengeMeter * m * faktor) return;
+        var mitte = (Mass.ZuPixel(l.Start) + Mass.ZuPixel(l.Ende)) / 2 + versatz;
+        mitte.Y += l.Medium == Medium.Strom ? -halb - 4 / faktor : halb + (schrift + 1) / faktor;
+        Text(mitte, text, groesse, last > 1 + 1e-9 ? LastRot.Lightened(0.35f) : Farbe(l.Medium).Lightened(0.5f));
     }
 
     /// <summary>
@@ -324,8 +358,8 @@ public partial class BauAnsicht
         : a.Start.Y == b.Start.Y && a.Start.X < b.Ende.X && b.Start.X < a.Ende.X;
 
     /// <summary>Stärkere Leitungen sind dicker gezeichnet (Paket Stromnetz): je schwächerem Material derselben Art 35 % mehr.</summary>
-    private float Dicke(Leitung l) => Leitungen is not { } plan ? 1
-        : 1 + 0.35f * plan.Regeln.Materialien.Count(m => m.Kaufbar && m.Medium == l.Medium && m.Kapazitaet < plan.Regeln.Kapazitaet(l));
+    private float Leitungsbreite(Leitung l) => Math.Max(2f, 0.05f * Mass.PixelJeMeter)
+        * (Leitungen is not { } plan ? 1 : 1 + 0.35f * plan.Regeln.Stufe(plan.Regeln[l.MaterialId]));
 
     private void ZeichneLeitung(Leitung l, int platz, float deckkraft, Color? farbe, bool duenn = false, Color? rand = null,
         IReadOnlyList<Leitung>? alle = null)
@@ -340,7 +374,7 @@ public partial class BauAnsicht
         }
         float m = Mass.PixelJeMeter;
         var f = (farbe ?? Farbe(l.Medium)) with { A = deckkraft };
-        float breite = duenn ? Math.Max(1f, 0.03f * m) : Math.Max(2f, 0.05f * m) * Dicke(l);
+        float breite = duenn ? Math.Max(1f, 0.03f * m) : Leitungsbreite(l);
         float randBreite = (rand is null ? 2 : 4) / (Kamera?.Faktor ?? 1);
         DrawLine(a, e, (rand ?? f.Darkened(0.5f)) with { A = deckkraft }, breite + randBreite);
         DrawLine(a, e, f, breite);

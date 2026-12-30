@@ -31,6 +31,9 @@ internal sealed class Werkzeugkontext
     /// <summary>Versorgungsansicht einschalten (Kontextmenue eines Bauteils mit Leitungen).</summary>
     public Action? VersorgungZeigen { get; set; }
 
+    /// <summary>Menü mit den stärkeren Kabeln und Rohren an dieser Stelle öffnen (Werkzeug „Aufwerten“); false = hier liegt keine Leitung.</summary>
+    public Func<Mauspunkt, bool>? LeitungAufwerten { get; set; }
+
     /// <summary>Gewaehltes Material (Id aus dem Katalog).</summary>
     public string Material { get; set; } = "holz";
 

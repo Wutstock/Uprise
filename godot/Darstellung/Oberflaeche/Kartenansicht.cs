@@ -49,6 +49,9 @@ public partial class Kartenansicht : Control
     /// <summary>Platz oben für Kopfleiste und „PAUSE“, unten für die Leiste; rechts beginnen Zoomknöpfe und Tafel unter der Warnkarte.</summary>
     private const float RandOben = 162, RandUnten = 60, KnoepfeOben = 208, TafelOben = 268, Abstand = 16, Rahmen = 8, TippBreite = 460;
 
+    /// <summary>Platz rechts für die Seitenleiste mit Karte, Verwaltung und Forschung (T-216); 0, wenn die Knöpfe unten stehen.</summary>
+    public float Seitenrand { get; set; }
+
     private readonly Umgebungsbild _umgebung = new() { Visible = false };
     private readonly Umgebungstafel _tafel = new() { Visible = false };
     private readonly Dictionary<Kartenstufe, Button> _stufen = new();
@@ -141,12 +144,13 @@ public partial class Kartenansicht : Control
     /// <summary>Das Blatt ist quadratisch; wenn der Platz reicht, in ganzen Bildpunkten, damit die Pixel gleich groß bleiben.</summary>
     private void Anordnen()
     {
-        float platz = Math.Min(Size.Y - RandOben - RandUnten, Size.X - Umgebungstafel.Breite - 5 * Abstand);
+        float platz = Math.Min(Size.Y - RandOben - RandUnten, Size.X - Umgebungstafel.Breite - 5 * Abstand - Seitenrand);
         float blatt = (_welt?.Umgebung.Landschaft.Felder ?? 80) * Kartenbilder.Feld;
         float seite = platz >= blatt ? blatt * Mathf.Floor(platz / blatt) : platz;
         _umgebung.Size = new Vector2(seite, seite);
         float rechts = Size.X - Umgebungstafel.Breite - Abstand;
-        _stufenleiste.Position = new Vector2(rechts, KnoepfeOben);
+        _stufenleiste.Position = new Vector2(rechts, KnoepfeOben); // über der Seitenleiste ist Platz bis zum Rand
+        rechts -= Seitenrand;
         _tafel.Position = new Vector2(rechts, TafelOben);
         // Mitte des freien Platzes; links oben steht am Anfang die Tippkarte.
         _umgebung.Position = new Vector2(Math.Min((TippBreite + rechts - seite) / 2, rechts - seite - 2 * Abstand), RandOben + Rahmen).Round();

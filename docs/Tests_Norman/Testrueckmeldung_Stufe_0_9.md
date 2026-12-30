@@ -45,4 +45,21 @@ T-209 war schon im Code vergeben (Mindestbreite der Forschungsnamen), deshalb ge
 | T-214 | Beim Überfahren auch den Pfad dorthin hervorheben | Der ganze Weg wird rot umrandet, alles andere tritt zurück (Emre, geprüft Felix) | ✅ |
 | T-215 | Elektrik 3 anwählen: fehlende Voraussetzungen automatisch davor einreihen | Umgesetzt (Felix, geprüft Leyla). Die Rückfrage zeigt Reihenfolge und Gesamtpreis. Reicht das Geld nicht für alle, wird nichts eingereiht. Die Warteschlange hat dafür 8 statt 3 Plätze (Annahme Q-2; der längste Weg braucht 5). Prüffälle 220–225 | 🟡 |
 
-Nächste Nummer: T-216, nächste Runde R45.
+## Test 30.12.2026 abends (6 Bilder, Spielstand Motel Abendrot)
+
+Die Bilder zeigen noch die Fassung vor T-210 bis T-215. Die Foto-Bitten 106 bis 108 sind deshalb damit nicht beantwortet und bleiben 🔴. Alles unten gebaut am 30.12.2026.
+
+| Nr. | Was Norman sah oder wünscht | Was wir gemacht haben | Status |
+|---|---|---|---|
+| T-216 | Karte, Verwaltung, Forschung auch rechts, als abgesetzte eigene Gruppe; in den Optionen rechts oder unten wählbar | Dritte Gruppe in der rechten Leiste mit eigenen Bildern. Optionen → Anzeige → „Leiste mit den Knöpfen“ stellt alles zusammen um. Auf der Karte bleiben die drei Knöpfe an derselben Stelle. Die Rubrik „Forschung“ oben heißt jetzt „Im Labor“, sonst gäbe es den Namen zweimal (Emre, geprüft Felix) | ✅ |
+| T-217 | Kontostand steht höher als der Rest der Zeile | Ursache: Zeichen wie ▲ und ★ kommen aus einer anderen Schrift und verschieben ihren Text. Jetzt stehen alle Texte auf einer Linie. Dazu passt die Kopfleiste auch mit dem Trümmer-Knopf wieder ganz ins Bild (Emre, geprüft Felix) | ✅ |
+| T-218 | Balken in Bau- und Forschungsliste soll innerhalb des schwarzen Rahmens voller werden | Neuer Balken: Rahmen außen, Füllung innen, Prozentzahl größer (Emre, geprüft Felix) | ✅ |
+| T-219 | Wasser im Technikraum voll, oben zu wenig; Funken unerklärt; Farben wechseln nach dem Abstellraum | Farben: Der Rand zeigt die Auslastung, vorn 92 %, hinter dem Abstellraum höchstens 42 %. Funken: dünnes Stromkabel mit 101 %. Neu: Legende in der Versorgungsansicht, der Grund steht am Raum („Rohr zu dünn: 220 % voll“), am Technikraum und an den Funken. Prüffälle 226–228, 230 (Felix, geprüft Leyla) | ✅ |
+| T-220 | Nicht erkennbar, welches Rohr wo liegt | Name und Auslastung stehen an der Leitung, wenn der Platz reicht. Ringe zeigen die Sorte: Bleirohr keiner, verzinkt einer, dick zwei, Hauptrohr drei. Prüffall 229 (Emre, geprüft Felix) | ✅ |
+| T-221 | „Aufwerten“ macht scheinbar nichts | Es wirkte nur auf Stützen, Träger und Decken. Jetzt steht es auch unter „Versorgung“: Klick auf Kabel oder Rohr zeigt die stärkeren Sorten mit Preis, für das Stück oder den ganzen Weg (Felix, geprüft Leyla) | ✅ |
+| T-222 | Baumenü: Räume sollen unter „Technik“ laufen, nicht rechts daneben | Gruppen stehen untereinander, die Räume der offenen Gruppe eingerückt in einem dunkleren Feld darunter (Emre, geprüft Felix) | ✅ |
+| T-223 | Blaue Neuigkeiten kaum lesbar | Dunkle Schriftfarben auf dem hellen Grund (Emre, geprüft Felix) | ✅ |
+| T-224 | Gemeinschaftsbad nicht erreichbar, weil der Boden fehlt? | Antwort: indirekt ja. Der eingestürzte Imbiss lag zwischen Treppe und Bad, durch ihn geht niemand (Felix, geprüft Leyla) | ✅ |
+| T-225 | Reparierte Decke sieht schief aus | Auf Normans Wunsch vorerst so gelassen; Norman schickt noch ein Bild mit fertigem Fundament | ⏸ |
+
+Nächste Nummer: T-226, nächste Runde R45.

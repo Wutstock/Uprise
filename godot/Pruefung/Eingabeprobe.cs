@@ -246,6 +246,15 @@ public static class Eingabeprobe
         await WerkzeugKlick(s, Werkzeug.Installationswand);
         await Ziehen(s, (43.2, 0), (43.2, 3));
         Pruefe("Installationswand gebaut", s.Bauwerk.Bauteile.Any(b => b.Art == BauteilArt.Installationswand && b.Start == Punkt.AusMetern(43, 0)));
+        // T-221: „Aufwerten“ in der Gruppe Versorgung wirkt auf Kabel und Rohre.
+        await WerkzeugKlick(s, Werkzeug.Stromkabel);
+        await Klick(s, s.Ui.Leiste.KnopfMitte(Werkzeug.Aufwerten));
+        Pruefe("„Aufwerten“ steht auch unter Versorgung, die Ansicht und ihre Legende bleiben an", s.Ui.Leiste.Gruppe == Baugruppe.Versorgung && s.VersorgungAn && s.Ui.Versorgungslegende.Visible);
+        await Klick(s, s.ZuBildschirm(42, 3.1));
+        Pruefe("Klick auf das Kabel bietet die stärkeren Sorten an", s.Ui.Kontextmenue.Visible && s.Ui.Kontextmenue.Titel.StartsWith("Kupferkabel")
+            && s.Ui.Kontextmenue.Texte.Any(t => t.StartsWith("Aufwerten: Kupferkabel dick")));
+        await Klick(s, s.Ui.Kontextmenue.EintragMitte("Aufwerten: Kupferkabel dick"));
+        Pruefe("Das Kabel ist danach dick", s.Welt.Leitungen.Alle.Any(l => l.MaterialId == "kupfer_dick"));
         // 19c. Teil E: Rechtsklick schliesst erst die Gruppe (Ansicht zurueck auf Normal); die Decke mit Kabel bietet die
         // Versorgungsansicht an; dort hat das Kabel ein eigenes Kontextmenue mit Info und Entfernen.
         await Rechtsklick(s, s.ZuBildschirm(42, 3.1));
@@ -434,6 +443,7 @@ public static class Eingabeprobe
         await Bild(s, 3);
         Pruefe("Leiste unten: Icons und Einträge in der Hauptleiste, keine Klappe rechts", s.Ui.Leiste.BauenSichtbar && !s.Ui.Leiste.Klappe.Visible
             && s.Ui.Leiste.GruppeMitte(Baugruppe.Raeume).Y > s.Ui.Leiste.GetGlobalRect().Position.Y);
+        Pruefe("Leiste unten: auch Karte, Verwaltung, Forschung stehen wieder unten rechts (T-216)", s.Ui.Leiste.KarteMitte.Y > s.Ui.Leiste.GetGlobalRect().Position.Y);
         await Taste(s, Key.F2);
         s.Ui.LeisteSetzen(true);
         await Bild(s, 3);
@@ -475,6 +485,12 @@ public static class Eingabeprobe
             s.Ui.Leiste.Gruppe == Baugruppe.Raeume && s.Ui.Leiste.HatRaumart(Uprise.Core.Welt.Raumkatalog.Gaestezimmer)
             && !s.Ui.Leiste.RaumartSichtbar(Uprise.Core.Welt.Raumkatalog.Gaestezimmer) && s.Ui.Leiste.RaumartSichtbar("rezeption")
             && !s.Ui.Leiste.HatRaumart("zimmer_einfach") && s.RasterAn);
+        await Klick(s, s.Ui.Leiste.RaumgruppeMitte("technikraum"));
+        await Bild(s, 2);
+        Pruefe("Gruppe „Technik“: die Räume stehen eingerückt darunter, nicht rechts daneben (T-222)", s.Ui.Leiste.RaumartSichtbar("technikraum")
+            && s.Ui.Leiste.RaumartMitte("technikraum").Y > s.Ui.Leiste.RaumgruppeKopf("technikraum").End.Y);
+        await Klick(s, s.Ui.Leiste.RaumgruppeMitte("rezeption"));
+        Pruefe("Kopfzeile: alle Texte auf einer Grundlinie (T-217)", s.Ui.Grundlinien.Max() - s.Ui.Grundlinien.Min() <= 1);
         await Ziehen(s, (1, 4), (4, 4));
         Pruefe("Imbiss mit 3 m ist zu schmal: Rahmen rot, kein Fenster", !s.Ui.Raumfenster.Visible && s.Welt.Raumplan.Anzahl == 5);
         await Ziehen(s, (1, 4), (5, 4));
@@ -730,8 +746,12 @@ public static class Eingabeprobe
             && s.Welt.Kasse.Buchungen.Any(b => b.Betrag == -400));
         await Taste(s, Key.Escape);
         Pruefe("Esc führt von der Karte zurück zum Turm", !s.Ui.Karte.Visible && s.Ui.Leiste.GruppeSichtbar(Baugruppe.Raeume) && !s.Ui.Pausemenue.Visible);
-        await Klick(s, s.Ui.Leiste.KarteMitte);
-        Pruefe("Knopf „Karte“ unten rechts öffnet die Karte, „Turm“ bleibt dort sichtbar", s.Ui.Karte.Visible && s.Ui.Leiste.KarteMitte.Y > 0);
+        var karteVorher = s.Ui.Leiste.KarteMitte;
+        Pruefe("Karte, Verwaltung, Forschung stehen rechts als eigene Gruppe unter dem Baumenü (T-216)", s.Ui.Seitenleiste.GetGlobalRect().HasPoint(karteVorher)
+            && karteVorher.Y > s.Ui.Leiste.GruppeMitte(Baugruppe.Deko).Y + 44);
+        await Klick(s, karteVorher);
+        Pruefe("Knopf „Karte“ rechts öffnet die Karte, „Turm“ steht danach an derselben Stelle (T-216)", s.Ui.Karte.Visible && s.Ui.Leiste.Ebenenspalte.IsVisibleInTree()
+            && s.Ui.Leiste.KarteMitte.DistanceTo(karteVorher) < 3);
         // Karte der Umgebung (Norman R43, 26.12.2026): Mausrad zoomt hinaus, Klick in den Nebel, Ausflug losschicken.
         var karte = s.Ui.Karte;
         await Senden(s, new InputEventMouseButton { ButtonIndex = MouseButton.WheelDown, Pressed = true, Position = new Vector2(800, 600), GlobalPosition = new Vector2(800, 600) });
@@ -915,7 +935,7 @@ public static class Eingabeprobe
         // T-94: kurze Meldungen hinter dem ℹ-Knopf; Klick öffnet die Liste darunter, Rechtsklick löscht alle.
         s.Ui.Verwaltung.Schliessen();
         s.Ui.Infos.AlleLoeschen();
-        s.Ui.Infos.Melden("Probe: Gast zieht weiter", UiBaukasten.Warngelb);
+        s.Ui.Infos.Melden("Probe: Gast zieht weiter", UiBaukasten.Warnung);
         await Bild(s);
         Pruefe("ℹ-Knopf erscheint mit „ℹ 1“ (T-94)", s.Ui.Infos.Knopf.Visible && s.Ui.Infos.Anzahl == 1);
         await Klick(s, s.Ui.Infos.KnopfMitte);

@@ -56,7 +56,7 @@ public sealed class Versorgungsauskunft
             double leistung = _versorgung.Erzeugung(r, m);
             string mehr = m.Menge(leistung);
             return _versorgung.Angeschlossen(r, m)
-                ? T("Liefert ✔ {0} ins Netz ({1:0.#} € am Tag)", mehr, _versorgung.Erzeugerkosten(r, m))
+                ? T("Liefert ✔ {0} ins Netz ({1:0.#} € am Tag)", mehr, _versorgung.Erzeugerkosten(r, m)) + Engpasshinweis(m)
                 : T("Liefert ✘ nichts: nicht angeschlossen. Eine Leitung bis an den Raum ziehen.");
         }
         double bedarf = _versorgung.Bedarf(r, m);
@@ -68,13 +68,18 @@ public sealed class Versorgungsauskunft
             return T("{0}: ✘ Leitung liegt, hat aber keine Verbindung zum Netz (braucht {1}). Die Lücke zeigt die Versorgungsansicht mit roten Punkten.", name, menge);
         if (!_versorgung.Angeschlossen(r, m)) return T("{0}: ✘ kein Anschluss (braucht {1})", name, menge);
         double anteil = _versorgung.Anteil(r, m);
-        if (anteil <= 0) return T("{0}: ✘ Sicherung raus (braucht {1})", name, menge);
+        if (anteil <= 0) return T("{0}: ✘ kommt nicht an (braucht {1}) – {2}", name, menge, _versorgung.ZuWenigWeil(r, m));
         if (anteil < 1 - 1e-9)
             return m == Medium.Wasser && _versorgung.HatWasser(r)
-                ? T("{0}: ~ tröpfelt ({1:0} % von {2})", name, anteil * 100, menge)
-                : T("{0}: ✘ zu wenig ({1:0} % von {2})", name, anteil * 100, menge);
+                ? T("{0}: ~ tröpfelt ({1:0} % von {2}) – {3}", name, anteil * 100, menge, _versorgung.ZuWenigWeil(r, m))
+                : T("{0}: ✘ zu wenig ({1:0} % von {2}) – {3}", name, anteil * 100, menge, _versorgung.ZuWenigWeil(r, m));
         return T("{0}: ✔ {1}", name, menge);
     }
+
+    /// <summary>Der Raum liefert genug, aber unterwegs klemmt es: eigene Zeile, damit „voll“ und „oben zu wenig“ zusammenpassen (T-219).</summary>
+    private string Engpasshinweis(Medium m) => Engpass.ImNetz(_versorgung.Ergebnis(m)) is { } eng && _leitungen.Finde(eng.LeitungId) is { } l
+        ? "\n  " + T("Aber: {0} unterwegs ist zu dünn ({1} % voll), dahinter kommt zu wenig an.", _leitungen.Regeln[l.MaterialId].Name, eng.Prozent)
+        : "";
 
     private string Waerme(Raum r, Jahreszeit jetzt)
     {

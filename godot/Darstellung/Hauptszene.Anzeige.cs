@@ -39,7 +39,7 @@ public partial class Hauptszene
                 ? T("{0} zieht ein: {1}", gast is null ? T("Gast") : _welt.Gaeste.Regeln.Klasse(gast.KlasseId).Name, zimmer)
                 : T("Gast reist ab: {0}", zimmer);
             int hoehe = _welt.Raumplan.Katalog.RaumhoeheM;
-            _ui.Infos.Melden((b.Ankunft ? "→ " : "← ") + text, b.Ankunft ? UiBaukasten.Okgruen : new Color("c8c8c8"),
+            _ui.Infos.Melden((b.Ankunft ? "→ " : "← ") + text, b.Ankunft ? UiBaukasten.Gut : UiBaukasten.Textblass,
                 (raum.VonM + raum.BisM) / 2.0, raum.BodenM(hoehe) + hoehe / 2.0);
         }
         // Weitergezogene Gäste: kurze Meldung, verschwindet von selbst (Norman 10.12.2026, T-94).
@@ -50,10 +50,10 @@ public partial class Hauptszene
                 // T-114: welches Zimmer er wollte und was er zahlen würde; Klick springt hin (Preis anpassen).
                 int h = _welt.Raumplan.Katalog.RaumhoeheM;
                 _ui.Infos.Melden(T("✗ {0} zieht weiter: zu teuer – wollte {1} für {2}, zahlt höchstens {3}", w.Klasse,
-                    _welt.Raumplan.Katalog[z.ArtId].Name, Mass.Euro(preis), Mass.Euro(max)), UiBaukasten.Warngelb,
+                    _welt.Raumplan.Katalog[z.ArtId].Name, Mass.Euro(preis), Mass.Euro(max)), UiBaukasten.Warnung,
                     (z.VonM + z.BisM) / 2.0, z.BodenM(h) + h / 2.0);
             }
-            else _ui.Infos.Melden(T("✗ {0} zieht weiter: {1}", w.Klasse, w.Grund), UiBaukasten.Warngelb);
+            else _ui.Infos.Melden(T("✗ {0} zieht weiter: {1}", w.Klasse, w.Grund), UiBaukasten.Warnung);
         }
         double jetzt = _welt.Bauwerk.Spielminuten;
         _ui.Infos.Weiter(Math.Max(0, jetzt - _infoMinute));

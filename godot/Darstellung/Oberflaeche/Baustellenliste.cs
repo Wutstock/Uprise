@@ -13,7 +13,7 @@ public partial class Baustellenliste : PanelContainer
 {
     private readonly VBoxContainer _zeilen = new();
     private readonly Dictionary<int, Label> _texte = new();
-    private readonly Dictionary<int, ProgressBar> _balken = new();
+    private readonly Dictionary<int, Fortschrittsbalken> _balken = new();
     private readonly Dictionary<int, Button> _abbrechen = new();
     private readonly List<Ziehzeile> _ziehzeilen = new();
     private List<int> _ids = new();
@@ -65,7 +65,7 @@ public partial class Baustellenliste : PanelContainer
             // T-121: Was gerade gebaut wird, steht vorn (▶), damit es nicht im „…“ verschwindet.
             text.Text = (inArbeit.Contains(a.Id) ? "▶ " : "⏸ ")
                 + T("{0} · {1} · noch {2}", a.Titel, Mass.Prozent(a.Fortschritt), Mass.Bauzeit(a.RestStunden, 0));
-            if (_balken.TryGetValue(a.Id, out var b)) b.Value = a.Fortschritt * 100;
+            if (_balken.TryGetValue(a.Id, out var b)) b.Anteil = a.Fortschritt;
             text.TooltipText = text.Text + (inArbeit.Contains(a.Id) ? T("\nWird gerade gebaut.") : T("\nWartet, bis die Aufträge darüber fertig sind."));
         }
     }
@@ -102,12 +102,7 @@ public partial class Baustellenliste : PanelContainer
                 () => Abbrechen?.Invoke(id));
             zeile.AddChild(text);
             // T-151 (Normans Test 0.7b): Fortschritt als kleines Schauglas mit Zahl, immer sichtbar, auch wenn der Text gekürzt ist.
-            var balken = new ProgressBar
-            {
-                CustomMinimumSize = new Vector2(44, 14), SizeFlagsVertical = SizeFlags.ShrinkCenter, MaxValue = 100,
-                ShowPercentage = true, MouseFilter = MouseFilterEnum.Pass,
-            };
-            balken.AddThemeFontSizeOverride("font_size", 10);
+            var balken = new Fortschrittsbalken(new Vector2(48, 16), mitZahl: true);
             zeile.AddChild(balken);
             _balken[id] = balken;
             zeile.PfeileAnhaengen(firma.Auftraege.Count); // T-87

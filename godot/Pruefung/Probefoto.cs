@@ -224,6 +224,7 @@ public static class Probefoto
             szene.Ui.Karte.StufeSetzen(umgebung[0] == "region" ? Kartenansicht.Kartenstufe.Region : Kartenansicht.Kartenstufe.Nachbarschaft);
             if (args.Contains("--anbinden") && szene.Welt.Umgebung.Bekannte.LastOrDefault(o => o.Art == Uprise.Core.Umgebung.Ortsart.Stadt) is { } stadt) szene.Ui.Karte.OrtWaehlen(stadt);
         }
+        if (args.FirstOrDefault(a => a.StartsWith("--raumart="))?["--raumart=".Length..] is { } raumart) szene.Ui.Leiste.WaehleRaumart(raumart);
         if (args.Contains("--schweben")) // T-74: Anzeigen über Räumen
             foreach (var r in szene.Welt.Raumplan.Raeume.Take(3))
                 szene.Welt.Kasse.Buchen(Uprise.Core.Geld.Buchungsgruppe.Zimmer, "Probe", r.Id % 2 == 0 ? 85 : -12, r.Id);
@@ -290,6 +291,25 @@ public static class Probefoto
             await szene.ToSignal(szene.GetTree().CreateTimer(1.2), SceneTreeTimer.SignalName.Timeout);
         for (int i = 0; i < 5; i++)
             await szene.ToSignal(szene.GetTree(), SceneTree.SignalName.ProcessFrame);
+        if (OS.GetCmdlineUserArgs().Contains("--neuigkeiten")) // T-223: Liste hinter dem Brief, alle Farben
+        {
+            szene.Ui.Infos.Melden("→ Handwerker zieht ein: Zimmer Einfach", UiBaukasten.Gut, 1, 1);
+            szene.Ui.Infos.Melden("← Gast reist ab: Zimmer Standard", UiBaukasten.Textblass, 1, 1);
+            szene.Ui.Infos.Melden("✗ Familie zieht weiter: kein Zimmer frei", UiBaukasten.Warnung);
+            szene.Ui.Infos.Melden("Elektrik 1 ist erforscht", Infoanzeige.Nachricht);
+            szene.Ui.Infos.Umschalten();
+            await szene.ToSignal(szene.GetTree(), SceneTree.SignalName.ProcessFrame);
+            await szene.ToSignal(szene.GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        if (szene.Ui.Karte.Visible) // erst jetzt steht die Seitenleiste an ihrem Platz: Karte wie im Spiel noch einmal öffnen
+        {
+            var stufe = szene.Ui.Karte.Stufe;
+            szene.Ui.KarteZeigen(szene.Welt, false);
+            for (int i = 0; i < 3; i++) await szene.ToSignal(szene.GetTree(), SceneTree.SignalName.ProcessFrame);
+            szene.Ui.KarteZeigen(szene.Welt, true);
+            szene.Ui.Karte.StufeSetzen(stufe);
+            for (int i = 0; i < 3; i++) await szene.ToSignal(szene.GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
         await szene.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         var bild = szene.GetViewport().GetTexture().GetImage();
         bild.SavePng(pfad);
