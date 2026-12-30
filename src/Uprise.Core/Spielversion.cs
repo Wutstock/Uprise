@@ -2,14 +2,17 @@
 
 namespace Uprise.Core;
 
-/// <summary>Welche Spielversion läuft (Norman 22.12.2026: im Esc-Menü anzeigen). Die Stufe steht in Daten/version.json,
+/// <summary>Welche Spielversion läuft (Norman 22.12.2026: im Esc-Menü anzeigen). Die Nummer steht nur in Daten/version.json (Regel: docs/Versionen.md),
 /// Buildnummer, Datum und Commit schreibt der Exe-Bau in Daten/build.json. Ohne build.json ist es ein Entwicklerstand.</summary>
-public sealed record Spielversion(string Stufe, int? Build = null, string? Datum = null, string? Commit = null)
+public sealed record Spielversion(string Nummer, int? Build = null, string? Datum = null, string? Commit = null)
 {
-    /// <summary>Kurzer Text für das Menü, z. B. „Version 0.9 · Build 812 vom 22.12.2026 (a1b2c3d)“.</summary>
+    /// <summary>Kurzer Text für das Menü, z. B. „Version 0.9.1 · Build 812 vom 22.12.2026 (a1b2c3d)“.</summary>
     public string Text => Build is int b
-        ? T("Version {0} · Build {1} vom {2} ({3})", Stufe, b, Datum ?? "?", Commit ?? "?")
-        : T("Version {0} · Entwicklerstand", Stufe);
+        ? T("Version {0} · Build {1} vom {2} ({3})", Nummer, b, Datum ?? "?", Commit ?? "?")
+        : T("Version {0} · Entwicklerstand", Nummer);
+
+    /// <summary>Nummer in der Windows-Schreibweise für die Exe: „0.10.0-beta“ wird „0.10.0.0“.</summary>
+    public string Exenummer => Nummer.Split('-')[0] + ".0";
 
     /// <summary>Liest die eingebauten Dateien; build.json darf fehlen.</summary>
     public static Spielversion Aktuell()
@@ -22,9 +25,9 @@ public sealed record Spielversion(string Stufe, int? Build = null, string? Datum
     }
 
     public static Spielversion Lesen(VersionDto v, BuildDto? b) =>
-        new(v.Stufe ?? "?", b?.Build, b?.Datum, b?.Commit);
+        new(v.Nummer ?? "?", b?.Build, b?.Datum, b?.Commit);
 
-    public sealed class VersionDto { public string? Stufe { get; set; } }
+    public sealed class VersionDto { public string? Nummer { get; set; } }
 
     public sealed class BuildDto
     {

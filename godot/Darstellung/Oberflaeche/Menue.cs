@@ -51,6 +51,16 @@ public abstract partial class Menue : Control
     /// <summary>Beliebiges Element in die Spalte haengen (z. B. eine Auswahl).</summary>
     protected void Hinzufuegen(Control c) => _spalte.AddChild(c);
 
+    /// <summary>Spielversion klein unten ins Menü (Norman 22. und 30.12.2026); die Nummer kommt aus version.json.</summary>
+    protected Label Versionszeile()
+    {
+        var l = new Label { Text = Uprise.Core.Spielversion.Aktuell().Text, HorizontalAlignment = HorizontalAlignment.Center };
+        SchriftSetzen(l, 13);
+        l.AddThemeColorOverride("font_color", Textblass);
+        _spalte.AddChild(l);
+        return l;
+    }
+
     /// <summary>Fuer die Eingabeprobe: Mitte eines Knopfs.</summary>
     internal static Vector2 Mitte(Button k) => k.GetGlobalRect().GetCenter();
 }
