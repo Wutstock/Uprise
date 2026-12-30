@@ -14,11 +14,12 @@ namespace Uprise.Darstellung;
 public partial class Seitenleiste : PanelContainer
 {
     /// <summary>Breite der Leiste in Bildschirmpixeln (die Übersicht klappt links daneben aus).</summary>
-    public const float Breite = 56;
+    public const float Breite = 154;
 
     /// <summary>Oberkante ohne Turmübersicht (Sandkasten, Karte); sonst steht die Leiste unter ihr (<see cref="Oberflaeche"/>).</summary>
     public const float Oben = Turmuebersicht.Oben;
 
+    private const float Knopfbreite = 134;
     private const double Takt = 0.5;
     private readonly Seitenuebersicht _seite;
     private readonly List<Button> _rubriken = new();
@@ -29,8 +30,8 @@ public partial class Seitenleiste : PanelContainer
 
     private static readonly (string Name, string Tipp)[] Rubriken =
     {
-        (T("Wird gebaut"), T("Wird gebaut: die Bauliste mit Fortschritt (Klick klappt sie aus oder zu)")),
-        (T("Wird geforscht"), T("Wird geforscht: die Forschungsschlange (Klick klappt sie aus oder zu)")),
+        (T("Im Bau"), T("Wird gebaut: die Bauliste mit Fortschritt (Klick klappt sie aus oder zu)")),
+        (T("Forschung"), T("Wird geforscht: die Forschungsschlange (Klick klappt sie aus oder zu)")),
         (T("Personal"), T("Personal: wer gerade arbeitet (Klick klappt es aus oder zu)")),
     };
 
@@ -50,7 +51,7 @@ public partial class Seitenleiste : PanelContainer
         for (int i = 0; i < Rubriken.Length; i++)
         {
             int rubrik = i;
-            var k = Symbolknopf(Leistenbilder.Bild(i), Rubriken[i].Tipp, () => { _seite.Rubrik(rubrik); Auffrischen(); });
+            var k = Symbolknopf(Leistenbilder.Bild(i), Rubriken[i].Name, Rubriken[i].Tipp, () => { _seite.Rubrik(rubrik); Auffrischen(); });
             k.ToggleMode = true;
             _rubriken.Add(k);
             spalte.AddChild(k);
@@ -70,15 +71,18 @@ public partial class Seitenleiste : PanelContainer
         Auffrischen();
     }
 
-    /// <summary>Quadratischer Knopf nur mit Icon; der Name steht im Tipp.</summary>
-    public static Button Symbolknopf(Texture2D? bild, string tipp, Action gedrueckt)
+    /// <summary>Knopf mit Icon und Namen daneben (Norman 30.12.2026: Icons allein erklären sich nicht von selbst).</summary>
+    public static Button Symbolknopf(Texture2D? bild, string name, string tipp, Action gedrueckt)
     {
-        var k = Knopf("", tipp, gedrueckt);
+        var k = Knopf(name, tipp, gedrueckt);
         k.Icon = bild;
         k.ExpandIcon = true;
-        k.IconAlignment = HorizontalAlignment.Center;
+        k.Alignment = HorizontalAlignment.Left;
+        k.AddThemeConstantOverride("icon_max_width", 30);
+        k.AddThemeConstantOverride("h_separation", 8);
+        SchriftSetzen(k, 13);
         k.TextureFilter = TextureFilterEnum.Nearest;
-        k.CustomMinimumSize = new Vector2(44, 44);
+        k.CustomMinimumSize = new Vector2(Knopfbreite, 40);
         return k;
     }
 

@@ -226,6 +226,9 @@ public sealed class Bauwerk
         if (auflagerPruefen)
         {
             var liste = _bauteile.Values.ToList();
+            if (Tragpruefung.ZuKurz(neu, liste))
+                return Pruefergebnis.Nein(T("Zu kurz: Eine {0} ist mindestens {1} m hoch. Kürzer geht nur genau zwischen zwei Trägern oder Decken.",
+                    Bauteil.ArtName(art), Tragpruefung.MindesthoeheMeter));
             var stehend = Tragpruefung.StehendeBauteile(liste);
             if (!Tragpruefung.Steht(neu, liste, stehend, out var grund))
                 return Pruefergebnis.Nein(T("Hängt in der Luft: {0}", grund));

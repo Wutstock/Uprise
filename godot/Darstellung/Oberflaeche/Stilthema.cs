@@ -26,6 +26,7 @@ internal static class Stilthema
     public static readonly Oberflaechenstil Stil = Stilkatalog.Laden().Waehle();
     private static readonly Stilfarben F = Stil.Farben!;
 
+    public static Color Seitenfarbe => new(F.Seite);
     public static Color Text => new(F.Text);
     public static Color TextBlass => new(F.TextBlass);
     public static Color Gut => new(F.Gut);
@@ -118,7 +119,7 @@ internal static class Stilthema
             t.SetColor("font_pressed_color", typ, Text);
             t.SetColor("font_hover_pressed_color", typ, Text);
             t.SetColor("font_focus_color", typ, Text);
-            t.SetColor("font_disabled_color", typ, new Color("8f7c5e"));
+            t.SetColor("font_disabled_color", typ, TextBlass);
             t.SetColor("icon_normal_color", typ, Colors.White);
         }
 
@@ -132,7 +133,7 @@ internal static class Stilthema
             t.SetColor("font_selected_color", typ, Text);
             t.SetColor("font_unselected_color", typ, Text);
             t.SetColor("font_hovered_color", typ, Text);
-            t.SetColor("font_disabled_color", typ, new Color("8f7c5e"));
+            t.SetColor("font_disabled_color", typ, TextBlass);
         }
         t.SetStylebox("panel", "TabContainer", new StyleBoxEmpty { ContentMarginTop = 6 });
 

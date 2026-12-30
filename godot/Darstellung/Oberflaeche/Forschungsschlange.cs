@@ -36,7 +36,8 @@ public partial class Forschungsschlange : VBoxContainer
     {
         var ids = w.Forschung.Schlange.ToList();
         var texte = ids.Select(id => Forschungsfenster.Stand(w, w.Forschung.Regeln.Finde(id)!)).ToList();
-        string jetzt = string.Join("\n", texte);
+        var kurz = ids.Select(id => Kurz(w, id)).ToList();
+        string jetzt = string.Join("\n", texte.Concat(kurz));
         if (jetzt == _zuletzt) return;
         _zuletzt = jetzt;
         foreach (var c in GetChildren())
@@ -45,15 +46,20 @@ public partial class Forschungsschlange : VBoxContainer
             c.QueueFree();
         }
         _ziehzeilen.Clear();
+        if (_mitTitel)
+            AddChild(new Label
+            {
+                Text = ids.Count == 0 ? T("Reihenfolge: noch nichts eingereiht.\nEin Klick auf eine Forschung reiht sie ein.")
+                    : ids.Count > 1 ? T("Reihenfolge (zum Umsortieren ziehen):") : T("Reihenfolge:"),
+            });
         if (ids.Count == 0) return;
-        if (_mitTitel) AddChild(new Label { Text = ids.Count > 1 ? T("Warteschlange (zum Umsortieren ziehen):") : T("Warteschlange:") });
         for (int i = 0; i < ids.Count; i++)
         {
             var p = w.Forschung.Regeln.Finde(ids[i])!;
             var zeile = new Ziehzeile { Liste = "forschung", Platz = i, Vorschau = p.Name };
             var text = new Label
             {
-                Text = T("{0}. {1}", i + 1, texte[i]), MouseFilter = MouseFilterEnum.Pass, SizeFlagsHorizontal = SizeFlags.ExpandFill,
+                Text = T("{0}. {1}", i + 1, kurz[i]), MouseFilter = MouseFilterEnum.Pass, SizeFlagsHorizontal = SizeFlags.ExpandFill,
                 CustomMinimumSize = new Vector2(150, 0), // T-209: ohne Mindestbreite blieb vom Namen nur „1. S“
                 ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis, TooltipText = texte[i],
             };
@@ -72,6 +78,13 @@ public partial class Forschungsschlange : VBoxContainer
             _ziehzeilen.Add(zeile);
             AddChild(zeile);
         }
+    }
+
+    /// <summary>„Elektrik 1 · noch 4 Tage“: Name und wann sie fertig ist, der Rest steht im Tipp.</summary>
+    private static string Kurz(Spielwelt w, string id)
+    {
+        string name = w.Forschung.Regeln.Finde(id)!.Name;
+        return w.Forschung.TageBisFertig(id, w.Forschungsrate) is { } tage ? T("{0} · fertig in {1:0} Tagen", name, tage) : name;
     }
 
     /// <summary>Eingabeprobe: Zeile <paramref name="von"/> auf Platz <paramref name="nach"/> legen.</summary>

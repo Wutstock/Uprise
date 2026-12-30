@@ -42,6 +42,24 @@ public static class Forschungsbaum
         return (felder, baender);
     }
 
+    /// <summary>
+    /// Der Weg zu einer Forschung (Norman 30.12.2026): alle Voraussetzungen, auch die der Voraussetzungen, in der Reihenfolge,
+    /// in der man sie erforschen muss; am Ende die Forschung selbst.
+    /// </summary>
+    public static IReadOnlyList<Forschungsprojekt> Pfad(Forschungsregeln regeln, string id)
+    {
+        var weg = new List<Forschungsprojekt>();
+        var gesehen = new HashSet<string>();
+        void Gehen(string x)
+        {
+            if (!gesehen.Add(x) || regeln.Finde(x) is not { } p) return;
+            foreach (var v in p.Voraussetzungen) Gehen(v);
+            weg.Add(p);
+        }
+        Gehen(id);
+        return weg;
+    }
+
     public static IReadOnlyList<Baumfeld> Anordnen(IReadOnlyList<Forschungsprojekt> projekte)
     {
         var nachId = projekte.ToDictionary(p => p.Id);

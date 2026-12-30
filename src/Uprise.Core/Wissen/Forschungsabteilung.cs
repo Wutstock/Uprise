@@ -5,7 +5,7 @@ using Uprise.Core.Versagen;
 namespace Uprise.Core.Wissen;
 
 /// <summary>
-/// Forschung (Bauplan 0.4, Abschnitt 12; Zahlenpaket 11; UI-Konzept 9): eine Warteschlange mit 3 Plaetzen, die erste laeuft.
+/// Forschung (Bauplan 0.4, Abschnitt 12; Zahlenpaket 11; UI-Konzept 9): eine Warteschlange, die erste laeuft.
 /// Geld wird beim Einreihen bezahlt. Punkte kommen stündlich (Forschungstakt) (Grundforschung und Planungsbuero, von der Spielwelt
 /// gerechnet) und durch Uebung: je 100 m verbautes Holz +5 Punkte auf Mauerwerk, hoechstens die Haelfte der Kosten.
 /// </summary>
@@ -93,6 +93,34 @@ public sealed class Forschungsabteilung
         return true;
     }
 
+    /// <summary>Was für diese Forschung noch einzureihen ist, in der richtigen Reihenfolge: fehlende Voraussetzungen, dann sie selbst.</summary>
+    public IReadOnlyList<Forschungsprojekt> FehlenderPfad(string id) =>
+        Forschungsbaum.Pfad(Regeln, id).Where(p => !Erforscht(p.Id) && !_schlange.Contains(p.Id)).ToList();
+
+    /// <summary>Warum die Forschung samt fehlender Voraussetzungen nicht eingereiht werden kann; null = geht.</summary>
+    public string? GrundMitPfad(string id)
+    {
+        var pfad = FehlenderPfad(id);
+        if (pfad.Count <= 1) return Grund(id);
+        int frei = Regeln.Warteschlange - _schlange.Count;
+        if (pfad.Count > frei)
+            return T("Zu wenig Platz in der Warteschlange: {0} Forschungen nötig, {1} Plätze frei.", pfad.Count, Math.Max(0, frei));
+        return _kasse.Grund(pfad.Sum(p => p.Euro));
+    }
+
+    /// <summary>
+    /// Einreihen samt allen fehlenden Voraussetzungen davor (Norman 30.12.2026). Ganz oder gar nicht: Reichen Geld oder Plätze
+    /// nicht für alle, passiert nichts.
+    /// </summary>
+    public bool EinreihenMitPfad(string id, out string? grund)
+    {
+        grund = GrundMitPfad(id);
+        if (grund is not null) return false;
+        foreach (var p in FehlenderPfad(id))
+            if (!Einreihen(p.Id, out grund)) return false;
+        return true;
+    }
+
     /// <summary>
     /// Reihenfolge der Warteschlange aendern (Norman 09.12.2026, T-46). Punkte und Uebung bleiben beim Projekt; was ein
     /// anderes Projekt der Schlange voraussetzt, bleibt davor.
@@ -117,18 +145,24 @@ public sealed class Forschungsabteilung
         return true;
     }
 
+    /// <summary>Was beim Abbrechen aus der Warteschlange fliegt: die Forschung selbst und alles Eingereihte, das sie braucht.</summary>
+    public IReadOnlyList<Forschungsprojekt> FliegtRaus(string id)
+    {
+        if (!_schlange.Contains(id)) return Array.Empty<Forschungsprojekt>();
+        var weg = new List<string> { id };
+        foreach (var andere in _schlange)
+            if (Regeln.Finde(andere)!.Voraussetzungen.Any(weg.Contains)) weg.Add(andere);
+        return weg.Select(w => Regeln.Finde(w)!).ToList();
+    }
+
     /// <summary>Aus der Warteschlange nehmen. Das Geld kommt voll zurück, die Punkte bleiben erhalten (Annahme F-A4).
     /// Was eine noch eingereihte Forschung voraussetzt, fliegt mit raus.</summary>
     public bool Abbrechen(string id)
     {
         if (!_schlange.Contains(id)) return false;
-        var weg = new List<string> { id };
-        foreach (var andere in _schlange.ToList())
-            if (Regeln.Finde(andere)!.Voraussetzungen.Any(weg.Contains)) weg.Add(andere);
-        foreach (var w in weg)
+        foreach (var p in FliegtRaus(id))
         {
-            _schlange.Remove(w);
-            var p = Regeln.Finde(w)!;
+            _schlange.Remove(p.Id);
             _kasse.Buchen(Buchungsgruppe.Forschung, T("Forschung abgebrochen: {0}", p.Name), p.Euro);
         }
         Geaendert?.Invoke();

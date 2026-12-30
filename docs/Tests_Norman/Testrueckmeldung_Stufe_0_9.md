@@ -32,4 +32,17 @@ Emre hat alle Bilder mit dieser Liste und der Foto-Checkliste abgeglichen, Leyla
 | T-207 | Forschungen nicht einfach per Klick starten und beenden, sondern mit Rückfrage | Umgesetzt (Emre, geprüft Felix): „Forschung starten?“ mit Preis bzw. „Forschung abbrechen?“ mit Hinweis, dass der Fortschritt verloren geht | ✅ |
 | T-208 | (Bilder 1 und 4) Name in der Forschungsschlange zu „1.S“ abgeschnitten; Erstattung abgebrochener Forschung als Ertrag | Umgesetzt (Felix, geprüft Emre): Name hat feste Breite. In den Finanzen mindert eine Erstattung nur die Forschungskosten und ist kein Ertrag mehr | ✅ |
 
-Nächste Nummer: T-209, nächste Runde R29.
+## Test 30.12.2026 (2 Bilder, Spielstand Motel Abendrot)
+
+T-209 war schon im Code vergeben (Mindestbreite der Forschungsnamen), deshalb geht es mit T-210 weiter.
+
+| Nr. | Was Norman sah oder wünscht | Was wir gemacht haben | Status |
+|---|---|---|---|
+| T-210 | Träger nachträglich unter die Decke gezogen: keine Wirkung auf die Stabilität. Der Träger allein sollte reichen | Ursache (Felix): Der Träger lag 0,5 m unter der Deckenlinie, also an der sichtbaren Unterkante. Die Statik kannte diese Berührung nicht. Neu: Ein Träger direkt unter der Decke ist mit ihr verschraubt und trägt mit. In Normans Spielstand sinken die beiden Zimmer von 102 und 103 % auf 72 %, der Träger selbst liegt bei 52–53 %. Die kurze Stütze dazwischen ist nicht mehr nötig. Prüffälle 216–218 (geprüft Leyla) | ✅ |
+| T-211 | Stützen lassen sich nur ein paar Pixel hoch bauen | Stützen und Wände sind mindestens 1 m hoch (Annahme Q-1). Kürzer geht es nur genau zwischen zwei Trägern oder Decken. Alte Spielstände bleiben, wie sie sind. Prüffall 219 (Felix, geprüft Leyla) | 🟡 |
+| T-212 | Menüs rechts: zu wenig Kontrast, Symbole nicht selbsterklärend (Werkzeuge, Schilder); Schilder unter „Deko“ | Name steht neben jedem Symbol, dunkle Kontur um jedes Bild, neue Bilder für Werkzeuge (Hammer und Schraubenschlüssel) und Deko (Blume und Schild), gesperrte Knöpfe lesbarer. Gruppe „Außen“ heißt „Deko“ (Emre, geprüft Felix) | 🟡 |
+| T-213 | Reihenfolge der Forschungen im Forschungsmenü oben rechts anzeigen | Oben rechts steht die Reihenfolge mit „fertig in … Tagen“, sortierbar per Ziehen. Im Baum steht die Platznummer vor dem Namen (Emre, geprüft Felix) | ✅ |
+| T-214 | Beim Überfahren auch den Pfad dorthin hervorheben | Der ganze Weg wird rot umrandet, alles andere tritt zurück (Emre, geprüft Felix) | ✅ |
+| T-215 | Elektrik 3 anwählen: fehlende Voraussetzungen automatisch davor einreihen | Umgesetzt (Felix, geprüft Leyla). Die Rückfrage zeigt Reihenfolge und Gesamtpreis. Reicht das Geld nicht für alle, wird nichts eingereiht. Die Warteschlange hat dafür 8 statt 3 Plätze (Annahme Q-2; der längste Weg braucht 5). Prüffälle 220–225 | 🟡 |
+
+Nächste Nummer: T-216, nächste Runde R45.

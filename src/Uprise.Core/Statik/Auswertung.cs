@@ -35,6 +35,7 @@ internal static class Auswertung
             if (w.Fest[s.K1]) Addiere(reaktion, s.K1, s.S * s.Kraefte[0] + s.C * s.Kraefte[1]);
             if (w.Fest[s.K2]) Addiere(reaktion, s.K2, s.S * s.Kraefte[3] + s.C * s.Kraefte[4]);
 
+            if (s.Kontakt) continue; // Verschraubung, nichts zum Zeichnen oder Auswerten
             if (!abschnitte.TryGetValue(s.Teil.Id, out var liste)) abschnitte[s.Teil.Id] = liste = new List<Abschnitt>();
             liste.Add(new Abschnitt(s.X1, s.Y1, s.C, s.S, s.L, s.E * s.Q.TraegheitM4,
                 lokal[0], lokal[1], lokal[2], lokal[3], lokal[4], lokal[5], s.Px, s.Py,
@@ -168,7 +169,7 @@ internal static class Auswertung
         var knoten = new HashSet<int>();
         foreach (var s in w.Staebe)
         {
-            if (!s.Teil.IstSenkrecht) continue;
+            if (s.Kontakt || !s.Teil.IstSenkrecht) continue;
             knoten.Add(w.KnotenOrt[s.K1].Y > w.KnotenOrt[s.K2].Y ? s.K1 : s.K2);
         }
         return knoten;
