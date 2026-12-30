@@ -195,7 +195,7 @@ public partial class Oberflaeche : CanvasLayer
         Seite.ForschungEinsetzen(_seitenForschung);
         AddChild(Seite);
         // Norman 22.12.2026: Statt der Lasche (T-66) steht rechts eine Symbolleiste: Rubriken der Übersicht, darunter das Baumenü.
-        Seitenleiste = new Seitenleiste(Seite, _werkzeuge.Gruppenspalte);
+        Seitenleiste = new Seitenleiste(Seite, _werkzeuge.Gruppenspalte, _werkzeuge.Ebenenspalte);
         AddChild(Seitenleiste);
         AddChild(_werkzeuge.Klappe);
         Turm.PlatzGeaendert += RechtsOrdnen;
@@ -213,6 +213,7 @@ public partial class Oberflaeche : CanvasLayer
         linksOben.AddChild(Tipp);
         linksOben.AddChild(_raumfenster);
         linksOben.AddChild(_legende);
+        linksOben.AddChild(Versorgungslegende);
         AddChild(Kontextmenue);
         AddChild(_verwaltung);
         AddChild(_forschung);
@@ -276,18 +277,26 @@ public partial class Oberflaeche : CanvasLayer
         _werkzeuge.ZeigeSpielart(art);
     }
 
+    /// <summary>Erklärung der Leitungsfarben in der Versorgungsansicht (T-219).</summary>
+    public Versorgungslegende Versorgungslegende { get; } = new();
+
     /// <summary>Karte (Ebene 2) zeigen oder zurueck zum Turm: Bauleiste, Infofenster und Raumfenster verschwinden solange.</summary>
     public void KarteZeigen(Spielwelt welt, bool an)
     {
+        // Karte, Verwaltung, Forschung bleiben auf der Karte genau da stehen, wo man eben geklickt hat (T-216).
+        if (an && !_karte.Visible) _ebenenOben = Seitenleiste.ObenFuerEbenen;
+        _karte.Seitenrand = _werkzeuge.Rechts ? Seitenleiste.Breite : 0;
         if (an) _karte.Oeffnen(welt);
         else _karte.Schliessen();
         foreach (var c in new Control[] { _legende, _hinweis }) c.Visible = !an;
+        Versorgungslegende.Verdecken(an);
         Seite.SetProcess(!an);
         Seite.Auffrischen();
-        Seitenleiste.Visible = !an;
+        Seitenleiste.Visible = !an || _werkzeuge.Rechts;
         Seitenleiste.Auffrischen(); // sofort, nicht erst im nächsten Takt: sonst rutschen die Knöpfe unter der Maus weg
         _werkzeuge.NurEbenen(an);
         TurmSichtbar();
+        RechtsOrdnen();
         if (an)
         {
             _info.Visible = false;
@@ -330,6 +339,7 @@ public partial class Oberflaeche : CanvasLayer
     public void ProfilZeigen(string? text, string tipp, Color farbe) => _uhr.ProfilZeigen(text, tipp, farbe);
     internal string GaesteText => _uhr.GaesteText;
     internal string GeldText => _uhr.GeldText;
+    internal IReadOnlyList<float> Grundlinien => _uhr.Grundlinien;
     /// <summary>Zoomstufe nur kurz am Mauszeiger (Norman 10.12.2026, T-70).</summary>
     public void ZeigeZoom(float faktor) => _zoomHinweis.Zeigen(T("Zoom {0:0} %", faktor * 100));
     public void ZeigeSumme(int anzahl, Kennzahlen summe, int haengend, Statikergebnis statik, int truemmer = 0) =>
@@ -358,6 +368,9 @@ public partial class Oberflaeche : CanvasLayer
         if (Turm.Visible) Turm.Zeigen(bw, plan, gewarnt);
     }
 
+    /// <summary>Oberkante der Seitenleiste auf der Karte: die Ebenen-Knöpfe bleiben dort, wo sie im Turm stehen.</summary>
+    private float _ebenenOben = Seitenleiste.Oben;
+
     private void TurmSichtbar() => Turm.Visible = _turmGewuenscht && !_karte.Visible;
 
     /// <summary>
@@ -369,7 +382,7 @@ public partial class Oberflaeche : CanvasLayer
         bool gross = Turm.Visible && Turm.Groesse == Uprise.Core.Oberflaeche.Uebersichtsgroesse.Gross;
         float oben = Turm.Visible && !gross ? Turmuebersicht.Oben + Turm.Size.Y + Turmuebersicht.Abstand : Seitenleiste.Oben;
         float rand = gross ? Turm.Size.X + Turmuebersicht.Abstand : 0;
-        Seitenleiste.OffsetTop = Seitenleiste.OffsetBottom = oben;
+        Seitenleiste.OffsetTop = Seitenleiste.OffsetBottom = _karte.Visible ? _ebenenOben : oben;
         Seite.Platz(oben, rand);
         _werkzeuge.KlappeOben = oben;
         _werkzeuge.KlappeRand = rand;

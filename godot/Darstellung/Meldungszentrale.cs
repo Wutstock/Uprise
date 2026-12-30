@@ -38,7 +38,7 @@ internal sealed class Meldungszentrale
         if (meldungen.Count == 0) return;
         // Hinweise (Meilenstein, Sicherung wieder an …) kommen unter ℹ, nicht in die Warnkarte oben rechts (T-85, T-94).
         foreach (var h in meldungen.Where(m => m.Art == Meldungsart.Hinweis))
-            _ui.Infos.Melden(h.Text, Infoanzeige.Infoblau, h.XM, h.YM);
+            _ui.Infos.Melden(h.Text, Infoanzeige.Nachricht, h.XM, h.YM);
         // Einsturz vor Warnung vor Schraeglage.
         var wichtig = meldungen.Where(m => m.Art != Meldungsart.Hinweis).OrderBy(m => m.Art switch
         {

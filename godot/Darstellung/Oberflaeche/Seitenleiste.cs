@@ -23,19 +23,21 @@ public partial class Seitenleiste : PanelContainer
     private const double Takt = 0.5;
     private readonly Seitenuebersicht _seite;
     private readonly List<Button> _rubriken = new();
-    private readonly Control _abstand = new() { CustomMinimumSize = new Vector2(0, 14) };
+    private readonly Control _abstand = Luecke(), _abstandEbenen = Luecke();
     private double _bisNaechstes;
     private readonly VBoxContainer _spalte = new();
-    private readonly Control _baugruppen;
+    private readonly Control _baugruppen, _ebenen;
+
+    private static Control Luecke() => new() { CustomMinimumSize = new Vector2(0, 14) };
 
     private static readonly (string Name, string Tipp)[] Rubriken =
     {
         (T("Im Bau"), T("Wird gebaut: die Bauliste mit Fortschritt (Klick klappt sie aus oder zu)")),
-        (T("Forschung"), T("Wird geforscht: die Forschungsschlange (Klick klappt sie aus oder zu)")),
+        (T("Im Labor"), T("Wird geforscht: die Forschungsschlange (Klick klappt sie aus oder zu)")),
         (T("Personal"), T("Personal: wer gerade arbeitet (Klick klappt es aus oder zu)")),
     };
 
-    public Seitenleiste(Seitenuebersicht seite, Control baugruppen)
+    public Seitenleiste(Seitenuebersicht seite, Control baugruppen, Control ebenen)
     {
         _seite = seite;
         Gestalten(this, Rahmenart.Planke);
@@ -45,6 +47,7 @@ public partial class Seitenleiste : PanelContainer
         OffsetRight = 0;
         CustomMinimumSize = new Vector2(Breite, 0);
         _baugruppen = baugruppen;
+        _ebenen = ebenen;
         var spalte = _spalte;
         spalte.AddThemeConstantOverride("separation", 4);
         AddChild(spalte);
@@ -56,18 +59,19 @@ public partial class Seitenleiste : PanelContainer
             _rubriken.Add(k);
             spalte.AddChild(k);
         }
-        spalte.AddChild(_abstand);
         Baugruppen(true);
     }
 
-    /// <summary>Leiste rechts: die Baugruppen-Icons stehen hier unter den Rubriken; unten: die Hauptleiste hat sie (Optionen).</summary>
+    /// <summary>Leiste rechts: hier stehen unter den Rubriken die Baugruppen und, noch einmal abgesetzt, die Ebenen (Karte, Verwaltung,
+    /// Forschung; Norman 30.12.2026, T-216); unten: die Hauptleiste hat beide (Optionen).</summary>
     public void Baugruppen(bool rechts)
     {
-        if (rechts && _baugruppen.GetParent() != _spalte)
-        {
-            _baugruppen.GetParent()?.RemoveChild(_baugruppen);
-            _spalte.AddChild(_baugruppen);
-        }
+        if (rechts)
+            foreach (var teil in new[] { _abstand, _baugruppen, _abstandEbenen, _ebenen })
+            {
+                teil.GetParent()?.RemoveChild(teil);
+                _spalte.AddChild(teil);
+            }
         Auffrischen();
     }
 
@@ -98,6 +102,7 @@ public partial class Seitenleiste : PanelContainer
     {
         bool motel = _seite.Welt is { Art: Spielart.Motel } && _seite.IsProcessing();
         _abstand.Visible = motel && _baugruppen.GetParent() == _spalte;
+        _abstandEbenen.Visible = _abstand.Visible;
         for (int i = 0; i < _rubriken.Count; i++)
         {
             _rubriken[i].Visible = motel;
@@ -105,16 +110,20 @@ public partial class Seitenleiste : PanelContainer
         }
     }
 
+    /// <summary>Oberkante der Leiste, bei der die Ebenen-Knöpfe allein (Karte) an derselben Stelle stehen wie jetzt.</summary>
+    public float ObenFuerEbenen => _ebenen.GetParent() == _spalte ? Position.Y + _ebenen.Position.Y : Oben;
+
     /// <summary>Für die Eingabeprobe.</summary>
     internal Vector2 RubrikMitte(int i) => _rubriken[i].GetGlobalRect().GetCenter();
 
     internal bool RubrikSichtbar(int i) => _rubriken[i].IsVisibleInTree();
 }
 
-/// <summary>Icons der Seitenleiste aus <c>grafik/leiste.png</c> (werkzeuge/grafik/leiste.py): 0–2 Rubriken, 3–7 Baugruppen.</summary>
+/// <summary>Icons der Seitenleiste aus <c>grafik/leiste.png</c> (werkzeuge/grafik/leiste.py): 0–2 Rubriken, 3–8 Baugruppen, 9–12 Ebenen.</summary>
 public static class Leistenbilder
 {
     public const int Groesse = 20;
+    public const int Karte = 9, Verwaltung = 10, Forschung = 11, Turm = 12;
     private static Texture2D? _bogen;
 
     public static Texture2D? Bild(int index)

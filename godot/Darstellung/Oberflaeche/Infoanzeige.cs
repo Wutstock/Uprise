@@ -35,7 +35,7 @@ public partial class Infoanzeige : PanelContainer
         AddChild(spalte);
         var kopf = new Label { Text = T("Neuigkeiten · Klick = hinspringen · Rechtsklick auf den Brief = alle löschen") };
         SchriftSetzen(kopf, 13);
-        kopf.AddThemeColorOverride("font_color", Infoblau);
+        kopf.AddThemeColorOverride("font_color", Stilthema.Text);
         spalte.AddChild(kopf);
         spalte.AddChild(_liste);
 
@@ -57,7 +57,11 @@ public partial class Infoanzeige : PanelContainer
         };
     }
 
-    /// <summary>Blau der Info-Meldungen.</summary>
+    /// <summary>Dunkles Blau für gewöhnliche Neuigkeiten: Die Liste steht auf heller Seite, helle Farben wären dort nicht lesbar
+    /// (Norman 30.12.2026, T-223).</summary>
+    public static readonly Color Nachricht = new("1f4a7a");
+
+    /// <summary>Helles Blau für den runden Knopf (dunkler Grund).</summary>
     public static readonly Color Infoblau = new("8cc8ff");
 
     /// <summary>Höhe der runden Knöpfe ⚠ und ℹ unter der Kopfleiste.</summary>
@@ -91,7 +95,7 @@ public partial class Infoanzeige : PanelContainer
         k.AddThemeColorOverride("font_color", rand);
     }
 
-    /// <summary>Neue Meldung oben in die Liste; mit Ort springt ein Klick dorthin.</summary>
+    /// <summary>Neue Meldung oben in die Liste (dunkle Farbe, die Liste ist hell); mit Ort springt ein Klick dorthin.</summary>
     public void Melden(string text, Color farbe, double? xM = null, double? yM = null)
     {
         var k = Knopf(text, xM is null ? "" : T("Klick: hinspringen"), () =>

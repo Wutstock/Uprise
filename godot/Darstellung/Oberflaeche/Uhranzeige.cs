@@ -11,6 +11,7 @@ namespace Uprise.Darstellung;
 public partial class Uhranzeige : PanelContainer
 {
     private readonly Label _uhr = new() { CustomMinimumSize = new Vector2(120, 0) };
+    private readonly Grundlinienzeile _zeile = new(4); // T-217: alle Texte auf einer Linie
     private readonly Button _geld;
     private readonly Button _bilanz;
     private readonly Label _profil = new() { Visible = false, MouseFilter = MouseFilterEnum.Pass };
@@ -49,7 +50,7 @@ public partial class Uhranzeige : PanelContainer
     {
         Gestalten(this, Rahmenart.Planke);
         ObenRechts(this, 50);
-        var zeile = Zeile(6);
+        var zeile = _zeile;
         AddChild(zeile);
         // Warnsymbol mit Zahl der dringenden Probleme (Norman 09.12.2026, T-45); Klick oeffnet die Liste.
         _warnKnopf = Knopf("0", T("Dringende Probleme: Klick öffnet die Liste, Rechtsklick blendet alle einen Spieltag aus. In der Liste springt ein Klick zur Stelle, Rechtsklick blendet einen Eintrag aus."),
@@ -77,6 +78,7 @@ public partial class Uhranzeige : PanelContainer
         _geld = Knopf("", T("Kontostand und was der laufende Betrieb gestern gebracht hat (Einnahmen minus laufende Kosten, ohne Bauen und Forschung). Klick öffnet die Verwaltung (Taste O)."), () => GeldGedrueckt?.Invoke());
         _geld.Flat = true;
         zeile.AddChild(_geld);
+        zeile.Bezug = _geld;
         // T-184 (Normans Test 0.8): Tagesbilanz eigene Farbe – grün bei Gewinn, auch wenn die Kasse im Minus ist.
         _bilanz = Knopf("", _geld.TooltipText, () => GeldGedrueckt?.Invoke());
         _bilanz.Flat = true;
@@ -123,12 +125,11 @@ public partial class Uhranzeige : PanelContainer
             _tempoKnoepfe[t].AddThemeStyleboxOverride("hover_pressed", aktiv);
             zeile.AddChild(_tempoKnoepfe[t]);
         }
-        zeile.AddChild(new VSeparator());
         _bodenKnopf = Knopf(T("Boden zeigen"), T("Nur im Sandkasten: deckt alle Bodenschichten auf.\nIm Spiel sieht man den Boden nur dort, wo man eine Probebohrung gemacht hat."),
             () => BodenUmgeschaltet?.Invoke(_bodenKnopf!.ButtonPressed));
         _bodenKnopf.ToggleMode = true;
         zeile.AddChild(_bodenKnopf);
-        _truemmerKnopf = Knopf(T("Trümmer räumen"), T("Alle Trümmer wegräumen (in Stufe 0.3 kostenlos)"), () => TruemmerRaeumenGedrueckt?.Invoke());
+        _truemmerKnopf = Knopf(T("Trümmer"), T("Alle Trümmer wegräumen (kostenlos)"), () => TruemmerRaeumenGedrueckt?.Invoke());
         zeile.AddChild(_truemmerKnopf);
         // Paket Wetter (Norman R33): nur sichtbar, wenn Schnee auf den Dächern liegt.
         _dachKnopf = Knopf("", "", () => DachRaeumenGedrueckt?.Invoke());
@@ -204,6 +205,7 @@ public partial class Uhranzeige : PanelContainer
     {
         string pfeil = bilanz < 0 ? "▼" : "▲";
         _geld.Text = Mass.Euro(kontostand);
+        _zeile.QueueSort();
         // Hochrechnung für heute aus dem Stand von jetzt (T-95): „≈“ statt „(geschätzt)“, Erklärung am Mauszeiger.
         _bilanz.Text = T("{0} {1}{2}/Tag", pfeil, vorschau ? "≈ " : "", Mass.EuroVorzeichen(bilanz));
         string tipp = vorschau
@@ -224,6 +226,7 @@ public partial class Uhranzeige : PanelContainer
         bool halb = halbeSterne - voll >= 0.5;
         string sterne = new string('★', voll) + (halb ? "½" : "") + new string('☆', Math.Max(0, 5 - voll - (halb ? 1 : 0)));
         _gaeste.Text = sterne;
+        _zeile.QueueSort();
         int saldo = an - ab;
         string pfeil = saldo > 0 ? $" ▲{saldo}" : saldo < 0 ? $" ▼{-saldo}" : "";
         string belegung = _prozent && zimmer > 0
@@ -279,6 +282,8 @@ public partial class Uhranzeige : PanelContainer
     }
 
     internal string VersorgungText => _strom.Text + " " + _wasser.Text;
+
+    internal IReadOnlyList<float> Grundlinien => _zeile.Grundlinien;
 
     internal string GeldText => _geld.Text + "  " + _bilanz.Text;
 

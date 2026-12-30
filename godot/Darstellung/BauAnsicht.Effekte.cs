@@ -1,4 +1,5 @@
-﻿using Godot;
+﻿using static Uprise.Core.Texte.Sprache;
+using Godot;
 using Uprise.Core;
 using Uprise.Core.Effekte;
 using Uprise.Core.Versorgung;
@@ -74,6 +75,10 @@ public partial class BauAnsicht
             var mitte = Mass.ZuPixel((l.Start.XMeter + l.Ende.XMeter) / 2, (l.Start.YMeter + l.Ende.YMeter) / 2);
             if (!_sicht.HasPoint(mitte)) continue;
             _hatteRauchOderFunken = true;
+            // Norman 30.12.2026 (T-219): Funken ohne Erklärung verwirren, also steht der Grund daneben.
+            if (!VersorgungAnsicht)
+                Text(mitte + new Vector2(0, 16 / k), T("Stromkabel zu dünn: {0} % voll", (int)Math.Ceiling(Versorgung.Ergebnis(Medium.Strom).Auslastung[l.Id] * 100 - 1e-6)),
+                    12, UiBaukasten.Warngelb);
             var (mx, my) = Mass.ZuMeter(mitte);
             foreach (var f in _funken.Funken(mx, my, Sekunden, l.Id))
             {

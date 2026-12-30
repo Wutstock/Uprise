@@ -320,7 +320,25 @@ public sealed class Versorgungssystem
         if (Bedarf(r, m) <= 0 || m switch { Medium.Strom => HatStrom(r), Medium.Wasser => HatWasser(r), _ => HatWaerme(r) }) return null;
         if (LeitungOhneNetz(r, m)) return T("Leitung ohne Netz");
         if (!Angeschlossen(r, m)) return T("keine Leitung");
-        return T("zu wenig");
+        return ZuWenigWeil(r, m);
+    }
+
+    /// <summary>
+    /// Norman 30.12.2026 (T-219): „zu wenig“ sagt, woran es hängt – an einer zu dünnen Leitung auf dem Weg oder am Anschluss.
+    /// Sonst widerspricht das Schild oben dem Technikraum unten, der genug liefert.
+    /// </summary>
+    public string ZuWenigWeil(Raum r, Medium m)
+    {
+        var e = Ergebnis(m);
+        if (m == Medium.Strom && e.Weg(r.Id).Any(SicherungRaus.Contains)) return T("Sicherung raus");
+        if (Engpass.AufDemWeg(e, r.Id) is { } eng) return m switch
+        {
+            Medium.Strom => T("Kabel zu dünn: {0} % voll", eng.Prozent),
+            Medium.Wasser => T("Rohr zu dünn: {0} % voll", eng.Prozent),
+            _ => T("Heizungsrohr zu dünn: {0} % voll", eng.Prozent),
+        };
+        if (!e.Ueberlastet.Contains(Lastergebnis.HausanschlussId)) return T("zu wenig");
+        return m == Medium.Waerme ? T("Kessel zu klein") : T("Hausanschluss zu klein");
     }
 
     /// <summary>Anschlusspunkt des Raums an diesem Netz (null = nicht angeschlossen, T-81).</summary>

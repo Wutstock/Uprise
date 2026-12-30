@@ -2,7 +2,7 @@
 
 > Was gerade gilt, in fünf Zeilen (Norman 10.12.2026, Runde 13-2). Pflegt das Team nach jedem fertigen Schritt.
 
-- **Stand jetzt (30.12.2026, Rückmeldung T-210 bis T-215 eingebaut):** Stufe 0.9 „Vom Motel zum kleinen Tower“ fertig, dazu die Pakete Welt und Untergrund, Skylobby, Wetter, Spezialisierung, Klangwelt, Fassade, Gästeklassen, Oberflächenstil Pixel-Holz, Figuren und Zimmer, Meilensteine, Heizarten, Turmübersicht, Umgebungskarte und Stromnetz (alle gebaut, Exe auf Normans PC). Normans Testrückmeldungen: `Tests_Norman/Testrueckmeldung_Stufe_0_9.md`.
+- **Stand jetzt (30.12.2026, Rückmeldung T-210 bis T-225 eingebaut):** Stufe 0.9 „Vom Motel zum kleinen Tower“ fertig, dazu die Pakete Welt und Untergrund, Skylobby, Wetter, Spezialisierung, Klangwelt, Fassade, Gästeklassen, Oberflächenstil Pixel-Holz, Figuren und Zimmer, Meilensteine, Heizarten, Turmübersicht, Umgebungskarte und Stromnetz (alle gebaut, Exe auf Normans PC). Normans Testrückmeldungen: `Tests_Norman/Testrueckmeldung_Stufe_0_9.md`.
 - **Was gebaut wird:** der jeweils neueste Bauplan in `Felix_Technik/` (zuletzt `Bauplan_Stromnetz.md` 1.0, davor `Bauplan_Umgebungskarte.md`, `Bauplan_Turmuebersicht.md`, `Bauplan_Heizarten.md`). Konzepte dazu in `Leyla_Inhalt/`. **Spielregeln:** Designreferenz im Drive (`Tower_Architect\Designreferenz\Designreferenz.md`), nicht hier.
 - **Exe für Norman:** nach jedem Stand neu bauen und nach `F:\GitHub\Uprise\build\windows\` legen (`Felix_Technik/Exe_bauen.md`).
 - **Fotos für Norman:** nur die Foto-Checkliste im Drive (`Designreferenz\Foto-Checkliste.md`, Teil 1).

@@ -44,7 +44,7 @@ internal sealed class Kontextaktionen
             AmHausanschluss(x, y) ? Hausanschluss(p)
             : _k.Welt.Reklame.Am(x, y) is { } schild ? Schild(schild)
             : raum is { ImBau: true } baustelle ? Baustelle(baustelle)
-            : _k.Ansicht.VersorgungAnsicht && _k.Welt.Leitungen.AlleAm(x, y, 0.3) is { Count: > 0 } leitungen ? Leitungen(leitungen, p)
+            : _k.Ansicht.VersorgungAnsicht && _k.Welt.Leitungen.AlleAm(x, y, Leitungsabstand) is { Count: > 0 } leitungen ? Leitungen(leitungen, p)
             : _k.TeilImBild(p) is { } teil ? Teil(teil)
             : raum is not null ? Raum(raum)
             : Frei(x, y);
@@ -279,6 +279,32 @@ internal sealed class Kontextaktionen
             var (titel, eintraege) = Leitung(l, p);
             _k.Ui.Kontextmenue.Zeigen(_ort, titel, eintraege);
         })).ToList());
+
+    /// <summary>
+    /// Werkzeug „Aufwerten“ auf ein Kabel oder Rohr (Norman 30.12.2026, T-221): nur die stärkeren Sorten anbieten,
+    /// für dieses Stück und den ganzen Weg. false = hier liegt keine fertige Leitung.
+    /// </summary>
+    public bool LeitungAufwerten(Mauspunkt p)
+    {
+        var (x, y) = p.Meter;
+        var hier = _k.Welt.Leitungen.AlleAm(x, y, Leitungsabstand).Where(l => l.Fertig).ToList();
+        if (hier.Count == 0) return false;
+        _ort = p.Bildschirm;
+        if (hier.Count == 1) Zeigen(hier[0]);
+        else _k.Ui.Kontextmenue.Zeigen(_ort, T("Welche Leitung?"), hier.Select(l => new Kontexteintrag(T("{0} Nr. {1}…", Name(l), l.Id), () => Zeigen(l))).ToList());
+        return true;
+
+        string Name(Leitung l) => _k.Welt.Leitungen.Regeln[l.MaterialId].Name;
+        void Zeigen(Leitung l)
+        {
+            var liste = Leitungsaufwertungen(l).ToList();
+            if (liste.Count == 0) liste.Add(new Kontexteintrag(T("Stärker geht es nicht: Das ist schon die stärkste Sorte.")));
+            _k.Ui.Kontextmenue.Zeigen(_ort, T("{0} Nr. {1}", Name(l), l.Id), liste);
+        }
+    }
+
+    /// <summary>So nah muss der Klick an einer Leitung sein (Meter).</summary>
+    public const double Leitungsabstand = 0.3;
 
     private (string, List<Kontexteintrag>) Leitung(Leitung l, Mauspunkt p)
     {

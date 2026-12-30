@@ -45,7 +45,7 @@ public partial class Optionsfenster : Menue
             T("Nur die Texte kleiner oder größer, Knöpfe und Bild bleiben. Das Spielfeld zoomst du mit dem Mausrad."),
             Schriftmassstab.Regler, p => SchriftGeaendert?.Invoke(p), sofort: true);
         // Norman 22.12.2026: wo die Bauleiste (Icons für Bauen, Übersicht) stehen soll.
-        var leistenZeile = Zeile(anzeige, T("Bauleiste"), T("Icons fürs Bauen rechts am Rand (Einträge klappen daneben auf) oder unten in der Hauptleiste."));
+        var leistenZeile = Zeile(anzeige, T("Leiste mit den Knöpfen"), T("Bauen, Karte, Verwaltung und Forschung rechts am Rand (Einträge klappen daneben auf) oder unten in der Hauptleiste."));
         Leiste.AddItem(T("rechts am Rand"), 1);
         Leiste.AddItem(T("unten"), 0);
         Leiste.FocusMode = FocusModeEnum.None;

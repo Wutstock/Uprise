@@ -9,7 +9,7 @@ namespace Uprise.Darstellung;
 /// <summary>
 /// Hauptleiste unten (UI-Konzept 2 B, 3): die Gruppen des Baumenues (Räume, Tragwerk, Wege, Werkzeuge) stehen seit Norman 22.12.2026
 /// als Icons in der <see cref="Seitenleiste"/> rechts (<see cref="Gruppenspalte"/>); hier oben rechts die
-/// Knoepfe fuer die anderen Ebenen (Karte, Verwaltung, Forschung); darunter die Eintraege der gewaehlten Gruppe mit Material,
+/// Knoepfe fuer die anderen Ebenen (Karte, Verwaltung, Forschung; <see cref="Ebenenspalte"/>, auf Wunsch auch rechts); darunter die Eintraege der gewaehlten Gruppe mit Material,
 /// Fundamenttiefe bzw. Testlast; ganz unten die Tastenhilfe. Im Sandkasten nur Tragwerk und Werkzeuge, ohne Ebenen-Knoepfe.
 /// Baumodus (Norman 09.12.2026, R1-2): Gruppe Räume zeigt gleich die Raumarten; erst Art waehlen, dann Rahmen ziehen.
 /// Ein zweiter Klick auf die offene Gruppe schliesst sie: dann ist „Auswahl“ aktiv, ohne Raster.
@@ -34,7 +34,7 @@ public partial class Werkzeugleiste : PanelContainer
         (Werkzeug.Bohrung, T("Probebohrung"), T("Auf den Boden klicken: zeigt die Bodenschichten an dieser Stelle bis 10 m Tiefe.\nIm Motel kostet sie 150 €, im Sandkasten nichts. Wo schon gebohrt wurde, kostet es nichts.")),
         (Werkzeug.Gutachten, T("Bodengutachten"), T("Auf den Boden klicken: Ein Gutachter deckt einen 5 m breiten Streifen bis 15 m Tiefe auf.\nKostet 150 € und braucht die Forschung „Bodengutachten“.")),
         (Werkzeug.Abriss, T("Abriss"), T("Bauteil anklicken und abreißen. Was dann nicht mehr aufliegt, stürzt mit ein (das Spiel fragt vorher).\nAuf Trümmer klicken = wegräumen.")),
-        (Werkzeug.Aufwerten, T("Aufwerten"), T("Material wählen, dann ein fertiges Bauteil anklicken: Es wird in diesem Material neu gebaut.\nKosten: neues Teil minus die Hälfte des alten. Die Statik rechnet vorher nach – bricht danach etwas, geht es nicht.")),
+        (Werkzeug.Aufwerten, T("Aufwerten"), T("Material wählen, dann ein fertiges Bauteil anklicken: Es wird in diesem Material neu gebaut.\nKosten: neues Teil minus die Hälfte des alten. Die Statik rechnet vorher nach – bricht danach etwas, geht es nicht.\nKabel und Rohre: in der Gruppe „Versorgung“ wählen und die Leitung anklicken.")),
         (Werkzeug.Treppe, T("Treppe"), T("Rahmen ziehen und eine Treppe bauen. Ab dem 1. Stock braucht jedes Stockwerk eine Treppe nach unten.")),
         (Werkzeug.Aufzug, T("Aufzug"), T("Rahmen ziehen (1 m breit) und ein Stück Aufzugsschacht bauen. Stücke genau übereinander bilden einen Schacht über mehrere Stockwerke.\nGäste kommen damit viel schneller nach oben als über die Treppe. Braucht Strom (2 kW) und die Forschung „Aufzug 1“.\nKosten: 300 € je Stockwerk, am Schachtfuß dazu 900 € für Antrieb und Kabine.")),
         (Werkzeug.Flur, T("Flur"), T("Rahmen ziehen und einen Flur bauen: günstiger Durchgang, schon ab 1 m breit. Füllt Lücken zwischen Räumen und Treppe.")),
@@ -54,7 +54,7 @@ public partial class Werkzeugleiste : PanelContainer
         (Baugruppe.Raeume, T("Räume"), T("Zimmer, Rezeption, Bad und mehr: erst die Raumart wählen, dann den Rahmen ziehen")),
         (Baugruppe.Tragwerk, T("Tragwerk"), T("Stützen, Träger, Decken, Wände und Fundamente einzeln bauen")),
         (Baugruppe.Wege, T("Wege"), T("Treppen, Aufzüge und Flure")),
-        (Baugruppe.Versorgung, T("Versorgung"), T("Stromkabel, Wasser- und Heizungsrohre, Installationswand, Zwischendecke und Holzofen")),
+        (Baugruppe.Versorgung, T("Versorgung"), T("Stromkabel, Wasser- und Heizungsrohre, Installationswand, Zwischendecke und Holzofen; Leitungen aufwerten")),
         (Baugruppe.Werkzeuge, T("Werkzeuge"), T("Auswählen, Probebohrung, Bodengutachten, Abriss, Aufwerten")),
         (Baugruppe.Deko, T("Deko"), T("Schilder mit dem Hausnamen: Holzschild, Leuchtkasten und Neon-Dachschrift locken Gäste an")),
     };
@@ -91,15 +91,17 @@ public partial class Werkzeugleiste : PanelContainer
 
     private readonly VBoxContainer _spalte = new();
     private bool _klappeOffen;
-    private readonly HBoxContainer _ebenen = Zeile(6);
+
+    /// <summary>Knöpfe für Karte, Verwaltung und Forschung; stehen rechts als eigene Gruppe in der Seitenleiste oder unten rechts
+    /// in der Hauptleiste (Norman 30.12.2026, T-216, Optionen).</summary>
+    public BoxContainer Ebenenspalte { get; } = new() { Vertical = true };
     private readonly List<Control> _materialTeile = new();
     private readonly List<Control> _tiefeTeile = new();
     private Label? _hilfe;
     private Button _karte = null!;
     /// <summary>Offene Gruppe; null = keine offen, dann ist „Auswahl“ aktiv (Baumodus aus).</summary>
     private Baugruppe? _gruppe = Baugruppe.Tragwerk;
-    private readonly HFlowContainer _raumarten = Fluss(6);
-    private readonly Dictionary<string, Button> _raumartKnoepfe = new();
+    private readonly Raumauswahl _raumarten = new();
     private string? _letzteRaumart;
     private bool _motel;
     private bool _nurEbenen;
@@ -153,12 +155,13 @@ public partial class Werkzeugleiste : PanelContainer
             Gruppenspalte.AddChild(k);
         }
         _kopf.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
-        _kopf.AddChild(_ebenen);
-        _karte = Knopf(T("Karte"), "", () => KarteGedrueckt?.Invoke());
-        _ebenen.AddChild(_karte);
-        _ebenen.AddChild(Knopf(T("Verwaltung"), T("Finanzen, Berichte, Preise, Personal, Dienstleister, Inventar (F1)"), () => VerwaltungGedrueckt?.Invoke()));
-        _ebenen.AddChild(Knopf(T("Forschung"), T("Forschungsliste (F4)"), () => ForschungGedrueckt?.Invoke()));
+        _karte = Seitenleiste.Symbolknopf(null, T("Karte"), "", () => KarteGedrueckt?.Invoke());
+        Ebenenspalte.AddChild(_karte);
+        Ebenenspalte.AddChild(Seitenleiste.Symbolknopf(Leistenbilder.Bild(Leistenbilder.Verwaltung), T("Verwaltung"),
+            T("Finanzen, Berichte, Preise, Personal, Dienstleister, Inventar (F1)"), () => VerwaltungGedrueckt?.Invoke()));
+        Ebenenspalte.AddChild(Seitenleiste.Symbolknopf(Leistenbilder.Bild(Leistenbilder.Forschung), T("Forschung"), T("Forschungsliste (F4)"), () => ForschungGedrueckt?.Invoke()));
         SetzeKarte(false);
+        _raumarten.Gewaehlt += id => RaumartGewaehlt?.Invoke(id);
         _zeile.AddChild(_raumarten);
         var werkzeugGruppe = new ButtonGroup();
         foreach (var (wz, name, tipp) in Werkzeuge)
@@ -200,14 +203,15 @@ public partial class Werkzeugleiste : PanelContainer
         float breite = rechts ? KlappeBreite : 0;
         _zeile.CustomMinimumSize = new Vector2(breite, 0);
         _raumarten.CustomMinimumSize = new Vector2(breite, 0);
-        Gruppenspalte.Vertical = rechts;
-        if (!rechts)
+        _raumarten.Anordnen(rechts);
+        Gruppenspalte.Vertical = Ebenenspalte.Vertical = rechts;
+        foreach (var spalte in new[] { Gruppenspalte, Ebenenspalte })
         {
-            Gruppenspalte.GetParent()?.RemoveChild(Gruppenspalte);
-            _kopf.AddChild(Gruppenspalte);
-            _kopf.MoveChild(Gruppenspalte, 0);
+            if (!rechts || spalte.GetParent() == _kopf) spalte.GetParent()?.RemoveChild(spalte);
+            if (!rechts) _kopf.AddChild(spalte);
         }
-        else if (Gruppenspalte.GetParent() == _kopf) _kopf.RemoveChild(Gruppenspalte);
+        if (!rechts) _kopf.MoveChild(Gruppenspalte, 0); // links die Gruppen, dann Luft, rechts die Ebenen
+        _kopf.Visible = !rechts; // rechts stehen alle Knöpfe in der Seitenleiste
         Sichtbarkeit();
     }
 
@@ -250,48 +254,12 @@ public partial class Werkzeugleiste : PanelContainer
         WerkzeugGewaehlt?.Invoke(Werkzeug.Auswahl);
     }
 
-    /// <summary>Knoepfe der Gruppe Räume: „Gästezimmer“ (Stufe erst nach dem Ziehen, Norman 09.12.2026, T-38), dann die
-    /// uebrigen Raumarten; Treppe und Flur stehen unter „Wege“.</summary>
+    /// <summary>Raumarten der Gruppe Räume anlegen; Treppe und Flur stehen unter „Wege“.</summary>
     public void RaumartenSetzen(Uprise.Core.Welt.Raumkatalog katalog)
     {
-        // T-161 (Normans Test 0.8, Leitplanke L15 „schlank“): erst die Gruppen Wohnen, Betrieb, Technik; ein Klick auf eine
-        // Gruppe klappt nur ihre Räume auf. Die zuletzt benutzte Gruppe ist offen.
-        var gruppe = new ButtonGroup();
-        var reiter = new ButtonGroup();
-        foreach (var (gruppenname, ids) in katalog.BauleisteGruppen())
-        {
-            string name = gruppenname;
-            var k = Gruppenknopf(name + " ▸", T("{0}: {1}", name, string.Join(", ", ids.Select(katalog.AuswahlName))), reiter, () =>
-            {
-                _offeneRaumgruppe = _offeneRaumgruppe == name ? null : name;
-                Sichtbarkeit();
-            });
-            _raumgruppenKnoepfe[name] = k;
-            _raumarten.AddChild(k);
-            foreach (string id in ids) _raumgruppeVon[id] = name;
-        }
-        _raumarten.AddChild(new VSeparator());
-        foreach (var (_, ids) in katalog.BauleisteGruppen())
-            foreach (string id in ids) RaumartKnopf(katalog, gruppe, id);
+        _raumarten.Aufbauen(katalog);
+        _raumarten.Anordnen(Rechts);
         Sichtbarkeit();
-    }
-
-    private readonly Dictionary<string, Button> _raumgruppenKnoepfe = new();
-    private readonly Dictionary<string, string> _raumgruppeVon = new();
-    private string? _offeneRaumgruppe;
-
-    private void RaumartKnopf(Uprise.Core.Welt.Raumkatalog katalog, ButtonGroup gruppe, string id)
-    {
-        var arten = katalog.Auswahl(id);
-        string name = katalog.AuswahlName(id);
-        double abEuro = arten.Min(a => a.AusbauEuro + a.FensterEuro);
-        string tipp = id == Uprise.Core.Welt.Raumkatalog.Gaestezimmer
-            ? T("{0}: erst den Rahmen ziehen, dann {1} wählen. Ausbau ab {2}.", name,
-                string.Join(", ", arten.Select(a => a.Name)), Mass.Euro(abEuro))
-            : T("{0}: ab {1} m breit, Ausbau {2}. Danach den Rahmen ziehen.", name, arten[0].MinBreiteM, Mass.Euro(abEuro));
-        var k = Gruppenknopf(name, tipp, gruppe, () => RaumartGewaehlt?.Invoke(id));
-        _raumartKnoepfe[id] = k;
-        _raumarten.AddChild(k);
     }
 
     /// <summary>Gruppe oben angeklickt: ihr zuletzt benutztes Werkzeug waehlen (sonst das erste); bei Räume die zuletzt
@@ -304,9 +272,9 @@ public partial class Werkzeugleiste : PanelContainer
             WerkzeugGewaehlt?.Invoke(Werkzeug.Auswahl);
             return;
         }
-        if (g == Baugruppe.Raeume && _raumartKnoepfe.Count > 0)
+        if (g == Baugruppe.Raeume && !_raumarten.Leer)
         {
-            RaumartGewaehlt?.Invoke(_letzteRaumart ?? _raumartKnoepfe.Keys.First());
+            RaumartGewaehlt?.Invoke(_letzteRaumart ?? _raumarten.Erste);
             return;
         }
         var wz = _zuletzt.TryGetValue(g, out var z) ? z : Werkzeuge.Select(w => w.Wz).First(w => GruppeVon(w) == g && Erlaubt(w));
@@ -329,20 +297,23 @@ public partial class Werkzeugleiste : PanelContainer
     public void WaehleRaumart(string id)
     {
         _letzteRaumart = id;
-        _offeneRaumgruppe = _raumgruppeVon.GetValueOrDefault(id, _offeneRaumgruppe ?? "");
-        NurDiesen(_raumartKnoepfe, id);
+        _raumarten.Waehlen(id);
         _gruppe = Baugruppe.Raeume;
         Sichtbarkeit();
     }
 
-    internal bool RaumartSichtbar(string id) => _raumartKnoepfe[id].IsVisibleInTree();
-    internal bool HatRaumart(string id) => _raumartKnoepfe.ContainsKey(id);
-    internal Vector2 RaumartMitte(string id) => _raumartKnoepfe[id].GetGlobalRect().GetCenter();
-    internal Vector2 RaumgruppeMitte(string id) => _raumgruppenKnoepfe[_raumgruppeVon[id]].GetGlobalRect().GetCenter();
+    internal bool RaumartSichtbar(string id) => _raumarten.Sichtbar(id);
+    internal bool HatRaumart(string id) => _raumarten.Hat(id);
+    internal Vector2 RaumartMitte(string id) => _raumarten.Mitte(id);
+    internal Vector2 RaumgruppeMitte(string id) => _raumarten.Kopf(id).GetCenter();
+    internal Rect2 RaumgruppeKopf(string id) => _raumarten.Kopf(id);
+
+    /// <summary>„Aufwerten“ steht auch unter „Versorgung“ (Kabel und Rohre, T-221) und bleibt dort, wo man es gewählt hat.</summary>
+    public Baugruppe GruppeFuer(Werkzeug wz) => wz == Werkzeug.Aufwerten && _gruppe == Baugruppe.Versorgung ? Baugruppe.Versorgung : GruppeVon(wz);
 
     private bool Erlaubt(Werkzeug wz) => wz switch
     {
-        Werkzeug.Raum => _motel && _raumartKnoepfe.Count == 0, // sonst stehen die Raumarten selbst in der Leiste
+        Werkzeug.Raum => _motel && _raumarten.Leer, // sonst stehen die Raumarten selbst in der Leiste
         Werkzeug.Treppe or Werkzeug.Flur or Werkzeug.Aufzug => _motel,
         Werkzeug.Testlast => !_motel,
         Werkzeug.Gutachten => _motel,
@@ -360,22 +331,18 @@ public partial class Werkzeugleiste : PanelContainer
         }
         _zeile.Visible = !_nurEbenen && _gruppe is not null;
         _raumarten.Visible = _gruppe == Baugruppe.Raeume && _motel;
-        foreach (var (id, k) in _raumartKnoepfe) k.Visible = _raumgruppeVon.GetValueOrDefault(id) == _offeneRaumgruppe;
-        foreach (var (name, k) in _raumgruppenKnoepfe)
-        {
-            k.SetPressedNoSignal(name == _offeneRaumgruppe);
-            k.Text = name + (name == _offeneRaumgruppe ? " ▾" : " ▸");
-        }
         if (_hilfe is not null) _hilfe.Visible = !_nurEbenen;
-        foreach (var (wz, k) in _werkzeugKnoepfe) k.Visible = GruppeVon(wz) == _gruppe && Erlaubt(wz);
-        foreach (var c in _materialTeile) c.Visible = _gruppe is not (Baugruppe.Werkzeuge or Baugruppe.Versorgung or Baugruppe.Deko) || _aktiv is Werkzeug.Installationswand or Werkzeug.Aufwerten;
+        foreach (var (wz, k) in _werkzeugKnoepfe) k.Visible = GruppeFuer(wz) == _gruppe && Erlaubt(wz);
+        foreach (var c in _materialTeile) c.Visible = _gruppe is not (Baugruppe.Werkzeuge or Baugruppe.Versorgung or Baugruppe.Deko) || _aktiv is Werkzeug.Installationswand || _aktiv == Werkzeug.Aufwerten && _gruppe != Baugruppe.Versorgung;
         var medium = _aktiv switch { Werkzeug.Stromkabel => Medium.Strom, Werkzeug.Wasserrohr => (Medium?)Medium.Wasser, Werkzeug.Heizungsrohr => Medium.Waerme, _ => null };
         foreach (var c in _leitungTitel) c.Visible = _gruppe == Baugruppe.Versorgung && medium is not null;
         foreach (var (m, k) in _leitungKnoepfe) k.Visible = _gruppe == Baugruppe.Versorgung && m.Medium == medium;
         foreach (var c in _tiefeTeile) c.Visible = _gruppe == Baugruppe.Tragwerk;
         foreach (var c in _farbTeile) c.Visible = _gruppe == Baugruppe.Deko && _aktiv == Werkzeug.Neonschrift;
         foreach (var c in _lastTeile) c.Visible = _gruppe == Baugruppe.Werkzeuge && !_motel;
-        _ebenen.Visible = _motel;
+        Ebenenspalte.Visible = _motel;
+        Gruppenspalte.Visible = !_nurEbenen; // leer würde sie die Ebenen um einen Abstand verschieben
+        Visible = !(_nurEbenen && Rechts); // auf der Karte bliebe sonst eine leere Leiste stehen
         KlappeZeigen();
     }
 
@@ -401,6 +368,7 @@ public partial class Werkzeugleiste : PanelContainer
     public void SetzeKarte(bool offen)
     {
         _karte.Text = offen ? T("Turm") : T("Karte");
+        _karte.Icon = Leistenbilder.Bild(offen ? Leistenbilder.Turm : Leistenbilder.Karte);
         _karte.TooltipText = offen ? T("Zurück zur Seitenansicht (F3 oder Esc)") : T("Draufsicht aufs Grundstück mit Bushaltestelle und Parkplatz (F3)");
     }
 
@@ -435,7 +403,7 @@ public partial class Werkzeugleiste : PanelContainer
         }
         NurDiesen(_werkzeugKnoepfe, wz);
         _aktiv = wz;
-        var gruppe = GruppeVon(wz);
+        var gruppe = GruppeFuer(wz);
         _gruppe = gruppe;
         _zuletzt[gruppe] = wz;
         Sichtbarkeit();

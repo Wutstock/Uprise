@@ -103,6 +103,7 @@ public partial class Hauptszene : Node2D
         _personal = new Personalsteuerung(_welt, _ui, _buendel, MaterialienPruefen);
         WerkzeugeAnlegen();
         _kontextaktionen = new Kontextaktionen(_kontext, _abriss, (Raumwerkzeug)_werkzeuge[Werkzeug.Raum], AuftragAbbrechen);
+        _kontext.LeitungAufwerten = _kontextaktionen.LeitungAufwerten;
         LeistenVerbinden();
         MenuesVerbinden();
         TastenBelegen();
@@ -143,6 +144,7 @@ public partial class Hauptszene : Node2D
         }, an =>
         {
             _ansicht.VersorgungAnsicht = an;
+            _ui.Versorgungslegende.Zeigen(an);
             _ansicht.QueueRedraw();
         }, a =>
         {
@@ -318,7 +320,7 @@ public partial class Hauptszene : Node2D
         _werkzeugId = wz;
         _ui.WaehleWerkzeug(wz);
         _ansicht.RasterZeigen = wz != Werkzeug.Auswahl;
-        _ansichten?.GruppeVersorgung(wz != Werkzeug.Auswahl && Werkzeugleiste.GruppeVon(wz) == Baugruppe.Versorgung);
+        _ansichten?.GruppeVersorgung(wz != Werkzeug.Auswahl && _ui.Leiste.GruppeFuer(wz) == Baugruppe.Versorgung);
         MaterialienPruefen();
         LeitungenPruefen();
         _ui.CursorHinweis(null, Vector2.Zero, true);

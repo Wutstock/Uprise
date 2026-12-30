@@ -28,7 +28,7 @@ public partial class Kopfleiste : PanelContainer
     {
         Gestalten(this, Rahmenart.Planke);
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
-        var zeile = Zeile(10);
+        var zeile = Zeile(6); // eng, damit bei 1600 Pixeln auch „Trümmer räumen“ noch passt
         AddChild(zeile);
         zeile.AddChild(_titel);
         // Die Zusammenfassung darf schrumpfen (mit „…“), damit die Knöpfe rechts nie aus dem Bild rutschen (T-69).
@@ -36,6 +36,7 @@ public partial class Kopfleiste : PanelContainer
         _summe.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         _summe.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _summe.MouseFilter = MouseFilterEnum.Pass;
+        _summe.Resized += () => _summe.SelfModulate = _summe.Size.X < 60 ? Colors.Transparent : Colors.White; // kein einzelner abgeschnittener Buchstabe
         zeile.AddChild(_summe);
         // Mitte: die Statusleiste (Geld, Sterne, Belegung, Uhr, Tempo) sitzt im Motel hier oben (Norman 10.12.2026, T-69).
         Mitte.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -100,7 +101,6 @@ public partial class Kopfleiste : PanelContainer
                 ueberlastet > 0 ? T("{0} überlastet ⚠", ueberlastet) : null,
                 !statik.Berechnet ? T("Statik: nicht berechenbar") : null,
                 neigung >= 0.5 ? T("Schräglage {0}° ⚠", neigung.ToString("0.0", Mass.Deutsch)) : null,
-                truemmer > 0 ? T("{0} Trümmerhaufen", truemmer) : null,
             }.Where(t => t is not null));
         }
         _summe.TooltipText = _summe.Text; // gekürzter Text: ganz beim Drüberfahren

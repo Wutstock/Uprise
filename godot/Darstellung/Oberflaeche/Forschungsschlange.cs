@@ -66,12 +66,7 @@ public partial class Forschungsschlange : VBoxContainer
             if (!_mitTitel) UiBaukasten.SchriftSetzen(text, 13);
             zeile.AddChild(text);
             // T-194 (Normans Test 0.9): Fortschritt als Schauglas mit Prozent wie in der Bauliste (T-151).
-            var balken = new ProgressBar
-            {
-                CustomMinimumSize = new Vector2(44, 14), SizeFlagsVertical = SizeFlags.ShrinkCenter, MaxValue = 100, ShowPercentage = true,
-                MouseFilter = MouseFilterEnum.Pass, Value = p.Fp <= 0 ? 100 : Math.Clamp(100 * w.Forschung.PunkteVon(p.Id) / p.Fp, 0, 100),
-            };
-            balken.AddThemeFontSizeOverride("font_size", 10);
+            var balken = new Fortschrittsbalken(new Vector2(48, 16), mitZahl: true) { Anteil = p.Fp <= 0 ? 1 : w.Forschung.PunkteVon(p.Id) / p.Fp };
             zeile.AddChild(balken);
             zeile.Abgelegt += (von, nach) => Verschieben?.Invoke(ids[von], nach);
             zeile.PfeileAnhaengen(ids.Count);

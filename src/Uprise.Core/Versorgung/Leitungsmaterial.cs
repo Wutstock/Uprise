@@ -29,6 +29,10 @@ public sealed class Leitungsregeln
 
     public double Kapazitaet(Leitung l) => this[l.MaterialId].Kapazitaet;
 
+    /// <summary>Stärke der Sorte: wie viele schwächere Sorten derselben Art es gibt (Bleirohr 0, verzinkt 1 …). So viele Ringe
+    /// zeichnet die Versorgungsansicht auf die Leitung, damit man die Sorte erkennt (Norman 30.12.2026, T-220).</summary>
+    public int Stufe(Leitungsmaterial material) => Materialien.Count(m => m.Medium == material.Medium && m.Kapazitaet < material.Kapazitaet);
+
     public static Leitungsregeln Standard() => AusJson(Datenquelle.Text("leitungen.json"));
 
     public static Leitungsregeln AusJson(string json)
