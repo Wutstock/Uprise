@@ -23,11 +23,18 @@ internal sealed class Stabwerk
     /// <summary>Knoten auf dem Boden sind eingespannt.</summary>
     public bool[] Fest { get; private set; } = Array.Empty<bool>();
 
+    /// <summary>Alle 0,5 m eine Verschraubung.</summary>
+    private const int KontaktabstandViertel = 2;
+
+    /// <summary>Biegesteifigkeit der Verschraubung: deutlich steifer als jeder Träger, damit nichts gegeneinander rutscht.</summary>
+    private const double KontaktTraegheitM4 = 0.01;
+
     public int AnzahlKnoten => KnotenOrt.Count;
 
     private readonly Dictionary<int, List<Bauteil>> _waagerecht = new(); // je Hoehe, sortiert nach X
     private readonly Dictionary<int, List<Bauteil>> _senkrecht = new(); // je X, sortiert nach Y
     private readonly Dictionary<int, List<Punkt>> _punkte = new();
+    private readonly List<(Bauteil Traeger, Punkt Unten, Punkt Oben)> _kontakte = new();
 
     private Stabwerk() { }
 
@@ -40,7 +47,9 @@ internal sealed class Stabwerk
         if (w.Aktiv.Count == 0) return w;
         w.LinienBilden();
         w.PunkteVerteilen(testlasten);
+        w.KontakteFinden();
         w.StaebeBilden(katalog, pauschaleNutzlast);
+        w.KontakteVerbinden(katalog);
         w.Fest = w.KnotenOrt.Select(p => p.Y == 0).ToArray();
         return w;
     }
@@ -98,6 +107,47 @@ internal sealed class Stabwerk
             if (t.Ort.Y == 0) continue; // steht auf dem Boden
             if (Verteile(t.Ort))
                 Lastpunkte.Add((t.Ort, t.Tonnen * Statikrechnung.Erdbeschleunigung));
+        }
+    }
+
+    /// <summary>
+    /// Ein Träger an der sichtbaren Unterkante einer Decke (höchstens 0,5 m unter ihrer Linie) ist mit ihr verschraubt und trägt
+    /// mit (Norman 30.12.2026: „der Träger alleine sollte schon die Stabilität geben“). Verschraubt wird alle
+    /// <see cref="KontaktabstandViertel"/>; wo schon eine Stütze durchläuft, ist keine Verschraubung nötig.
+    /// </summary>
+    private void KontakteFinden()
+    {
+        foreach (var t in Aktiv.Where(b => b.Art == BauteilArt.Traeger))
+            for (int y = t.Start.Y + 1; y <= t.Start.Y + Deckenanschluss.DickeViertel; y++)
+            {
+                if (!_waagerecht.TryGetValue(y, out var linie)) continue;
+                foreach (var d in linie.Where(b => b.Art == BauteilArt.Decke))
+                    for (int x = Math.Max(t.Start.X, d.Start.X); x <= Math.Min(t.Ende.X, d.Ende.X); x++)
+                    {
+                        if (x % KontaktabstandViertel != 0 || Durchlaufend(x, t.Start.Y, y)) continue;
+                        Punkt unten = new(x, t.Start.Y), oben = new(x, y);
+                        _punkte[t.Id].Add(unten);
+                        _punkte[d.Id].Add(oben);
+                        _kontakte.Add((t, unten, oben));
+                    }
+            }
+    }
+
+    private bool Durchlaufend(int x, int vonY, int bisY) =>
+        _senkrecht.TryGetValue(x, out var liste) && liste.Exists(s => s.Start.Y <= vonY && s.Ende.Y >= bisY);
+
+    /// <summary>Verschraubungen als sehr steife kurze Stäbe ohne Gewicht.</summary>
+    private void KontakteVerbinden(Materialkatalog katalog)
+    {
+        foreach (var (traeger, unten, oben) in _kontakte)
+        {
+            var material = katalog[traeger.MaterialId];
+            double l = oben.YMeter - unten.YMeter;
+            Staebe.Add(new Stab
+            {
+                Teil = traeger, Q = material.QuerschnittFuer(traeger.Art)! with { TraegheitM4 = KontaktTraegheitM4 }, K1 = KnotenVon(unten), K2 = KnotenVon(oben),
+                X1 = unten.XMeter, Y1 = unten.YMeter, C = 0, S = 1, L = l, E = material.EModulGPa * 1e6, Q_kN = 0, Kontakt = true,
+            });
         }
     }
 

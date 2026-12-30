@@ -56,7 +56,7 @@ public partial class Werkzeugleiste : PanelContainer
         (Baugruppe.Wege, T("Wege"), T("Treppen, Aufzüge und Flure")),
         (Baugruppe.Versorgung, T("Versorgung"), T("Stromkabel, Wasser- und Heizungsrohre, Installationswand, Zwischendecke und Holzofen")),
         (Baugruppe.Werkzeuge, T("Werkzeuge"), T("Auswählen, Probebohrung, Bodengutachten, Abriss, Aufwerten")),
-        (Baugruppe.Aussen, T("Außen"), T("Schilder mit dem Hausnamen: Holzschild, Leuchtkasten und Neon-Dachschrift locken Gäste an")),
+        (Baugruppe.Deko, T("Deko"), T("Schilder mit dem Hausnamen: Holzschild, Leuchtkasten und Neon-Dachschrift locken Gäste an")),
     };
 
     /// <summary>Zu welcher Gruppe ein Werkzeug gehoert.</summary>
@@ -66,7 +66,7 @@ public partial class Werkzeugleiste : PanelContainer
         Werkzeug.Treppe or Werkzeug.Flur or Werkzeug.Aufzug => Baugruppe.Wege,
         Werkzeug.Stromkabel or Werkzeug.Wasserrohr or Werkzeug.Heizungsrohr or Werkzeug.Installationswand or Werkzeug.Zwischendecke or Werkzeug.Holzofen => Baugruppe.Versorgung,
         Werkzeug.Stuetze or Werkzeug.Traeger or Werkzeug.Decke or Werkzeug.Wand or Werkzeug.Fundament => Baugruppe.Tragwerk,
-        Werkzeug.Holzschild or Werkzeug.Leuchtkasten or Werkzeug.Neonschrift => Baugruppe.Aussen,
+        Werkzeug.Holzschild or Werkzeug.Leuchtkasten or Werkzeug.Neonschrift => Baugruppe.Deko,
         _ => Baugruppe.Werkzeuge,
     };
 
@@ -146,7 +146,7 @@ public partial class Werkzeugleiste : PanelContainer
         foreach (var (g, name, tipp) in Gruppen)
         {
             // Norman 22.12.2026: Die Gruppen stehen als Icons in der Seitenleiste rechts (Gruppenspalte), ihre Einträge hier unten.
-            var k = Seitenleiste.Symbolknopf(Leistenbilder.Bild(bild++), name + ": " + tipp, () => GruppeGewaehlt(g));
+            var k = Seitenleiste.Symbolknopf(Leistenbilder.Bild(bild++), name, name + ": " + tipp, () => GruppeGewaehlt(g));
             k.ToggleMode = true;
             k.ButtonGroup = gruppen;
             _gruppenKnoepfe[g] = k;
@@ -349,7 +349,7 @@ public partial class Werkzeugleiste : PanelContainer
         _ => true,
     };
 
-    private bool GruppeErlaubt(Baugruppe g) => g is not (Baugruppe.Raeume or Baugruppe.Wege or Baugruppe.Aussen) || _motel;
+    private bool GruppeErlaubt(Baugruppe g) => g is not (Baugruppe.Raeume or Baugruppe.Wege or Baugruppe.Deko) || _motel;
 
     private void Sichtbarkeit()
     {
@@ -368,12 +368,12 @@ public partial class Werkzeugleiste : PanelContainer
         }
         if (_hilfe is not null) _hilfe.Visible = !_nurEbenen;
         foreach (var (wz, k) in _werkzeugKnoepfe) k.Visible = GruppeVon(wz) == _gruppe && Erlaubt(wz);
-        foreach (var c in _materialTeile) c.Visible = _gruppe is not (Baugruppe.Werkzeuge or Baugruppe.Versorgung or Baugruppe.Aussen) || _aktiv is Werkzeug.Installationswand or Werkzeug.Aufwerten;
+        foreach (var c in _materialTeile) c.Visible = _gruppe is not (Baugruppe.Werkzeuge or Baugruppe.Versorgung or Baugruppe.Deko) || _aktiv is Werkzeug.Installationswand or Werkzeug.Aufwerten;
         var medium = _aktiv switch { Werkzeug.Stromkabel => Medium.Strom, Werkzeug.Wasserrohr => (Medium?)Medium.Wasser, Werkzeug.Heizungsrohr => Medium.Waerme, _ => null };
         foreach (var c in _leitungTitel) c.Visible = _gruppe == Baugruppe.Versorgung && medium is not null;
         foreach (var (m, k) in _leitungKnoepfe) k.Visible = _gruppe == Baugruppe.Versorgung && m.Medium == medium;
         foreach (var c in _tiefeTeile) c.Visible = _gruppe == Baugruppe.Tragwerk;
-        foreach (var c in _farbTeile) c.Visible = _gruppe == Baugruppe.Aussen && _aktiv == Werkzeug.Neonschrift;
+        foreach (var c in _farbTeile) c.Visible = _gruppe == Baugruppe.Deko && _aktiv == Werkzeug.Neonschrift;
         foreach (var c in _lastTeile) c.Visible = _gruppe == Baugruppe.Werkzeuge && !_motel;
         _ebenen.Visible = _motel;
         KlappeZeigen();
@@ -517,7 +517,7 @@ public partial class Werkzeugleiste : PanelContainer
         {
             string id = m.Id;
             var k = Gruppenknopf(m.Name, "", gruppe, () => MaterialGewaehlt?.Invoke(id));
-            k.AddThemeColorOverride("font_color", new Color(m.Farbe).Darkened(0.45f));
+            k.AddThemeColorOverride("font_color", new Color(m.Farbe).Darkened(0.62f));
             _materialKnoepfe[id] = k;
             _materialTeile.Add(k);
             _zeile.AddChild(k);

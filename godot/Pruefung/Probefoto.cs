@@ -197,9 +197,11 @@ public static class Probefoto
         if (args.Contains("--konten")) szene.Ui.Verwaltung.KontenZeigen(); // R28-2
         string? akte = args.FirstOrDefault(a => a.StartsWith("--akte="))?["--akte=".Length..]; // T-77
         if (int.TryParse(akte, out int person)) szene.Ui.Personalakte.Zeigen(szene.Welt, person);
-        foreach (var f in args.Where(a => a.StartsWith("--forschen="))) szene.Welt.Forschung.Einreihen(f["--forschen=".Length..], out _);
+        // Norman 30.12.2026: --pfad=ID hebt den Weg zu einer Forschung im Baum hervor.
+        foreach (var f in args.Where(a => a.StartsWith("--forschen="))) szene.Welt.Forschung.EinreihenMitPfad(f["--forschen=".Length..], out _);
         if (args.Contains("--forschung")) szene.Ui.Forschung.Oeffnen(szene.Welt);
         if (args.Contains("--baum") != szene.Ui.Forschung.BaumSichtbar) szene.Ui.Forschung.BaumUmschalten();
+        if (args.FirstOrDefault(a => a.StartsWith("--pfad="))?["--pfad=".Length..] is { } wegZu) szene.Ui.Forschung.PfadZeigen(wegZu);
         // Nachbargrundstücke (R44): --nachbarland=GEKAUFT öffnet die Karte mit dem nächsten Angebot.
         if (int.TryParse(args.FirstOrDefault(a => a.StartsWith("--nachbarland="))?["--nachbarland=".Length..], out int gekauft))
         {

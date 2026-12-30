@@ -38,5 +38,5 @@ public enum Baugruppe
     Versorgung,
     Werkzeuge,
     /// <summary>Schilder am Haus (Paket Fassade, Norman R38).</summary>
-    Aussen,
+    Deko,
 }

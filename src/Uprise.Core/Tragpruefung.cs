@@ -19,6 +19,14 @@ public static class Tragpruefung
 
     public static int KragarmViertel => (int)Math.Round(KragarmMeter * Punkt.ViertelJeMeter);
 
+    /// <summary>Kürzere Stützen und Wände sind fast immer verklickt (Norman 30.12.2026: „Stützen, die nur ein paar Pixel hoch sind“).</summary>
+    public const int MindesthoeheMeter = 1;
+
+    /// <summary>Senkrechtes Teil unter der Mindesthöhe, das nicht genau zwischen zwei waagerechten Teilen klemmt.</summary>
+    public static bool ZuKurz(Bauteil b, IReadOnlyList<Bauteil> liste) =>
+        b.IstSenkrecht && b.LaengeViertel < MindesthoeheMeter * Punkt.ViertelJeMeter
+        && !(liste.Any(h => !h.IstSenkrecht && h.Enthaelt(b.Start)) && liste.Any(h => !h.IstSenkrecht && h.Enthaelt(b.Ende)));
+
     /// <summary>IDs aller Bauteile, die nicht richtig aufliegen.</summary>
     public static IReadOnlySet<int> HaengendeBauteile(IEnumerable<Bauteil> bauteile)
     {

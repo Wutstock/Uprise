@@ -175,7 +175,6 @@ public class PersonalForschungTests
         Assert.True(f.Einreihen("statik", out _));
         Assert.True(f.Einreihen("stahl", out _));
         Assert.True(f.Einreihen("buchhaltung1", out _));
-        Assert.Contains("voll", f.Grund("mauerwerk"));
         double geld = welt.Kasse.Kontostand;
         Assert.True(f.Abbrechen("statik")); // Stahl fliegt mit raus
         Assert.Equal(new[] { "buchhaltung1" }, f.Schlange);

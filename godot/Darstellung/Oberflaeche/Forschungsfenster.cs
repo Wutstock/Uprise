@@ -7,13 +7,15 @@ using static Uprise.Darstellung.UiBaukasten;
 namespace Uprise.Darstellung;
 
 /// <summary>
-/// Forschung (UI-Konzept 9; Bauplan 0.4, Abschnitt 12), Taste R: oben die Rate nach Herkunft, darunter jede Forschung als
+/// Forschung (UI-Konzept 9; Bauplan 0.4, Abschnitt 12), Taste R: oben links die Rate nach Herkunft, oben rechts die Reihenfolge
+/// der Warteschlange (Norman 30.12.2026), darunter jede Forschung als
 /// Zeile mit Stand, Uebung und Knopf „Einreihen“ bzw. „Abbrechen“. Das Spiel laeuft weiter. Umschaltbar auf den Tech-Baum (0.7b).
 /// </summary>
 public partial class Forschungsfenster : Control
 {
     private readonly Label _rate = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
-    private readonly VBoxContainer _liste = new();
+    private readonly VBoxContainer _liste = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+    private readonly ScrollContainer _listenRahmen = new() { CustomMinimumSize = Inhalt, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, Visible = false };
 
     /// <summary>Aufgeklappte Themen in der Liste (anfangs das erste).</summary>
     private HashSet<string>? _offen;
@@ -22,7 +24,14 @@ public partial class Forschungsfenster : Control
     private readonly Dictionary<string, Button> _knoepfe = new();
     /// <summary>Tech-Baum (Bauplan 0.7b Teil E) statt der Liste, umschaltbar.</summary>
     private readonly Forschungsbaumansicht _baum = new();
-    private readonly ScrollContainer _baumRahmen = new() { CustomMinimumSize = new Vector2(860, 360) };
+    private readonly ScrollContainer _baumRahmen = new() { CustomMinimumSize = Inhalt };
+    /// <summary>Platz für die Reihenfolge oben rechts; bei langer Schlange wird darin gescrollt.</summary>
+    private readonly ScrollContainer _schlangeRahmen = new()
+    {
+        CustomMinimumSize = new Vector2(430, 166), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+    };
+    /// <summary>Gleiche Größe für Liste und Baum, damit das Fenster beim Umschalten stehen bleibt.</summary>
+    private static readonly Vector2 Inhalt = new(1100, 400);
     private Button? _umschalter;
     private Spielwelt? _welt;
 
@@ -60,13 +69,19 @@ public partial class Forschungsfenster : Control
         kopf.AddChild(_umschalter);
         kopf.AddChild(Knopf("✕", T("Schließen (R oder Esc)"), Schliessen));
         spalte.AddChild(kopf);
-        spalte.AddChild(_rate);
-        spalte.AddChild(_schlange);
+        var oben = Zeile(16);
+        _rate.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        oben.AddChild(_rate);
+        oben.AddChild(new VSeparator());
+        _schlange.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _schlangeRahmen.AddChild(_schlange);
+        oben.AddChild(_schlangeRahmen);
+        spalte.AddChild(oben);
         _schlange.Verschieben += (id, platz) => Verschieben?.Invoke(id, platz);
         spalte.AddChild(new HSeparator());
         _liste.AddThemeConstantOverride("separation", 6);
-        _liste.Visible = false;
-        spalte.AddChild(_liste);
+        _listenRahmen.AddChild(_liste);
+        spalte.AddChild(_listenRahmen);
         _baumRahmen.AddChild(_baum);
         _baum.Gewuenscht += (id, ja) => Gewuenscht?.Invoke(id, ja);
         spalte.AddChild(_baumRahmen);
@@ -76,7 +91,7 @@ public partial class Forschungsfenster : Control
     internal void BaumUmschalten()
     {
         _baumRahmen.Visible = !_baumRahmen.Visible;
-        _liste.Visible = !_baumRahmen.Visible;
+        _listenRahmen.Visible = !_baumRahmen.Visible;
         if (_umschalter is not null) _umschalter.Text = _baumRahmen.Visible ? T("Liste") : T("Baum");
         Auffrischen();
     }
@@ -89,6 +104,13 @@ public partial class Forschungsfenster : Control
     }
 
     public void Schliessen() => Visible = false;
+
+    /// <summary>Weg zu einer Forschung im Baum hervorheben (Eingabeprobe und Probefoto; im Spiel durch Überfahren).</summary>
+    internal void PfadZeigen(string id) => _baum.Hervorheben(id);
+
+    internal IReadOnlySet<string> Pfad => _baum.Pfad;
+
+    internal Vector2 FeldMitte(string id) => _baum.FeldMitte(id);
 
     /// <summary>Verschieben aus der Übersicht (T-147) über denselben Weg wie im Fenster.</summary>
     internal void VerschiebenAusloesen(string id, int platz) => Verschieben?.Invoke(id, platz);
@@ -161,13 +183,23 @@ public partial class Forschungsfenster : Control
         if (!f.Erforscht(p.Id))
         {
             bool drin = f.Schlange.Contains(p.Id);
-            string? grund = drin ? null : f.Grund(p.Id);
-            var k = Knopf(drin ? T("Abbrechen") : T("Einreihen ({0})", Mass.Euro(p.Euro)), grund ?? p.Bringt, () => Gewuenscht?.Invoke(p.Id, !drin));
+            string? grund = drin ? null : f.GrundMitPfad(p.Id);
+            var pfad = f.FehlenderPfad(p.Id);
+            var k = Knopf(drin ? T("Abbrechen") : pfad.Count > 1 ? T("Einreihen mit {0} davor ({1})", pfad.Count - 1, Mass.Euro(pfad.Sum(x => x.Euro)))
+                    : T("Einreihen ({0})", Mass.Euro(p.Euro)), grund ?? p.Bringt + PfadText(f, p.Id), () => Gewuenscht?.Invoke(p.Id, !drin));
             k.Disabled = grund is not null;
             _knoepfe[p.Id] = k;
             zeile.AddChild(k);
         }
         return zeile;
+    }
+
+    /// <summary>Hinweis im Tipp, was automatisch davor eingereiht wird (Norman 30.12.2026); leer, wenn nichts fehlt.</summary>
+    internal static string PfadText(Forschungsabteilung f, string id)
+    {
+        var pfad = f.FehlenderPfad(id);
+        return pfad.Count <= 1 ? "" : "\n" + T("Klick reiht automatisch davor ein: {0}. Zusammen {1}.",
+            string.Join(", ", pfad.SkipLast(1).Select(x => x.Name)), Mass.Euro(pfad.Sum(x => x.Euro)));
     }
 
     /// <summary>„Mauerwerk · 12/30 Punkte · läuft, noch 4 Tage · Übung +10“.</summary>

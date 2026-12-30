@@ -108,17 +108,26 @@ internal sealed class Personalsteuerung
         // T-207 (Normans Test 0.9 Teil 2): Starten und Abbrechen erst nach Rückfrage.
         if (!einreihen)
         {
-            _ui.Rueckfrage(T("Forschung „{0}“ abbrechen? Der Fortschritt geht verloren, das Geld ({1}) kommt zurück.", p.Name, Mass.Euro(p.Euro)),
+            var raus = _welt.Forschung.FliegtRaus(id);
+            string mit = raus.Count > 1 ? "\n" + T("Mit raus fliegt, was darauf aufbaut: {0}.", string.Join(", ", raus.Skip(1).Select(r => r.Name))) : "";
+            _ui.Rueckfrage(T("Forschung „{0}“ abbrechen? Das Geld ({1}) kommt zurück, die Punkte bleiben.", p.Name, Mass.Euro(raus.Sum(r => r.Euro))) + mit,
                 () =>
                 {
                     if (_welt.Forschung.Abbrechen(id)) _ui.Meldung(T("Forschung „{0}“ abgebrochen, das Geld ist zurück.", p.Name));
                 }, T("Forschung abbrechen?"), T("Abbrechen"));
             return;
         }
-        _ui.Rueckfrage(T("Forschung „{0}“ für {1} in die Warteschlange stellen? Bezahlt wird sofort.", p.Name, Mass.Euro(p.Euro)),
+        // Norman 30.12.2026: Fehlende Voraussetzungen kommen automatisch davor in die Schlange.
+        var pfad = _welt.Forschung.FehlenderPfad(id);
+        string preis = Mass.Euro(pfad.Sum(x => x.Euro));
+        string frage = pfad.Count <= 1
+            ? T("Forschung „{0}“ für {1} in die Warteschlange stellen? Bezahlt wird sofort.", p.Name, preis)
+            : T("„{0}“ braucht noch Voraussetzungen. Alles zusammen für {1} in dieser Reihenfolge einreihen? Bezahlt wird sofort.", p.Name, preis)
+              + string.Concat(pfad.Select((x, i) => "\n" + T("{0}. {1} ({2})", i + 1, x.Name, Mass.Euro(x.Euro))));
+        _ui.Rueckfrage(frage,
             () =>
             {
-                if (_welt.Forschung.Einreihen(id, out var grund)) _ui.Meldung(T("Forschung „{0}“ eingereiht ({1}).", p.Name, Mass.Euro(p.Euro)));
+                if (_welt.Forschung.EinreihenMitPfad(id, out var grund)) _ui.Meldung(T("Forschung „{0}“ eingereiht ({1}).", p.Name, preis));
                 else _ui.Meldung(grund ?? T("Geht nicht."), fehler: true);
             }, T("Forschung starten?"), T("Starten"));
     }

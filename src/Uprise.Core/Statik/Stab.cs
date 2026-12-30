@@ -10,5 +10,6 @@ internal sealed class Stab
     public double[] Kraefte = new double[6]; // Endkraefte lokal
     public double Px, Py; // Last je Meter lokal
     public bool Gelenk1, Gelenk2; // Ende liegt gelenkig auf (kein Moment), z. B. auf Mauerwerk
+    public bool Kontakt; // Verschraubung zwischen Decke und Traeger darunter, kein eigenes Bauteil (keine Auslastung, kein Auflager)
     public bool HatGelenk => Gelenk1 || Gelenk2;
 }

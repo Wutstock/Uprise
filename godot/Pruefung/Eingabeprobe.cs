@@ -879,6 +879,19 @@ public static class Eingabeprobe
             s.Ui.Forschung.Auffrischen();
         }
         else Pruefe("Buchhaltung 1 für den Zieh-Test eingereiht", false);
+        // Norman 30.12.2026: Überfahren hebt den Weg hervor, ein Klick reiht fehlende Voraussetzungen davor ein.
+        s.Welt.Kasse.Buchen(Uprise.Core.Geld.Buchungsgruppe.Bau, "Probe", 5000, null);
+        if (!s.Ui.Forschung.BaumSichtbar) s.Ui.Forschung.BaumUmschalten();
+        s.Ui.Forschung.Auffrischen();
+        await Bild(s);
+        await Klick(s, s.Ui.Forschung.FeldMitte("elektrik3"));
+        Pruefe("Forschung: Überfahren hebt den Weg zu Elektrik 3 hervor", s.Ui.Forschung.Pfad.SetEquals(new[] { "elektrik1", "elektrik2", "elektrik3" }));
+        s.Ui.RueckfrageBeantworten(true);
+        await Bild(s);
+        Pruefe("Forschung: Klick auf Elektrik 3 reiht Elektrik 1 und 2 davor ein",
+            s.Welt.Forschung.Schlange.SequenceEqual(new[] { "statik", "elektrik1", "elektrik2", "elektrik3" }));
+        s.Welt.Forschung.Abbrechen("elektrik1");
+        s.Welt.Kasse.Buchen(Uprise.Core.Geld.Buchungsgruppe.Bau, "Probe", -5000, null);
         await Taste(s, Key.Escape);
         Pruefe("Esc schließt die Forschung", !s.Ui.Forschung.Visible && !s.Ui.Pausemenue.Visible);
         s.ZeitVorspulen(24 * 6);
