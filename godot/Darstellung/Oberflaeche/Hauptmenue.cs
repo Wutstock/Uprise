@@ -27,7 +27,10 @@ public partial class Hauptmenue : Menue
         Sandkasten = Eintrag(T("Sandkasten"), T("Frei bauen ohne Geld, mit Beispielbauten zum Ausprobieren der Statik"), () => SandkastenGedrueckt?.Invoke());
         Optionen = Eintrag(T("Optionen"), T("Anzeige, Grafik, Spiel und Ton einstellen"), () => OptionenGedrueckt?.Invoke());
         Eintrag(T("Beenden"), T("Spiel beenden"), () => BeendenGedrueckt?.Invoke());
+        Version = Versionszeile();
     }
+
+    internal Label Version { get; }
 
     internal Button NeuesSpiel { get; }
 

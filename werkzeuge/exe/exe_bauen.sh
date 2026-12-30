@@ -7,6 +7,10 @@ set -e
 G="${1:?Pfad zur Godot-Programmdatei angeben}"
 cd "$(dirname "$0")/../.."
 # Spielversion fürs Esc-Menü (Norman 22.12.2026): Buildnummer = Zahl der Commits, Datum, Kurz-Commit.
+# Versionsnummer aus version.json in die Exe-Eigenschaften (docs/Versionen.md); so bleiben Menü und Exe gleich.
+NUMMER="$(sed -n 's/.*"nummer": *"\([0-9.]*\).*/\1/p' src/Uprise.Core/Daten/version.json)"
+[ -n "$NUMMER" ] || { echo "Keine Versionsnummer in version.json gefunden"; exit 1; }
+sed -i "s/\(application\/\(file\|product\)_version=\)\"[^\"]*\"/\1\"$NUMMER.0\"/" godot/export_presets.cfg
 BUILD_JSON=src/Uprise.Core/Daten/build.json
 printf '{ "build": %s, "datum": "%s", "commit": "%s" }\n' "$(git rev-list --count HEAD)" "$(date +%d.%m.%Y)" "$(git rev-parse --short HEAD)" > "$BUILD_JSON"
 trap 'rm -f "$BUILD_JSON"' EXIT

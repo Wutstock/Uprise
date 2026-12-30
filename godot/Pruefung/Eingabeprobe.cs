@@ -358,6 +358,7 @@ public static class Eingabeprobe
         await Taste(s, Key.Escape);
         await Klick(s, Menue.Mitte(s.Ui.Pausemenue.Hauptmenue));
         Pruefe("Pause-Menü führt ins Hauptmenü", s.Ui.Hauptmenue.Visible && !s.Ui.Pausemenue.Visible);
+        Pruefe("Hauptmenü zeigt die Versionsnummer", s.Ui.Hauptmenue.Version.IsVisibleInTree() && s.Ui.Hauptmenue.Version.Text.Contains(Uprise.Core.Spielversion.Aktuell().Nummer));
         await Klick(s, Menue.Mitte(s.Ui.Hauptmenue.NeuesSpiel));
         Pruefe("„Neues Spiel …“ öffnet erst die Einstellungen (T-128)", s.Ui.NeuesSpiel.Visible && !s.Ui.Hauptmenue.Visible);
         Pruefe("Neues Spiel schlägt einen Namen fürs Haus vor (T-40)", s.Ui.NeuesSpiel.NamensFeld.Text.Length > 3);

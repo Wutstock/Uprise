@@ -11,7 +11,7 @@ die Exe und legt sie nach `F:\GitHub\Uprise\build\windows\Uprise.exe`. Auf dem D
   Exe-Symbol). Gezeichnet von Emre, Entwurf; Feinschliff, wenn Norman möchte.
 - **Spielstände und Einstellungen** bleiben, wo sie waren (`%APPDATA%\Godot\app_userdata\Uprise`). Exe und Start
   über die CMD teilen sich also dieselben Spielstände.
-- Versionsnummer in den Dateieigenschaften: `godot/export_presets.cfg` (`application/file_version`).
+- Versionsnummer in den Dateieigenschaften: kommt aus `src/Uprise.Core/Daten/version.json` (Regel: `docs/Versionen.md`), der Exe-Bau trägt sie ein.
 
 ## So baut das Team (Felix)
 1. `werkzeuge/exe/exe_bauen.sh <Godot-Programm>` (Linux-Godot 4.7.2 .NET mit Windows-Exportvorlage).

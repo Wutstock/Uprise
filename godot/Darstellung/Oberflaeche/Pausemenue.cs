@@ -20,9 +20,7 @@ public partial class Pausemenue : Menue
         Optionen = Eintrag(T("Optionen"), T("Anzeige, Grafik, Spiel und Ton einstellen"), () => OptionenGedrueckt?.Invoke());
         Hauptmenue = Eintrag(T("Hauptmenü"), T("Zurück ins Hauptmenü. Nicht gespeicherter Fortschritt geht verloren."), () => HauptmenueGedrueckt?.Invoke());
         // Spielversion (Norman 22.12.2026): damit Testbilder einem Stand zugeordnet werden können.
-        Version = new Label { Text = Uprise.Core.Spielversion.Aktuell().Text, HorizontalAlignment = HorizontalAlignment.Center, Modulate = new Color(1, 1, 1, 0.6f) };
-        Version.AddThemeFontSizeOverride("font_size", 13);
-        Hinzufuegen(Version);
+        Version = Versionszeile();
     }
 
     internal Button Weiter { get; }

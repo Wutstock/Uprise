@@ -1,4 +1,4 @@
 {
-  "_hinweis": "Spielversion für das Pausemenü (Norman 22.12.2026). Stufe von Hand, Buildnummer und Datum setzt der Exe-Bau.",
-  "stufe": "0.9"
+  "_hinweis": "Einzige Stelle für die Versionsnummer (Regel: docs/Versionen.md). Hauptmenü und Esc-Menü lesen sie, der Exe-Bau trägt sie in die Exe ein. Buildnummer und Datum setzt der Exe-Bau.",
+  "nummer": "0.9.1"
 }
