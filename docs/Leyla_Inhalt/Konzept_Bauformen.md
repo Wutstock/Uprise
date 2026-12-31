@@ -1,6 +1,6 @@
 # Konzept Bauformen: Anreize für verwinkeltes Bauen – Fassung 0.2 🟡
 
-Stand 31.12.2026 · geschrieben von Leyla (Inhalt), gegengeprüft von Felix (Technik) und Emre (Form) · Auftrag Norman 31.12.2026: Der Spieler soll „zwischendurch herausgefordert“ werden, nicht einfach nur gerade nach oben zu bauen · R46-1 von Norman entschieden ✅ („Dazu gleich Hindernisse“), R46-2 offen. Noch nichts davon ist im Spiel.
+Stand 31.12.2026 · geschrieben von Leyla (Inhalt), gegengeprüft von Felix (Technik) und Emre (Form) · Auftrag Norman 31.12.2026: Der Spieler soll „zwischendurch herausgefordert“ werden, nicht einfach nur gerade nach oben zu bauen · von Norman entschieden ✅ (R46-1 „Dazu gleich Hindernisse“, R46-2 „Nach dem Stahlturm“); alle Zahlen sind Startwerte 🟡. Noch nichts davon ist im Spiel.
 
 ![Bauformen im Schema](Konzept_Bauformen_Schema.png)
 
@@ -114,6 +114,6 @@ Auf **zwei der vier Nachbargrundstücke** (je 10 m breit) steht etwas, das bleib
 ## 10 Fragen an Norman (Runde R46)
 
 - **R46-1 Womit anregen?** ✅ Norman 31.12.2026: „Dazu gleich Hindernisse“ (Bausteine A bis D).
-- **R46-2 Wann?** Vorschlag: als eigenes Paket direkt nach Schritt 1 von „Hochbau mit Stahl“.
+- **R46-2 Wann?** ✅ Norman 31.12.2026: „Nach dem Stahlturm“, also als eigenes Paket nach Schritt 1 von „Hochbau mit Stahl“. Der Bauplan entsteht dann, weil der Stahlturm vorher die Statikrechnung ändert.
 
 Messweg: Probeprogramm außerhalb des Repos mit der Statikrechnung des Spiels; Turm mit 4 Stockwerken, 12 m breit, Stützen alle 3 m, Nutzlast 200 kg/m²; Überstand am Boden des 2. und 3. Stockwerks; Brücke zwischen zwei 6 m breiten Hausteilen. Neue Bauteile, ohne Schnee, Wind und Einsinken; mit diesen wird es weniger. Geprüft in ganzen Metern (Brücke 3, 4, 5, 6, 8 und 10 m).
