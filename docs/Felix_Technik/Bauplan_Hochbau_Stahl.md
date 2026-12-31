@@ -87,7 +87,7 @@ Bei alten Häusern ändert sich nichts.
 | Mehr Bewerber | `Belegschaft/Personalregeln` (`Zusatzbewerber`) |
 | Bedienung und Bilder | `Werkzeuge/Windverbandwerkzeug`, `Kransteuerung`, `BauAnsicht.Hochbau`, `Oberflaeche/Legende` |
 
-Prüffälle 234 bis 249 (`HochbauTests`, `Balance12Tests`), Eingabeprobe Abschnitt 27. Bilder: `--probefoto … --hochbau=16,kran`, `--beisturm`, `--tragwerk`; Zeichenzeit: `--zeichenmessung=50`.
+Prüffälle 234 bis 250 (`HochbauTests`, `Balance12Tests`), Eingabeprobe Abschnitt 27. Bilder: `--probefoto … --hochbau=16,kran`, `--beisturm`, `--tragwerk`; Zeichenzeit: `--zeichenmessung=50`.
 
 ## 6. Annahmen 🟡 (Norman kann sie beim Testen kippen)
 
