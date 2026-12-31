@@ -116,6 +116,7 @@ public sealed partial class Spielwelt
         Reinigung = new Betrieb.Reinigungsplan(Sauberkeit, Raumplan, Personal.Regeln) { Arbeitsfaktor = () => Gaeste.Arbeitsfaktor(Betrieb.Reinigungsplan.Rolle) };
         Betriebskosten.Reinigungsfirma = id => Sauberkeit.FirmaGebucht && !Reinigung.HeuteGeputzt.Contains(id);
         Personal.Erforscht = id => Art != Spielart.Motel || Forschung.Erforscht(id);
+        Personal.Zimmerzahl = () => Raumplan.Raeume.Count(r => !r.ImBau && Raumplan.Katalog[r.ArtId].IstZimmer);
         Forschung.Abgeschlossen += id =>
         {
             foreach (var r in Personal.Regeln.Rollen.Where(r => r.Forschung == id)) Personal.BewerberDazu(r.Id, Kalender);

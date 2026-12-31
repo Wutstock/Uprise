@@ -1,6 +1,6 @@
-# Konzept Hochbau mit Stahl – Fassung 0.1 🟡
+# Konzept Hochbau mit Stahl – Fassung 1.0 ✅
 
-Stand 30.12.2026 · geschrieben von Leyla (Inhalt), gegengeprüft von Felix (Technik) und Emre (Form) · Auftrag Norman 30.12.2026 („Hochbau mit Stahl“) · wartet auf Normans Freigabe (Runde R45). Noch nichts davon ist im Spiel.
+Stand 30.12.2026 · geschrieben von Leyla (Inhalt), gegengeprüft von Felix (Technik) und Emre (Form) · Auftrag Norman 30.12.2026 („Hochbau mit Stahl“) · **Norman 31.12.2026, R45-1: „Ja, mit Wind bauen“ ✅.** Schritt 1 ist gebaut (Version 0.10.0), endgültige Werte und Messungen: `docs/Felix_Technik/Bauplan_Hochbau_Stahl.md`. Schritt 2 folgt mit eigenem Konzept.
 
 ## 1 Worum es geht
 
@@ -69,7 +69,7 @@ Nicht dabei: Terrassen, Pools, Hubschrauber, schwingende Türme.
 ## 7 Offen und Risiken (Felix)
 
 - Über 60 Zimmer sind Strom, Wasser und Aufzüge noch nicht gemessen. Eine Trafostation reicht gerechnet für etwa 130 Zimmer.
-- Eine Installationswand ganz außen am Turm brach im hohen Haus. Das wird vor dem Bauen untersucht.
+- ✅ Eine Installationswand ganz außen am Turm brach im hohen Haus. Gelöst: Es gibt sie jetzt auch aus Stahl (Bauplan, Abschnitt 4).
 - Alle Preise sind Startwerte.
 
 ## 8 Frage an Norman (Runde R45)

@@ -46,7 +46,7 @@ Grundlage: `docs/Leyla_Inhalt/Konzept_Stromnetz.md`, Norman 26.12.2026 N-1 „Ja
 
 ## 4a. Mehr Gäste für hohe Häuser (N-3, Norman 26.12.2026 ✅)
 
-**Regel:** Bis zum 4. Stock bleibt alles wie bisher (ab dem 2. Stock je Stockwerk 0,5 Zufallsgäste mehr am Tag). Ab dem 5. Stock zählt jedes Stockwerk 2,5, zusammen höchstens 15 (erreicht im 10. Stock). Werte: `gaeste.json`, `anreise.turm*`.
+**Regel:** Bis zum 4. Stock bleibt alles wie bisher (ab dem 2. Stock je Stockwerk 0,5 Zufallsgäste mehr am Tag). Ab dem 5. Stock zählt jedes Stockwerk 2,5, zusammen höchstens 15 (erreicht im 10. Stock); seit dem Paket Hochbau (31.12.2026) höchstens 120. Werte: `gaeste.json`, `anreise.turm*`.
 
 **Warum nicht nur die Obergrenze:** Das Haus des Testspielers endet im 6. Stock und erreichte die alte Grenze von 3 gar nicht. Eine höhere Grenze allein änderte im Test nichts.
 

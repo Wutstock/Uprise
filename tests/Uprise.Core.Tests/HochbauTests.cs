@@ -5,7 +5,7 @@ using static Uprise.Core.Tests.Hilfen;
 
 namespace Uprise.Core.Tests;
 
-/// <summary>Paket Hochbau mit Stahl, Schritt 1 (Norman R45-1, 31.12.2026 „Ja, mit Wind bauen“): Prüffälle 234–247.</summary>
+/// <summary>Paket Hochbau mit Stahl, Schritt 1 (Norman R45-1, 31.12.2026 „Ja, mit Wind bauen“): Prüffälle 234–247, 249 und 250 (248: Balance12Tests).</summary>
 public class HochbauTests
 {
     private const double Feld = 3;
@@ -280,5 +280,45 @@ public class HochbauTests
         Assert.Null(Uprise.Core.Statik.Windfeld.Suche(bw.Bauteile, 9, 1));   // links steht nichts
         Assert.Null(Uprise.Core.Statik.Windfeld.Suche(bw.Bauteile, 15, 4));  // im 2. Stock stehen keine Stützen
         Assert.Null(Uprise.Core.Statik.Windfeld.Suche(bw.Bauteile, 15, -1)); // unter der Erde
+    }
+
+    [Theory]
+    [InlineData(20, 0)]
+    [InlineData(37, 0)]
+    [InlineData(58, 3)]
+    [InlineData(93, 7)]
+    public void Prueffall249_Grosse_Haeuser_ziehen_mehr_Bewerber_an(int zimmer, int mehr)
+    {
+        var w = SpielsimulationTests.Motel(3);
+        w.Personal.NeueBewerber(w.Kalender);
+        var vorher = w.Personal.Bewerber.Select(b => (b.Name, b.Rolle)).ToList();
+        w.Personal.Zimmerzahl = () => zimmer;
+        w.Personal.NeueBewerber(w.Kalender);
+        Assert.Equal(vorher.Count + mehr, w.Personal.Bewerber.Count);
+        Assert.Equal(vorher, w.Personal.Bewerber.Take(vorher.Count).Select(b => (b.Name, b.Rolle))); // die ersten bleiben dieselben
+        if (mehr > 1) Assert.Contains(w.Personal.Bewerber.Skip(vorher.Count), b => b.Rolle == "rezeption");
+    }
+
+    /// <summary>Ohne Schacht aus Stahl gäbe es im Hochhaus oben weder Strom noch Wasser: Holz- und Steinwände brechen dort.</summary>
+    [Fact]
+    public void Prueffall250_Installationswand_aus_Stahl_haelt_im_Hochhaus()
+    {
+        double Schacht(string material)
+        {
+            var bw = new Bauwerk(Materialkatalog.Standard(), Regelwerk.Standard());
+            void Setzen(BauteilArt art, string mat, double x1, double y1, double x2, double y2, int tiefe = 0) =>
+                Assert.NotNull(bw.Hinzufuegen(art, mat, Punkt.AusMetern(x1, y1), Punkt.AusMetern(x2, y2), out _, tiefe));
+            Setzen(BauteilArt.Fundament, "stahlbeton", 10, 0, 25, 0, 3);
+            for (int k = 0; k < 26; k++)
+            {
+                for (int x = 10; x <= 25; x += 3) Setzen(BauteilArt.Stuetze, k < 18 ? "stahl_stark" : "stahl", x, 3 * k, x, 3 * k + 3);
+                Setzen(BauteilArt.Installationswand, material, 10.5, 3 * k, 10.5, 3 * k + 3);
+                Setzen(BauteilArt.Decke, "stahl", 10, 3 * k + 3, 25, 3 * k + 3);
+                Setzen(BauteilArt.Windverband, "stahl", 16, 3 * k, 19, 3 * k + 3);
+            }
+            return bw.Bauteile.Where(b => b.Art == BauteilArt.Installationswand).Max(b => bw.StatikBeiSturm.Fuer(b.Id)!.Auslastung);
+        }
+        Assert.InRange(Schacht("stahl"), 0.1, 0.95);
+        Assert.True(Schacht("mauerwerk") > 1.5);
     }
 }

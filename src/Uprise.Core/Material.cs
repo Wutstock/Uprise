@@ -222,6 +222,9 @@ public sealed class Materialkatalog
         [JsonPropertyName("wand")] public Querschnitt? Wand { get; set; }
         [JsonPropertyName("windverband")] public Querschnitt? Windverband { get; set; }
 
+        /// <summary>Eigene Werte (Schacht aus Stahlrahmen, Paket Hochbau); fehlen sie, zählt die Wand mit mehr Material.</summary>
+        [JsonPropertyName("installationswand")] public Querschnitt? Installationswand { get; set; }
+
         /// <summary>Die Installationswand rechnet wie die Wand mit mehr Material (Faktor wie beim Gewicht), doppelt so dick.</summary>
         public IReadOnlyDictionary<BauteilArt, Querschnitt?> Zuordnung(double faktor) => new Dictionary<BauteilArt, Querschnitt?>
         {
@@ -230,11 +233,11 @@ public sealed class Materialkatalog
             [BauteilArt.Decke] = Decke,
             [BauteilArt.Wand] = Wand,
             [BauteilArt.Windverband] = Windverband,
-            [BauteilArt.Installationswand] = Wand is null ? null : Wand with
+            [BauteilArt.Installationswand] = Installationswand ?? (Wand is null ? null : Wand with
             {
                 FlaecheM2 = Wand.FlaecheM2 * faktor, TraegheitM4 = Wand.TraegheitM4 * faktor, DickeM = Wand.DickeM * 2,
                 DruckKN = Wand.DruckKN * faktor, ZugKN = Wand.ZugKN * faktor, BiegungKNm = Wand.BiegungKNm * faktor,
-            },
+            }),
         };
     }
 
@@ -244,6 +247,7 @@ public sealed class Materialkatalog
         [JsonPropertyName("traeger")] public double? Traeger { get; set; }
         [JsonPropertyName("decke")] public double? Decke { get; set; }
         [JsonPropertyName("wand")] public double? Wand { get; set; }
+        [JsonPropertyName("installationswand")] public double? Installationswand { get; set; }
 
         public IReadOnlyDictionary<BauteilArt, double?> Zuordnung(double installationswandFaktor) => new Dictionary<BauteilArt, double?>
         {
@@ -251,7 +255,7 @@ public sealed class Materialkatalog
             [BauteilArt.Traeger] = Traeger,
             [BauteilArt.Decke] = Decke,
             [BauteilArt.Wand] = Wand,
-            [BauteilArt.Installationswand] = Wand * installationswandFaktor,
+            [BauteilArt.Installationswand] = Installationswand ?? Wand * installationswandFaktor,
         };
     }
 }

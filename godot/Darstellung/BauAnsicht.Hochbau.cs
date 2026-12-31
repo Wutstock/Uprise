@@ -58,8 +58,8 @@ public partial class BauAnsicht
         DrawRect(new Rect2(P(x - 0.4f, hoehe - 0.7f), new Vector2(0.8f, 0.7f) * m), new Color("9cd0f0"));
         DrawRect(new Rect2(P(x - 1.2f, 0.5f), new Vector2(2.4f, 0.5f) * m), Betonklotz);                  // Fuß
         float haken = x + seite * ausleger * 0.55f;
-        DrawLine(P(haken, hoehe - 0.4f), P(haken, hoehe - 3), KranDunkel, strich / 2);
-        DrawRect(new Rect2(P(haken - 0.2f, hoehe - 3), new Vector2(0.4f, 0.4f) * m), KranDunkel);
+        DrawLine(P(haken, hoehe - 0.4f), P(haken, hoehe - 3), KranDunkel, Math.Max(strich / 2, 1 / Kamera.Faktor));
+        DrawRect(new Rect2(P(haken - 0.4f, hoehe - 3), new Vector2(0.8f, 0.6f) * m), KranDunkel);
     }
 
     /// <summary>Gitterträger zwischen zwei Punkten (Meter), waagerecht oder senkrecht: zwei Gurte und Zickzack dazwischen.</summary>

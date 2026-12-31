@@ -62,4 +62,4 @@ Die Bilder zeigen noch die Fassung vor T-210 bis T-215. Die Foto-Bitten 106 bis 
 | T-224 | Gemeinschaftsbad nicht erreichbar, weil der Boden fehlt? | Antwort: indirekt ja. Der eingestürzte Imbiss lag zwischen Treppe und Bad, durch ihn geht niemand (Felix, geprüft Leyla) | ✅ |
 | T-225 | Reparierte Decke sieht schief aus | Auf Normans Wunsch vorerst so gelassen; Norman schickt noch ein Bild mit fertigem Fundament | ⏸ |
 
-Nächste Nummer: T-226, nächste Runde R45.
+Nächste Nummer: T-226, nächste Runde R47.

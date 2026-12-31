@@ -95,13 +95,15 @@ public partial class BauAnsicht
 
     /// <summary>
     /// Belegt/frei auf einen Blick (Norman 12.12.2026, Test 0.7, T-139): rundes Zeichen oben rechts im Zimmer, rot mit
-    /// Figur = belegt, grün mit leerem Bett = frei. Bleibt beim Herauszoomen gleich groß.
+    /// Figur = belegt, grün mit leerem Bett = frei. Bleibt beim Herauszoomen gleich groß,
+    /// solange es ins Zimmer passt; auf den weitesten Stufen sitzt es kleiner in der Mitte (Paket Hochbau).
     /// </summary>
     private void ZeichneBelegtZeichen(Rect2 f, bool istBelegt)
     {
         if (Kamera is null) return;
-        float s = 1 / Kamera.Faktor;
-        var m = new Vector2(f.End.X - 14 * s, f.Position.Y + 28 * s);
+        float s = 1 / Kamera.Faktor, passend = f.Size.Y * 0.035f;
+        var m = 38 * s <= f.Size.Y ? new Vector2(f.End.X - 14 * s, f.Position.Y + 28 * s) : f.GetCenter();
+        s = Math.Min(s, passend);
         DrawCircle(m, 10 * s, Colors.White);
         DrawCircle(m, 8.5f * s, istBelegt ? Tuerhaenger : FreiFarbe);
         if (istBelegt)

@@ -25,4 +25,4 @@ Die Punkte sind keine Kommas, sie trennen drei einzelne Zähler. Auf 0.9 folgt d
 |---|---|---|
 | 0.9.0 | 30.12.2026 | Stand bis PR 160 (Rückmeldung T-210 bis T-225) |
 | 0.9.1 | 30.12.2026 | Versionsnummer im Hauptmenü, eine gemeinsame Stelle für Menü und Exe |
-| 0.10.0 | geplant | Paket Stahl-Hochbau |
+| 0.10.0 | 31.12.2026 | Paket Hochbau mit Stahl, Schritt 1: 150 m, Wind, Windverband, starke Stützen, Baukran |

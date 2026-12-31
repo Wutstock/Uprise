@@ -420,7 +420,8 @@ Der vorige Rahmen bleibt offen.;
 Der zweite Bautrupp zieht ab.;
 Der Überstand von {0:0.##} m hält nicht{1}. Kürzer bauen oder eine Stütze darunter setzen.;
 "Dicke Wand (0,5 m), anfangs leer, mit Platz für 6 Leitungen. Zwei nebeneinander = 1 m = 12 Leitungen. Wird gezogen wie eine Wand und trägt mit.
-Kostet das 1,6-Fache und wiegt das 1,5-Fache einer Wand.";
+Kostet das 1,6-Fache und wiegt das 1,5-Fache einer Wand.
+Ab etwa 10 Stockwerken nur aus Stahl: Holz und Stein brechen unter der Last.";
 "Die Baufirma baut einen Auftrag nach dem anderen.
 Ein Teil trägt erst, wenn es fertig ist.";
 Die Bodenkarte braucht mindestens einen Abschnitt.;

@@ -34,6 +34,8 @@
   "reinigungOhneAbstellraum": 0.5,
   "alter": [19, 64],
   "bewerberJeJahreszeit": 3,
+  "_zusatzbewerber": "Paket Hochbau (R45-1): Ein großes Haus zieht mehr Bewerber an, 1 je 8 Zimmer über 30. Gemessen (Prüffall 248): Ohne das bekam ein Turm mit 16 Stockwerken nicht genug Personal, alle kündigten, das Haus stand leer.",
+  "zusatzbewerber": { "abZimmer": 30, "jeZimmer": 8, "rollen": ["rezeption", "hausmeister"] },
   "stufe2Anteil": 0.2,
   "grundforschungJeKopf": 1.5,
   "forscherFp": 3,

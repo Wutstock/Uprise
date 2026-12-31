@@ -76,8 +76,13 @@ public sealed class Personalabteilung
             _bewerber.Add(new Mitarbeiter(NaechsteId++, rolle, name, stufe, eigenschaft, Regeln.Lohn(rolle, stufe, eigenschaft),
                 akte.Next(Regeln.AlterVon, Regeln.AlterBis + 1), k.Tag, akte.Next()));
         }
+        var mehr = Zufall.Fuer(_startzahl(), k.Tag, -80); // eigener Zufall: die ersten Bewerber bleiben gleich
+        for (int i = 0; i < Regeln.Zusatz.Anzahl(Zimmerzahl()); i++) _bewerber.Add(NeuerBewerber(Regeln.Zusatz.Rollen[i % Regeln.Zusatz.Rollen.Count], mehr, k));
         Geaendert?.Invoke();
     }
+
+    /// <summary>Gästezimmer im Haus; davon hängt ab, wie viele sich zusätzlich bewerben (Paket Hochbau).</summary>
+    public Func<int> Zimmerzahl { get; set; } = () => 0;
 
     /// <summary>Ist eine Forschung fertig? Rollen mit Forschung (Reinigung) kommen erst danach in den Bewerberpool.</summary>
     public Func<string, bool> Erforscht { get; set; } = _ => true;
@@ -87,13 +92,17 @@ public sealed class Personalabteilung
     /// <summary>Neue Rolle frei geworden (Forschung fertig): sofort eine Bewerbung dafür, statt bis zur nächsten Jahreszeit zu warten.</summary>
     public void BewerberDazu(string rolle, Kalender k)
     {
-        var z = Zufall.Fuer(_startzahl(), k.Tag, -79);
+        _bewerber.Add(NeuerBewerber(rolle, Zufall.Fuer(_startzahl(), k.Tag, -79), k));
+        Geaendert?.Invoke();
+    }
+
+    private Mitarbeiter NeuerBewerber(string rolle, Random z, Kalender k)
+    {
         string? eigenschaft = z.NextDouble() < Regeln.OhneEigenschaftAnteil || Regeln.Eigenschaften.Count == 0
             ? null : Regeln.Eigenschaften[z.Next(Regeln.Eigenschaften.Count)].Id;
         string name = $"{Regeln.Vornamen[z.Next(Regeln.Vornamen.Count)]} {Regeln.Nachnamen[z.Next(Regeln.Nachnamen.Count)]}";
-        _bewerber.Add(new Mitarbeiter(NaechsteId++, rolle, name, 1, eigenschaft, Regeln.Lohn(rolle, 1, eigenschaft),
-            z.Next(Regeln.AlterVon, Regeln.AlterBis + 1), k.Tag, z.Next()));
-        Geaendert?.Invoke();
+        return new Mitarbeiter(NaechsteId++, rolle, name, 1, eigenschaft, Regeln.Lohn(rolle, 1, eigenschaft),
+            z.Next(Regeln.AlterVon, Regeln.AlterBis + 1), k.Tag, z.Next());
     }
 
     /// <summary>Einstellen; heute = Spieltag (steht als „angestellt seit“ in der Personalakte).</summary>

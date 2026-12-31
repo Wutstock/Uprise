@@ -123,19 +123,21 @@
         "stuetze": 45,
         "traeger": 45,
         "decke": 50,
-        "wand": null
+        "wand": null,
+        "installationswand": 70
       },
       "gewicht": {
         "stuetze": 60,
         "traeger": 60,
         "decke": 150,
-        "wand": null
+        "wand": null,
+        "installationswand": 40
       },
       "bauzeitStundenJeMeter": 2,
       "alterungJeJahr": 0.03,
       "unterhaltJeTag": 0.0012,
       "aushaertenTage": 0,
-      "hinweis": "Stahl gibt es nicht als Wand.",
+      "hinweis": "Stahl gibt es nicht als normale Wand, nur als Installationswand.",
       "windverband": {
         "preisJeFeld": 120,
         "bauzeitStunden": 6,
@@ -172,6 +174,15 @@
           "knicklaengeM": 10
         },
         "wand": null,
+        "installationswand": {
+          "flaecheM2": 0.00764,
+          "traegheitM4": 8e-05,
+          "dickeM": 0.5,
+          "druckKN": 2400,
+          "zugKN": 1800,
+          "biegungKNm": 170,
+          "knicklaengeM": 10
+        },
         "windverband": {
           "flaecheM2": 0.004,
           "traegheitM4": 1e-07,
