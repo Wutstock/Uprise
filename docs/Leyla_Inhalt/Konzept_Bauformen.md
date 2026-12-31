@@ -1,6 +1,6 @@
-# Konzept Bauformen: Anreize für verwinkeltes Bauen – Fassung 0.1 🟡
+# Konzept Bauformen: Anreize für verwinkeltes Bauen – Fassung 0.2 🟡
 
-Stand 31.12.2026 · geschrieben von Leyla (Inhalt), gegengeprüft von Felix (Technik) und Emre (Form) · Auftrag Norman 31.12.2026: Der Spieler soll „zwischendurch herausgefordert“ werden, nicht einfach nur gerade nach oben zu bauen · wartet auf Normans Entscheidung (Runde R46). Noch nichts davon ist im Spiel.
+Stand 31.12.2026 · geschrieben von Leyla (Inhalt), gegengeprüft von Felix (Technik) und Emre (Form) · Auftrag Norman 31.12.2026: Der Spieler soll „zwischendurch herausgefordert“ werden, nicht einfach nur gerade nach oben zu bauen · R46-1 von Norman entschieden ✅ („Dazu gleich Hindernisse“), R46-2 offen. Noch nichts davon ist im Spiel.
 
 ![Bauformen im Schema](Konzept_Bauformen_Schema.png)
 
@@ -8,13 +8,14 @@ Stand 31.12.2026 · geschrieben von Leyla (Inhalt), gegengeprüft von Felix (Tec
 
 **Gerade bauen bleibt erlaubt, verwinkelt bauen lohnt sich.** Ein gerader Turm ist billig und sicher. Wer Stufen, Überstände, Brücken und Öffnungen baut, bekommt bessere Zimmer und ab und zu eine Belohnung, muss dafür aber die Statik im Griff haben. Niemand wird für einen geraden Turm bestraft.
 
-Dafür braucht es drei Dinge, die zusammengehören:
+Dafür braucht es vier Dinge, die zusammengehören:
 
 | Baustein | Frage des Spielers | Was fehlt heute |
 |---|---|---|
 | **A Können** | „Geht das überhaupt?“ | Der Raumbau lehnt Überstände ab |
 | **B Lohnen** | „Was habe ich davon?“ | Nur ein Fensterbonus, den man kaum bemerkt |
 | **C Anlass** | „Warum gerade jetzt?“ | Gar nichts |
+| **D Hindernis** | „Wie komme ich daran vorbei?“ | Neues Land ist immer leer |
 
 ## 2 Was wir im Spiel nachgesehen haben (Felix)
 
@@ -66,15 +67,33 @@ Ab und zu meldet sich jemand mit einem besonderen Wunsch an das Haus. Das ist di
 
 Die Höhe passt zu den Meilensteinen (150 / 1.000 / 3.000 €). Leyla misst vor dem Einbau, dass Bauwünsche höchstens rund 10 % der Einnahmen ausmachen.
 
-## 6 Schritt 2 (später)
+## 6 Baustein D: Hindernisse auf neuem Land
 
-- **Hindernisse auf neuen Nachbargrundstücken:** geschützter alter Baum, Denkmal-Brunnen, Kiosk mit Mietvertrag. Man bleibt daneben oder baut darüber. Nur auf dazugekauftem Land, dort sieht man es vor dem Kauf und zahlt weniger.
-- **Windloch im Hochhaus:** Ein offenes Stockwerk lässt den Wind durch und entlastet den Turm, so wie bei echten schlanken Hochhäusern. Passt zum Paket „Hochbau mit Stahl“; die Wirkung ist noch nicht gerechnet.
+Auf **zwei der vier Nachbargrundstücke** (je 10 m breit) steht etwas, das bleiben muss. Welche zwei, ist auf jeder Karte anders. Das Startgrundstück bleibt immer frei, ebenso das Grundstück mit weichem Boden, damit nicht zwei Erschwernisse zusammenkommen.
+
+| Hindernis | Versperrt | Was man davon hat (Startwert) |
+|---|---|---|
+| **Alte Eiche**, geschützt | 4 m breit, 2 Stockwerke hoch | Zimmer mit Fenster zur Eiche: Komfort +5 |
+| **Denkmal-Brunnen** | 3 m breit, 1 Stockwerk hoch | Ruf +0,1, solange er steht und nicht zugemauert ist |
+| **Kiosk von Herrn Krause**, mit Mietvertrag | 4 m breit, 1 Stockwerk hoch | +0,5 Gäste am Tag; zieht nach 2 Spieljahren aus oder sofort gegen 1.500 € |
+
+- **Vor dem Kauf sichtbar:** Karte und Kaufangebot zeigen Hindernis und Maße. Das Grundstück kostet dafür 25 % weniger.
+- **Immer lösbar:** Links und rechts bleiben mindestens 3 m frei. Man baut daneben oder mit einer Brücke darüber; 4 m schafft sogar Holz. Ein Überstand von 4 m braucht Stahl oder Stahlbeton.
+- **Darunter kein Keller** (Wurzeln, Fundament des Denkmals).
+- **Alte Spielstände:** Schon gekauftes Land bleibt frei. Hindernisse gibt es nur auf Grundstücken, die danach gekauft werden.
+
+### Reihenfolge beim Bauen
+
+1. **Bauformen:** Überstand, Eckzimmer, Terrasse. Danach kann Norman testen.
+2. **Herausforderungen:** Hindernisse und Bauwünsche. Beide brauchen Schritt 1.
+
+**Später:** Windloch im Hochhaus. Ein offenes Stockwerk lässt den Wind durch und entlastet den Turm. Die Wirkung ist noch nicht gerechnet.
 
 ## 7 So sieht man es im Spiel (Emre)
 
 - **Beim Ziehen eines Raums** erscheint an jeder freien Seite eine kleine Sonne und daneben gleich der Gewinn, zum Beispiel „Eckzimmer: +3 € je Nacht“. So lernt man den Vorteil ohne Erklärtext.
 - **Bauwünsche** kommen als Brief in das blaue Abzeichen ✉ der Infoleiste, mit Porträt, Umriss der gewünschten Form, Belohnung und Restzeit. Keine neue Leiste, kein Fenster, das sich aufdrängt.
+- **Hindernisse:** eigene Pixelbilder; die Eiche wechselt mit den Jahreszeiten. Beim Ziehen eines Raums ist der gesperrte Bereich rot schraffiert, mit Grund („Eiche ist geschützt, ab dem 2. Stock geht es“).
 - **Terrasse:** Geländer, Sonnenschirm und Pflanzen, abends eine Lichterkette. Sie macht den Umriss des Turms auch weit herausgezoomt unverwechselbar.
 
 ## 8 Was wir bewusst nicht vorschlagen
@@ -87,12 +106,14 @@ Die Höhe passt zu den Meilensteinen (150 / 1.000 / 3.000 €). Leyla misst vor 
 
 - **Felix (Technik):** machbar. Größter Brocken ist der Überstand: Eine Decke, die nur auf einem herausragenden Träger liegt, zählt heute nicht als getragen. Diese Regel und ihre Rechnung müssen erweitert werden. **Schlupfloch gefunden:** Heute reicht schon eine Lücke von 1 m für ein Fenster. Neue Boni verlangen deshalb 3 m; der alte Fensterbonus bleibt, damit kein Spielstand schlechter wird.
 - **Emre (Form):** Eckzimmer und Terrasse gut, solange der Vorteil beim Ziehen sichtbar ist. Der Umriss auf dem Brief ist nötig, reiner Text wäre bei „Rücksprung“ nicht verständlich.
+- **Felix zu den Hindernissen:** machbar. Sie werden getrennt von der Grundstücksart ausgelost und im Spielstand gespeichert, sonst würde sich in laufenden Spielen das Angebot ändern.
+- **Emre zu den Hindernissen:** Eiche und Brunnen müssen auch hinter einer Brücke erkennbar bleiben.
 - **Leyla auf Felix’ Messung:** Holz schafft nur kleine Überstände. Der Wunsch des Stuntmans kommt deshalb erst mit Stahl oder Stahlbeton.
 - **Risiko:** Verwinkelte Häuser sind schwerer zu versorgen (Leitungen, Wege) und einseitige sinken ungleich ein. Beides gehört zur Herausforderung, muss aber vorher gewarnt werden.
 
 ## 10 Fragen an Norman (Runde R46)
 
-- **R46-1 Womit anregen?** Vorschlag: Bausteine A bis C zusammen, Hindernisse später.
+- **R46-1 Womit anregen?** ✅ Norman 31.12.2026: „Dazu gleich Hindernisse“ (Bausteine A bis D).
 - **R46-2 Wann?** Vorschlag: als eigenes Paket direkt nach Schritt 1 von „Hochbau mit Stahl“.
 
 Messweg: Probeprogramm außerhalb des Repos mit der Statikrechnung des Spiels; Turm mit 4 Stockwerken, 12 m breit, Stützen alle 3 m, Nutzlast 200 kg/m²; Überstand am Boden des 2. und 3. Stockwerks; Brücke zwischen zwei 6 m breiten Hausteilen. Neue Bauteile, ohne Schnee, Wind und Einsinken; mit diesen wird es weniger. Geprüft in ganzen Metern (Brücke 3, 4, 5, 6, 8 und 10 m).
