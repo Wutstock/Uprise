@@ -11,9 +11,13 @@ public partial class Legende : PanelContainer
     private readonly Label _text = new();
     private readonly VBoxContainer _farben = new();
     private readonly Button _verformung;
+    private readonly Button _beiSturm;
 
     /// <summary>Knopf „Verformung“ in der Legende (im Motel, 26.12.2026: aus der vollen Kopfleiste hierher).</summary>
     public event Action<bool>? VerformungUmgeschaltet;
+
+    /// <summary>Knopf „Bei Sturm“: zeigt, wie stark der nächste Sturm das Haus belastet (Paket Hochbau, R45-1).</summary>
+    public event Action<bool>? BeiSturmUmgeschaltet;
 
     public Legende()
     {
@@ -54,26 +58,40 @@ public partial class Legende : PanelContainer
             T("Zeichnet den Bau verbogen, so wie er unter der Last nachgibt – stark übertrieben, damit man es sieht."),
             () => VerformungUmgeschaltet?.Invoke(_verformung!.ButtonPressed));
         _verformung.ToggleMode = true;
-        _verformung.SizeFlagsVertical = SizeFlags.ShrinkBegin;
-        _verformung.SizeFlagsHorizontal = SizeFlags.ShrinkEnd | SizeFlags.Expand;
         SchriftSetzen(_verformung, 13);
-        oben.AddChild(_verformung);
+        _beiSturm = Knopf(T("Bei Sturm"),
+            T("Zeigt, wie stark jedes Teil bei Sturm belastet wäre. Wind drückt nur auf den Teil des Hauses über dem 8. Stockwerk."),
+            () => BeiSturmUmgeschaltet?.Invoke(_beiSturm!.ButtonPressed));
+        _beiSturm.ToggleMode = true;
+        SchriftSetzen(_beiSturm, 13);
+        var knoepfe = new VBoxContainer { SizeFlagsVertical = SizeFlags.ShrinkBegin, SizeFlagsHorizontal = SizeFlags.ShrinkEnd | SizeFlags.Expand };
+        knoepfe.AddChild(_verformung);
+        knoepfe.AddChild(_beiSturm);
+        oben.AddChild(knoepfe);
     }
 
+    internal bool BeiSturmSichtbar => Visible && _beiSturm.Visible;
+    internal Vector2 BeiSturmMitte => _beiSturm.GetGlobalRect().GetCenter();
+    internal string Text => _text.Text;
+
     /// <summary>Nur sichtbar, wenn Statik oder Verformung an ist.</summary>
-    public void Zeigen(bool statik, bool verformung, double ueberhoehung, Statikergebnis ergebnis)
+    public void Zeigen(bool statik, bool verformung, double ueberhoehung, Statikergebnis ergebnis, bool imWind = false, bool beiSturm = false)
     {
+        _beiSturm.Visible = imWind;
+        _beiSturm.SetPressedNoSignal(beiSturm);
         Visible = statik || verformung;
         _verformung.SetPressedNoSignal(verformung);
         // T-125 (Norman 11.12.2026): Nur mit Verformung (ohne Statik-Ansicht) keine Farbtabelle der Belastung – die gilt
         // dann nicht und sah aus wie stehengebliebene Statik-Info.
-        _farben.Visible = statik;        var zeilen = new List<string>();
+        _farben.Visible = statik;
+        var zeilen = new List<string>();
         if (statik)
         {
             zeilen.Add(T("Grau = liegt auf dem Boden oder im Boden (Fundament) · Zickzack = Riss im Mauerwerk"));
             zeilen.Add(T("Pfeile unten = Gewicht, das in den Boden geht"));
             zeilen.Add(T("Jede Decke trägt die Last von Gästen und Möbeln ({0:0} kg je m²).", Statikrechnung.NutzlastDeckeKgJeM2));
         }
+        if (imWind) zeilen.Add(beiSturm ? T("Gezeigt wird die Belastung bei Sturm (Wind von links).") : T("Gezeigt wird die Belastung jetzt; „Bei Sturm“ zeigt den stärksten Wind."));
         if (verformung)
             zeilen.Add(T("Lila Linie = Verformung, {0}-fach übertrieben", ueberhoehung.ToString("#,##0", Mass.Deutsch)));
         if (!ergebnis.Berechnet) zeilen.Add("⚠ " + ergebnis.Fehler);

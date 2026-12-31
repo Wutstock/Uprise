@@ -61,7 +61,12 @@ internal sealed class Werkzeugkontext
     public Bauteil? TeilImBild(Mauspunkt p)
     {
         float rand = 3 / Kamera.Faktor;
-        return Bauwerk.Bauteile.LastOrDefault(b => BauAnsicht.Flaeche(b).Grow(rand).HasPoint(p.Welt));
+        var getroffen = Bauwerk.Bauteile.LastOrDefault(b => !b.IstWindverband && BauAnsicht.Flaeche(b).Grow(rand).HasPoint(p.Welt));
+        if (getroffen is not null) return getroffen;
+        // Windverband: nur auf den Streben selbst, nicht im ganzen Feld (dort liegen Räume).
+        var (x, y) = p.Meter;
+        double nah = BauAnsicht.StrebeDickeMeter / 2 + rand / Mass.PixelJeMeter;
+        return Bauwerk.Bauteile.LastOrDefault(b => b.IstWindverband && b.AbstandZuStreben(x, y) <= nah);
     }
 
     /// <summary>Fang und Auflager ausblenden und neu zeichnen (Werkzeuge ohne Einrasten).</summary>

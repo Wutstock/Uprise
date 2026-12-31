@@ -45,6 +45,14 @@ public static class Probefoto
         if (laden is not null) Spielstand.Laden(szene.Welt, File.ReadAllText(laden));
         string? beispielbau = args.FirstOrDefault(a => a.StartsWith("--beispielbau="))?["--beispielbau=".Length..];
         if (int.TryParse(beispielbau, out int nummer)) szene.BeispielLaden(nummer);
+        // --hochbau=Stockwerke[,kran]: Stahlturm mit Windverbänden neben dem Motel (Paket Hochbau, R45-1).
+        if (args.FirstOrDefault(a => a.StartsWith("--hochbau="))?["--hochbau=".Length..].Split(',') is { } hoch)
+        {
+            szene.Welt.Forschung.AllesFrei = true;
+            Stahlturm.Bauen(szene.Bauwerk, int.Parse(hoch[0]), 14, 12, 3, int.Parse(hoch[0]) / 2, 1);
+            szene.Welt.Kran.Setzen(hoch.Length > 1);
+            szene.ZeigeGanzenBau();
+        }
         if (args.Contains("--pause")) szene.TempoSetzen(0);
         if (args.Contains("--boden")) szene.BodenZeigen(true);
         string? bohren = args.FirstOrDefault(a => a.StartsWith("--bohren="))?["--bohren=".Length..];

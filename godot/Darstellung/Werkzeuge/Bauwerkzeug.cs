@@ -123,14 +123,14 @@ internal sealed class Bauwerkzeug : IWerkzeug
     /// <summary>Voraussichtliche Auslastung des Teils, das gerade aufgezogen wird (Bauplan 0.2, Abschnitt 2, Punkt 4).</summary>
     private string VorschauAuslastung(Bauteil vorschau)
     {
-        var grundlage = _k.Bauwerk.Statik;
+        var grundlage = _k.Bauwerk.Planstatik; // im Hochhaus gleich mit Sturm
         if (_vorschauStatik is { } alt && alt.Teil == vorschau && ReferenceEquals(alt.Grundlage, grundlage)) return alt.Text ?? "";
         string? text = null;
         if (grundlage.RechenzeitMs <= VorschauBudgetMs)
         {
             var neu = vorschau with { Id = _k.Bauwerk.NaechsteId };
             var liste = _k.Bauwerk.Bauteile.Append(neu).ToList();
-            var ergebnis = _k.Bauwerk.StatikMit(liste);
+            var ergebnis = _k.Bauwerk.PlanstatikMit(liste);
             if (ergebnis.Fuer(neu.Id) is { AufDemBoden: false } e)
                 text = _k.Welt.StatikWarnzeichen
                     ? T("\nAuslastung etwa {0}", Mass.Prozent(e.Auslastung)) + (e.Auslastung > 1 ? T(" ⚠ überlastet") : "")

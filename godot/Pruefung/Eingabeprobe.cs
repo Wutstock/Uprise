@@ -1001,6 +1001,53 @@ public static class Eingabeprobe
         await Klick(s, Menue.Mitte(s.Ui.Hauptmenue.Sandkasten));
         Pruefe("Sandkasten: leer, 64 m, ohne Jahreszeit", s.Welt.Art == Uprise.Core.Welt.Spielart.Sandkasten
             && s.Bauwerk.Anzahl == 0 && s.Bauwerk.Grundstueck.BreiteMeter == 64 && s.Welt.Uhrzeit.StartsWith("Tag 1"));
+        await Hochbau(s);
+    }
+
+    /// <summary>27. Paket Hochbau mit Stahl (R45-1): Windverband setzen, „Bei Sturm“, Baukran.</summary>
+    private static async Task Hochbau(Hauptszene s)
+    {
+        Stahlturm.Bauen(s.Bauwerk, 12, 20, 12, 3, 12, -1);
+        s.Kamera.Zentriere(Mass.ZuPixel(26, 6));
+        await Bild(s, 2);
+        await WerkzeugKlick(s, Werkzeug.Windverband);
+        var mitte = s.ZuBildschirm(24.2, 4.2);
+        await Senden(s, new InputEventMouseMotion { Position = mitte, GlobalPosition = mitte });
+        double vorher = s.Bauwerk.StatikBeiSturm.Teile.Values.Max(t => t.Auslastung);
+        await Klick(s, mitte);
+        var kreuz = s.Bauwerk.Bauteile.FirstOrDefault(b => b.IstWindverband);
+        Pruefe("Windverband: ein Klick füllt das Feld zwischen zwei Stützen", kreuz is { } k && k.Start == Punkt.AusMetern(23, 3) && k.Ende == Punkt.AusMetern(26, 6));
+        await Klick(s, mitte);
+        Pruefe("… ein zweiter Klick setzt kein zweites Kreuz", s.Bauwerk.Bauteile.Count(b => b.IstWindverband) == 1);
+        double jetzt = s.Bauwerk.Statik.Teile.Values.Max(t => t.Auslastung);
+        s.StatikZeigen(true);
+        await Bild(s, 3);
+        Pruefe("Statik-Ansicht zeigt am Hochhaus den Knopf „Bei Sturm“", s.Ui.Statiklegende.BeiSturmSichtbar);
+        await Klick(s, s.Ui.Statiklegende.BeiSturmMitte);
+        Pruefe("„Bei Sturm“ zeigt die höhere Belastung", s.GezeigteStatik is { } st && st.Teile.Values.Max(t => t.Auslastung) > jetzt && vorher > jetzt);
+        await Klick(s, s.Ui.Statiklegende.BeiSturmMitte);
+        Pruefe("… und noch ein Klick wieder die jetzige", ReferenceEquals(s.GezeigteStatik, s.Bauwerk.Statik));
+        s.StatikZeigen(false);
+
+        s.NeuesMotel(5);
+        await Bild(s, 3);
+        await WerkzeugKlick(s, Werkzeug.Windverband);
+        Pruefe("Motel: Windverband und Baukran vor der Forschung gesperrt", s.Ui.Leiste.KranGesperrt && s.Welt.FehlendeForschung("stahl", BauteilArt.Windverband) is not null);
+        s.Welt.Forschung.AllesFrei = true;
+        s.Welt.Kasse.Buchen(Uprise.Core.Geld.Buchungsgruppe.Bau, "Probe", 10000);
+        s.Ui.Leiste.KranZeigen(s.Welt.Kran);
+        await Bild(s, 2);
+        double geld = s.Welt.Kasse.Kontostand;
+        await Klick(s, s.Ui.Leiste.KranKnopfMitte);
+        Pruefe("Baukran fragt vorher nach", s.Ui.RueckfrageOffen && !s.Welt.Kran.Steht);
+        s.Ui.RueckfrageBeantworten(true);
+        await Bild(s, 2);
+        Pruefe("Baukran steht und kostet 6.000 €", s.Welt.Kran.Steht && s.Welt.Kasse.Kontostand == geld - 6000);
+        await Klick(s, s.Ui.Leiste.KranKnopfMitte);
+        s.Ui.RueckfrageBeantworten(true);
+        await Bild(s, 2);
+        Pruefe("Baukran wieder abgebaut, die Miete endet", !s.Welt.Kran.Steht && s.Welt.Kran.EuroJeTag == 0);
+        s.Welt.Forschung.AllesFrei = false;
     }
 
     private static void Pruefe(string name, bool ok)

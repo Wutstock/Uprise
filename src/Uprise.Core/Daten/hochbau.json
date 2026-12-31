@@ -1,0 +1,5 @@
+{
+  "_hinweis": "Paket Hochbau mit Stahl, Schritt 1 (Norman R45-1, 31.12.2026 „Ja, mit Wind bauen“). Herleitung und Messwerte: docs/Felix_Technik/Bauplan_Hochbau_Stahl.md. Wind drueckt immer von links (Annahme HB-1).",
+  "wind": { "abHoeheM": 24, "sturmKNjeM2": 0.5, "sonstAnteil": 0.3333, "warnStundenVorher": 12 },
+  "kran": { "forschung": "baukran", "aufstellenEuro": 6000, "euroJeTag": 40, "stahlZeitfaktor": 0.5, "stahl": ["stahl", "stahl_stark"] }
+}

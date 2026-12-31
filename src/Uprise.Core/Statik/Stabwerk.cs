@@ -20,6 +20,9 @@ internal sealed class Stabwerk
     /// <summary>Punktlasten der Testlasten (kN nach unten).</summary>
     public List<(Punkt Ort, double KN)> Lastpunkte { get; } = new();
 
+    /// <summary>Windkräfte (kN nach rechts) an den Deckenkanten.</summary>
+    public List<(Punkt Ort, double KN)> Windpunkte { get; } = new();
+
     /// <summary>Knoten auf dem Boden sind eingespannt.</summary>
     public bool[] Fest { get; private set; } = Array.Empty<bool>();
 
@@ -33,6 +36,7 @@ internal sealed class Stabwerk
 
     private readonly Dictionary<int, List<Bauteil>> _waagerecht = new(); // je Hoehe, sortiert nach X
     private readonly Dictionary<int, List<Bauteil>> _senkrecht = new(); // je X, sortiert nach Y
+    private readonly List<Bauteil> _windverbaende = new();
     private readonly Dictionary<int, List<Punkt>> _punkte = new();
     private readonly List<(Bauteil Traeger, Punkt Unten, Punkt Oben)> _kontakte = new();
 
@@ -40,15 +44,18 @@ internal sealed class Stabwerk
 
     /// <summary>Baut das Modell. Wirft, wenn ein Material keine Statikwerte hat (wird in <see cref="Statikrechnung"/> abgefangen).</summary>
     public static Stabwerk Aufbauen(IReadOnlyList<Bauteil> bauteile, IReadOnlyList<Testlast> testlasten, Materialkatalog katalog,
-        bool pauschaleNutzlast = true)
+        bool pauschaleNutzlast = true, Windlast? wind = null)
     {
         var w = new Stabwerk();
         w.Aussortieren(bauteile);
         if (w.Aktiv.Count == 0) return w;
         w.LinienBilden();
         w.PunkteVerteilen(testlasten);
+        w.WindverbaendeAnschliessen();
+        if (wind is { } b) w.WindAnsetzen(b);
         w.KontakteFinden();
         w.StaebeBilden(katalog, pauschaleNutzlast);
+        w.StrebenBilden(katalog);
         w.KontakteVerbinden(katalog);
         w.Fest = w.KnotenOrt.Select(p => p.Y == 0).ToArray();
         return w;
@@ -60,18 +67,74 @@ internal sealed class Stabwerk
         foreach (var b in bauteile)
         {
             if (!stehend.Contains(b.Id)) continue;
-            if (b.IstFundament || (!b.IstSenkrecht && b.Start.Y == 0))
+            if (b.IstFundament || (b.IstWaagerecht && b.Start.Y == 0))
             {
                 Feststehend[b.Id] = new TeilErgebnis(b.Id, 0, 0, 0, 0, false, true);
                 continue;
             }
             Aktiv.Add(b);
+            if (b.IstWindverband) _windverbaende.Add(b);
+        }
+    }
+
+    /// <summary>Alle Teile außer den Windverbänden: die liegen auf keiner Linie, sondern schräg zwischen zwei Stützen.</summary>
+    private IEnumerable<Bauteil> AufLinien => Aktiv.Where(b => !b.IstWindverband);
+
+    /// <summary>Die vier Ecken jedes Windverbands werden Punkte der Stützen (und der Decken, die dort liegen).</summary>
+    private void WindverbaendeAnschliessen()
+    {
+        foreach (var v in _windverbaende)
+            foreach (var ecke in Ecken(v))
+                Verteile(ecke);
+    }
+
+    private static Punkt[] Ecken(Bauteil v) =>
+        new[] { v.Start, new Punkt(v.Ende.X, v.Start.Y), new Punkt(v.Start.X, v.Ende.Y), v.Ende };
+
+    /// <summary>
+    /// Wind von links (Paket Hochbau, R45-1): drückt auf jede Deckenkante, die höher als <see cref="Windlast.AbHoeheM"/>
+    /// liegt. Jede Decke bekommt die Wandfläche bis zur nächsttieferen Decke ab. Teile weiter rechts stehen im Windschatten.
+    /// </summary>
+    private void WindAnsetzen(Windlast wind)
+    {
+        double unten = wind.AbHoeheM;
+        foreach (int y in _waagerecht.Keys.OrderBy(y => y))
+        {
+            double hoehe = y / (double)Punkt.ViertelJeMeter;
+            if (hoehe <= unten) continue;
+            Windpunkte.Add((_waagerecht[y][0].Start, wind.KNjeM2 * Materialkatalog.GebaeudetiefeMeter * (hoehe - unten)));
+            unten = hoehe;
+        }
+    }
+
+    /// <summary>Je Windverband zwei Streben über Kreuz, an ihren Enden fest mit den Stützen verbunden.</summary>
+    private void StrebenBilden(Materialkatalog katalog)
+    {
+        foreach (var v in _windverbaende)
+        {
+            var material = katalog[v.MaterialId];
+            var q = material.QuerschnittFuer(v.Art)
+                ?? throw new InvalidOperationException($"keine Statikwerte für {Bauteil.ArtName(v.Art)} aus {material.Name}");
+            double last = Statikrechnung.LastJeMeterKN(v, katalog);
+            var e = Ecken(v);
+            StaebeJeTeil[v.Id] = new List<Stab> { Strebe(e[0], e[3]), Strebe(e[2], e[1]) };
+            Staebe.AddRange(StaebeJeTeil[v.Id]);
+
+            Stab Strebe(Punkt a, Punkt b)
+            {
+                double dx = b.XMeter - a.XMeter, dy = b.YMeter - a.YMeter, l = v.StrebeMeter;
+                return new Stab
+                {
+                    Teil = v, Q = q, K1 = KnotenVon(a), K2 = KnotenVon(b), X1 = a.XMeter, Y1 = a.YMeter,
+                    C = dx / l, S = dy / l, L = l, E = material.EModulGPa * 1e6, Q_kN = last,
+                };
+            }
         }
     }
 
     private void LinienBilden()
     {
-        foreach (var b in Aktiv)
+        foreach (var b in AufLinien)
         {
             var tabelle = b.IstSenkrecht ? _senkrecht : _waagerecht;
             int schluessel = b.IstSenkrecht ? b.Start.X : b.Start.Y;
@@ -86,7 +149,7 @@ internal sealed class Stabwerk
     /// <summary>Endpunkte, Kreuzungen senkrechter Teile mit waagerechten Linien und Testlasten an die Bauteile haengen.</summary>
     private void PunkteVerteilen(IReadOnlyList<Testlast> testlasten)
     {
-        foreach (var b in Aktiv)
+        foreach (var b in AufLinien)
         {
             Verteile(b.Start);
             Verteile(b.Ende);
@@ -198,7 +261,7 @@ internal sealed class Stabwerk
             if (b.IstSenkrecht && katalog.Gibt(b.MaterialId) && katalog[b.MaterialId].QuerschnittFuer(b.Art) is { BiegungKNm: 0 })
                 mauerPunkte.UnionWith(_punkte[b.Id]);
 
-        foreach (var b in Aktiv)
+        foreach (var b in AufLinien)
         {
             var material = katalog[b.MaterialId];
             var q = material.QuerschnittFuer(b.Art)

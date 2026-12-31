@@ -122,7 +122,8 @@ public sealed class Raumbau
         var art = _plan.Katalog[artId];
         var tragwerk = neu.Aggregate(new Kennzahlen(), (s, b) => s + _bw.Katalog.Berechne(b));
         double voll = VollesTragwerk(vonM, bisM, stockwerk, materialId, positionen).Sum(b => _bw.Katalog.Berechne(b).PreisEuro);
-        double stunden = (tragwerk.BauzeitStunden + art.AusbauStunden) * _plan.Katalog.Zeitfaktor(stockwerk);
+        double teilstunden = neu.Sum(b => _bw.Katalog.Berechne(b).BauzeitStunden * _firma.Bauzeit.Materialfaktor(b.MaterialId));
+        double stunden = (teilstunden + art.AusbauStunden) * _firma.Bauzeit.Raumfaktor(stockwerk);
         double aushub = Aushub(vonM, bisM, stockwerk);
         einbauten = einbauten is { Count: > 0 } && Einbauplan is not null ? einbauten : null;
         double einbau = einbauten is null ? 0 : Einbauplan!.Preis(einbauten);
@@ -173,10 +174,11 @@ public sealed class Raumbau
         var mit = new List<int>();
         if (stockwerk < 0) return (neu, mit, null); // Keller: Wände im Erdreich zählen als Fundament (Bauplan 0.7b, 5)
         int boden = stockwerk * Hoehe, decke = (stockwerk + 1) * Hoehe;
-        if (stockwerk > 0) DeckeErgaenzen(vonM, bisM, boden, materialId, liste, neu, mit, bruecke: true);
+        string deckenmaterial = _bw.Katalog.DeckenmaterialZu(materialId);
+        if (stockwerk > 0) DeckeErgaenzen(vonM, bisM, boden, deckenmaterial, liste, neu, mit, bruecke: true);
         foreach (int x in stuetzen)
             StuetzeErgaenzen(x, boden, decke, materialId, liste, neu, mit);
-        DeckeErgaenzen(vonM, bisM, decke, materialId, liste, neu, mit);
+        DeckeErgaenzen(vonM, bisM, decke, deckenmaterial, liste, neu, mit);
 
         var stehend = Tragpruefung.StehendeBauteile(liste);
         foreach (var t in neu)
@@ -254,9 +256,10 @@ public sealed class Raumbau
         var leer = new List<Bauteil>();
         if (stockwerk < 0) yield break;
         int boden = stockwerk * Hoehe, decke = (stockwerk + 1) * Hoehe;
-        if (stockwerk > 0) yield return Teil(BauteilArt.Decke, materialId, vonM, boden, bisM, boden, leer);
+        string deckenmaterial = _bw.Katalog.DeckenmaterialZu(materialId);
+        if (stockwerk > 0) yield return Teil(BauteilArt.Decke, deckenmaterial, vonM, boden, bisM, boden, leer);
         foreach (int x in stuetzen) yield return Teil(BauteilArt.Stuetze, materialId, x, boden, x, decke, leer);
-        yield return Teil(BauteilArt.Decke, materialId, vonM, decke, bisM, decke, leer);
+        yield return Teil(BauteilArt.Decke, deckenmaterial, vonM, decke, bisM, decke, leer);
     }
 
     private bool _letzteRechnungFehlte;
@@ -265,7 +268,7 @@ public sealed class Raumbau
     private List<Engstelle> Engstellen(List<Bauteil> neu, Raum raum)
     {
         var liste = _bw.Bauteile.Concat(_firma.GeplanteTeile).Concat(neu).ToList();
-        var ergebnis = _bw.StatikMit(liste, _plan.LastenVon(raum));
+        var ergebnis = _bw.PlanstatikMit(liste, _plan.LastenVon(raum));
         _letzteRechnungFehlte = !ergebnis.Berechnet;
         if (!ergebnis.Berechnet) return new List<Engstelle>();
         var nachId = liste.ToDictionary(b => b.Id);

@@ -170,6 +170,22 @@ def stahl(cv, x):                    # Stahlbarren-Stapel
         cv.rect(x + a, b, 8, 5, s[1]); cv.hline(x + a, b, 8, s[2]); cv.hline(x + a, b + 4, 8, s[0])
 
 
+def hochbau1(cv, x):                 # Turm mit gekreuzten Streben
+    s = P['steel'][2]
+    for y in (1, 7, 13):
+        linie(cv, x + 5, y, x + 14, y + 5, GELB); linie(cv, x + 14, y, x + 5, y + 5, GELB)
+        cv.rect(x + 3, y + 5, 14, 1, P['metal'][2])
+    cv.rect(x + 3, 0, 2, 20, s); cv.rect(x + 15, 0, 2, 20, s)
+
+
+def baukran(cv, x):                  # Turmdrehkran mit Haken
+    cv.rect(x + 5, 4, 3, 15, GELB); cv.rect(x + 1, 5, 18, 2, GELB); cv.rect(x + 3, 18, 7, 2, P['metal'][1])
+    for y in range(8, 18, 3):
+        cv.p(x + 6, y, DUNKEL)
+    linie(cv, x + 6, 1, x + 16, 5, P['metal'][2]); linie(cv, x + 6, 1, x + 2, 5, P['metal'][2]); cv.rect(x + 1, 7, 3, 3, FELS)
+    cv.vline(x + 15, 7, 5, P['metal'][2]); cv.rect(x + 13, 12, 5, 4, P['steel'][2])
+
+
 def bagger1(cv, x):                  # Bagger
     cv.rect(x + 2, 15, 12, 3, DUNKEL); cv.rect(x + 3, 9, 9, 6, GELB); cv.rect(x + 4, 10, 3, 3, hexc('9cd0f0'))
     linie(cv, x + 11, 10, x + 15, 4, GELB, 2); linie(cv, x + 15, 4, x + 17, 11, GELB, 2); cv.rect(x + 15, 11, 4, 3, P['iron'][2])

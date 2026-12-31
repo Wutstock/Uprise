@@ -27,6 +27,7 @@ public partial class Hauptszene
             new Bauwerkzeug(_kontext, Werkzeug.Wand, BauteilArt.Wand),
             new Bauwerkzeug(_kontext, Werkzeug.Fundament, BauteilArt.Fundament),
             new Bauwerkzeug(_kontext, Werkzeug.Installationswand, BauteilArt.Installationswand),
+            new Windverbandwerkzeug(_kontext),
             new Leitungswerkzeug(_kontext, Werkzeug.Stromkabel, Medium.Strom),
             new Leitungswerkzeug(_kontext, Werkzeug.Wasserrohr, Medium.Wasser),
             new Leitungswerkzeug(_kontext, Werkzeug.Heizungsrohr, Medium.Waerme),
@@ -97,6 +98,10 @@ public partial class Hauptszene
         _ui.InfoSchliessenGedrueckt += AuswahlAufheben;
         _ui.AnsichtenGedrueckt += () => _ansichten.ListeZeigen(_ui.AnsichtKnopfUnten);
         _ui.VerformungUmgeschaltet += VerformungZeigen;
+        _ui.Statiklegende.BeiSturmUmgeschaltet += an => { _beiSturm = an; Aktualisieren(); };
+        var kran = new Kransteuerung(_welt, _ui);
+        _ui.Leiste.KranGedrueckt += kran.Umschalten;
+        _welt.Kran.Geaendert += _buendel.Einmal(() => { _ui.Leiste.KranZeigen(_welt.Kran); _ansicht.QueueRedraw(); });
         _ui.BeispielGewaehlt += BeispielLaden;
         _ui.LastGewaehlt += t => { _kontext.LastTonnen = t; WaehleWerkzeug(Werkzeug.Testlast); };
         _ui.TempoGewaehlt += TempoSetzen;

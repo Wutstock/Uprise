@@ -15,6 +15,8 @@ MATERIAL_RAMPEN = {
     'holz': P['wood'],
     'mauerwerk': P['brick'] + [hexc('b06a4c')],
     'stahl': P['steel'] + [hexc('9ab0c4')],
+    # Paket Hochbau (R45-1): dunkler und mit doppelt so vielen Nieten, damit man starke Stützen sofort erkennt
+    'stahl_stark': [hexc('1e2a36'), hexc('2c3c4c'), hexc('3e5266'), hexc('56708a'), hexc('7c98b0')],
     'stahlbeton': P['concrete'] + [hexc('c0c0b8')],
 }
 
@@ -33,11 +35,12 @@ def senkrecht(material):
                 fuge = j % 8 == 7 or (i == (0 if (j // 8) % 2 else 4))
                 c = hexc('5a5048') if fuge else (R[2] if (i + j) % 7 else R[3])
                 cv.p(i, j, c)
-    elif material == 'stahl':
+    elif material in ('stahl', 'stahl_stark'):
+        nieten = 8 if material == 'stahl_stark' else 16
         for j in range(32):
             cv.p(0, j, R[1]); cv.p(1, j, R[3]); cv.p(6, j, R[1]); cv.p(7, j, R[0])
             cv.p(3, j, R[1]); cv.p(4, j, R[1])
-            if j % 16 == 8: cv.p(2, j, P['metal'][2]); cv.p(5, j, P['metal'][2])  # Nieten
+            if j % nieten == nieten // 2: cv.p(2, j, P['metal'][2]); cv.p(5, j, P['metal'][2])  # Nieten
     else:
         rng = random.Random(4)
         for j in range(32):
@@ -66,7 +69,7 @@ def decke(material):
             if j == 2: c = R[3]
             if j == 6: c = R[0]
             if material == 'mauerwerk' and (j == 4 or (i % 8 == (0 if j < 4 else 4))): c = hexc('5a5048')
-            if material == 'stahl' and j == 4: c = R[1]
+            if material in ('stahl', 'stahl_stark') and j == 4: c = R[1]
             if material == 'stahlbeton' and (i * 7 + j * 3) % 11 == 0: c = R[1]
             if material == 'holz' and (i * 5 + j) % 13 == 0: c = R[1]
             cv.p(i, j, c)

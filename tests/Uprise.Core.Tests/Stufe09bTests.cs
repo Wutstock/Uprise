@@ -29,8 +29,9 @@ public class Stufe09bTests
         Assert.Equal(4, a.Turmgaeste(5));
         Assert.Equal(6.5, a.Turmgaeste(6));
         Assert.Equal(14, a.Turmgaeste(9));
-        Assert.Equal(15, a.Turmgaeste(10));
-        Assert.Equal(15, a.Turmgaeste(40));
+        Assert.Equal(16.5, a.Turmgaeste(10));
+        Assert.Equal(91.5, a.Turmgaeste(40)); // Paket Hochbau (R45-1): Deckel 120 statt 15
+        Assert.Equal(120, a.Turmgaeste(60));
     }
 
     [Fact]

@@ -12,7 +12,7 @@ public sealed partial class Baufirma
     public double Stunden(Leitung l)
     {
         int stockwerk = Math.Max(0, l.Start.Y) / (_plan.Katalog.RaumhoeheM * Punkt.ViertelJeMeter);
-        return l.LaengeMeter * _leitungen.Regeln.StundenJeMeter * Raumbau.Hoehenfaktor(stockwerk);
+        return l.LaengeMeter * _leitungen.Regeln.StundenJeMeter * Bauzeit.Hoehenfaktor(stockwerk);
     }
 
     public double StundenBisZumNaechstenTermin
@@ -76,7 +76,7 @@ public sealed partial class Baufirma
     {
         var k = _bw.Katalog.Berechne(teil);
         int stockwerk = Math.Min(teil.Start.Y, teil.Ende.Y) / (_plan.Katalog.RaumhoeheM * Punkt.ViertelJeMeter);
-        return (k.BauzeitStunden + k.AushaertenTage * 24) * Raumbau.Hoehenfaktor(stockwerk);
+        return (k.BauzeitStunden * Bauzeit.Materialfaktor(teil.MaterialId) + k.AushaertenTage * 24) * Bauzeit.Hoehenfaktor(stockwerk);
     }
 
     private Bauschritt Schritt(Bauteil teil) => new(teil, Stunden(teil), _bw.Katalog.Berechne(teil).PreisEuro);

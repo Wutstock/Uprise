@@ -12,7 +12,7 @@ namespace Uprise.Darstellung;
 /// <summary>Hauptszene: Infofenster, Meldungen und Anzeige auffrischen (ausgelagert, Code-Prüfung 0.9 D-04).</summary>
 public partial class Hauptszene
 {
-    private void ZeigeGanzenBau()
+    internal void ZeigeGanzenBau()
     {
         if (_bauwerk.Anzahl == 0) return;
         var rahmen = _bauwerk.Bauteile.Where(b => !b.IstFundament).DefaultIfEmpty(_bauwerk.Bauteile.First())
@@ -98,13 +98,17 @@ public partial class Hauptszene
         _ui.ZeigeAusstellung(motel ? _welt.Funde : null, raum);
     }
 
+    /// <summary>Statik-Ansicht zeigt die Belastung bei Sturm statt der jetzigen (Schalter in der Legende, Paket Hochbau).</summary>
+    private bool _beiSturm;
+
     private void Aktualisieren()
     {
         var haengend = Tragpruefung.HaengendeBauteile(_bauwerk.Bauteile);
         _ansicht.HaengendeIds = haengend;
         if (_ansicht.AuswahlId is { } id && _bauwerk.Finde(id) is null) _ansicht.AuswahlId = null;
         var auswahl = _ansicht.AuswahlId is { } a ? _bauwerk.Finde(a) : null;
-        var statik = _bauwerk.Statik;
+        if (!_bauwerk.ImWind) _beiSturm = false;
+        var statik = _beiSturm && _ansicht.StatikAnsicht ? _bauwerk.StatikBeiSturm : _bauwerk.Statik;
         _ansicht.Statik = statik;
         _ansicht.Gewarnt = _zeit.Gewarnt;
         _ansicht.EinsinkenZeigen = !_bauwerk.Setzungen.Leer;
@@ -121,7 +125,7 @@ public partial class Hauptszene
         _ui.ZeigeTurm(_bauwerk, _welt.Raumplan, _zeit.Gewarnt, _welt.Art == Spielart.Motel);
         AusschnittMelden();
         _ui.ZeigeSumme(_bauwerk.Anzahl, _bauwerk.Summe(), haengend.Count, statik, _bauwerk.Grundstueck.Truemmer.Count());
-        _ui.ZeigeLegende(_ansicht.StatikAnsicht, _ansicht.VerformungZeigen, _ansicht.Ueberhoehung, statik);
+        _ui.ZeigeLegende(_ansicht.StatikAnsicht, _ansicht.VerformungZeigen, _ansicht.Ueberhoehung, statik, _bauwerk.ImWind && _ansicht.StatikAnsicht, _beiSturm);
         if (!statik.Berechnet) _ui.Meldung(statik.Fehler!, fehler: true);
         _ansicht.QueueRedraw();
     }

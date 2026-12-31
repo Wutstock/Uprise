@@ -136,6 +136,11 @@
       "unterhaltJeTag": 0.0012,
       "aushaertenTage": 0,
       "hinweis": "Stahl gibt es nicht als Wand.",
+      "windverband": {
+        "preisJeFeld": 120,
+        "bauzeitStunden": 6,
+        "kgJeMeterStrebe": 31
+      },
       "statik": {
         "eModulGPa": 210,
         "dichteKgM3": 7850,
@@ -166,6 +171,54 @@
           "biegungKNm": 265,
           "knicklaengeM": 10
         },
+        "wand": null,
+        "windverband": {
+          "flaecheM2": 0.004,
+          "traegheitM4": 1e-07,
+          "dickeM": 0.15,
+          "druckKN": 900,
+          "zugKN": 900,
+          "biegungKNm": 20,
+          "knicklaengeM": 10
+        }
+      }
+    },
+    {
+      "id": "stahl_stark",
+      "name": "Stahl stark",
+      "farbe": "#3E5266",
+      "preis": {
+        "stuetze": 81,
+        "traeger": null,
+        "decke": null,
+        "wand": null
+      },
+      "gewicht": {
+        "stuetze": 120,
+        "traeger": null,
+        "decke": null,
+        "wand": null
+      },
+      "bauzeitStundenJeMeter": 3,
+      "alterungJeJahr": 0.03,
+      "unterhaltJeTag": 0.0012,
+      "aushaertenTage": 0,
+      "deckenmaterial": "stahl",
+      "hinweis": "Starken Stahl gibt es nur als Stütze. Träger und Decken aus normalem Stahl passen dazu.",
+      "statik": {
+        "eModulGPa": 210,
+        "dichteKgM3": 7850,
+        "stuetze": {
+          "flaecheM2": 0.01528,
+          "traegheitM4": 0.00016,
+          "dickeM": 0.3,
+          "druckKN": 4800,
+          "zugKN": 3600,
+          "biegungKNm": 340,
+          "knicklaengeM": 10
+        },
+        "traeger": null,
+        "decke": null,
         "wand": null
       }
     },

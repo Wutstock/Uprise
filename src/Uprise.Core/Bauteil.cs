@@ -14,6 +14,10 @@ public enum BauteilArt
 
     /// <summary>Dicke Wand mit Platz fuer 6 Leitungen (Stufe 0.5, Bauplan 4.2): 0,5 m, Preis 1,6×, Gewicht 1,5× der Wand.</summary>
     Installationswand,
+
+    /// <summary>Gekreuzte Stahlstreben zwischen zwei Stützen, die den Turm gegen Wind halten (Paket Hochbau, R45-1).
+    /// Start = Fuß links unten, Ende = Kopf rechts oben; ein Teil sind beide Streben. Trägt nichts, was auf ihm steht.</summary>
+    Windverband,
 }
 
 /// <summary>
@@ -41,15 +45,38 @@ public sealed record Bauteil(int Id, BauteilArt Art, string MaterialId, Punkt St
 
     public bool IstSenkrecht => IstSenkrechteArt(Art);
 
-    /// <summary>Laenge in Viertelmetern.</summary>
+    public bool IstWindverband => Art == BauteilArt.Windverband;
+
+    /// <summary>Träger, Decke oder Fundament: liegt, und andere Teile können darauf stehen.</summary>
+    public bool IstWaagerecht => !IstSenkrecht && !IstWindverband;
+
+    /// <summary>Laenge in Viertelmetern; beim Windverband die Breite des Felds.</summary>
     public int LaengeViertel => IstSenkrecht ? Ende.Y - Start.Y : Ende.X - Start.X;
 
     public double LaengeMeter => LaengeViertel / (double)Punkt.ViertelJeMeter;
 
-    /// <summary>Liegt der Punkt auf diesem Bauteil (Endpunkte eingeschlossen)?</summary>
-    public bool Enthaelt(Punkt p) => IstSenkrecht
+    /// <summary>Länge einer Strebe des Windverbands in Metern.</summary>
+    public double StrebeMeter => Math.Sqrt(Math.Pow(Ende.XMeter - Start.XMeter, 2) + Math.Pow(Ende.YMeter - Start.YMeter, 2));
+
+    /// <summary>Liegt der Punkt auf diesem Bauteil (Endpunkte eingeschlossen)? Auf einem Windverband liegt nichts.</summary>
+    public bool Enthaelt(Punkt p) => !IstWindverband && (IstSenkrecht
         ? p.X == Start.X && p.Y >= Start.Y && p.Y <= Ende.Y
-        : p.Y == Start.Y && p.X >= Start.X && p.X <= Ende.X;
+        : p.Y == Start.Y && p.X >= Start.X && p.X <= Ende.X);
+
+    /// <summary>Abstand (Meter) zur näheren der beiden gekreuzten Streben.</summary>
+    public double AbstandZuStreben(double x, double y)
+    {
+        double x1 = Start.XMeter, y1 = Start.YMeter, x2 = Ende.XMeter, y2 = Ende.YMeter;
+        return Math.Min(ZurStrecke(x, y, x1, y1, x2, y2), ZurStrecke(x, y, x1, y2, x2, y1));
+    }
+
+    private static double ZurStrecke(double x, double y, double x1, double y1, double x2, double y2)
+    {
+        double dx = x2 - x1, dy = y2 - y1;
+        double t = Math.Clamp(((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy), 0, 1);
+        double ex = x - x1 - t * dx, ey = y - y1 - t * dy;
+        return Math.Sqrt(ex * ex + ey * ey);
+    }
 
     public static string ArtName(BauteilArt art) => art switch
     {
@@ -59,6 +86,7 @@ public sealed record Bauteil(int Id, BauteilArt Art, string MaterialId, Punkt St
         BauteilArt.Wand => T("Wand"),
         BauteilArt.Fundament => T("Fundament"),
         BauteilArt.Installationswand => T("Installationswand"),
+        BauteilArt.Windverband => T("Windverband"),
         _ => art.ToString(),
     };
 

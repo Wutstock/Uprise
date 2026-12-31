@@ -1,5 +1,6 @@
 ﻿using Uprise.Core.Boden;
 using Uprise.Core.Statik;
+using Uprise.Core.Wetter;
 using static Uprise.Core.Texte.Sprache;
 
 namespace Uprise.Core;
@@ -20,6 +21,7 @@ public sealed class Bauwerk
     private IReadOnlyList<Testlast> _nutzlasten = Array.Empty<Testlast>();
     private IReadOnlyList<Testlast> _wetterlasten = Array.Empty<Testlast>();
     private Statikergebnis? _statik;
+    private Statikergebnis? _statikBeiSturm;
 
     private readonly Dictionary<int, double> _schaden = new();
     private readonly Dictionary<int, double> _zustand = new();
@@ -33,7 +35,7 @@ public sealed class Bauwerk
         Grundstueck = new Grundstueck(boden ?? Bodenkarte.Einheitlich(Regeln.Bodenarten[^1].Id));
         Spielminuten = Regeln.StartStunde * 60;
         Grundstueck.Geaendert += () => Geaendert?.Invoke();
-        Geaendert += () => _statik = null;
+        Geaendert += () => _statik = _statikBeiSturm = null;
     }
 
     public Materialkatalog Katalog { get; }
@@ -153,10 +155,55 @@ public sealed class Bauwerk
         Geaendert?.Invoke();
     }
 
-    /// <summary>Statik mit einer anderen Bauteilliste und zusaetzlichen Lasten (Vorschau beim Bauen, „Raum einrichten“).</summary>
-    public Statikergebnis StatikMit(IReadOnlyList<Bauteil> liste, IEnumerable<Testlast>? zusatz = null) =>
+    // ---------- Wind (Paket Hochbau mit Stahl, R45-1) ----------
+
+    public Windregeln Windregeln { get; init; } = Windregeln.Standard();
+
+    /// <summary>Winddruck, der gerade auf dem Haus liegt (kN je m²); setzt die <see cref="Wetter.Windlage"/>.</summary>
+    public double WindKNjeM2 { get; private set; }
+
+    /// <summary>Kann es in diesem Spiel Wind geben? Dann planen die Bauvorschauen gleich für den Sturm.</summary>
+    public bool WindMoeglich { get; private set; }
+
+    public void WindSetzen(double kNjeM2, bool moeglich)
+    {
+        if (WindKNjeM2 == kNjeM2 && WindMoeglich == moeglich) return;
+        bool rechnen = WindKNjeM2 != kNjeM2 && WindTrifft(_bauteile.Values);
+        WindKNjeM2 = kNjeM2;
+        WindMoeglich = moeglich;
+        if (rechnen) Geaendert?.Invoke();
+    }
+
+    /// <summary>Höchste Decke oder höchster Träger in Metern.</summary>
+    public double HoeheMeter => Hoehe(_bauteile.Values);
+
+    private static double Hoehe(IEnumerable<Bauteil> liste) => liste.Where(b => b.IstWaagerecht).Select(b => b.Start.YMeter).DefaultIfEmpty(0).Max();
+
+    private bool WindTrifft(IEnumerable<Bauteil> liste) => Hoehe(liste) > Windregeln.AbHoeheM;
+
+    /// <summary>Reicht das Haus bis dort, wo der Wind drückt?</summary>
+    public bool ImWind => WindTrifft(_bauteile.Values);
+
+    /// <summary>Wie die Statik im Sturm aussähe (Schalter „Bei Sturm“, Sturmwarnung); niedrige Häuser wie jetzt.</summary>
+    public Statikergebnis StatikBeiSturm => _statikBeiSturm ??= !ImWind ? Statik : StatikMit(_bauteile.Values.ToList(), null, Windregeln.SturmKNjeM2);
+
+    /// <summary>Statik im Sturm mit einer anderen Bauteilliste (Vorschau des Windverbands).</summary>
+    public Statikergebnis StatikBeiSturmMit(IReadOnlyList<Bauteil> liste) => StatikMit(liste, null, Windregeln.SturmKNjeM2);
+
+    /// <summary>Statik, mit der geplant wird: im Motel mit möglichem Wind die im Sturm, sonst die jetzige.</summary>
+    public Statikergebnis Planstatik => WindMoeglich ? StatikBeiSturm : Statik;
+
+    /// <summary>Wie <see cref="Planstatik"/>, aber mit einer anderen Bauteilliste (Bauvorschau, Aufwerten).</summary>
+    public Statikergebnis PlanstatikMit(IReadOnlyList<Bauteil> liste, IEnumerable<Testlast>? zusatz = null) =>
+        StatikMit(liste, zusatz, WindMoeglich ? Windregeln.SturmKNjeM2 : WindKNjeM2);
+
+    /// <summary>Statik mit einer anderen Bauteilliste und zusaetzlichen Lasten beim jetzigen Wind.</summary>
+    public Statikergebnis StatikMit(IReadOnlyList<Bauteil> liste, IEnumerable<Testlast>? zusatz = null) => StatikMit(liste, zusatz, WindKNjeM2);
+
+    private Statikergebnis StatikMit(IReadOnlyList<Bauteil> liste, IEnumerable<Testlast>? zusatz, double wind) =>
         Statikrechnung.Berechne(liste, zusatz is null ? AlleLasten() : AlleLasten().Concat(zusatz).ToList(), Katalog,
-            Setzungen.Funktion(liste), PauschaleNutzlast, Tragfaktor);
+            Setzungen.Funktion(liste), PauschaleNutzlast, Tragfaktor,
+            wind > 0 ? new Windlast(wind, Windregeln.AbHoeheM) : null);
 
     private List<Testlast> AlleLasten() => _testlasten.Values.Concat(_nutzlasten).Concat(_wetterlasten).ToList();
 
@@ -202,6 +249,7 @@ public sealed class Bauwerk
             return Pruefergebnis.Nein(Katalog[materialId].Hinweis ?? T("{0} aus {1} gibt es nicht.", Bauteil.ArtName(art), Katalog[materialId].Name));
         if (!Raster.ImBaugelaende(a) || !Raster.ImBaugelaende(b) || Math.Max(a.X, b.X) > Grundstueck.BreiteMeter * Punkt.ViertelJeMeter)
             return Pruefergebnis.Nein(T("Außerhalb des Baugeländes."));
+        if (art == BauteilArt.Windverband) return PruefeWindverband(materialId, a, b, auflagerPruefen);
         bool senkrecht = Bauteil.IstSenkrechteArt(art);
         if (senkrecht && a.X != b.X)
             return Pruefergebnis.Nein(T("Eine {0} steht senkrecht.", Bauteil.ArtName(art)));
@@ -239,6 +287,25 @@ public sealed class Bauwerk
         return Pruefergebnis.Ja;
     }
 
+    /// <summary>Breitestes Feld für einen Windverband (Meter); längere Streben wären zu schlank.</summary>
+    public const int WindverbandHoechstbreiteM = 12;
+
+    /// <summary>Windverband (Paket Hochbau): ein Kreuz je Feld zwischen zwei Stützen, höchstens ein Stockwerk hoch.</summary>
+    private Pruefergebnis PruefeWindverband(string materialId, Punkt a, Punkt b, bool auflagerPruefen)
+    {
+        if (a.X >= b.X || a.Y >= b.Y) return Pruefergebnis.Nein(T("Zu kurz."));
+        if (b.Y - a.Y > Raster.StockwerkMeter * Punkt.ViertelJeMeter)
+            return Pruefergebnis.Nein(T("Ein Windverband geht über ein Stockwerk."));
+        if (b.X - a.X > WindverbandHoechstbreiteM * Punkt.ViertelJeMeter)
+            return Pruefergebnis.Nein(T("Zu breit: Ein Windverband überspannt höchstens {0} m. Eine Stütze dazwischen hilft.", WindverbandHoechstbreiteM));
+        var neu = new Bauteil(0, BauteilArt.Windverband, materialId, a, b);
+        if (_bauteile.Values.FirstOrDefault(v => Ueberlappt(neu, v)) is { } da)
+            return Pruefergebnis.Nein(T("Hier ist schon ein Windverband (Nr. {0}).", da.Id));
+        if (!auflagerPruefen) return Pruefergebnis.Ja;
+        var liste = _bauteile.Values.ToList();
+        return Tragpruefung.Steht(neu, liste, Tragpruefung.StehendeBauteile(liste), out var grund) ? Pruefergebnis.Ja : Pruefergebnis.Nein(grund!);
+    }
+
     /// <summary>
     /// Stütze oder Wand, die durch eine Decke oder einen Träger hindurch weiterläuft (Normans Test 0.8, T-182): Sie wäre nur
     /// an ihren Enden verbunden und trüge die Decke nicht. Darum endet sie an der Decke.
@@ -246,7 +313,7 @@ public sealed class Bauwerk
     private Bauteil? DurchDecke(Bauteil neu)
     {
         if (neu.Art is not (BauteilArt.Stuetze or BauteilArt.Wand)) return null;
-        return _bauteile.Values.FirstOrDefault(d => !d.IstSenkrecht && !d.IstFundament
+        return _bauteile.Values.FirstOrDefault(d => d.IstWaagerecht && !d.IstFundament
             && d.Start.Y > neu.Start.Y && d.Start.Y < neu.Ende.Y && neu.Start.X >= d.Start.X && neu.Start.X <= d.Ende.X);
     }
 
@@ -440,6 +507,7 @@ public sealed class Bauwerk
 
     private static double Abstand(Bauteil b, double x, double y)
     {
+        if (b.IstWindverband) return b.AbstandZuStreben(x, y);
         double cx = Math.Clamp(x, b.Start.XMeter, b.Ende.XMeter);
         double cy = Math.Clamp(y, b.Start.YMeter, b.Ende.YMeter);
         return Math.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
@@ -449,6 +517,9 @@ public sealed class Bauwerk
     public static bool Ueberlappt(Bauteil a, Bauteil b)
     {
         if (a.IstFundament != b.IstFundament) return false; // Fundament liegt im Boden, darauf darf gebaut werden
+        if (a.IstWindverband || b.IstWindverband)
+            return a.IstWindverband && b.IstWindverband && Math.Min(a.Ende.X, b.Ende.X) > Math.Max(a.Start.X, b.Start.X)
+                && Math.Min(a.Ende.Y, b.Ende.Y) > Math.Max(a.Start.Y, b.Start.Y);
         if (a.IstSenkrecht != b.IstSenkrecht) return false;
         if (a.IstSenkrecht)
             return a.Start.X == b.Start.X && Math.Min(a.Ende.Y, b.Ende.Y) > Math.Max(a.Start.Y, b.Start.Y);

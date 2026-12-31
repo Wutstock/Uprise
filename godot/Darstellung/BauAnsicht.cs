@@ -52,6 +52,7 @@ public partial class BauAnsicht : Node2D
         ZeichneUmgebung(sicht);
         ZeichneBodenschichten(sicht);
         if (RasterZeigen) ZeichneRaster(sicht);
+        ZeichneKran();
         ZeichneRaeume();
         ZeichneTechnik();
         ZeichneEinbauten();
@@ -61,7 +62,7 @@ public partial class BauAnsicht : Node2D
         ZeichnePersonal();
         ZeichneGaeste();
         // Fundamente zuerst (im Boden), Decken zuletzt, damit Stuetzen darunter hinter der Deckenplatte verschwinden.
-        foreach (var b in Bauwerk.Bauteile.OrderBy(t => t.IstFundament ? 0 : t.Art == BauteilArt.Decke ? 2 : 1))
+        foreach (var b in Bauwerk.Bauteile.OrderBy(t => t.IstFundament ? 0 : t.IstWindverband ? 1 : t.Art == BauteilArt.Decke ? 3 : 2))
         {
             if (!_sicht.Intersects(Flaeche(b))) continue; // außerhalb des Bildes (D-03); die Sicht hat schon 1 m Rand
             Versetzen(b);
@@ -74,7 +75,8 @@ public partial class BauAnsicht : Node2D
             {
                 ZeichneBauteil(b, HaengendeIds.Contains(b.Id) ? Haengend : null, 1f);
                 ZeichneVorwarnung(b);
-                if (ZustandAnsicht && !b.IstFundament) DrawRect(Flaeche(b), Zustandsfarbe(Bauwerk.ZustandVon(b.Id)) with { A = 0.7f });
+                if (ZustandAnsicht && b.IstWindverband) ZeichneStreben(b, Zustandsfarbe(Bauwerk.ZustandVon(b.Id)) with { A = 0.7f });
+                else if (ZustandAnsicht && !b.IstFundament) DrawRect(Flaeche(b), Zustandsfarbe(Bauwerk.ZustandVon(b.Id)) with { A = 0.7f });
             }
             Zuruecksetzen();
         }
@@ -102,7 +104,7 @@ public partial class BauAnsicht : Node2D
         {
             ZeichneBauteil(Vorschau, VorschauErlaubt ? null : Haengend, 0.6f);
         }
-        if (Vorschau is { IstSenkrecht: false } v && Auflager is { } auflager)
+        if (Vorschau is { IstWaagerecht: true } v && Auflager is { } auflager)
         {
             // Kleine gruene Dreiecke dort, wo der Traeger aufliegt.
             float g = 8 / Kamera.Faktor;
@@ -235,12 +237,16 @@ public partial class BauAnsicht : Node2D
         _ => 0.2f,
     };
 
-    /// <summary>Rechteck eines Bauteils in Pixeln, mittig auf seiner Linie.</summary>
+    /// <summary>Wie <see cref="DickeMeter(BauteilArt)"/>; starke Stahlstützen sind sichtbar dicker (0,3 m).</summary>
+    public static float DickeMeter(Bauteil b) => b.MaterialId == "stahl_stark" ? 0.3f : DickeMeter(b.Art);
+
+    /// <summary>Rechteck eines Bauteils in Pixeln, mittig auf seiner Linie; beim Windverband das ganze Feld.</summary>
     public static Rect2 Flaeche(Bauteil b)
     {
-        float d = DickeMeter(b.Art) * Mass.PixelJeMeter;
+        float d = DickeMeter(b) * Mass.PixelJeMeter;
         var a = Mass.ZuPixel(b.Start);
         var e = Mass.ZuPixel(b.Ende);
+        if (b.IstWindverband) return new Rect2(a.X, e.Y, e.X - a.X, a.Y - e.Y);
         if (b.IstFundament) return new Rect2(a.X, a.Y, e.X - a.X, Math.Max(1, b.TiefeMeter) * Mass.PixelJeMeter);
         if (b.IstSenkrecht) return new Rect2(a.X - d / 2, e.Y, d, a.Y - e.Y);
         return b.Art == BauteilArt.Decke
@@ -254,6 +260,11 @@ public partial class BauAnsicht : Node2D
         var material = Bauwerk.Katalog[b.MaterialId];
         var grund = new Color(material.Farbe) with { A = deckkraft };
         if (Bauwerk.ZustandVon(b.Id) < 0.4) grund = grund.Darkened(0.35f); // Platzhalter fuer Moos und Farbe (OF-041)
+        if (b.IstWindverband)
+        {
+            ZeichneStreben(b, (warnFarbe ?? grund) with { A = deckkraft });
+            return;
+        }
         var r = b.Art == BauteilArt.Installationswand ? AnWandGerueckt(b, Flaeche(b)) : Flaeche(b);
         if (!ZeichneBauteilKachel(b, r, deckkraft, Bauwerk.ZustandVon(b.Id) < 0.4))
         {
@@ -323,6 +334,7 @@ public partial class BauAnsicht : Node2D
                     DrawLine(new Vector2(r.Position.X, y), new Vector2(r.End.X, y), hell, -1);
                 break;
             case "stahl":
+            case "stahl_stark":
                 // Steg in der Mitte (wie ein I-Profil von der Seite).
                 if (b.IstSenkrecht) DrawLine(new Vector2(r.GetCenter().X, r.Position.Y), new Vector2(r.GetCenter().X, r.End.Y), dunkel, -1);
                 else DrawLine(new Vector2(r.Position.X, r.GetCenter().Y), new Vector2(r.End.X, r.GetCenter().Y), dunkel, -1);

@@ -34,9 +34,18 @@ public sealed class Material
     /// <summary>Werte als Fundament; null, wenn es aus diesem Material kein Fundament gibt (Bauplan 0.3, 4.5).</summary>
     public Fundamentwerte? Fundament { get; init; }
 
-    public bool Erlaubt(BauteilArt art) => art == BauteilArt.Fundament
-        ? Fundament is not null
-        : Preis.TryGetValue(art, out var p) && p is not null;
+    /// <summary>Werte als Windverband; null, wenn es ihn aus diesem Material nicht gibt (Paket Hochbau).</summary>
+    public Windverbandwerte? Windverband { get; init; }
+
+    /// <summary>Material der Decken, wenn ein Raum mit Stützen aus diesem Material gebaut wird (starker Stahl: Decken aus Stahl).</summary>
+    public string? Deckenmaterial { get; init; }
+
+    public bool Erlaubt(BauteilArt art) => art switch
+    {
+        BauteilArt.Fundament => Fundament is not null,
+        BauteilArt.Windverband => Windverband is not null,
+        _ => Preis.TryGetValue(art, out var p) && p is not null,
+    };
 }
 
 /// <summary>Preis und Bauzeit eines Fundaments je Meter Breite: Grundwert fuer 1 m Tiefe, dazu je weiterem Meter Tiefe.</summary>
@@ -45,6 +54,9 @@ public sealed record Fundamentwerte(
     double PreisJeWeitererMeterTiefe,
     double BauzeitStundenJeMeter,
     double BauzeitJeWeitererMeterTiefe);
+
+/// <summary>Fester Preis und feste Bauzeit je Feld, Gewicht je Meter Strebe (zwei Streben je Feld).</summary>
+public sealed record Windverbandwerte(double PreisJeFeld, double BauzeitStunden, double KgJeMeterStrebe);
 
 /// <summary>
 /// Statische Werte eines Bauteils aus einem Material. Flaeche und Traegheit gelten fuer die ganze Gebaeudetiefe (Decke, Wand)
@@ -107,7 +119,16 @@ public sealed class Materialkatalog
 
     public Kennzahlen Berechne(Bauteil b) => b.IstFundament
         ? BerechneFundament(b.MaterialId, b.LaengeMeter, b.TiefeMeter)
+        : b.IstWindverband ? BerechneWindverband(b)
         : Berechne(b.Art, b.MaterialId, b.LaengeMeter);
+
+    private Kennzahlen BerechneWindverband(Bauteil b) => this[b.MaterialId].Windverband is { } w
+        ? new Kennzahlen(w.PreisJeFeld, 2 * w.KgJeMeterStrebe * b.StrebeMeter, w.BauzeitStunden, 0)
+        : default;
+
+    /// <summary>Material der Decken zu Stützen aus <paramref name="materialId"/>.</summary>
+    public string DeckenmaterialZu(string materialId) =>
+        _materialien.TryGetValue(materialId, out var m) && m.Deckenmaterial is { } d ? d : materialId;
 
     /// <summary>Fundament: Preis und Bauzeit nach Breite und Tiefe; das Gewicht zaehlt nicht extra (ersetzt Boden).</summary>
     public Kennzahlen BerechneFundament(string materialId, double breiteMeter, int tiefeMeter)
@@ -154,6 +175,8 @@ public sealed class Materialkatalog
             EModulGPa = d.Statik?.EModulGPa ?? 0,
             Querschnitte = d.Statik?.Zuordnung(iw.GewichtFaktor) ?? new Dictionary<BauteilArt, Querschnitt?>(),
             Fundament = d.Fundament,
+            Windverband = d.Windverband,
+            Deckenmaterial = d.Deckenmaterial,
         }).ToList();
         return new Materialkatalog(liste);
     }
@@ -185,6 +208,8 @@ public sealed class Materialkatalog
         public string? Hinweis { get; set; }
         public StatikDto? Statik { get; set; }
         public Fundamentwerte? Fundament { get; set; }
+        public Windverbandwerte? Windverband { get; set; }
+        public string? Deckenmaterial { get; set; }
     }
 
     private sealed class StatikDto
@@ -195,6 +220,7 @@ public sealed class Materialkatalog
         [JsonPropertyName("traeger")] public Querschnitt? Traeger { get; set; }
         [JsonPropertyName("decke")] public Querschnitt? Decke { get; set; }
         [JsonPropertyName("wand")] public Querschnitt? Wand { get; set; }
+        [JsonPropertyName("windverband")] public Querschnitt? Windverband { get; set; }
 
         /// <summary>Die Installationswand rechnet wie die Wand mit mehr Material (Faktor wie beim Gewicht), doppelt so dick.</summary>
         public IReadOnlyDictionary<BauteilArt, Querschnitt?> Zuordnung(double faktor) => new Dictionary<BauteilArt, Querschnitt?>
@@ -203,6 +229,7 @@ public sealed class Materialkatalog
             [BauteilArt.Traeger] = Traeger,
             [BauteilArt.Decke] = Decke,
             [BauteilArt.Wand] = Wand,
+            [BauteilArt.Windverband] = Windverband,
             [BauteilArt.Installationswand] = Wand is null ? null : Wand with
             {
                 FlaecheM2 = Wand.FlaecheM2 * faktor, TraegheitM4 = Wand.TraegheitM4 * faktor, DickeM = Wand.DickeM * 2,

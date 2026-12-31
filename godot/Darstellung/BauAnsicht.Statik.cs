@@ -58,6 +58,12 @@ public partial class BauAnsicht
     private void ZeichneStatikTeil(Bauteil b)
     {
         float k = Kamera!.Faktor;
+        if (b.IstWindverband && Statik?.Fuer(b.Id) is { } w)
+        {
+            ZeichneStreben(b, FarbeVon(StufeVon(w.Auslastung)));
+            if (StufeVon(w.Auslastung) == Stufe.Rot) Warnzeichen(Flaeche(b).GetCenter(), Rot);
+            return;
+        }
         var r = Flaeche(b);
         var e = Statik?.Fuer(b.Id);
         if (e is null)
@@ -149,7 +155,7 @@ public partial class BauAnsicht
     /// <summary>Wie weit die Oberkante des Teils an diesem Punkt ueber seiner Linie liegt (Decke: 0, Traeger: halbe Dicke).</summary>
     private float OberkanteUeberLinie(Punkt ort)
     {
-        var teil = Bauwerk!.Bauteile.FirstOrDefault(b => !b.IstSenkrecht && b.Enthaelt(ort));
+        var teil = Bauwerk!.Bauteile.FirstOrDefault(b => b.IstWaagerecht && b.Enthaelt(ort));
         return teil is null ? 0 : teil.Art == BauteilArt.Decke ? 0 : DickeMeter(teil.Art) / 2;
     }
 
