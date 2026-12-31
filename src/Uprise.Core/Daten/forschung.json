@@ -36,6 +36,8 @@
     { "id": "sanitaer2", "thema": "komfort", "name": "Sanitär 2", "fp": 25, "euro": 400, "voraussetzungen": ["sanitaer1"], "bringt": "Zimmer aufrüsten: eigene Toilette, besserer Ofen (Stufe 0.8)." },
     { "id": "wohnkomfort2", "thema": "komfort", "name": "Wohnkomfort 2", "fp": 40, "euro": 800, "voraussetzungen": ["wohnkomfort1", "sanitaer2"], "bringt": "Zimmer aufrüsten: Boxspringbett, kleines Bad, Heizkörper, Parkett, Stofftapete (Stufe 0.8)." },
     { "id": "stahl", "thema": "bau", "name": "Stahl", "fp": 80, "euro": 1500, "material": "stahl", "voraussetzungen": ["statik"], "bringt": "Material Stahl." },
+    { "id": "hochbau1", "thema": "bau", "name": "Hochbau 1", "fp": 150, "euro": 4000, "material": "stahl_stark", "voraussetzungen": ["stahl"], "bringt": "Windverband (Stahlstreben gegen Wind) und starke Stahlstützen: Damit hält ein Turm mit bis zu 50 Stockwerken auch im Sturm." },
+    { "id": "baukran", "thema": "bau", "name": "Baukran", "fp": 100, "euro": 3000, "voraussetzungen": ["hochbau1"], "bringt": "Baukran aufstellen: Oben bauen dauert nicht mehr länger als unten, Stahlteile gehen doppelt so schnell." },
     { "id": "bagger1", "thema": "untergrund", "name": "Bagger 1", "fp": 10, "euro": 200, "voraussetzungen": ["mauerwerk"], "bringt": "Keller bis zum 2. Untergeschoss (−2) graben." },
     { "id": "verbau", "thema": "untergrund", "name": "Verbau", "fp": 12, "euro": 250, "voraussetzungen": ["bagger1"], "bringt": "Keller bis −3; Gruben im Sand halten ab −2." },
     { "id": "bodengutachten", "thema": "untergrund", "name": "Bodengutachten", "fp": 8, "euro": 150, "voraussetzungen": ["bagger1"], "bringt": "Ein Gutachter deckt einen 5 m breiten Streifen bis 15 m Tiefe auf (150 € je Streifen)." },

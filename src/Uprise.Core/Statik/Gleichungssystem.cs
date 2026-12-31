@@ -44,6 +44,14 @@ internal static class Gleichungssystem
             if (dx >= 0) rechts[dx] -= kn * Math.Sin(theta);
             if (dy >= 0) rechts[dy] -= kn * Math.Cos(theta);
         }
+        foreach (var (ort, kn) in w.Windpunkte)
+        {
+            int k = w.Knoten[ort];
+            double theta = boden.NeigungAm(k);
+            int dx = fg.Fg(k, 0), dy = fg.Fg(k, 1);
+            if (dx >= 0) rechts[dx] += kn * Math.Cos(theta);
+            if (dy >= 0) rechts[dy] -= kn * Math.Sin(theta);
+        }
         return (matrix, rechts);
     }
 }

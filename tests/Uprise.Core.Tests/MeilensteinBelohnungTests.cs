@@ -22,7 +22,7 @@ public class MeilensteinBelohnungTests
     {
         var k = Meilensteine.Standard();
         var gruppen = k.Where(m => m.Gruppe is not null).GroupBy(m => m.Gruppe!).ToList();
-        Assert.Equal(8, gruppen.Count);
+        Assert.Equal(9, gruppen.Count); // 9. Gruppe „hochhaus“ seit Paket Hochbau
         foreach (var g in gruppen)
         {
             Assert.Equal(new[] { "bronze", "silber", "gold" }, g.OrderBy(m => m.Schwelle).Select(m => m.Stufe));

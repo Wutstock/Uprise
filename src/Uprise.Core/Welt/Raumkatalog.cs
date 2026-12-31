@@ -46,9 +46,6 @@ public sealed class Raumkatalog
     /// <summary>Aushub und Bauzeit im Keller (Bauplan 0.7b Teil B).</summary>
     public Kellerregeln Keller { get; }
 
-    /// <summary>Bauzeit-Aufschlag: im Keller ×1,5, ganz oben der Höhenaufschlag.</summary>
-    public double Zeitfaktor(int stockwerk) => stockwerk < 0 ? Keller.BauzeitFaktor : Raumbau.Hoehenfaktor(stockwerk);
-
     public Raumart this[string id] => _arten.TryGetValue(id, out var a) ? a : throw new KeyNotFoundException(T("Raumart „{0}“ gibt es nicht.", id));
 
     public bool Gibt(string id) => _arten.ContainsKey(id);

@@ -49,7 +49,7 @@ public sealed partial class Baufirma
     /// <summary>Liegt die Leitung (ein Stück weit) in diesem Bauteil?</summary>
     private static bool LiegtIn(Leitung l, Bauteil t)
     {
-        if (l.IstSenkrecht != t.IstSenkrecht || t.IstFundament) return false;
+        if (l.IstSenkrecht != t.IstSenkrecht || t.IstFundament || t.IstWindverband) return false;
         return l.IstSenkrecht
             ? l.Start.X == t.Start.X && Math.Min(l.Ende.Y, t.Ende.Y) > Math.Max(l.Start.Y, t.Start.Y)
             : l.Start.Y == t.Start.Y && Math.Min(l.Ende.X, t.Ende.X) > Math.Max(l.Start.X, t.Start.X);
@@ -59,6 +59,10 @@ public sealed partial class Baufirma
     private static bool SitztAuf(Bauteil oben, Bauteil unten)
     {
         static bool Zwischen(int x, int a, int b) => x >= Math.Min(a, b) && x <= Math.Max(a, b);
+        if (unten.IstWindverband) return Bauwerk.Ueberlappt(oben, unten); // auf Streben steht nichts
+        if (oben.IstWindverband) // braucht seine beiden Stützen
+            return unten.IstSenkrecht && (unten.Start.X == oben.Start.X || unten.Start.X == oben.Ende.X)
+                && unten.Start.Y <= oben.Start.Y && unten.Ende.Y >= oben.Ende.Y;
         if (oben.IstSenkrecht && !unten.IstSenkrecht)
             return Math.Min(oben.Start.Y, oben.Ende.Y) == unten.Start.Y && Zwischen(oben.Start.X, unten.Start.X, unten.Ende.X);
         if (!oben.IstSenkrecht && unten.IstSenkrecht)

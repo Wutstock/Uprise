@@ -147,13 +147,7 @@ def main():
     verzeichnis['gaeste'] = figurenbogen_schreiben(klassen)
 
     for mat in bauteile.MATERIAL_RAMPEN:
-        verzeichnis['bauteile'][mat] = {
-            'senkrecht': kachel(f'{mat}_senkrecht', bauteile.senkrecht(mat)),
-            'waagrecht': kachel(f'{mat}_waagrecht', bauteile.waagrecht(mat)),
-            'decke': kachel(f'{mat}_decke', bauteile.decke(mat)),
-            'fundament': kachel(f'{mat}_fundament', bauteile.fundament(mat)),
-            'installationswand': kachel(f'{mat}_installationswand', bauteile.installationswand(mat)),
-        }
+        verzeichnis['bauteile'][mat] = material_schreiben(mat)
     verzeichnis['geruest'] = kachel('geruest', bauteile.geruest())
     verzeichnis['erde'] = kachel('erde', bauteile.erde())
     verzeichnis['gras'] = kachel('gras', bauteile.gras())
@@ -170,6 +164,28 @@ def main():
     with open(os.path.join(ZIEL, 'grafik.json'), 'w', encoding='utf-8') as f:
         json.dump(verzeichnis, f, ensure_ascii=False, indent=1)
     print('fertig:', ZIEL)
+
+
+def material_schreiben(mat):
+    return {
+        'senkrecht': kachel(f'{mat}_senkrecht', bauteile.senkrecht(mat)),
+        'waagrecht': kachel(f'{mat}_waagrecht', bauteile.waagrecht(mat)),
+        'decke': kachel(f'{mat}_decke', bauteile.decke(mat)),
+        'fundament': kachel(f'{mat}_fundament', bauteile.fundament(mat)),
+        'installationswand': kachel(f'{mat}_installationswand', bauteile.installationswand(mat)),
+    }
+
+
+def nur_neue_materialien():
+    """Nur Materialien zeichnen, die noch keine Kacheln haben (Paket Hochbau); alle anderen Bilder bleiben gleich."""
+    pfad = os.path.join(ZIEL, 'grafik.json')
+    with open(pfad, encoding='utf-8') as f:
+        verzeichnis = json.load(f)
+    for mat in bauteile.MATERIAL_RAMPEN:
+        if mat not in verzeichnis['bauteile']:
+            verzeichnis['bauteile'][mat] = material_schreiben(mat)
+    with open(pfad, 'w', encoding='utf-8') as f:
+        json.dump(verzeichnis, f, ensure_ascii=False, indent=1)
 
 
 def einbauten_schreiben():
@@ -212,6 +228,7 @@ def nur_neue_raeume():
 if __name__ == '__main__':
     # --nur-figuren: nur figuren.png neu (Emre 11.12.2026)
     # --nur-einbauten: nur Technikraum + Einbauten (Stufe 0.8)
+    # --nur-neue-materialien: nur Baumaterialien ohne Kacheln (Paket Hochbau)
     # --nur-neue-raeume: nur Raumarten ohne Bild (Stufe 0.9)
     if '--nur-figuren' in sys.argv:
         nur_figuren()
@@ -219,6 +236,8 @@ if __name__ == '__main__':
         nur_einbauten()
     elif '--nur-neue-raeume' in sys.argv:
         nur_neue_raeume()
+    elif '--nur-neue-materialien' in sys.argv:
+        nur_neue_materialien()
     elif '--nur-zimmer' in sys.argv:
         nur_zimmer()
     elif '--nur-funde' in sys.argv:

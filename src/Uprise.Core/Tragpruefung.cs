@@ -25,7 +25,7 @@ public static class Tragpruefung
     /// <summary>Senkrechtes Teil unter der Mindesthöhe, das nicht genau zwischen zwei waagerechten Teilen klemmt.</summary>
     public static bool ZuKurz(Bauteil b, IReadOnlyList<Bauteil> liste) =>
         b.IstSenkrecht && b.LaengeViertel < MindesthoeheMeter * Punkt.ViertelJeMeter
-        && !(liste.Any(h => !h.IstSenkrecht && h.Enthaelt(b.Start)) && liste.Any(h => !h.IstSenkrecht && h.Enthaelt(b.Ende)));
+        && !(liste.Any(h => h.IstWaagerecht && h.Enthaelt(b.Start)) && liste.Any(h => h.IstWaagerecht && h.Enthaelt(b.Ende)));
 
     /// <summary>IDs aller Bauteile, die nicht richtig aufliegen.</summary>
     public static IReadOnlySet<int> HaengendeBauteile(IEnumerable<Bauteil> bauteile)
@@ -46,7 +46,7 @@ public static class Tragpruefung
         // Stehende senkrechte Teile je X, und stehende waagerechte je Hoehe (fuer schnelle Suche).
         var senkrechtJeX = new SortedDictionary<int, List<Bauteil>>();
         var waagerechtJeY = new Dictionary<int, List<Bauteil>>();
-        var ordnung = liste.ToArray();
+        var ordnung = liste.Where(b => !b.IstWindverband).ToArray();
         var hoehen = new int[ordnung.Length];
         for (int i = 0; i < ordnung.Length; i++) hoehen[i] = ordnung[i].Start.Y * 2 + (ordnung[i].IstSenkrecht ? 1 : 0);
         Array.Sort(hoehen, ordnung); // je Hoehe erst waagerecht (gerade), dann senkrecht (ungerade)
@@ -68,8 +68,17 @@ public static class Tragpruefung
                 s.Add(b);
             }
         }
+        // Windverbände tragen nichts, sie hängen nur an ihren zwei Stützen: ganz zum Schluss.
+        foreach (var v in liste)
+            if (v.IstWindverband && Gehalten(v, v.Start.X) && Gehalten(v, v.Ende.X)) stehend.Add(v.Id);
+
+        bool Gehalten(Bauteil v, int x) => senkrechtJeX.TryGetValue(x, out var s) && HaeltWindverband(v, x, s);
         return stehend;
     }
+
+    /// <summary>Läuft an der Stelle eins der senkrechten Teile über die ganze Höhe des Windverbands?</summary>
+    private static bool HaeltWindverband(Bauteil v, int x, IEnumerable<Bauteil> senkrechte) =>
+        senkrechte.Any(s => s.IstSenkrecht && s.Start.X == x && s.Start.Y <= v.Start.Y && s.Ende.Y >= v.Ende.Y);
 
     private static int ZaehleAuflager(Bauteil h, SortedDictionary<int, List<Bauteil>> senkrechtJeX, int genug)
     {
@@ -96,10 +105,17 @@ public static class Tragpruefung
     public static bool Steht(Bauteil b, IReadOnlyList<Bauteil> liste, IReadOnlySet<int> stehend, out string? grund)
     {
         grund = null;
+        if (b.IstWindverband)
+        {
+            var senkrechte = liste.Where(s => stehend.Contains(s.Id)).ToList();
+            if (HaeltWindverband(b, b.Start.X, senkrechte) && HaeltWindverband(b, b.Ende.X, senkrechte)) return true;
+            grund = T("Ein Windverband braucht links und rechts eine Stütze oder Wand über die ganze Höhe.");
+            return false;
+        }
         if (b.Start.Y == 0) return true; // auf dem Boden
         if (b.IstSenkrecht)
         {
-            bool aufgelegt = liste.Any(h => !h.IstSenkrecht && stehend.Contains(h.Id) && h.Enthaelt(b.Start));
+            bool aufgelegt = liste.Any(h => h.IstWaagerecht && stehend.Contains(h.Id) && h.Enthaelt(b.Start));
             if (!aufgelegt) grund = T("Die {0} braucht unten den Boden oder einen Träger bzw. eine Decke.", Bauteil.ArtName(b.Art));
             return aufgelegt;
         }
@@ -133,7 +149,7 @@ public static class Tragpruefung
     /// <summary>Groesster Ueberstand (Viertelmeter) eines waagerechten Teils ueber sein aeusserstes Auflager.</summary>
     public static int UeberstandViertel(Bauteil h, IReadOnlyList<Bauteil> liste, IReadOnlySet<int> stehend)
     {
-        if (h.IstSenkrecht || h.Start.Y == 0) return 0;
+        if (!h.IstWaagerecht || h.Start.Y == 0) return 0;
         var auflager = Auflager(h, liste, stehend);
         if (auflager.Count == 0) return h.LaengeViertel;
         return Math.Max(auflager.Min() - h.Start.X, h.Ende.X - auflager.Max());

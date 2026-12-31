@@ -8,7 +8,7 @@ namespace Uprise.Darstellung;
 
 /// <summary>
 /// Code-Prüfung 0.9, D-03: misst, wie lange das Zeichnen bei einem großen Turm dauert (--zeichenmessung=Stockwerke).
-/// Baut im Sandkasten einen Stahlbetonrahmen (30 m breit, Stützen alle 3 m) mit Räumen auf jedem Stockwerk, lässt die Zeit mit 4× laufen und
+/// Baut im Sandkasten einen Stahlturm mit Fundament und Windverbänden (30 m breit, Stützen alle 3 m) mit Räumen auf jedem Stockwerk, lässt die Zeit mit 4× laufen und
 /// schreibt Mittel und Höchstwert der Zeichenzeit je Bild in die Konsole.
 /// </summary>
 public static class Zeichenmessung
@@ -17,13 +17,8 @@ public static class Zeichenmessung
     {
         var w = szene.Welt;
         w.Forschung.AllesFrei = true;
-        Punkt M(double x, double y) => Punkt.AusMetern(x, y);
-        for (int k = 1; k <= stockwerke; k++)
-        {
-            for (int x = 0; x <= 30; x += 3)
-                w.Bauwerk.Hinzufuegen(BauteilArt.Stuetze, "stahlbeton", M(x, 3 * (k - 1)), M(x, 3 * k), out _);
-            w.Bauwerk.Hinzufuegen(BauteilArt.Decke, "stahlbeton", M(0, 3 * k), M(30, 3 * k), out _);
-        }
+        Stahlturm.Bauen(w.Bauwerk, stockwerke, 0, 30, 3, stockwerke, 4);
+        w.Kran.Setzen(true);
         int raeume = 0;
         for (int k = 0; k < stockwerke; k++)
             for (int x = 1; x + 3 <= 29; x += 3)
@@ -32,6 +27,7 @@ public static class Zeichenmessung
                 int bis = art == "aufzug" ? x + 1 : x + 3;
                 if (w.Raumplan.Einrichten(art, x, bis, k, out _, imBau: true) is { } r) { w.Raumplan.Fertigstellen(r.Id); raeume++; }
             }
+        szene.ZeigeGanzenBau();
         szene.TempoSetzen(4);
         for (int i = 0; i < 60; i++) await szene.ToSignal(szene.GetTree(), SceneTree.SignalName.ProcessFrame);
         Zeichenzeit.Zuruecksetzen();

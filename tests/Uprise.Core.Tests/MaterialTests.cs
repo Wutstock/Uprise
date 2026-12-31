@@ -8,9 +8,9 @@ public class MaterialTests
     private readonly Materialkatalog _k = Materialkatalog.Standard();
 
     [Fact]
-    public void Katalog_hat_vier_Materialien()
+    public void Katalog_hat_fuenf_Materialien()
     {
-        Assert.Equal(new[] { "holz", "mauerwerk", "stahl", "stahlbeton" }, _k.Alle.Select(m => m.Id));
+        Assert.Equal(new[] { "holz", "mauerwerk", "stahl", "stahl_stark", "stahlbeton" }, _k.Alle.Select(m => m.Id));
     }
 
     [Theory]

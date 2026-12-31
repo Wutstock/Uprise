@@ -175,4 +175,15 @@ public partial class Hauptszene
 
     /// <summary>Leertaste ohne Taste ausloesen.</summary>
     internal void ZumEreignis() => _meldungen.ZumEreignis();
+
+    /// <summary>Statik, nach der die Statik-Ansicht gerade färbt (jetzt oder „Bei Sturm“).</summary>
+    internal Uprise.Core.Statik.Statikergebnis? GezeigteStatik => _ansicht.Statik;
+
+    internal void WerkzeugSetzen(Werkzeug wz) => WaehleWerkzeug(wz);
+
+    internal void BeiSturmZeigen(bool an)
+    {
+        _beiSturm = an;
+        Aktualisieren();
+    }
 }

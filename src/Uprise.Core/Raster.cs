@@ -10,7 +10,8 @@ public static class Raster
     public const int BaugelaendeBreiteMeter = 64;
     /// <summary>So breit kann ein Grundstück durch Zukauf höchstens werden (30 m und vier Nachbargrundstücke).</summary>
     public const int HoechstbreiteMeter = 70;
-    public const int BaugelaendeHoeheMeter = 60;
+    /// <summary>50 Stockwerke (Paket Hochbau mit Stahl, Norman R36 und R45-1, 31.12.2026); vorher 60 m.</summary>
+    public const int BaugelaendeHoeheMeter = 150;
 
     /// <summary>Bis zu dieser Entfernung springt eine Decke auf die naechste Stockwerkslinie.</summary>
     public const double DeckenFangMeter = 0.5;

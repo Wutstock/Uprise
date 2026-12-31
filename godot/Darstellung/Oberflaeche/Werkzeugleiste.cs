@@ -30,6 +30,7 @@ public partial class Werkzeugleiste : PanelContainer
         (Werkzeug.Decke, T("Decke/Boden"), T("Decke/Boden = die Fläche, auf der man steht, über die ganze Gebäudetiefe (6 m).\n0,5 m dick, mit Zwischenboden für die Grundversorgung (Leitungen ab Stufe 0.5).\nLiegt auf Trägern, Stützen oder Wänden; Räume brauchen später eine Decke darunter.\nSpringt bevorzugt auf die Stockwerkslinien; die Oberkante ist der Fußboden.")),
         (Werkzeug.Wand, T("Wand"), T("Senkrecht, trennt Räume und kann tragen. Rastet auf 1 m ein.")),
         (Werkzeug.Fundament, T("Fundament"), T("Liegt im Boden und verteilt das Gewicht auf mehr Fläche. Auf der Bodenlinie ziehen:\nBreite = gezogene Länge, Tiefe 1, 2 oder 3 m (rechts wählen). Ein tieferes Fundament reicht in eine bessere Bodenschicht.\nAus Mauerwerk (Stein) oder Stahlbeton.")),
+        (Werkzeug.Windverband, T("Windverband"), T("Gekreuzte Stahlstreben, die einen hohen Turm gegen den Wind halten: auf ein Feld zwischen zwei Stützen klicken.\nEin Kreuz je Stockwerk, 120 € je Stück, höchstens 12 m breit. Wind drückt über dem 8. Stockwerk.\nBraucht die Forschung „Hochbau 1“.")),
         (Werkzeug.Testlast, T("Testlast"), T("Sandsäcke zum Ausprobieren: auf einen Träger, eine Decke oder einen Stützenkopf klicken.\nAuf vorhandene Sandsäcke klicken = wieder wegnehmen.")),
         (Werkzeug.Bohrung, T("Probebohrung"), T("Auf den Boden klicken: zeigt die Bodenschichten an dieser Stelle bis 10 m Tiefe.\nIm Motel kostet sie 150 €, im Sandkasten nichts. Wo schon gebohrt wurde, kostet es nichts.")),
         (Werkzeug.Gutachten, T("Bodengutachten"), T("Auf den Boden klicken: Ein Gutachter deckt einen 5 m breiten Streifen bis 15 m Tiefe auf.\nKostet 150 € und braucht die Forschung „Bodengutachten“.")),
@@ -41,7 +42,7 @@ public partial class Werkzeugleiste : PanelContainer
         (Werkzeug.Stromkabel, T("Stromkabel"), T("Kabel ziehen: waagrecht in einer Decke oder Zwischendecke, senkrecht in einer Wand. Rastet auf 1 m ein.\nEine Decke fasst 4 Leitungen, eine normale Wand nur 1 dünne.")),
         (Werkzeug.Wasserrohr, T("Wasserrohr"), T("Rohr ziehen: waagrecht in einer Decke oder Zwischendecke, senkrecht in einer Wand. Rastet auf 1 m ein.\nEine Decke fasst 4 Leitungen, eine normale Wand nur 1 dünne.")),
         (Werkzeug.Heizungsrohr, T("Heizungsrohr"), T("Rohr vom Heizkessel zu den Räumen ziehen; darin läuft heißes Wasser. Rastet auf 1 m ein und braucht Platz wie ein Wasserrohr.\nBraucht die Forschung „Zentralheizung Öl“, einen Kessel im Technikraum und Heizkörper in den Räumen (Rechtsklick auf den Raum).")),
-        (Werkzeug.Installationswand, T("Installationswand"), T("Dicke Wand (0,5 m), anfangs leer, mit Platz für 6 Leitungen. Zwei nebeneinander = 1 m = 12 Leitungen. Wird gezogen wie eine Wand und trägt mit.\nKostet das 1,6-Fache und wiegt das 1,5-Fache einer Wand.")),
+        (Werkzeug.Installationswand, T("Installationswand"), T("Dicke Wand (0,5 m), anfangs leer, mit Platz für 6 Leitungen. Zwei nebeneinander = 1 m = 12 Leitungen. Wird gezogen wie eine Wand und trägt mit.\nKostet das 1,6-Fache und wiegt das 1,5-Fache einer Wand.\nAb etwa 10 Stockwerken nur aus Stahl: Holz und Stein brechen unter der Last.")),
         (Werkzeug.Zwischendecke, T("Zwischendecke"), T("In einen fertigen Raum klicken: hängt 0,25 m unter der Decke und fasst 6 Leitungen.\nKostet 25 € je Meter Raumbreite.")),
         (Werkzeug.Holzschild, T("Holzschild"), T("An die Außenwand eines Raums im Erdgeschoss klicken: Schild mit dem Hausnamen für 150 €.\n+0,3 Zufallsgäste am Tag, braucht keinen Strom.")),
         (Werkzeug.Leuchtkasten, T("Leuchtkasten"), T("An eine Außenwand klicken: beleuchtetes Schild für 600 €, +0,6 Zufallsgäste am Tag, braucht 0,3 kW.\nBraucht die Forschung „Werbung 1“. Ohne Strom wirkt es nur halb.")),
@@ -65,7 +66,7 @@ public partial class Werkzeugleiste : PanelContainer
         Werkzeug.Raum => Baugruppe.Raeume,
         Werkzeug.Treppe or Werkzeug.Flur or Werkzeug.Aufzug => Baugruppe.Wege,
         Werkzeug.Stromkabel or Werkzeug.Wasserrohr or Werkzeug.Heizungsrohr or Werkzeug.Installationswand or Werkzeug.Zwischendecke or Werkzeug.Holzofen => Baugruppe.Versorgung,
-        Werkzeug.Stuetze or Werkzeug.Traeger or Werkzeug.Decke or Werkzeug.Wand or Werkzeug.Fundament => Baugruppe.Tragwerk,
+        Werkzeug.Stuetze or Werkzeug.Traeger or Werkzeug.Decke or Werkzeug.Wand or Werkzeug.Fundament or Werkzeug.Windverband => Baugruppe.Tragwerk,
         Werkzeug.Holzschild or Werkzeug.Leuchtkasten or Werkzeug.Neonschrift => Baugruppe.Deko,
         _ => Baugruppe.Werkzeuge,
     };
@@ -172,6 +173,7 @@ public partial class Werkzeugleiste : PanelContainer
         MaterialReihe(katalog);
         LastReihe();
         TiefeReihe();
+        KranReihe();
         FarbReihe();
         _hilfe = Hilfe();
         spalte.AddChild(_hilfe);
@@ -338,6 +340,7 @@ public partial class Werkzeugleiste : PanelContainer
         foreach (var c in _leitungTitel) c.Visible = _gruppe == Baugruppe.Versorgung && medium is not null;
         foreach (var (m, k) in _leitungKnoepfe) k.Visible = _gruppe == Baugruppe.Versorgung && m.Medium == medium;
         foreach (var c in _tiefeTeile) c.Visible = _gruppe == Baugruppe.Tragwerk;
+        foreach (var c in _kranTeile) c.Visible = _gruppe == Baugruppe.Tragwerk && _motel;
         foreach (var c in _farbTeile) c.Visible = _gruppe == Baugruppe.Deko && _aktiv == Werkzeug.Neonschrift;
         foreach (var c in _lastTeile) c.Visible = _gruppe == Baugruppe.Werkzeuge && !_motel;
         Ebenenspalte.Visible = _motel;
@@ -491,6 +494,32 @@ public partial class Werkzeugleiste : PanelContainer
             _zeile.AddChild(k);
         }
     }
+
+    /// <summary>Baukran aufstellen oder abbauen (Paket Hochbau, R45-1).</summary>
+    public event Action? KranGedrueckt;
+    private readonly List<Control> _kranTeile = new();
+    private Button _kran = null!;
+
+    private void KranReihe()
+    {
+        _kranTeile.AddRange(Abschnitt(T("Baukran:")));
+        _kran = Knopf(T("Aufstellen…"), "", () => KranGedrueckt?.Invoke());
+        _kranTeile.Add(_kran);
+        _zeile.AddChild(_kran);
+    }
+
+    /// <summary>Knopf passend zum Kran: aufstellen, abbauen oder gesperrt mit Grund.</summary>
+    public void KranZeigen(Uprise.Core.Welt.Baukran kran)
+    {
+        _kran.Text = kran.Steht ? T("Abbauen…") : T("Aufstellen…");
+        _kran.Disabled = !kran.Steht && !kran.Erforscht;
+        _kran.TooltipText = _kran.Disabled ? T("Braucht die Forschung „{0}“ (Taste R).", T("Baukran"))
+            : T("Mit Kran dauert Bauen weit oben nicht länger als unten, und Stahlteile gehen doppelt so schnell.\nAufstellen {0}, danach {1} Miete am Tag.",
+                Mass.Euro(kran.Regeln.AufstellenEuro), Mass.Euro(kran.Regeln.EuroJeTag));
+    }
+
+    internal bool KranGesperrt => _kran.Disabled;
+    internal Vector2 KranKnopfMitte => _kran.GetGlobalRect().GetCenter();
 
     /// <summary>Neonfarbe für die Dachschrift (Paket Fassade, R38-2: Schrift = Hausname, nur die Farbe ist wählbar).</summary>
     public event Action<string>? FarbeGewaehlt;

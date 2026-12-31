@@ -1272,6 +1272,13 @@
    "decke": "kacheln/stahlbeton_decke.png",
    "fundament": "kacheln/stahlbeton_fundament.png",
    "installationswand": "kacheln/stahlbeton_installationswand.png"
+  },
+  "stahl_stark": {
+   "senkrecht": "kacheln/stahl_stark_senkrecht.png",
+   "waagrecht": "kacheln/stahl_stark_waagrecht.png",
+   "decke": "kacheln/stahl_stark_decke.png",
+   "fundament": "kacheln/stahl_stark_fundament.png",
+   "installationswand": "kacheln/stahl_stark_installationswand.png"
   }
  },
  "geruest": "kacheln/geruest.png",

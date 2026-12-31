@@ -344,8 +344,10 @@ public partial class Oberflaeche : CanvasLayer
     public void ZeigeZoom(float faktor) => _zoomHinweis.Zeigen(T("Zoom {0:0} %", faktor * 100));
     public void ZeigeSumme(int anzahl, Kennzahlen summe, int haengend, Statikergebnis statik, int truemmer = 0) =>
         _kopf.ZeigeSumme(anzahl, summe, haengend, statik, truemmer);
-    public void ZeigeLegende(bool statik, bool verformung, double ueberhoehung, Statikergebnis ergebnis) =>
-        _legende.Zeigen(statik, verformung, ueberhoehung, ergebnis);
+    public void ZeigeLegende(bool statik, bool verformung, double ueberhoehung, Statikergebnis ergebnis, bool imWind, bool beiSturm) =>
+        _legende.Zeigen(statik, verformung, ueberhoehung, ergebnis, imWind, beiSturm);
+
+    internal Legende Statiklegende => _legende;
     public void ZeigeInfo(Bauteil? b, Materialkatalog katalog, bool haengt, TeilErgebnis? statik = null,
         string? versagen = null, string? gruendung = null, string? zustand = null) =>
         _info.Zeigen(b, katalog, haengt, statik, versagen, gruendung, zustand);

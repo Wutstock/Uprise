@@ -29,6 +29,9 @@ public sealed class Betriebskosten
     /// <summary>Bushaltestelle und Parkplatz: Unterhalt je Tag (Zahlenpaket 8.2).</summary>
     public Aussenanlagen? Aussen { get; set; }
 
+    /// <summary>Miete für den Baukran, solange er steht (Paket Hochbau).</summary>
+    public Baukran? Kran { get; set; }
+
     /// <summary>Wer Lohn bekommt (das Team der Personalabteilung).</summary>
     public IReadOnlyList<Belegschaft.Mitarbeiter> Personal { get; set; } = Array.Empty<Belegschaft.Mitarbeiter>();
 
@@ -113,6 +116,7 @@ public sealed class Betriebskosten
         yield return (Buchungsgruppe.Betrieb, T("Materialunterhalt"), unterhalt * f, null);
         if (Versorgung is not null)
             foreach (var p in Versorgung.Tagesposten(f)) yield return p;
+        if (Kran is { EuroJeTag: > 0 } kran) yield return (Buchungsgruppe.Dienstleister, T("Miete Baukran"), kran.EuroJeTag * f, null);
         if (Aussen is { UnterhaltJeTag: > 0 } a) yield return (Buchungsgruppe.Betrieb, T("Unterhalt Haltestelle und Parkplatz"), a.UnterhaltJeTag * f, null);
     }
 }

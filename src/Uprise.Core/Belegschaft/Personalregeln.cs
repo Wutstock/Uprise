@@ -21,6 +21,15 @@ public sealed class Stimmungsfolgenregeln
     public int KuendigungAbTag { get; set; } = 7;
 }
 
+/// <summary>Zusätzliche Bewerber je Jahreszeit im großen Haus: einer je <paramref name="JeZimmer"/> Zimmer über <paramref name="AbZimmer"/>,
+/// reihum für die <paramref name="Rollen"/>, von denen ein großes Haus viele braucht.</summary>
+public sealed record Zusatzbewerber(int AbZimmer, int JeZimmer, IReadOnlyList<string> Rollen)
+{
+    public static readonly Zusatzbewerber Keine = new(0, 0, Array.Empty<string>());
+
+    public int Anzahl(int zimmer) => JeZimmer <= 0 || Rollen.Count == 0 ? 0 : Math.Max(0, (zimmer - AbZimmer) / JeZimmer);
+}
+
 /// <summary>Alle Personal-Zahlen aus <c>Daten/personal.json</c> (Bauplan 0.4, Abschnitt 12).</summary>
 public sealed class Personalregeln
 {
@@ -29,6 +38,9 @@ public sealed class Personalregeln
     public double LohnJeStufe { get; init; } = 0.25;
     public double OhneEigenschaftAnteil { get; init; } = 0.4;
     public int BewerberJeJahreszeit { get; init; } = 3;
+
+    /// <summary>Große Häuser ziehen mehr Bewerber an (Paket Hochbau, R45-1).</summary>
+    public Zusatzbewerber Zusatz { get; init; } = Zusatzbewerber.Keine;
     public double Stufe2Anteil { get; init; } = 0.2;
     public double GrundforschungJeKopf { get; init; } = 0.5;
     public double ForscherFp { get; init; } = 3;
@@ -91,6 +103,7 @@ public sealed class Personalregeln
             LohnJeStufe = d.LohnJeStufe,
             OhneEigenschaftAnteil = d.OhneEigenschaftAnteil,
             BewerberJeJahreszeit = d.BewerberJeJahreszeit,
+            Zusatz = d.Zusatzbewerber ?? Belegschaft.Zusatzbewerber.Keine,
             Stufe2Anteil = d.Stufe2Anteil,
             GrundforschungJeKopf = d.GrundforschungJeKopf,
             ForscherFp = d.ForscherFp,
@@ -126,6 +139,7 @@ public sealed class Personalregeln
         public double LohnJeStufe { get; set; } = 0.25;
         public double OhneEigenschaftAnteil { get; set; } = 0.4;
         public int BewerberJeJahreszeit { get; set; } = 3;
+        public Zusatzbewerber? Zusatzbewerber { get; set; }
         public double Stufe2Anteil { get; set; } = 0.2;
         public double GrundforschungJeKopf { get; set; } = 0.5;
         public double ForscherFp { get; set; } = 3;

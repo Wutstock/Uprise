@@ -45,6 +45,20 @@ public static class Probefoto
         if (laden is not null) Spielstand.Laden(szene.Welt, File.ReadAllText(laden));
         string? beispielbau = args.FirstOrDefault(a => a.StartsWith("--beispielbau="))?["--beispielbau=".Length..];
         if (int.TryParse(beispielbau, out int nummer)) szene.BeispielLaden(nummer);
+        // --hochbau=Stockwerke[,kran]: Stahlturm mit Windverbänden neben dem Motel (Paket Hochbau, R45-1).
+        if (args.FirstOrDefault(a => a.StartsWith("--hochbau="))?["--hochbau=".Length..].Split(',') is { } hoch)
+        {
+            szene.Welt.Forschung.AllesFrei = true;
+            int etagen = int.Parse(hoch[0]);
+            int von = (int)Math.Ceiling(szene.Bauwerk.Bauteile.Max(b => b.Ende.XMeter)) + 1, breite = (30 - von) / 3 * 3;
+            Stahlturm.Bauen(szene.Bauwerk, etagen, von, breite, 3, etagen / 2, 1);
+            for (int k = 0; k < etagen; k++)
+                for (int x = von; x < von + breite; x += 3)
+                    if (szene.Welt.Raumplan.Einrichten(k % 4 == 0 && x == von ? "gemeinschaftsbad" : "zimmer_einfach", x, x + 3, k, out _, imBau: true) is { } r)
+                        szene.Welt.Raumplan.Fertigstellen(r.Id);
+            szene.Welt.Kran.Setzen(hoch.Length > 1);
+            szene.ZeigeGanzenBau();
+        }
         if (args.Contains("--pause")) szene.TempoSetzen(0);
         if (args.Contains("--boden")) szene.BodenZeigen(true);
         string? bohren = args.FirstOrDefault(a => a.StartsWith("--bohren="))?["--bohren=".Length..];
@@ -160,6 +174,9 @@ public static class Probefoto
             var a1 = Mass.ZuPixel(zx1, zy0);
             kamera.Zeige(new Rect2(a0, a1 - a0));
         }
+        // Paket Hochbau: --tragwerk klappt das Tragwerk-Menü auf, --beisturm drückt „Bei Sturm“ in der Statik-Ansicht.
+        if (args.Contains("--tragwerk")) szene.WerkzeugSetzen(Werkzeug.Windverband);
+        if (args.Contains("--beisturm")) szene.BeiSturmZeigen(true);
         if (args.Contains("--geldansicht")) szene.AnsichtSetzen(Ansicht.Geld);
         if (args.Contains("--zustandansicht")) szene.AnsichtSetzen(Ansicht.Zustand);
         if (args.Contains("--versorgungsansicht")) szene.AnsichtSetzen(Ansicht.Versorgung);

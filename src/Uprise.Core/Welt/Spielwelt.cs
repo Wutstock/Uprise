@@ -116,6 +116,7 @@ public sealed partial class Spielwelt
         Reinigung = new Betrieb.Reinigungsplan(Sauberkeit, Raumplan, Personal.Regeln) { Arbeitsfaktor = () => Gaeste.Arbeitsfaktor(Betrieb.Reinigungsplan.Rolle) };
         Betriebskosten.Reinigungsfirma = id => Sauberkeit.FirmaGebucht && !Reinigung.HeuteGeputzt.Contains(id);
         Personal.Erforscht = id => Art != Spielart.Motel || Forschung.Erforscht(id);
+        Personal.Zimmerzahl = () => Raumplan.Raeume.Count(r => !r.ImBau && Raumplan.Katalog[r.ArtId].IstZimmer);
         Forschung.Abgeschlossen += id =>
         {
             foreach (var r in Personal.Regeln.Rollen.Where(r => r.Forschung == id)) Personal.BewerberDazu(r.Id, Kalender);
@@ -174,6 +175,12 @@ public sealed partial class Spielwelt
         Wetter = new Wetter.Wetterdienst(Uprise.Core.Wetter.Wetterregeln.Standard(), () => Bauwerk.Boden.Startzahl);
         Schnee = new Wetter.Schneedecke(Wetter, Uprise.Core.Wetter.Schneeregeln.Standard(), bauwerk, () => WetterWirkt);
         Zeit.Anmelden(Schnee);
+        // Paket Hochbau mit Stahl (Norman R45-1): Wind am hohen Turm, Baukran.
+        Wind = new Wetter.Windlage(Wetter, bauwerk, () => WetterWirkt, () => Forschung.Erforscht(HochbauForschung));
+        Zeit.Anmelden(Wind);
+        Kran = new Baukran(Kranregeln.Standard(), Kasse, id => Art != Spielart.Motel || Forschung.Erforscht(id));
+        Baufirma.Bauzeit.Kran = Kran;
+        Betriebskosten.Kran = Kran;
         // Paket Wetter, Teil E (Norman R33): Wetter wirkt auf Anreise, Baustellen und Heizung.
         Gaeste.Wetterfaktor = tag => (WetterWirkt ? Wetter.AnreiseFaktor(tag) : 1) * Belohnungen.Faktor("gaeste", tag); // + Boost (R41-1)
         Heizung.Kaelte = () => WetterWirkt && Wetter.Tagesmittel(Kalender.Tag) < Wetter.Regeln.HeizenUnter;
@@ -370,6 +377,15 @@ public sealed partial class Spielwelt
 
     /// <summary>Schnee und Regen auf den Dächern (Paket Wetter, Teil C/D).</summary>
     public Wetter.Schneedecke Schnee { get; }
+
+    /// <summary>Forschung für Windverband und starke Stahlstützen (Paket Hochbau).</summary>
+    public const string HochbauForschung = "hochbau1";
+
+    /// <summary>Wind am hohen Turm (Paket Hochbau, R45-1).</summary>
+    public Wetter.Windlage Wind { get; }
+
+    /// <summary>Der Baukran neben dem Turm (Paket Hochbau).</summary>
+    public Baukran Kran { get; }
 
     /// <summary>Wirkt das Wetter aufs Spiel (Last, Gäste, Bau, Heizung)? Nur im Motel. Die alten Jahrestests der Stufen 0.5–0.8
     /// schalten es ab, damit sie weiter nur ihr eigenes Thema prüfen; das Wetter prüfen Prüffall 105 und 127.</summary>

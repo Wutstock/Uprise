@@ -11,9 +11,9 @@ namespace Uprise.Darstellung.Werkzeuge;
 internal sealed class Raumwerkzeug : IWerkzeug
 {
     /// <summary>Tragwerk aus dem gewaehlten Material, wenn es Stuetzen und Decken kann und erforscht ist (z. B. Mauerwerk
-    /// nach der Forschung), sonst aus Holz (Bauplan 0.4, 7.3; Annahme H-A6).</summary>
+    /// nach der Forschung; starke Stahlstützen bekommen Stahldecken), sonst aus Holz (Bauplan 0.4, 7.3; Annahme H-A6).</summary>
     public string Material =>
-        _k.Katalog.Erlaubt(Uprise.Core.BauteilArt.Stuetze, _k.Material) && _k.Katalog.Erlaubt(Uprise.Core.BauteilArt.Decke, _k.Material)
+        _k.Katalog.Erlaubt(Uprise.Core.BauteilArt.Stuetze, _k.Material) && _k.Katalog.Erlaubt(Uprise.Core.BauteilArt.Decke, _k.Katalog.DeckenmaterialZu(_k.Material))
         && _k.Welt.MaterialErforscht(_k.Material, Uprise.Core.BauteilArt.Stuetze) ? _k.Material : "holz";
 
     private readonly Werkzeugkontext _k;

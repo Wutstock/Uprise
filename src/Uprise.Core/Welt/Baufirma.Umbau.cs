@@ -30,7 +30,7 @@ public sealed partial class Baufirma
             Geaendert?.Invoke();
             return true;
         }
-        double stunden = r.BreiteM * _leitungen.Regeln.ZwischendeckeStundenJeMeter * Raumbau.Hoehenfaktor(r.Stockwerk);
+        double stunden = r.BreiteM * _leitungen.Regeln.ZwischendeckeStundenJeMeter * Bauzeit.Hoehenfaktor(r.Stockwerk);
         Einreihen(new Bauauftrag(NaechsteAuftragId++, T("Zwischendecke bei {0}–{1} m", r.VonM, r.BisM),
             new[] { new Bauschritt(null, stunden, preis, ZwischendeckeRaumId: raumId) }));
         return true;
@@ -77,7 +77,7 @@ public sealed partial class Baufirma
             return true;
         }
         Einreihen(new Bauauftrag(NaechsteAuftragId++, T("{0} bei {1}–{2} m", name, r.VonM, r.BisM),
-            new[] { new Bauschritt(null, regeln.EinbauStunden * Raumbau.Hoehenfaktor(r.Stockwerk), euro, OfenRaumId: raumId, Heizkoerper: art) }));
+            new[] { new Bauschritt(null, regeln.EinbauStunden * Bauzeit.Hoehenfaktor(r.Stockwerk), euro, OfenRaumId: raumId, Heizkoerper: art) }));
         return true;
     }
 
@@ -93,7 +93,7 @@ public sealed partial class Baufirma
         var alt = _bw.Finde(teilId);
         if (alt is null) return new Aufwertungsangebot(null, materialId, 0, 0, 0, 0, T("Hier steht kein fertiges Bauteil."));
         var neu = alt with { MaterialId = materialId };
-        double vorher = _bw.Statik.Teile.TryGetValue(teilId, out var v) ? v.Auslastung : 0;
+        double vorher = _bw.Planstatik.Teile.TryGetValue(teilId, out var v) ? v.Auslastung : 0;
         string? grund = null;
         if (!_bw.Katalog.Gibt(materialId)) grund = T("Unbekanntes Material „{0}“.", materialId);
         else if (alt.MaterialId == materialId)
@@ -105,11 +105,11 @@ public sealed partial class Baufirma
         if (grund is not null) return new Aufwertungsangebot(alt, materialId, 0, 0, vorher, vorher, grund);
 
         double preis = Math.Max(0, _bw.Katalog.Berechne(neu).PreisEuro - ErstattungGebaut * _bw.Katalog.Berechne(alt).PreisEuro);
-        var statik = _bw.StatikMit(_bw.Bauteile.Select(b => b.Id == teilId ? neu : b).ToList());
+        var statik = _bw.PlanstatikMit(_bw.Bauteile.Select(b => b.Id == teilId ? neu : b).ToList());
         double nachher = statik.Teile.TryGetValue(teilId, out var n) ? n.Auslastung : 0;
         if (!statik.Berechnet) grund = statik.Fehler;
         else if (statik.Teile.Values
-                     .Where(t => t.Auslastung > 1 && (!_bw.Statik.Teile.TryGetValue(t.Id, out var a) || a.Auslastung <= 1))
+                     .Where(t => t.Auslastung > 1 && (!_bw.Planstatik.Teile.TryGetValue(t.Id, out var a) || a.Auslastung <= 1))
                      .MaxBy(t => t.Auslastung) is { } zuviel && _bw.Finde(zuviel.Id) is { } teil)
             grund = T("Danach wäre {0} Nr. {1} überlastet ({2:0} %). Erst darunter verstärken.", Bauteil.ArtName(teil.Art), teil.Id, zuviel.Auslastung * 100);
         return new Aufwertungsangebot(alt, materialId, preis, Stunden(neu), vorher, nachher, grund);

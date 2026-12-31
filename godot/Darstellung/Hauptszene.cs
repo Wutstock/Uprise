@@ -66,7 +66,7 @@ public partial class Hauptszene : Node2D
 
         _kamera = new Kamera();
         AddChild(_kamera);
-        _ansicht = new BauAnsicht { Oefen = () => _welt.BrennendeOefen, Reklame = _welt.Reklame, Hausname = () => _welt.Hotelname, Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Baufirma = _welt.Baufirma, Gaeste = _welt.Gaeste, PersonalZahl = rolle => _welt.Personal.Anzahl(rolle), Leitungen = _welt.Leitungen, Versorgung = _welt.Versorgung, Einbauten = _welt.Einbauten,
+        _ansicht = new BauAnsicht { Oefen = () => _welt.BrennendeOefen, Reklame = _welt.Reklame, Hausname = () => _welt.Hotelname, Bauwerk = _bauwerk, Raeume = _welt.Raumplan, Baufirma = _welt.Baufirma, Gaeste = _welt.Gaeste, Kran = _welt.Kran, PersonalZahl = rolle => _welt.Personal.Anzahl(rolle), Leitungen = _welt.Leitungen, Versorgung = _welt.Versorgung, Einbauten = _welt.Einbauten,
             Kalt = r => _welt.Art == Spielart.Motel && !_welt.Heizung.Warm(r, _welt.Kalender.Jahreszeit),
             Beheizt = r => _welt.Art == Spielart.Motel && _welt.Heizung.IstHeizzeit(_welt.Kalender.Jahreszeit)
                 && _welt.Heizung.BrauchtWaerme(r.ArtId) && _welt.Heizung.Warm(r, _welt.Kalender.Jahreszeit),
@@ -100,7 +100,7 @@ public partial class Hauptszene : Node2D
         _speichern = new Speichersteuerung(_welt, _ui);
         _geld = new Geldsteuerung(_welt, _ui, _ansicht, _buendel, _speichern.Ablage, _speichern.NeuestenLaden);
         _gaeste = new Gaesteanzeige(_welt, _ui, _ansicht, _buendel);
-        _personal = new Personalsteuerung(_welt, _ui, _buendel, MaterialienPruefen);
+        _personal = new Personalsteuerung(_welt, _ui, _buendel, () => { MaterialienPruefen(); _ui.Leiste.KranZeigen(_welt.Kran); });
         WerkzeugeAnlegen();
         _kontextaktionen = new Kontextaktionen(_kontext, _abriss, (Raumwerkzeug)_werkzeuge[Werkzeug.Raum], AuftragAbbrechen);
         _kontext.LeitungAufwerten = _kontextaktionen.LeitungAufwerten;
@@ -275,6 +275,7 @@ public partial class Hauptszene : Node2D
         _ui.Forschung.Schliessen();
         if (_gaeste.KarteOffen) _ui.KarteZeigen(_welt, false);
         MaterialienPruefen();
+        _ui.Leiste.KranZeigen(_welt.Kran);
         _kamera.GelaendeBreiteMeter = _bauwerk.Grundstueck.BreiteMeter;
         if (_welt.Art == Spielart.Motel) BodenZeigen(false);
         if (_welt.Art == Spielart.Motel)
@@ -357,10 +358,10 @@ public partial class Hauptszene : Node2D
     {
         var art = _werkzeug.Bauteilart;
         _ui.MaterialienFuer(art, _katalog, _werkzeugId == Werkzeug.Testlast, id =>
-            art is { } b && !_welt.MaterialErforscht(id, b) && _welt.Forschung.FuerMaterial(id) is { } f
-                ? T("Braucht die Forschung „{0}“ (Taste R).", f.Name) : null);
+            art is { } b && _welt.FehlendeForschung(id, b) is { } fehlt ? T("Braucht die Forschung „{0}“ (Taste R).", fehlt) : null);
         if (art is not { } a || _katalog.Erlaubt(a, _kontext.Material) && _welt.MaterialErforscht(_kontext.Material, a)) return;
-        var ersatz = _katalog.Alle.First(m => m.Erlaubt(a) && _welt.MaterialErforscht(m.Id, a));
+        // Windverband vor „Hochbau 1“: noch kein Material frei; den Grund nennt das Werkzeug am Mauszeiger.
+        if (_katalog.Alle.FirstOrDefault(m => m.Erlaubt(a) && _welt.MaterialErforscht(m.Id, a)) is not { } ersatz) return;
         _ui.Meldung(T("{0} aus {1} gibt es nicht – Material auf {2} gestellt.", Bauteil.ArtName(a), _katalog[_kontext.Material].Name, ersatz.Name));
         _kontext.Material = ersatz.Id;
         _ui.WaehleMaterial(ersatz.Id);

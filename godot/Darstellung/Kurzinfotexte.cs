@@ -29,7 +29,8 @@ internal static class Kurzinfotexte
     {
         var bw = w.Bauwerk;
         string text = T("{0} aus {1}", Uprise.Core.Bauteil.ArtName(b.Art), bw.Katalog[b.MaterialId].Name);
-        if (bw.Statik.Fuer(b.Id) is { AufDemBoden: false } e) text += "\n" + T("Belastet zu {0}", Mass.Prozent(e.Auslastung));
+        if (bw.Statik.Fuer(b.Id) is { AufDemBoden: false } e) text += "\n" + T("Belastet zu {0}", Mass.Prozent(e.Auslastung))
+            + (bw.ImWind && bw.StatikBeiSturm.Fuer(b.Id) is { } s ? T(", bei Sturm zu {0}", Mass.Prozent(s.Auslastung)) : "");
         text += "\n" + Infotexte.Zustand(bw.ZustandVon(b.Id));
         double euro = w.Instandhaltung.ReparaturEuro(b);
         return euro > 0.5 ? text + "\n" + T("Reparieren kostet {0}", Mass.Euro(euro)) : text;

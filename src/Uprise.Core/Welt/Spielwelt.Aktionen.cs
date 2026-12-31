@@ -25,14 +25,21 @@ public sealed partial class Spielwelt
     /// <summary>Darf dieses Material fuer dieses Bauteil gebaut werden? Im Motel erst nach der Forschung (Annahme F-A1:
     /// Fundamente aus Stein gehen immer, sonst waere die Moorlinse am Anfang nicht zu bebauen).</summary>
     public bool MaterialErforscht(string materialId, BauteilArt art) =>
-        Art != Spielart.Motel || art == BauteilArt.Fundament || Forschung.MaterialFrei(materialId);
+        Art != Spielart.Motel || art == BauteilArt.Fundament
+        || Forschung.MaterialFrei(materialId) && (art != BauteilArt.Windverband || Forschung.Erforscht(HochbauForschung));
+
+    /// <summary>Name der Forschung, die für dieses Material und Bauteil noch fehlt; null = darf gebaut werden.</summary>
+    public string? FehlendeForschung(string materialId, BauteilArt art) =>
+        MaterialErforscht(materialId, art) ? null
+        : !Forschung.MaterialFrei(materialId) ? Forschung.FuerMaterial(materialId)?.Name ?? materialId
+        : Forschung.Regeln.Finde(HochbauForschung)?.Name ?? HochbauForschung;
 
     /// <summary>Upgrade-Werkzeug (Normans Test 0.9, T-195): Preis, Statik und ob das Material schon erforscht ist.</summary>
     public Aufwertungsangebot Aufwertung(int teilId, string materialId)
     {
         var a = Baufirma.Aufwertung(teilId, materialId);
-        if (a.Erlaubt && a.Teil is { } t && !MaterialErforscht(materialId, t.Art))
-            a = a with { Grund = T("Braucht die Forschung „{0}“ (Taste R).", Forschung.FuerMaterial(materialId)?.Name ?? materialId) };
+        if (a.Erlaubt && a.Teil is { } t && FehlendeForschung(materialId, t.Art) is { } fehlt)
+            a = a with { Grund = T("Braucht die Forschung „{0}“ (Taste R).", fehlt) };
         return a;
     }
 

@@ -23,15 +23,16 @@ public static class Statikrechnung
     /// <param name="pauschaleNutzlast">true = jede Decke traegt 200 kg/m² (Sandkasten); false = die Raeume bringen ihre Last
     /// als Punktlasten mit (Motel, Bauplan 0.4 Abschnitt 7.2).</param>
     /// <param name="tragfaktor">Anteil der Tragkraft je Teil nach Zustand (Bauplan 0.4, Abschnitt 9); null = alle neu.</param>
+    /// <param name="wind">Seitlicher Wind (Paket Hochbau); null = kein Wind.</param>
     public static Statikergebnis Berechne(IReadOnlyList<Bauteil> bauteile, IReadOnlyList<Testlast> testlasten, Materialkatalog katalog,
-        Func<int, double>? setzung = null, bool pauschaleNutzlast = true, Func<int, double>? tragfaktor = null)
+        Func<int, double>? setzung = null, bool pauschaleNutzlast = true, Func<int, double>? tragfaktor = null, Windlast? wind = null)
     {
         var uhr = Stopwatch.StartNew();
         try
         {
-            var ergebnis = Rechne(bauteile, testlasten, katalog, setzung, pauschaleNutzlast, tragfaktor, uhr);
+            var ergebnis = Rechne(bauteile, testlasten, katalog, setzung, pauschaleNutzlast, tragfaktor, wind, uhr);
             return setzung is null ? ergebnis : OhneZiehendenBoden(ergebnis, setzung, x => Rechne(bauteile, testlasten, katalog, x,
-                pauschaleNutzlast, tragfaktor, uhr));
+                pauschaleNutzlast, tragfaktor, wind, uhr));
         }
         catch (Exception ex)
         {
@@ -46,6 +47,7 @@ public static class Statikrechnung
     /// <summary>Last je Meter (kN/m, nach unten) eines Bauteils aus Eigengewicht und Platzhalter-Nutzlast.</summary>
     public static double LastJeMeterKN(Bauteil b, Materialkatalog katalog, bool pauschaleNutzlast = true)
     {
+        if (b.IstWindverband) return (katalog[b.MaterialId].Windverband?.KgJeMeterStrebe ?? 0) * Erdbeschleunigung / 1000.0; // je Strebe
         double kgJeMeter = katalog.Berechne(b.Art, b.MaterialId, 1.0).GewichtKg;
         if (pauschaleNutzlast && b.Art == BauteilArt.Decke && b.Start.Y > 0)
             kgJeMeter += NutzlastDeckeKgJeM2 * Materialkatalog.GebaeudetiefeMeter;
@@ -87,9 +89,9 @@ public static class Statikrechnung
     private static double KraftAm(Statikergebnis e, int x) => e.Bodenkraefte.Where(k => k.Ort.Y == 0 && k.Ort.X == x).Sum(k => k.KN);
 
     private static Statikergebnis Rechne(IReadOnlyList<Bauteil> bauteile, IReadOnlyList<Testlast> testlasten,
-        Materialkatalog katalog, Func<int, double>? setzung, bool pauschaleNutzlast, Func<int, double>? tragfaktor, Stopwatch uhr)
+        Materialkatalog katalog, Func<int, double>? setzung, bool pauschaleNutzlast, Func<int, double>? tragfaktor, Windlast? wind, Stopwatch uhr)
     {
-        var werk = Stabwerk.Aufbauen(bauteile, testlasten, katalog, pauschaleNutzlast);
+        var werk = Stabwerk.Aufbauen(bauteile, testlasten, katalog, pauschaleNutzlast, wind);
         if (werk.Aktiv.Count == 0)
             return new Statikergebnis(null, Array.Empty<int>(), werk.Feststehend, Array.Empty<Bodenkraft>(),
                 new Dictionary<int, List<Abschnitt>>(), 0, 0, uhr.Elapsed.TotalMilliseconds);

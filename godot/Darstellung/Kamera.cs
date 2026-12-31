@@ -6,11 +6,12 @@ namespace Uprise.Darstellung;
 /// <summary>Kamera: Mausrad zoomt in festen Stufen, mittlere Maustaste oder WASD/Pfeiltasten verschieben.</summary>
 public partial class Kamera : Camera2D
 {
-    /// <summary>Zoomstufen laut Bauplan 0.1: ab 100 % bleiben die Pixel scharf.</summary>
-    public static readonly float[] Stufen = { 0.25f, 0.5f, 1f, 2f, 4f };
+    /// <summary>Zoomstufen laut Bauplan 0.1: ab 100 % bleiben die Pixel scharf. 12,5 % zeigt einen 150-m-Turm ganz (Paket Hochbau).</summary>
+    public static readonly float[] Stufen = { 0.125f, 0.25f, 0.5f, 1f, 2f, 4f };
 
     private const float TastenGeschwindigkeit = 700f; // Bildschirm-Pixel je Sekunde
-    private int _stufe = 2;
+    private const int Normalstufe = 3; // 100 %
+    private int _stufe = Normalstufe;
 
     public float Faktor => Stufen[_stufe];
 
@@ -54,7 +55,7 @@ public partial class Kamera : Camera2D
         {
             if (welt.Size.X * Stufen[i] <= sicht.X && welt.Size.Y * Stufen[i] <= sicht.Y) { stufe = i; break; }
         }
-        _stufe = Math.Min(stufe, 2); // nicht naeher als 100 %
+        _stufe = Math.Min(stufe, Normalstufe); // nicht naeher als 100 %
         Zoom = new Vector2(Faktor, Faktor);
         // Der Bau sitzt etwas tiefer als die Bildmitte: oben ist Platz fuer die Legende, unten sieht man nur wenig Erde.
         Position = welt.GetCenter() + new Vector2(0, -60 / Faktor);

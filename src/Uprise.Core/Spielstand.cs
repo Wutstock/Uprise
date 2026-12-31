@@ -51,6 +51,7 @@ public static partial class Spielstand
             dto.Schilder = SchildDto.Von(welt.Reklame);
             dto.Umgebung = UmgebungDto.Von(welt);
             dto.SchneeCm = welt.Schnee.HoeheCm > 0.05 ? Math.Round(welt.Schnee.HoeheCm, 2) : null; // Paket Wetter; das Wetter selbst folgt aus der Startzahl
+            dto.Hochbau = new HochbauDto { Kran = welt.Kran.Steht, SchonhoeheM = welt.Wind.SchonhoeheM };
         }
         return JsonSerializer.Serialize(dto, Optionen);
     }
@@ -125,6 +126,10 @@ public static partial class Spielstand
         SchildDto.Laden(dto.Schilder, welt.Reklame); // ältere Stände: noch keine Schilder
         UmgebungDto.Laden(dto.Umgebung, welt); // ältere Stände: nur der Umkreis am Anfang
         welt.Schnee.Setzen(dto.SchneeCm ?? 0); // ältere Stände: kein Schnee
+        welt.Kran.Setzen(dto.Hochbau?.Kran ?? false);
+        if (dto.Hochbau is { } hb) welt.Wind.SchonhoeheM = hb.SchonhoeheM;
+        else welt.Wind.BestandSchuetzen(); // ältere Stände: hohe Häuser bleiben ohne Wind, bis der Spieler höher baut
+        welt.Wind.NachAenderung(new List<Versagen.Meldung>());
     }
 
     public static string Speichern(Bauwerk bauwerk, Spielart art = Spielart.Sandkasten, Raumplan? raeume = null, Baufirma? firma = null) =>
@@ -289,6 +294,12 @@ public static partial class Spielstand
     private static string PruefeArt(string? art, Regelwerk regeln) =>
         art is not null && regeln.GibtBodenart(art) ? art : throw new ArgumentException(T("Bodenart „{0}“ gibt es nicht.", art));
 
+    private sealed class HochbauDto
+    {
+        public bool Kran { get; set; }
+        public double SchonhoeheM { get; set; }
+    }
+
     private sealed class DateiDto
     {
         public int Format { get; set; }
@@ -338,6 +349,10 @@ public static partial class Spielstand
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public double? SchneeCm { get; set; }
+
+        /// <summary>Seit 0.10.0 (Paket Hochbau); fehlt in älteren Ständen.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public HochbauDto? Hochbau { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? NaechsteRaumId { get; set; }

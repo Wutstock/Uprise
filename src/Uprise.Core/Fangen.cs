@@ -45,7 +45,7 @@ public static class Fangen
             && (start is not { } st || (senkrecht ? p.X == st.X : p.Y == st.Y));
         double Abstand(Punkt p) => Math.Sqrt((p.X - mx) * (p.X - mx) + (p.Y - my) * (p.Y - my));
 
-        var teile = bauwerk.Bauteile.ToList();
+        var teile = bauwerk.Bauteile.Where(b => !b.IstWindverband).ToList(); // an Streben rastet nichts ein
         // Die Installationswand rastet frei auf 0,5 m und nur an Stockwerkshöhen, nicht auf Wände/Decken-Enden:
         // sonst landet sie immer auf der Wand statt direkt daneben (T-88).
         bool frei = art == BauteilArt.Installationswand;

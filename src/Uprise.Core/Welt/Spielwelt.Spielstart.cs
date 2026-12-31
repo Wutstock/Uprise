@@ -122,6 +122,8 @@ public sealed partial class Spielwelt
         KlassenGemeldet.Clear(); // Neue Gästeklassen (R39-1)
         Belohnungen.Leeren(); // R41-1
         LetzterEinsturzTag = 1;
+        Kran.Setzen(false); // Paket Hochbau
+        Wind.SchonhoeheM = 0;
         Aussenanlagen.Setzen(0, 0, false);
         Bauwerk.Spielminuten = Bauwerk.Regeln.StartStunde * 60;
     }
