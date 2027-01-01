@@ -75,6 +75,8 @@ public sealed class Raumplan
         var art = Katalog[artId];
         if (bisM - vonM < art.MinBreiteM)
             return Pruefergebnis.Nein(T("{0} braucht mindestens {1} m Breite.", art.Name, art.MinBreiteM));
+        if (bisM - vonM > art.MaxBreiteM)
+            return Pruefergebnis.Nein(T("{0} darf höchstens {1} m breit sein.", art.Name, art.MaxBreiteM));
         if (vonM < 0 || bisM > _bw.Grundstueck.BreiteMeter || stockwerk < Math.Min(KellerStockwerk, Katalog.Keller.TiefstesStockwerk)
             || (stockwerk + 1) * Katalog.RaumhoeheM > Raster.BaugelaendeHoeheMeter)
             return Pruefergebnis.Nein(T("Außerhalb des Baugeländes."));
@@ -97,6 +99,8 @@ public sealed class Raumplan
                 ? T("Hier steht schon: {0}. Der Raum müsste dafür verkleinert oder abgerissen werden.", Beschreiben(im[0]))
                 : T("Hier stehen schon: {0}. Diese Räume müssten dafür verkleinert oder abgerissen werden.",
                     string.Join(", ", im.Select(Beschreiben))));
+        if (TerrassenGrund(art, vonM, bisM, stockwerk) is { } terrasse) return Pruefergebnis.Nein(terrasse);
+        if (Schildgrund(vonM, bisM, stockwerk) is { } schild) return Pruefergebnis.Nein(schild);
         if (GefahrNebenan(art, vonM, bisM, stockwerk) is { } gefahr) return Pruefergebnis.Nein(gefahr);
         if (deckePruefen && stockwerk > 0 && !DeckeTraegt(vonM, bisM, stockwerk * Katalog.RaumhoeheM))
             return Pruefergebnis.Nein(T("Darunter fehlt eine Decke, auf der der Raum stehen kann."));
@@ -104,6 +108,45 @@ public sealed class Raumplan
             return Pruefergebnis.Nein(T("{0} braucht ein Fenster: an die linke oder rechte Gebäudekante bauen.", art.Name));
         return Pruefergebnis.Ja;
     }
+
+    /// <summary>Hängt dort, wo der Raum hin soll, ein Schild an der Hauswand? Grund oder null; setzt die Spielwelt (<see cref="Reklame"/>).</summary>
+    public Func<int, int, int, string?> Schildgrund { get; set; } = (_, _, _) => null;
+
+    /// <summary>Terrassen (Paket Bauformen, Teil D): nur neben einem Zimmer und unter freiem Himmel; auch andere Räume dürfen nicht
+    /// auf eine Terrasse. Null = erlaubt.</summary>
+    private string? TerrassenGrund(Raumart art, int vonM, int bisM, int stockwerk)
+    {
+        if (_raeume.Values.FirstOrDefault(r => IstTerrasse(r) && r.Ueberlappt(vonM, bisM, stockwerk - 1)) is { } unten)
+            return T("Darunter liegt eine Terrasse ({0}–{1} m). Über ihr bleibt der Himmel frei: erst die Terrasse abreißen.", unten.VonM, unten.BisM);
+        if (!art.IstTerrasse) return null;
+        if (!_raeume.Values.Any(r => Katalog[r.ArtId].IstZimmer && r.Stockwerk == stockwerk && (r.BisM == vonM || r.VonM == bisM)))
+            return T("Eine Terrasse gehört direkt neben ein Gästezimmer auf demselben Stockwerk.");
+        return FreiNachOben(vonM, bisM, stockwerk) ? null : T("Über der Terrasse muss es frei sein: Dort ist schon eine Decke oder ein Raum.");
+    }
+
+    private bool IstTerrasse(Raum r) => Katalog[r.ArtId].IstTerrasse;
+
+    /// <summary>Terrassen direkt links oder rechts an dieser Strecke.</summary>
+    public IEnumerable<Raum> TerrassenNeben(int vonM, int bisM, int stockwerk) =>
+        _raeume.Values.Where(r => r.Stockwerk == stockwerk && (r.BisM == vonM || r.VonM == bisM) && IstTerrasse(r));
+
+    /// <summary>Liegt über dieser Fläche weder Raum noch Decke?</summary>
+    public bool FreiNachOben(Raum r) => FreiNachOben(r.VonM, r.BisM, r.Stockwerk);
+
+    private bool FreiNachOben(int vonM, int bisM, int stockwerk)
+    {
+        int y = (stockwerk + 1) * Katalog.RaumhoeheM * Punkt.ViertelJeMeter, von = vonM * Punkt.ViertelJeMeter, bis = bisM * Punkt.ViertelJeMeter;
+        return Ueberlappende(vonM, bisM, stockwerk + 1).Count == 0
+            && !_bw.Bauteile.Any(b => b.Art == BauteilArt.Decke && b.Start.Y == y && b.Start.X < bis && b.Ende.X > von);
+    }
+
+    /// <summary>Kein Raum auf dieser Strecke (Terrassen zählen als frei).</summary>
+    public bool FreierRaum(int vonM, int bisM, int stockwerk) => Ueberlappende(vonM, bisM, stockwerk).All(IstTerrasse);
+
+    /// <summary>Terrasse, über der ein neues Deckenstück läge (z. B. eine Brücke zur nächsten Stütze), oder null.</summary>
+    public Raum? TerrasseUnter(Bauteil decke) => decke.Art != BauteilArt.Decke ? null
+        : _raeume.Values.FirstOrDefault(r => IstTerrasse(r) && (r.Stockwerk + 1) * Katalog.RaumhoeheM * Punkt.ViertelJeMeter == decke.Start.Y
+            && r.VonM * Punkt.ViertelJeMeter < decke.Ende.X && r.BisM * Punkt.ViertelJeMeter > decke.Start.X);
 
     /// <summary>Öltank und Gästezimmer dürfen sich nicht berühren (Designreferenz 3.4, echte Gefahr = verboten). Null = erlaubt.</summary>
     private string? GefahrNebenan(Raumart art, int vonM, int bisM, int stockwerk)
@@ -182,9 +225,14 @@ public sealed class Raumplan
 
     /// <summary>Liegt der Raum auf seinem Stockwerk links und rechts an anderen Raeumen? Dann bleibt beim Abriss ein Flur (T-56).</summary>
     public bool Eingebettet(Raum r) =>
-        r.ArtId != LueckenArt && Katalog.Gibt(LueckenArt)
-        && _raeume.Values.Any(o => o.Id != r.Id && o.Stockwerk == r.Stockwerk && o.BisM == r.VonM)
-        && _raeume.Values.Any(o => o.Id != r.Id && o.Stockwerk == r.Stockwerk && o.VonM == r.BisM);
+        r.ArtId != LueckenArt && Katalog.Gibt(LueckenArt) && !IstTerrasse(r) && Nachbarn(r) is { Links: not null, Rechts: not null };
+
+    /// <summary>Räume, die direkt an der linken und rechten Wand liegen. Eine Terrasse ist draußen und zählt nicht.</summary>
+    public (Raum? Links, Raum? Rechts) Nachbarn(Raum r) => Nachbarn(r.VonM, r.BisM, r.Stockwerk, r.Id);
+
+    private (Raum? Links, Raum? Rechts) Nachbarn(int vonM, int bisM, int stockwerk, int? ohne) => (
+        _raeume.Values.FirstOrDefault(n => n.Id != ohne && n.Stockwerk == stockwerk && n.BisM == vonM && !IstTerrasse(n)),
+        _raeume.Values.FirstOrDefault(n => n.Id != ohne && n.Stockwerk == stockwerk && n.VonM == bisM && !IstTerrasse(n)));
 
     /// <summary>Reisst einen Raum ab; das Tragwerk bleibt. Gibt die Erstattung in Euro zurueck (Annahme A4), -1 = gibt es nicht.</summary>
     public double Abreissen(int id)
@@ -321,8 +369,7 @@ public sealed class Raumplan
     public bool Getragen(Raum raum) => raum.Stockwerk <= 0 || DeckeTraegt(raum.VonM, raum.BisM, raum.BodenM(Katalog.RaumhoeheM));
 
     private bool Fensterplatz(int vonM, int bisM, int stockwerk, int? ohne) =>
-        !_raeume.Values.Any(r => r.Id != ohne && r.Stockwerk == stockwerk && r.BisM == vonM)
-        || !_raeume.Values.Any(r => r.Id != ohne && r.Stockwerk == stockwerk && r.VonM == bisM);
+        Nachbarn(vonM, bisM, stockwerk, ohne) is not { Links: not null, Rechts: not null };
 
     /// <summary>Decken auf dieser Hoehe decken die ganze Strecke ab.</summary>
     /// <summary>

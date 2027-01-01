@@ -46,8 +46,8 @@ def varianten_von(art):
     return 4 if art.startswith('zimmer_') else VARIANTEN
 
 
-def raumbogen(art, min_breite):
-    breiten = list(range(min_breite, MAX_BREITE_M + 1))
+def raumbogen(art, min_breite, max_breite=MAX_BREITE_M):
+    breiten = list(range(min_breite, max_breite + 1))
     varianten = varianten_von(art)
     betten = {}
     spalten, x = {}, 0
@@ -142,7 +142,7 @@ def main():
     for ra in raumarten:
         print('Raum', ra['id'])
         for art in raumbilder(ra['id']):
-            verzeichnis['raeume'][art] = raumbogen(art, ra['minBreiteM'])
+            verzeichnis['raeume'][art] = raumbogen(art, ra['minBreiteM'], ra.get('maxBreiteM', MAX_BREITE_M))
 
     verzeichnis['gaeste'] = figurenbogen_schreiben(klassen)
 
@@ -220,7 +220,7 @@ def nur_neue_raeume():
     for ra in lade('raumarten.json')['raumarten']:
         for art in raumbilder(ra['id']):
             if art not in verzeichnis['raeume']:
-                verzeichnis['raeume'][art] = raumbogen(art, ra['minBreiteM'])
+                verzeichnis['raeume'][art] = raumbogen(art, ra['minBreiteM'], ra.get('maxBreiteM', MAX_BREITE_M))
     with open(pfad, 'w', encoding='utf-8') as f:
         json.dump(verzeichnis, f, ensure_ascii=False, indent=1)
 

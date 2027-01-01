@@ -37,6 +37,13 @@ public sealed record Raumart(
     /// <summary>Aufschlag je Meter über der Mindestbreite (Skylobby R32: +150 €/m über 8 m); 0 = fester Preis.</summary>
     public double EuroJeMeterMehr { get; init; }
 
+    /// <summary>Höchstens so breit (Terrasse: 4 m, Paket Bauformen).</summary>
+    public int MaxBreiteM { get; init; } = int.MaxValue;
+
+    /// <summary>Terrasse (Paket Bauformen, Norman R47-1): offene Fläche neben einem Zimmer, ohne Stützen, Wände und Decke; darüber
+    /// bleibt es frei. Sie zählt nicht als Nachbarraum und nimmt niemandem das Fenster.</summary>
+    public bool IstTerrasse { get; init; }
+
     /// <summary>Braucht einen Weg für Gäste und Personal? Technikräume laufen von selbst (Normans Test 0.7b, N8).</summary>
     public bool BrauchtZugang => !OhneZugang;
 

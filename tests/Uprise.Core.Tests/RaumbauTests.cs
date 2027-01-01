@@ -150,7 +150,7 @@ public class RaumbauTests
     public void Boden_ohne_zweite_Stuetze_darunter_sagt_wo_und_was_hilft()
     {
         var (_, bau, _) = Motel();
-        var a = bau.Anbieten("zimmer_einfach", 13, 18, 1);
+        var a = bau.Anbieten("zimmer_einfach", 20, 25, 1); // ohne Verbindung zum Motel (am Motel wäre es ein Überstand, Paket Bauformen)
         Assert.False(a.Moeglich);
         Assert.Contains("keinen Halt", a.Grund);
         Assert.Contains("Stütze", a.Grund);

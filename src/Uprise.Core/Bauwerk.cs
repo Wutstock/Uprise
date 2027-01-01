@@ -97,7 +97,11 @@ public sealed class Bauwerk
 
     /// <summary>Bodendruck und Einsinken je Fundament und freiem Fuss fuer den aktuellen Stand.</summary>
     public IReadOnlyList<Gruendung> Gruendungen() =>
-        Gruendungsrechnung.Ermitteln(_bauteile.Values, Statik, Boden, Regeln, Katalog, KellerTiefe);
+        GruendungenMit(_bauteile.Values, Statik);
+
+    /// <summary>Bodendruck und Einsinken mit anderen Bauteilen und ihrer Statik (Vorschau beim Bauen).</summary>
+    public IReadOnlyList<Gruendung> GruendungenMit(IReadOnlyCollection<Bauteil> liste, Statikergebnis statik) =>
+        Gruendungsrechnung.Ermitteln(liste, statik, Boden, Regeln, Katalog, KellerTiefe);
 
     public IEnumerable<Bauteil> Bauteile => _bauteile.Values;
 

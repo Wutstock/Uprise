@@ -59,6 +59,12 @@ public static class Probefoto
             szene.Welt.Kran.Setzen(hoch.Length > 1);
             szene.ZeigeGanzenBau();
         }
+        // --bauformen: verwinkeltes Stahlhaus mit Überständen, Eckzimmern und Terrassen (Paket Bauformen, R47-1).
+        if (args.Contains("--bauformen"))
+        {
+            Bauformenhaus.Bauen(szene.Welt);
+            szene.ZeigeGanzenBau();
+        }
         if (args.Contains("--pause")) szene.TempoSetzen(0);
         if (args.Contains("--boden")) szene.BodenZeigen(true);
         string? bohren = args.FirstOrDefault(a => a.StartsWith("--bohren="))?["--bohren=".Length..];

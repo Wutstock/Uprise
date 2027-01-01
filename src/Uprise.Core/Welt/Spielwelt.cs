@@ -80,7 +80,9 @@ public sealed partial class Spielwelt
         Versorgung.Geaendert += Raumplan.WegeNeu;
         Raumplan.Erforscht = id => Art != Spielart.Motel || Forschung.Erforscht(id);
         Raumplan.ForschungName = id => Forschung.Regeln.Finde(id)?.Name ?? id;
-        Gaeste.Markt.Aufpreis = r => Einbauten.Zimmerplus(r.Id).Preis + Heizung!.Zimmerplus(r).Preis + Gaeste.Regeln.Aussicht.Euro(r); // 0.9 Teil D: Aussicht
+        Bauformen = new Bauformbonus(Bauformregeln.Standard(), Raumplan);
+        Gaeste.Markt.Aufpreis = r => Einbauten.Zimmerplus(r.Id).Preis + Heizung!.Zimmerplus(r).Preis + Gaeste.Regeln.Aussicht.Euro(r) // 0.9 Teil D: Aussicht
+            + Bauformen.Euro(r); // Eckzimmer, Terrasse (Norman R46/R47-1)
         Betriebskosten.Versorgung = Versorgung;
         Gaeste.OhneStromFaktor = versorgungsregeln.RezeptionOhneStrom;
         Heizung = new Heizung(Heizregeln.Standard(), Raumplan);
@@ -127,9 +129,10 @@ public sealed partial class Spielwelt
             - Einbauten.Zimmerplus(r.Id).Komfort // aufgerüstete Zimmerteile (0.8 Teil C)
             - Heizung.Zimmerplus(r).Komfort // Heizkörper statt Holzofen
             - Gaeste.Regeln.Aussicht.Komfort(r) // Aussicht (0.9 Teil D)
+            - Bauformen.Komfort(r) // Eckzimmer, Terrasse
             - (Parkservice ? Gaeste.Regeln.Tiefgarage.ParkserviceKomfort : 0) // Welt und Untergrund Teil E
             - (Art == Spielart.Motel && Skylobby is not null ? Skylobby.Komfort(r) : 0); // Skylobby (Norman R32)
-        Raumbau = new Raumbau(bauwerk, Raumplan, Baufirma) { Einbauplan = Einbauten };
+        Raumbau = new Raumbau(bauwerk, Raumplan, Baufirma, Bauformen.Regeln) { Einbauplan = Einbauten };
         Zeit = new Zeitlauf(bauwerk);
         Kalendersystem = new Kalendersystem(bauwerk);
         Instandhaltung = new Instandhaltung(bauwerk, Raumplan, Kasse);
@@ -161,6 +164,7 @@ public sealed partial class Spielwelt
         Reklame.HatStrom = r => Versorgung.HatStrom(r);
         Reklame.GrundstueckBreiteM = () => Bauwerk.Grundstueck.BreiteMeter;
         Reklame.Geaendert += Versorgung.Auffrischen;
+        Raumplan.Schildgrund = Reklame.ImWeg;
         Gaeste.Reklamegaeste = () => Art != Spielart.Motel ? 0 : Reklame.Gaeste
             + Nachbarland.Gaeste(Raumplan.Raeume.Where(r => Raumplan.Katalog[r.ArtId].IstZimmer)); // breites Haus fällt auf
         // Neue Gästeklassen (R39-1) und Internet (R39-2), Bauplan Gästeklassen.
@@ -404,6 +408,9 @@ public sealed partial class Spielwelt
 
     /// <summary>Die Skylobby hoch im Turm (Norman R32, 22.12.2026).</summary>
     public Skylobby Skylobby { get; private set; } = null!;
+
+    /// <summary>Eckzimmer und Terrassen (Paket Bauformen, Norman R46/R47-1).</summary>
+    public Bauformbonus Bauformen { get; }
 
     /// <summary>Karte der Umgebung mit Nebel und Orten (Norman R43, 26.12.2026).</summary>
     public Uprise.Core.Umgebung.Erkundung Umgebung { get; private set; } = null!;

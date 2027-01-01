@@ -81,6 +81,7 @@ public sealed class Reklame
         if (Regeln.Art(artId) is not { } art) return T("Unbekanntes Schild.");
         if (art.Forschung is { } f && !Erforscht(f)) return T("Braucht erst die Forschung „{0}“.", f == "werbung1" ? T("Werbung 1") : T("Werbung 2"));
         if (raum.ImBau) return T("Nur an fertige Räume.");
+        if (_plan.Katalog[raum.ArtId].IstTerrasse) return T("Eine Terrasse hat keine Hauswand.");
         if (raum.Stockwerk < 0) return T("Nicht im Keller: Schilder hängen außen.");
         if (art.AufsDach != (seite == Schildseite.Dach)) return art.AufsDach ? T("Die Neonschrift kommt aufs Dach.") : T("Dieses Schild hängt an einer Außenwand.");
         if (art.NurErdgeschoss && raum.Stockwerk != 0) return T("Das Holzschild hängt im Erdgeschoss.");
@@ -131,6 +132,15 @@ public sealed class Reklame
             _kasse.Buchen(Buchungsgruppe.Bau, T("Schild abgenommen: {0}", art.Name), art.Preis * Regeln.AbrissErstattung, null);
         Geaendert?.Invoke();
         return true;
+    }
+
+    /// <summary>Hängt an der Hauswand ein Schild, wo ein neuer Raum hin soll (Paket Bauformen)? Dann der Grund, sonst null.</summary>
+    public string? ImWeg(int vonM, int bisM, int stockwerk)
+    {
+        double unten = stockwerk * Hoehe, oben = unten + Hoehe;
+        var schild = Vorhandene.FirstOrDefault(s => s.Seite != Schildseite.Dach && Lage(s) is { } l
+            && l.VonM < bisM && l.BisM > vonM && l.UntenM < oben && l.ObenM > unten);
+        return schild is null ? null : T("Hier hängt ein Schild an der Hauswand ({0}). Erst das Schild abnehmen.", Regeln.Art(schild.ArtId)!.Name);
     }
 
     /// <summary>Lage eines Schilds; null, wenn sein Raum fehlt.</summary>

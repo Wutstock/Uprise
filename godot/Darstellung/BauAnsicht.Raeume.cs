@@ -101,8 +101,8 @@ public partial class BauAnsicht
             bool bild = ZeichneRaumBild(r, flaeche);
             if (!bild) DrawRect(flaeche, farbe with { A = 0.55f });
             else if (geld is not null || ZustandAnsicht || einfaerbung is not null) DrawRect(flaeche, farbe with { A = 0.5f });
-            DrawRect(flaeche, Kontur with { A = 0.5f }, false, 1 / Kamera!.Faktor);
-            float platz = flaeche.Size.X * Kamera.Faktor - 6;
+            if (!art.IstTerrasse) DrawRect(flaeche, Kontur with { A = 0.5f }, false, 1 / Kamera!.Faktor);
+            float platz = flaeche.Size.X * Kamera!.Faktor - 6;
             // Mit Grafik steht der Name klein oben im Raum, damit Moebel und Gaeste frei bleiben.
             var namensOrt = bild ? new Vector2(flaeche.GetCenter().X, flaeche.Position.Y + 14 / Kamera.Faktor)
                 : flaeche.GetCenter() + new Vector2(0, -6 / Kamera.Faktor);
@@ -237,6 +237,7 @@ public partial class BauAnsicht
             DrawRect(f.Grow(2 / Kamera.Faktor), RaumRahmenNein, false, 4 / Kamera.Faktor);
         }
         Text(f.GetCenter(), T("{0} m", rr.BisM - rr.VonM), 14, Colors.White);
+        ZeichneSonnen(f);
         if (!RaumGriffe) return;
         float k = Kamera.Faktor;
         foreach (float x in new[] { f.Position.X, f.End.X })

@@ -113,10 +113,12 @@ public partial class Raumfenster : PanelContainer
     {
         if (!a.Moeglich) return a.Grund ?? "";
         int stuetzen = a.NeueTeile.Count(t => t.Art == Uprise.Core.BauteilArt.Stuetze);
+        int traeger = a.NeueTeile.Count(t => t.Art == Uprise.Core.BauteilArt.Traeger);
         int decken = a.NeueTeile.Count(t => t.Art == Uprise.Core.BauteilArt.Decke);
         string teile = string.Join(", ", new[]
         {
             stuetzen == 0 ? null : stuetzen == 1 ? T("1 Stütze") : T("{0} Stützen", stuetzen),
+            traeger == 0 ? null : traeger == 1 ? T("1 Kragträger") : T("{0} Kragträger", traeger),
             decken == 0 ? null : decken == 1 ? T("1 Decke") : T("{0} Decken", decken),
         }.Where(t => t is not null));
         string neu = a.NeueTeile.Count == 0 ? T("Tragwerk: alles schon da")
@@ -124,7 +126,9 @@ public partial class Raumfenster : PanelContainer
         int n = a.MitgenutzteTeile.Count;
         string mit = n == 0 ? "" : n == 1 ? T("\n1 vorhandenes Teil mitgenutzt, spart {0}", Mass.Euro(a.GespartEuro))
             : T("\n{0} vorhandene Teile mitgenutzt, spart {1}", n, Mass.Euro(a.GespartEuro));
-        return neu + mit + T("\nMaterial: unten im Baumenü wählen.");
+        string ueberstand = (a.UeberstandM > Uprise.Core.Tragpruefung.KragarmMeter ? T("\nÜberstand: {0:0.#} m ragen frei hinaus, das hält.", a.UeberstandM) : "")
+            + (a.Hinweis is null ? "" : "\n⚠ " + a.Hinweis.Replace(". ", ".\n"));
+        return neu + mit + ueberstand + T("\nMaterial: unten im Baumenü wählen.");
     }
 
     /// <summary>Je Stuetze eine Zeile „Stütze bei 2 m  ◀ ▶ ✕“ (Meter ab der linken Raumkante), dazu „+ Stütze“ und „Standard“.</summary>

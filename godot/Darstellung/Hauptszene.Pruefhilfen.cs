@@ -120,6 +120,9 @@ public partial class Hauptszene
 
     internal (int VonM, int BisM, int Stockwerk, bool Ok)? RaumRahmen => _ansicht.RaumRahmen;
 
+    /// <summary>Sonnen an den freien Seiten des gezogenen Zimmers (Paket Bauformen).</summary>
+    internal (bool Links, bool Rechts) Sonnen => _ansicht.Sonnen;
+
     internal int? RaumAuswahl => _ansicht.RaumAuswahlId;
 
     internal bool HebtHervor => _ansicht.HebtHervor;

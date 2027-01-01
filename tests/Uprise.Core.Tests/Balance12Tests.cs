@@ -82,7 +82,7 @@ public class Balance12Tests
     }
 
     /// <summary>Das Haus ist mit seinem Personal gewachsen: Zu Beginn sind genug Kräfte da, danach kommen nur die normalen Bewerber.</summary>
-    private static void Stammpersonal(Spielwelt w)
+    internal static void Stammpersonal(Spielwelt w)
     {
         foreach (var (rolle, arbeit) in new[] { ("rezeption", 0.8 * w.Gaeste.ZimmerAnzahl), ("hausmeister", (double)w.Raumplan.Raeume.Count()) })
             while (w.Personal.Anzahl(rolle) * w.Personal.Regeln.StimmungArbeit[rolle] < arbeit)
@@ -92,7 +92,7 @@ public class Balance12Tests
             }
     }
 
-    private static void Einstellen(Spielwelt w)
+    internal static void Einstellen(Spielwelt w)
     {
         var p = w.Personal;
         foreach (string rolle in new[] { "rezeption", "hausmeister" })

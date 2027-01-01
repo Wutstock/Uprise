@@ -111,10 +111,13 @@ internal sealed class Raumwerkzeug : IWerkzeug
         }
         var (von, bis) = Strecke(s.X, p);
         int stockwerk = _festesStockwerk ?? Stockwerk(s.Y, p);
+        _k.Ansicht.Sonnen = default;
         string? grund = bis - von < 1 ? null : Grund(von, bis, stockwerk);
         _k.Ansicht.RaumRahmen = (von, bis, stockwerk, grund is null);
         _k.Ansicht.ImWeg = bis - von < 1 ? Array.Empty<int>() : Plan.Ueberlappende(von, bis, stockwerk).Select(r => r.Id).ToList();
+        string gewinn = grund is null ? Gewinn(_nurArt, von, bis, stockwerk) : "";
         _k.Ui.CursorHinweis(grund is null ? T("{0} m breit, {1}, Tragwerk aus {2}", bis - von, Infotexte.Stockwerk(stockwerk), _k.Katalog[Material].Name)
+                + (gewinn == "" ? "" : "\n" + gewinn)
             : grund, p.Bildschirm, grund is null);
         _k.Ansicht.QueueRedraw();
     }
@@ -160,6 +163,7 @@ internal sealed class Raumwerkzeug : IWerkzeug
         _k.Ansicht.RaumAngebot = angebote.FirstOrDefault(a => a.Moeglich);
         _k.Ansicht.EngstellenZeigen = _k.Welt.StatikWarnzeichen;
         _k.Ansicht.QueueRedraw(); // Stuetzen sofort an der neuen Stelle zeigen, nicht erst bei der naechsten Mausbewegung (T-29)
+        string gewinn = Gewinn(nurArt, von, bis, stockwerk);
         _k.Ui.Raumfenster.GeldPruefen = a => _k.Welt.Kasse.Grund(a.GesamtEuro);
         _k.Ui.Raumfenster.EinbauName = id => _k.Welt.Einbauten.Regeln[id].Name;
         _k.Ui.Raumfenster.EinbauWirkung = id => _k.Welt.Einbauten.Regeln[id].Wirkungstext(1);
@@ -178,9 +182,21 @@ internal sealed class Raumwerkzeug : IWerkzeug
             _k.Ansicht.QueueRedraw();
         }, _k.Welt.StatikWarnzeichen, _k.Katalog[Material].Name,
             neu => Anbieten(von, bis, stockwerk, nurArt, neu), // neu gerechnet nach jedem Klick (UI-Konzept 3.3, F-03)
-            _k.Welt.Art == Uprise.Core.Welt.Spielart.Motel ? _k.Welt.Auskunft.Vorschau(angebote[0].ArtId, von, bis, stockwerk) : null);
+            _k.Welt.Art == Uprise.Core.Welt.Spielart.Motel
+                ? string.Join("\n", new[] { _k.Welt.Auskunft.Vorschau(angebote[0].ArtId, von, bis, stockwerk), gewinn }.Where(z => !string.IsNullOrEmpty(z)))
+                : null);
         _offen = (von, bis, stockwerk, nurArt);
         _k.Ansicht.RaumGriffe = true;
+    }
+
+    /// <summary>Sonnen an den freien Seiten zeigen und sagen, was die Stelle einbringt (Paket Bauformen, Teil E); nur im Motel.</summary>
+    private string Gewinn(string? nurArt, int von, int bis, int stockwerk)
+    {
+        string art = Plan.Katalog.Auswahl(nurArt)[0].Id; // alle Zimmerstufen bekommen gleich viel
+        if (_k.Welt.Art != Uprise.Core.Welt.Spielart.Motel || bis - von < 1) return "";
+        var v = _k.Welt.Bauformen.Planen(art, von, bis, stockwerk);
+        _k.Ansicht.Sonnen = (v.SonneLinks, v.SonneRechts);
+        return Bauformtexte.Vorschau(_k.Welt.Bauformen, v);
     }
 
     public void Abbrechen()

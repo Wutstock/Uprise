@@ -80,7 +80,7 @@ public sealed class Raumkatalog
     public IReadOnlyList<(string Name, IReadOnlyList<string> Ids)> BauleisteGruppen()
     {
         var leiste = Bauleiste();
-        string Gruppe(string id) => id == Gaestezimmer ? "zimmer" : this[id].Gruppe;
+        string Gruppe(string id) => id == Gaestezimmer || this[id].IstTerrasse ? "zimmer" : this[id].Gruppe;
         return new[] { ("zimmer", T("Wohnen")), ("betrieb", T("Betrieb")), ("technik", T("Technik")) }
             .Select(g => (g.Item2, (IReadOnlyList<string>)leiste.Where(id => Gruppe(id) == g.Item1).ToList()))
             .Concat(new[] { (T("Sonstiges"), (IReadOnlyList<string>)leiste.Where(id => Gruppe(id) is not ("zimmer" or "betrieb" or "technik")).ToList()) })
@@ -100,7 +100,7 @@ public sealed class Raumkatalog
         var d = JsonSerializer.Deserialize<DateiDto>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
             ?? throw new FormatException(T("Raumdatei ist leer."));
         return new Raumkatalog((d.Raumarten ?? new()).Select(a => new Raumart(a.Id, a.Name, a.Gruppe, a.MinBreiteM, a.AusbauEuro,
-            a.FensterEuro, a.AusbauStunden, a.NutzlastKgM2, a.BraucheFenster, a.Farbe, a.Keller, a.OhneZugang, a.Forschung) { NurKeller = a.NurKeller, AbStockwerk = a.AbStockwerk ?? int.MinValue, BisStockwerk = a.BisStockwerk ?? int.MaxValue, Einmalig = a.Einmalig, Gefahr = a.Gefahr, BrauchtAufzug = a.BrauchtAufzug, EuroJeMeterMehr = a.EuroJeMeterMehr }), d.RaumhoeheM, d.AbrissErstattung,
+            a.FensterEuro, a.AusbauStunden, a.NutzlastKgM2, a.BraucheFenster, a.Farbe, a.Keller, a.OhneZugang, a.Forschung) { NurKeller = a.NurKeller, AbStockwerk = a.AbStockwerk ?? int.MinValue, BisStockwerk = a.BisStockwerk ?? int.MaxValue, Einmalig = a.Einmalig, Gefahr = a.Gefahr, BrauchtAufzug = a.BrauchtAufzug, MaxBreiteM = a.MaxBreiteM ?? int.MaxValue, IstTerrasse = a.Terrasse, EuroJeMeterMehr = a.EuroJeMeterMehr }), d.RaumhoeheM, d.AbrissErstattung,
             d.AlterungJeJahr, d.ReparaturAnteil, d.TreppeWegmeter,
             d.Keller is { } k ? new Kellerregeln(k.AushubJeMeter, k.BauzeitFaktor, k.Boden)
             {
@@ -182,6 +182,8 @@ public sealed class Raumkatalog
         public bool Einmalig { get; set; }
         public bool Gefahr { get; set; }
         public bool BrauchtAufzug { get; set; }
+        public int? MaxBreiteM { get; set; }
+        public bool Terrasse { get; set; }
         public double EuroJeMeterMehr { get; set; }
         public string? Forschung { get; set; }
     }

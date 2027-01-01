@@ -9,6 +9,8 @@ namespace Uprise.Core;
 /// <item>Traeger und Decke liegen auf dem Boden oder auf <b>mindestens zwei</b> stehenden Stuetzen/Waenden, die unter ihnen
 ///   enden oder durch sie hindurchlaufen. Ein Ueberstand ueber das aeusserste Auflager ist bis <see cref="KragarmMeter"/> immer erlaubt;
 ///   laenger nur, wenn die Statik ihn haelt (F2, Norman 08.12.2026; geprueft in <see cref="Bauwerk.Pruefe"/>).</item>
+/// <item>Eine Decke traegt auch, wenn stehende Traeger bis 0,5 m darunter sie auf ganzer Laenge tragen; ein Traeger auch, wenn er
+///   an einen stehenden Traeger derselben Linie angeschraubt ist (Ueberstand, Bauplan Bauformen Teil A, R47-1). Ob das haelt, rechnet die Statik.</item>
 /// </list>
 /// Nur Kreuzen ohne Auflager (z. B. eine Stuetze, die unten auf nichts steht) traegt nicht.
 /// </summary>
@@ -50,12 +52,19 @@ public static class Tragpruefung
         var hoehen = new int[ordnung.Length];
         for (int i = 0; i < ordnung.Length; i++) hoehen[i] = ordnung[i].Start.Y * 2 + (ordnung[i].IstSenkrecht ? 1 : 0);
         Array.Sort(hoehen, ordnung); // je Hoehe erst waagerecht (gerade), dann senkrecht (ungerade)
-        foreach (var b in ordnung)
+        var ohneAuflager = new List<Bauteil>(); // Traeger dieser Hoehe, die vielleicht an einem anderen haengen
+        for (int i = 0; i < ordnung.Length; i++)
         {
+            if (i > 0 && hoehen[i] != hoehen[i - 1]) TraegerAnschliessen(ohneAuflager, waagerechtJeY, stehend);
+            var b = ordnung[i];
             int y = b.Start.Y;
             if (!b.IstSenkrecht)
             {
-                if (y != 0 && ZaehleAuflager(b, senkrechtJeX, 2) < 2) continue;
+                if (y != 0 && ZaehleAuflager(b, senkrechtJeX, 2) < 2 && !AufTraegern(b, d => waagerechtJeY.GetValueOrDefault(y - d)))
+                {
+                    if (b.Art == BauteilArt.Traeger) ohneAuflager.Add(b);
+                    continue;
+                }
                 stehend.Add(b.Id);
                 if (!waagerechtJeY.TryGetValue(y, out var l)) waagerechtJeY[y] = l = new List<Bauteil>();
                 l.Add(b);
@@ -68,6 +77,7 @@ public static class Tragpruefung
                 s.Add(b);
             }
         }
+        TraegerAnschliessen(ohneAuflager, waagerechtJeY, stehend);
         // Windverbände tragen nichts, sie hängen nur an ihren zwei Stützen: ganz zum Schluss.
         foreach (var v in liste)
             if (v.IstWindverband && Gehalten(v, v.Start.X) && Gehalten(v, v.Ende.X)) stehend.Add(v.Id);
@@ -121,7 +131,8 @@ public static class Tragpruefung
         }
 
         var auflager = Auflager(b, liste, stehend);
-        if (auflager.Count < 2)
+        if (auflager.Count < 2 && !AufTraegern(b, d => liste.Where(t => t.Start.Y == b.Start.Y - d && stehend.Contains(t.Id)))
+            && !liste.Any(t => stehend.Contains(t.Id) && Angeschraubt(b, t)))
         {
             grund = auflager.Count == 1
                 ? T("{0} muss auf mindestens zwei Stützen oder Wänden liegen (bisher nur auf einer).", ArtMitArtikel(b.Art))
@@ -129,6 +140,38 @@ public static class Tragpruefung
             return false;
         }
         return true;
+    }
+
+    /// <summary>Tragen stehende Traeger bis 0,5 m unter der Decke sie auf ganzer Laenge (Bauplan Bauformen, Teil A)?</summary>
+    /// <param name="stehendeDarunter">Stehende waagerechte Teile so viele Viertelmeter unter der Decke.</param>
+    private static bool AufTraegern(Bauteil decke, Func<int, IEnumerable<Bauteil>?> stehendeDarunter)
+    {
+        if (decke.Art != BauteilArt.Decke) return false;
+        for (int d = 1; d <= Deckenanschluss.DickeViertel; d++)
+        {
+            int bis = decke.Start.X;
+            foreach (var t in (stehendeDarunter(d) ?? Array.Empty<Bauteil>()).Where(t => t.Art == BauteilArt.Traeger).OrderBy(t => t.Start.X))
+                if (t.Start.X <= bis) bis = Math.Max(bis, t.Ende.X);
+            if (bis >= decke.Ende.X) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Zwei Traeger derselben Linie, die Ende an Ende liegen, sind verschraubt und wirken als einer.</summary>
+    private static bool Angeschraubt(Bauteil a, Bauteil b) =>
+        a.Art == BauteilArt.Traeger && b.Art == BauteilArt.Traeger && a.Id != b.Id && a.Start.Y == b.Start.Y
+        && (a.Ende.X == b.Start.X || a.Start.X == b.Ende.X);
+
+    /// <summary>Traeger ohne eigene zwei Auflager, die an einem stehenden haengen (auch ueber mehrere Stuecke), stehen mit.</summary>
+    private static void TraegerAnschliessen(List<Bauteil> offen, Dictionary<int, List<Bauteil>> waagerechtJeY, HashSet<int> stehend)
+    {
+        while (offen.Find(t => waagerechtJeY.TryGetValue(t.Start.Y, out var l) && l.Exists(s => Angeschraubt(t, s))) is { } dran)
+        {
+            offen.Remove(dran);
+            stehend.Add(dran.Id);
+            waagerechtJeY[dran.Start.Y].Add(dran);
+        }
+        offen.Clear();
     }
 
     /// <summary>X-Positionen (Viertelmeter) der stehenden senkrechten Teile, auf denen ein waagerechtes Teil aufliegt.</summary>

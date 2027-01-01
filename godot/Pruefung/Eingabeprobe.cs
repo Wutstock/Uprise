@@ -1002,6 +1002,31 @@ public static class Eingabeprobe
         Pruefe("Sandkasten: leer, 64 m, ohne Jahreszeit", s.Welt.Art == Uprise.Core.Welt.Spielart.Sandkasten
             && s.Bauwerk.Anzahl == 0 && s.Bauwerk.Grundstueck.BreiteMeter == 64 && s.Welt.Uhrzeit.StartsWith("Tag 1"));
         await Hochbau(s);
+        await Bauformen(s);
+    }
+
+    /// <summary>28. Paket Bauformen (R47-1): Zimmer über die Kante ziehen, Sonnen sehen, Terrasse daneben bauen.</summary>
+    private static async Task Bauformen(Hauptszene s)
+    {
+        s.NeuesMotel(3);
+        await Bild(s, 3);
+        Bauformenhaus.Bauen(s.Welt);
+        s.Welt.Baufirma.Sofort = true;
+        s.ZeigeGanzenBau();
+        s.Kamera.Zentriere(Mass.ZuPixel(35, 7)); // Haus nach links: rechts verdeckt die Raumauswahl die Baustelle
+        await Bild(s, 2);
+        await RaumartKlick(s, Uprise.Core.Welt.Raumkatalog.Gaestezimmer);
+        await Ziehen(s, (24, 7.5), (27, 7.5));
+        Pruefe("Zimmer über die Kante gezogen: Fenster offen, Sonne nur rechts (links ist die Treppe)",
+            s.Ui.Raumfenster.Visible && s.RaumRahmen is { Ok: true, VonM: 24, BisM: 27, Stockwerk: 2 } && s.Sonnen is { Links: false, Rechts: true });
+        await Klick(s, s.Ui.Raumfenster.KnopfMitte("zimmer_einfach"));
+        var zimmer = s.Welt.Raumplan.RaumAm(25, 7.5);
+        Pruefe("… das Zimmer steht frei über dem Boden und nichts hängt in der Luft", zimmer is { ImBau: false }
+            && Tragpruefung.HaengendeBauteile(s.Bauwerk.Bauteile).Count == 0);
+        await RaumartKlick(s, "terrasse");
+        await Ziehen(s, (28, 13.5), (30, 13.5));
+        Pruefe("Terrasse ohne Zimmer daneben: kein Fenster, Grund als Meldung", !s.Ui.Raumfenster.Visible && s.Ui.MeldungText.Contains("Gästezimmer"));
+        await Taste(s, Key.Escape);
     }
 
     /// <summary>27. Paket Hochbau mit Stahl (R45-1): Windverband setzen, „Bei Sturm“, Baukran.</summary>
