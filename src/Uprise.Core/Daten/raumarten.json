@@ -22,6 +22,7 @@
     { "id": "zimmer_einfach", "name": "Zimmer Einfach", "gruppe": "zimmer", "minBreiteM": 3, "ausbauEuro": 180, "ausbauStunden": 4, "nutzlastKgM2": 200, "farbe": "#C9A46B" },
     { "id": "zimmer_standard", "name": "Zimmer Standard", "gruppe": "zimmer", "minBreiteM": 4, "ausbauEuro": 300, "ausbauStunden": 6, "nutzlastKgM2": 200, "farbe": "#D8B57A" },
     { "id": "zimmer_komfort", "name": "Zimmer Komfort", "gruppe": "zimmer", "minBreiteM": 5, "ausbauEuro": 480, "fensterEuro": 40, "ausbauStunden": 9, "nutzlastKgM2": 200, "braucheFenster": true, "farbe": "#E6C58C" },
+    { "id": "terrasse", "name": "Terrasse", "gruppe": "wohnen", "minBreiteM": 2, "maxBreiteM": 4, "ausbauEuro": 100, "ausbauStunden": 3, "nutzlastKgM2": 200, "abStockwerk": 1, "ohneZugang": true, "terrasse": true, "farbe": "#B98A5A" },
     { "id": "rezeption", "name": "Rezeption", "gruppe": "betrieb", "minBreiteM": 3, "ausbauEuro": 250, "ausbauStunden": 6, "nutzlastKgM2": 250, "farbe": "#8FB3A0" },
     { "id": "treppe", "name": "Treppe", "gruppe": "wege", "minBreiteM": 2, "ausbauEuro": 120, "ausbauStunden": 4, "nutzlastKgM2": 350, "keller": true, "farbe": "#A0A0A0" },
     { "id": "aufzug", "name": "Aufzug", "gruppe": "wege", "minBreiteM": 1, "ausbauEuro": 300, "ausbauStunden": 6, "nutzlastKgM2": 350, "keller": true, "forschung": "aufzug1", "farbe": "#8A96A8" },

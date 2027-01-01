@@ -1215,6 +1215,15 @@
     "10": 1248
    },
    "wandstueckX": 1568
+  },
+  "terrasse": {
+   "datei": "raeume/terrasse.png",
+   "spaltenX": {
+    "2": 0,
+    "3": 64,
+    "4": 160
+   },
+   "wandstueckX": 288
   }
  },
  "gaeste": {

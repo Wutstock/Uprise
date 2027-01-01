@@ -19,6 +19,8 @@ public sealed partial class Baufirma
         if (r is null) return false;
         if (r.ImBau)
             grund = T("Der Raum ist noch Baustelle.");
+        else if (_plan.Katalog[r.ArtId].IstTerrasse)
+            grund = T("Eine Terrasse hat keine Decke.");
         else if (r.Zwischendecke || _auftraege.Any(a => a.Schritte.Skip(a.Index).Any(s => s.ZwischendeckeRaumId == raumId)))
             grund = T("Der Raum hat schon eine Zwischendecke.");
         if (grund is not null) return false;

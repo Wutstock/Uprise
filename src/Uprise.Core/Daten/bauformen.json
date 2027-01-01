@@ -1,0 +1,11 @@
+{
+  "quelle": "Paket Bauformen Schritt 1 (Norman R46/R47-1, 01.01.2027; Konzept docs/Leyla_Inhalt/Konzept_Bauformen.md). Startwerte Leyla.",
+  "eckzimmer": { "freiM": 3, "komfort": 5, "euro": 5 },
+  "_eckzimmer": "Zimmer mit mindestens 3 m freiem Raum links UND rechts. Terrassen zählen als frei.",
+  "terrasse": { "komfort": 10, "euro": 10 },
+  "_terrasse": "Nur für Zimmer direkt daneben, je Zimmer einmal; darüber muss frei sein.",
+  "ueberstandRichtwertM": { "holz": 3, "stahlbeton": 4, "stahl": 6, "stahl_stark": 6 },
+  "_ueberstandRichtwertM": "Nur für den Tipp. Was wirklich hält, rechnet die Statik (gemessen 31.12.2026, Bauplan Abschnitt 2).",
+  "einsinkenWarnungAbCmJeTag": 0.1,
+  "knappAb": 0.85
+}

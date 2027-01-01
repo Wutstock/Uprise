@@ -104,7 +104,7 @@ public sealed class Betriebskosten
         foreach (var k in Personal) yield return (Buchungsgruppe.Personal, T("Lohn {0}", k.Name), k.LohnJeTag * f, null);
         yield return (Buchungsgruppe.Betrieb, T("Pacht"), Saetze.PachtJeTag * f, null);
         for (int i = 1; i < Bautrupps(); i++) yield return (Buchungsgruppe.Dienstleister, T("Zweiter Bautrupp"), Saetze.ZweiterBautruppJeTag * f, null);
-        foreach (var r in _plan.Raeume.Where(r => !r.ImBau))
+        foreach (var r in _plan.Raeume.Where(r => !r.ImBau && !_plan.Katalog[r.ArtId].IstTerrasse)) // draußen gibt es nichts zu warten
         {
             yield return (Buchungsgruppe.Dienstleister, T("Wartung"), Saetze.WartungJeRaumUndTag * f * (1 - rabatt) * Unterhaltsfaktor(r.ArtId), r.Id);
             if (Versorgung is null) yield return (Buchungsgruppe.Betrieb, T("Strom und Wasser"), Saetze.StromWasserJeRaumUndTag * f, r.Id);

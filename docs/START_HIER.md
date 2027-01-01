@@ -2,12 +2,12 @@
 
 > Was gerade gilt, in wenigen Zeilen (Norman 10.12.2026, Runde 13-2). Pflegt das Team nach jedem fertigen Schritt.
 
-- **Stand jetzt (31.12.2026, Version 0.10.0, Hochbau mit Stahl Schritt 1 gebaut):** Stufe 0.9 „Vom Motel zum kleinen Tower“ fertig, dazu die Pakete Welt und Untergrund, Skylobby, Wetter, Spezialisierung, Klangwelt, Fassade, Gästeklassen, Oberflächenstil Pixel-Holz, Figuren und Zimmer, Meilensteine, Heizarten, Turmübersicht, Umgebungskarte, Stromnetz und Hochbau mit Stahl (Schritt 1) (alle gebaut, Exe auf Normans PC). Normans Testrückmeldungen: `Tests_Norman/Testrueckmeldung_Stufe_0_9.md`.
+- **Stand jetzt (01.01.2027, Version 0.11.0, Bauformen Schritt 1 gebaut):** Stufe 0.9 „Vom Motel zum kleinen Tower“ fertig, dazu die Pakete Welt und Untergrund, Skylobby, Wetter, Spezialisierung, Klangwelt, Fassade, Gästeklassen, Oberflächenstil Pixel-Holz, Figuren und Zimmer, Meilensteine, Heizarten, Turmübersicht, Umgebungskarte, Stromnetz, Hochbau mit Stahl (Schritt 1) und Bauformen (Schritt 1) (alle gebaut, Exe auf Normans PC). Normans Testrückmeldungen: `Tests_Norman/Testrueckmeldung_Stufe_0_9.md`.
 - **In Vorbereitung:** Hochbau mit Stahl, Schritt 2 (Expressaufzug, weitere Skylobbys, Turmkrone): `Leyla_Inhalt/Konzept_Hochbau_Stahl.md`, bekommt ein eigenes Konzept.
 - **Was gebaut wird:** der jeweils neueste Bauplan in `Felix_Technik/` (zuletzt `Bauplan_Hochbau_Stahl.md` 1.0, davor `Bauplan_Stromnetz.md`, `Bauplan_Umgebungskarte.md`, `Bauplan_Turmuebersicht.md`, `Bauplan_Heizarten.md`). Konzepte dazu in `Leyla_Inhalt/`. **Spielregeln:** Designreferenz im Drive (`Tower_Architect\Designreferenz\Designreferenz.md`), nicht hier.
 - **Exe für Norman:** nach jedem Stand neu bauen und nach `F:\GitHub\Uprise\build\windows\` legen (`Felix_Technik/Exe_bauen.md`).
 - **Fotos für Norman:** nur die Foto-Checkliste im Drive (`Designreferenz\Foto-Checkliste.md`, Teil 1).
-- **Versionsnummer:** jetzt 0.9.1; Regel und Liste in `Versionen.md`. Jede neue Exe bekommt eine neue Nummer.
+- **Versionsnummer:** jetzt 0.11.0; Regel und Liste in `Versionen.md`. Jede neue Exe bekommt eine neue Nummer.
 - **Regeln für alle:** `Code-Richtlinie.md`, `Sparsam_arbeiten.md`, `../CLAUDE.md`, Schreibweise `../.editorconfig`.
 - **Prüfen:** `pruefen.cmd` muss mit „PRUEFUNG OK“ enden.
 

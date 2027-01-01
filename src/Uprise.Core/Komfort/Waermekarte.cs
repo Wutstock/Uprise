@@ -66,7 +66,7 @@ public sealed class Waermekarte
     public Waerme? Stand(Raum r, Jahreszeit j)
     {
         if (!Versorgung.Heizung.Heizzeit(j) || !_brauchtWaerme(r)) return null;
-        var (links, rechts) = Nachbarn(r);
+        var (links, rechts) = _plan.Nachbarn(r);
         double punkte = 0;
         int aussen = 0, warm = 0, kalt = 0;
         foreach (var (nachbar, x) in new[] { (links, r.VonM), (rechts, r.BisM) })
@@ -99,16 +99,12 @@ public sealed class Waermekarte
     /// <summary>Holz-Faktor des Ofens: 1 + 50 % je Außenwand (massiv halb so viel), Innenzimmer 0,75.</summary>
     public double Holzfaktor(Raum r)
     {
-        var (links, rechts) = Nachbarn(r);
+        var (links, rechts) = _plan.Nachbarn(r);
         double f = 1;
         if (links is null) f += Regeln.HolzJeAussenwand * (Massiv(r, r.VonM) ? Regeln.AussenwandMassiv / Regeln.Aussenwand : 1);
         if (rechts is null) f += Regeln.HolzJeAussenwand * (Massiv(r, r.BisM) ? Regeln.AussenwandMassiv / Regeln.Aussenwand : 1);
         return links is not null && rechts is not null ? 1 + Regeln.HolzInnen : f;
     }
-
-    private (Raum? Links, Raum? Rechts) Nachbarn(Raum r) => (
-        _plan.Raeume.FirstOrDefault(n => n.Id != r.Id && n.Stockwerk == r.Stockwerk && n.BisM == r.VonM),
-        _plan.Raeume.FirstOrDefault(n => n.Id != r.Id && n.Stockwerk == r.Stockwerk && n.VonM == r.BisM));
 
     /// <summary>Steht an dieser Raumkante eine Wand aus Mauerwerk oder Stahlbeton?</summary>
     private bool Massiv(Raum r, int xM)

@@ -1,4 +1,4 @@
 {
   "_hinweis": "Einzige Stelle für die Versionsnummer (Regel: docs/Versionen.md). Hauptmenü und Esc-Menü lesen sie, der Exe-Bau trägt sie in die Exe ein. Buildnummer und Datum setzt der Exe-Bau.",
-  "nummer": "0.10.0"
+  "nummer": "0.11.0"
 }

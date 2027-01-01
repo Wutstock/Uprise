@@ -95,6 +95,7 @@ public partial class BauAnsicht : Node2D
         ZeichneRauchUndStaub();
         ZeichneReklame();
         ZeichneNacht(sicht);
+        ZeichneLichterketten();
         ZeichneReklameLicht(); // Leuchtschilder über dem Nachtschleier
         ZeichneFunken(); // leuchten auch nachts
         ZeichneWetter(sicht);

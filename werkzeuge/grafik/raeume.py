@@ -11,7 +11,7 @@ import zlib
 from PIL import ImageOps
 
 import moebel as m
-from pixel import P, PPM, RAUM_H, TAPETEN, DECKEN, Leinwand, licht_anwenden, konturen_schaerfen, hexc, heller
+from pixel import P, PPM, RAUM_H, TAPETEN, DECKEN, Leinwand, licht_anwenden, konturen_schaerfen, hexc, heller, dunkler
 
 STUFEN = ['neu', 'gebraucht', 'verwittert', 'kaputt']
 GRUNDHELLIGKEIT = {'neu': 0.46, 'gebraucht': 0.42, 'verwittert': 0.35, 'kaputt': 0.27}
@@ -614,7 +614,66 @@ def flur(r):
     r.lichter += m.deckenlampe(r.cv, r.w // 2, 0, rng, an=not r.kaputt)
 
 
+def lichterkette_punkte(breite_px):
+    """Gluehbirnen der Lichterkette (x, y). Dieselbe Formel steht in BauAnsicht.Terrasse.cs: Dort leuchten sie nachts."""
+    punkte = []
+    for x in range(8, breite_px - 4, 12):
+        t = x / breite_px
+        punkte.append((x, 14 + round(40 * t * (1 - t))))
+    return punkte
+
+
+def terrasse(r):
+    """Terrasse (Paket Bauformen, 01.01.2027): Dielen, Gelaender, Sonnenschirm, Stuehle, Pflanzen, Lichterkette; dahinter Himmel."""
+    cv, rng, w, fy = r.cv, r.rng, r.w, r.fy
+    H = P['wood']
+    # Lichterkette zwischen zwei Pfosten
+    for x in (1, w - 3):
+        cv.rect(x, 10, 2, fy - 13, H[1]); cv.vline(x, 10, fy - 13, H[3])
+    punkte = lichterkette_punkte(w)
+    for x in range(2, w - 2):
+        t = x / w
+        cv.p(x, 12 + round(40 * t * (1 - t)), P['iron'][1])
+    for x, y in punkte:
+        cv.rect(x, y, 2, 3, hexc('ffe08a') if not r.kaputt else P['iron'][3])
+    # Gelaender hinten: Handlauf und Staebe
+    for x in range(5, w - 4, 5):
+        if not (r.kaputt and rng.random() < .3):
+            cv.vline(x, fy - 25, 22, H[1])
+    cv.rect(2, fy - 27, w - 4, 2, H[3]); cv.hline(2, fy - 25, w - 4, H[0])
+    # Moebel: Schirm mit Tisch und Stuehlen, dazu Pflanzen, wenn Platz ist
+    teile = mit_optionen(r, [('schirm', 44)], [('pflanze', 14, 1.0), ('liege', 34, .9), ('pflanze2', 14, .9)])
+    for name in r.reihe(teile, [['pflanze', 'schirm', 'liege', 'pflanze2'], ['liege', 'pflanze', 'schirm', 'pflanze2']]):
+        x = r.pos[name]
+        if name == 'schirm':
+            farbe = [hexc('c8553d'), hexc('3a7a8a'), hexc('d9a441'), hexc('5f8a4a')][(r.variante * 2 + r.breite_m) % 4]
+            mitte = x + 22
+            cv.rect(mitte - 1, fy - 50, 2, 47, P['white'][1])
+            for k in range(9):
+                halb = 4 + 2 * k
+                for i in range(-halb, halb + 1):
+                    c = farbe if ((i + 30) // 7) % 2 == 0 else P['white'][3]
+                    cv.p(mitte + i, fy - 58 + k, heller(c, 18) if k < 2 else dunkler(c, .85) if k == 8 else c)
+            m.stuhl(cv, x + 1, fy - 3, rng, umgekippt=r.kaputt)
+            m.tischchen(cv, x + 13, fy - 3, 18, rng)
+            m.stuhl(cv, x + 33, fy - 3, rng, spiegel=True)
+        elif name.startswith('pflanze'):
+            m.topf(cv, x + 1, fy - 3, rng, gross=True, vertrocknet=r.stufe in ('verwittert', 'kaputt'))
+        elif name == 'liege':
+            stoff = rng.choice([hexc('e8d9b0'), hexc('9cc0c8'), hexc('d8a090')])
+            cv.rect(x + 2, fy - 12, 22, 3, stoff); cv.hline(x + 2, fy - 9, 22, H[1])
+            for k in range(8):
+                cv.rect(x + 23 + k // 2, fy - 13 - k, 3, 2, stoff)
+            for bein in (4, 20, 26):
+                cv.vline(x + bein, fy - 9, 6, H[1])
+    # Dielen zuletzt, damit alles darauf steht
+    cv.rect(0, fy - 3, w, 3, H[2] if r.stufe != 'verwittert' else H[1]); cv.hline(0, fy - 3, w, H[4])
+    for x in range(7, w, 8):
+        cv.vline(x, fy - 2, 2, H[0])
+
+
 EINRICHTUNG = {
+    'terrasse': terrasse,
     'zimmer_einfach': lambda r: zimmer(r, 0),
     'zimmer_standard': lambda r: zimmer(r, 1),
     'zimmer_komfort': lambda r: zimmer(r, 2),
@@ -671,6 +730,10 @@ def raum_zeichnen(art, breite_m, variante, stufe):
     einrichtung = EINRICHTUNG[art]
     art = art.removesuffix('_heizkoerper')  # gleiche Startzahlen, gleiche Tapete
     r = Raum(art, breite_m, variante, stufe)
+    if art == 'terrasse':  # draussen: keine Wand, hinten ist Himmel; das Tageslicht macht das Spiel
+        r.cv = Leinwand(r.w, RAUM_H)
+        einrichtung(r)
+        return r.cv
     wand = wand_waehlen(art, variante)
     wand_zeichnen(r.cv, wand, 0, r.w, random.Random(startzahl('wandbild', art, variante)))
     abnutzung_wand(r.cv, wand, r.x0, r.x1, stufe, r.rng_zustand)
@@ -689,6 +752,8 @@ def raum_zeichnen(art, breite_m, variante, stufe):
 def wandstueck_zeichnen(art, variante, stufe):
     """1 m Wand ohne Moebel: verlaengert Raeume, die breiter sind als die vorgezeichneten Bilder."""
     art = art.removesuffix('_heizkoerper')
+    if art == 'terrasse':
+        return Leinwand(PPM, RAUM_H)
     cv = Leinwand(PPM, RAUM_H, bg=(0, 0, 0))
     wand = wand_waehlen(art, variante)
     wand_zeichnen(cv, wand, 0, PPM, random.Random(startzahl('wandbild', art, variante)))

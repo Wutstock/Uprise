@@ -1,6 +1,6 @@
-# Bauplan Bauformen – Fassung 0.1 🟡
+# Bauplan Bauformen – Fassung 1.0 ✅
 
-Stand 31.12.2026 · geschrieben von Felix (Technik), gegengeprüft von Leyla (Zahlen) und Emre (Bild, Bedienung) · Grundlage: `docs/Leyla_Inhalt/Konzept_Bauformen.md` 0.2, Norman R46 ✅ („Dazu gleich Hindernisse“, „Nach dem Stahlturm“) · baut auf 0.10.0 auf · wartet auf Freigabe (Runde R47). Noch nichts davon ist gebaut.
+Stand 31.12.2026 · geschrieben von Felix (Technik), gegengeprüft von Leyla (Zahlen) und Emre (Bild, Bedienung) · Grundlage: `docs/Leyla_Inhalt/Konzept_Bauformen.md` 0.2, Norman R46 ✅ („Dazu gleich Hindernisse“, „Nach dem Stahlturm“) · baut auf 0.10.0 auf · **freigegeben von Norman am 01.01.2027 (R47-1 „Ja, gleich bauen“).** Schritt 1 ist gebaut (Version 0.11.0, Stand siehe Abschnitt 10), Schritt 2 folgt nach Normans Test.
 
 ## 1 In zwei Schritten
 
@@ -32,10 +32,10 @@ Mit der neuen Statik aus 0.10.0 und der geplanten neuen Auflager-Regel (Abschnit
 |---|---|---|
 | **A Auflager** | Eine Decke gilt auch als getragen, wenn ein stehender Träger höchstens 0,5 m darunter sie ganz abdeckt. Heute fällt so ein Stück still aus der Rechnung | `Tragpruefung` |
 | **B Überstand bauen** | „Raum einrichten“ schlägt den Träger unter Boden und Decke gleich mit vor, zurück bis zur zweiten Stütze. Auslastung und Preis stehen vor dem Bauen da; über 100 % ist gesperrt, mit Grund und Tipp | `Welt/Raumbau`, neu `Welt/Ueberstand` |
-| **C Eckzimmer** | Fenster links **und** rechts mit je 3 m freiem Raum: Komfort +5, +3 € je Nacht | neu `Gaeste/Bauformbonus`, `bauformen.json` |
-| **D Terrasse** | Neue Fläche, 2 bis 4 m, neben einem Zimmer, auf Dach oder Überstand; darüber frei; ohne Stützen, Wände und Decke. Komfort +10, +6 € je Nacht, 100 €. Sie nimmt dem Zimmer **nicht** das Fenster | `raumarten.json`, `Raumplan` |
+| **C Eckzimmer** | Fenster links **und** rechts mit je 3 m freiem Raum: Komfort +5, +5 € je Nacht (Entwurf: +3 €) | neu `Gaeste/Bauformbonus`, `bauformen.json` |
+| **D Terrasse** | Neue Fläche, 2 bis 4 m, neben einem Zimmer, auf Dach oder Überstand; darüber frei; ohne Stützen, Wände und Decke. Komfort +10, +10 € je Nacht (Entwurf: +6 €), 100 €, keine laufenden Kosten. Sie nimmt dem Zimmer **nicht** das Fenster | `raumarten.json`, `Raumplan` |
 | **E Bild und Bedienung** | Kleine Sonne an jeder freien Seite beim Ziehen, daneben der Gewinn. Geländer, Schirm, Pflanzen, abends Lichterkette | `godot/Darstellung`, `werkzeuge/grafik` |
-| **F Balance** | Lohnt sich verwinkelt gegen gerade? Gleiches Geld, zwei Häuser, zwei Spieljahre | `Balance13Tests` |
+| **F Balance** | Lohnt sich verwinkelt gegen gerade? Gleich viele Zimmer, zwei Häuser, zwei Spieljahre | `Balance13Tests` |
 
 Preis und Zahlungsbereitschaft steigen immer zusammen, wie bei der Aussicht. Der alte Fensterbonus bleibt unverändert.
 
@@ -57,7 +57,7 @@ Ein Wunsch kommt nur, wenn er mit Material und Platz geht: Der Stuntman mit sein
 | Nr. | Prüft |
 |---|---|
 | 251 | Decke auf herausragendem Träger zählt als getragen und wird gerechnet; ohne Träger nicht |
-| 252 | Zimmer 3 m über die Kante in Holz geht, 4 m nicht, mit Grund; in Stahl geht 6 m |
+| 252 | Zimmer 3 m über die Kante in Holz geht, 5 m nicht, mit Grund; in Stahl geht 6 m |
 | 253 | Bricht der Träger, stürzt der Überstand mit ein |
 | 254 | Alte Spielstände: gleiche Auslastung wie in 0.10.0 |
 | 255 | Eckzimmer erst ab 3 m freiem Raum auf beiden Seiten |
@@ -89,6 +89,43 @@ Ein Wunsch kommt nur, wenn er mit Material und Platz geht: Der Stuntman mit sein
 - **Leyla:** Zahlen stimmen mit dem Konzept überein. Die Tabelle dort galt für eine durchgehende Decke; maßgeblich ist ab jetzt Abschnitt 2. Ein Holzhaus schafft 3 m, also genau ein einfaches Zimmer: So lernt man Überstände schon früh kennen.
 - **Emre:** Sonne und Gewinn beim Ziehen sind Pflicht für Schritt 1, sonst merkt niemand den Vorteil. Die Terrasse braucht im Baumenü kein eigenes Fach, sie steht bei den Räumen.
 
-## 9 Frage an Norman (Runde R47)
+## 9 Frage an Norman (Runde R47) ✅
 
+- **Antwort 01.01.2027: „Ja, gleich bauen“.**
 - **R47-1:** Bauplan freigeben und Schritt 1 gleich bauen, oder erst den Stahlturm testen? **Vorschlag: gleich bauen**, dann testest du Stahlturm und Bauformen zusammen.
+
+## 10 Umsetzung Schritt 1 (01.01.2027, Version 0.11.0)
+
+Gebaut: Felix (Technik) und Emre (Bild, Bedienung). Gegengeprüft: Leyla (Zahlen, Messung).
+
+**Gemessen mit echten Räumen als Last** (höchste Auslastung bei einem / zwei Zimmern übereinander):
+
+| Überstand | Holz | Stahlbeton | Stahl |
+|---|---|---|---|
+| 3 m | 52 / 79 % | | |
+| 4 m | 90 % / gesperrt | 74 / 89 % | |
+| 5 m | gesperrt | gesperrt | |
+| 6 m | | | 34 / 43 % |
+| 9 m | | | 77 / 92 % |
+
+**Altbestand:** Acht vorhandene Spielstände haben genau dieselbe Auslastung wie in 0.10.0.
+
+**Balance** (neun Zimmer, Stahl, zweites Spieljahr, Mittel aus sechs Läufen mit unterschiedlichem Zufall):
+
+| Haus | Baukosten | Überschuss im Jahr |
+|---|---|---|
+| gerade | 8.100 € | 3.010 € |
+| verwinkelt (3 Terrassen, 2 Überstände) | 10.400 € | 3.740 € |
+
+Die 2.300 € Mehrkosten sind nach gut drei Spieljahren wieder da. Mit den Werten aus dem Entwurf (+3 €/+6 € und 1,50 € Wartung am Tag je Terrasse) hätte es über neun Jahre gedauert, darum hat Leyla die Zuschläge angehoben.
+
+**Anders als geplant:**
+
+- Der Träger reicht bis zur nächsten Stütze zurück, die mindestens 3 m hinter der Kante steht. 2 m waren zu wenig.
+- Träger dürfen Ende an Ende aneinandergeschraubt werden, sonst fiele ein angesetztes Stück aus der Rechnung.
+- Ab 85 % Auslastung warnt das Fenster „Knapp“, weil Schnee und Alter noch dazukommen.
+- Auf dem leeren Dach hält ein Überstand schlechter. Der Tipp heißt dann: erst im Haus daneben ein Zimmer bauen.
+- Ein Reklameschild an der Hauswand sperrt neue Räume auf jedem Stockwerk, nicht nur Überstände.
+- Liegt unter der Decke schon ein Träger (Zimmer zwischen zwei Überständen), wird die Stütze dort geteilt. Ohne diese Regel brach die Baufirma den Auftrag ab; gefunden in der Bedienprobe.
+
+**Gespielt geprüft:** Gäste erreichen und mieten Zimmer im Überstand, Kabel und Rohre lassen sich hineinlegen, die Baufirma baut ihn Stück für Stück.
